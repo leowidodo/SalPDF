@@ -1,0 +1,10 @@
+<!-- Copyright (C) 2026 Leo R Widodo
+     SPDX-License-Identifier: AGPL-3.0-or-later -->
+<Project>
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+  <PropertyGroup>
+    <!-- Every desktop RID the installers are built for (packaging/pack.sh publishes with -r <rid>). Listing them makes
+         packages.lock.json record the per-RID graphs, so a locked restore (CI) also works for RID-specific publish. -->
+    <RuntimeIdentifiers>win-x64;win-arm64;linux-x64;linux-arm64;osx-x64;osx-arm64</RuntimeIdentifiers>
+  </PropertyGroup>
+</Project>
