@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Copyright (C) 2026 Leo R Widodo
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Publishes SalPDF.Desktop self-contained for one RID and packs it with Velopack (vpk, pinned in dotnet-tools.json):
+#   Windows: SalPDF-<rid>-Setup.exe (+ portable zip)   Linux: SalPDF.AppImage   macOS: .pkg + portable zip, plus a .dmg
+# Each RID is its own Velopack channel, so an installed app only receives updates for its own OS/architecture.
+#
+#   bash packaging/pack.sh <rid> <version>      e.g. bash packaging/pack.sh linux-x64 0.1.0-ci.12
+#
+# Needs the native engine in native/build/<rid> (native/build-mupdf.sh or native/build-mupdf-windows.ps1); the build
+# fails if it is missing, so no installer ever ships without its PDF engine.
+# Output: artifacts/releases/<rid>/
+set -euo pipefail
+RID="${1:?rid}"; VERSION="${2:?version}"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+NATIVE="native/build/$RID"
+PUBLISH="artifacts/publish/$RID"
+OUT="artifacts/releases/$RID"
+PACK_ID="SalPDF"
+# Reverse-DNS id of the macOS bundle. Changing it later breaks updates of installed copies.
+BUNDLE_ID="io.github.leowidodo.salpdf"
+
+case "$RID" in
+  win-*)   EXE="SalPDF.exe"; NATIVE_LIB="salpdf_mupdf.dll" ;;
+  linux-*) EXE="SalPDF";     NATIVE_LIB="libsalpdf_mupdf.so" ;;
+  osx-*)   EXE="SalPDF";     NATIVE_LIB="libsalpdf_mupdf.dylib" ;;
+  *) echo "unsupported rid $RID" >&2; exit 2 ;;
+esac
+[ -f "$NATIVE/$NATIVE_LIB" ] || { echo "missing $NATIVE/$NATIVE_LIB - build the native engine first" >&2; exit 1; }
+
+rm -rf "$PUBLISH" "$OUT"
+dotnet publish src/SalPDF.Desktop -c Release -r "$RID" --self-contained true \
+  -p:Version="$VERSION" -p:SalPdfMuPdfDir="$ROOT/$NATIVE" -o "$PUBLISH"
+for f in "$EXE" "$NATIVE_LIB" LICENSE.txt THIRD-PARTY-NOTICES.md; do
+  [ -f "$PUBLISH/$f" ] || { echo "publish output lacks $f" >&2; exit 1; }
+done
+cp "$NATIVE/BUILDINFO.txt" "$PUBLISH/salpdf_mupdf.BUILDINFO.txt"
+
+args=(pack --packId "$PACK_ID" --packVersion "$VERSION" --packDir "$PUBLISH" --mainExe "$EXE"
+      --packTitle "SalPDF" --packAuthors "Leo R Widodo" --runtime "$RID" --channel "$RID" --outputDir "$OUT")
+case "$RID" in
+  linux-*) args+=(--categories "Office;Viewer") ;;
+  osx-*)   args+=(--bundleId "$BUNDLE_ID") ;;
+esac
+dotnet tool restore
+dotnet vpk "${args[@]}"
+
+# macOS: also a drag-to-Applications .dmg made from the portable .app (Velopack itself builds .pkg + zip).
+if [[ "$RID" == osx-* ]]; then
+  portable=$(ls "$OUT"/*Portable.zip | head -1)
+  stage="$(mktemp -d)"
+  ditto -x -k "$portable" "$stage"
+  ln -s /Applications "$stage/Applications"
+  hdiutil create -volname "SalPDF" -srcfolder "$stage" -ov -format UDZO "$OUT/SalPDF-$RID.dmg"
+  rm -rf "$stage"
+fi
+ls -la "$OUT"

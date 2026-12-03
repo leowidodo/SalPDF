@@ -56,7 +56,7 @@ jobs:
       - name: Build native library (Windows)
         if: runner.os == 'Windows'
         run: SALPDF_BUILD_ROOT="$RUNNER_TEMP/mupdf" bash native/ci-run-logged.sh "${{ matrix.rid }} native build" pwsh -NoProfile -File native/build-mupdf-windows.ps1 -Arch ${{ matrix.arch }}
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with: { name: "salpdf-mupdf-${{ matrix.rid }}", path: "native/build/${{ matrix.rid }}" }
 
       - name: Gate 6 (native size)
@@ -80,6 +80,6 @@ jobs:
             cat "$f" >> "$GITHUB_STEP_SUMMARY"
             python -c "import sys; t=open(sys.argv[1],encoding='utf-8').read(); print('::notice title=' + sys.argv[2] + '::' + t.replace('%','%25').replace('\r','').replace('\n','%0A'))" "$f" "$(basename "$f" .md) ${{ matrix.rid }}"
           done
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         if: always()
         with: { name: "bench-${{ matrix.rid }}", path: artifacts/spike-bench/*.md }

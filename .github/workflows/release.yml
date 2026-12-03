@@ -1,0 +1,135 @@
+# Copyright (C) 2026 Leo R Widodo
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Installers for 6 RIDs with Velopack (packaging/pack.sh):
+#   win-x64/arm64: Setup.exe   linux-x64/arm64: AppImage   osx-x64/arm64: .dmg + .pkg   (+ portable zips, update packages)
+# Every push that touches the app builds them as workflow artifacts (version <Version>-ci.<run>).
+# A tag v<semver> additionally uploads them to a DRAFT GitHub Release; the owner reviews and publishes it by hand.
+# Not signed yet: SignPath (Windows) and Apple Developer ID (macOS) come later (Q7).
+name: release
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+    branches: ["**"]
+    paths:
+      - "src/**"
+      - "native/**"
+      - "packaging/**"
+      - "Directory.*.props"
+      - "global.json"
+      - "dotnet-tools.json"
+      - ".github/workflows/release.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+env:
+  MUPDF_TAG: "1.28.7"
+  PYTHON_VERSION: "3.13.17"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+  AVALONIA_TELEMETRY_OPTOUT: "1"   # Avalonia.BuildServices build statistics (build time only)
+
+jobs:
+  version:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: v
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            version="${GITHUB_REF#refs/tags/v}"
+          else
+            base=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)
+            version="$base-ci.$GITHUB_RUN_NUMBER"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "::notice title=version::$version"
+
+  package:
+    needs: version
+    name: ${{ matrix.rid }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { rid: win-x64,     os: windows-latest,   arch: x64 }
+          - { rid: win-arm64,   os: windows-11-arm,   arch: arm64 }
+          - { rid: linux-x64,   os: ubuntu-24.04 }
+          - { rid: linux-arm64, os: ubuntu-24.04-arm }
+          - { rid: osx-x64,     os: macos-15-intel }
+          - { rid: osx-arm64,   os: macos-15 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "${{ env.PYTHON_VERSION }}" }
+      - uses: actions/setup-dotnet@v5
+        with: { global-json-file: global.json }
+
+      # The native engine only changes with the MuPDF tag, the C layer or its build scripts.
+      - id: native-cache
+        uses: actions/cache@v6
+        with:
+          path: native/build/${{ matrix.rid }}
+          key: salpdf-mupdf-${{ matrix.rid }}-${{ env.MUPDF_TAG }}-${{ hashFiles('native/shim/**', 'native/build-mupdf.sh', 'native/build-mupdf-windows.ps1') }}
+      - name: Build native engine (Linux, macOS)
+        if: steps.native-cache.outputs.cache-hit != 'true' && runner.os != 'Windows'
+        run: SALPDF_BUILD_ROOT="$RUNNER_TEMP/mupdf" bash native/ci-run-logged.sh "${{ matrix.rid }} native build" bash native/build-mupdf.sh
+      - name: Build native engine (Windows)
+        if: steps.native-cache.outputs.cache-hit != 'true' && runner.os == 'Windows'
+        run: SALPDF_BUILD_ROOT="$RUNNER_TEMP/mupdf" bash native/ci-run-logged.sh "${{ matrix.rid }} native build" pwsh -NoProfile -File native/build-mupdf-windows.ps1 -Arch ${{ matrix.arch }}
+
+      - name: Test with the native engine
+        env:
+          SALPDF_REQUIRE_MUPDF: "1"
+        run: |
+          bash native/ci-run-logged.sh "UI tests ${{ matrix.rid }}" dotnet test tests/SalPDF.UI.Tests -c Release -p:SalPdfMuPdfDir="$GITHUB_WORKSPACE/native/build/${{ matrix.rid }}"
+      - name: Package
+        run: bash native/ci-run-logged.sh "package ${{ matrix.rid }}" bash packaging/pack.sh "${{ matrix.rid }}" "${{ needs.version.outputs.version }}"
+      - name: Report
+        run: |
+          list=$(cd "artifacts/releases/${{ matrix.rid }}" && for f in *; do printf '%s: %s bytes%%0A' "$f" "$(wc -c < "$f" | tr -d ' ')"; done)
+          echo "::notice title=installers ${{ matrix.rid }} ${{ needs.version.outputs.version }}::$list"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: SalPDF-${{ needs.version.outputs.version }}-${{ matrix.rid }}
+          path: artifacts/releases/${{ matrix.rid }}
+          if-no-files-found: error
+
+  draft-release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [version, package]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with: { global-json-file: global.json }
+      - uses: actions/download-artifact@v8
+        with: { path: artifacts/releases, pattern: "SalPDF-*" }
+      - name: Upload to a draft GitHub Release (one Velopack channel per RID)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          dotnet tool restore
+          version="${{ needs.version.outputs.version }}"
+          pre=(); [[ "$version" == *-* ]] && pre=(--pre)
+          for dir in artifacts/releases/SalPDF-*; do
+            rid="${dir##*-${version}-}"
+            dotnet vpk upload github --outputDir "$dir" --channel "$rid" --repoUrl "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+              --token "$GH_TOKEN" --tag "v$version" --releaseName "SalPDF $version" --merge "${pre[@]}"
+          done
