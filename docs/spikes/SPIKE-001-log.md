@@ -104,3 +104,28 @@ Catatan kronologis selama spike berjalan. Hasil akhirnya dirangkum di `docs/adr/
   - Tidak perlu clang-python, yang justru menjadi kendala build di macOS dan Windows arm64. Cukup build C biasa MuPDF.
   - `LibraryImport` ramah AOT/trimming, dan string UTF-8 terkontrol di semua OS (menyelesaikan risiko ANSI di Windows).
   - Biaya: kode C sendiri yang harus dirawat saat MuPDF naik versi. API C MuPDF relatif stabil.
+
+### Langkah 5 — adopsi lapisan C (ADR-0001) dan build statis satu library
+- Keputusan pemilik project (2026-12-03): pakai lapisan C sendiri; binding SWIG dihapus. Lihat `docs/adr/0001-pdf-engine.md`.
+- Semua fitur F1–F13 dipindah ke `native/shim/salpdf_mupdf.c`: buka/buat, render, teks terstruktur + gambar + garis,
+  rotasi/hapus/pindah halaman, impor halaman antar dokumen (snapshot terdekripsi + `pdf_graft_mapped_page`, di-cache per
+  versi sumber), teks/watermark (Helvetica WinAnsi + ExtGState untuk opasitas), redaksi, metadata termasuk kunci halaman
+  lama `/SalPDFTextEdits`, simpan dengan AES-256 dan izin.
+- Sisi .NET: satu `MuPdfEngine` di atas `LibraryImport` (UTF-8), kunci per dokumen, `IsAotCompatible` → 0 peringatan
+  trim/AOT analyzer.
+- Build:
+  - Linux/macOS: `native/build-mupdf.sh` → `make libs` (statis, `-ffunction-sections -fdata-sections -fvisibility=hidden`
+    + flag TOFU) lalu satu `cc -shared` dengan `--gc-sections` dan version script (hanya `salpdf_*`; macOS
+    `-dead_strip` + `exported_symbols_list`).
+  - Windows: `native/build-mupdf-windows.ps1` → `mupdf.sln /t:libmupdf` (flag lewat `CL`, CRT statis lewat `_CL_=/MT`)
+    lalu `link /DLL /LTCG /OPT:REF /OPT:ICF`.
+  - Keluaran per RID: library + `BUILDINFO.txt` (tag/commit MuPDF, compiler, flag font, SHA-256 shim) + `SHA256SUMS`.
+- Hasil Linux x64 (WSL, 14 CPU):
+  - `libsalpdf_mupdf.so` **20,6 MB** (dulu 3 library ±68 MB, lalu ±29 MB), 25 simbol ekspor, `NEEDED` hanya libc/libm.
+  - Test kontrak MuPDF **13/13** (dengan `SALPDF_REQUIRE_MUPDF=1`).
+  - Gerbang 4: buka 600 hlm 1,26 ms; render pertama 15,7 ms; teks 672 hlm/dtk; memori +6,3 MB.
+  - Paralel 4 thread, 6 kali ukur: 3,22 / 2,01 / 2,94 / 2,33 / 2,91 / 2,31 → **median 2,62×** (PDFium median 0,88×).
+    Tetap berderau di WSL.
+  - Gerbang 5 fuzz 50 file: 0 crash, 0 timeout (24 terbuka, 26 ditolak dengan `PdfEngineException`).
+- Workflow `spike-pdf-engine.yml` ditulis ulang: satu job per RID (linux/osx/win × x64/arm64) yang membangun library native,
+  lalu menjalankan Gerbang 6, test kontrak, dan bench. Hasil per RID dicatat di langkah berikut.
