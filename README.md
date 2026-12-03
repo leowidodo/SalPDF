@@ -1,0 +1,32 @@
+# SalPDF
+
+SalPDF adalah aplikasi PDF desktop yang gratis dan open source untuk **Windows, Linux, dan macOS**. Android dan iOS menyusul.
+Semua dokumen diproses secara lokal dan tidak pernah diunggah.
+
+> **Status: tahap perencanaan.** Belum ada kode aplikasi. Lihat [rencana migrasi](docs/MIGRATION_PLAN.md).
+> Versi Windows sebelumnya (SalPDF 0.28, WPF) tetap tersedia secara terpisah sampai versi ini setara atau lebih baik.
+
+## Fitur yang direncanakan
+
+- Membuka, melihat, mencari, dan menyalin teks PDF
+- Mengatur halaman: putar, hapus, pindah, sisip, gabung (merge), pisah (split), ekstrak
+- Konversi PDF ↔ Word, Excel, PowerPoint, dan gambar, dengan akurasi yang diukur oleh benchmark otomatis
+- Password/enkripsi AES-256, watermark, edit teks, OCR lokal (Indonesia & Inggris)
+- Kemudian: kompres, redaksi, isi formulir, anotasi, tanda tangan, bandingkan PDF, batch
+
+## Teknologi
+
+.NET 10 · Avalonia UI · engine PDF MuPDF (AGPL-3.0, menunggu keputusan arsitektur) · Open XML SDK · Tesseract / ONNX Runtime · Velopack
+
+## Kualitas konversi
+
+Setiap perubahan engine konversi diuji dengan corpus dokumen di `tests/corpus` dan harus lolos *regression gate*:
+tidak boleh ada dokumen yang skornya memburuk. Lihat [§10 rencana](docs/MIGRATION_PLAN.md#10-benchmark-dan-regression-gate).
+
+## Privasi
+
+Tidak ada telemetri. Pengiriman contoh dokumen untuk perbaikan engine hanya terjadi atas persetujuan eksplisit pengguna.
+
+## Lisensi
+
+[GNU Affero General Public License v3.0](LICENSE). Hanya dependency dengan lisensi yang kompatibel dengan AGPL-3.0 yang dipakai.
