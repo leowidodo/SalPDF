@@ -16,12 +16,21 @@ Baca file ini di awal setiap sesi. Rencana lengkap ada di `docs/MIGRATION_PLAN.m
 
 ## 2. Keputusan yang sudah diambil
 
-- Produk gratis untuk umum, open source, lisensi **AGPL-3.0** (`LICENSE`).
+- Produk gratis untuk umum, open source, lisensi **AGPL-3.0** (`LICENSE`). Pemegang hak cipta: **Leo R Widodo, 2026**.
+  Pemegang hak cipta sudah setuju kode lama dirilis ulang sebagai AGPL-3.0 (Q2).
+- Header file sumber baru (varian `-only`/`-or-later` menunggu Q14, sementara `-or-later`):
+  ```csharp
+  // Copyright (C) 2026 Leo R Widodo
+  // SPDX-License-Identifier: AGPL-3.0-or-later
+  ```
+- **Jangan menyalin dari project lama:** `LICENSE`/`installer/License.rtf` (EULA proprietary) dan WiX `WixToolset.UI.wixext` (MS-RL,
+  tidak kompatibel dengan GPL). Gambar brand baru boleh dipakai setelah asal-usulnya dikonfirmasi (Q13). Audit lengkap ada di §2.4 rencana.
 - Hanya library/tool gratis dengan lisensi yang kompatibel dengan AGPL-3.0: MIT, Apache-2.0, BSD, MPL-2.0, LGPL, GPL-3.0, AGPL-3.0
   (OFL untuk font). **Tidak boleh ada library berbayar, trial, atau berlisensi non-komersial.**
-- Engine PDF utama: **MuPDF**. ⚠️ Paket NuGet **MuPDF.NET ≥ 3.28 berlisensi Artifex Community License (non-komersial),
-  sehingga DILARANG dipakai.** Status: menunggu keputusan Q1 di `docs/MIGRATION_PLAN.md` (rekomendasi: MuPDF C library
-  AGPL + binding sendiri di balik `IPdfEngine`; fallback PDFium). Jangan menambah paket engine sebelum Q1 diputuskan.
+- Engine PDF utama: **MuPDF**, di balik interface `IPdfEngine`. Keputusan Q1: uji coba terbatas waktu sesuai
+  `docs/spikes/SPIKE-001-pdf-engine.md`. Urutannya: MuPDF.NET resmi → binding sendiri (SWIG resmi dari MuPDF C, AGPL) → fallback PDFium.
+  ⚠️ **MuPDF.NET ≥ 3.2.6 (s.d. 4.1.2) berlisensi Artifex Community License (non-komersial), sehingga DILARANG dipakai.**
+  Engine final ditetapkan di `docs/adr/0001-pdf-engine.md` setelah spike. Sebelum itu, jangan menambah engine ke project produksi.
 - UI lintas platform: **Avalonia UI**.
 - Target sekarang: installer Windows (.exe/.msi), Linux (AppImage/.deb), macOS (.dmg), auto-update (Velopack),
   dibangun otomatis lewat GitHub Actions.
@@ -42,7 +51,14 @@ Baca file ini di awal setiap sesi. Rencana lengkap ada di `docs/MIGRATION_PLAN.m
 - Offline secara default. Tidak ada telemetri. Jaringan hanya untuk cek update (bisa dimatikan) dan "kirim contoh dokumen"
   yang **hanya aktif dengan persetujuan eksplisit pengguna** (UU PDP No. 27/2022). Tidak boleh ada pengumpulan dokumen diam-diam.
 - **Setiap fitur konversi wajib punya test dan masuk benchmark** (`tests/corpus` + `tests/SalPDF.Benchmark`).
-- Setiap laporan hasil konversi jelek dari pengguna (yang sudah diizinkan) ditambahkan ke corpus (`tests/corpus/_quarantine/` → kategori).
+- **Corpus dua tingkat (Q3/Q4):**
+  - `tests/corpus/` (**publik**, di repo, dijalankan CI): hanya dokumen buatan sendiri, domain publik, atau dataset publik dengan lisensi
+    yang mengizinkan. **Setiap dokumen wajib mencatat sumber & lisensi** (`meta.json`). **Tanpa data pribadi.**
+  - `tests/corpus-private/` (**privat**, di-gitignore, **tidak pernah di-commit/push**): dokumen nyata dan contoh pengguna yang sudah
+    memberi izin. Dijalankan lokal dengan aturan regression gate yang sama, dengan baseline & CHANGELOG sendiri.
+  - Ragu apakah sebuah dokumen boleh masuk corpus publik? Masukkan ke privat dan tanyakan ke pemilik project.
+- Setiap laporan hasil konversi jelek dari pengguna (yang sudah diizinkan) ditambahkan ke corpus **privat** (`_quarantine/` → kategori).
+  Laporan itu baru boleh masuk corpus publik jika pengguna mengizinkan publikasi dan dokumennya bebas data pribadi.
 - Jika ada keputusan penting yang tidak jelas, **tanya pemilik project**. Jangan menebak.
 
 ## 4. Regression gate (ATURAN WAJIB)
@@ -52,8 +68,8 @@ Prinsip: **tidak boleh ada yang memburuk.**
 1. Skor disimpan **per dokumen × per format output × per metrik** (teks, layout, tabel, font, komposit) di
    `tests/corpus/baseline.json`, bukan hanya rata-rata.
 2. Perubahan dinyatakan **GAGAL** jika salah satu terjadi:
-   - ada satu dokumen yang skornya turun **> 0,5%** (definisi persis: lihat Q8; sementara relatif, `baru < lama × 0,995`);
-   - dokumen yang sebelumnya skor **sempurna** tidak lagi sempurna;
+   - ada satu dokumen × format × metrik (termasuk komposit) dengan **`skor_baru < skor_lama × 0,995`** (relatif, keputusan Q8);
+   - dokumen yang sebelumnya skor **sempurna (1,0)** tidak lagi tepat 1,0;
    - **rata-rata salah satu kategori** dokumen turun;
    - dokumen di baseline gagal dikonversi atau hilang dari hasil;
    - toolchain (SDK, engine, LibreOffice, rules, model, font) berubah tanpa tercatat.
@@ -69,6 +85,8 @@ Prinsip: **tidak boleh ada yang memburuk.**
 8. **Kunci versi library, model, dan font** agar skor deterministik (SDK, paket, native, LibreOffice, model ONNX/Tesseract
    dengan SHA-256, font di `tests/fonts`).
 9. Laporan gate: dokumen naik/turun/tetap, dan render halaman berdampingan untuk dokumen yang berubah.
+10. Aturan ini berlaku identik untuk corpus publik (CI) **dan** corpus privat (lokal). Laporan corpus privat yang dicantumkan
+    di PR hanya berisi skor dan ID dokumen, tanpa isi dokumen atau render halaman.
 
 ## 5. Perintah (diisi saat fase 2 dimulai)
 
@@ -80,5 +98,7 @@ dotnet run --project tests/SalPDF.Benchmark -- --gate
 
 ## 6. Status
 
-- Fase 1 (analisis & perencanaan) selesai: `docs/MIGRATION_PLAN.md`.
-- **Fase 2 belum dimulai.** Tunggu persetujuan pemilik project dan jawaban pertanyaan Q1–Q12.
+- Fase 0/1 (analisis & perencanaan) selesai: `docs/MIGRATION_PLAN.md` (revisi 2).
+- Diputuskan: Q1 (spike engine), Q2 (relisensi AGPL, © Leo R Widodo), Q3/Q4 (corpus dua tingkat), Q8 (regresi relatif 0,995 + 1,0 tetap 1,0).
+- Menunggu persetujuan rekomendasi: Q5, Q6, Q7, Q9, Q10, Q11, Q12, Q13, Q14, Q15 (§13 rencana).
+- **Fase berikutnya (Fondasi + SPIKE-001) belum dimulai.** Tunggu persetujuan pemilik project.

@@ -1,11 +1,12 @@
 # SalPDF — Rencana Migrasi ke Lintas Platform (Fase 1: Analisis & Perencanaan)
 
-Tanggal: 2026-12-03 · Status: **DRAF, menunggu persetujuan pemilik project**
+Tanggal: 2026-12-03 · Status: **Revisi 2: Q1–Q4 dan Q8 sudah diputuskan. Rekomendasi Q5–Q7 dan Q9–Q13 menunggu persetujuan**
 Project lama (READ-ONLY): `D:\Project\Codex\PDFSoftware` · Project baru: `D:\Project\ClaudeCode\SalPDF`
+Hak cipta: © 2026 Leo R Widodo · Lisensi: AGPL-3.0
 
 > Dokumen ini hanya berisi analisis dan rencana. Belum ada kode aplikasi yang ditulis.
-> Beberapa keputusan penting **tidak bisa saya ambil sendiri**; lihat [§13 Pertanyaan](#13-pertanyaan-yang-butuh-keputusan-anda).
-> Yang paling penting adalah **Q1 (lisensi MuPDF.NET)**, karena temuannya bertentangan dengan keputusan awal.
+> Keputusan dan rekomendasi ada di [§13](#13-keputusan-dan-rekomendasi). Kriteria uji coba engine ada di
+> [`docs/spikes/SPIKE-001-pdf-engine.md`](spikes/SPIKE-001-pdf-engine.md).
 
 ---
 
@@ -23,7 +24,7 @@ Project lama (READ-ONLY): `D:\Project\Codex\PDFSoftware` · Project baru: `D:\Pr
 10. [Benchmark dan regression gate](#10-benchmark-dan-regression-gate)
 11. [Usulan fitur baru dan prioritas](#11-usulan-fitur-baru-dan-prioritas)
 12. [Risiko](#12-risiko)
-13. [Pertanyaan yang butuh keputusan Anda](#13-pertanyaan-yang-butuh-keputusan-anda)
+13. [Keputusan dan rekomendasi](#13-keputusan-dan-rekomendasi)
 14. [Roadmap bertahap](#14-roadmap-bertahap)
 
 ---
@@ -35,7 +36,7 @@ Project lama (READ-ONLY): `D:\Project\Codex\PDFSoftware` · Project baru: `D:\Pr
   Ini memudahkan porting.
 - Bagian Windows-only terkonsentrasi di `SalPDF.App`: WPF, COM **Office Interop** (Create PDF dari DOCX/PPTX/XLSX),
   `kernel32`/`user32` P/Invoke, Mutex + named pipe untuk single instance, `PrintDialog`, `ms-settings:`, `BitmapSource`/WIC untuk decode gambar.
-- **Temuan kritis — lisensi MuPDF.NET.** MuPDF.NET versi terbaru (3.28.x s.d. 4.1.2) di NuGet memakai
+- **Temuan kritis — lisensi MuPDF.NET.** MuPDF.NET versi 3.2.6 s.d. 4.1.2 (terbaru) di NuGet memakai
   **Artifex Community License v1**, yang **melarang penggunaan komersial**. Lisensi itu **tidak kompatibel dengan AGPL-3.0**,
   karena menambah larangan. Paket native-nya juga hanya untuk Windows x64/x86 dan Linux x64/arm64/arm.
   **Tidak ada macOS, Android, atau iOS.** Jadi keputusan "MuPDF.NET sebagai engine utama" tidak bisa dijalankan apa adanya.
@@ -110,6 +111,28 @@ PDFSoftware/
 | WiX Toolset | 6.0.2 | MSI | MS-RL | Windows saja (alat build) |
 
 Semua dependency lama berlisensi permisif. Semuanya kompatibel dengan AGPL-3.0, dan tidak ada library berbayar atau trial.
+
+### 2.4 Audit lisensi kode & aset pihak ketiga di project lama (untuk relisensi ke AGPL-3.0)
+
+Pemegang hak cipta kode lama, **Leo R Widodo**, sudah setuju merilis ulang kodenya sebagai AGPL-3.0 (keputusan Q2).
+Audit di bawah memeriksa bagian yang **bukan** milik pemegang hak cipta tersebut.
+
+| Item | Temuan | Status untuk AGPL | Tindakan |
+|---|---|---|---|
+| Kode C#/XAML di `src/`, `tests/`, `scripts/` | Tidak ditemukan atribusi, header lisensi asing, atau tanda salinan dari proyek lain (dicari: `copyright`, `licensed under`, `ported from`, `adapted from`, `stackoverflow`, URL selain namespace XML) | ✅ | Boleh disalin dan direfaktor dengan header AGPL baru |
+| Paket NuGet (Docnet/PDFium, PDFsharp, PdfPig, OpenXml, TesseractOCR, Serilog, xUnit) | MIT, Apache-2.0, BSD | ✅ | Apache-2.0 kompatibel dengan (A)GPLv3. Pertahankan NOTICE/atribusi |
+| `tessdata` `eng`/`ind` (tessdata_fast 4.1.0) | Apache-2.0 | ✅ | Boleh disalin (bukan dokumen pengguna). Hash SHA-256 tetap diverifikasi |
+| `licenses/` (teks Apache-2.0, BSD-2, MIT) | Teks lisensi standar | ✅ | Dipakai ulang di `THIRD-PARTY-NOTICES` |
+| **WiX `WixToolset.UI.wixext`** (dialog UI MSI) | **MS-RL**. Dialog dan biner custom action-nya ikut tertanam di MSI. FSF menilai MS-RL **tidak kompatibel dengan GPL** | ⚠️ | Tidak dipakai ulang. Installer baru memakai Velopack. Jika MSI wajib, buat tanpa WixUI extension atau dengan UI sendiri |
+| `installer/License.rtf` dan `LICENSE` lama | EULA proprietary "Free Use License" | ❌ untuk build baru | **Tidak disalin.** Diganti AGPL-3.0 |
+| Ikon/brand (`SalPDF.ico`, `SalPDF-256.png`, `SalPDF-Brand.png`, `installer/Assets`) | Dibuat oleh `tools/generate_brand_assets.py` dari file sumber "approved brand icon" yang **asalnya tidak tercatat** | ⚠️ | Perlu konfirmasi asal dan hak atas gambar sumber (Q13) |
+| `scripts/IconGenerator` | Menggambar huruf "S" dengan font **Segoe UI** (milik Microsoft) ke dalam ikon | ⚠️ (risiko kecil) | Di versi baru, ikon dibuat dengan font OFL (mis. Inter/Noto) atau langsung dari gambar brand |
+| Font UI "Segoe UI", "Segoe Fluent Icons/MDL2 Assets", "Segoe UI Symbol" | Hanya **direferensikan**, tidak dibundel. Font milik Microsoft dan hanya ada di Windows | ✅ secara lisensi, ❌ lintas platform | Ganti dengan font OFL yang dibundel (Inter/Noto Sans) + Fluent System Icons (MIT) |
+| VC++ Redistributable (dibutuhkan native Tesseract) | Pustaka sistem Microsoft, tidak dibundel | ✅ (pengecualian *System Library* GPL) | Tidak relevan lagi jika Tesseract dibangun ulang per RID |
+| Dokumen di `artifacts/`, `tmp/`, `output/`, `.codex-video-review/` | Hasil QA dan dokumen sumber, sebagian tampak data bisnis nyata | ❌ untuk corpus publik | Hanya boleh masuk **corpus privat** dengan izin per dokumen (Q3) |
+
+**Kesimpulan audit:** tidak ditemukan kode pihak ketiga yang tidak kompatibel di source yang akan disalin.
+Dua hal yang tidak ikut dibawa ke project baru: EULA lama dan WixUI extension (MS-RL). Satu hal perlu konfirmasi Anda: asal gambar brand (Q13).
 
 ---
 
@@ -298,7 +321,9 @@ Status: **✅ boleh** · **⚠️ boleh dengan syarat/cek** · **❌ tidak boleh
 | Library / Tool | Fungsi | Lisensi | Status | Catatan |
 |---|---|---|---|---|
 | **MuPDF (C library)** | Engine PDF utama (render, teks, edit, redaksi, enkripsi) | AGPL-3.0 (atau komersial) | ✅ | Kompatibel karena SalPDF juga AGPL. Binding C# dibangun dari repo resmi (SWIG `mupdfwrap`) atau shim C kecil + `LibraryImport`. Spike wajib (Q1) |
-| **MuPDF.NET (NuGet) ≥ 3.28** | Binding .NET Artifex | **Artifex Community License v1** (non-komersial) | ❌ | Menambah larangan penggunaan komersial, jadi tidak kompatibel dengan AGPL-3.0. Native hanya Win/Linux, tanpa macOS/mobile |
+| **MuPDF.NET (NuGet) ≥ 3.2.6** (s.d. 4.1.2) | Binding .NET Artifex | **Artifex Community License v1** (non-komersial) | ❌ | Menambah larangan penggunaan komersial, jadi tidak kompatibel dengan AGPL-3.0. Native hanya Win/Linux, tanpa macOS/mobile |
+| MuPDF.NET 2.0.2 | Binding .NET Artifex (lama) | AGPL-3.0 / komersial | ⚠️ | Lisensi OK, tetapi native harus dibangun sendiri dan versinya usang. Lihat SPIKE-001 |
+| Binding C# resmi MuPDF (SWIG, `mupdfwrap.py --csharp`) | Binding ke MuPDF C | AGPL-3.0 (bagian dari MuPDF) | ✅ | Kandidat utama spike |
 | PDFium (bblanchon/pdfium-binaries) | Alternatif/pembanding render | BSD-3 / Apache-2.0 | ✅ | Prebuilt untuk semua RID desktop + Android + iOS |
 | PdfPig | Ekstraksi teks (pembanding/fallback) | Apache-2.0 | ✅ | |
 | PDFsharp | Penulisan PDF (fallback) | MIT | ✅ | |
@@ -391,9 +416,16 @@ PDF ─► [1 Extract] ─► [2 Classify] ─► [3 Analyze] ─► [4 IR] ─�
 - Lokasi: `tests/corpus/<kategori>/<doc-id>/`. Kategori awal: `letter` (surat), `invoice` (faktur), `report` (laporan),
   `table` (tabel), `scan`, `slide`, `multicolumn` (multi-kolom), `form` (formulir), `mixed`.
 - Target awal: 10–20 dokumen per kategori (±120 dokumen), lalu bertambah dari laporan pengguna.
-- **Sumber dokumen yang boleh**: dokumen yang dibuat sendiri (sintetis), dokumen domain publik/berlisensi terbuka,
-  dan dokumen pengguna yang **sudah diizinkan dan dianonimkan**. Dokumen bisnis di `artifacts/` project lama **tidak** otomatis
-  dimasukkan (lihat Q3), karena repo ini publik.
+- **Dua tingkat corpus (keputusan Q3/Q4):**
+  - `tests/corpus/` (**publik**, di repo, dijalankan GitHub Actions): hanya dokumen buatan sendiri (sintetis), domain publik, atau
+    dataset publik yang lisensinya mengizinkan redistribusi. Setiap dokumen **wajib** mencatat `source` (URL/pembuat) dan `license`
+    (SPDX) di `meta.json`. **Tanpa data pribadi.**
+  - `tests/corpus-private/` (**privat**, di-gitignore, tidak pernah di-push): dokumen nyata, dokumen dari project lama (dipilih per dokumen),
+    dan contoh dari pengguna yang sudah memberi izin. Strukturnya sama (kategori/doc-id/golden/legacy), dengan `baseline.json` dan
+    `CHANGELOG.md` sendiri. Dijalankan lokal dengan `--corpus private` dan **aturan gate yang identik**.
+  - Setiap PR yang menyentuh engine konversi wajib lolos gate publik (CI) **dan** gate privat (lokal, hasil ringkas tanpa isi dokumen
+    dicantumkan di deskripsi PR).
+  - CI menolak file di `tests/corpus/` yang `meta.json`-nya tidak punya `source`/`license`, atau yang lisensinya di luar allowlist.
 - **Golden output** per dokumen: format netral yang bisa dibandingkan secara deterministik:
   `text.txt` (urutan baca benar), `layout.json` (blok + bbox + tipe), `tables.json` (struktur sel), `fonts.json` (gaya per span).
   File `.docx/.xlsx/.pptx` acuan bersifat opsional, sebagai referensi visual.
@@ -466,7 +498,7 @@ Skor disimpan **per dokumen × per format output × per metrik**, bukan hanya ra
 ### 10.3 Aturan GAGAL (salah satu cukup)
 
 1. Ada **satu** dokumen × format × metrik (termasuk komposit) yang turun **lebih dari 0,5%** dibanding baseline
-   (definisi persis "0,5%" ada di Q8. Usulan: relatif, `baru < lama × 0,995`).
+   (diputuskan Q8: relatif, gagal jika `baru < lama × 0,995`).
 2. Dokumen × format yang sebelumnya **sempurna (1,0)** tidak lagi 1,0, sekecil apa pun penurunannya.
 3. **Rata-rata kategori** × format mana pun turun (toleransi hanya untuk noise floating point, `1e-9`).
 4. Dokumen di baseline gagal dikonversi (exception/timeout), atau dokumen hilang dari hasil.
@@ -537,10 +569,10 @@ Skor disimpan **per dokumen × per format output × per metrik**, bukan hanya ra
 
 | # | Risiko | Kemungkinan | Dampak | Mitigasi |
 |---|---|---|---|---|
-| R1 | **MuPDF.NET tidak kompatibel dengan AGPL** (Artifex Community License) | Pasti | Tinggi | Jangan pakai paket NuGet itu. Pakai MuPDF C (AGPL) + binding sendiri, atau PDFium (Q1) |
+| R1 | **MuPDF.NET ≥ 3.2.6 tidak kompatibel dengan AGPL** (Artifex Community License) | Pasti | Tinggi | Jangan pakai paket NuGet itu. Pakai binding resmi SWIG dari MuPDF C (AGPL), atau PDFium (SPIKE-001) |
 | R2 | Membangun binding MuPDF untuk 8+ RID (termasuk iOS statis) lebih sulit dari perkiraan | Sedang | Tinggi | Spike 1–2 minggu di awal. `IPdfEngine` memungkinkan fallback ke PDFium + PdfPig + PDFsharp |
-| R3 | **Relisensi kode lama ke AGPL**: kode lama berlisensi proprietary "All rights reserved" dan dihasilkan dengan bantuan AI (Codex) | Sedang | Tinggi | Pemilik hak cipta harus mengonfirmasi bahwa dia berhak merelisensi (Q2) |
-| R4 | **Dokumen bisnis nyata di project lama** (`artifacts/`, `tmp/`: mis. dokumen disposal, stok gudang) bocor ke repo publik | Sedang | Tinggi (UU PDP, rahasia dagang) | Tidak menyalin dokumen apa pun tanpa izin eksplisit per dokumen. Corpus publik hanya sintetis/terbuka (Q3) |
+| R3 | Relisensi kode lama ke AGPL | Teratasi | — | Dikonfirmasi pemegang hak cipta (Q2). Audit pihak ketiga di §2.4: EULA lama & WixUI (MS-RL) tidak dibawa, asal gambar brand perlu konfirmasi (Q13) |
+| R4 | **Dokumen bisnis nyata** (project lama/pengguna) bocor ke repo publik | Sedang | Tinggi (UU PDP, rahasia dagang) | Corpus dua tingkat (Q3/Q4): dokumen nyata hanya di `tests/corpus-private/` (gitignore). CI memeriksa `meta.json` source/license di corpus publik. Hook pre-commit menolak file di luar `tests/corpus/` yang berekstensi dokumen |
 | R5 | Konversi baru lebih rendah dari versi lama untuk beberapa dokumen (konversi exact-layout lama visualnya sangat mirip) | Tinggi | Sedang | Skor legacy dijadikan lantai. Mode `Exact` tersedia. Rilis hanya jika semua kategori ≥ legacy |
 | R6 | Metrik tidak mencerminkan penilaian manusia | Sedang | Sedang | Kalibrasi bobot dengan penilaian manual 30 dokumen. Laporan render berdampingan wajib ditinjau |
 | R7 | Nondeterminisme render (font sistem, versi LibreOffice, antialiasing) membuat gate "flaky" | Tinggi tanpa mitigasi | Tinggi | Container terkunci, font dibundel, skor teks/tabel/IR bersifat struktural (tidak bergantung piksel), SSIM hanya dari renderer terkunci |
@@ -555,34 +587,94 @@ Skor disimpan **per dokumen × per format output × per metrik**, bukan hanya ra
 
 ---
 
-## 13. Pertanyaan yang butuh keputusan Anda
+## 13. Keputusan dan rekomendasi
 
-**Q1 — Engine PDF (BLOKER).** MuPDF.NET terbaru berlisensi Artifex Community License (non-komersial) dan tidak ada native macOS/mobile. Pilihan:
-- **(A) Rekomendasi**: MuPDF **C library (AGPL-3.0)** dengan binding C# yang kita bangun sendiri dari repo resmi untuk semua RID. Fitur dan kualitasnya sesuai keinginan awal (render, structured text, redaksi), tetapi butuh spike build 1–2 minggu. Jika spike gagal, kita kembali ke (B).
-- (B) PDFium (BSD/Apache, prebuilt untuk semua platform termasuk mobile) + PdfPig + PDFsharp. Risiko paling rendah dan lebih dekat dengan kode lama, tetapi ekstraksi teks dan redaksi lebih lemah.
-- (C) Mencari versi lama MuPDF.NET yang masih AGPL. **Tidak disarankan**: versi lama, tidak ada macOS/mobile, dan tidak mendapat perbaikan keamanan.
+Status: ✅ **diputuskan** pemilik project · 🟡 **rekomendasi**, menunggu persetujuan atau koreksi.
 
-**Q2 — Hak relisensi.** Kode lama berlisensi "SalPDF Free Use License — All rights reserved". Apakah Anda pemegang hak cipta penuh dan setuju kode yang disalin dari project lama dirilis ulang di bawah AGPL-3.0? Nama pemegang hak cipta apa yang ditulis di header (`Copyright (C) 2026 <nama>`)?
+### ✅ Q1 — Engine PDF
+Disetujui: uji coba dengan batas waktu. Urutannya: (1) evaluasi MuPDF.NET resmi, (2) binding sendiri jika MuPDF.NET tidak memadai,
+(3) fallback PDFium jika gagal. Kriteria lulus (lisensi, build & test di 3 OS, fitur inti, performa, stabilitas, distribusi) ada di
+[`docs/spikes/SPIKE-001-pdf-engine.md`](spikes/SPIKE-001-pdf-engine.md).
+**Catatan penting dari verifikasi:** semua MuPDF.NET ≥ 3.2.6 (sampai 4.1.2 terbaru) memakai Artifex Community License (non-komersial),
+sehingga **gagal di gerbang lisensi**, dan juga tidak menyediakan native macOS. Versi AGPL terakhir yang terkonfirmasi adalah 2.0.2,
+yang tidak membawa native. Karena itu spike praktis dimulai dari **binding C# resmi hasil SWIG dari source MuPDF (AGPL-3.0)**.
 
-**Q3 — Dokumen di project lama.** Ada ±332 dokumen di `artifacts/` dan `tmp/` (sebagian tampak dokumen bisnis nyata). Boleh dipakai? Usulan: **tidak dimasukkan ke repo publik**. Dokumen itu hanya dipakai lokal sebagai corpus privat (`tests/corpus-private/`, di-gitignore) untuk perbandingan legacy, sedangkan corpus publik dibuat sintetis.
+### ✅ Q2 — Hak relisensi
+Leo R Widodo adalah pemegang hak cipta seluruh kode lama dan setuju merilisnya ulang sebagai AGPL-3.0.
+Header file baru memakai: `Copyright (C) 2026 Leo R Widodo` + `SPDX-License-Identifier: AGPL-3.0-or-later`
+(lihat Q14 tentang "only" vs "or-later"). Audit kode/aset pihak ketiga ada di [§2.4](#24-audit-lisensi-kode--aset-pihak-ketiga-di-project-lama-untuk-relisensi-ke-agpl-30).
 
-**Q4 — Corpus publik atau privat?** Dokumen dari laporan pengguna: masuk repo publik (setelah anonimisasi dan izin), atau disimpan di repo/penyimpanan privat terpisah yang dijalankan CI (butuh secret)? Untuk v1, apakah cukup "paket laporan ZIP manual ke GitHub Issue" tanpa server?
+### ✅ Q3/Q4 — Corpus dua tingkat
+- **Corpus publik** `tests/corpus/` (di repo, dijalankan GitHub Actions): hanya dokumen buatan sendiri, domain publik, atau
+  dataset publik yang lisensinya mengizinkan. **Sumber dan lisensi setiap dokumen wajib dicatat** di `meta.json` dan `manifest.json`.
+  Dokumen berisi data pribadi **tidak boleh** masuk.
+- **Corpus privat** `tests/corpus-private/` (di-gitignore, tidak pernah masuk repo publik): dokumen nyata dan contoh pengguna yang sudah
+  memberi izin. Dijalankan lokal dengan **aturan regression gate yang sama**, dengan `baseline.json` dan `CHANGELOG.md` sendiri di folder itu.
+- Dokumen dari project lama hanya boleh masuk corpus privat, dan dipilih per dokumen.
+- 🟡 Rekomendasi tambahan: untuk v1, pengiriman contoh dokumen dari pengguna memakai **paket laporan ZIP lokal** yang dikirim manual
+  (email/Issue privat), tanpa server. Server unggah dipertimbangkan setelah 1.0.
 
-**Q5 — Office → PDF.** Pakai LibreOffice headless (harus diinstal pengguna terpisah, hasil bisa berbeda dari Office), tetap pakai Office COM sebagai plugin khusus Windows, atau keduanya?
+### ✅ Q8 — Definisi regresi
+Relatif: **gagal jika `skor_baru < skor_lama × 0,995`**, berlaku untuk setiap metrik dan komposit, per dokumen × format.
+Dokumen dengan skor **1,0 wajib tetap 1,0**.
 
-**Q6 — Format installer.** Apakah Windows cukup Setup.exe Velopack (dengan auto-update), atau MSI tetap wajib (misalnya untuk deployment kantor)? Apakah .deb wajib di rilis pertama?
+### 🟡 Q5 — Office → PDF
+**Rekomendasi: keduanya, lewat interface `IOfficeToPdfConverter`.**
+- Windows: jika Microsoft Office terpasang, pakai Office COM (port kode lama ke modul `Desktop.Windows`, hasil paling setia).
+- Semua OS: jika ada LibreOffice terpasang, pakai `soffice --headless --convert-to pdf` dalam proses terpisah dengan profil sementara.
+- Jika tidak ada keduanya: tampilkan pesan dan tautan unduhan LibreOffice. LibreOffice tidak dibundel, karena ukurannya ±300 MB.
+- Pengguna bisa memilih converter di Settings.
 
-**Q7 — Tanda tangan kode.** Apakah Anda punya atau mau membeli Apple Developer ID ($99/tahun) untuk notarisasi macOS? Untuk Windows: SignPath (gratis OSS, butuh pendaftaran) atau sertifikat sendiri? Siapa pemegang akun GitHub/organisasi untuk repo publik?
+### 🟡 Q6 — Format installer
+**Rekomendasi:**
+- Windows: **Setup.exe Velopack** (per-user, auto-update) sebagai jalur utama. MSI ditunda sampai ada kebutuhan deployment kantor.
+  Jika nanti dibutuhkan, MSI dibuat tanpa WixUI extension (MS-RL), atau memakai dukungan MSI Velopack jika sudah stabil saat itu.
+- Linux: **AppImage** (Velopack, auto-update) dan **.deb** (nfpm) di rilis 1.0. Versi .deb tidak auto-update sendiri, tetapi menampilkan
+  notifikasi versi baru. Repo APT ditunda.
+- macOS: .dmg berisi .app (lihat Q10). Auto-update lewat Velopack.
 
-**Q8 — Definisi "turun > 0,5%".** Relatif (`baru < lama × 0,995`, usulan saya) atau absolut 0,5 poin persentase (`baru < lama − 0,005`)? Berlaku untuk tiap metrik atau hanya komposit? Usulan saya: tiap metrik dan komposit.
+### 🟡 Q7 — Tanda tangan kode & akun
+**Rekomendasi:**
+- macOS: **beli Apple Developer ID ($99/tahun)** sebelum rilis 1.0. Tanpa notarisasi, Gatekeeper memblokir aplikasi dan pengalaman
+  pengguna awam buruk. Sebelum itu, rilis macOS diberi label *beta*.
+- Windows: daftar **SignPath Foundation** (gratis untuk OSS, butuh repo publik dengan riwayat). Sambil menunggu, rilis beta tanpa
+  tanda tangan dengan checksum SHA-256.
+- GitHub: buat **organisasi** (mis. `salpdf`) yang dimiliki akun Anda, bukan repo di akun pribadi. Ini memudahkan kolaborator,
+  CODEOWNERS, dan SignPath. Nama organisasi Anda yang menentukan.
 
-**Q9 — Cetak.** Cukup "kirim ke dialog cetak/viewer sistem" di Linux/macOS (dan dialog cetak Windows), atau perlu dialog cetak sendiri dengan pratinjau?
+### 🟡 Q9 — Cetak
+**Rekomendasi:** dialog cetak sendiri di Avalonia (pilih printer, rentang halaman, salinan, skala/fit, pratinjau), dengan backend per OS
+di balik `IPrintService`:
+- Windows: `System.Drawing.Printing.PrintDocument` (didukung di Windows), dengan halaman dirender oleh engine.
+- Linux/macOS: CUPS (`lpstat` untuk daftar printer, `lp` untuk mengirim PDF langsung, karena CUPS menerima PDF).
+- Mobile (nanti): API cetak bawaan Android/iOS.
 
-**Q10 — macOS universal.** .NET tidak menghasilkan app universal secara langsung (perlu menggabungkan dua publish dengan `lipo`). Universal tetap wajib, atau cukup dua .dmg terpisah (Apple Silicon & Intel) yang lebih sederhana dan andal?
+### 🟡 Q10 — macOS universal
+**Rekomendasi: dua .dmg terpisah (Apple Silicon arm64 & Intel x64) untuk 1.0.** Velopack mendukung kanal per-arsitektur, dan
+auto-update lebih sederhana. Universal binary (lipo) dipertimbangkan setelah 1.0 jika ada permintaan. Halaman unduhan mendeteksi arsitektur.
 
-**Q11 — Bahasa UI.** Versi lama berbahasa Inggris. Versi baru: Indonesia + Inggris (lokalisasi sejak awal)?
+### 🟡 Q11 — Bahasa UI
+**Rekomendasi: Indonesia + Inggris sejak awal** (resource `.resx`, tanpa teks hard-coded), mengikuti bahasa OS dan bisa diganti di Settings.
+Pesan log dan exception tetap berbahasa Inggris.
 
-**Q12 — Kompatibilitas data lama.** Perlu migrasi settings/recent files dari `%LocalAppData%\SalPDF` dan membaca metadata edit lama (`/SalPDFTextEdits`) di PDF yang pernah diedit versi lama? (Usulan: ya, baca saja.)
+### 🟡 Q12 — Kompatibilitas data lama
+**Rekomendasi: ya, satu arah (baca saja).**
+- Saat pertama kali dijalankan di Windows, impor settings dan recent files dari `%LocalAppData%\SalPDF\settings.json` lama. File lama tidak diubah.
+- Baca metadata `/SalPDFTextEdits` di PDF yang pernah diedit versi lama, untuk tampilan dan konversi. Format itu tidak ditulis lagi.
+
+### 🟡 Q13 — Gambar brand (baru)
+Ikon SalPDF dibuat dari file sumber "approved brand icon" yang asalnya tidak tercatat di project lama.
+**Rekomendasi:** konfirmasi bahwa Anda memegang hak atas gambar tersebut (buatan sendiri/desainer dengan pengalihan hak/generator
+yang mengizinkan). Gambar itu akan dirilis di bawah lisensi yang Anda pilih: CC BY-SA 4.0 atau ikut AGPL. Nama dan logo "SalPDF"
+sebaiknya dinyatakan sebagai merek (trademark) yang tidak ikut dilisensikan bebas, agar fork harus memakai nama lain.
+
+### 🟡 Q14 — AGPL-3.0-only atau AGPL-3.0-or-later (baru)
+**Rekomendasi: `AGPL-3.0-or-later`** (praktik umum FSF). Ini memungkinkan kompatibilitas dengan versi AGPL berikutnya tanpa perlu
+mengumpulkan izin semua kontributor. Pilih "only" jika Anda ingin kontrol penuh atas perubahan versi lisensi.
+
+### 🟡 Q15 — Kontribusi pihak luar (baru)
+**Rekomendasi: DCO (Developer Certificate of Origin, `Signed-off-by`)** untuk kontribusi eksternal, tanpa CLA. Ini ringan dan
+jelas asal-usulnya. Catatan: tanpa CLA, Anda tidak bisa melisensikan ulang kontribusi orang lain secara komersial di kemudian hari.
 
 ---
 
@@ -592,8 +684,8 @@ Kompleksitas: S (≤ 3 hari) · M (≤ 2 minggu) · L (≤ 1 bulan) · XL (> 1 b
 
 | Fase | Isi | Keluaran / kriteria selesai | Kompleksitas |
 |---|---|---|---|
-| **0 — Analisis** (fase ini) | Audit, rencana, CLAUDE.md, LICENSE, repo | Dokumen ini disetujui, Q1–Q12 dijawab | — |
-| **1 — Fondasi & spike engine** | Solution skeleton (project §7.2), `Directory.Packages.props`, lock file, CI build+test di 3 OS, license-check. **Spike Q1**: binding MuPDF untuk win/linux/mac x64+arm64 (render 1 halaman + ekstrak teks), ADR-0001 | CI hijau di 3 OS. ADR engine diputuskan dengan data | L |
+| **0 — Analisis** (selesai) | Audit, rencana, CLAUDE.md, LICENSE, repo | Q1–Q4, Q8 diputuskan. Q5–Q7, Q9–Q15 menunggu persetujuan | — |
+| **1 — Fondasi & spike engine** | Solution skeleton (project §7.2), `Directory.Packages.props`, lock file, CI build+test di 3 OS, license-check. **SPIKE-001** (maks. 10 hari kerja, kriteria di `docs/spikes/SPIKE-001-pdf-engine.md`): binding MuPDF resmi untuk 6 RID desktop + catatan kelayakan mobile, pembanding PDFium, ADR-0001 | CI hijau di 3 OS. ADR engine diputuskan dengan data | L |
 | **2 — Core PDF** | `IPdfEngine` + adapter. Port model sesi/halaman, buka/password, render dengan cache, rotate/delete/move/insert/merge/split/extract, simpan aman, enkripsi, watermark (vektor + flatten). Port 51 test lama + test baru | Semua operasi halaman lama lulus test di 3 OS | L |
 | **3 — Benchmark & gate (sebelum konversi!)** | `SalPDF.Benchmark`, scorer (teks/layout/tabel/font), corpus awal sintetis ±60 dokumen + golden, `tools/LegacyBaseline` (salinan beku konversi lama, runner Windows) → `legacy/`, `baseline.json`, laporan HTML + render berdampingan, workflow gate + ratchet + CODEOWNERS + branch protection | PR uji yang sengaja menurunkan skor **ditolak**. PR yang menaikkan skor membuat bot ratchet | L |
 | **4 — UI desktop Avalonia** | Viewer (scroll kontinu, zoom, thumbnail virtualized), tab, operasi halaman, dialog, single instance, settings, log, drag-and-drop, slideshow (termasuk zoom Ctrl+scroll dari daftar 0.29) | Paritas fitur viewer dengan versi lama di Win/Linux/macOS | L |

@@ -29,4 +29,8 @@ Tidak ada telemetri. Pengiriman contoh dokumen untuk perbaikan engine hanya terj
 
 ## Lisensi
 
-[GNU Affero General Public License v3.0](LICENSE). Hanya dependency dengan lisensi yang kompatibel dengan AGPL-3.0 yang dipakai.
+Copyright (C) 2026 Leo R Widodo.
+
+Program ini adalah perangkat lunak bebas di bawah [GNU Affero General Public License v3.0](LICENSE).
+Hanya dependency dengan lisensi yang kompatibel dengan AGPL-3.0 yang dipakai. Program ini didistribusikan dengan harapan bermanfaat,
+tetapi **TANPA JAMINAN APA PUN**. Lihat LICENSE untuk detailnya.
