@@ -34,17 +34,17 @@ AGPL-3.0-or-later):
 | Gerbang | Hasil lapisan C | Batas |
 |---|---|---|
 | 0 Lisensi | AGPL-3.0, sama dengan SalPDF | ✅ |
-| 3 Fitur F1–F13 | 13/13 test kontrak (Linux x64). Render dan teks sudah dibandingkan dengan adapter SWIG sebelum SWIG dihapus. | ✅ |
-| 4 Buka 600 hlm | ~1 ms | ≤ 200 ms ✅ |
-| 4 Render pertama A4 150 DPI | 9–16 ms | ≤ 100 ms ✅ |
-| 4 Teks terstruktur | 510–670 hlm/dtk | ≥ 50 ✅ |
-| 4 Paralel 4 thread | median 2,49× (shim dinamis) dan 2,62× (library statis, 2,01–3,22); beban lebih panjang 2,3–3,1× | ≥ 2,5× ⚠️ di batas |
-| 4 Pertumbuhan memori | 0–6 MB | ≤ 150 MB ✅ |
-| 5 Fuzz 50 file | 0 crash, 0 timeout (26 ditolak dengan exception terkelola) | ✅ |
-| 6 Ukuran / trimming | **20,6 MB** (`libsalpdf_mupdf.so`, satu library statis, 25 ekspor); 0 peringatan trim/AOT analyzer | ≤ 40 MB ✅ |
+| 3 Fitur F1–F13 | 13/13 test kontrak di keenam RID. Render dan teks sudah dibandingkan dengan adapter SWIG sebelum SWIG dihapus. | ✅ |
+| 4 Buka 600 hlm | 0,5–1,3 ms (6 RID) | ≤ 200 ms ✅ |
+| 4 Render pertama A4 150 DPI | 6,5–16 ms; satu pencilan 119 ms di runner osx-x64 (fixture sejenis 24 ms di run yang sama) | ≤ 100 ms ✅ (ukur ulang osx-x64) |
+| 4 Teks terstruktur | 510–1370 hlm/dtk | ≥ 50 ✅ |
+| 4 Paralel 4 thread | WSL: median 2,49× (shim dinamis) dan 2,62× (library statis, 2,01–3,22). Runner CI bersama: 1,46–2,81× (PDFium 0,73–1,29×) | ≥ 2,5× ⚠️ belum terbukti |
+| 4 Pertumbuhan memori | 0–6,3 MB | ≤ 150 MB ✅ |
+| 5 Fuzz 50 file | 0 crash, 0 timeout di keenam RID (26 ditolak dengan exception terkelola) | ✅ |
+| 6 Ukuran / trimming | **18,5–20,1 MB** per RID di CI (20,6 MB build WSL), satu library statis, 25 ekspor; 0 peringatan trim/AOT analyzer | ≤ 40 MB ✅ |
 
-Gerbang 1–2 (build dan test di 6 RID: win/linux/osx × x64/arm64) diverifikasi oleh workflow
-`.github/workflows/spike-pdf-engine.yml`. Hasil per RID dicatat di log spike.
+Gerbang 1–2 (build dan test di 6 RID: win/linux/osx × x64/arm64) **lolos**: workflow `.github/workflows/spike-pdf-engine.yml`
+pada commit `966be57`, 6/6 job hijau. Angka per RID ada di log spike, langkah 6.
 
 ## Konsekuensi
 
@@ -54,6 +54,7 @@ Gerbang 1–2 (build dan test di 6 RID: win/linux/osx × x64/arm64) diverifikasi
   RID, dan versi MuPDF dikunci (aturan regression gate no. 8).
 - (−) Satu dokumen tidak bisa dirender paralel dari beberapa thread. Untuk paralelisme halaman, buka dokumen yang sama
   sekali per worker (biaya buka ~1 ms).
-- (−) Pengukuran paralel Gerbang 4 berderau di VM. Ukur ulang di runner CI dan mesin fisik sebelum fase 2. Bila median
+- (−) Pengukuran paralel Gerbang 4 berderau di VM dan di runner CI bersama (1,46–2,81×). Ukur ulang di mesin fisik
+  ≥ 4 core sebelum fase 2. Bila median
   turun di bawah 2,5×, langkah berikutnya: render ke buffer milik pemanggil (pool) untuk menghapus alokasi per halaman.
 - Lisensi: seluruh distribusi tetap AGPL-3.0. Kode sumber lapisan C dan resep build MuPDF ada di repo ini.

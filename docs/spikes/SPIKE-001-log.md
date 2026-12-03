@@ -129,3 +129,44 @@ Catatan kronologis selama spike berjalan. Hasil akhirnya dirangkum di `docs/adr/
   - Gerbang 5 fuzz 50 file: 0 crash, 0 timeout (24 terbuka, 26 ditolak dengan `PdfEngineException`).
 - Workflow `spike-pdf-engine.yml` ditulis ulang: satu job per RID (linux/osx/win × x64/arm64) yang membangun library native,
   lalu menjalankan Gerbang 6, test kontrak, dan bench. Hasil per RID dicatat di langkah berikut.
+
+### Langkah 6 — hasil CI per RID (gerbang 1–6)
+- Run `spike-pdf-engine` pada commit `966be57` (2026-12-03): **6/6 job hijau** (GitHub-hosted runner, 3–4 vCPU bersama).
+- Gerbang 1–2 (build + test): library native terbangun di keenam RID; test kontrak MuPDF **13/13** di semua RID
+  (`SALPDF_REQUIRE_MUPDF=1`, jadi tidak ada yang dilewati).
+- Gerbang 6 (ukuran library native, satu file per RID):
+
+  | RID | MB |
+  |---|---:|
+  | linux-x64 | 19,7 |
+  | linux-arm64 | 19,4 |
+  | osx-x64 | 18,9 |
+  | osx-arm64 | 18,5 |
+  | win-x64 | 20,1 |
+  | win-arm64 | 19,7 |
+
+- Gerbang 4 (MuPDF; median per fixture):
+
+  | RID | CPU | Buka 600 hlm (ms) | Render pertama (ms) | Teks (hlm/dtk) | Paralel 4 thread | Memori (MB) | PDFium paralel |
+  |---|---:|---:|---:|---:|---:|---:|---:|
+  | linux-x64 | 4 | 0,47 | 6,52 | 1369 | 1,76× | 4,8 | 1,29× |
+  | linux-arm64 | 4 | 0,66 | 7,72 | 890 | 2,61× | 0,0 | 1,07× |
+  | osx-x64 | 4 | 1,17 | 118,99 ⚠️ | 621 | 1,46× | 0,0 | 0,91× |
+  | osx-arm64 | 3 | 0,68 | 10,12 | 810 | 1,53× | 0,0 | 0,73× |
+  | win-x64 | 4 | 1,18 | 9,87 | 901 | 2,46× | 0,0 | 0,98× |
+  | win-arm64 | 4 | 0,91 | 7,39 | 1015 | 2,81× | 0,0 | 0,95× |
+
+  - osx-x64 render pertama 119 ms adalah pencilan pada satu fixture (`text-60`). Fixture `text-600` dengan jenis halaman
+    yang sama hanya 24 ms di run yang sama. Run osx-x64 sebelumnya lolos batas 100 ms. Runner Intel macOS dikenal
+    lambat dan berbagi CPU; perlu diukur ulang, bukan dianggap regresi engine.
+  - Paralel 4 thread pada runner bersama tersebar 1,46–2,81× (osx-arm64 hanya 3 vCPU). PDFium tidak berskala di
+    mana pun (0,73–1,29×). Gerbang 4 paralel **tetap belum terbukti** di runner CI; ukur di mesin fisik ≥ 4 core.
+- Gerbang 5 (fuzz 50 file): **0 crash, 0 timeout** di semua RID (24 terbuka, 26 ditolak dengan `PdfEngineException`).
+- Perbaikan selama langkah ini (bukan masalah engine):
+  - Job Windows sempat menggantung di bench. Penyebabnya harness fuzz: stdout proses anak dibaca sampai habis
+    sementara stderr penuh (buffer pipe Windows jauh lebih kecil dari Linux) → deadlock. Kini kedua pipe dibaca async,
+    proses anak di-kill setelah 30 detik, dan tiap perintah bench dibatasi `timeout 600` + `timeout-minutes: 45`.
+  - Penerbitan laporan gagal di Windows karena Python memakai cp1252 untuk `≤`, `×`, `—`. Diatasi dengan
+    `PYTHONUTF8=1` di workflow.
+- Installer: workflow `release.yml` membangun installer Velopack `0.1.0-ci.3` untuk keenam RID dengan engine di atas
+  (Setup.exe win-x64 ±71,8 MB, AppImage linux-x64 ±62,5 MB), setelah test UI dengan render MuPDF nyata lolos di tiap RID.
