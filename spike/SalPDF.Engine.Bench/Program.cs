@@ -50,6 +50,7 @@ int Perf()
 
     foreach (var (name, path) in files)
     {
+        Progress($"open/render {name}");
         // Warm-up, then 5 measured trials (same method as the SalPDF 0.28 audit baseline).
         using (var warm = engine.Open(path)) warm.Render(0, 150);
         var open = new List<double>();
@@ -70,6 +71,7 @@ int Perf()
     }
 
     // Structured text throughput, single thread, 60-page text document.
+    Progress("structured text");
     using (var doc = engine.Open(files["text-60"]))
     {
         for (var i = 0; i < 5; i++) doc.ExtractText(i);
@@ -89,11 +91,14 @@ int Perf()
         });
         return sw.Elapsed.TotalMilliseconds;
     }
+    Progress("parallel 1 thread");
     RenderAll(1);
     var single = Median(Enumerable.Range(0, 3).Select(_ => RenderAll(1)).ToList());
+    Progress("parallel 4 threads");
     var quad = Median(Enumerable.Range(0, 3).Select(_ => RenderAll(4)).ToList());
     results["parallel.speedup4"] = single / quad;
 
+    Progress("memory");
     // Memory: render 600 pages sequentially, 10 repetitions; growth above steady state after the first pass.
     using (var process = Process.GetCurrentProcess())
     {
@@ -158,14 +163,23 @@ int Fuzz()
         var start = new ProcessStartInfo(exe) { RedirectStandardOutput = true, RedirectStandardError = true };
         if (Path.GetFileNameWithoutExtension(exe).Equals("dotnet", StringComparison.OrdinalIgnoreCase)) start.ArgumentList.Add(dll);
         foreach (var a in new[] { "worker", engineName, file }) start.ArgumentList.Add(a);
+        Console.Error.WriteLine($"[fuzz] {Path.GetFileName(file)} start");
         using var worker = Process.Start(start)!;
-        var output = worker.StandardOutput.ReadToEnd();
-        worker.StandardError.ReadToEnd();
+        // Read both pipes asynchronously: a blocking ReadToEnd would wait forever on a hung worker and defeat the timeout.
+        var stdout = worker.StandardOutput.ReadToEndAsync();
+        var stderr = worker.StandardError.ReadToEndAsync();
         var exited = worker.WaitForExit(30_000);
+        if (!exited)
+        {
+            worker.Kill(entireProcessTree: true);
+            worker.WaitForExit();
+        }
+        var output = stdout.Wait(5_000) ? stdout.Result.Trim() : "";
+        var errors = stderr.Wait(5_000) ? stderr.Result.Trim() : "";
         var outcome = !exited ? "timeout" : worker.ExitCode switch { 0 => "ok", 3 => "managed-error", _ => $"CRASH(exit {worker.ExitCode})" };
-        if (!exited) worker.Kill(true);
         outcomes[outcome] = outcomes.GetValueOrDefault(outcome) + 1;
-        Console.WriteLine($"{Path.GetFileName(file)}: {outcome} {output.Trim()}");
+        Console.WriteLine($"{Path.GetFileName(file)}: {outcome} {output}" +
+                          (outcome is "ok" or "managed-error" || errors.Length == 0 ? "" : $" | stderr: {errors.Split('\n')[0]}"));
     }
     var summary = string.Join(", ", outcomes.OrderBy(o => o.Key).Select(o => $"{o.Key}={o.Value}"));
     File.WriteAllText(Path.Combine(outDir, $"fuzz-{engineName}.md"),
@@ -193,6 +207,9 @@ int Worker(string file)
         return 3;
     }
 }
+
+// Progress on stderr (unbuffered) so a CI timeout shows the stage that hung.
+static void Progress(string stage) => Console.Error.WriteLine($"[perf] {DateTime.UtcNow:HH:mm:ss} {stage}");
 
 static double Median(List<double> values)
 {

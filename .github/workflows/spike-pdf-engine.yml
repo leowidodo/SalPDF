@@ -12,7 +12,14 @@ name: spike-pdf-engine
 on:
   workflow_dispatch:
   push:
-    branches: [spike/pdf-engine]
+    branches: ["**"]
+    paths:
+      - "native/**"
+      - "spike/**"
+      - "src/SalPDF.Engine.*/**"
+      - "global.json"
+      - "Directory.*.props"
+      - ".github/workflows/spike-pdf-engine.yml"
 
 permissions:
   contents: read
@@ -69,11 +76,15 @@ jobs:
 
       - name: Gate 4 & 5 benchmarks
         if: always()
+        timeout-minutes: 45
         run: |
           dotnet build spike/SalPDF.Engine.Bench -c Release -p:SalPdfMuPdfDir="$GITHUB_WORKSPACE/native/build/${{ matrix.rid }}"
+          bench=spike/SalPDF.Engine.Bench/bin/Release/net10.0/SalPDF.Engine.Bench.dll
+          # A hang must surface as a failed stage with its progress log, not as a cancelled job.
+          limit=(); command -v timeout >/dev/null && limit=(timeout 600)
           for e in pdfium mupdf; do
-            bash native/ci-run-logged.sh "perf $e ${{ matrix.rid }}" dotnet run -c Release --no-build --project spike/SalPDF.Engine.Bench -- perf $e artifacts/spike-bench || true
-            bash native/ci-run-logged.sh "fuzz $e ${{ matrix.rid }}" dotnet run -c Release --no-build --project spike/SalPDF.Engine.Bench -- fuzz $e artifacts/spike-bench || true
+            bash native/ci-run-logged.sh "perf $e ${{ matrix.rid }}" "${limit[@]}" dotnet "$bench" perf $e artifacts/spike-bench || true
+            bash native/ci-run-logged.sh "fuzz $e ${{ matrix.rid }}" "${limit[@]}" dotnet "$bench" fuzz $e artifacts/spike-bench || true
           done
           for f in artifacts/spike-bench/*.md; do
             [ -f "$f" ] || continue
