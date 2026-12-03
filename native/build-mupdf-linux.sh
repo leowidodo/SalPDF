@@ -20,6 +20,18 @@ echo "mupdf commit: $(git rev-parse HEAD)"
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -q -U pip libclang swig setuptools
+# Minimal `unzip -q -d DIR FILE` shim when unzip is not installed (MuPDF's docx template step needs it).
+if ! command -v unzip >/dev/null; then
+  cat > .venv/bin/unzip <<'PYEOF'
+#!/usr/bin/env python3
+import sys, zipfile
+args = [a for a in sys.argv[1:] if a != "-q"]
+dest = args[args.index("-d") + 1] if "-d" in args else "."
+archive = [a for a in args if a not in ("-d", dest)][0]
+zipfile.ZipFile(archive).extractall(dest)
+PYEOF
+  chmod +x .venv/bin/unzip
+fi
 echo "libclang $(pip show libclang | awk '/^Version/{print $2}'), swig $(swig -version | awk '/Version/{print $3}')"
 # m: libmupdf.so, 0: C++ source, 1: libmupdfcpp.so, 2: SWIG C# source, 3: compile SWIG glue
 python scripts/mupdfwrap.py -d build/shared-release -b -j "$(nproc)" --csharp m0123
