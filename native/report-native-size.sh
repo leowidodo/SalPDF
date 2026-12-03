@@ -8,7 +8,7 @@ set -euo pipefail
 dir="$1"; rid="$2"
 total=0; lines=""
 for f in "$dir"/*; do
-  case "$f" in *.cs|*SHA256SUMS) continue ;; esac
+  case "$f" in *.cs|*SHA256SUMS|*BUILDINFO.txt) continue ;; esac
   [ -f "$f" ] || continue
   size=$(wc -c < "$f" | tr -d ' ')
   total=$((total + size))

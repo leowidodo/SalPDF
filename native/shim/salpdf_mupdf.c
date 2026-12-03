@@ -1,18 +1,28 @@
 // Copyright (C) 2026 Leo R Widodo
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
-// SPIKE-001 experiment: a thin C layer over the MuPDF C API (AGPL-3.0).
-// Every document owns an independent fz_context created WITHOUT locks and WITHOUT cloning, so documents on
-// different threads share no MuPDF state at all (no FZ_LOCK_ALLOC / FZ_LOCK_GLYPHCACHE contention).
-// Rule: a document (and therefore its context) is used by one thread at a time; the managed side locks per document.
+// salpdf_mupdf: the thin C layer between SalPDF (.NET, LibraryImport) and the MuPDF C API (AGPL-3.0).
+// See docs/adr/0001-pdf-engine.md.
 //
-// Text is returned as one flat little-endian record stream per page instead of ~20 P/Invoke calls per character:
-//   font  : int32 4, int32 index, int32 style, int32 nameLength, utf8 name bytes   (emitted before first use)
-//   block : int32 1, float x0, y0, x1, y1
-//   line  : int32 2, float x0, y0, x1, y1
-//   char  : int32 3, int32 codepoint, float x0, y0, x1, y1, float size, uint32 argb, int32 fontIndex, int32 flags
+// Threading model: every document owns an independent fz_context created WITHOUT locks and WITHOUT cloning, so
+// documents on different threads share no MuPDF state. A document (and its context) must be used by one thread at a
+// time; the managed side holds a lock per document. Pages from another document are imported through a PDF snapshot
+// of the source that is reopened inside the destination's context (cached per source key).
+//
+// Conventions: functions return SAL_OK (0) / SAL_ERROR (1) / SAL_PASSWORD (2) unless documented otherwise; on error
+// salpdf_last_error() describes the failure. Strings are UTF-8. Coordinates are MuPDF page space (points, origin top-left,
+// /Rotate applied).
+//
+// Page record stream returned by salpdf_stext (native-endian, 4-byte fields):
+//   font   : 4, index, style, nameLength, utf8 name bytes (padded to 4)  -- emitted before first use
+//   block  : 1, x0, y0, x1, y1                                            -- text block
+//   line   : 2, x0, y0, x1, y1
+//   char   : 3, codepoint, x0, y0, x1, y1, size, argb, fontIndex, flags
+//   image  : 5, x0, y0, x1, y1, pixelWidth, pixelHeight                  -- with FZ_STEXT_PRESERVE_IMAGES
+//   vector : 6, x0, y0, x1, y1, flags, argb                              -- with FZ_STEXT_COLLECT_VECTORS
 
 #include <mupdf/fitz.h>
+#include <mupdf/pdf.h>
 #include <string.h>
 
 #if defined(_WIN32)
@@ -22,14 +32,20 @@
 #endif
 
 #define SAL_STORE_SIZE (64u << 20)
+#define SAL_MAX_FONTS 256
 
-enum { SAL_OK = 0, SAL_ERROR = 1, SAL_PASSWORD = 2 };
+enum { SAL_OK = 0, SAL_ERROR = 1, SAL_PASSWORD = 2, SAL_NOT_PDF = 3 };
 enum { SAL_STYLE_BOLD = 1, SAL_STYLE_ITALIC = 2, SAL_STYLE_MONO = 4, SAL_STYLE_SERIF = 8 };
 
 typedef struct sal_doc
 {
 	fz_context *ctx;
 	fz_document *doc;
+	pdf_document *pdf; /* NULL for non-PDF documents (images, ...) */
+	/* import cache (pages from another document) */
+	unsigned long long import_key;
+	pdf_document *import_doc;
+	pdf_graft_map *import_map;
 	char error[512];
 } sal_doc;
 
@@ -37,6 +53,22 @@ static void sal_set_error(sal_doc *d, const char *message)
 {
 	fz_strlcpy(d->error, message ? message : "unknown error", sizeof d->error);
 }
+
+static int sal_fail(sal_doc *d)
+{
+	sal_set_error(d, fz_caught_message(d->ctx));
+	return SAL_ERROR;
+}
+
+static int sal_require_pdf(sal_doc *d)
+{
+	if (d->pdf) return 1;
+	sal_set_error(d, "operation needs a PDF document");
+	return 0;
+}
+
+/* ------------------------------------------------------------------------------------------------------------------ */
+/* lifetime                                                                                                           */
 
 SAL_API const char *salpdf_version(void)
 {
@@ -48,23 +80,66 @@ SAL_API const char *salpdf_last_error(sal_doc *d)
 	return d ? d->error : "";
 }
 
-SAL_API sal_doc *salpdf_open(const char *path_utf8, const char *password, int *status, char *error, int error_length)
+static sal_doc *sal_new(fz_context *ctx)
+{
+	sal_doc *d = fz_malloc_struct(ctx, sal_doc);
+	d->ctx = ctx;
+	return d;
+}
+
+static void sal_drop_import(sal_doc *d)
+{
+	pdf_drop_graft_map(d->ctx, d->import_map);
+	pdf_drop_document(d->ctx, d->import_doc);
+	d->import_map = NULL;
+	d->import_doc = NULL;
+	d->import_key = 0;
+}
+
+static void sal_free(sal_doc *d)
+{
+	fz_context *ctx = d->ctx;
+	sal_drop_import(d);
+	fz_drop_document(ctx, d->doc);
+	fz_free(ctx, d);
+	fz_drop_context(ctx);
+}
+
+static fz_context *sal_new_context(char *error, int error_length)
 {
 	fz_context *ctx = fz_new_context(NULL, NULL, SAL_STORE_SIZE);
+	if (!ctx)
+	{
+		if (error && error_length > 0) fz_strlcpy(error, "cannot create MuPDF context", error_length);
+		return NULL;
+	}
+	fz_try(ctx)
+		fz_register_document_handlers(ctx);
+	fz_catch(ctx)
+	{
+		if (error && error_length > 0) fz_strlcpy(error, fz_caught_message(ctx), error_length);
+		fz_drop_context(ctx);
+		return NULL;
+	}
+	return ctx;
+}
+
+SAL_API sal_doc *salpdf_open(const char *path_utf8, const char *password, int *status, char *error, int error_length)
+{
+	fz_context *ctx = sal_new_context(error, error_length);
 	sal_doc *d = NULL;
 	int result = SAL_OK;
 	if (!ctx)
 	{
 		*status = SAL_ERROR;
-		if (error && error_length > 0) fz_strlcpy(error, "cannot create MuPDF context", error_length);
 		return NULL;
 	}
+	fz_var(d);
 	fz_try(ctx)
 	{
-		fz_register_document_handlers(ctx);
-		d = fz_malloc_struct(ctx, sal_doc);
-		d->ctx = ctx;
+		d = sal_new(ctx);
 		d->doc = fz_open_document(ctx, path_utf8);
+		d->pdf = pdf_specifics(ctx, d->doc);
 		if (fz_needs_password(ctx, d->doc) && (!password || !fz_authenticate_password(ctx, d->doc, password)))
 			result = SAL_PASSWORD;
 	}
@@ -76,26 +151,48 @@ SAL_API sal_doc *salpdf_open(const char *path_utf8, const char *password, int *s
 	*status = result;
 	if (result != SAL_OK)
 	{
-		if (d)
-		{
-			fz_drop_document(ctx, d->doc);
-			fz_free(ctx, d);
-		}
-		fz_drop_context(ctx);
+		if (d) sal_free(d);
+		else fz_drop_context(ctx);
 		return NULL;
 	}
 	return d;
 }
 
+SAL_API sal_doc *salpdf_create(int *status, char *error, int error_length)
+{
+	fz_context *ctx = sal_new_context(error, error_length);
+	sal_doc *d = NULL;
+	if (!ctx)
+	{
+		*status = SAL_ERROR;
+		return NULL;
+	}
+	fz_var(d);
+	fz_try(ctx)
+	{
+		d = sal_new(ctx);
+		d->pdf = pdf_create_document(ctx);
+		d->doc = (fz_document *)d->pdf;
+	}
+	fz_catch(ctx)
+	{
+		if (error && error_length > 0) fz_strlcpy(error, fz_caught_message(ctx), error_length);
+		*status = SAL_ERROR;
+		if (d) sal_free(d);
+		else fz_drop_context(ctx);
+		return NULL;
+	}
+	*status = SAL_OK;
+	return d;
+}
+
 SAL_API void salpdf_close(sal_doc *d)
 {
-	fz_context *ctx;
-	if (!d) return;
-	ctx = d->ctx;
-	fz_drop_document(ctx, d->doc);
-	fz_free(ctx, d);
-	fz_drop_context(ctx);
+	if (d) sal_free(d);
 }
+
+/* ------------------------------------------------------------------------------------------------------------------ */
+/* document info                                                                                                      */
 
 SAL_API int salpdf_page_count(sal_doc *d)
 {
@@ -105,6 +202,21 @@ SAL_API int salpdf_page_count(sal_doc *d)
 	fz_catch(d->ctx)
 		sal_set_error(d, fz_caught_message(d->ctx));
 	return count;
+}
+
+/* 1 = encrypted, 0 = not, -1 = error */
+SAL_API int salpdf_is_encrypted(sal_doc *d)
+{
+	char buf[64];
+	int n = -1;
+	fz_try(d->ctx)
+		n = fz_lookup_metadata(d->ctx, d->doc, FZ_META_ENCRYPTION, buf, sizeof buf);
+	fz_catch(d->ctx)
+	{
+		sal_set_error(d, fz_caught_message(d->ctx));
+		return -1;
+	}
+	return n > 0 && strcmp(buf, "None") != 0 ? 1 : 0;
 }
 
 SAL_API int salpdf_page_bounds(sal_doc *d, int page_number, float *x0, float *y0, float *x1, float *y1)
@@ -123,15 +235,58 @@ SAL_API int salpdf_page_bounds(sal_doc *d, int page_number, float *x0, float *y0
 	fz_always(ctx)
 		fz_drop_page(ctx, page);
 	fz_catch(ctx)
-	{
-		sal_set_error(d, fz_caught_message(ctx));
-		result = SAL_ERROR;
-	}
+		result = sal_fail(d);
 	return result;
 }
 
+/* Metadata by MuPDF key ("info:Title", "format", ...). Returns bytes needed incl. terminator, -1 if absent, -2 on error. */
+SAL_API int salpdf_get_metadata(sal_doc *d, const char *key, char *buf, int size)
+{
+	int n = -2;
+	fz_try(d->ctx)
+		n = fz_lookup_metadata(d->ctx, d->doc, key, buf, size > 0 ? (size_t)size : 0);
+	fz_catch(d->ctx)
+		sal_set_error(d, fz_caught_message(d->ctx));
+	return n;
+}
+
+SAL_API int salpdf_set_metadata(sal_doc *d, const char *key, const char *value)
+{
+	int result = SAL_OK;
+	fz_try(d->ctx)
+		fz_set_metadata(d->ctx, d->doc, key, value);
+	fz_catch(d->ctx)
+		result = sal_fail(d);
+	return result;
+}
+
+/* Text value of a key in the page dictionary (e.g. legacy /SalPDFTextEdits). Same return convention as get_metadata. */
+SAL_API int salpdf_get_page_string(sal_doc *d, int page_number, const char *key, char *buf, int size)
+{
+	int n = -2;
+	if (!sal_require_pdf(d)) return -2;
+	fz_try(d->ctx)
+	{
+		pdf_obj *value = pdf_dict_gets(d->ctx, pdf_lookup_page_obj(d->ctx, d->pdf, page_number), key);
+		if (!value)
+			n = -1;
+		else
+		{
+			const char *text = pdf_to_text_string(d->ctx, value);
+			n = (int)strlen(text) + 1;
+			if (buf && size > 0) fz_strlcpy(buf, text, (size_t)size);
+		}
+	}
+	fz_catch(d->ctx)
+		sal_set_error(d, fz_caught_message(d->ctx));
+	return n;
+}
+
+/* ------------------------------------------------------------------------------------------------------------------ */
+/* rendering                                                                                                          */
+
 /* Renders a page (with annotations) to a BGR pixmap on white, exactly like fz_new_pixmap_from_page (no alpha).
-   Returns the pixmap (*components = 3); free with salpdf_pixmap_drop. */
+   Returns the pixmap; free with salpdf_pixmap_drop. */
 SAL_API fz_pixmap *salpdf_render(sal_doc *d, int page_number, float dpi,
 	int *width, int *height, int *stride, int *components, unsigned char **samples)
 {
@@ -178,6 +333,9 @@ SAL_API void salpdf_pixmap_drop(sal_doc *d, fz_pixmap *pix)
 	fz_drop_pixmap(d->ctx, pix);
 }
 
+/* ------------------------------------------------------------------------------------------------------------------ */
+/* structured text, images, vectors                                                                                   */
+
 static void put_rect(fz_context *ctx, fz_buffer *buf, int tag, fz_rect r)
 {
 	float v[4] = { r.x0, r.y0, r.x1, r.y1 };
@@ -185,9 +343,77 @@ static void put_rect(fz_context *ctx, fz_buffer *buf, int tag, fz_rect r)
 	fz_append_data(ctx, buf, v, sizeof v);
 }
 
-#define SAL_MAX_FONTS 256
+static int font_index(fz_context *ctx, fz_buffer *buf, fz_font **fonts, int *count, fz_font *font)
+{
+	int i, style = 0;
+	const char *name;
+	size_t n;
+	if (!font) return -1;
+	for (i = 0; i < *count; i++)
+		if (fonts[i] == font) return i;
+	if (*count >= SAL_MAX_FONTS) return -1;
+	name = fz_font_name(ctx, font);
+	n = name ? strlen(name) : 0;
+	if (fz_font_is_bold(ctx, font)) style |= SAL_STYLE_BOLD;
+	if (fz_font_is_italic(ctx, font)) style |= SAL_STYLE_ITALIC;
+	if (fz_font_is_monospaced(ctx, font)) style |= SAL_STYLE_MONO;
+	if (fz_font_is_serif(ctx, font)) style |= SAL_STYLE_SERIF;
+	fonts[*count] = font;
+	fz_append_int32_le(ctx, buf, 4);
+	fz_append_int32_le(ctx, buf, *count);
+	fz_append_int32_le(ctx, buf, style);
+	fz_append_int32_le(ctx, buf, (int)n);
+	if (n) fz_append_data(ctx, buf, name, n);
+	while (n++ % 4) fz_append_byte(ctx, buf, 0);
+	return (*count)++;
+}
 
-/* Structured text of one page as a record stream (see header). Free with salpdf_buffer_drop. */
+static void put_blocks(fz_context *ctx, fz_buffer *buf, fz_stext_block *block, fz_font **fonts, int *font_count)
+{
+	for (; block; block = block->next)
+	{
+		if (block->type == FZ_STEXT_BLOCK_TEXT)
+		{
+			fz_stext_line *line;
+			put_rect(ctx, buf, 1, block->bbox);
+			for (line = block->u.t.first_line; line; line = line->next)
+			{
+				fz_stext_char *ch;
+				put_rect(ctx, buf, 2, line->bbox);
+				for (ch = line->first_char; ch; ch = ch->next)
+				{
+					int font = font_index(ctx, buf, fonts, font_count, ch->font);
+					fz_rect r = fz_rect_from_quad(ch->quad);
+					float v[5] = { r.x0, r.y0, r.x1, r.y1, ch->size };
+					fz_append_int32_le(ctx, buf, 3);
+					fz_append_int32_le(ctx, buf, ch->c);
+					fz_append_data(ctx, buf, v, sizeof v);
+					fz_append_int32_le(ctx, buf, (int)ch->argb);
+					fz_append_int32_le(ctx, buf, font);
+					fz_append_int32_le(ctx, buf, ch->flags);
+				}
+			}
+		}
+		else if (block->type == FZ_STEXT_BLOCK_IMAGE)
+		{
+			put_rect(ctx, buf, 5, block->bbox);
+			fz_append_int32_le(ctx, buf, block->u.i.image ? block->u.i.image->w : 0);
+			fz_append_int32_le(ctx, buf, block->u.i.image ? block->u.i.image->h : 0);
+		}
+		else if (block->type == FZ_STEXT_BLOCK_VECTOR)
+		{
+			put_rect(ctx, buf, 6, block->bbox);
+			fz_append_int32_le(ctx, buf, (int)block->u.v.flags);
+			fz_append_int32_le(ctx, buf, (int)block->u.v.argb);
+		}
+		else if (block->type == FZ_STEXT_BLOCK_STRUCT && block->u.s.down)
+		{
+			put_blocks(ctx, buf, block->u.s.down->first_block, fonts, font_count);
+		}
+	}
+}
+
+/* Page record stream (see header). flags = fz_stext_options.flags. Free with salpdf_buffer_drop. */
 SAL_API fz_buffer *salpdf_stext(sal_doc *d, int page_number, int flags, unsigned char **data, size_t *length,
 	float *page_width, float *page_height)
 {
@@ -203,7 +429,6 @@ SAL_API fz_buffer *salpdf_stext(sal_doc *d, int page_number, int flags, unsigned
 	fz_try(ctx)
 	{
 		fz_stext_options options = { 0 };
-		fz_stext_block *block;
 		fz_rect bounds;
 		options.flags = flags;
 		page = fz_load_page(ctx, d->doc, page_number);
@@ -212,48 +437,7 @@ SAL_API fz_buffer *salpdf_stext(sal_doc *d, int page_number, int flags, unsigned
 		*page_height = bounds.y1 - bounds.y0;
 		text = fz_new_stext_page_from_page(ctx, page, &options);
 		buf = fz_new_buffer(ctx, 64 * 1024);
-		for (block = text->first_block; block; block = block->next)
-		{
-			fz_stext_line *line;
-			if (block->type != FZ_STEXT_BLOCK_TEXT) continue;
-			put_rect(ctx, buf, 1, block->bbox);
-			for (line = block->u.t.first_line; line; line = line->next)
-			{
-				fz_stext_char *ch;
-				put_rect(ctx, buf, 2, line->bbox);
-				for (ch = line->first_char; ch; ch = ch->next)
-				{
-					int font_index = -1, i;
-					fz_rect r = fz_rect_from_quad(ch->quad);
-					float v[5] = { r.x0, r.y0, r.x1, r.y1, ch->size };
-					for (i = 0; i < font_count; i++)
-						if (fonts[i] == ch->font) { font_index = i; break; }
-					if (font_index < 0 && font_count < SAL_MAX_FONTS && ch->font)
-					{
-						const char *name = fz_font_name(ctx, ch->font);
-						int style = 0;
-						size_t n = name ? strlen(name) : 0;
-						if (fz_font_is_bold(ctx, ch->font)) style |= SAL_STYLE_BOLD;
-						if (fz_font_is_italic(ctx, ch->font)) style |= SAL_STYLE_ITALIC;
-						if (fz_font_is_monospaced(ctx, ch->font)) style |= SAL_STYLE_MONO;
-						if (fz_font_is_serif(ctx, ch->font)) style |= SAL_STYLE_SERIF;
-						font_index = font_count;
-						fonts[font_count++] = ch->font;
-						fz_append_int32_le(ctx, buf, 4);
-						fz_append_int32_le(ctx, buf, font_index);
-						fz_append_int32_le(ctx, buf, style);
-						fz_append_int32_le(ctx, buf, (int)n);
-						if (n) fz_append_data(ctx, buf, name, n);
-					}
-					fz_append_int32_le(ctx, buf, 3);
-					fz_append_int32_le(ctx, buf, ch->c);
-					fz_append_data(ctx, buf, v, sizeof v);
-					fz_append_int32_le(ctx, buf, (int)ch->argb);
-					fz_append_int32_le(ctx, buf, font_index);
-					fz_append_int32_le(ctx, buf, ch->flags);
-				}
-			}
-		}
+		put_blocks(ctx, buf, text->first_block, fonts, &font_count);
 		*length = fz_buffer_storage(ctx, buf, data);
 	}
 	fz_always(ctx)
@@ -275,8 +459,333 @@ SAL_API void salpdf_buffer_drop(sal_doc *d, fz_buffer *buf)
 	fz_drop_buffer(d->ctx, buf);
 }
 
-/* Bold flag of a stext char as defined by this MuPDF build (so the managed side need not hard-code it). */
-SAL_API int salpdf_stext_bold_flag(void)
+/* Constants of this MuPDF build, so the managed side never hard-codes them. */
+SAL_API int salpdf_constant(int which)
 {
-	return FZ_STEXT_BOLD;
+	switch (which)
+	{
+	case 0: return FZ_STEXT_BOLD;
+	case 1: return FZ_STEXT_PRESERVE_IMAGES;
+	case 2: return FZ_STEXT_COLLECT_VECTORS;
+	case 3: return FZ_STEXT_VECTOR_IS_STROKED;
+	case 4: return FZ_STEXT_VECTOR_IS_RECTANGLE;
+	default: return 0;
+	}
+}
+
+/* ------------------------------------------------------------------------------------------------------------------ */
+/* page editing                                                                                                       */
+
+SAL_API int salpdf_get_rotation(sal_doc *d, int page_number, int *degrees)
+{
+	int result = SAL_OK;
+	if (!sal_require_pdf(d)) return SAL_NOT_PDF;
+	fz_try(d->ctx)
+	{
+		pdf_obj *page = pdf_lookup_page_obj(d->ctx, d->pdf, page_number);
+		int value = pdf_to_int(d->ctx, pdf_dict_get_inheritable(d->ctx, page, PDF_NAME(Rotate)));
+		*degrees = ((value % 360) + 360) % 360;
+	}
+	fz_catch(d->ctx)
+		result = sal_fail(d);
+	return result;
+}
+
+SAL_API int salpdf_set_rotation(sal_doc *d, int page_number, int degrees)
+{
+	int result = SAL_OK;
+	if (!sal_require_pdf(d)) return SAL_NOT_PDF;
+	fz_try(d->ctx)
+	{
+		pdf_obj *page = pdf_lookup_page_obj(d->ctx, d->pdf, page_number);
+		pdf_dict_put_int(d->ctx, page, PDF_NAME(Rotate), ((degrees / 90 % 4) + 4) % 4 * 90);
+	}
+	fz_catch(d->ctx)
+		result = sal_fail(d);
+	return result;
+}
+
+SAL_API int salpdf_delete_page(sal_doc *d, int page_number)
+{
+	int result = SAL_OK;
+	if (!sal_require_pdf(d)) return SAL_NOT_PDF;
+	fz_try(d->ctx)
+		pdf_delete_page(d->ctx, d->pdf, page_number);
+	fz_catch(d->ctx)
+		result = sal_fail(d);
+	return result;
+}
+
+SAL_API int salpdf_move_page(sal_doc *d, int from, int to)
+{
+	fz_context *ctx = d->ctx;
+	pdf_obj *page = NULL;
+	int result = SAL_OK;
+	if (!sal_require_pdf(d)) return SAL_NOT_PDF;
+	fz_var(page);
+	fz_try(ctx)
+	{
+		page = pdf_keep_obj(ctx, pdf_lookup_page_obj(ctx, d->pdf, from));
+		pdf_delete_page(ctx, d->pdf, from);
+		pdf_insert_page(ctx, d->pdf, to, page);
+	}
+	fz_always(ctx)
+		pdf_drop_obj(ctx, page);
+	fz_catch(ctx)
+		result = sal_fail(d);
+	return result;
+}
+
+/* Decrypted PDF snapshot of the whole document, used to import its pages into another document. */
+SAL_API fz_buffer *salpdf_snapshot(sal_doc *d, unsigned char **data, size_t *length)
+{
+	fz_context *ctx = d->ctx;
+	fz_buffer *buf = NULL;
+	fz_output *out = NULL;
+	if (!sal_require_pdf(d)) return NULL;
+	fz_var(buf);
+	fz_var(out);
+	fz_try(ctx)
+	{
+		pdf_write_options options = pdf_default_write_options;
+		options.do_encrypt = PDF_ENCRYPT_NONE;
+		buf = fz_new_buffer(ctx, 64 * 1024);
+		out = fz_new_output_with_buffer(ctx, buf);
+		pdf_write_document(ctx, d->pdf, out, &options);
+		fz_close_output(ctx, out);
+		*length = fz_buffer_storage(ctx, buf, data);
+	}
+	fz_always(ctx)
+		fz_drop_output(ctx, out);
+	fz_catch(ctx)
+	{
+		fz_drop_buffer(ctx, buf);
+		sal_set_error(d, fz_caught_message(ctx));
+		return NULL;
+	}
+	return buf;
+}
+
+/* Imports page source_page of a snapshot (salpdf_snapshot of another document) at index `to` (-1 = append).
+   The snapshot is reopened in this document's context and cached while `source_key` stays the same. */
+SAL_API int salpdf_import_page(sal_doc *d, unsigned long long source_key, const unsigned char *data, size_t length,
+	int source_page, int to)
+{
+	fz_context *ctx = d->ctx;
+	fz_buffer *buf = NULL;
+	fz_stream *stm = NULL;
+	int result = SAL_OK;
+	if (!sal_require_pdf(d)) return SAL_NOT_PDF;
+	fz_var(buf);
+	fz_var(stm);
+	fz_try(ctx)
+	{
+		if (!d->import_doc || d->import_key != source_key)
+		{
+			sal_drop_import(d);
+			buf = fz_new_buffer_from_copied_data(ctx, data, length);
+			stm = fz_open_buffer(ctx, buf);
+			d->import_doc = pdf_open_document_with_stream(ctx, stm);
+			d->import_map = pdf_new_graft_map(ctx, d->pdf);
+			d->import_key = source_key;
+		}
+		pdf_graft_mapped_page(ctx, d->import_map, to, d->import_doc, source_page);
+	}
+	fz_always(ctx)
+	{
+		fz_drop_stream(ctx, stm);
+		fz_drop_buffer(ctx, buf);
+	}
+	fz_catch(ctx)
+	{
+		sal_drop_import(d);
+		result = sal_fail(d);
+	}
+	return result;
+}
+
+/* ------------------------------------------------------------------------------------------------------------------ */
+/* content                                                                                                            */
+
+static pdf_obj *sub_dict(fz_context *ctx, pdf_obj *parent, pdf_obj *key)
+{
+	pdf_obj *dict = pdf_dict_get(ctx, parent, key);
+	return dict ? dict : pdf_dict_put_dict(ctx, parent, key, 2);
+}
+
+static void unique_name(fz_context *ctx, pdf_obj *dict, const char *prefix, char *out, size_t size)
+{
+	int i;
+	for (i = 1; ; i++)
+	{
+		fz_snprintf(out, size, "%s%d", prefix, i);
+		if (!pdf_dict_gets(ctx, dict, out)) return;
+	}
+}
+
+static fz_buffer *ascii_buffer(fz_context *ctx, const char *s)
+{
+	fz_buffer *buf = fz_new_buffer(ctx, strlen(s) + 1);
+	fz_try(ctx)
+		fz_append_string(ctx, buf, s);
+	fz_catch(ctx)
+	{
+		fz_drop_buffer(ctx, buf);
+		fz_rethrow(ctx);
+	}
+	return buf;
+}
+
+/* Appends text (UTF-8, rendered with Helvetica/WinAnsi; unsupported characters become '?') with its baseline origin
+   at (x, y) in page space. The existing content is wrapped in q/Q so its graphics state cannot leak. */
+SAL_API int salpdf_add_text(sal_doc *d, int page_number, const char *text_utf8, float x, float y, float size,
+	float r, float g, float b, float opacity)
+{
+	fz_context *ctx = d->ctx;
+	pdf_page *page = NULL;
+	pdf_obj *font = NULL, *gs = NULL, *array = NULL, *prefix = NULL, *suffix = NULL;
+	fz_buffer *ops = NULL, *tmp = NULL;
+	int result = SAL_OK;
+	if (!sal_require_pdf(d)) return SAL_NOT_PDF;
+	fz_var(page); fz_var(font); fz_var(gs); fz_var(array); fz_var(prefix); fz_var(suffix); fz_var(ops); fz_var(tmp);
+	fz_try(ctx)
+	{
+		pdf_document *doc = d->pdf;
+		pdf_obj *page_obj = pdf_lookup_page_obj(ctx, doc, page_number);
+		pdf_obj *resources, *contents;
+		fz_rect mediabox;
+		fz_matrix ctm;
+		fz_point origin;
+		char font_name[32], gs_name[32];
+		const char *s = text_utf8;
+
+		page = pdf_load_page(ctx, doc, page_number);
+		pdf_page_transform(ctx, page, &mediabox, &ctm);
+		origin = fz_transform_point(fz_make_point(x, y), fz_invert_matrix(ctm));
+
+		resources = pdf_dict_get_inheritable(ctx, page_obj, PDF_NAME(Resources));
+		if (resources)
+			pdf_dict_put(ctx, page_obj, PDF_NAME(Resources), resources);
+		else
+			resources = pdf_dict_put_dict(ctx, page_obj, PDF_NAME(Resources), 4);
+
+		font = pdf_add_new_dict(ctx, doc, 4);
+		pdf_dict_put(ctx, font, PDF_NAME(Type), PDF_NAME(Font));
+		pdf_dict_put(ctx, font, PDF_NAME(Subtype), PDF_NAME(Type1));
+		pdf_dict_put_name(ctx, font, PDF_NAME(BaseFont), "Helvetica");
+		pdf_dict_put(ctx, font, PDF_NAME(Encoding), PDF_NAME(WinAnsiEncoding));
+		unique_name(ctx, sub_dict(ctx, resources, PDF_NAME(Font)), "SalF", font_name, sizeof font_name);
+		pdf_dict_puts(ctx, sub_dict(ctx, resources, PDF_NAME(Font)), font_name, font);
+
+		gs = pdf_new_dict(ctx, doc, 2);
+		pdf_dict_put_real(ctx, gs, PDF_NAME(ca), opacity);
+		pdf_dict_put_real(ctx, gs, PDF_NAME(CA), opacity);
+		unique_name(ctx, sub_dict(ctx, resources, PDF_NAME(ExtGState)), "SalGS", gs_name, sizeof gs_name);
+		pdf_dict_puts(ctx, sub_dict(ctx, resources, PDF_NAME(ExtGState)), gs_name, gs);
+
+		ops = fz_new_buffer(ctx, 256);
+		fz_append_printf(ctx, ops, "Q q /%s gs %g %g %g rg BT /%s %g Tf %g %g Td (", gs_name, r, g, b, font_name, size,
+			origin.x, origin.y);
+		while (*s)
+		{
+			int rune, c;
+			s += fz_chartorune(&rune, s);
+			c = fz_windows_1252_from_unicode(rune);
+			if (c < 0) c = '?';
+			if (c == '(' || c == ')' || c == '\\') fz_append_printf(ctx, ops, "\\%c", c);
+			else if (c >= 32 && c < 127) fz_append_byte(ctx, ops, c);
+			else fz_append_printf(ctx, ops, "\\%03o", c);
+		}
+		fz_append_string(ctx, ops, ") Tj ET Q\n");
+
+		tmp = ascii_buffer(ctx, "q\n");
+		prefix = pdf_add_stream(ctx, doc, tmp, NULL, 0);
+		suffix = pdf_add_stream(ctx, doc, ops, NULL, 0);
+
+		contents = pdf_dict_get(ctx, page_obj, PDF_NAME(Contents));
+		array = pdf_new_array(ctx, doc, 4);
+		pdf_array_push(ctx, array, prefix);
+		if (pdf_is_array(ctx, contents))
+		{
+			int i, n = pdf_array_len(ctx, contents);
+			for (i = 0; i < n; i++) pdf_array_push(ctx, array, pdf_array_get(ctx, contents, i));
+		}
+		else if (contents)
+			pdf_array_push(ctx, array, contents);
+		pdf_array_push(ctx, array, suffix);
+		pdf_dict_put(ctx, page_obj, PDF_NAME(Contents), array);
+	}
+	fz_always(ctx)
+	{
+		pdf_drop_obj(ctx, font); pdf_drop_obj(ctx, gs); pdf_drop_obj(ctx, array);
+		pdf_drop_obj(ctx, prefix); pdf_drop_obj(ctx, suffix);
+		fz_drop_buffer(ctx, ops); fz_drop_buffer(ctx, tmp);
+		fz_drop_page(ctx, (fz_page *)page);
+	}
+	fz_catch(ctx)
+		result = sal_fail(d);
+	return result;
+}
+
+/* True redaction: removes text under the area, pixelates covered image parts and draws a black box. */
+SAL_API int salpdf_redact(sal_doc *d, int page_number, float x0, float y0, float x1, float y1)
+{
+	fz_context *ctx = d->ctx;
+	pdf_page *page = NULL;
+	pdf_annot *annot = NULL;
+	int result = SAL_OK;
+	if (!sal_require_pdf(d)) return SAL_NOT_PDF;
+	fz_var(page);
+	fz_var(annot);
+	fz_try(ctx)
+	{
+		pdf_redact_options options = { 0 };
+		page = pdf_load_page(ctx, d->pdf, page_number);
+		annot = pdf_create_annot(ctx, page, PDF_ANNOT_REDACT);
+		pdf_set_annot_rect(ctx, annot, fz_make_rect(x0, y0, x1, y1));
+		options.black_boxes = 1;
+		options.image_method = PDF_REDACT_IMAGE_PIXELS;
+		options.line_art = PDF_REDACT_LINE_ART_NONE;
+		options.text = PDF_REDACT_TEXT_REMOVE;
+		pdf_redact_page(ctx, d->pdf, page, &options);
+	}
+	fz_always(ctx)
+	{
+		pdf_drop_annot(ctx, annot);
+		fz_drop_page(ctx, (fz_page *)page);
+	}
+	fz_catch(ctx)
+		result = sal_fail(d);
+	return result;
+}
+
+/* ------------------------------------------------------------------------------------------------------------------ */
+/* save                                                                                                               */
+
+/* encrypt: 0 = keep/none, 1 = AES-256 with the given passwords and PDF /P permissions value. */
+SAL_API int salpdf_save(sal_doc *d, const char *path_utf8, int compress, int garbage, int encrypt, int permissions,
+	const char *user_password, const char *owner_password)
+{
+	int result = SAL_OK;
+	if (!sal_require_pdf(d)) return SAL_NOT_PDF;
+	fz_try(d->ctx)
+	{
+		pdf_write_options options = pdf_default_write_options;
+		options.do_compress = compress;
+		options.do_compress_images = compress;
+		options.do_compress_fonts = compress;
+		options.do_use_objstms = compress;
+		options.do_garbage = garbage;
+		if (encrypt)
+		{
+			options.do_encrypt = PDF_ENCRYPT_AES_256;
+			options.permissions = permissions;
+			fz_strlcpy(options.upwd_utf8, user_password ? user_password : "", sizeof options.upwd_utf8);
+			fz_strlcpy(options.opwd_utf8, owner_password ? owner_password : "", sizeof options.opwd_utf8);
+		}
+		pdf_save_document(d->ctx, d->pdf, path_utf8, &options);
+	}
+	fz_catch(d->ctx)
+		result = sal_fail(d);
+	return result;
 }
