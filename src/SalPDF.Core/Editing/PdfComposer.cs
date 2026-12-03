@@ -1,0 +1,196 @@
+// Copyright (C) 2026 Leo R Widodo
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using System.Globalization;
+using System.Security.Cryptography;
+using SalPDF.Engine;
+
+namespace SalPDF.Core.Editing;
+
+/// <summary>
+/// Writes new PDF files from page references: save, merge, extract and split. Everything runs off the calling
+/// thread and reports progress (0-1) per page. Output is written to a temporary file next to the destination
+/// and moved over it only when complete, so a failed or cancelled save never leaves a damaged file, and a
+/// document can be saved over one of its own sources.
+/// </summary>
+public static class PdfComposer
+{
+    /// <summary>Lists the pages of <paramref name="source"/>. Throws <see cref="PdfPasswordException"/> when its password is missing or wrong.</summary>
+    public static Task<IReadOnlyList<PageReference>> ReadPagesAsync(IPdfEngine engine, PdfSource source,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(engine);
+        ArgumentNullException.ThrowIfNull(source);
+        return Task.Run<IReadOnlyList<PageReference>>(() =>
+        {
+            using var document = engine.Open(source.Path, source.Password);
+            return [.. Enumerable.Range(0, document.PageCount).Select(i => new PageReference(source, i))];
+        }, cancellationToken);
+    }
+
+    /// <summary>Writes <paramref name="pages"/> to <paramref name="destination"/>, encrypted with AES-256 when
+    /// <paramref name="openPassword"/> is given.</summary>
+    public static Task WriteAsync(IPdfEngine engine, IReadOnlyList<PageReference> pages, string destination,
+        string? openPassword = null, IProgress<double>? progress = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(engine);
+        ArgumentNullException.ThrowIfNull(pages);
+        ArgumentException.ThrowIfNullOrWhiteSpace(destination);
+        var snapshot = pages.ToArray();
+        return Task.Run(() =>
+        {
+            using var sources = new SourceCache(engine);
+            Write(engine, sources, snapshot, destination, openPassword,
+                progress is null ? null : done => progress.Report((double)done / snapshot.Length), cancellationToken);
+        }, cancellationToken);
+    }
+
+    /// <summary>Joins all pages of <paramref name="sources"/>, in order, into one file.</summary>
+    public static async Task MergeAsync(IPdfEngine engine, IReadOnlyList<PdfSource> sources, string destination,
+        IProgress<double>? progress = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(sources);
+        if (sources.Count == 0) throw new ArgumentException("Choose at least one file to merge.", nameof(sources));
+        var pages = new List<PageReference>();
+        foreach (var source in sources)
+            pages.AddRange(await ReadPagesAsync(engine, source, cancellationToken).ConfigureAwait(false));
+        await WriteAsync(engine, pages, destination, null, progress, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Writes the pages at <paramref name="indices"/> (zero-based, in the given order) to one file.</summary>
+    public static Task ExtractAsync(IPdfEngine engine, IReadOnlyList<PageReference> pages, IEnumerable<int> indices,
+        string destination, IProgress<double>? progress = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(pages);
+        ArgumentNullException.ThrowIfNull(indices);
+        var selected = indices.Select(i => (uint)i < (uint)pages.Count ? pages[i]
+            : throw new ArgumentOutOfRangeException(nameof(indices), i, "Page index is outside the document.")).ToArray();
+        return WriteAsync(engine, selected, destination, null, progress, cancellationToken);
+    }
+
+    /// <summary>Writes every page to its own file <c>{baseName}-page-001.pdf</c>, ... in <paramref name="outputDirectory"/>.</summary>
+    public static Task<IReadOnlyList<string>> SplitEveryPageAsync(IPdfEngine engine, IReadOnlyList<PageReference> pages,
+        string outputDirectory, string baseName, IProgress<double>? progress = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(pages);
+        var groups = Enumerable.Range(0, pages.Count).Select(i => (IReadOnlyList<int>)[i]).ToArray();
+        return SplitAsync(engine, pages, groups, outputDirectory,
+            i => string.Create(CultureInfo.InvariantCulture, $"{baseName}-page-{i + 1:000}.pdf"), progress, cancellationToken);
+    }
+
+    /// <summary>Writes one file <c>{baseName}-part-01.pdf</c>, ... per range of <paramref name="ranges"/>
+    /// (for example <c>"1-3, 5"</c>, see <see cref="PageRangeParser"/>).</summary>
+    public static Task<IReadOnlyList<string>> SplitByRangesAsync(IPdfEngine engine, IReadOnlyList<PageReference> pages,
+        string ranges, string outputDirectory, string baseName, IProgress<double>? progress = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(pages);
+        var groups = PageRangeParser.ParseGroups(ranges, pages.Count);
+        return SplitAsync(engine, pages, groups, outputDirectory,
+            i => string.Create(CultureInfo.InvariantCulture, $"{baseName}-part-{i + 1:00}.pdf"), progress, cancellationToken);
+    }
+
+    private static Task<IReadOnlyList<string>> SplitAsync(IPdfEngine engine, IReadOnlyList<PageReference> pages,
+        IReadOnlyList<IReadOnlyList<int>> groups, string outputDirectory, Func<int, string> fileName,
+        IProgress<double>? progress, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(engine);
+        ArgumentException.ThrowIfNullOrWhiteSpace(outputDirectory);
+        if (pages.Count == 0) throw new InvalidOperationException("The document has no pages.");
+        var snapshot = pages.ToArray();
+        return Task.Run<IReadOnlyList<string>>(() =>
+        {
+            Directory.CreateDirectory(outputDirectory);
+            var total = groups.Sum(g => g.Count);
+            var written = 0;
+            var outputs = new List<string>(groups.Count);
+            using var sources = new SourceCache(engine); // each source is opened once for all parts
+            for (var i = 0; i < groups.Count; i++)
+            {
+                var path = Path.Combine(outputDirectory, fileName(i));
+                var before = written;
+                Write(engine, sources, [.. groups[i].Select(index => snapshot[index])], path, null,
+                    progress is null ? null : done => progress.Report((double)(before + done) / total), cancellationToken);
+                written += groups[i].Count;
+                outputs.Add(path);
+            }
+            return outputs;
+        }, cancellationToken);
+    }
+
+    private static void Write(IPdfEngine engine, SourceCache sources, PageReference[] pages, string destination,
+        string? openPassword, Action<int>? pageWritten, CancellationToken cancellationToken)
+    {
+        if (pages.Length == 0) throw new InvalidOperationException("A PDF must contain at least one page.");
+        var fullDestination = Path.GetFullPath(destination);
+        var directory = Path.GetDirectoryName(fullDestination) ?? throw new ArgumentException("Invalid output path.", nameof(destination));
+        Directory.CreateDirectory(directory);
+        var temporary = Path.Combine(directory, $".{Path.GetFileName(fullDestination)}.{Guid.NewGuid():N}.tmp");
+        try
+        {
+            using (var output = engine.CreateEmpty())
+            {
+                for (var i = 0; i < pages.Length; i++)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    var page = pages[i];
+                    var source = sources.Get(page.Source);
+                    if ((uint)page.SourcePageIndex >= (uint)source.PageCount)
+                        throw new PdfEngineException($"{page.Source.Path} no longer has page {page.SourcePageIndex + 1}.");
+                    output.InsertPageFrom(source, page.SourcePageIndex, i);
+                    if (page.Rotation != 0)
+                        output.SetPageRotation(i, PageReference.Normalize(output.GetPageRotation(i) + page.Rotation));
+                    pageWritten?.Invoke(i + 1);
+                }
+                cancellationToken.ThrowIfCancellationRequested();
+                output.Save(temporary, new PdfSaveOptions
+                {
+                    // AES-256 (PDF 2.0 security handler). The owner password is random: SalPDF only offers an open password.
+                    Encryption = string.IsNullOrEmpty(openPassword) ? null
+                        : new PdfEncryption(openPassword, RandomNumberGenerator.GetHexString(32), PdfPermissions.All),
+                });
+            }
+            // A source that is being replaced is closed first: on Windows an open file cannot be overwritten.
+            sources.Close(fullDestination);
+            File.Move(temporary, fullDestination, overwrite: true);
+        }
+        finally
+        {
+            if (File.Exists(temporary)) File.Delete(temporary);
+        }
+    }
+
+    /// <summary>Open source documents, keyed by <see cref="PdfSource"/> instance.</summary>
+    private sealed class SourceCache(IPdfEngine engine) : IDisposable
+    {
+        private readonly Dictionary<PdfSource, IPdfDocument> _open = [];
+
+        public IPdfDocument Get(PdfSource source)
+        {
+            if (!_open.TryGetValue(source, out var document))
+            {
+                document = engine.Open(source.Path, source.Password);
+                _open.Add(source, document);
+            }
+            return document;
+        }
+
+        /// <summary>Closes every source stored at <paramref name="path"/> (case-insensitive, to be safe on every file system).</summary>
+        public void Close(string path)
+        {
+            foreach (var source in _open.Keys.Where(s => string.Equals(s.Path, path, StringComparison.OrdinalIgnoreCase)).ToArray())
+            {
+                _open[source].Dispose();
+                _open.Remove(source);
+            }
+        }
+
+        public void Clear()
+        {
+            foreach (var document in _open.Values) document.Dispose();
+            _open.Clear();
+        }
+
+        public void Dispose() => Clear();
+    }
+}
