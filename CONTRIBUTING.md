@@ -24,3 +24,7 @@ Tidak ada CLA.
   `Directory.Packages.props`, dan dicatat di `THIRD-PARTY-NOTICES.md`.
 - Dokumen uji di `tests/corpus/` hanya boleh dokumen buatan sendiri, domain publik, atau dataset dengan lisensi terbuka.
   `meta.json` wajib mencantumkan `source` dan `license`. **Jangan pernah** mengirim dokumen berisi data pribadi.
+- Avalonia mengirim statistik build anonim saat **build** (bukan di aplikasi). Untuk mematikannya di mesin Anda, set
+  environment variable `AVALONIA_TELEMETRY_OPTOUT=1` (CI sudah memakainya).
+- Menjalankan aplikasi dari source: bangun dulu library native (`native/build-mupdf.sh` di Linux/macOS atau
+  `native/build-mupdf-windows.ps1` di Windows, butuh Visual Studio C++), lalu `dotnet run --project src/SalPDF.Desktop`.

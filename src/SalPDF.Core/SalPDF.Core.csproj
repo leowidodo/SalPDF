@@ -4,4 +4,7 @@
     <SalPdfPortableLayer>true</SalPdfPortableLayer>
     <RootNamespace>SalPDF.Core</RootNamespace>
   </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SalPDF.Engine.Abstractions/SalPDF.Engine.Abstractions.csproj" />
+  </ItemGroup>
 </Project>

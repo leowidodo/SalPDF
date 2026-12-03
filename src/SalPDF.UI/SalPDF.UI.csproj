@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Avalonia UI shared by the desktop (and later mobile) entry points. No OS-specific APIs here. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SalPDF.UI</RootNamespace>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <!-- CA1863: format strings come from the localized resources and follow the UI culture; a CompositeFormat
+         parsed once would pin one language. -->
+    <NoWarn>$(NoWarn);CA1863</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Avalonia.Fonts.Inter" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SalPDF.Core/SalPDF.Core.csproj" />
+    <ProjectReference Include="../SalPDF.Engine.Abstractions/SalPDF.Engine.Abstractions.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- UI text lives only in .resx (English neutral + Indonesian); the culture follows the OS. -->
+    <EmbeddedResource Update="Resources/Strings.resx"
+                      StronglyTypedLanguage="CSharp" StronglyTypedClassName="Strings"
+                      StronglyTypedNamespace="SalPDF.UI.Resources" PublicClass="true"
+                      StronglyTypedFileName="$(IntermediateOutputPath)Strings.Designer.cs" />
+  </ItemGroup>
+</Project>

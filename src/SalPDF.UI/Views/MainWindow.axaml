@@ -1,0 +1,83 @@
+<!-- Copyright (C) 2026 Leo R Widodo
+     SPDX-License-Identifier: AGPL-3.0-or-later -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:SalPDF.UI.ViewModels"
+        xmlns:res="using:SalPDF.UI.Resources"
+        x:Class="SalPDF.UI.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="{Binding Title}"
+        Width="1100" Height="800" MinWidth="480" MinHeight="360"
+        WindowStartupLocation="CenterScreen">
+  <Window.KeyBindings>
+    <KeyBinding Gesture="Ctrl+O" Command="{Binding OpenCommand}" />
+    <KeyBinding Gesture="PageDown" Command="{Binding NextPageCommand}" />
+    <KeyBinding Gesture="PageUp" Command="{Binding PreviousPageCommand}" />
+    <KeyBinding Gesture="Ctrl+OemPlus" Command="{Binding ZoomInCommand}" />
+    <KeyBinding Gesture="Ctrl+Add" Command="{Binding ZoomInCommand}" />
+    <KeyBinding Gesture="Ctrl+OemMinus" Command="{Binding ZoomOutCommand}" />
+    <KeyBinding Gesture="Ctrl+Subtract" Command="{Binding ZoomOutCommand}" />
+    <KeyBinding Gesture="Ctrl+D0" Command="{Binding ActualSizeCommand}" />
+  </Window.KeyBindings>
+
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Padding="8,6" BorderThickness="0,0,0,1"
+            BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+      <DockPanel LastChildFill="False">
+        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="6">
+          <Button Content="{x:Static res:Strings.Open}" Command="{Binding OpenCommand}" />
+          <Button Content="&#x2039;" Command="{Binding PreviousPageCommand}"
+                  ToolTip.Tip="{x:Static res:Strings.PreviousPage}" />
+          <TextBlock Text="{Binding PageLabel}" VerticalAlignment="Center" MinWidth="64" TextAlignment="Center" />
+          <Button Content="&#x203A;" Command="{Binding NextPageCommand}"
+                  ToolTip.Tip="{x:Static res:Strings.NextPage}" />
+          <Button Content="&#x2212;" Command="{Binding ZoomOutCommand}" ToolTip.Tip="{x:Static res:Strings.ZoomOut}" />
+          <Button Content="{Binding ZoomLabel}" Command="{Binding ActualSizeCommand}" MinWidth="64"
+                  ToolTip.Tip="{x:Static res:Strings.ActualSize}" />
+          <Button Content="+" Command="{Binding ZoomInCommand}" ToolTip.Tip="{x:Static res:Strings.ZoomIn}" />
+        </StackPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
+          <Button Content="{x:Static res:Strings.CheckForUpdates}" Command="{Binding CheckForUpdatesCommand}" />
+          <Button Content="{x:Static res:Strings.About}" Command="{Binding AboutCommand}" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <Border DockPanel.Dock="Bottom" Padding="8,4" BorderThickness="0,1,0,0"
+            BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.UpdateInstall}"
+                Command="{Binding InstallUpdateCommand}" IsVisible="{Binding IsUpdateAvailable}" />
+        <TextBlock Text="{Binding Status}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+      </DockPanel>
+    </Border>
+
+    <Panel Background="{DynamicResource SystemControlBackgroundBaseLowBrush}">
+      <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                    IsVisible="{Binding HasDocument}">
+        <Image Source="{Binding PageImage}" Stretch="None" Margin="16"
+               HorizontalAlignment="Center" VerticalAlignment="Top" />
+      </ScrollViewer>
+
+      <TextBlock Text="{x:Static res:Strings.EmptyHint}" IsVisible="{Binding ShowEmptyHint}"
+                 HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="16" />
+
+      <Border IsVisible="{Binding IsPasswordRequired}" HorizontalAlignment="Center" VerticalAlignment="Center"
+              Padding="20" CornerRadius="6" MaxWidth="420"
+              Background="{DynamicResource SystemControlBackgroundAltHighBrush}">
+        <StackPanel Spacing="10">
+          <TextBlock Text="{Binding PasswordPrompt}" TextWrapping="Wrap" />
+          <TextBox x:Name="PasswordBox" PasswordChar="&#x2022;" Text="{Binding Password}">
+            <TextBox.KeyBindings>
+              <KeyBinding Gesture="Enter" Command="{Binding UnlockCommand}" />
+            </TextBox.KeyBindings>
+          </TextBox>
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+            <Button Content="{x:Static res:Strings.Cancel}" Command="{Binding CancelUnlockCommand}" />
+            <Button Content="{x:Static res:Strings.Unlock}" Command="{Binding UnlockCommand}" Classes="accent" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Panel>
+  </DockPanel>
+</Window>

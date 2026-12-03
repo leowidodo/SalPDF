@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 Leo R Widodo
+     SPDX-License-Identifier: AGPL-3.0-or-later -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppTitle" xml:space="preserve"><value>SalPDF</value></data>
+  <data name="Open" xml:space="preserve"><value>Buka…</value></data>
+  <data name="OpenDialogTitle" xml:space="preserve"><value>Buka dokumen PDF</value></data>
+  <data name="PdfDocuments" xml:space="preserve"><value>Dokumen PDF</value></data>
+  <data name="PreviousPage" xml:space="preserve"><value>Halaman sebelumnya</value></data>
+  <data name="NextPage" xml:space="preserve"><value>Halaman berikutnya</value></data>
+  <data name="ZoomIn" xml:space="preserve"><value>Perbesar</value></data>
+  <data name="ZoomOut" xml:space="preserve"><value>Perkecil</value></data>
+  <data name="ActualSize" xml:space="preserve"><value>Ukuran asli (100 %)</value></data>
+  <data name="PageOf" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="CheckForUpdates" xml:space="preserve"><value>Periksa pembaruan</value></data>
+  <data name="About" xml:space="preserve"><value>Tentang</value></data>
+  <data name="Close" xml:space="preserve"><value>Tutup</value></data>
+  <data name="EmptyHint" xml:space="preserve"><value>Buka PDF untuk memulai (Ctrl+O).</value></data>
+  <data name="PasswordPrompt" xml:space="preserve"><value>Dokumen ini dilindungi. Masukkan kata sandinya:</value></data>
+  <data name="PasswordWrong" xml:space="preserve"><value>Kata sandi salah. Coba lagi:</value></data>
+  <data name="Unlock" xml:space="preserve"><value>Buka</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Batal</value></data>
+  <data name="StatusOpening" xml:space="preserve"><value>Membuka {0}…</value></data>
+  <data name="StatusPages" xml:space="preserve"><value>{0} halaman</value></data>
+  <data name="ErrorOpen" xml:space="preserve"><value>Tidak dapat membuka file: {0}</value></data>
+  <data name="ErrorRender" xml:space="preserve"><value>Tidak dapat menampilkan halaman: {0}</value></data>
+  <data name="EngineMissing" xml:space="preserve"><value>Engine PDF (salpdf_mupdf) tidak tersedia pada build ini.</value></data>
+  <data name="UpdateChecking" xml:space="preserve"><value>Memeriksa pembaruan…</value></data>
+  <data name="UpdateNotInstalled" xml:space="preserve"><value>Pembaruan hanya berjalan pada aplikasi yang terpasang.</value></data>
+  <data name="UpdateUpToDate" xml:space="preserve"><value>SalPDF sudah versi terbaru.</value></data>
+  <data name="UpdateAvailable" xml:space="preserve"><value>Versi {0} tersedia.</value></data>
+  <data name="UpdateInstall" xml:space="preserve"><value>Perbarui dan mulai ulang</value></data>
+  <data name="UpdateDownloading" xml:space="preserve"><value>Mengunduh pembaruan… {0} %</value></data>
+  <data name="UpdateFailed" xml:space="preserve"><value>Pembaruan gagal: {0}</value></data>
+  <data name="AboutVersion" xml:space="preserve"><value>Versi {0}</value></data>
+  <data name="AboutLicense" xml:space="preserve"><value>Perangkat lunak bebas dan sumber terbuka di bawah GNU Affero General Public License v3.0 atau yang lebih baru. Diberikan TANPA JAMINAN APA PUN.</value></data>
+  <data name="AboutCopyright" xml:space="preserve"><value>Hak cipta (C) 2026 Leo R Widodo</value></data>
+  <data name="AboutThirdParty" xml:space="preserve"><value>Memakai MuPDF (AGPL-3.0, Artifex Software), Avalonia UI (MIT), Velopack (MIT), dan font Inter (OFL-1.1). Lihat THIRD-PARTY-NOTICES.md.</value></data>
+  <data name="AboutSource" xml:space="preserve"><value>Kode sumber</value></data>
+  <data name="AboutPrivacy" xml:space="preserve"><value>SalPDF bekerja offline. Tidak ada data yang dikirim; jaringan hanya dipakai saat Anda memeriksa pembaruan.</value></data>
+</root>
