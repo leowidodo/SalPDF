@@ -1,0 +1,68 @@
+# Copyright (C) 2026 Leo R Widodo
+# SPDX-License-Identifier: AGPL-3.0-or-later
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+  TESTINGPLATFORM_TELEMETRY_OPTOUT: "1"
+
+jobs:
+  build-test:
+    name: build & test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Restore (locked)
+        run: dotnet restore SalPDF.sln --locked-mode
+      - name: Build
+        run: dotnet build SalPDF.sln -c Release --no-restore
+      - name: Test
+        run: dotnet test SalPDF.sln -c Release --no-build
+
+  hygiene:
+    name: licenses & corpus hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Restore (locked)
+        run: dotnet restore SalPDF.sln --locked-mode
+      - name: Dependency licenses on AGPL-compatible allowlist
+        run: dotnet run --project tools/LicenseCheck -c Release --no-restore
+      - name: Documents only inside the public corpus, each with source & license
+        shell: bash
+        run: |
+          set -euo pipefail
+          stray=$(git ls-files | grep -iE '\.(pdf|docx?|xlsx?|pptx?|tiff?|jpe?g|png)$' | grep -vE '^(tests/corpus/|tests/fonts/|docs/assets/|src/[^/]+/Assets/)' || true)
+          if [ -n "$stray" ]; then echo "Document/image files outside allowed folders:"; echo "$stray"; exit 1; fi
+          if git ls-files | grep -q '^tests/corpus-private/'; then echo "tests/corpus-private must never be committed"; exit 1; fi
+          missing=0
+          for dir in $(git ls-files 'tests/corpus/*/*/source.*' | xargs -r -n1 dirname | sort -u); do
+            meta="$dir/meta.json"
+            if [ ! -f "$meta" ] || ! jq -e '(.source|type=="string" and length>0) and (.license|type=="string" and length>0) and (.containsPersonalData==false)' "$meta" >/dev/null; then
+              echo "Missing/invalid meta.json (source, license, containsPersonalData=false): $dir"; missing=1
+            fi
+          done
+          exit $missing

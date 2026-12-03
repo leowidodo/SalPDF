@@ -1,0 +1,7 @@
+# Pemilik project wajib menyetujui perubahan baseline, golden output, dan aturan lisensi.
+# Ganti OWNER dengan username GitHub pemilik project setelah organisasi/repo dibuat (keputusan Q7).
+# /tests/corpus/baseline.json       OWNER
+# /tests/corpus/CHANGELOG.md        OWNER
+# /tests/corpus/**/golden/          OWNER
+# /tools/LicenseCheck/allowlist.json OWNER
+# /CLAUDE.md                        OWNER
