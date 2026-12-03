@@ -118,4 +118,6 @@ Regression gate (`tests/SalPDF.Benchmark -- --gate`) belum ada; dibuat saat fitu
   lolos gerbang 1–3, 5, 6 di 6 RID. Gerbang 4 paralel (≥ 2,5×) belum terbukti di runner CI; ukur di mesin fisik.
 - Kerangka aplikasi desktop (Avalonia: buka/navigasi/zoom/kata sandi, Tentang, cek update Velopack) dan installer 6 RID
   lewat `.github/workflows/release.yml` sudah jalan. Belum: ikon (Q13), tanda tangan kode (Q7), paket .deb.
-- **Berikutnya: fase 2 (fitur konversi + corpus + regression gate).**
+- **Fase 2 (Core PDF) sedang berjalan** di branch `feat/core-pdf`: `SalPDF.Core.Editing` (`EditSession`, `PdfComposer`) untuk
+  putar/hapus/pindah/duplikat/sisip, simpan aman (file sementara + pindah atomik), AES-256, gabung/ekstrak/pisah.
+  Belum: watermark (vektor + flatten), cache render. Fase 3 (benchmark & gate) wajib selesai sebelum konversi (fase 5).

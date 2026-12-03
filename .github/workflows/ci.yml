@@ -15,6 +15,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  MUPDF_TAG: "1.28.7"   # keep in sync with release.yml and spike-pdf-engine.yml
   DOTNET_CLI_TELEMETRY_OPTOUT: "1"
   DOTNET_NOLOGO: "1"
   TESTINGPLATFORM_TELEMETRY_OPTOUT: "1"
@@ -26,18 +27,42 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-latest, macos-latest]
+        include:
+          - { os: windows-latest, rid: win-x64 }
+          - { os: ubuntu-latest,  rid: linux-x64 }
+          - { os: macos-latest,   rid: osx-arm64 }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
+
+      # The engine tests run against the real native MuPDF library. Same cache key as release.yml, so a
+      # library built by either workflow is reused; it is rebuilt only when MuPDF or the C layer changes.
+      - id: native-cache
+        uses: actions/cache@v6
+        with:
+          path: native/build/${{ matrix.rid }}
+          key: salpdf-mupdf-${{ matrix.rid }}-${{ env.MUPDF_TAG }}-${{ hashFiles('native/shim/**', 'native/build-mupdf.sh', 'native/build-mupdf-windows.ps1') }}
+      - name: Build native engine (Linux, macOS)
+        if: steps.native-cache.outputs.cache-hit != 'true' && runner.os != 'Windows'
+        shell: bash
+        run: SALPDF_BUILD_ROOT="$RUNNER_TEMP/mupdf" bash native/build-mupdf.sh
+      - name: Build native engine (Windows)
+        if: steps.native-cache.outputs.cache-hit != 'true' && runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $env:SALPDF_BUILD_ROOT = Join-Path $env:RUNNER_TEMP 'mupdf'
+          ./native/build-mupdf-windows.ps1 -Arch x64
+
       - name: Restore (locked)
         run: dotnet restore SalPDF.sln --locked-mode
       - name: Build
         run: dotnet build SalPDF.sln -c Release --no-restore
       - name: Test
+        env:
+          SALPDF_REQUIRE_MUPDF: "1"   # a missing native library fails the engine tests instead of skipping them
         run: dotnet test SalPDF.sln -c Release --no-build
 
   hygiene:
