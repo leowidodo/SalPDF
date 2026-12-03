@@ -18,7 +18,7 @@ Baca file ini di awal setiap sesi. Rencana lengkap ada di `docs/MIGRATION_PLAN.m
 
 - Produk gratis untuk umum, open source, lisensi **AGPL-3.0** (`LICENSE`). Pemegang hak cipta: **Leo R Widodo, 2026**.
   Pemegang hak cipta sudah setuju kode lama dirilis ulang sebagai AGPL-3.0 (Q2).
-- Header file sumber baru (varian `-only`/`-or-later` menunggu Q14, sementara `-or-later`):
+- Header wajib untuk setiap file sumber baru (Q14: `AGPL-3.0-or-later`):
   ```csharp
   // Copyright (C) 2026 Leo R Widodo
   // SPDX-License-Identifier: AGPL-3.0-or-later
@@ -31,9 +31,15 @@ Baca file ini di awal setiap sesi. Rencana lengkap ada di `docs/MIGRATION_PLAN.m
   `docs/spikes/SPIKE-001-pdf-engine.md`. Urutannya: MuPDF.NET resmi → binding sendiri (SWIG resmi dari MuPDF C, AGPL) → fallback PDFium.
   ⚠️ **MuPDF.NET ≥ 3.2.6 (s.d. 4.1.2) berlisensi Artifex Community License (non-komersial), sehingga DILARANG dipakai.**
   Engine final ditetapkan di `docs/adr/0001-pdf-engine.md` setelah spike. Sebelum itu, jangan menambah engine ke project produksi.
-- UI lintas platform: **Avalonia UI**.
-- Target sekarang: installer Windows (.exe/.msi), Linux (AppImage/.deb), macOS (.dmg), auto-update (Velopack),
-  dibangun otomatis lewat GitHub Actions.
+- UI lintas platform: **Avalonia UI**. Bahasa UI: Indonesia + Inggris sejak awal (`.resx`, tanpa teks hard-coded), mengikuti OS (Q11).
+- Office → PDF lewat `IOfficeToPdfConverter`: Office COM jika ada (hanya modul Windows), LibreOffice headless jika ada. Tidak dibundel (Q5).
+- Installer: Windows Setup.exe Velopack (MSI ditunda, tanpa WixUI), Linux AppImage + .deb (nfpm), macOS dua .dmg terpisah
+  arm64 & x64 (Q6, Q10). Tanda tangan: Apple Developer ID, SignPath untuk Windows, organisasi GitHub (Q7).
+- Cetak: dialog Avalonia sendiri + `IPrintService` (Windows `PrintDocument`, Linux/macOS CUPS) (Q9).
+- Data lama: impor satu arah settings/recent dan baca metadata `/SalPDFTextEdits`. Jangan ditulis lagi (Q12).
+- Nama & logo "SalPDF" diperlakukan sebagai merek. Gambar brand lama belum boleh disalin sampai asalnya dikonfirmasi (Q13).
+- Kontribusi eksternal memakai **DCO** (`Signed-off-by`), tanpa CLA (Q15).
+- Target sekarang: installer 3 OS dengan auto-update (Velopack), dibangun otomatis lewat GitHub Actions.
 - Target nanti: Android dan iOS. Arsitektur harus siap: Core tanpa API OS, kompatibel trimming/AOT, tanpa spawn proses di jalur wajib.
 - Arsitektur: `Core` | `Engine.*` | `Conversion` | `UI` (Avalonia, shared) | `Desktop`/`Android`/`iOS` (entry point) |
   `Api` (opsional) | `tests`. Detail ada di §7 rencana.
@@ -100,5 +106,5 @@ dotnet run --project tests/SalPDF.Benchmark -- --gate
 
 - Fase 0/1 (analisis & perencanaan) selesai: `docs/MIGRATION_PLAN.md` (revisi 2).
 - Diputuskan: Q1 (spike engine), Q2 (relisensi AGPL, © Leo R Widodo), Q3/Q4 (corpus dua tingkat), Q8 (regresi relatif 0,995 + 1,0 tetap 1,0).
-- Menunggu persetujuan rekomendasi: Q5, Q6, Q7, Q9, Q10, Q11, Q12, Q13, Q14, Q15 (§13 rencana).
-- **Fase berikutnya (Fondasi + SPIKE-001) belum dimulai.** Tunggu persetujuan pemilik project.
+- Rekomendasi Q5–Q7 dan Q9–Q15 disetujui (2026-12-03). Satu hal masih terbuka: konfirmasi asal gambar brand (Q13).
+- **Fase 1 (Fondasi + SPIKE-001) sedang berjalan.**

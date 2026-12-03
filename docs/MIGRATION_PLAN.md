@@ -1,6 +1,6 @@
 # SalPDF — Rencana Migrasi ke Lintas Platform (Fase 1: Analisis & Perencanaan)
 
-Tanggal: 2026-12-03 · Status: **Revisi 2: Q1–Q4 dan Q8 sudah diputuskan. Rekomendasi Q5–Q7 dan Q9–Q13 menunggu persetujuan**
+Tanggal: 2026-12-03 · Status: **Revisi 3: semua keputusan §13 disetujui (2026-12-03). Fase 1 (Fondasi + SPIKE-001) berjalan**
 Project lama (READ-ONLY): `D:\Project\Codex\PDFSoftware` · Project baru: `D:\Project\ClaudeCode\SalPDF`
 Hak cipta: © 2026 Leo R Widodo · Lisensi: AGPL-3.0
 
@@ -589,7 +589,7 @@ Skor disimpan **per dokumen × per format output × per metrik**, bukan hanya ra
 
 ## 13. Keputusan dan rekomendasi
 
-Status: ✅ **diputuskan** pemilik project · 🟡 **rekomendasi**, menunggu persetujuan atau koreksi.
+Status: ✅ semua **diputuskan** pemilik project. Q1–Q4 dan Q8 diputuskan langsung. Q5–Q7 dan Q9–Q15 adalah rekomendasi yang disetujui pada 2026-12-03.
 
 ### ✅ Q1 — Engine PDF
 Disetujui: uji coba dengan batas waktu. Urutannya: (1) evaluasi MuPDF.NET resmi, (2) binding sendiri jika MuPDF.NET tidak memadai,
@@ -602,7 +602,7 @@ yang tidak membawa native. Karena itu spike praktis dimulai dari **binding C# re
 ### ✅ Q2 — Hak relisensi
 Leo R Widodo adalah pemegang hak cipta seluruh kode lama dan setuju merilisnya ulang sebagai AGPL-3.0.
 Header file baru memakai: `Copyright (C) 2026 Leo R Widodo` + `SPDX-License-Identifier: AGPL-3.0-or-later`
-(lihat Q14 tentang "only" vs "or-later"). Audit kode/aset pihak ketiga ada di [§2.4](#24-audit-lisensi-kode--aset-pihak-ketiga-di-project-lama-untuk-relisensi-ke-agpl-30).
+(Q14: `-or-later`). Audit kode/aset pihak ketiga ada di [§2.4](#24-audit-lisensi-kode--aset-pihak-ketiga-di-project-lama-untuk-relisensi-ke-agpl-30).
 
 ### ✅ Q3/Q4 — Corpus dua tingkat
 - **Corpus publik** `tests/corpus/` (di repo, dijalankan GitHub Actions): hanya dokumen buatan sendiri, domain publik, atau
@@ -611,21 +611,21 @@ Header file baru memakai: `Copyright (C) 2026 Leo R Widodo` + `SPDX-License-Iden
 - **Corpus privat** `tests/corpus-private/` (di-gitignore, tidak pernah masuk repo publik): dokumen nyata dan contoh pengguna yang sudah
   memberi izin. Dijalankan lokal dengan **aturan regression gate yang sama**, dengan `baseline.json` dan `CHANGELOG.md` sendiri di folder itu.
 - Dokumen dari project lama hanya boleh masuk corpus privat, dan dipilih per dokumen.
-- 🟡 Rekomendasi tambahan: untuk v1, pengiriman contoh dokumen dari pengguna memakai **paket laporan ZIP lokal** yang dikirim manual
+- Disetujui: untuk v1, pengiriman contoh dokumen dari pengguna memakai **paket laporan ZIP lokal** yang dikirim manual
   (email/Issue privat), tanpa server. Server unggah dipertimbangkan setelah 1.0.
 
 ### ✅ Q8 — Definisi regresi
 Relatif: **gagal jika `skor_baru < skor_lama × 0,995`**, berlaku untuk setiap metrik dan komposit, per dokumen × format.
 Dokumen dengan skor **1,0 wajib tetap 1,0**.
 
-### 🟡 Q5 — Office → PDF
+### ✅ Q5 — Office → PDF
 **Rekomendasi: keduanya, lewat interface `IOfficeToPdfConverter`.**
 - Windows: jika Microsoft Office terpasang, pakai Office COM (port kode lama ke modul `Desktop.Windows`, hasil paling setia).
 - Semua OS: jika ada LibreOffice terpasang, pakai `soffice --headless --convert-to pdf` dalam proses terpisah dengan profil sementara.
 - Jika tidak ada keduanya: tampilkan pesan dan tautan unduhan LibreOffice. LibreOffice tidak dibundel, karena ukurannya ±300 MB.
 - Pengguna bisa memilih converter di Settings.
 
-### 🟡 Q6 — Format installer
+### ✅ Q6 — Format installer
 **Rekomendasi:**
 - Windows: **Setup.exe Velopack** (per-user, auto-update) sebagai jalur utama. MSI ditunda sampai ada kebutuhan deployment kantor.
   Jika nanti dibutuhkan, MSI dibuat tanpa WixUI extension (MS-RL), atau memakai dukungan MSI Velopack jika sudah stabil saat itu.
@@ -633,7 +633,7 @@ Dokumen dengan skor **1,0 wajib tetap 1,0**.
   notifikasi versi baru. Repo APT ditunda.
 - macOS: .dmg berisi .app (lihat Q10). Auto-update lewat Velopack.
 
-### 🟡 Q7 — Tanda tangan kode & akun
+### ✅ Q7 — Tanda tangan kode & akun
 **Rekomendasi:**
 - macOS: **beli Apple Developer ID ($99/tahun)** sebelum rilis 1.0. Tanpa notarisasi, Gatekeeper memblokir aplikasi dan pengalaman
   pengguna awam buruk. Sebelum itu, rilis macOS diberi label *beta*.
@@ -642,37 +642,39 @@ Dokumen dengan skor **1,0 wajib tetap 1,0**.
 - GitHub: buat **organisasi** (mis. `salpdf`) yang dimiliki akun Anda, bukan repo di akun pribadi. Ini memudahkan kolaborator,
   CODEOWNERS, dan SignPath. Nama organisasi Anda yang menentukan.
 
-### 🟡 Q9 — Cetak
+### ✅ Q9 — Cetak
 **Rekomendasi:** dialog cetak sendiri di Avalonia (pilih printer, rentang halaman, salinan, skala/fit, pratinjau), dengan backend per OS
 di balik `IPrintService`:
 - Windows: `System.Drawing.Printing.PrintDocument` (didukung di Windows), dengan halaman dirender oleh engine.
 - Linux/macOS: CUPS (`lpstat` untuk daftar printer, `lp` untuk mengirim PDF langsung, karena CUPS menerima PDF).
 - Mobile (nanti): API cetak bawaan Android/iOS.
 
-### 🟡 Q10 — macOS universal
+### ✅ Q10 — macOS universal
 **Rekomendasi: dua .dmg terpisah (Apple Silicon arm64 & Intel x64) untuk 1.0.** Velopack mendukung kanal per-arsitektur, dan
 auto-update lebih sederhana. Universal binary (lipo) dipertimbangkan setelah 1.0 jika ada permintaan. Halaman unduhan mendeteksi arsitektur.
 
-### 🟡 Q11 — Bahasa UI
+### ✅ Q11 — Bahasa UI
 **Rekomendasi: Indonesia + Inggris sejak awal** (resource `.resx`, tanpa teks hard-coded), mengikuti bahasa OS dan bisa diganti di Settings.
 Pesan log dan exception tetap berbahasa Inggris.
 
-### 🟡 Q12 — Kompatibilitas data lama
+### ✅ Q12 — Kompatibilitas data lama
 **Rekomendasi: ya, satu arah (baca saja).**
 - Saat pertama kali dijalankan di Windows, impor settings dan recent files dari `%LocalAppData%\SalPDF\settings.json` lama. File lama tidak diubah.
 - Baca metadata `/SalPDFTextEdits` di PDF yang pernah diedit versi lama, untuk tampilan dan konversi. Format itu tidak ditulis lagi.
 
-### 🟡 Q13 — Gambar brand (baru)
+### ✅ Q13 — Gambar brand (baru)
 Ikon SalPDF dibuat dari file sumber "approved brand icon" yang asalnya tidak tercatat di project lama.
 **Rekomendasi:** konfirmasi bahwa Anda memegang hak atas gambar tersebut (buatan sendiri/desainer dengan pengalihan hak/generator
 yang mengizinkan). Gambar itu akan dirilis di bawah lisensi yang Anda pilih: CC BY-SA 4.0 atau ikut AGPL. Nama dan logo "SalPDF"
 sebaiknya dinyatakan sebagai merek (trademark) yang tidak ikut dilisensikan bebas, agar fork harus memakai nama lain.
+**Status:** pendekatan merek disetujui. **Konfirmasi tertulis asal gambar sumber belum diberikan.** Sampai konfirmasi itu ada,
+gambar brand lama **tidak** disalin ke repo, dan placeholder ikon sederhana dipakai.
 
-### 🟡 Q14 — AGPL-3.0-only atau AGPL-3.0-or-later (baru)
+### ✅ Q14 — AGPL-3.0-only atau AGPL-3.0-or-later (baru)
 **Rekomendasi: `AGPL-3.0-or-later`** (praktik umum FSF). Ini memungkinkan kompatibilitas dengan versi AGPL berikutnya tanpa perlu
 mengumpulkan izin semua kontributor. Pilih "only" jika Anda ingin kontrol penuh atas perubahan versi lisensi.
 
-### 🟡 Q15 — Kontribusi pihak luar (baru)
+### ✅ Q15 — Kontribusi pihak luar (baru)
 **Rekomendasi: DCO (Developer Certificate of Origin, `Signed-off-by`)** untuk kontribusi eksternal, tanpa CLA. Ini ringan dan
 jelas asal-usulnya. Catatan: tanpa CLA, Anda tidak bisa melisensikan ulang kontribusi orang lain secara komersial di kemudian hari.
 
@@ -684,7 +686,7 @@ Kompleksitas: S (≤ 3 hari) · M (≤ 2 minggu) · L (≤ 1 bulan) · XL (> 1 b
 
 | Fase | Isi | Keluaran / kriteria selesai | Kompleksitas |
 |---|---|---|---|
-| **0 — Analisis** (selesai) | Audit, rencana, CLAUDE.md, LICENSE, repo | Q1–Q4, Q8 diputuskan. Q5–Q7, Q9–Q15 menunggu persetujuan | — |
+| **0 — Analisis** (selesai) | Audit, rencana, CLAUDE.md, LICENSE, repo | Semua keputusan §13 disetujui | — |
 | **1 — Fondasi & spike engine** | Solution skeleton (project §7.2), `Directory.Packages.props`, lock file, CI build+test di 3 OS, license-check. **SPIKE-001** (maks. 10 hari kerja, kriteria di `docs/spikes/SPIKE-001-pdf-engine.md`): binding MuPDF resmi untuk 6 RID desktop + catatan kelayakan mobile, pembanding PDFium, ADR-0001 | CI hijau di 3 OS. ADR engine diputuskan dengan data | L |
 | **2 — Core PDF** | `IPdfEngine` + adapter. Port model sesi/halaman, buka/password, render dengan cache, rotate/delete/move/insert/merge/split/extract, simpan aman, enkripsi, watermark (vektor + flatten). Port 51 test lama + test baru | Semua operasi halaman lama lulus test di 3 OS | L |
 | **3 — Benchmark & gate (sebelum konversi!)** | `SalPDF.Benchmark`, scorer (teks/layout/tabel/font), corpus awal sintetis ±60 dokumen + golden, `tools/LegacyBaseline` (salinan beku konversi lama, runner Windows) → `legacy/`, `baseline.json`, laporan HTML + render berdampingan, workflow gate + ratchet + CODEOWNERS + branch protection | PR uji yang sengaja menurunkan skor **ditolak**. PR yang menaikkan skor membuat bot ratchet | L |
