@@ -15,10 +15,11 @@ public sealed class MuPdfContractTests : PdfEngineContractTests
     protected override IPdfEngine CreateEngine()
     {
         var required = Environment.GetEnvironmentVariable("SALPDF_REQUIRE_MUPDF") == "1";
-        if (!MuPdfNative.IsAvailable)
+        if (!MuPdfEngine.IsAvailable)
         {
-            Assert.False(required, MuPdfNative.UnavailableReason);
-            Assert.Skip(MuPdfNative.UnavailableReason);
+            const string reason = "Native salpdf_mupdf library not found (build it with native/build-mupdf.*).";
+            Assert.False(required, reason);
+            Assert.Skip(reason);
         }
         return new MuPdfEngine();
     }

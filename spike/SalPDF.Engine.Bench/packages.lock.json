@@ -8,12 +8,8 @@
       "salpdf.engine.mupdf": {
         "type": "Project",
         "dependencies": {
-          "SalPDF.Engine.Abstractions": "[0.1.0, )",
-          "SalPDF.Engine.MuPdf.Bindings": "[0.1.0, )"
+          "SalPDF.Engine.Abstractions": "[0.1.0, )"
         }
-      },
-      "salpdf.engine.mupdf.bindings": {
-        "type": "Project"
       },
       "salpdf.engine.pdfium": {
         "type": "Project",

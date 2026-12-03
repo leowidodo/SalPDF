@@ -12,7 +12,6 @@ internal static class EngineFactory
     {
         "pdfium" => new PdfiumEngine(),
         "mupdf" => new MuPdfEngine(),
-        "mupdf-mt" => new MuPdfMtEngine(),
         _ => throw new ArgumentException($"Unknown engine '{name}'.", nameof(name)),
     };
 }

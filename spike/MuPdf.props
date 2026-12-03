@@ -3,16 +3,22 @@
     Copyright (C) 2026 Leo R Widodo
     SPDX-License-Identifier: AGPL-3.0-or-later
 
-    SPIKE-001: locates the MuPDF build produced by native/build-mupdf-*.sh (or the spike CI workflow).
-    The generated SWIG source (mupdf.cs, ~9 MB) and the native libraries are build outputs and are never committed.
-    Override with -p:SalPdfMuPdfDir=<dir> or the SALPDF_MUPDF_DIR environment variable.
-    When no build is present the MuPDF projects still compile (as stubs) so the solution builds everywhere.
+    Locates the native MuPDF build (MuPDF + native/shim/salpdf_mupdf.c linked into one library per RID) produced by
+    native/build-mupdf.sh / native/build-mupdf-windows.ps1 or the spike CI workflow. Native binaries are never committed.
+    Override with -p:SalPdfMuPdfDir=<dir> or the SALPDF_MUPDF_DIR environment variable. Without a build the managed
+    adapter still compiles; MuPdfEngine.IsAvailable is then false and MuPDF tests are skipped.
   -->
   <PropertyGroup>
     <SalPdfMuPdfDir Condition="'$(SalPdfMuPdfDir)' == '' and '$(SALPDF_MUPDF_DIR)' != ''">$(SALPDF_MUPDF_DIR)</SalPdfMuPdfDir>
     <SalPdfMuPdfDir Condition="'$(SalPdfMuPdfDir)' == ''">$(MSBuildThisFileDirectory)../native/build/$(NETCoreSdkRuntimeIdentifier)</SalPdfMuPdfDir>
     <SalPdfMuPdfDir>$([MSBuild]::EnsureTrailingSlash('$([System.IO.Path]::GetFullPath('$(SalPdfMuPdfDir)'))'))</SalPdfMuPdfDir>
-    <SalPdfMuPdfAvailable Condition="Exists('$(SalPdfMuPdfDir)mupdf.cs')">true</SalPdfMuPdfAvailable>
-    <DefineConstants Condition="'$(SalPdfMuPdfAvailable)' == 'true'">$(DefineConstants);SALPDF_MUPDF</DefineConstants>
   </PropertyGroup>
+  <ItemGroup>
+    <None Include="$(SalPdfMuPdfDir)libsalpdf_mupdf.so" Condition="Exists('$(SalPdfMuPdfDir)libsalpdf_mupdf.so')"
+          Link="libsalpdf_mupdf.so" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <None Include="$(SalPdfMuPdfDir)libsalpdf_mupdf.dylib" Condition="Exists('$(SalPdfMuPdfDir)libsalpdf_mupdf.dylib')"
+          Link="libsalpdf_mupdf.dylib" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <None Include="$(SalPdfMuPdfDir)salpdf_mupdf.dll" Condition="Exists('$(SalPdfMuPdfDir)salpdf_mupdf.dll')"
+          Link="salpdf_mupdf.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
 </Project>
