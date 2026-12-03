@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.sln text eol=crlf
+*.ps1 text eol=crlf
+*.pdf binary
+*.png binary
+*.docx binary
+*.xlsx binary
+*.pptx binary
+*.onnx binary
+*.traineddata binary
