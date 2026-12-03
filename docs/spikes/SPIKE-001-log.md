@@ -59,4 +59,9 @@ Catatan kronologis selama spike berjalan. Hasil akhirnya dirangkum di `docs/adr/
 - Gerbang 6: trimming (`PublishTrimmed`, self-contained linux-x64) → **0 peringatan IL**, aplikasi hasil trim berjalan.
   Ukuran native: `libmupdf.so` 61,1 MB (strip tidak mengurangi; isinya hampir seluruhnya font bawaan),
   `libmupdfcpp` 2,4 MB, `mupdfcsharp` 5,1 MB (setelah strip) → **melebihi 40 MB dengan set font default**.
-  MuPDF mendukung build tanpa sebagian font (`TOFU_*`); ukuran varian tersebut sedang diukur.
+  MuPDF mendukung build tanpa sebagian font (`XCFLAGS` dengan `TOFU_*`). Hasil ukur `libmupdf.so` setelah strip:
+  - `-DTOFU_CJK_EXT -DTOFU_EMOJI -DTOFU_HISTORIC -DTOFU_SIL` (CJK dasar tetap ada): **28,9 MB** → total runtime
+    ≈ 36,4 MB → **lulus** (≤ 40 MB).
+  - Ditambah `-DTOFU_CJK` (tanpa CJK sama sekali): 25,4 MB → total ≈ 32,9 MB.
+  - Usulan: varian pertama. Font hanya dipakai sebagai pengganti untuk PDF yang tidak menyematkan fontnya; CJK dasar
+    tetap tersedia. Keputusan final dicatat di ADR.
