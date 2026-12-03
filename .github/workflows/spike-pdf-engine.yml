@@ -1,15 +1,12 @@
 # Copyright (C) 2026 Leo R Widodo
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# SPIKE-001 gates 1, 2, 4, 5, 6: build MuPDF (AGPL-3.0) + its official SWIG C# bindings from a pinned tag for every
-# desktop RID, then run the engine contract suite and the benchmarks on each runner.
+# SPIKE-001 / ADR-0001: for every desktop RID, build MuPDF (AGPL-3.0, pinned tag) statically together with the own C
+# layer native/shim/salpdf_mupdf.c into one native library, then run gate 6 (size), the engine contract suite (gates 2-3)
+# and the gate 4/5 benchmarks on that runner.
 #
-# - clang-python (needed to *generate* the C++/C# wrappers) is not usable on macOS (upstream note in
-#   mupdf/.github/workflows/test_csharp.yml) nor on Windows arm64 (no libclang wheel). Those RIDs compile sources
-#   generated on Linux x64 / Windows x64 respectively.
-# - The generated file names embed the Python and SWIG versions, so every job pins the same Python.
-# - Raw job logs need a GitHub login even for public repos; failures and results are therefore also published as
-#   annotations (native/ci-run-logged.sh), which the public API exposes.
+# Raw job logs need a GitHub login even for public repos; failures and results are therefore also published as
+# annotations (native/ci-run-logged.sh), which the public API exposes.
 name: spike-pdf-engine
 
 on:
@@ -22,137 +19,55 @@ permissions:
 
 env:
   MUPDF_TAG: "1.28.7"
-  PYTHON_VERSION: "3.13.17"   # available for linux/darwin/win32 x64+arm64 in actions/python-versions
+  PYTHON_VERSION: "3.13.17"   # only for the annotation helper; available on all six runner platforms
   DOTNET_CLI_TELEMETRY_OPTOUT: "1"
   DOTNET_NOLOGO: "1"
   TESTINGPLATFORM_TELEMETRY_OPTOUT: "1"
 
 jobs:
-  generate-linux:
-    name: build linux-x64 (+ generated sources)
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
-        with: { python-version: "${{ env.PYTHON_VERSION }}" }
-      - name: Build MuPDF + C# bindings (linux-x64)
-        run: |
-          SALPDF_BUILD_ROOT=$RUNNER_TEMP/mupdf bash native/ci-run-logged.sh "linux-x64 build" bash native/build-mupdf-linux.sh
-          tar -C "$RUNNER_TEMP/mupdf" -czf "$RUNNER_TEMP/mupdf-generated.tgz" \
-            "mupdf-$MUPDF_TAG/platform/c++" "mupdf-$MUPDF_TAG/platform/csharp"
-      - uses: actions/upload-artifact@v5
-        with: { name: mupdf-generated-sources-linux, path: "${{ runner.temp }}/mupdf-generated.tgz" }
-      - uses: actions/upload-artifact@v5
-        with: { name: mupdf-linux-x64, path: native/build/linux-x64 }
-
-  build-windows-x64:
-    name: build win-x64 (+ generated sources)
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
-        with: { python-version: "${{ env.PYTHON_VERSION }}" }
-      - name: Fetch MuPDF ${{ env.MUPDF_TAG }}
-        shell: bash
-        run: git clone -q --depth 1 --branch "$MUPDF_TAG" --recurse-submodules --shallow-submodules https://github.com/ArtifexSoftware/mupdf.git "$RUNNER_TEMP/mupdf/mupdf-$MUPDF_TAG"
-      - name: Build (official mupdfwrap path)
-        shell: bash
-        run: |
-          cd "$RUNNER_TEMP/mupdf/mupdf-$MUPDF_TAG"
-          bash "$GITHUB_WORKSPACE/native/ci-run-logged.sh" "win-x64 build" python scripts/mupdfwrap.py --venv -b -j 0 --csharp all
-          # GNU tar reads "D:" in a Windows path as a remote host; use POSIX paths.
-          tmp=$(cygpath -u "$RUNNER_TEMP")
-          tar -C "$tmp/mupdf" -czf "$tmp/mupdf-generated.tgz" \
-            "mupdf-$MUPDF_TAG/platform/c++" "mupdf-$MUPDF_TAG/platform/csharp"
-      - name: Collect
-        shell: bash
-        run: bash native/ci-run-logged.sh "win-x64 collect" bash native/collect-mupdf.sh win-x64 "$RUNNER_TEMP/mupdf/mupdf-$MUPDF_TAG"
-      - uses: actions/upload-artifact@v5
-        with: { name: mupdf-generated-sources-windows, path: "${{ runner.temp }}/mupdf-generated.tgz" }
-      - uses: actions/upload-artifact@v5
-        with: { name: mupdf-win-x64, path: native/build/win-x64 }
-
-  build:
-    needs: [generate-linux, build-windows-x64]
-    name: build ${{ matrix.rid }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { rid: linux-arm64, os: ubuntu-24.04-arm, mode: full }
-          - { rid: win-arm64,   os: windows-11-arm,   mode: compile, sources: mupdf-generated-sources-windows }
-          - { rid: osx-x64,     os: macos-15-intel,   mode: compile, sources: mupdf-generated-sources-linux }
-          - { rid: osx-arm64,   os: macos-15,         mode: compile, sources: mupdf-generated-sources-linux }
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
-        with: { python-version: "${{ env.PYTHON_VERSION }}" }
-      - name: Linux arm64 (full build; clang-python works on Linux)
-        if: matrix.mode == 'full'
-        run: SALPDF_BUILD_ROOT=$RUNNER_TEMP/mupdf bash native/ci-run-logged.sh "${{ matrix.rid }} build" bash native/build-mupdf-linux.sh
-      - uses: actions/download-artifact@v5
-        if: matrix.mode == 'compile'
-        with: { name: "${{ matrix.sources }}", path: "${{ runner.temp }}" }
-      - name: Compile pre-generated sources (no clang-python)
-        if: matrix.mode == 'compile'
-        shell: bash
-        run: |
-          mkdir -p "$RUNNER_TEMP/mupdf" && cd "$RUNNER_TEMP/mupdf"
-          git clone -q --depth 1 --branch "$MUPDF_TAG" --recurse-submodules --shallow-submodules https://github.com/ArtifexSoftware/mupdf.git "mupdf-$MUPDF_TAG"
-          tgz="$RUNNER_TEMP/mupdf-generated.tgz"
-          if command -v cygpath >/dev/null; then tgz=$(cygpath -u "$tgz"); fi
-          tar -xzf "$tgz"
-          cd "mupdf-$MUPDF_TAG"
-          python -m pip install -q swig setuptools
-          ls platform/csharp
-          # m: libmupdf, 1: compile C++ wrapper, 3: compile SWIG glue (0 and 2 need clang-python and were done elsewhere)
-          if [ "$RUNNER_OS" = "Windows" ]; then
-            bash "$GITHUB_WORKSPACE/native/ci-run-logged.sh" "${{ matrix.rid }} build" python scripts/mupdfwrap.py -b -j 0 --csharp m13
-          else
-            bash "$GITHUB_WORKSPACE/native/ci-run-logged.sh" "${{ matrix.rid }} build" python scripts/mupdfwrap.py -d build/shared-release -b -j 0 --csharp m13
-          fi
-      - name: Collect
-        if: matrix.mode == 'compile'
-        shell: bash
-        run: bash native/ci-run-logged.sh "${{ matrix.rid }} collect" bash native/collect-mupdf.sh "${{ matrix.rid }}" "$RUNNER_TEMP/mupdf/mupdf-$MUPDF_TAG"
-      - uses: actions/upload-artifact@v5
-        with: { name: "mupdf-${{ matrix.rid }}", path: "native/build/${{ matrix.rid }}" }
-
-  contract-tests:
-    needs: [generate-linux, build-windows-x64, build]
-    if: always()
-    name: contract tests ${{ matrix.rid }}
+  engine:
+    name: ${{ matrix.rid }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - { rid: linux-x64,   os: ubuntu-24.04 }
           - { rid: linux-arm64, os: ubuntu-24.04-arm }
-          - { rid: win-x64,     os: windows-latest }
-          - { rid: win-arm64,   os: windows-11-arm }
+          - { rid: win-x64,     os: windows-latest,   arch: x64 }
+          - { rid: win-arm64,   os: windows-11-arm,   arch: arm64 }
           - { rid: osx-x64,     os: macos-15-intel }
           - { rid: osx-arm64,   os: macos-15 }
     runs-on: ${{ matrix.os }}
-    env:
-      SALPDF_REQUIRE_MUPDF: "1"
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with: { python-version: "${{ env.PYTHON_VERSION }}" }
       - uses: actions/setup-dotnet@v5
         with: { global-json-file: global.json }
-      - uses: actions/download-artifact@v5
-        with: { name: "mupdf-${{ matrix.rid }}", path: "native/build/${{ matrix.rid }}" }
-      - name: Gate 6 (native size per RID)
-        shell: bash
+
+      - name: Build native library (Linux, macOS)
+        if: runner.os != 'Windows'
+        run: SALPDF_BUILD_ROOT="$RUNNER_TEMP/mupdf" bash native/ci-run-logged.sh "${{ matrix.rid }} native build" bash native/build-mupdf.sh
+      - name: Build native library (Windows)
+        if: runner.os == 'Windows'
+        run: SALPDF_BUILD_ROOT="$RUNNER_TEMP/mupdf" bash native/ci-run-logged.sh "${{ matrix.rid }} native build" pwsh -NoProfile -File native/build-mupdf-windows.ps1 -Arch ${{ matrix.arch }}
+      - uses: actions/upload-artifact@v5
+        with: { name: "salpdf-mupdf-${{ matrix.rid }}", path: "native/build/${{ matrix.rid }}" }
+
+      - name: Gate 6 (native size)
         run: bash native/ci-run-logged.sh "gate6 ${{ matrix.rid }}" bash native/report-native-size.sh "native/build/${{ matrix.rid }}" "${{ matrix.rid }}"
+
       - name: Contract tests (PDFium + MuPDF)
-        shell: bash
+        env:
+          SALPDF_REQUIRE_MUPDF: "1"
         run: bash native/ci-run-logged.sh "contract tests ${{ matrix.rid }}" dotnet test spike/SalPDF.Engine.Spike.Tests -c Release -p:SalPdfMuPdfDir="$GITHUB_WORKSPACE/native/build/${{ matrix.rid }}"
+
       - name: Gate 4 & 5 benchmarks
         if: always()
-        shell: bash
         run: |
           dotnet build spike/SalPDF.Engine.Bench -c Release -p:SalPdfMuPdfDir="$GITHUB_WORKSPACE/native/build/${{ matrix.rid }}"
           for e in pdfium mupdf; do
