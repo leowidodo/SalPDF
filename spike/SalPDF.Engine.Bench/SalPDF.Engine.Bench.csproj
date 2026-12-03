@@ -8,6 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../SalPDF.Engine.Pdfium/SalPDF.Engine.Pdfium.csproj" />
+    <ProjectReference Include="../SalPDF.Engine.MuPdf/SalPDF.Engine.MuPdf.csproj" />
     <Compile Include="../SalPDF.Engine.Spike.Tests/SyntheticPdf.cs" Link="Fixtures/SyntheticPdf.cs" />
   </ItemGroup>
 </Project>

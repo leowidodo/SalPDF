@@ -8,6 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../SalPDF.Engine.Pdfium/SalPDF.Engine.Pdfium.csproj" />
+    <ProjectReference Include="../SalPDF.Engine.MuPdf/SalPDF.Engine.MuPdf.csproj" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="xunit.runner.visualstudio">

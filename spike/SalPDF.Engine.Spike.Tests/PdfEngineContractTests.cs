@@ -109,7 +109,9 @@ public abstract class PdfEngineContractTests : IDisposable
         var first = body.Chars[0];
         Assert.InRange(first.Bounds.X, 49, 51);
         Assert.InRange(first.FontSize, 11.5, 12.5);
-        Assert.InRange(body.Bounds.Y, 100 - 12, 100);          // box sits above the baseline
+        // Line box sits above the baseline. Engines differ in what "top" means (PDFium: glyph boxes,
+        // MuPDF: font ascender = 1.075 em for Helvetica/Nimbus), so allow up to 1.2 em.
+        Assert.InRange(body.Bounds.Y, 100 - 12 * 1.2, 100);
         Assert.InRange(body.Bounds.Bottom, 99, 104);            // descender just below the baseline
         Assert.Contains("Helvetica", first.FontName, StringComparison.OrdinalIgnoreCase);
 
@@ -239,7 +241,7 @@ public abstract class PdfEngineContractTests : IDisposable
         using var reopened = engine.Open(output);
         var line = Assert.Single(reopened.ExtractText(0).Blocks.SelectMany(b => b.Lines), l => l.Text.Trim() == "CONFIDENTIAL");
         Assert.InRange(line.Chars[0].Bounds.X, 58, 62);
-        Assert.InRange(line.Bounds.Bottom, 298, 306);
+        Assert.InRange(line.Bounds.Bottom, 298, 300 + 24 * 0.33); // baseline 300 + descender (≤ 1/3 em)
     }
 
     // F10 ----------------------------------------------------------------------------------------

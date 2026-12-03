@@ -3,12 +3,14 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # SPIKE-001: builds MuPDF (AGPL-3.0) + its official SWIG C# bindings on Linux from a pinned tag.
-# Output: native/build/linux-<arch>/{libmupdf.so*, libmupdfcpp.so*, mupdfcsharp.so, mupdf.cs}
+# Output: native/build/linux-<x64|arm64>/{libmupdf.so.N, libmupdfcpp.so.N, mupdfcsharp.so, mupdf.cs, SHA256SUMS}
+# (directory named after the .NET RID so spike/MuPdf.props finds it via NETCoreSdkRuntimeIdentifier)
 set -euo pipefail
 MUPDF_TAG="${MUPDF_TAG:-1.28.7}"
 HERE="${SALPDF_NATIVE_DIR:-$(cd "$(dirname "$0")" && pwd)}"
 SRC="${SALPDF_BUILD_ROOT:-$HERE/build/linux-src}/mupdf-$MUPDF_TAG"
-OUT="$HERE/build/linux-$(uname -m)"
+case "$(uname -m)" in x86_64) ARCH=x64 ;; aarch64|arm64) ARCH=arm64 ;; *) ARCH="$(uname -m)" ;; esac
+OUT="$HERE/build/linux-$ARCH"
 mkdir -p "$(dirname "$SRC")" "$OUT"
 cd "$(dirname "$SRC")"
 if [ ! -d "$SRC/.git" ]; then
@@ -35,8 +37,12 @@ fi
 echo "libclang $(pip show libclang | awk '/^Version/{print $2}'), swig $(swig -version | awk '/Version/{print $3}')"
 # m: libmupdf.so, 0: C++ source, 1: libmupdfcpp.so, 2: SWIG C# source, 3: compile SWIG glue
 python scripts/mupdfwrap.py -d build/shared-release -b -j "$(nproc)" --csharp m0123
-cp -v build/shared-release/libmupdf.so* build/shared-release/libmupdfcpp.so* "$OUT"/ 2>/dev/null || true
-cp -v build/shared-release/*csharp* "$OUT"/ 2>/dev/null || true
-find build/shared-release platform/csharp -maxdepth 2 -name 'mupdf.cs' -exec cp -v {} "$OUT"/ \; 2>/dev/null || true
+# Only the SONAME files are needed at runtime: mupdfcsharp.so has RUNPATH=$ORIGIN and NEEDs libmupdf{,cpp}.so.N.
+rm -f "$OUT"/*
+for f in build/shared-release/libmupdf.so.* build/shared-release/libmupdfcpp.so.* build/shared-release/mupdfcsharp.so; do
+  case "$f" in *.cmd|*.in) continue ;; esac
+  cp -vL "$f" "$OUT"/
+done
+cp -v platform/csharp/mupdf.cs "$OUT"/
 ( cd "$OUT" && sha256sum * > SHA256SUMS )
 ls -la "$OUT"

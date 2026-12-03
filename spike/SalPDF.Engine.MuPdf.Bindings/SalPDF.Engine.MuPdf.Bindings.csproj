@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Official MuPDF C# bindings (SWIG output of scripts/mupdfwrap.py, AGPL-3.0 like MuPDF itself), compiled as-is.
+    Generated code: analyzers, nullable checks and warnings-as-errors are switched off for this project only.
+  -->
+  <Import Project="../MuPdf.props" />
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>mupdf</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <WarningLevel>0</WarningLevel>
+    <NoWarn>$(NoWarn);CS0108;CS0114;CS0162;CS0168;CS0219;CS0414;CS0618;CS0649;CS1591;CS8981;SYSLIB1054</NoWarn>
+    <RunAnalyzers>false</RunAnalyzers>
+    <EnableNETAnalyzers>false</EnableNETAnalyzers>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(SalPdfMuPdfAvailable)' == 'true'">
+    <Compile Include="$(SalPdfMuPdfDir)mupdf.cs" Link="Generated/mupdf.cs" />
+    <!-- Runtime libraries next to the app: mupdfcsharp + libmupdf/libmupdfcpp (Linux SONAMEs, macOS dylibs, Windows DLLs). -->
+    <None Include="$(SalPdfMuPdfDir)mupdfcsharp.*;$(SalPdfMuPdfDir)*.so.*;$(SalPdfMuPdfDir)*.dylib;$(SalPdfMuPdfDir)*.dll"
+          Exclude="$(SalPdfMuPdfDir)*.cmd;$(SalPdfMuPdfDir)*.in;$(SalPdfMuPdfDir)*.cs"
+          Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+</Project>
