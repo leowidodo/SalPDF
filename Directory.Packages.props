@@ -5,6 +5,12 @@
      (allowlist: tools/license-check/allowlist.json) and record it in THIRD-PARTY-NOTICES.md. -->
 <Project>
   <ItemGroup>
+    <!-- SPIKE-001 comparison engine: PDFium prebuilt by bblanchon/pdfium-binaries (Apache-2.0; PDFium BSD-3-Clause). -->
+    <PackageVersion Include="bblanchon.PDFium.Win32" Version="152.0.7961" />
+    <PackageVersion Include="bblanchon.PDFium.Linux" Version="152.0.7961" />
+    <PackageVersion Include="bblanchon.PDFium.macOS" Version="152.0.7961" />
+  </ItemGroup>
+  <ItemGroup>
     <!-- Test (development only) -->
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageVersion Include="xunit.v3" Version="3.2.1" />

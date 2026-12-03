@@ -1,0 +1,5 @@
+[*.cs]
+# Spike & test code: test naming, internal helpers.
+dotnet_diagnostic.CA1707.severity = none
+dotnet_diagnostic.CA1515.severity = none
+dotnet_diagnostic.xUnit1051.severity = none
