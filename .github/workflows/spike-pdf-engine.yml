@@ -29,6 +29,7 @@ env:
   PYTHON_VERSION: "3.13.17"   # only for the annotation helper; available on all six runner platforms
   DOTNET_CLI_TELEMETRY_OPTOUT: "1"
   DOTNET_NOLOGO: "1"
+  PYTHONUTF8: "1"   # Windows runners default to cp1252; reports contain ≤, ×, —
   TESTINGPLATFORM_TELEMETRY_OPTOUT: "1"
   AVALONIA_TELEMETRY_OPTOUT: "1"   # Avalonia.BuildServices build statistics (build time only)
 
