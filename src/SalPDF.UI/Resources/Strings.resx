@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 Leo R Widodo
+     SPDX-License-Identifier: AGPL-3.0-or-later -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppTitle" xml:space="preserve"><value>SalPDF</value></data>
+  <data name="Open" xml:space="preserve"><value>Open…</value></data>
+  <data name="OpenDialogTitle" xml:space="preserve"><value>Open a PDF document</value></data>
+  <data name="PdfDocuments" xml:space="preserve"><value>PDF documents</value></data>
+  <data name="PreviousPage" xml:space="preserve"><value>Previous page</value></data>
+  <data name="NextPage" xml:space="preserve"><value>Next page</value></data>
+  <data name="ZoomIn" xml:space="preserve"><value>Zoom in</value></data>
+  <data name="ZoomOut" xml:space="preserve"><value>Zoom out</value></data>
+  <data name="ActualSize" xml:space="preserve"><value>Actual size (100 %)</value></data>
+  <data name="PageOf" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="CheckForUpdates" xml:space="preserve"><value>Check for updates</value></data>
+  <data name="About" xml:space="preserve"><value>About</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="EmptyHint" xml:space="preserve"><value>Open a PDF to start (Ctrl+O).</value></data>
+  <data name="PasswordPrompt" xml:space="preserve"><value>This document is protected. Enter its password:</value></data>
+  <data name="PasswordWrong" xml:space="preserve"><value>Wrong password. Try again:</value></data>
+  <data name="Unlock" xml:space="preserve"><value>Open</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="StatusOpening" xml:space="preserve"><value>Opening {0}…</value></data>
+  <data name="StatusPages" xml:space="preserve"><value>{0} pages</value></data>
+  <data name="ErrorOpen" xml:space="preserve"><value>Cannot open the file: {0}</value></data>
+  <data name="ErrorRender" xml:space="preserve"><value>Cannot display the page: {0}</value></data>
+  <data name="EngineMissing" xml:space="preserve"><value>The PDF engine (salpdf_mupdf) is not available in this build.</value></data>
+  <data name="UpdateChecking" xml:space="preserve"><value>Checking for updates…</value></data>
+  <data name="UpdateNotInstalled" xml:space="preserve"><value>Updates work only in the installed app.</value></data>
+  <data name="UpdateUpToDate" xml:space="preserve"><value>SalPDF is up to date.</value></data>
+  <data name="UpdateAvailable" xml:space="preserve"><value>Version {0} is available.</value></data>
+  <data name="UpdateInstall" xml:space="preserve"><value>Update and restart</value></data>
+  <data name="UpdateDownloading" xml:space="preserve"><value>Downloading update… {0} %</value></data>
+  <data name="UpdateFailed" xml:space="preserve"><value>Update failed: {0}</value></data>
+  <data name="AboutVersion" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="AboutLicense" xml:space="preserve"><value>Free and open-source software under the GNU Affero General Public License v3.0 or later. It comes with ABSOLUTELY NO WARRANTY.</value></data>
+  <data name="AboutCopyright" xml:space="preserve"><value>Copyright (C) 2026 Leo R Widodo</value></data>
+  <data name="AboutThirdParty" xml:space="preserve"><value>Uses MuPDF (AGPL-3.0, Artifex Software), Avalonia UI (MIT), Velopack (MIT) and the Inter font (OFL-1.1). See THIRD-PARTY-NOTICES.md.</value></data>
+  <data name="AboutSource" xml:space="preserve"><value>Source code</value></data>
+  <data name="AboutPrivacy" xml:space="preserve"><value>SalPDF works offline. It sends nothing anywhere; the network is used only when you check for updates.</value></data>
+</root>

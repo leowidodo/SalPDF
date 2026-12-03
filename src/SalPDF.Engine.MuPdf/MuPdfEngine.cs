@@ -1,0 +1,490 @@
+// Copyright (C) 2026 Leo R Widodo
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using System.Buffers.Binary;
+using System.Runtime.InteropServices;
+using System.Text;
+
+namespace SalPDF.Engine.MuPdf;
+
+/// <summary>
+/// MuPDF (AGPL-3.0) through the project's own thin C layer <c>salpdf_mupdf</c> (docs/adr/0001-pdf-engine.md).
+/// Every document owns an independent native context, so different documents can be used from different threads in
+/// parallel without shared locks. A single document serialises its own calls.
+/// </summary>
+public sealed class MuPdfEngine : IPdfEngine
+{
+    public MuPdfEngine()
+    {
+        if (!IsAvailable)
+            throw new PlatformNotSupportedException("Native library salpdf_mupdf was not found next to the application (native/build-mupdf.*).");
+    }
+
+    /// <summary>True when the native salpdf_mupdf library for this RID can be loaded.</summary>
+    public static bool IsAvailable => NativeLibrary.TryLoad(Native.Lib, typeof(MuPdfEngine).Assembly, null, out _);
+
+    public string Name => "mupdf";
+    public string Version => Marshal.PtrToStringUTF8(Native.Version()) ?? "";
+
+    public PdfEngineCapabilities Capabilities =>
+        PdfEngineCapabilities.Render | PdfEngineCapabilities.StructuredText | PdfEngineCapabilities.PageEditing |
+        PdfEngineCapabilities.Encryption | PdfEngineCapabilities.Redaction | PdfEngineCapabilities.ContentInsertion |
+        PdfEngineCapabilities.ImageDocuments | PdfEngineCapabilities.Metadata | PdfEngineCapabilities.ImageAndPathExtraction;
+
+    public unsafe IPdfDocument Open(string path, string? password = null)
+    {
+        var error = stackalloc byte[512];
+        var handle = Native.Open(Path.GetFullPath(path), password, out var status, error, 512);
+        return status switch
+        {
+            Native.Ok => new MuPdfDocument(handle),
+            Native.Password => throw new PdfPasswordException(),
+            _ => throw new PdfEngineException($"MuPDF could not open the document: {Marshal.PtrToStringUTF8((IntPtr)error)}"),
+        };
+    }
+
+    public unsafe IPdfDocument CreateEmpty()
+    {
+        var error = stackalloc byte[512];
+        var handle = Native.Create(out var status, error, 512);
+        return status == Native.Ok
+            ? new MuPdfDocument(handle)
+            : throw new PdfEngineException($"MuPDF could not create a document: {Marshal.PtrToStringUTF8((IntPtr)error)}");
+    }
+
+    public void Dispose() { }
+}
+
+internal sealed unsafe class MuPdfDocument(IntPtr handle) : IPdfDocument
+{
+    private static long _nextId;
+    private static readonly int BoldFlag = Native.Constant(0);
+    private static readonly int PreserveImages = Native.Constant(1);
+    private static readonly int CollectVectors = Native.Constant(2);
+
+    private readonly Lock _gate = new();
+    private readonly uint _id = (uint)Interlocked.Increment(ref _nextId);
+    private IntPtr _handle = handle;
+    private uint _version;                // bumped by every change; part of the import cache key
+    private (uint Version, byte[] Bytes)? _snapshot;
+
+    private IntPtr Handle => _handle != IntPtr.Zero ? _handle : throw new ObjectDisposedException(nameof(MuPdfDocument));
+
+    private PdfEngineException Error() => new($"MuPDF: {Marshal.PtrToStringUTF8(Native.LastError(Handle))}");
+
+    private void Check(int status)
+    {
+        if (status == Native.Ok) return;
+        if (status == Native.NotPdf) throw new NotSupportedException("This operation needs a PDF document (not an image or other format).");
+        throw Error();
+    }
+
+    private void CheckPage(int pageIndex)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(pageIndex);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(pageIndex, CountPages());
+    }
+
+    private int CountPages()
+    {
+        var count = Native.PageCount(Handle);
+        return count >= 0 ? count : throw Error();
+    }
+
+    private void Changed() => _version++;
+
+    public int PageCount { get { lock (_gate) return CountPages(); } }
+
+    public bool IsEncrypted
+    {
+        get
+        {
+            lock (_gate)
+            {
+                var result = Native.IsEncrypted(Handle);
+                return result >= 0 ? result == 1 : throw Error();
+            }
+        }
+    }
+
+    public PdfSize GetPageSize(int pageIndex)
+    {
+        lock (_gate)
+        {
+            CheckPage(pageIndex);
+            Check(Native.PageBounds(Handle, pageIndex, out var x0, out var y0, out var x1, out var y1));
+            return new PdfSize(x1 - x0, y1 - y0);
+        }
+    }
+
+    public int GetPageRotation(int pageIndex)
+    {
+        lock (_gate)
+        {
+            CheckPage(pageIndex);
+            Check(Native.GetRotation(Handle, pageIndex, out var degrees));
+            return degrees;
+        }
+    }
+
+    // --- rendering & extraction ------------------------------------------------------------
+
+    public PdfBitmap Render(int pageIndex, double dpi, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        lock (_gate)
+        {
+            CheckPage(pageIndex);
+            var pixmap = Native.Render(Handle, pageIndex, (float)dpi, out var width, out var height, out var stride, out var n, out var samples);
+            if (pixmap == IntPtr.Zero) throw Error();
+            try
+            {
+                var pixels = GC.AllocateUninitializedArray<byte>(width * 4 * height);
+                fixed (byte* target = pixels)
+                {
+                    for (var y = 0; y < height; y++)
+                    {
+                        var s = (byte*)samples + (long)y * stride;
+                        var t = target + (long)y * width * 4;
+                        for (var x = 0; x < width; x++, s += n, t += 4)
+                        {
+                            t[0] = s[0]; t[1] = s[1]; t[2] = s[2]; t[3] = 255;
+                        }
+                    }
+                }
+                return new PdfBitmap(width, height, width * 4, pixels);
+            }
+            finally { Native.PixmapDrop(Handle, pixmap); }
+        }
+    }
+
+    private T WithStext<T>(int pageIndex, int flags, Func<PageRecords, T> map)
+    {
+        lock (_gate)
+        {
+            CheckPage(pageIndex);
+            var buffer = Native.Stext(Handle, pageIndex, flags, out var data, out var length, out var width, out var height);
+            if (buffer == IntPtr.Zero) throw Error();
+            try
+            {
+                var records = PageRecords.Decode(new ReadOnlySpan<byte>((void*)data, checked((int)length)), BoldFlag);
+                return map(records with { Size = new PdfSize(width, height) });
+            }
+            finally { Native.BufferDrop(Handle, buffer); }
+        }
+    }
+
+    public StructuredTextPage ExtractText(int pageIndex) =>
+        WithStext(pageIndex, 0, r => new StructuredTextPage(r.Size, r.Blocks));
+
+    public IReadOnlyList<PdfImageInfo> ExtractImages(int pageIndex) => WithStext(pageIndex, PreserveImages, r => r.Images);
+
+    /// <summary>
+    /// Rule lines for table detection: vector blocks whose bounding box is thin (≤ 3 pt across, ≥ 3× longer), stroked
+    /// lines and thin filled rectangles alike (many generators draw table rules as filled rectangles).
+    /// </summary>
+    public IReadOnlyList<PdfPathSegment> ExtractLines(int pageIndex) => WithStext(pageIndex, CollectVectors, r =>
+    {
+        const double thin = 3;
+        var result = new List<PdfPathSegment>();
+        foreach (var v in r.Vectors)
+        {
+            var b = v.Bounds;
+            if (b.Height <= thin && b.Width >= 3 * Math.Max(b.Height, 0.1))
+                result.Add(new PdfPathSegment(b.X, b.Y + b.Height / 2, b.Right, b.Y + b.Height / 2));
+            else if (b.Width <= thin && b.Height >= 3 * Math.Max(b.Width, 0.1))
+                result.Add(new PdfPathSegment(b.X + b.Width / 2, b.Y, b.X + b.Width / 2, b.Bottom));
+        }
+        return (IReadOnlyList<PdfPathSegment>)result;
+    });
+
+    // --- page editing ----------------------------------------------------------------------
+
+    public void SetPageRotation(int pageIndex, int degrees)
+    {
+        lock (_gate) { CheckPage(pageIndex); Check(Native.SetRotation(Handle, pageIndex, degrees)); Changed(); }
+    }
+
+    public void DeletePage(int pageIndex)
+    {
+        lock (_gate) { CheckPage(pageIndex); Check(Native.DeletePage(Handle, pageIndex)); Changed(); }
+    }
+
+    public void MovePage(int fromIndex, int toIndex)
+    {
+        lock (_gate)
+        {
+            CheckPage(fromIndex);
+            CheckPage(toIndex);
+            if (fromIndex == toIndex) return;
+            Check(Native.MovePage(Handle, fromIndex, toIndex));
+            Changed();
+        }
+    }
+
+    /// <summary>Decrypted PDF bytes of this document, cached until the next change (used as an import source).</summary>
+    private (ulong Key, byte[] Bytes) Snapshot()
+    {
+        lock (_gate)
+        {
+            if (_snapshot is not { } cached || cached.Version != _version)
+            {
+                var buffer = Native.Snapshot(Handle, out var data, out var length);
+                if (buffer == IntPtr.Zero)
+                {
+                    if (Native.IsPdfError(Handle)) throw new NotSupportedException("Only PDF documents can be used as a page source.");
+                    throw Error();
+                }
+                try { cached = (_version, new ReadOnlySpan<byte>((void*)data, checked((int)length)).ToArray()); }
+                finally { Native.BufferDrop(Handle, buffer); }
+                _snapshot = cached;
+            }
+            return (((ulong)_id << 32) | cached.Version, cached.Bytes);
+        }
+    }
+
+    public void InsertPageFrom(IPdfDocument source, int sourcePageIndex, int destinationIndex)
+    {
+        var src = source as MuPdfDocument ?? throw new ArgumentException("Source must be a MuPDF document.", nameof(source));
+        ArgumentOutOfRangeException.ThrowIfNegative(sourcePageIndex);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(sourcePageIndex, src.PageCount);
+        var (key, bytes) = src.Snapshot(); // taken under the source lock only: no nested locks, no deadlock
+        lock (_gate)
+        {
+            var count = CountPages();
+            ArgumentOutOfRangeException.ThrowIfNegative(destinationIndex);
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(destinationIndex, count);
+            fixed (byte* p = bytes)
+                Check(Native.ImportPage(Handle, key, p, (nuint)bytes.Length, sourcePageIndex, destinationIndex == count ? -1 : destinationIndex));
+            Changed();
+        }
+    }
+
+    // --- content ---------------------------------------------------------------------------
+
+    public void AddText(int pageIndex, string text, double x, double y, double fontSize, PdfColor color, double opacity = 1)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        lock (_gate)
+        {
+            CheckPage(pageIndex);
+            Check(Native.AddText(Handle, pageIndex, text, (float)x, (float)y, (float)fontSize,
+                color.R / 255f, color.G / 255f, color.B / 255f, (float)Math.Clamp(opacity, 0, 1)));
+            Changed();
+        }
+    }
+
+    public void Redact(int pageIndex, PdfRect area)
+    {
+        lock (_gate)
+        {
+            CheckPage(pageIndex);
+            Check(Native.Redact(Handle, pageIndex, (float)area.X, (float)area.Y, (float)area.Right, (float)area.Bottom));
+            Changed();
+        }
+    }
+
+    // --- metadata & save -------------------------------------------------------------------
+
+    private delegate int StringReader(IntPtr handle, byte* buffer, int size);
+
+    private string? ReadString(StringReader read)
+    {
+        var size = read(Handle, null, 0);
+        if (size == -1) return null;
+        if (size < 0) throw Error();
+        var buffer = new byte[size];
+        fixed (byte* p = buffer) _ = read(Handle, p, size);
+        var text = Encoding.UTF8.GetString(buffer, 0, size - 1);
+        return text.Length == 0 ? null : text;
+    }
+
+    public string? GetMetadata(string key)
+    {
+        lock (_gate) return ReadString((h, p, n) => Native.GetMetadata(h, "info:" + key, p, n));
+    }
+
+    public void SetMetadata(string key, string value)
+    {
+        lock (_gate) { Check(Native.SetMetadata(Handle, "info:" + key, value)); Changed(); }
+    }
+
+    public string? GetPageDictionaryString(int pageIndex, string key)
+    {
+        lock (_gate)
+        {
+            CheckPage(pageIndex);
+            var size = Native.GetPageString(Handle, pageIndex, key, null, 0);
+            if (size == -2 && Native.IsPdfError(Handle)) throw new NotSupportedException("This operation needs a PDF document.");
+            return ReadString((h, p, n) => Native.GetPageString(h, pageIndex, key, p, n));
+        }
+    }
+
+    public void Save(string path, PdfSaveOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        var full = Path.GetFullPath(path);
+        var temporary = full + ".tmp";
+        lock (_gate)
+        {
+            var encryption = options.Encryption;
+            Check(Native.Save(Handle, temporary, options.Compress ? 1 : 0, options.GarbageCollect ? 3 : 0,
+                encryption is null ? 0 : 1, encryption is null ? 0 : ToPdfPermissions(encryption.Permissions),
+                encryption?.UserPassword, encryption?.OwnerPassword));
+        }
+        File.Move(temporary, full, overwrite: true);
+    }
+
+    /// <summary>PDF /P value (ISO 32000-2 table 22): reserved bits set, bits 1-2 clear.</summary>
+    private static int ToPdfPermissions(PdfPermissions permissions)
+    {
+        const int print = 1 << 2, modify = 1 << 3, copy = 1 << 4, annotate = 1 << 5;
+        const int fillForms = 1 << 8, accessibility = 1 << 9, assemble = 1 << 10, printHigh = 1 << 11;
+        var p = ~(print | modify | copy | annotate | fillForms | accessibility | assemble | printHigh | 0b11);
+        p |= accessibility;
+        if (permissions.HasFlag(PdfPermissions.Print)) p |= print | printHigh;
+        if (permissions.HasFlag(PdfPermissions.Modify)) p |= modify | assemble;
+        if (permissions.HasFlag(PdfPermissions.Copy)) p |= copy;
+        if (permissions.HasFlag(PdfPermissions.Annotate)) p |= annotate | fillForms;
+        return p;
+    }
+
+    public void Dispose()
+    {
+        lock (_gate)
+        {
+            if (_handle == IntPtr.Zero) return;
+            Native.Close(_handle);
+            _handle = IntPtr.Zero;
+            _snapshot = null;
+        }
+    }
+}
+
+/// <summary>Decoded page record stream of <c>salpdf_stext</c> (format documented in native/shim/salpdf_mupdf.c).</summary>
+internal sealed record PageRecords(PdfSize Size, List<TextBlock> Blocks, List<PdfImageInfo> Images, List<(PdfRect Bounds, int Flags)> Vectors)
+{
+    public static PageRecords Decode(ReadOnlySpan<byte> s, int boldFlag)
+    {
+        var fonts = new List<(string Name, TextStyle Style)>();
+        var blocks = new List<TextBlock>();
+        var images = new List<PdfImageInfo>();
+        var vectors = new List<(PdfRect, int)>();
+        PdfRect blockBounds = default, lineBounds = default;
+        List<TextLine>? lines = null;
+        List<TextChar>? chars = null;
+
+        void FlushLine() { if (chars is not null) lines!.Add(new TextLine(lineBounds, chars)); chars = null; }
+        void FlushBlock() { FlushLine(); if (lines is not null) blocks.Add(new TextBlock(blockBounds, lines)); lines = null; }
+        static int I(ref ReadOnlySpan<byte> span) { var v = BinaryPrimitives.ReadInt32LittleEndian(span); span = span[4..]; return v; }
+        static float F(ref ReadOnlySpan<byte> span) { var v = BinaryPrimitives.ReadSingleLittleEndian(span); span = span[4..]; return v; }
+        static PdfRect R(ref ReadOnlySpan<byte> span)
+        {
+            float x0 = F(ref span), y0 = F(ref span), x1 = F(ref span), y1 = F(ref span);
+            return new PdfRect(x0, y0, x1 - x0, y1 - y0);
+        }
+
+        while (s.Length > 0)
+        {
+            switch (I(ref s))
+            {
+                case 1: FlushBlock(); blockBounds = R(ref s); lines = []; break;
+                case 2: FlushLine(); lineBounds = R(ref s); chars = []; break;
+                case 3:
+                {
+                    var c = I(ref s);
+                    var bounds = R(ref s);
+                    var fontSize = F(ref s);
+                    var argb = (uint)I(ref s);
+                    var fontIndex = I(ref s);
+                    var flags = I(ref s);
+                    var (fontName, style) = fontIndex >= 0 ? fonts[fontIndex] : ("", TextStyle.None);
+                    if ((flags & boldFlag) != 0) style |= TextStyle.Bold;
+                    chars!.Add(new TextChar(char.ConvertFromUtf32(c), bounds, fontName, fontSize, style,
+                        new PdfColor((byte)(argb >> 16), (byte)(argb >> 8), (byte)argb)));
+                    break;
+                }
+                case 4:
+                {
+                    _ = I(ref s);
+                    var style = (TextStyle)I(ref s);
+                    var n = I(ref s);
+                    var name = Encoding.UTF8.GetString(s[..n]);
+                    s = s[((n + 3) & ~3)..];
+                    var plus = name.IndexOf('+', StringComparison.Ordinal);
+                    fonts.Add((plus == 6 ? name[7..] : name, style));
+                    break;
+                }
+                case 5:
+                {
+                    var bounds = R(ref s);
+                    images.Add(new PdfImageInfo(bounds, I(ref s), I(ref s)));
+                    break;
+                }
+                case 6:
+                {
+                    var bounds = R(ref s);
+                    var flags = I(ref s);
+                    _ = I(ref s); // argb
+                    vectors.Add((bounds, flags));
+                    break;
+                }
+                default: throw new PdfEngineException("Corrupt page record stream from salpdf_mupdf.");
+            }
+        }
+        FlushBlock();
+        return new PageRecords(default, blocks, images, vectors);
+    }
+}
+
+internal static unsafe partial class Native
+{
+    internal const string Lib = "salpdf_mupdf";
+    internal const int Ok = 0, Error = 1, Password = 2, NotPdf = 3;
+
+    [LibraryImport(Lib, EntryPoint = "salpdf_version")] internal static partial IntPtr Version();
+    [LibraryImport(Lib, EntryPoint = "salpdf_last_error")] internal static partial IntPtr LastError(IntPtr doc);
+    [LibraryImport(Lib, EntryPoint = "salpdf_constant")] internal static partial int Constant(int which);
+
+    [LibraryImport(Lib, EntryPoint = "salpdf_open", StringMarshalling = StringMarshalling.Utf8)]
+    internal static partial IntPtr Open(string path, string? password, out int status, byte* error, int errorLength);
+    [LibraryImport(Lib, EntryPoint = "salpdf_create")] internal static partial IntPtr Create(out int status, byte* error, int errorLength);
+    [LibraryImport(Lib, EntryPoint = "salpdf_close")] internal static partial void Close(IntPtr doc);
+
+    [LibraryImport(Lib, EntryPoint = "salpdf_page_count")] internal static partial int PageCount(IntPtr doc);
+    [LibraryImport(Lib, EntryPoint = "salpdf_is_encrypted")] internal static partial int IsEncrypted(IntPtr doc);
+    [LibraryImport(Lib, EntryPoint = "salpdf_page_bounds")]
+    internal static partial int PageBounds(IntPtr doc, int page, out float x0, out float y0, out float x1, out float y1);
+    [LibraryImport(Lib, EntryPoint = "salpdf_get_metadata", StringMarshalling = StringMarshalling.Utf8)]
+    internal static partial int GetMetadata(IntPtr doc, string key, byte* buffer, int size);
+    [LibraryImport(Lib, EntryPoint = "salpdf_set_metadata", StringMarshalling = StringMarshalling.Utf8)]
+    internal static partial int SetMetadata(IntPtr doc, string key, string value);
+    [LibraryImport(Lib, EntryPoint = "salpdf_get_page_string", StringMarshalling = StringMarshalling.Utf8)]
+    internal static partial int GetPageString(IntPtr doc, int page, string key, byte* buffer, int size);
+
+    [LibraryImport(Lib, EntryPoint = "salpdf_render")]
+    internal static partial IntPtr Render(IntPtr doc, int page, float dpi, out int width, out int height, out int stride, out int components, out IntPtr samples);
+    [LibraryImport(Lib, EntryPoint = "salpdf_pixmap_drop")] internal static partial void PixmapDrop(IntPtr doc, IntPtr pixmap);
+    [LibraryImport(Lib, EntryPoint = "salpdf_stext")]
+    internal static partial IntPtr Stext(IntPtr doc, int page, int flags, out IntPtr data, out nuint length, out float width, out float height);
+    [LibraryImport(Lib, EntryPoint = "salpdf_buffer_drop")] internal static partial void BufferDrop(IntPtr doc, IntPtr buffer);
+
+    [LibraryImport(Lib, EntryPoint = "salpdf_get_rotation")] internal static partial int GetRotation(IntPtr doc, int page, out int degrees);
+    [LibraryImport(Lib, EntryPoint = "salpdf_set_rotation")] internal static partial int SetRotation(IntPtr doc, int page, int degrees);
+    [LibraryImport(Lib, EntryPoint = "salpdf_delete_page")] internal static partial int DeletePage(IntPtr doc, int page);
+    [LibraryImport(Lib, EntryPoint = "salpdf_move_page")] internal static partial int MovePage(IntPtr doc, int from, int to);
+    [LibraryImport(Lib, EntryPoint = "salpdf_snapshot")] internal static partial IntPtr Snapshot(IntPtr doc, out IntPtr data, out nuint length);
+    [LibraryImport(Lib, EntryPoint = "salpdf_import_page")]
+    internal static partial int ImportPage(IntPtr doc, ulong sourceKey, byte* data, nuint length, int sourcePage, int to);
+
+    [LibraryImport(Lib, EntryPoint = "salpdf_add_text", StringMarshalling = StringMarshalling.Utf8)]
+    internal static partial int AddText(IntPtr doc, int page, string text, float x, float y, float size, float r, float g, float b, float opacity);
+    [LibraryImport(Lib, EntryPoint = "salpdf_redact")]
+    internal static partial int Redact(IntPtr doc, int page, float x0, float y0, float x1, float y1);
+    [LibraryImport(Lib, EntryPoint = "salpdf_save", StringMarshalling = StringMarshalling.Utf8)]
+    internal static partial int Save(IntPtr doc, string path, int compress, int garbage, int encrypt, int permissions, string? userPassword, string? ownerPassword);
+
+    /// <summary>True when the last failure was "operation needs a PDF document".</summary>
+    internal static bool IsPdfError(IntPtr doc) =>
+        Marshal.PtrToStringUTF8(LastError(doc))?.Contains("needs a PDF", StringComparison.Ordinal) == true;
+}

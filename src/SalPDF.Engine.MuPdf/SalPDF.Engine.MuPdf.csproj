@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="MuPdfNative.props" />
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <SalPdfPortableLayer>true</SalPdfPortableLayer>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>SalPDF.Engine.MuPdf</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SalPDF.Engine.Abstractions/SalPDF.Engine.Abstractions.csproj" />
+  </ItemGroup>
+</Project>

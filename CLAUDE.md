@@ -94,17 +94,28 @@ Prinsip: **tidak boleh ada yang memburuk.**
 10. Aturan ini berlaku identik untuk corpus publik (CI) **dan** corpus privat (lokal). Laporan corpus privat yang dicantumkan
     di PR hanya berisi skor dan ID dokumen, tanpa isi dokumen atau render halaman.
 
-## 5. Perintah (diisi saat fase 2 dimulai)
+## 5. Perintah
 
 ```powershell
+# Engine native (sekali per RID, hasil di native/build/<rid>; butuh workload C++ di Windows)
+bash native/build-mupdf.sh                                    # Linux/macOS
+powershell -File native/build-mupdf-windows.ps1 -Arch x64     # Windows (x64|arm64)
+
 dotnet build SalPDF.sln -c Release
-dotnet test SalPDF.sln -c Release
-dotnet run --project tests/SalPDF.Benchmark -- --gate
+dotnet test SalPDF.sln -c Release                             # SALPDF_REQUIRE_MUPDF=1 → gagal bila engine native tidak ada
+dotnet run --project src/SalPDF.Desktop                       # jalankan aplikasi
+bash packaging/pack.sh <rid> <versi>                          # installer Velopack → artifacts/releases/<rid>
 ```
+
+Regression gate (`tests/SalPDF.Benchmark -- --gate`) belum ada; dibuat saat fitur konversi pertama masuk (fase 2).
 
 ## 6. Status
 
 - Fase 0/1 (analisis & perencanaan) selesai: `docs/MIGRATION_PLAN.md` (revisi 2).
 - Diputuskan: Q1 (spike engine), Q2 (relisensi AGPL, © Leo R Widodo), Q3/Q4 (corpus dua tingkat), Q8 (regresi relatif 0,995 + 1,0 tetap 1,0).
 - Rekomendasi Q5–Q7 dan Q9–Q15 disetujui (2026-12-03). Satu hal masih terbuka: konfirmasi asal gambar brand (Q13).
-- **Fase 1 (Fondasi + SPIKE-001) sedang berjalan.**
+- SPIKE-001 selesai, **ADR-0001 diterima**: MuPDF 1.28.7 lewat lapisan C sendiri (`native/shim`), satu library statis per RID,
+  lolos gerbang 1–3, 5, 6 di 6 RID. Gerbang 4 paralel (≥ 2,5×) belum terbukti di runner CI; ukur di mesin fisik.
+- Kerangka aplikasi desktop (Avalonia: buka/navigasi/zoom/kata sandi, Tentang, cek update Velopack) dan installer 6 RID
+  lewat `.github/workflows/release.yml` sudah jalan. Belum: ikon (Q13), tanda tangan kode (Q7), paket .deb.
+- **Berikutnya: fase 2 (fitur konversi + corpus + regression gate).**

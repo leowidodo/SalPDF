@@ -1,0 +1,9 @@
+{
+  "comment": "Packages whose nuspec has no SPDX expression. Each entry needs the verified SPDX id and where it was verified.",
+  "packages": {
+    "Avalonia.Angle.Windows.Natives": {
+      "license": "BSD-3-Clause",
+      "verified": "2026-12-03: LICENSE file inside avalonia.angle.windows.natives 2.1.27548.20260419 (nuspec <license type=\"file\">) is the ANGLE Project BSD-3-Clause text; source https://github.com/AvaloniaUI/angle (commit 1c89805903c1482166356d3b950d474973180e61)."
+    }
+  }
+}

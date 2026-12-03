@@ -1,0 +1,97 @@
+# Copyright (C) 2026 Leo R Widodo
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# SPIKE-001 / ADR-0001: for every desktop RID, build MuPDF (AGPL-3.0, pinned tag) statically together with the own C
+# layer native/shim/salpdf_mupdf.c into one native library, then run gate 6 (size), the engine contract suite (gates 2-3)
+# and the gate 4/5 benchmarks on that runner.
+#
+# Raw job logs need a GitHub login even for public repos; failures and results are therefore also published as
+# annotations (native/ci-run-logged.sh), which the public API exposes.
+name: spike-pdf-engine
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["**"]
+    paths:
+      - "native/**"
+      - "spike/**"
+      - "src/SalPDF.Engine.*/**"
+      - "global.json"
+      - "Directory.*.props"
+      - ".github/workflows/spike-pdf-engine.yml"
+
+permissions:
+  contents: read
+
+env:
+  MUPDF_TAG: "1.28.7"
+  PYTHON_VERSION: "3.13.17"   # only for the annotation helper; available on all six runner platforms
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+  PYTHONUTF8: "1"   # Windows runners default to cp1252; reports contain ≤, ×, —
+  TESTINGPLATFORM_TELEMETRY_OPTOUT: "1"
+  AVALONIA_TELEMETRY_OPTOUT: "1"   # Avalonia.BuildServices build statistics (build time only)
+
+jobs:
+  engine:
+    name: ${{ matrix.rid }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { rid: linux-x64,   os: ubuntu-24.04 }
+          - { rid: linux-arm64, os: ubuntu-24.04-arm }
+          - { rid: win-x64,     os: windows-latest,   arch: x64 }
+          - { rid: win-arm64,   os: windows-11-arm,   arch: arm64 }
+          - { rid: osx-x64,     os: macos-15-intel }
+          - { rid: osx-arm64,   os: macos-15 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "${{ env.PYTHON_VERSION }}" }
+      - uses: actions/setup-dotnet@v5
+        with: { global-json-file: global.json }
+
+      - name: Build native library (Linux, macOS)
+        if: runner.os != 'Windows'
+        run: SALPDF_BUILD_ROOT="$RUNNER_TEMP/mupdf" bash native/ci-run-logged.sh "${{ matrix.rid }} native build" bash native/build-mupdf.sh
+      - name: Build native library (Windows)
+        if: runner.os == 'Windows'
+        run: SALPDF_BUILD_ROOT="$RUNNER_TEMP/mupdf" bash native/ci-run-logged.sh "${{ matrix.rid }} native build" pwsh -NoProfile -File native/build-mupdf-windows.ps1 -Arch ${{ matrix.arch }}
+      - uses: actions/upload-artifact@v7
+        with: { name: "salpdf-mupdf-${{ matrix.rid }}", path: "native/build/${{ matrix.rid }}" }
+
+      - name: Gate 6 (native size)
+        run: bash native/ci-run-logged.sh "gate6 ${{ matrix.rid }}" bash native/report-native-size.sh "native/build/${{ matrix.rid }}" "${{ matrix.rid }}"
+
+      - name: Contract tests (PDFium + MuPDF)
+        env:
+          SALPDF_REQUIRE_MUPDF: "1"
+        run: bash native/ci-run-logged.sh "contract tests ${{ matrix.rid }}" dotnet test spike/SalPDF.Engine.Spike.Tests -c Release -p:SalPdfMuPdfDir="$GITHUB_WORKSPACE/native/build/${{ matrix.rid }}"
+
+      - name: Gate 4 & 5 benchmarks
+        if: always()
+        timeout-minutes: 45
+        run: |
+          dotnet build spike/SalPDF.Engine.Bench -c Release -p:SalPdfMuPdfDir="$GITHUB_WORKSPACE/native/build/${{ matrix.rid }}"
+          bench=spike/SalPDF.Engine.Bench/bin/Release/net10.0/SalPDF.Engine.Bench.dll
+          # A hang must surface as a failed stage with its progress log, not as a cancelled job.
+          limit=(); command -v timeout >/dev/null && limit=(timeout 600)
+          for e in pdfium mupdf; do
+            bash native/ci-run-logged.sh "perf $e ${{ matrix.rid }}" "${limit[@]}" dotnet "$bench" perf $e artifacts/spike-bench || true
+            bash native/ci-run-logged.sh "fuzz $e ${{ matrix.rid }}" "${limit[@]}" dotnet "$bench" fuzz $e artifacts/spike-bench || true
+          done
+          for f in artifacts/spike-bench/*.md; do
+            [ -f "$f" ] || continue
+            cat "$f" >> "$GITHUB_STEP_SUMMARY"
+            python -c "import sys; t=open(sys.argv[1],encoding='utf-8').read(); print('::notice title=' + sys.argv[2] + '::' + t.replace('%','%25').replace('\r','').replace('\n','%0A'))" "$f" "$(basename "$f" .md) ${{ matrix.rid }}"
+          done
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "bench-${{ matrix.rid }}", path: artifacts/spike-bench/*.md }

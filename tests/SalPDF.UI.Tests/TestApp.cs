@@ -1,0 +1,25 @@
+// Copyright (C) 2026 Leo R Widodo
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using Avalonia;
+using Avalonia.Headless;
+using SalPDF.UI.Tests;
+
+[assembly: AvaloniaTestApplication(typeof(TestApp))]
+
+namespace SalPDF.UI.Tests;
+
+/// <summary>Headless Avalonia with real Skia rendering, so frames can be captured.</summary>
+public static class TestApp
+{
+    public static AppBuilder BuildAvaloniaApp() =>
+        AppBuilder.Configure<HeadlessApp>()
+            .UseSkia()
+            .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
+}
+
+/// <summary>The real application styles without the desktop lifetime wiring.</summary>
+public sealed class HeadlessApp : Application
+{
+    public override void Initialize() => Styles.Add(new Avalonia.Themes.Fluent.FluentTheme());
+}

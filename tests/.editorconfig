@@ -1,0 +1,5 @@
+[*.cs]
+# Test names use Method_Scenario_Expectation.
+dotnet_diagnostic.CA1707.severity = none
+# Test classes are not part of a public API.
+dotnet_diagnostic.CA1515.severity = none
