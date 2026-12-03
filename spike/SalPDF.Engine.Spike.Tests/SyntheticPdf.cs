@@ -7,6 +7,8 @@ using System.Text;
 
 namespace SalPDF.Engine.Spike.Tests;
 
+#pragma warning disable CA1812
+
 /// <summary>
 /// Writes small, fully deterministic PDF files by hand, independent of any PDF engine, so every engine
 /// adapter is tested against the same bytes. Coordinates are points from the top-left corner.
