@@ -1,0 +1,124 @@
+# Copyright (C) 2026 Leo R Widodo
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# SPIKE-001 gates 1-2: build MuPDF (AGPL-3.0) + official SWIG C# bindings from a pinned tag on every
+# desktop RID, then run the engine contract suite on each runner. macOS cannot run clang-python
+# (see upstream mupdf .github/workflows/test_csharp.yml), so C++/SWIG sources are generated once on
+# Linux and only compiled on macOS.
+name: spike-pdf-engine
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [spike/pdf-engine]
+
+permissions:
+  contents: read
+
+env:
+  MUPDF_TAG: "1.28.7"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  TESTINGPLATFORM_TELEMETRY_OPTOUT: "1"
+
+jobs:
+  generate:
+    name: generate C++/C# sources (linux-x64)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build MuPDF + C# bindings (linux-x64)
+        run: |
+          SALPDF_BUILD_ROOT=$RUNNER_TEMP/mupdf bash native/build-mupdf-linux.sh
+          tar -C $RUNNER_TEMP/mupdf -czf $RUNNER_TEMP/mupdf-generated.tgz \
+            mupdf-$MUPDF_TAG/platform/c++ mupdf-$MUPDF_TAG/platform/csharp
+      - uses: actions/upload-artifact@v4
+        with: { name: mupdf-generated-sources, path: "${{ runner.temp }}/mupdf-generated.tgz" }
+      - uses: actions/upload-artifact@v4
+        with: { name: mupdf-linux-x64, path: native/build/linux-x86_64 }
+
+  build:
+    needs: generate
+    name: build ${{ matrix.rid }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { rid: linux-arm64, os: ubuntu-24.04-arm }
+          - { rid: win-x64,     os: windows-latest }
+          - { rid: win-arm64,   os: windows-11-arm }
+          - { rid: osx-x64,     os: macos-13 }
+          - { rid: osx-arm64,   os: macos-latest }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/download-artifact@v4
+        with: { name: mupdf-generated-sources, path: "${{ runner.temp }}" }
+      - name: Fetch MuPDF ${{ env.MUPDF_TAG }}
+        shell: bash
+        run: |
+          git clone -q --depth 1 --branch "$MUPDF_TAG" --recurse-submodules --shallow-submodules \
+            https://github.com/ArtifexSoftware/mupdf.git "$RUNNER_TEMP/mupdf/mupdf-$MUPDF_TAG"
+      - name: Linux arm64 (full build, clang-python works on Linux)
+        if: startsWith(matrix.rid, 'linux')
+        run: SALPDF_BUILD_ROOT=$RUNNER_TEMP/mupdf bash native/build-mupdf-linux.sh
+      - name: Windows (official mupdfwrap path, VS on runner)
+        if: startsWith(matrix.rid, 'win')
+        shell: bash
+        working-directory: ${{ runner.temp }}/mupdf/mupdf-${{ env.MUPDF_TAG }}
+        run: python scripts/mupdfwrap.py --venv -b -j 0 --csharp all
+      - name: macOS (compile pre-generated sources only)
+        if: startsWith(matrix.rid, 'osx')
+        shell: bash
+        working-directory: ${{ runner.temp }}/mupdf
+        run: |
+          tar -xzf "$RUNNER_TEMP/mupdf-generated.tgz"
+          cd "mupdf-$MUPDF_TAG"
+          python -m venv .venv && . .venv/bin/activate && pip install -q swig setuptools
+          python scripts/mupdfwrap.py -d build/shared-release -b -j 0 --csharp m13
+      - name: Collect native libraries + hashes
+        shell: bash
+        run: |
+          out="native/build/${{ matrix.rid }}"; mkdir -p "$out"
+          src="$RUNNER_TEMP/mupdf/mupdf-$MUPDF_TAG"
+          find "$src/build" "$src/platform/win32" -type f \( -name '*.so*' -o -name '*.dylib' -o -name 'mupdf*.dll' \) \
+            -not -path '*/obj/*' -exec cp -v {} "$out"/ \; || true
+          (cd "$out" && (sha256sum * 2>/dev/null || shasum -a 256 *) > SHA256SUMS && cat SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with: { name: "mupdf-${{ matrix.rid }}", path: "native/build/${{ matrix.rid }}" }
+
+  contract-tests:
+    needs: [generate, build]
+    name: contract tests ${{ matrix.rid }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { rid: linux-x64,   os: ubuntu-latest,    artifact: mupdf-linux-x64 }
+          - { rid: linux-arm64, os: ubuntu-24.04-arm, artifact: mupdf-linux-arm64 }
+          - { rid: win-x64,     os: windows-latest,   artifact: mupdf-win-x64 }
+          - { rid: win-arm64,   os: windows-11-arm,   artifact: mupdf-win-arm64 }
+          - { rid: osx-x64,     os: macos-13,         artifact: mupdf-osx-x64 }
+          - { rid: osx-arm64,   os: macos-latest,     artifact: mupdf-osx-arm64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { global-json-file: global.json }
+      - uses: actions/download-artifact@v4
+        with: { name: "${{ matrix.artifact }}", path: "native/runtimes/${{ matrix.rid }}" }
+      - uses: actions/download-artifact@v4
+        with: { name: mupdf-generated-sources, path: "${{ runner.temp }}" }
+      - name: Contract tests (PDFium + MuPDF)
+        run: dotnet test spike/SalPDF.Engine.Spike.Tests -c Release
+      - name: Gate 4 & 5 benchmarks
+        shell: bash
+        run: |
+          for e in pdfium mupdf; do
+            dotnet run -c Release --project spike/SalPDF.Engine.Bench -- perf $e artifacts/spike-bench
+            dotnet run -c Release --project spike/SalPDF.Engine.Bench -- fuzz $e artifacts/spike-bench || true
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "bench-${{ matrix.rid }}", path: artifacts/spike-bench/*.md }
