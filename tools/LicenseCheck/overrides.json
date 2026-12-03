@@ -1,0 +1,4 @@
+{
+  "comment": "Packages whose nuspec has no SPDX expression. Each entry needs the verified SPDX id and where it was verified.",
+  "packages": {}
+}
