@@ -60,7 +60,9 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/mupdf/mupdf-$MUPDF_TAG"
           bash "$GITHUB_WORKSPACE/native/ci-run-logged.sh" "win-x64 build" python scripts/mupdfwrap.py --venv -b -j 0 --csharp all
-          tar -C "$RUNNER_TEMP/mupdf" -czf "$RUNNER_TEMP/mupdf-generated.tgz" \
+          # GNU tar reads "D:" in a Windows path as a remote host; use POSIX paths.
+          tmp=$(cygpath -u "$RUNNER_TEMP")
+          tar -C "$tmp/mupdf" -czf "$tmp/mupdf-generated.tgz" \
             "mupdf-$MUPDF_TAG/platform/c++" "mupdf-$MUPDF_TAG/platform/csharp"
       - name: Collect
         shell: bash
@@ -98,7 +100,9 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/mupdf" && cd "$RUNNER_TEMP/mupdf"
           git clone -q --depth 1 --branch "$MUPDF_TAG" --recurse-submodules --shallow-submodules https://github.com/ArtifexSoftware/mupdf.git "mupdf-$MUPDF_TAG"
-          tar -xzf "$RUNNER_TEMP/mupdf-generated.tgz"
+          tgz="$RUNNER_TEMP/mupdf-generated.tgz"
+          if command -v cygpath >/dev/null; then tgz=$(cygpath -u "$tgz"); fi
+          tar -xzf "$tgz"
           cd "mupdf-$MUPDF_TAG"
           python -m pip install -q swig setuptools
           ls platform/csharp
