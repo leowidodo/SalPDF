@@ -65,3 +65,42 @@ Catatan kronologis selama spike berjalan. Hasil akhirnya dirangkum di `docs/adr/
   - Ditambah `-DTOFU_CJK` (tanpa CJK sama sekali): 25,4 MB → total ≈ 32,9 MB.
   - Usulan: varian pertama. Font hanya dipakai sebagai pengganti untuk PDF yang tidak menyematkan fontnya; CJK dasar
     tetap tersedia. Keputusan final dicatat di ADR.
+
+### Langkah 4 — eksperimen: lapisan C tipis `salpdf_mupdf` (konteks independen per dokumen)
+- Tujuan: menguji apakah kegagalan paralel (Gerbang 4) berasal dari konteks bersama binding C++.
+- Implementasi:
+  - `native/shim/salpdf_mupdf.c` (~250 baris, AGPL) di atas API C MuPDF, dibangun oleh `native/build-shim.sh`, 26 KB.
+  - Setiap dokumen memiliki `fz_context` sendiri **tanpa lock dan tanpa clone**, jadi antar-dokumen tidak berbagi state
+    MuPDF apa pun.
+  - Teks dikirim sebagai satu buffer rekaman biner per halaman, bukan ~20 P/Invoke per karakter.
+  - Sisi .NET: `MuPdfMtEngine` (`mupdf-mt`, hanya Render + StructuredText) memakai `LibraryImport` dengan string UTF-8.
+- Kesetaraan (`MuPdfMtEquivalenceTests`) terhadap adapter SWIG: piksel sama (selisih kanal ≤ 2) dan rekaman teks identik
+  (teks, kotak, font, ukuran, gaya, warna).
+  - Catatan: render ke pixmap **dengan** alpha memberi selisih sampai 17 pada tepi anti-aliasing. Karena itu shim
+    meniru `fz_new_pixmap_from_page` (tanpa alpha, latar putih).
+- Hasil (WSL, 14 CPU):
+
+  | Metrik | mupdf-mt | mupdf (SWIG) | pdfium |
+  |---|---:|---:|---:|
+  | Paralel 4 thread, bench Gerbang 4, 5× ulang | 2,58 / 2,49 / 2,05 / 2,54 / 2,39 → **median 2,49×** | median 0,66× | median 0,92× |
+  | Render pertama A4 150 DPI | 9,0 ms | 14–18 ms | 25 ms |
+  | Teks terstruktur | **510–550 hlm/dtk** | 72–159 hlm/dtk | 234 hlm/dtk |
+  | Memori | 0 MB | 0 MB | 0 MB |
+  | Fuzz 50 file | 0 crash (24 terbuka) | 0 crash | 0 crash |
+
+  - Beban lebih panjang (dbg harness, median 3): teks 72 DPI ×10 putaran **2,33×**, teks 150 DPI **3,09×**,
+    image-heavy 150 DPI 2,6–2,9×. Pada beban yang sama SWIG hanya 0,5–1,7×.
+  - Sisa batas pada halaman kecil 72 DPI adalah biaya tetap per render (alokasi pixmap + salin ke `byte[]`), bukan lock
+    MuPDF. GC dan ambang `mmap` glibc diuji dan tidak berpengaruh jelas.
+  - Pengukuran paralel Gerbang 4 (sekali lintas 60 halaman @72 DPI, ±100 ms) sangat berderau di WSL (2,05–3,44×
+    untuk konfigurasi yang sama). Usulan: ukur dengan beban lebih panjang dan di mesin non-VM.
+- Kesimpulan eksperimen:
+  - Lock bersama binding C++ adalah penyebab utama. Dengan konteks per dokumen, skala paralel naik ~3,8× (0,66 → 2,49
+    median), tepat di batas gerbang.
+  - Bonus: teks ~3–7× lebih cepat, render pertama ~1,5–2× lebih cepat.
+- Implikasi arsitektur, untuk ADR:
+  - Jalur shim C sendiri bisa menggantikan binding SWIG sepenuhnya.
+  - Ukuran turun: tanpa `libmupdfcpp` (2,4 MB) dan `mupdfcsharp` (5,1 MB) → ≈ 29 MB dengan font `TOFU_CJK_EXT`.
+  - Tidak perlu clang-python, yang justru menjadi kendala build di macOS dan Windows arm64. Cukup build C biasa MuPDF.
+  - `LibraryImport` ramah AOT/trimming, dan string UTF-8 terkontrol di semua OS (menyelesaikan risiko ANSI di Windows).
+  - Biaya: kode C sendiri yang harus dirawat saat MuPDF naik versi. API C MuPDF relatif stabil.

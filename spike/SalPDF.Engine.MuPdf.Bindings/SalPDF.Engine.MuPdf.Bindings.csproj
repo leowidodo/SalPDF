@@ -19,7 +19,7 @@
   <ItemGroup Condition="'$(SalPdfMuPdfAvailable)' == 'true'">
     <Compile Include="$(SalPdfMuPdfDir)mupdf.cs" Link="Generated/mupdf.cs" />
     <!-- Runtime libraries next to the app: mupdfcsharp + libmupdf/libmupdfcpp (Linux SONAMEs, macOS dylibs, Windows DLLs). -->
-    <None Include="$(SalPdfMuPdfDir)mupdfcsharp.*;$(SalPdfMuPdfDir)*.so.*;$(SalPdfMuPdfDir)*.dylib;$(SalPdfMuPdfDir)*.dll"
+    <None Include="$(SalPdfMuPdfDir)mupdfcsharp.*;$(SalPdfMuPdfDir)libsalpdf_mupdf.*;$(SalPdfMuPdfDir)*.so.*;$(SalPdfMuPdfDir)*.dylib;$(SalPdfMuPdfDir)*.dll"
           Exclude="$(SalPdfMuPdfDir)*.cmd;$(SalPdfMuPdfDir)*.in;$(SalPdfMuPdfDir)*.cs"
           Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
