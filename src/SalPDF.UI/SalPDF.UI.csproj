@@ -15,6 +15,9 @@
     <PackageReference Include="CommunityToolkit.Mvvm" />
   </ItemGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="SalPDF.UI.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../SalPDF.Core/SalPDF.Core.csproj" />
     <ProjectReference Include="../SalPDF.Conversion/SalPDF.Conversion.csproj" />
     <ProjectReference Include="../SalPDF.Engine.Abstractions/SalPDF.Engine.Abstractions.csproj" />

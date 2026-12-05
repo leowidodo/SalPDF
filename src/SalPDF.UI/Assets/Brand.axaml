@@ -9,6 +9,8 @@
   <Color x:Key="BrandRed">#D32F2F</Color>
   <Color x:Key="BrandRedDark">#B71C1C</Color>
   <SolidColorBrush x:Key="BrandRedBrush" Color="#D32F2F" />
+  <!-- Pale brand red behind an active navigation button. -->
+  <SolidColorBrush x:Key="BrandRedSoftBrush" Color="#26D32F2F" />
 
   <!-- Behind the pages: a neutral grey in light mode, a dark one in dark mode. -->
   <ResourceDictionary.ThemeDictionaries>

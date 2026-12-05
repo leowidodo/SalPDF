@@ -21,6 +21,7 @@
   <data name="Close" xml:space="preserve"><value>Close</value></data>
   <data name="EmptyHint" xml:space="preserve"><value>Open a PDF to start (Ctrl+O).</value></data>
   <data name="Unlock" xml:space="preserve"><value>Open</value></data>
+  <data name="Cancelling" xml:space="preserve"><value>Cancelling…</value></data>
   <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="StatusOpening" xml:space="preserve"><value>Opening {0}…</value></data>
   <data name="StatusPages" xml:space="preserve"><value>{0} pages</value></data>
@@ -76,6 +77,14 @@
   <data name="FindNext" xml:space="preserve"><value>Next hit (F3)</value></data>
   <data name="Searching" xml:space="preserve"><value>Searching…</value></data>
   <data name="SearchHitOf" xml:space="preserve"><value>Hit {0} of {1}</value></data>
+  <data name="SearchHits" xml:space="preserve"><value>{0} hits on {1} pages</value></data>
+  <data name="SearchResultPage" xml:space="preserve"><value>Page {0}</value></data>
+  <data name="SearchResultCount" xml:space="preserve"><value>{0} ×</value></data>
+  <data name="PanelPages" xml:space="preserve"><value>Pages</value></data>
+  <data name="PanelSearch" xml:space="preserve"><value>Search</value></data>
+  <data name="ClosePanel" xml:space="preserve"><value>Close panel</value></data>
+  <data name="SearchButton" xml:space="preserve"><value>Search</value></data>
+  <data name="InsertPdfTip" xml:space="preserve"><value>Insert pages from another PDF</value></data>
   <data name="SearchNoHits" xml:space="preserve"><value>Text not found.</value></data>
   <data name="RotateLeft" xml:space="preserve"><value>Rotate left</value></data>
   <data name="RotateLeftTip" xml:space="preserve"><value>Rotate the selected pages 90° counter-clockwise</value></data>
@@ -273,4 +282,13 @@
   <data name="StartCombineHint" xml:space="preserve"><value>Join several PDFs into one</value></data>
   <data name="NoRecent" xml:space="preserve"><value>Documents you open appear here.</value></data>
   <data name="AppTagline" xml:space="preserve"><value>Free PDF editor and converter</value></data>
+  <data name="GroupCreateFrom" xml:space="preserve"><value>Create PDF from</value></data>
+  <data name="WordToPdfTip" xml:space="preserve"><value>Convert a Word document (.docx) to PDF with Microsoft Office or LibreOffice</value></data>
+  <data name="PowerPointToPdfTip" xml:space="preserve"><value>Convert a PowerPoint presentation (.pptx) to PDF with Microsoft Office or LibreOffice</value></data>
+  <data name="ExcelToPdfTip" xml:space="preserve"><value>Convert an Excel workbook (.xlsx) to PDF with Microsoft Office or LibreOffice</value></data>
+  <data name="ImagesToPdfTip" xml:space="preserve"><value>Put images (JPG, PNG, ...) into one PDF, one page each</value></data>
+  <data name="FileCount" xml:space="preserve"><value>{0} files</value></data>
+  <data name="UpdateAvailableAsk" xml:space="preserve"><value>SalPDF {0} is available (you have {1}). Download it and restart now?</value></data>
+  <data name="UpdateUpToDateVersion" xml:space="preserve"><value>SalPDF {0} is the latest version.</value></data>
+  <data name="UpdateCheckFailed" xml:space="preserve"><value>Could not check for updates: {0}&#10;&#10;Check the internet connection and try again.</value></data>
 </root>

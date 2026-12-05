@@ -99,7 +99,8 @@ public sealed class PointerAndScalingTests
         await viewModel.OpenPathAsync(temp.File("a.pdf"));
         var document = viewModel.SelectedDocument!;
         await WaitUntilAsync(() => document.Pages[0].Image is not null, "the page");
-        Assert.True(document.IsSelectTool);
+        Assert.True(document.IsHandTool); // a document opens with the hand tool
+        document.IsSelectTool = true;
 
         // "Page 1 hello": 6 points per character from x = 72; drag from "Page" to "hello", the press before the text is read.
         var from = PagePoint(window, document, 73, 105);

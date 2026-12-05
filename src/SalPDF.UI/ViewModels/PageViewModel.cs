@@ -153,6 +153,15 @@ public sealed partial class PageViewModel : ObservableObject, IDisposable
         thumbnail?.Dispose();
     }
 
+    /// <summary>After a thumbnail size change: the new size, and a new bitmap if the thumbnail is on screen.</summary>
+    internal void RefreshThumbnail()
+    {
+        var shown = _thumbnailRealized;
+        UnrealizeThumbnail();
+        UpdateLayout();
+        if (shown) RealizeThumbnail();
+    }
+
     internal void ReleaseAll()
     {
         Unrealize();

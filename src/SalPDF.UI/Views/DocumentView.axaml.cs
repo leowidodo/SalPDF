@@ -40,6 +40,16 @@ public sealed partial class DocumentView : UserControl
         PageList.AddHandler(PointerMovedEvent, OnPointerMoved, RoutingStrategies.Tunnel);
         PageList.AddHandler(PointerReleasedEvent, OnPointerReleased, RoutingStrategies.Tunnel);
         PageList.AddHandler(KeyDownEvent, OnEditorKeyDown, RoutingStrategies.Tunnel);
+        // Dragging the panel's edge sizes the thumbnails (rendered again once, when the drag ends).
+        PanelSplitter.DragCompleted += (_, _) =>
+        {
+            _document?.SetPanelWidth(SidePanelHost.Bounds.Width);
+            UpdatePanelColumn();
+        };
+        SearchList.SelectionChanged += (_, _) =>
+        {
+            if (SearchList.SelectedItem is SearchResultItem result) _document?.ShowSearchResult(result);
+        };
         DataContextChanged += (_, _) => Attach(DataContext as DocumentViewModel);
     }
 
@@ -75,6 +85,17 @@ public sealed partial class DocumentView : UserControl
         document.PropertyChanged += OnDocumentPropertyChanged;
         PageList.ContextMenu = BuildContextMenu(document);
         UpdateCursor();
+        UpdatePanelColumn();
+    }
+
+    /// <summary>The side panel's column: the panel's width while it is open, nothing while it is closed.</summary>
+    private void UpdatePanelColumn()
+    {
+        if (_document is not { } d) return;
+        var column = Layout.ColumnDefinitions[1];
+        column.MinWidth = d.ThumbnailsVisible ? DocumentViewModel.MinimumThumbnailWidth + DocumentViewModel.PanelMargin : 0;
+        column.MaxWidth = DocumentViewModel.MaximumThumbnailWidth + DocumentViewModel.PanelMargin;
+        column.Width = d.ThumbnailsVisible ? new GridLength(d.ThumbnailPaneWidth) : GridLength.Auto;
     }
 
     private static ContextMenu BuildContextMenu(DocumentViewModel d) => new()
@@ -97,6 +118,12 @@ public sealed partial class DocumentView : UserControl
         {
             case nameof(DocumentViewModel.Tool):
                 UpdateCursor();
+                break;
+            case nameof(DocumentViewModel.ThumbnailsVisible) or nameof(DocumentViewModel.ThumbnailPaneWidth):
+                UpdatePanelColumn();
+                break;
+            case nameof(DocumentViewModel.IsSearchPanel) when _document?.IsSearchPanel == true:
+                Dispatcher.UIThread.Post(() => PanelSearchBox.Focus(), DispatcherPriority.Background);
                 break;
             case nameof(DocumentViewModel.CurrentIndex) when _document is { } d && d.CurrentIndex < d.Pages.Count && !_syncingThumbnails:
                 Thumbnails.ScrollIntoView(d.CurrentIndex);

@@ -30,6 +30,21 @@ public enum ViewerTool
     EditText,
 }
 
+/// <summary>What the side panel beside the pages shows (0.28 navigation rail).</summary>
+public enum SidePanel
+{
+    Pages,
+    Search,
+}
+
+/// <summary>One page with search hits, in the search panel: its number, how many hits and the text around the first.</summary>
+public sealed record SearchResultItem(int PageIndex, int HitIndex, int Count, string Snippet)
+{
+    public string PageText => string.Format(CultureInfo.CurrentCulture, Strings.SearchResultPage, PageIndex + 1);
+
+    public string CountText => string.Format(CultureInfo.CurrentCulture, Strings.SearchResultCount, Count);
+}
+
 /// <summary>Asks the view to bring a page into view; <see cref="Fraction"/> is how far down the page the viewport's top goes.</summary>
 public sealed record ScrollRequest(int PageIndex, double Fraction = 0, double? PageY = null);
 
@@ -116,18 +131,44 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
 
     public string PageLabel => string.Format(CultureInfo.CurrentCulture, Strings.PageOf, CurrentIndex + 1, Pages.Count);
 
+    /// <summary>Whether the side panel (pages or search) is open.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsPagesPanel), nameof(IsSearchPanel))]
     public partial bool ThumbnailsVisible { get; set; }
+
+    partial void OnThumbnailsVisibleChanged(bool value)
+    {
+        if (_owner.Settings.Current.ThumbnailsVisible == value) return;
+        _owner.Settings.Current.ThumbnailsVisible = value;
+        _owner.Settings.Save();
+    }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsPagesPanel), nameof(IsSearchPanel))]
+    public partial SidePanel Panel { get; private set; } = SidePanel.Pages;
+
+    public bool IsPagesPanel => ThumbnailsVisible && Panel == SidePanel.Pages;
+
+    public bool IsSearchPanel => ThumbnailsVisible && Panel == SidePanel.Search;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ThumbnailPaneWidth))]
     public partial double ThumbnailWidth { get; private set; }
 
-    public double ThumbnailPaneWidth => ThumbnailWidth + 48;
+    /// <summary>Width of the side panel: the thumbnails with their margins. Dragging its edge sizes the thumbnails.</summary>
+    public double ThumbnailPaneWidth => ThumbnailWidth + PanelMargin;
+
+    /// <summary>Side panel width around a thumbnail (padding, selection frame, scroll bar).</summary>
+    public const double PanelMargin = 56;
+
+    public const double MinimumThumbnailWidth = 80, MaximumThumbnailWidth = 400;
+
+    /// <summary>Pages with search hits, for the search panel (empty until a search ran).</summary>
+    public ObservableCollection<SearchResultItem> SearchResults { get; } = [];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsSelectTool), nameof(IsHandTool), nameof(IsEditTool))]
-    public partial ViewerTool Tool { get; set; } = ViewerTool.SelectText;
+    public partial ViewerTool Tool { get; set; } = ViewerTool.Hand; // a document opens with the hand tool, like 0.28
 
     public bool IsSelectTool { get => Tool == ViewerTool.SelectText; set { if (value) Tool = ViewerTool.SelectText; } }
 
@@ -395,12 +436,24 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     }
 
     [RelayCommand]
-    private void ToggleThumbnails()
+    private void ToggleThumbnails() => ThumbnailsVisible = !ThumbnailsVisible;
+
+    /// <summary>A button of the navigation rail: opens its panel, or closes the panel when it already shows.</summary>
+    [RelayCommand]
+    private void ShowPanel(string? which)
     {
-        ThumbnailsVisible = !ThumbnailsVisible;
-        _owner.Settings.Current.ThumbnailsVisible = ThumbnailsVisible;
-        _owner.Settings.Save();
+        var panel = which == nameof(SidePanel.Search) ? SidePanel.Search : SidePanel.Pages;
+        if (ThumbnailsVisible && Panel == panel)
+        {
+            ThumbnailsVisible = false;
+            return;
+        }
+        Panel = panel;
+        ThumbnailsVisible = true;
     }
+
+    [RelayCommand]
+    private void ClosePanel() => ThumbnailsVisible = false;
 
     [RelayCommand]
     private void LargerThumbnails() => SetThumbnailWidth(ThumbnailWidth + 40);
@@ -408,16 +461,18 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     [RelayCommand]
     private void SmallerThumbnails() => SetThumbnailWidth(ThumbnailWidth - 40);
 
+    /// <summary>The side panel's edge was dragged to <paramref name="width"/> DIPs: the thumbnails follow.</summary>
+    public void SetPanelWidth(double width) => SetThumbnailWidth(width - PanelMargin);
+
     private void SetThumbnailWidth(double width)
     {
-        ThumbnailWidth = Math.Clamp(width, 80, 280);
+        width = Math.Round(Math.Clamp(width, MinimumThumbnailWidth, MaximumThumbnailWidth));
+        if (Math.Abs(width - ThumbnailWidth) < 0.5) return;
+        ThumbnailWidth = width;
         _owner.Settings.Current.ThumbnailWidth = ThumbnailWidth;
         _owner.Settings.Save();
-        foreach (var page in Pages)
-        {
-            page.UnrealizeThumbnail();
-            page.UpdateLayout();
-        }
+        // The thumbnails on screen render again at the new size (dropping them alone left the panel blank).
+        foreach (var page in Pages) page.RefreshThumbnail();
     }
 
     // ---------------------------------------------------------------- text selection
@@ -672,8 +727,41 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         if (cts.IsCancellationRequested || query != SearchText) return false;
         _hits = hits;
         _hitIndex = -1;
-        if (hits.Count == 0) SearchStatus = Strings.SearchNoHits;
+        SearchResults.Clear();
+        var first = 0;
+        foreach (var group in hits.GroupBy(h => h.Item1))
+        {
+            SearchResults.Add(new SearchResultItem(group.Key.Index, first, group.Count(), Snippet(group.Key, group.First().Item2)));
+            first += group.Count();
+        }
+        SearchStatus = hits.Count == 0 ? Strings.SearchNoHits : string.Format(CultureInfo.CurrentCulture, Strings.SearchHits, hits.Count, SearchResults.Count);
         return true;
+    }
+
+    /// <summary>The hit with some words around it, on one line.</summary>
+    private static string Snippet(PageViewModel page, TextRange hit)
+    {
+        if (page.Text is not { } text) return hit.Text;
+        var around = text.Range(Math.Max(0, hit.Start - 40), Math.Min(text.Length - 1, hit.End + 60)).Text;
+        return string.Join(' ', around.Split((char[])['\n', '\r', ' ', '\t'], StringSplitOptions.RemoveEmptyEntries));
+    }
+
+    /// <summary>A result in the search panel was picked: show its first hit.</summary>
+    public void ShowSearchResult(SearchResultItem result)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+        if (result.HitIndex >= _hits.Count) return;
+        _hitIndex = result.HitIndex - 1;
+        _ = FindAsync(+1);
+    }
+
+    /// <summary>Search panel: the search runs at once and lists every page with hits.</summary>
+    [RelayCommand]
+    private async Task SearchAsync()
+    {
+        if (SearchText.Trim().Length == 0) return;
+        ClearSearch();
+        if (await SearchAllAsync() && _hits.Count > 0) await FindAsync(+1);
     }
 
     [RelayCommand]
@@ -683,6 +771,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         var pages = _hits.Select(h => h.Page).Distinct().ToList();
         _hits = [];
         _hitIndex = -1;
+        SearchResults.Clear();
         SearchStatus = "";
         foreach (var page in pages) RefreshOverlays(page);
     }
@@ -848,7 +937,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
                 var files = await PdfConverter.ConvertToImagesAsync(_engine, pages, folder, baseName, progress, token);
                 Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusConvertedImages, files.Count, folder);
                 if (dialog.OpenWhenDone) ui.Reveal(folder);
-            });
+            }, window: true, detail: $"{FileName} → {folder}");
             return;
         }
         var (format, kind, extension) = target switch
@@ -865,7 +954,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
             Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusConverted, Path.GetFileName(destination));
             _owner.Log.Info($"Converted {pages.Count} page(s) of {FileName} to {format}.");
             if (dialog.OpenWhenDone) ui.Reveal(destination);
-        });
+        }, window: true, detail: $"{FileName} → {Path.GetFileName(destination)}");
     }
 
     // ---------------------------------------------------------------- protect
@@ -975,17 +1064,26 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     [RelayCommand]
     private void Presentation() => Ui?.ShowPresentation(this);
 
-    /// <summary>Runs a slow operation with busy state, progress and errors reported in the status bar and the log.</summary>
-    internal async Task RunAsync(string status, Func<IProgress<double>, CancellationToken, Task> work)
+    /// <summary>
+    /// Runs a slow operation with busy state, progress and errors reported in the status bar and the log; with
+    /// <paramref name="window"/> (conversions) also in a progress window with Cancel.
+    /// </summary>
+    internal async Task RunAsync(string status, Func<IProgress<double>, CancellationToken, Task> work, bool window = false, string? detail = null)
     {
         if (IsBusy) return;
         IsBusy = true;
         Status = status;
         Progress = 0;
         using var operation = _operation = new CancellationTokenSource();
+        var progressWindow = window ? new ProgressViewModel(status, detail ?? FileName, operation.Cancel) : null;
+        using var shown = progressWindow is not null ? Ui?.ShowProgress(progressWindow) : null;
         try
         {
-            await work(new Progress<double>(p => Progress = p), operation.Token);
+            await work(new Progress<double>(p =>
+            {
+                Progress = p;
+                progressWindow?.Report(p);
+            }), operation.Token);
         }
         catch (OperationCanceledException) when (operation.IsCancellationRequested)
         {

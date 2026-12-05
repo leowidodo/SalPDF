@@ -11,10 +11,20 @@ namespace SalPDF.Desktop;
 /// Updates from the GitHub Releases of the public repository. Nothing is contacted until the user asks to check
 /// (offline by default); no data other than the HTTP request itself is sent.
 /// </summary>
-internal sealed class VelopackUpdateService(Uri repositoryUrl) : IUpdateService
+internal sealed class VelopackUpdateService : IUpdateService
 {
-    private readonly UpdateManager _manager = new(new GithubSource(repositoryUrl.ToString(), accessToken: null, prerelease: false));
+    private readonly UpdateManager _manager;
     private UpdateInfo? _pending;
+
+    public VelopackUpdateService(Uri repositoryUrl)
+    {
+        ArgumentNullException.ThrowIfNull(repositoryUrl);
+        var stable = new UpdateManager(new GithubSource(repositoryUrl.ToString(), accessToken: null, prerelease: false));
+        // A test build (0.1.0-ci.17) follows the test builds; a release only the releases.
+        _manager = stable.CurrentVersion?.IsPrerelease == true
+            ? new UpdateManager(new GithubSource(repositoryUrl.ToString(), accessToken: null, prerelease: true))
+            : stable;
+    }
 
     public bool IsInstalled => _manager.IsInstalled;
 

@@ -265,6 +265,10 @@ public sealed class EditTextAndCreatePdfTests
         Assert.Equal("letter.pdf", Path.GetFileName(viewModel.SelectedDocument?.FilePath));
         Assert.Equal(2, viewModel.SelectedDocument?.Pages.Count);
         Assert.Equal(before, File.ReadAllBytes(letter)); // the user's file is never touched
+        // Both runs showed a progress window, closed when they ended.
+        Assert.Equal(2, ui.ProgressWindows.Count);
+        Assert.All(ui.ProgressWindows, p => Assert.False(p.Open));
+        Assert.Equal("letter.docx → letter.pdf", ui.ProgressWindows[1].Progress.Detail);
         await viewModel.DisposeAsync();
     }
 

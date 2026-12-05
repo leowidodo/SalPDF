@@ -216,6 +216,18 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
     public Task ShowMessageAsync(string message) =>
         MessageWindow.AskAsync(this, message, [(Strings.Ok, true, true)], true);
 
+    public IDisposable ShowProgress(ProgressViewModel progress)
+    {
+        var window = new ProgressWindow(progress);
+        _ = window.ShowDialog(this);
+        return new ProgressHandle(window);
+    }
+
+    private sealed class ProgressHandle(ProgressWindow window) : IDisposable
+    {
+        public void Dispose() => window.Finish();
+    }
+
     public Task<bool> ConfirmAsync(string message) =>
         MessageWindow.AskAsync(this, message, [(Strings.Ok, true, true), (Strings.Cancel, false, false)], false);
 

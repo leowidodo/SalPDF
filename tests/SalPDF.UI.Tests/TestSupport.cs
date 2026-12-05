@@ -124,6 +124,24 @@ internal sealed class FakeInteractions : IMainWindowInteractions
         return Task.CompletedTask;
     }
 
+    /// <summary>Every progress window shown, and whether it is still open.</summary>
+    public List<(ProgressViewModel Progress, bool Open)> ProgressWindows { get; } = [];
+
+    public IDisposable ShowProgress(ProgressViewModel progress)
+    {
+        ProgressWindows.Add((progress, true));
+        return new Closer(() =>
+        {
+            var i = ProgressWindows.FindIndex(p => p.Progress == progress);
+            ProgressWindows[i] = (progress, false);
+        });
+    }
+
+    private sealed class Closer(Action close) : IDisposable
+    {
+        public void Dispose() => close();
+    }
+
     public Task<bool> ConfirmAsync(string message)
     {
         Messages.Add(message);

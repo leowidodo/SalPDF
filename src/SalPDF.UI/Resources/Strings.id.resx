@@ -21,6 +21,7 @@
   <data name="Close" xml:space="preserve"><value>Tutup</value></data>
   <data name="EmptyHint" xml:space="preserve"><value>Buka PDF untuk memulai (Ctrl+O).</value></data>
   <data name="Unlock" xml:space="preserve"><value>Buka</value></data>
+  <data name="Cancelling" xml:space="preserve"><value>Membatalkan…</value></data>
   <data name="Cancel" xml:space="preserve"><value>Batal</value></data>
   <data name="StatusOpening" xml:space="preserve"><value>Membuka {0}…</value></data>
   <data name="StatusPages" xml:space="preserve"><value>{0} halaman</value></data>
@@ -76,6 +77,14 @@
   <data name="FindNext" xml:space="preserve"><value>Hasil berikutnya (F3)</value></data>
   <data name="Searching" xml:space="preserve"><value>Mencari…</value></data>
   <data name="SearchHitOf" xml:space="preserve"><value>Hasil {0} dari {1}</value></data>
+  <data name="SearchHits" xml:space="preserve"><value>{0} hasil di {1} halaman</value></data>
+  <data name="SearchResultPage" xml:space="preserve"><value>Halaman {0}</value></data>
+  <data name="SearchResultCount" xml:space="preserve"><value>{0} ×</value></data>
+  <data name="PanelPages" xml:space="preserve"><value>Halaman</value></data>
+  <data name="PanelSearch" xml:space="preserve"><value>Cari</value></data>
+  <data name="ClosePanel" xml:space="preserve"><value>Tutup panel</value></data>
+  <data name="SearchButton" xml:space="preserve"><value>Cari</value></data>
+  <data name="InsertPdfTip" xml:space="preserve"><value>Sisipkan halaman dari PDF lain</value></data>
   <data name="SearchNoHits" xml:space="preserve"><value>Teks tidak ditemukan.</value></data>
   <data name="RotateLeft" xml:space="preserve"><value>Putar kiri</value></data>
   <data name="RotateLeftTip" xml:space="preserve"><value>Putar halaman terpilih 90° berlawanan arah jarum jam</value></data>
@@ -273,4 +282,13 @@
   <data name="StartCombineHint" xml:space="preserve"><value>Gabungkan beberapa PDF menjadi satu</value></data>
   <data name="NoRecent" xml:space="preserve"><value>Dokumen yang Anda buka akan muncul di sini.</value></data>
   <data name="AppTagline" xml:space="preserve"><value>Editor dan konverter PDF gratis</value></data>
+  <data name="GroupCreateFrom" xml:space="preserve"><value>Buat PDF dari</value></data>
+  <data name="WordToPdfTip" xml:space="preserve"><value>Ubah dokumen Word (.docx) ke PDF dengan Microsoft Office atau LibreOffice</value></data>
+  <data name="PowerPointToPdfTip" xml:space="preserve"><value>Ubah presentasi PowerPoint (.pptx) ke PDF dengan Microsoft Office atau LibreOffice</value></data>
+  <data name="ExcelToPdfTip" xml:space="preserve"><value>Ubah workbook Excel (.xlsx) ke PDF dengan Microsoft Office atau LibreOffice</value></data>
+  <data name="ImagesToPdfTip" xml:space="preserve"><value>Gabungkan gambar (JPG, PNG, ...) menjadi satu PDF, satu gambar per halaman</value></data>
+  <data name="FileCount" xml:space="preserve"><value>{0} file</value></data>
+  <data name="UpdateAvailableAsk" xml:space="preserve"><value>SalPDF {0} sudah tersedia (versi Anda {1}). Unduh dan mulai ulang sekarang?</value></data>
+  <data name="UpdateUpToDateVersion" xml:space="preserve"><value>SalPDF {0} sudah versi terbaru.</value></data>
+  <data name="UpdateCheckFailed" xml:space="preserve"><value>Tidak dapat memeriksa pembaruan: {0}&#10;&#10;Periksa koneksi internet lalu coba lagi.</value></data>
 </root>

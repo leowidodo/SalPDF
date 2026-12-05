@@ -298,6 +298,7 @@ public sealed class MainWindowTests
         await viewModel.CheckForUpdatesCommand.ExecuteAsync(null);
         Assert.Equal(Strings.UpdateNotInstalled, viewModel.Status);
         Assert.False(viewModel.IsUpdateAvailable);
+        Assert.Equal([Strings.UpdateNotInstalled], ((FakeInteractions)viewModel.Interactions!).Messages); // said in a message too
         await viewModel.DisposeAsync();
     }
 

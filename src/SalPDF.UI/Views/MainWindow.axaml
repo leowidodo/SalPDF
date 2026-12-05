@@ -25,6 +25,25 @@
       <Setter Property="VerticalContentAlignment" Value="Center" />
       <Setter Property="FontSize" Value="12" />
     </Style>
+    <!-- Presentation stands out: brand red with white text, a little brighter under the pointer. -->
+    <Style Selector="Button.rb.present">
+      <Setter Property="Background" Value="{StaticResource BrandRedBrush}" />
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="MinWidth" Value="84" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.rb.present:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#E53935" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.rb.present:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#B71C1C" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.rb.present:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#66D32F2F" />
+      <Setter Property="Foreground" Value="#E6FFFFFF" />
+    </Style>
     <Style Selector="Button.small, ToggleButton.small">
       <Setter Property="Padding" Value="6" />
       <Setter Property="Background" Value="Transparent" />
@@ -205,6 +224,17 @@
           </Border>
           <Border Classes="rgroup">
             <DockPanel>
+              <TextBlock DockPanel.Dock="Bottom" Classes="rcaption" Text="{x:Static res:Strings.GroupShow}" />
+              <StackPanel Classes="buttons" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
+                    IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
+              <Button Classes="rb present" Command="{Binding PresentationCommand}" ToolTip.Tip="{x:Static res:Strings.PresentationTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.Presentation}" Text="{x:Static res:Strings.Presentation}" Orientation="Vertical" />
+              </Button>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+          <Border Classes="rgroup">
+            <DockPanel>
               <TextBlock DockPanel.Dock="Bottom" Classes="rcaption" Text="{x:Static res:Strings.GroupFind}" />
               <StackPanel Classes="buttons" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
                     IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
@@ -313,6 +343,26 @@
               </StackPanel>
             </DockPanel>
           </Border>
+          <!-- Office documents and images to PDF (0.28): no open document needed. -->
+          <Border Classes="rgroup">
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Bottom" Classes="rcaption" Text="{x:Static res:Strings.GroupCreateFrom}" />
+              <StackPanel Classes="buttons" x:Name="CreateFromPanel">
+              <Button Classes="rb" Command="{Binding CreatePdfCommand}" CommandParameter="word" ToolTip.Tip="{x:Static res:Strings.WordToPdfTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.Word}" Text="{x:Static res:Strings.FromWord}" Orientation="Vertical" IconBrush="#2B579A" />
+              </Button>
+              <Button Classes="rb" Command="{Binding CreatePdfCommand}" CommandParameter="powerpoint" ToolTip.Tip="{x:Static res:Strings.PowerPointToPdfTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.PowerPoint}" Text="{x:Static res:Strings.FromPowerPoint}" Orientation="Vertical" IconBrush="#C43E1C" />
+              </Button>
+              <Button Classes="rb" Command="{Binding CreatePdfCommand}" CommandParameter="excel" ToolTip.Tip="{x:Static res:Strings.ExcelToPdfTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.Excel}" Text="{x:Static res:Strings.FromExcel}" Orientation="Vertical" IconBrush="#217346" />
+              </Button>
+              <Button Classes="rb" Command="{Binding CreatePdfCommand}" CommandParameter="images" ToolTip.Tip="{x:Static res:Strings.ImagesToPdfTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.Images}" Text="{x:Static res:Strings.FromImages}" Orientation="Vertical" />
+              </Button>
+              </StackPanel>
+            </DockPanel>
+          </Border>
         </StackPanel>
       </TabItem>
 
@@ -399,7 +449,7 @@
               <TextBlock DockPanel.Dock="Bottom" Classes="rcaption" Text="{x:Static res:Strings.GroupShow}" />
               <StackPanel Classes="buttons" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
                     IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
-              <Button Classes="rb" Command="{Binding PresentationCommand}" ToolTip.Tip="{x:Static res:Strings.PresentationTip}">
+              <Button Classes="rb present" Command="{Binding PresentationCommand}" ToolTip.Tip="{x:Static res:Strings.PresentationTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.Presentation}" Text="{x:Static res:Strings.Presentation}" Orientation="Vertical" />
               </Button>
               </StackPanel>
@@ -448,18 +498,33 @@
 
     <Panel>
       <!-- Document tabs -->
+      <!-- One row of tabs that narrow together to fit the window (TabStripPanel): no second row, no scroll bar. -->
       <TabControl x:Name="DocumentTabs" ItemsSource="{Binding Documents}" SelectedItem="{Binding SelectedDocument}"
                   IsVisible="{Binding HasDocument}" Padding="0">
+        <TabControl.Styles>
+          <Style Selector="TabControl#DocumentTabs > TabItem">
+            <Setter Property="MinHeight" Value="38" />
+            <Setter Property="Padding" Value="10,0,4,0" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+          </Style>
+        </TabControl.Styles>
+        <TabControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <v:TabStripPanel />
+          </ItemsPanelTemplate>
+        </TabControl.ItemsPanel>
         <TabControl.ItemTemplate>
           <DataTemplate x:DataType="vm:DocumentViewModel">
-            <StackPanel Orientation="Horizontal" Spacing="6" ToolTip.Tip="{Binding FilePath}">
-              <v:IconLabel Icon="{x:Static v:Icons.File}" IconSize="16" IconBrush="{StaticResource BrandRedBrush}" VerticalAlignment="Center" />
-              <TextBlock Text="{Binding Header}" VerticalAlignment="Center" FontSize="13" />
-              <Button Classes="small" Padding="3" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CloseTabCommand}"
+            <DockPanel ToolTip.Tip="{Binding FilePath}" Background="Transparent">
+              <v:IconLabel DockPanel.Dock="Left" Icon="{x:Static v:Icons.File}" IconSize="16" IconBrush="{StaticResource BrandRedBrush}"
+                           VerticalAlignment="Center" Margin="0,0,6,0" />
+              <Button DockPanel.Dock="Right" Classes="small" Padding="3" Margin="4,0,0,0"
+                      Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CloseTabCommand}"
                       CommandParameter="{Binding}" ToolTip.Tip="{x:Static res:Strings.CloseDocument}">
                 <v:IconLabel Icon="{x:Static v:Icons.Close}" IconSize="12" />
               </Button>
-            </StackPanel>
+              <TextBlock Text="{Binding Header}" VerticalAlignment="Center" FontSize="13" TextTrimming="CharacterEllipsis" />
+            </DockPanel>
           </DataTemplate>
         </TabControl.ItemTemplate>
         <TabControl.ContentTemplate>
