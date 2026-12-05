@@ -3,7 +3,8 @@
 #
 # Installers for 6 RIDs with Velopack (packaging/pack.sh):
 #   win-x64/arm64: Setup.exe   linux-x64/arm64: AppImage   osx-x64/arm64: .dmg + .pkg   (+ portable zips, update packages)
-# Every push that touches the app builds them as workflow artifacts (version <Version>-ci.<run>).
+# Every push that touches the app builds them as workflow artifacts (version <Version>-ci.<run>): all 6 RIDs on main,
+# a tag or a manual run; on other branches only the Windows x64 Setup.exe (no portable zip), for quick testing.
 # A tag v<semver> additionally uploads them to a DRAFT GitHub Release; the owner reviews and publishes it by hand.
 # Not signed yet: SignPath (Windows) and Apple Developer ID (macOS) come later (Q7).
 name: release
@@ -42,6 +43,8 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.v.outputs.version }}
+      matrix: ${{ steps.m.outputs.matrix }}
+      portable: ${{ steps.m.outputs.portable }}
     steps:
       - uses: actions/checkout@v5
       - id: v
@@ -54,6 +57,18 @@ jobs:
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "::notice title=version::$version"
+      - id: m
+        run: |
+          all='[{"rid":"win-x64","os":"windows-latest","arch":"x64"},{"rid":"win-arm64","os":"windows-11-arm","arch":"arm64"},
+                {"rid":"linux-x64","os":"ubuntu-24.04"},{"rid":"linux-arm64","os":"ubuntu-24.04-arm"},
+                {"rid":"osx-x64","os":"macos-15-intel"},{"rid":"osx-arm64","os":"macos-15"}]'
+          if [[ "$GITHUB_REF" == refs/tags/v* || "$GITHUB_REF" == refs/heads/main || "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            echo "matrix=$(echo "$all" | jq -c .)" >> "$GITHUB_OUTPUT"
+            echo "portable=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "matrix=$(echo "$all" | jq -c '[.[] | select(.rid == "win-x64")]')" >> "$GITHUB_OUTPUT"
+            echo "portable=false" >> "$GITHUB_OUTPUT"
+          fi
 
   package:
     needs: version
@@ -61,13 +76,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { rid: win-x64,     os: windows-latest,   arch: x64 }
-          - { rid: win-arm64,   os: windows-11-arm,   arch: arm64 }
-          - { rid: linux-x64,   os: ubuntu-24.04 }
-          - { rid: linux-arm64, os: ubuntu-24.04-arm }
-          - { rid: osx-x64,     os: macos-15-intel }
-          - { rid: osx-arm64,   os: macos-15 }
+        include: ${{ fromJSON(needs.version.outputs.matrix) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     defaults:
@@ -103,6 +112,8 @@ jobs:
         run: |
           bash native/ci-run-logged.sh "UI tests ${{ matrix.rid }}" dotnet test tests/SalPDF.UI.Tests -c Release -p:SalPdfMuPdfDir="$GITHUB_WORKSPACE/native/build/${{ matrix.rid }}"
       - name: Package
+        env:
+          SALPDF_NO_PORTABLE: ${{ needs.version.outputs.portable == 'false' && '1' || '0' }}
         run: bash native/ci-run-logged.sh "package ${{ matrix.rid }}" bash packaging/pack.sh "${{ matrix.rid }}" "${{ needs.version.outputs.version }}"
       - name: Report
         run: |

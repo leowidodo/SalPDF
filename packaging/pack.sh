@@ -7,6 +7,7 @@
 # Each RID is its own Velopack channel, so an installed app only receives updates for its own OS/architecture.
 #
 #   bash packaging/pack.sh <rid> <version>      e.g. bash packaging/pack.sh linux-x64 0.1.0-ci.12
+#   SALPDF_NO_PORTABLE=1 bash packaging/pack.sh win-x64 <version>   Setup.exe only, no portable zip (test builds)
 #
 # Needs the native engine in native/build/<rid> (native/build-mupdf.sh or native/build-mupdf-windows.ps1); the build
 # fails if it is missing, so no installer ever ships without its PDF engine.
@@ -44,7 +45,8 @@ args=(pack --packId "$PACK_ID" --packVersion "$VERSION" --packDir "$PUBLISH" --m
       --packTitle "SalPDF" --packAuthors "Leo R Widodo" --runtime "$RID" --channel "$RID" --outputDir "$OUT")
 # Icons are made from the vector logo by tools/SalPDF.IconGen (one format per OS).
 case "$RID" in
-  win-*)   args+=(--icon src/SalPDF.UI/Assets/salpdf.ico) ;;
+  win-*)   args+=(--icon src/SalPDF.UI/Assets/salpdf.ico)
+           if [ "${SALPDF_NO_PORTABLE:-0}" = 1 ]; then args+=(--noPortable); fi ;;
   linux-*) args+=(--categories "Office;Viewer" --icon src/SalPDF.UI/Assets/salpdf-256.png) ;;
   osx-*)   args+=(--bundleId "$BUNDLE_ID" --icon packaging/icons/salpdf.icns) ;;
 esac
