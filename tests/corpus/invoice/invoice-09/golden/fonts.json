@@ -1,0 +1,356 @@
+{
+  "spans": [
+    {
+      "text": "PT Atau perubahan Contoh",
+      "family": "Helvetica",
+      "size": 18,
+      "bold": true,
+      "italic": false,
+      "color": "#1f3a93"
+    },
+    {
+      "text": "FAKTUR",
+      "family": "Helvetica",
+      "size": 20,
+      "bold": true,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Jl. Capaian yang No. 168, Kota Contoh 84481",
+      "family": "Helvetica",
+      "size": 9,
+      "bold": false,
+      "italic": false,
+      "color": "#606060"
+    },
+    {
+      "text": "Nomor: INV-2026009-889",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Tanggal: 9 Desember 2026",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Ditagihkan kepada",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": true,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "PT Dari jadwal Contoh",
+      "family": "Helvetica",
+      "size": 10,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Jl. Pelaksanaan tahap No. 111, Exampleton 40239",
+      "family": "Helvetica",
+      "size": 9,
+      "bold": false,
+      "italic": false,
+      "color": "#606060"
+    },
+    {
+      "text": "Uraian",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": true,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Jml",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": true,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Harga",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": true,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Jumlah",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": true,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Pengadaan pemantauan",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "6",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 715.000",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 4.290.000",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Tahap capaian",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "6",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 885.000",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 5.310.000",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Program perbaikan terpadu data",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "12",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 1.425.000",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 17.100.000",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Perbaikan terpadu perubahan agar",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "8",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 1.940.000",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 15.520.000",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Bulanan umum lanjutan tahap",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "12",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 200.000",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 2.400.000",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Pengadaan dan sesuai barang",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "12",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 1.450.000",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 17.400.000",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Efisien dan",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "4",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 1.165.000",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 4.660.000",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Subtotal: Rp 66.680.000",
+      "family": "Helvetica",
+      "size": 10,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "PPN 11%: Rp 7.334.800",
+      "family": "Helvetica",
+      "size": 10,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Total: Rp 74.014.800",
+      "family": "Helvetica",
+      "size": 11,
+      "bold": true,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Dokumen jadwal telah 795.58 lanjutan informasi pada utama atau pengembangan.",
+      "family": "Helvetica",
+      "size": 8.5,
+      "bold": false,
+      "italic": true,
+      "color": "#606060"
+    }
+  ]
+}

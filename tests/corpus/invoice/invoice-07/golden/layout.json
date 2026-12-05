@@ -1,0 +1,101 @@
+{
+  "pages": [
+    {
+      "width": 595,
+      "height": 842,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "x": 56,
+          "y": 56,
+          "width": 185,
+          "height": 18
+        },
+        {
+          "type": "paragraph",
+          "x": 456.8,
+          "y": 56,
+          "width": 82.2,
+          "height": 20
+        },
+        {
+          "type": "paragraph",
+          "x": 56,
+          "y": 78,
+          "width": 177.1,
+          "height": 9
+        },
+        {
+          "type": "paragraph",
+          "x": 430.23,
+          "y": 90,
+          "width": 108.77,
+          "height": 9.5
+        },
+        {
+          "type": "paragraph",
+          "x": 418.61,
+          "y": 102.5,
+          "width": 120.39,
+          "height": 9.5
+        },
+        {
+          "type": "paragraph",
+          "x": 56,
+          "y": 136,
+          "width": 83.94,
+          "height": 9.5
+        },
+        {
+          "type": "paragraph",
+          "x": 56,
+          "y": 148.5,
+          "width": 114.51,
+          "height": 10
+        },
+        {
+          "type": "paragraph",
+          "x": 56,
+          "y": 160.5,
+          "width": 179.07,
+          "height": 9
+        },
+        {
+          "type": "table",
+          "x": 56,
+          "y": 189.5,
+          "width": 483,
+          "height": 105
+        },
+        {
+          "type": "paragraph",
+          "x": 431.15,
+          "y": 304.5,
+          "width": 107.85,
+          "height": 10
+        },
+        {
+          "type": "paragraph",
+          "x": 430.05,
+          "y": 317.5,
+          "width": 108.95,
+          "height": 10
+        },
+        {
+          "type": "paragraph",
+          "x": 433.24,
+          "y": 330.5,
+          "width": 105.76,
+          "height": 11
+        },
+        {
+          "type": "paragraph",
+          "x": 56,
+          "y": 371.5,
+          "width": 421.92,
+          "height": 8.5
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,228 @@
+{
+  "spans": [
+    {
+      "text": "PT Sasaran sistem Contoh",
+      "family": "Helvetica",
+      "size": 18,
+      "bold": true,
+      "italic": false,
+      "color": "#1f3a93"
+    },
+    {
+      "text": "FAKTUR",
+      "family": "Helvetica",
+      "size": 20,
+      "bold": true,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Jl. Baru tahap No. 155, Desa Ilustrasi 73237",
+      "family": "Helvetica",
+      "size": 9,
+      "bold": false,
+      "italic": false,
+      "color": "#606060"
+    },
+    {
+      "text": "Nomor: INV-2026005-198",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Tanggal: 5 Mei 2026",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Ditagihkan kepada",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": true,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "PT Kantor perbaikan Contoh",
+      "family": "Helvetica",
+      "size": 10,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Jl. Kantor dalam No. 106, Kota Sampel 35998",
+      "family": "Helvetica",
+      "size": 9,
+      "bold": false,
+      "italic": false,
+      "color": "#606060"
+    },
+    {
+      "text": "Uraian",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": true,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Jml",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": true,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Harga",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": true,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Jumlah",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": true,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Yang rencana perbaikan",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "2",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 1.035.000",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 2.070.000",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Berkala perubahan telah",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "10",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 1.255.000",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 12.550.000",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Kebijakan tahunan jasa",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "1",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 1.655.000",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 1.655.000",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Subtotal: Rp 16.275.000",
+      "family": "Helvetica",
+      "size": 10,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "PPN 11%: Rp 1.790.250",
+      "family": "Helvetica",
+      "size": 10,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Total: Rp 18.065.250",
+      "family": "Helvetica",
+      "size": 11,
+      "bold": true,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Umum periode tahunan sistem anggaran pemantauan produk, pengembangan d\u00E9j\u00E0 vu kerja target pelaksanaan.",
+      "family": "Helvetica",
+      "size": 8.5,
+      "bold": false,
+      "italic": true,
+      "color": "#606060"
+    }
+  ]
+}

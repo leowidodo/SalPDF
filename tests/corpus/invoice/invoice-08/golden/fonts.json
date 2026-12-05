@@ -1,0 +1,340 @@
+{
+  "spans": [
+    {
+      "text": "Schedule improvement",
+      "family": "Helvetica",
+      "size": 18,
+      "bold": true,
+      "italic": false,
+      "color": "#1f3a93"
+    },
+    {
+      "text": "Sample Ltd",
+      "family": "Helvetica",
+      "size": 18,
+      "bold": true,
+      "italic": false,
+      "color": "#1f3a93"
+    },
+    {
+      "text": "INVOICE",
+      "family": "Helvetica",
+      "size": 20,
+      "bold": true,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Jl. Unit work No. 113, Kota Contoh 63085",
+      "family": "Helvetica",
+      "size": 9,
+      "bold": false,
+      "italic": false,
+      "color": "#606060"
+    },
+    {
+      "text": "Number: INV-2026008-318",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Date: 20 July 2026",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Bill to",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": true,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "General budget Sample Ltd",
+      "family": "Helvetica",
+      "size": 10,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Jl. Report target No. 163, Exampleton 95340",
+      "family": "Helvetica",
+      "size": 9,
+      "bold": false,
+      "italic": false,
+      "color": "#606060"
+    },
+    {
+      "text": "Description",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": true,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Qty",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": true,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Price",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": true,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Amount",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": true,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Activity with",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "2",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 735.000",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 1.470.000",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Main monthly with",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "2",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 285.000",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 570.000",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "With has",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "6",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 1.330.000",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 7.980.000",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Process policy",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "3",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 890.000",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 2.670.000",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "General change",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "3",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 1.410.000",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 4.230.000",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Information annual",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "2",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 1.705.000",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 3.410.000",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Subtotal: Rp 20.330.000",
+      "family": "Helvetica",
+      "size": 10,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "VAT 11%: Rp 2.236.300",
+      "family": "Helvetica",
+      "size": 10,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Total: Rp 22.566.300",
+      "family": "Helvetica",
+      "size": 11,
+      "bold": true,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Fa\u00E7ade data general progress programme service effective regular activity.",
+      "family": "Helvetica",
+      "size": 8.5,
+      "bold": false,
+      "italic": true,
+      "color": "#606060"
+    },
+    {
+      "text": "Ref: 9NH6TW6FVCNC",
+      "family": "Courier",
+      "size": 8.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    }
+  ]
+}

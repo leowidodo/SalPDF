@@ -1,0 +1,66 @@
+{
+  "pages": [
+    {
+      "width": 595,
+      "height": 842,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "x": 56,
+          "y": 56,
+          "width": 324.09,
+          "height": 18
+        },
+        {
+          "type": "paragraph",
+          "x": 56,
+          "y": 90,
+          "width": 119.81,
+          "height": 11
+        },
+        {
+          "type": "paragraph",
+          "x": 56,
+          "y": 105,
+          "width": 225.47,
+          "height": 34.2
+        },
+        {
+          "type": "paragraph",
+          "x": 56,
+          "y": 148.2,
+          "width": 224.41,
+          "height": 46.55
+        },
+        {
+          "type": "paragraph",
+          "x": 56,
+          "y": 203.75,
+          "width": 118.58,
+          "height": 11
+        },
+        {
+          "type": "paragraph",
+          "x": 56,
+          "y": 218.75,
+          "width": 231.79,
+          "height": 58.9
+        },
+        {
+          "type": "paragraph",
+          "x": 56,
+          "y": 286.65,
+          "width": 211.23,
+          "height": 34.2
+        },
+        {
+          "type": "paragraph",
+          "x": 56,
+          "y": 329.85,
+          "width": 115.54,
+          "height": 11
+        }
+      ]
+    }
+  ]
+}

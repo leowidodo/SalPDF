@@ -1,0 +1,185 @@
+{
+  "tables": [
+    {
+      "page": 0,
+      "rows": [
+        [
+          {
+            "text": "Uraian",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Jml",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Harga",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Jumlah",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Pengadaan pemantauan",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "6",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 715.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 4.290.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Tahap capaian",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "6",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 885.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 5.310.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Program perbaikan terpadu data",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "12",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 1.425.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 17.100.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Perbaikan terpadu perubahan agar",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "8",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 1.940.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 15.520.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Bulanan umum lanjutan tahap",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "12",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 200.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 2.400.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Pengadaan dan sesuai barang",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "12",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 1.450.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 17.400.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Efisien dan",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "4",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 1.165.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 4.660.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ]
+      ]
+    }
+  ]
+}

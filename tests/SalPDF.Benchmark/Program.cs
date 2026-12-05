@@ -72,7 +72,7 @@ internal static class Cli
                 return RunGate(new GateArgs(baseline, results, Path.Combine(outDir, "report.md"), null, Path.Combine(corpus, "CHANGELOG.md"), false,
                     corpus, Path.Combine(outDir, "outputs"), null, "changed", Path.Combine(outDir, "report.html")), output);
             case "generate-corpus":
-                var perCategory = int.Parse(options.Get("per-category") ?? "4", System.Globalization.CultureInfo.InvariantCulture);
+                var perCategory = int.Parse(options.Get("per-category") ?? "12", System.Globalization.CultureInfo.InvariantCulture);
                 using (var engine = new MuPdfEngine())
                 using (var measurer = engine.CreateEmpty())
                 {

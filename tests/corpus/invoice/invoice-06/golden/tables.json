@@ -1,0 +1,119 @@
+{
+  "tables": [
+    {
+      "page": 0,
+      "rows": [
+        [
+          {
+            "text": "Description",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Qty",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Price",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Amount",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "From with effective",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "2",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 690.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 1.380.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Or monitoring general general",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "10",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 675.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 6.750.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "According information",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "5",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 10.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 50.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Product customer on",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "8",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 670.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 5.360.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ]
+      ]
+    }
+  ]
+}

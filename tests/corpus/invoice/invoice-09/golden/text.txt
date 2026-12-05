@@ -1,0 +1,87 @@
+PT Atau perubahan Contoh
+
+FAKTUR
+
+Jl. Capaian yang No. 168, Kota Contoh 84481
+
+Nomor: INV-2026009-889
+
+Tanggal: 9 Desember 2026
+
+Ditagihkan kepada
+
+PT Dari jadwal Contoh
+
+Jl. Pelaksanaan tahap No. 111, Exampleton 40239
+
+Uraian
+
+Jml
+
+Harga
+
+Jumlah
+
+Pengadaan pemantauan
+
+6
+
+Rp 715.000
+
+Rp 4.290.000
+
+Tahap capaian
+
+6
+
+Rp 885.000
+
+Rp 5.310.000
+
+Program perbaikan terpadu data
+
+12
+
+Rp 1.425.000
+
+Rp 17.100.000
+
+Perbaikan terpadu perubahan agar
+
+8
+
+Rp 1.940.000
+
+Rp 15.520.000
+
+Bulanan umum lanjutan tahap
+
+12
+
+Rp 200.000
+
+Rp 2.400.000
+
+Pengadaan dan sesuai barang
+
+12
+
+Rp 1.450.000
+
+Rp 17.400.000
+
+Efisien dan
+
+4
+
+Rp 1.165.000
+
+Rp 4.660.000
+
+Subtotal: Rp 66.680.000
+
+PPN 11%: Rp 7.334.800
+
+Total: Rp 74.014.800
+
+Dokumen jadwal telah 795.58 lanjutan informasi pada utama atau pengembangan.

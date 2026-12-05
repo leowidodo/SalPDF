@@ -1,0 +1,65 @@
+Efficient that Sample Ltd
+
+INVOICE
+
+Jl. Within supply No. 181, Desa Ilustrasi 83754
+
+Number: INV-2026006-466
+
+Date: 6 August 2026
+
+Bill to
+
+Information will Sample Ltd
+
+Jl. And will No. 9, Sample City 10856
+
+Description
+
+Qty
+
+Price
+
+Amount
+
+From with effective
+
+2
+
+Rp 690.000
+
+Rp 1.380.000
+
+Or monitoring general general
+
+10
+
+Rp 675.000
+
+Rp 6.750.000
+
+According information
+
+5
+
+Rp 10.000
+
+Rp 50.000
+
+Product customer on
+
+8
+
+Rp 670.000
+
+Rp 5.360.000
+
+Subtotal: Rp 13.540.000
+
+VAT 11%: Rp 1.489.400
+
+Total: Rp 15.029.400
+
+Report monitoring note unit delivery monitoring team stage data.
+
+Ref: TCML7J4H3VDE

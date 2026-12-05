@@ -1,0 +1,141 @@
+{
+  "tables": [
+    {
+      "page": 0,
+      "rows": [
+        [
+          {
+            "text": "Khusus tahunan",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Sesuai indikator",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Kebijakan bulanan",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Pelanggan",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Realisasi wilayah lanjutan",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "806.42",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "245",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "38%",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Wilayah perubahan",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "14%",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "71%",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "64%",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Kantor evaluasi",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "2%",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "21%",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "209.69",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Indikator program periode",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "257.10",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "479",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "27%",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Efektif",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "791",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "639.06",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "517",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ]
+      ]
+    }
+  ]
+}

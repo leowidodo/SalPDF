@@ -1,0 +1,225 @@
+{
+  "tables": [
+    {
+      "page": 0,
+      "rows": [
+        [
+          {
+            "text": "General efficient",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Region according",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Efficient",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Product",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Regular",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Plan",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "191",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "297.53",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "671",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "64%",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Unit target",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "372",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "61%",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "550",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "98%",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Quality",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "450",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "360.58",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "6%",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "39.11",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Development progress",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "50.35",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "760.52",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "77%",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "979.57",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Has programme quality",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "53%",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "89%",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "87",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "421.92",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Programme",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "805.93",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "998",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "681.56",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "412.50",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "According monitoring",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "35%",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "98%",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "125.81",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "45%",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ]
+      ]
+    }
+  ]
+}
