@@ -5,6 +5,7 @@ using SalPDF.Benchmark;
 using SalPDF.Benchmark.Converters;
 using SalPDF.Benchmark.Corpus;
 using SalPDF.Benchmark.Gate;
+using SalPDF.Benchmark.Readers;
 using SalPDF.Benchmark.Scoring;
 using SalPDF.Engine;
 using SalPDF.Engine.MuPdf;
@@ -35,6 +36,7 @@ internal static class Cli
           gate                       compare results with the baseline    [--baseline F] [--results F] [--report F]
                                      [--base-baseline F] [--changelog F] [--label-approved]
           ratchet                    raise the baseline: max(old, new)   [--baseline F] [--results F]
+          score                      score one output file per metric     --doc category/doc-id --file F [--format F]
 
         --corpus accepts a folder or 'public' (tests/corpus, default) / 'private' (tests/corpus-private). The baseline,
         CHANGELOG.md and weights.json default to the corpus folder (weights fall back to tests/corpus/weights.json).
@@ -79,6 +81,14 @@ internal static class Cli
                         })).Generate(corpus, perCategory);
                     output.WriteLine($"Wrote {written.Count} documents to {corpus}");
                 }
+                return 0;
+            case "score":
+                var document = CorpusStore.List(corpus).SingleOrDefault(d => d.Id == options.Get("doc"))
+                    ?? throw new UsageException($"No document '{options.Get("doc")}' in {corpus}.");
+                var file = options.Get("file") ?? throw new UsageException("--file is required.");
+                var format = options.Get("format") ?? Path.GetExtension(file).TrimStart('.').ToLowerInvariant();
+                foreach (var (metric, value) in Scorer.Score(CorpusStore.ReadGolden(document), OfficeReader.Read(file), MetricWeights.Load(weightsPath).For(format)))
+                    output.WriteLine($"{metric,-10} {RegressionGate.F(value)}");
                 return 0;
             case "check-corpus":
                 return CheckCorpus(corpus, output, error);

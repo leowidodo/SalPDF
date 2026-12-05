@@ -67,6 +67,7 @@ public static class RegressionGate
                     else if (now < old * RelativeTolerance)
                         violations.Add(new("regressed", documentId, format, metric, $"{F(old)} → {F(now)} (limit {F(old * RelativeTolerance)})"));
                 }
+                if (!metrics.ContainsKey(Metrics.Composite)) continue; // legacy reference only
                 var before = metrics.GetValueOrDefault(Metrics.Composite);
                 var after = current.GetValueOrDefault(Metrics.Composite);
                 changes.Add(new(documentId, format, after > before ? ChangeKind.Improved : after < before ? ChangeKind.Regressed : ChangeKind.Unchanged, before, after));
@@ -74,7 +75,7 @@ public static class RegressionGate
 
         foreach (var (documentId, formats) in results.Documents)
             foreach (var (format, metrics) in formats)
-                if (baseline.Documents.GetValueOrDefault(documentId)?.ContainsKey(format) != true)
+                if (metrics.ContainsKey(Metrics.Composite) && baseline.Documents.GetValueOrDefault(documentId)?.GetValueOrDefault(format)?.ContainsKey(Metrics.Composite) != true)
                     changes.Add(new(documentId, format, ChangeKind.New, null, metrics.GetValueOrDefault(Metrics.Composite)));
 
         foreach (var (category, formats) in baseline.Categories)

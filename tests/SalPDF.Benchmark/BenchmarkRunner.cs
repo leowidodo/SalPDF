@@ -7,6 +7,7 @@ using System.Text.Json;
 using SalPDF.Benchmark.Converters;
 using SalPDF.Benchmark.Corpus;
 using SalPDF.Benchmark.Gate;
+using SalPDF.Benchmark.Readers;
 using SalPDF.Benchmark.Scoring;
 using SalPDF.Engine;
 
@@ -43,9 +44,37 @@ public sealed class BenchmarkRunner(IReadOnlyList<IBenchConverter> converters, M
                     log.WriteLine($"{document.Id,-28} {converter.Format,-5} FAILED {e.GetType().Name}: {e.Message}");
                 }
             }
+            ScoreLegacy(document, golden, results, log);
         }
         results.RecomputeCategories();
         return results;
+    }
+
+    /// <summary>
+    /// The SalPDF 0.28 reference (plan §9.4): <c>legacy/output.&lt;format&gt;</c>, written by tools/SalPDF.LegacyBaseline, is
+    /// read back and scored with the format's weights; its composite is stored as the <see cref="Metrics.Legacy"/> metric
+    /// next to the format's own scores. A conversion that failed in 0.28 (recorded in legacy.json) scores 0.
+    /// </summary>
+    private void ScoreLegacy(CorpusDocument document, BenchDocument golden, ScoreSheet results, TextWriter log)
+    {
+        var folder = Path.Combine(document.Directory, "legacy");
+        var info = Path.Combine(folder, "legacy.json");
+        if (!File.Exists(info)) return;
+        using var json = JsonDocument.Parse(File.ReadAllText(info));
+        var errors = json.RootElement.TryGetProperty("errors", out var e) ? e : default;
+        foreach (var format in weights.Formats.Where(OfficeReader.Formats.Contains))
+        {
+            var output = Path.Combine(folder, $"output.{format}");
+            double score;
+            if (errors.ValueKind == JsonValueKind.Object && errors.TryGetProperty(format, out _)) score = 0;
+            else if (File.Exists(output)) score = Scorer.Score(golden, OfficeReader.Read(output), weights.For(format))[Metrics.Composite];
+            else continue;
+            var scores = new Dictionary<string, double>(
+                results.Documents.GetValueOrDefault(document.Id)?.GetValueOrDefault(format) ?? [], StringComparer.Ordinal)
+            { [Metrics.Legacy] = score };
+            results.SetScores(document.Id, format, scores);
+            log.WriteLine($"{document.Id,-28} {format,-5} legacy {RegressionGate.F(score)}");
+        }
     }
 }
 

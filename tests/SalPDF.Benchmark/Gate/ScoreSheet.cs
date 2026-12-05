@@ -63,12 +63,14 @@ public sealed class ScoreSheet
         formats[format] = error;
     }
 
-    /// <summary>Recomputes <see cref="Categories"/> as the mean composite per category × format.</summary>
+    /// <summary>Recomputes <see cref="Categories"/> as the mean composite per category × format. Entries that only hold
+    /// the legacy reference (a format SalPDF does not produce yet) have no composite and are left out.</summary>
     public void RecomputeCategories()
     {
         Categories = new(StringComparer.Ordinal);
         foreach (var group in Documents
-            .SelectMany(d => d.Value.Select(f => (Category: CategoryOf(d.Key), Format: f.Key, Score: f.Value.GetValueOrDefault(Metrics.Composite))))
+            .SelectMany(d => d.Value.Where(f => f.Value.ContainsKey(Metrics.Composite))
+                .Select(f => (Category: CategoryOf(d.Key), Format: f.Key, Score: f.Value[Metrics.Composite])))
             .GroupBy(x => (x.Category, x.Format)))
         {
             if (!Categories.TryGetValue(group.Key.Category, out var formats))

@@ -3,6 +3,7 @@
 
 using System.Globalization;
 using System.Text;
+using SalPDF.Benchmark.Scoring;
 
 namespace SalPDF.Benchmark.Gate;
 
@@ -53,6 +54,27 @@ public static class GateReportWriter
             foreach (var (format, now) in formats)
                 md.AppendLine(CultureInfo.InvariantCulture, $"| {category} | {format} | {Score(baseline.Categories.GetValueOrDefault(category)?.GetValueOrDefault(format))} | {Score(now)} |");
         md.AppendLine();
+
+        var legacy = results.Documents
+            .SelectMany(d => d.Value.Where(f => f.Value.ContainsKey(Metrics.Legacy))
+                .Select(f => (Category: ScoreSheet.CategoryOf(d.Key), Format: f.Key, Legacy: f.Value[Metrics.Legacy],
+                    Now: f.Value.TryGetValue(Metrics.Composite, out var c) ? c : (double?)null)))
+            .GroupBy(x => (x.Category, x.Format))
+            .OrderBy(g => g.Key.Category, StringComparer.Ordinal).ThenBy(g => g.Key.Format, StringComparer.Ordinal)
+            .ToList();
+        if (legacy.Count > 0)
+        {
+            md.AppendLine("### SalPDF 0.28 reference (legacy, not gated)").AppendLine();
+            md.AppendLine("Target before a format is called equal to 0.28: every document scores at least its legacy score.").AppendLine();
+            md.AppendLine("| Category | Format | Legacy mean | Now mean | Documents below legacy |").AppendLine("|---|---|---|---|---|");
+            foreach (var g in legacy)
+            {
+                var now = g.All(x => x.Now is not null) ? Math.Round(g.Average(x => x.Now!.Value), 6) : (double?)null;
+                var below = now is null ? "–" : g.Count(x => x.Now < x.Legacy).ToString(CultureInfo.InvariantCulture);
+                md.AppendLine(CultureInfo.InvariantCulture, $"| {g.Key.Category} | {g.Key.Format} | {Score(Math.Round(g.Average(x => x.Legacy), 6))} | {Score(now)} | {below} |");
+            }
+            md.AppendLine();
+        }
 
         md.AppendLine("### Toolchain").AppendLine();
         md.AppendLine("| Key | Value |").AppendLine("|---|---|");
