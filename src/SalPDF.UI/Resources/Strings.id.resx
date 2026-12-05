@@ -244,6 +244,7 @@
   <data name="Italic" xml:space="preserve"><value>Miring</value></data>
   <data name="FontSans" xml:space="preserve"><value>Sans-serif</value></data>
   <data name="FontSerif" xml:space="preserve"><value>Serif</value></data>
+  <data name="FontOriginal" xml:space="preserve"><value>Asli ({0})</value></data>
   <data name="FontMono" xml:space="preserve"><value>Monospasi</value></data>
   <data name="AlignLeft" xml:space="preserve"><value>Kiri</value></data>
   <data name="AlignCenter" xml:space="preserve"><value>Tengah</value></data>

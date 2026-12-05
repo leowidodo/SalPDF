@@ -32,7 +32,14 @@ public sealed record TextEdit
 
     public double FontSize { get; init; } = 12;
 
+    /// <summary>The standard face used when the original font cannot set the text (or one was chosen).</summary>
     public StandardFont Font { get; init; }
+
+    /// <summary>
+    /// The page font of the original text (<see cref="TextChar.FontName"/>): the new text is set in it when it has every
+    /// character, so it looks like the rest of the page. Null to use <see cref="Font"/> (a face or style was chosen).
+    /// </summary>
+    public string? OriginalFont { get; init; }
 
     /// <summary>Bold and/or Italic.</summary>
     public TextStyle Style { get; init; }
@@ -65,7 +72,10 @@ public static class TextEditor
     public readonly record struct PlacedLine(string Text, double X, double Y);
 
     /// <summary>Lays out the lines of <paramref name="edit"/> in the width of its area, aligned as asked.</summary>
-    public static IReadOnlyList<PlacedLine> Layout(IPdfDocument measure, TextEdit edit)
+    public static IReadOnlyList<PlacedLine> Layout(IPdfDocument measure, TextEdit edit) => Layout(measure, edit, null);
+
+    /// <summary>Like <see cref="Layout(IPdfDocument, TextEdit)"/>, measuring in the original font when it sets the text.</summary>
+    public static IReadOnlyList<PlacedLine> Layout(IPdfDocument measure, TextEdit edit, IPageFonts? fonts)
     {
         ArgumentNullException.ThrowIfNull(measure);
         ArgumentNullException.ThrowIfNull(edit);
@@ -74,7 +84,8 @@ public static class TextEditor
         for (var i = 0; i < lines.Length; i++)
         {
             if (lines[i].Length == 0) continue;
-            var width = edit.Alignment == TextAlignment.Left ? 0 : measure.MeasureText(lines[i], edit.FontSize, edit.Font, edit.Style);
+            var width = edit.Alignment == TextAlignment.Left ? 0
+                : OriginalWidth(fonts, edit, lines[i]) ?? measure.MeasureText(lines[i], edit.FontSize, edit.Font, edit.Style);
             var x = edit.Alignment switch
             {
                 TextAlignment.Center => edit.Area.X + (edit.Area.Width - width) / 2,
@@ -85,6 +96,9 @@ public static class TextEditor
         }
         return result;
     }
+
+    private static double? OriginalWidth(IPageFonts? fonts, TextEdit edit, string text) =>
+        fonts is not null && edit.OriginalFont is { } name ? fonts.Measure(name, text, edit.FontSize) : null;
 
     /// <summary>The box covering both what the edit removes and the new text: where clicking edits it again.</summary>
     public static PdfRect Bounds(IPdfDocument measure, TextEdit edit)
@@ -109,14 +123,24 @@ public static class TextEditor
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(edits);
         if (edits.Count == 0) return;
+        // The original fonts are read before their text is removed: afterwards the page may no longer use them.
+        using var fonts = edits.Any(e => e.OriginalFont is not null && !e.IsScan) ? document.OpenPageFonts(pageIndex) : null;
         foreach (var edit in edits)
         {
             if (edit.IsScan) document.FillRectangle(pageIndex, edit.Area, edit.Background);
             else document.RemoveText(pageIndex, RemovalBand(edit.Area));
         }
         foreach (var edit in edits)
-            foreach (var line in Layout(document, edit))
+        {
+            // One font for the whole edit: the original when it has every character of every line.
+            var original = fonts is not null && edit.OriginalFont is { } name && !edit.IsScan &&
+                fonts.Measure(name, edit.Text.Replace("\r", "", StringComparison.Ordinal).Replace("\n", "", StringComparison.Ordinal), edit.FontSize) is not null;
+            foreach (var line in Layout(document, edit, original ? fonts : null))
+            {
+                if (original && fonts!.TryAddText(pageIndex, edit.OriginalFont!, line.Text, line.X, line.Y, edit.FontSize, edit.Color)) continue;
                 document.AddText(pageIndex, line.Text, line.X, line.Y, edit.FontSize, edit.Color, 1, 0, edit.Font, edit.Style);
+            }
+        }
         if (flatten && edits.Any(e => e.IsScan)) document.FlattenPage(pageIndex, ScanDpi(document.GetPageSize(pageIndex)));
     }
 

@@ -75,7 +75,7 @@
                         <Border Canvas.Left="{Binding ToolbarLeft}" Canvas.Top="{Binding ToolbarTop}" Cursor="Arrow" Padding="4" CornerRadius="4"
                                 Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}" BoxShadow="0 2 6 0 #44000000">
                           <StackPanel Orientation="Horizontal" Spacing="4">
-                            <ComboBox ItemsSource="{x:Static vm:TextEditorViewModel.Fonts}" SelectedIndex="{Binding FontIndex}" Width="110" />
+                            <ComboBox ItemsSource="{Binding FontChoices}" SelectedIndex="{Binding FontChoice}" Width="150" />
                             <TextBox Text="{Binding FontSizeText, UpdateSourceTrigger=LostFocus}" Width="52" MinHeight="0"
                                      ToolTip.Tip="{x:Static res:Strings.FontSize}" />
                             <ToggleButton Content="B" FontWeight="Bold" IsChecked="{Binding Bold}" ToolTip.Tip="{x:Static res:Strings.Bold}" />

@@ -28,6 +28,9 @@ public sealed partial class TextEditorViewModel : ObservableObject
         Text = start.Text;
         FontSize = start.FontSize;
         FontIndex = (int)start.Font;
+        OriginalFamily = start.OriginalFont is { } original ? FontNames.Family(original) : null;
+        FontChoices = OriginalFamily is null ? Fonts : [string.Format(CultureInfo.CurrentCulture, Strings.FontOriginal, OriginalFamily), .. Fonts];
+        FontChoice = OriginalFamily is null ? FontIndex : 0;
         Bold = start.Style.HasFlag(TextStyle.Bold);
         Italic = start.Style.HasFlag(TextStyle.Italic);
         AlignmentIndex = (int)start.Alignment;
@@ -46,6 +49,29 @@ public sealed partial class TextEditorViewModel : ObservableObject
     public bool IsScan => Start.IsScan;
 
     public static IReadOnlyList<string> Fonts { get; } = [Strings.FontSans, Strings.FontSerif, Strings.FontMono];
+
+    /// <summary>The family of the original text's font ("Calibri"), or null when there is none to keep.</summary>
+    public string? OriginalFamily { get; }
+
+    /// <summary>The font box: the original font first when there is one, then the standard faces.</summary>
+    public IReadOnlyList<string> FontChoices { get; }
+
+    /// <summary>Selected entry of <see cref="FontChoices"/>.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(FontFamily), nameof(UsesOriginalFont))]
+    public partial int FontChoice { get; set; }
+
+    partial void OnFontChoiceChanged(int value)
+    {
+        if (!UsesOriginalFont) FontIndex = Math.Clamp(value - (OriginalFamily is null ? 0 : 1), 0, 2);
+    }
+
+    /// <summary>
+    /// The new text keeps the original font (saved in it when the page's copy of the font has every character): the
+    /// original entry is selected and bold/italic were not changed, which the font itself cannot do.
+    /// </summary>
+    public bool UsesOriginalFont => OriginalFamily is not null && FontChoice == 0 &&
+        Bold == Start.Style.HasFlag(TextStyle.Bold) && Italic == Start.Style.HasFlag(TextStyle.Italic);
 
     public static IReadOnlyList<string> Alignments { get; } = [Strings.AlignLeft, Strings.AlignCenter, Strings.AlignRight];
 
@@ -76,11 +102,11 @@ public sealed partial class TextEditorViewModel : ObservableObject
     public partial int FontIndex { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(FontWeight))]
+    [NotifyPropertyChangedFor(nameof(FontWeight), nameof(UsesOriginalFont), nameof(FontFamily))]
     public partial bool Bold { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(FontStyle))]
+    [NotifyPropertyChangedFor(nameof(FontStyle), nameof(UsesOriginalFont), nameof(FontFamily))]
     public partial bool Italic { get; set; }
 
     [ObservableProperty]
@@ -120,11 +146,17 @@ public sealed partial class TextEditorViewModel : ObservableObject
 
     public double FontSizeDip => FontSize * K;
 
-    public FontFamily FontFamily => FontIndex switch
+    /// <summary>The original font's family when it is kept (falling back to the closest standard face if the system
+    /// does not have it), otherwise the chosen standard face.</summary>
+    public FontFamily FontFamily => new(UsesOriginalFont
+        ? $"{OriginalFamily}, {FontNames.RawFamily(Start.OriginalFont!)}, {StandardFamily}"
+        : StandardFamily);
+
+    private string StandardFamily => FontIndex switch
     {
-        1 => new FontFamily("Times New Roman, Liberation Serif, Tinos, serif"),
-        2 => new FontFamily("Courier New, Liberation Mono, Cousine, monospace"),
-        _ => new FontFamily("Arial, Helvetica, Liberation Sans, Arimo, sans-serif"),
+        1 => "Times New Roman, Liberation Serif, Tinos, serif",
+        2 => "Courier New, Liberation Mono, Cousine, monospace",
+        _ => "Arial, Helvetica, Liberation Sans, Arimo, sans-serif",
     };
 
     public FontWeight FontWeight => Bold ? FontWeight.Bold : FontWeight.Normal;
@@ -165,6 +197,7 @@ public sealed partial class TextEditorViewModel : ObservableObject
             Text = Text.Replace("\r\n", "\n", StringComparison.Ordinal).TrimEnd('\n'),
             FontSize = FontSize,
             Font = (StandardFont)Math.Clamp(FontIndex, 0, 2),
+            OriginalFont = UsesOriginalFont ? Start.OriginalFont : null,
             Style = style,
             Alignment = (Core.Editing.TextAlignment)Math.Clamp(AlignmentIndex, 0, 2),
             OffsetX = OffsetX,

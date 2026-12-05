@@ -244,6 +244,7 @@
   <data name="Italic" xml:space="preserve"><value>Italic</value></data>
   <data name="FontSans" xml:space="preserve"><value>Sans-serif</value></data>
   <data name="FontSerif" xml:space="preserve"><value>Serif</value></data>
+  <data name="FontOriginal" xml:space="preserve"><value>Original ({0})</value></data>
   <data name="FontMono" xml:space="preserve"><value>Monospace</value></data>
   <data name="AlignLeft" xml:space="preserve"><value>Left</value></data>
   <data name="AlignCenter" xml:space="preserve"><value>Center</value></data>

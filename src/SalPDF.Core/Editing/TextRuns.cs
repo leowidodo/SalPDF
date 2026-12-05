@@ -8,6 +8,9 @@ namespace SalPDF.Core.Editing;
 /// <summary>A piece of a text line that is edited as a whole, with the look to give its replacement.</summary>
 public sealed record TextRun(string Text, PdfRect Bounds, double FontSize, StandardFont Font, TextStyle Style, PdfColor Color, double Baseline)
 {
+    /// <summary>The page font most of the run is set in (as <see cref="TextChar.FontName"/> gives it).</summary>
+    public string? FontName { get; init; }
+
     /// <summary>A text edit that starts with this run's text and look.</summary>
     public TextEdit ToEdit(bool isScan = false, PdfColor? background = null) => new()
     {
@@ -21,13 +24,15 @@ public sealed record TextRun(string Text, PdfRect Bounds, double FontSize, Stand
         Baseline = Baseline,
         IsScan = isScan,
         Background = background ?? new PdfColor(255, 255, 255),
+        OriginalFont = isScan ? null : FontName,
     };
 }
 
 /// <summary>
-/// Splits page text into editable runs and finds the one under a point. A line splits where the font or size changes
-/// or where a gap is wider than the font size (table columns, tab stops), much like the separately positioned text
-/// runs SalPDF 0.28 could edit.
+/// Splits page text into editable runs and finds the one under a point. A line splits where a gap is wider than the
+/// font size (table columns, tab stops), where the size changes, and where the font or style changes between words,
+/// much like the separately positioned text runs SalPDF 0.28 could edit. A font change inside a word does not split:
+/// generators often set digits or punctuation in another font, and a date such as 05‑12‑2026 must stay whole.
 /// </summary>
 public static class TextRuns
 {
@@ -78,11 +83,19 @@ public static class TextRuns
     private static bool Breaks(TextChar previous, TextChar next)
     {
         var size = Math.Max(previous.FontSize, 1);
-        if (Math.Abs(previous.FontSize - next.FontSize) > 0.5 || previous.FontName != next.FontName ||
+        var gap = next.Bounds.X - previous.Bounds.Right;
+        if (gap > size) return true;
+        if (string.IsNullOrWhiteSpace(next.Text)) return false;
+        if (Math.Abs(previous.FontSize - next.FontSize) > 0.5) return !InsideWord(previous, next, gap);
+        if (previous.FontName != next.FontName ||
             (previous.Style & (TextStyle.Bold | TextStyle.Italic)) != (next.Style & (TextStyle.Bold | TextStyle.Italic)))
-            return !string.IsNullOrWhiteSpace(next.Text);
-        return next.Bounds.X - previous.Bounds.Right > size;
+            return !InsideWord(previous, next, gap);
+        return false;
     }
+
+    /// <summary>Two characters of the same word: touching (no space between them) and of about the same size.</summary>
+    private static bool InsideWord(TextChar previous, TextChar next, double gap) =>
+        gap < Math.Max(previous.FontSize, 1) * 0.15 && Math.Abs(previous.FontSize - next.FontSize) <= Math.Max(previous.FontSize, 1) * 0.25;
 
     private static void Add(List<TextRun> runs, List<TextChar> chars)
     {
@@ -100,7 +113,10 @@ public static class TextRuns
         var baseline = baselines.Count > 0 ? Median(baselines) : y1 - size * 0.2;
         var sample = visible.GroupBy(c => (c.FontName, c.Style)).MaxBy(g => g.Count())!.First();
         var color = visible.GroupBy(c => c.Color).MaxBy(g => g.Count())!.Key;
-        runs.Add(new TextRun(text, new PdfRect(x0, y0, x1 - x0, y1 - y0), Math.Round(size, 1), FontFor(sample), sample.Style, color, baseline));
+        runs.Add(new TextRun(text, new PdfRect(x0, y0, x1 - x0, y1 - y0), Math.Round(size, 1), FontFor(sample), sample.Style, color, baseline)
+        {
+            FontName = string.IsNullOrEmpty(sample.FontName) ? null : sample.FontName,
+        });
     }
 
     /// <summary>The standard family closest to a font: serif → Times, monospace → Courier, otherwise Helvetica.</summary>
@@ -111,13 +127,18 @@ public static class TextRuns
         if (c.Style.HasFlag(TextStyle.Monospace) || name.Contains("Courier", StringComparison.OrdinalIgnoreCase) ||
             name.Contains("Mono", StringComparison.OrdinalIgnoreCase) || name.Contains("Consolas", StringComparison.OrdinalIgnoreCase))
             return StandardFont.Courier;
-        if (c.Style.HasFlag(TextStyle.Serif) || name.Contains("Times", StringComparison.OrdinalIgnoreCase) ||
+        if (name.Contains("Times", StringComparison.OrdinalIgnoreCase) ||
             name.Contains("Serif", StringComparison.OrdinalIgnoreCase) && !name.Contains("Sans", StringComparison.OrdinalIgnoreCase) ||
             name.Contains("Cambria", StringComparison.OrdinalIgnoreCase) || name.Contains("Georgia", StringComparison.OrdinalIgnoreCase) ||
-            name.Contains("Garamond", StringComparison.OrdinalIgnoreCase))
+            name.Contains("Garamond", StringComparison.OrdinalIgnoreCase) || name.Contains("Antiqua", StringComparison.OrdinalIgnoreCase))
             return StandardFont.Times;
-        return StandardFont.Helvetica;
+        // A well-known sans family wins over the serif flag, which some generators set wrongly.
+        if (SansFamilies.Any(f => name.Contains(f, StringComparison.OrdinalIgnoreCase))) return StandardFont.Helvetica;
+        return c.Style.HasFlag(TextStyle.Serif) ? StandardFont.Times : StandardFont.Helvetica;
     }
+
+    private static readonly string[] SansFamilies =
+        ["Sans", "Arial", "Helvetica", "Calibri", "Segoe", "Verdana", "Tahoma", "Inter", "Roboto", "Lato", "Gothic", "Trebuchet", "Aptos", "Candara", "Corbel"];
 
     private static double Median(IEnumerable<double> values)
     {

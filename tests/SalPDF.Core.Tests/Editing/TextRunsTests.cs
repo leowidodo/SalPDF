@@ -41,6 +41,37 @@ public sealed class TextRunsTests
         Assert.Equal(TextStyle.Bold, runs[1].ToEdit().Style);
     }
 
+    /// <summary>Generators often set digits or punctuation in another font: a date must still be edited whole.</summary>
+    [Fact]
+    public void FontChangeInsideAWord_DoesNotSplit_ADate()
+    {
+        var line = Chars("Tanggal ", 50, 100);
+        line.AddRange(Chars("05", 98, 100, font: "Calibri"));
+        line.AddRange(Chars("‑", 110, 100, font: "Cambria"));
+        line.AddRange(Chars("12", 116, 100, font: "Calibri"));
+        line.AddRange(Chars("/", 128, 100, font: "Symbol"));
+        line.AddRange(Chars("2026", 134, 100, font: "Calibri"));
+        var runs = TextRuns.Split(Page(line));
+
+        Assert.Equal(["Tanggal", "05‑12/2026"], runs.Select(r => r.Text));
+        Assert.Equal("Calibri", runs[1].FontName); // the font most of it is set in
+        Assert.Equal("Calibri", runs[1].ToEdit().OriginalFont);
+        Assert.Null(runs[1].ToEdit(isScan: true).OriginalFont);
+    }
+
+    [Theory]
+    [InlineData("ABCDEF+Calibri-Bold", "Calibri", "Calibri")]
+    [InlineData("TimesNewRomanPS-BoldMT", "Times New Roman", "TimesNewRoman")]
+    [InlineData("ArialMT", "Arial", "Arial")]
+    [InlineData("Arial,Bold", "Arial", "Arial")]
+    [InlineData("SegoeUI", "Segoe UI", "SegoeUI")]
+    [InlineData("Helvetica", "Helvetica", "Helvetica")]
+    public void FontNames_GiveTheFamily(string pdfName, string family, string raw)
+    {
+        Assert.Equal(family, FontNames.Family(pdfName));
+        Assert.Equal(raw, FontNames.RawFamily(pdfName));
+    }
+
     [Fact]
     public void At_FindsTheRunUnderThePoint_OrNothing()
     {
@@ -55,6 +86,8 @@ public sealed class TextRunsTests
     [InlineData("TimesNewRomanPSMT", TextStyle.None, StandardFont.Times)]
     [InlineData("NotoSans-Regular", TextStyle.None, StandardFont.Helvetica)]
     [InlineData("Unknown", TextStyle.Serif, StandardFont.Times)]
+    [InlineData("Calibri", TextStyle.Serif, StandardFont.Helvetica)] // a wrong serif flag
+    [InlineData("BookAntiqua", TextStyle.None, StandardFont.Times)]
     public void FontFor_PicksTheClosestStandardFamily(string name, TextStyle style, StandardFont expected) =>
         Assert.Equal(expected, TextRuns.FontFor(new TextChar("a", default, name, 10, style, PdfColor.Black)));
 
