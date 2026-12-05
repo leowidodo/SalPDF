@@ -103,7 +103,7 @@ internal sealed class FakeFileEngine : IPdfEngine
         public IReadOnlyList<PdfPathSegment> ExtractLines(int pageIndex) => throw new NotSupportedException();
         public void AddText(int pageIndex, string text, double x, double y, double fontSize, PdfColor color, double opacity = 1, double rotation = 0) =>
             _pages[pageIndex] = _pages[pageIndex] with { AddedText = FormattableString.Invariant($"{text}@{x:0.##},{y:0.##},{fontSize:0.##},{rotation:0.##}") };
-        public double MeasureText(string text, double fontSize) => TextWidth(text, fontSize);
+        public double MeasureText(string text, double fontSize, TextStyle style = TextStyle.None) => TextWidth(text, fontSize);
         public void FlattenPage(int pageIndex, double dpi) => _pages[pageIndex] = _pages[pageIndex] with { Flattened = true };
         public void Redact(int pageIndex, PdfRect area) => throw new NotSupportedException();
         public string? GetMetadata(string key) => null;

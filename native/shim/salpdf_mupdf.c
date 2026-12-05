@@ -730,9 +730,11 @@ SAL_API int salpdf_add_text(sal_doc *d, int page_number, const char *text_utf8, 
 	return result;
 }
 
-/* Width in points of text_utf8 set in Helvetica at `size`, measured exactly as salpdf_add_text writes it. */
-SAL_API int salpdf_text_width(sal_doc *d, const char *text_utf8, float size, float *width)
+/* Width in points of text_utf8 set in Helvetica at `size` (style: SAL_STYLE_BOLD / SAL_STYLE_ITALIC select the
+   Bold / Oblique / BoldOblique face), measured exactly as salpdf_add_text writes regular text. */
+SAL_API int salpdf_text_width(sal_doc *d, const char *text_utf8, float size, int style, float *width)
 {
+	static const char *const faces[] = { "Helvetica", "Helvetica-Bold", "Helvetica-Oblique", "Helvetica-BoldOblique" };
 	fz_context *ctx = d->ctx;
 	fz_font *font = NULL;
 	int result = SAL_OK;
@@ -741,7 +743,7 @@ SAL_API int salpdf_text_width(sal_doc *d, const char *text_utf8, float size, flo
 	{
 		const char *s = text_utf8;
 		float w = 0;
-		font = fz_new_base14_font(ctx, "Helvetica");
+		font = fz_new_base14_font(ctx, faces[((style & SAL_STYLE_BOLD) ? 1 : 0) + ((style & SAL_STYLE_ITALIC) ? 2 : 0)]);
 		while (*s)
 		{
 			int rune;

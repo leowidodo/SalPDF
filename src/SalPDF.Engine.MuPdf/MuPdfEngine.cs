@@ -274,12 +274,12 @@ internal sealed unsafe class MuPdfDocument(IntPtr handle) : IPdfDocument
         }
     }
 
-    public double MeasureText(string text, double fontSize)
+    public double MeasureText(string text, double fontSize, TextStyle style = TextStyle.None)
     {
         ArgumentNullException.ThrowIfNull(text);
         lock (_gate)
         {
-            Check(Native.TextWidth(Handle, text, (float)fontSize, out var width));
+            Check(Native.TextWidth(Handle, text, (float)fontSize, (int)(style & (TextStyle.Bold | TextStyle.Italic)), out var width));
             return width;
         }
     }
@@ -505,7 +505,7 @@ internal static unsafe partial class Native
     [LibraryImport(Lib, EntryPoint = "salpdf_add_text", StringMarshalling = StringMarshalling.Utf8)]
     internal static partial int AddText(IntPtr doc, int page, string text, float x, float y, float size, float r, float g, float b, float opacity, float rotation);
     [LibraryImport(Lib, EntryPoint = "salpdf_text_width", StringMarshalling = StringMarshalling.Utf8)]
-    internal static partial int TextWidth(IntPtr doc, string text, float size, out float width);
+    internal static partial int TextWidth(IntPtr doc, string text, float size, int style, out float width);
     [LibraryImport(Lib, EntryPoint = "salpdf_flatten_page")]
     internal static partial int FlattenPage(IntPtr doc, int page, float dpi);
     [LibraryImport(Lib, EntryPoint = "salpdf_redact")]

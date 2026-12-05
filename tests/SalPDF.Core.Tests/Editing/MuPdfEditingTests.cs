@@ -248,6 +248,9 @@ public sealed class MuPdfEditingTests : IDisposable
         using var engine = CreateEngine();
         using var document = engine.CreateEmpty();
         Assert.Equal(22.78, document.MeasureText("Hello", 10), 1); // H .722 + e .556 + l .222 + l .222 + o .556
+        Assert.Equal(22.78, document.MeasureText("Hello", 10, TextStyle.Italic), 1); // Oblique shares the metrics
+        Assert.Equal(24.45, document.MeasureText("Hello", 10, TextStyle.Bold), 1); // H .722 + e .556 + l .278 + l .278 + o .611
+        Assert.Equal(24.45, document.MeasureText("Hello", 10, TextStyle.Bold | TextStyle.Italic), 1);
     }
 
     // Ported: PdfiumRenderer_PreservesOriginalLandscapeAspectRatio / PdfiumRenderer_HonorsIntrinsicPageRotation
