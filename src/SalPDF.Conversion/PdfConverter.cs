@@ -40,10 +40,10 @@ public static class PdfConverter
     /// </summary>
     public static string Toolchain { get; } = string.Join("; ",
         "exact-0.28",
-        "rules " + ConversionRules.Version.ToString(CultureInfo.InvariantCulture),
         "openxml " + VersionOf(typeof(DocumentFormat.OpenXml.OpenXmlElement)),
         "pdfpig " + VersionOf(typeof(UglyToad.PdfPig.PdfDocument)),
-        "pdfsharp " + VersionOf(typeof(PdfSharp.Pdf.PdfDocument)));
+        "pdfsharp " + VersionOf(typeof(PdfSharp.Pdf.PdfDocument)),
+        "rules " + ConversionRules.Version.ToString(CultureInfo.InvariantCulture));
 
     private static string VersionOf(Type type)
     {

@@ -144,5 +144,7 @@ dotnet run --project tests/SalPDF.Benchmark -c Release -- generate-corpus       
 - **Fase 6 (paritas) di branch `feat/phase6-parity`**: edit teks (native + scan dengan OCR) lewat `TextEdit`/`TextEditor`
   di `SalPDF.Core.Editing` (undo/redo, diterapkan saat simpan), OCR Tesseract di dalam MuPDF (`tesseract=yes`), tessdata_fast
   4.1.0 ind+eng diunduh `packaging/fetch-tessdata.sh` (SHA-256 dikunci, juga di `OcrData`), gambar → PDF, Office → PDF
-  (`IOfficeToPdfConverter`: Office COM/LibreOffice). Tes OCR butuh `SALPDF_TESSDATA`. Belum: uji Office/LibreOffice sungguhan,
+  (`IOfficeToPdfConverter`: Office COM/LibreOffice). Tes OCR butuh `SALPDF_TESSDATA`. Aturan konversi per kategori di
+  `src/SalPDF.Conversion/Rules/rules.json` (v2: `WordKeepRuleLines`, `WordSeparateGraphics` aktif); metrik benchmark
+  `rules` (garis tetap terlihat di Word) dan `objects` (gambar = objek terpisah), di luar komposit. Belum: uji Office/LibreOffice sungguhan,
   kategori scan di benchmark.

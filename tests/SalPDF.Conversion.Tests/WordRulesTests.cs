@@ -39,9 +39,10 @@ public sealed partial class WordRulesTests : IDisposable
     }
 
     [Fact]
-    public void RulesFile_DefaultProfileStartsWithEveryRuleOff_AndCategoriesInherit()
+    public void RulesFile_CategoriesInheritTheDefaultProfile_AndTyposAreErrors()
     {
-        Assert.True(ConversionRules.Version >= 1);
+        Assert.True(ConversionRules.Version >= 2);
+        Assert.True(ConversionRules.Default.WordKeepRuleLines && ConversionRules.Default.WordSeparateGraphics);
         Assert.Equal(ConversionRules.Default, ConversionRules.For("no-such-category"));
         using var json = new MemoryStream(Encoding.UTF8.GetBytes(
             """{ "version": 3, "profiles": { "default": { "WordKeepRuleLines": true }, "table": { "WordSeparateGraphics": true } } }"""));

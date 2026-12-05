@@ -34,3 +34,9 @@ Contoh (bukan entri):
 - 2026-12-05 — fase 6: lapisan C (`native/shim/salpdf_mupdf.c`) mendapat OCR, teks bergaya, isi persegi dan redaksi khusus
   teks; MuPDF sekarang dibangun dengan `tesseract=yes`. Hanya entri toolchain `shim` di `baseline.json` yang diganti
   (hash baru), tanpa skor. Gate lokal: 60 dokumen × `ir` tetap sama persis, tidak ada yang turun.
+- 2026-12-05 — fase 6 (perbaikan tinjauan pengguna): hanya entri toolchain di `baseline.json` yang diganti, tanpa skor.
+  `shim` = hash baru (teks baru memakai font asli halaman, pembatalan render di dalam MuPDF); `scoring` = 2 (metrik baru
+  `rules` dan `objects`, di luar komposit, masuk baseline lewat `ratchet`); `conversion` mencatat `rules 2`
+  (`src/SalPDF.Conversion/Rules/rules.json`: `WordKeepRuleLines` dan `WordSeparateGraphics` aktif di profil `default`).
+  Bukti benchmark docx (aturan mati → hidup, 60 dokumen): tidak ada dokumen × metrik yang turun; `multicolumn` `rules`
+  0,330 → 1,000; `report` `objects` 0,000 → 0,995, `layout` 0,358 → 0,386, komposit 0,747 → 0,756; kategori lain sama.
