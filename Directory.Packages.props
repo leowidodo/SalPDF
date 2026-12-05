@@ -18,6 +18,7 @@
     <PackageVersion Include="Avalonia.Fonts.Inter" Version="12.2.1" />
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageVersion Include="Velopack" Version="1.2.161" />
+    <PackageVersion Include="System.Drawing.Common" Version="10.0.14" />
   </ItemGroup>
   <ItemGroup>
     <!-- tools/SalPDF.LegacyBaseline only (development tool, never shipped): the exact versions SalPDF 0.28.0 used, so

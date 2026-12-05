@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Avalonia;
+using SalPDF.Engine;
 using SalPDF.Engine.MuPdf;
 using SalPDF.UI;
 using SalPDF.UI.Services;
@@ -20,11 +21,24 @@ internal static class Program
         // Must run first: handles install/update/uninstall hooks and exits early when Velopack invokes the app.
         VelopackApp.Build().Run();
 
+        var files = args.Where(File.Exists).Select(Path.GetFullPath).ToList();
+        using var instance = SingleInstance.TryStart(files);
+        if (instance is null) return; // handed to the running SalPDF
+
+        Func<IPdfEngine> createEngine = () => new MuPdfEngine();
         App.Services = new AppServices(
-            CreateEngine: () => new MuPdfEngine(),
+            CreateEngine: createEngine,
             Updates: new VelopackUpdateService(RepositoryUrl),
-            StartupFile: args.FirstOrDefault(File.Exists),
-            SourceCodeUrl: RepositoryUrl);
+            StartupFiles: files,
+            SourceCodeUrl: RepositoryUrl)
+        {
+            DataDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.Create), "SalPDF"),
+            LegacySettingsFile = OperatingSystem.IsWindows()
+                ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SalPDF", "settings.json")
+                : null,
+            Printing = OperatingSystem.IsWindows() ? new WindowsPrintService(createEngine) : new CupsPrintService(),
+        };
+        instance.Listen(App.OpenFromOtherInstance);
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
     }
 

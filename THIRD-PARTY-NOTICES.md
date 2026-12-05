@@ -43,6 +43,7 @@ MuPDF tag and commit, the compiler, the font flags and SHA-256 sums.
 | MicroCom.Runtime, Tmds.DBus.Protocol | 0.11.7, 0.94.1 | MIT | Avalonia platform interop |
 | CommunityToolkit.Mvvm | 8.4.2 | MIT | MVVM source generators |
 | Velopack (+ Newtonsoft.Json, Microsoft.Win32.Registry) | 1.2.161 | MIT | Installer hooks and updates |
+| System.Drawing.Common (+ Microsoft.Win32.SystemEvents) | 10.0.14 | MIT | Windows printing (`PrintDocument`); not used on Linux/macOS |
 
 ## Development and build only (not distributed)
 
