@@ -55,6 +55,11 @@ jobs:
         run: |
           $env:SALPDF_BUILD_ROOT = Join-Path $env:RUNNER_TEMP 'mupdf'
           ./native/build-mupdf-windows.ps1 -Arch x64
+      - name: OCR language files
+        shell: bash
+        run: |
+          bash packaging/fetch-tessdata.sh "$RUNNER_TEMP/tessdata"
+          echo "SALPDF_TESSDATA=$RUNNER_TEMP/tessdata" >> "$GITHUB_ENV"
 
       - name: Restore (locked)
         run: dotnet restore SalPDF.sln --locked-mode

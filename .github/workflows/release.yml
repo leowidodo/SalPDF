@@ -93,6 +93,10 @@ jobs:
         if: steps.native-cache.outputs.cache-hit != 'true' && runner.os == 'Windows'
         run: SALPDF_BUILD_ROOT="$RUNNER_TEMP/mupdf" bash native/ci-run-logged.sh "${{ matrix.rid }} native build" pwsh -NoProfile -File native/build-mupdf-windows.ps1 -Arch ${{ matrix.arch }}
 
+      - name: OCR language files
+        run: |
+          bash packaging/fetch-tessdata.sh "$RUNNER_TEMP/tessdata"
+          echo "SALPDF_TESSDATA=$RUNNER_TEMP/tessdata" >> "$GITHUB_ENV"
       - name: Test with the native engine
         env:
           SALPDF_REQUIRE_MUPDF: "1"

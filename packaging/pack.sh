@@ -37,6 +37,8 @@ for f in "$EXE" "$NATIVE_LIB" LICENSE.txt THIRD-PARTY-NOTICES.md; do
   [ -f "$PUBLISH/$f" ] || { echo "publish output lacks $f" >&2; exit 1; }
 done
 cp "$NATIVE/BUILDINFO.txt" "$PUBLISH/salpdf_mupdf.BUILDINFO.txt"
+# OCR language files (verified SHA-256), next to the executable as SalPDF.Desktop expects (tessdata/).
+bash packaging/fetch-tessdata.sh "$PUBLISH/tessdata"
 
 args=(pack --packId "$PACK_ID" --packVersion "$VERSION" --packDir "$PUBLISH" --mainExe "$EXE"
       --packTitle "SalPDF" --packAuthors "Leo R Widodo" --runtime "$RID" --channel "$RID" --outputDir "$OUT")
