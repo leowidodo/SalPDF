@@ -1,6 +1,7 @@
 // Copyright (C) 2026 Leo R Widodo
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using SalPDF.Conversion;
 using SalPDF.Engine;
 
 namespace SalPDF.UI.Services;
@@ -22,6 +23,12 @@ public sealed record AppServices(Func<IPdfEngine> CreateEngine, IUpdateService U
     public string? LegacySettingsFile { get; init; }
 
     public IPrintService Printing { get; init; } = new NoPrintService();
+
+    /// <summary>Installed applications that turn Office documents into PDF, in order of preference (decision Q5).</summary>
+    public IReadOnlyList<IOfficeToPdfConverter> OfficeConverters { get; init; } = [];
+
+    /// <summary>Folder with the Tesseract language files (<c>ind</c>, <c>eng</c>); <c>null</c> when OCR is not shipped.</summary>
+    public string? OcrDataDirectory { get; init; }
 }
 
 public interface IUpdateService

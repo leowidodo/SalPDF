@@ -4,10 +4,12 @@
 using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
+using Avalonia.VisualTree;
 using SalPDF.UI.Resources;
 using SalPDF.UI.Services;
 using SalPDF.UI.ViewModels;
@@ -19,6 +21,7 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
     private readonly MainWindowViewModel _viewModel;
     private DocumentViewModel? _observed;
     private bool _closeConfirmed;
+    private DateTime _ribbonShownAt;
 
     // Required by the XAML designer/loader.
     public MainWindow() : this(new MainWindowViewModel(new AppServices(
@@ -35,6 +38,8 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
         InitializeComponent();
         Width = viewModel.Settings.Current.WindowWidth;
         Height = viewModel.Settings.Current.WindowHeight;
+        if (viewModel.Settings.Current.WindowMaximized) WindowState = WindowState.Maximized;
+        FitToScreen();
 
         Opened += async (_, _) =>
         {
@@ -55,10 +60,47 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
         {
             if (e.Key == Key.Enter && RecentList.SelectedItem is RecentItemViewModel item) await _viewModel.OpenRecentCommand.ExecuteAsync(item);
         };
+        RibbonTabs.SelectionChanged += (_, _) => ShowRibbonPage();
+        // With the ribbon hidden a click on a tab shows it again; a double click on a tab hides or shows it (as in Office).
+        RibbonTabs.AddHandler(PointerReleasedEvent, (_, e) =>
+        {
+            if (e.InitialPressMouseButton != MouseButton.Left || _viewModel.IsRibbonExpanded || TabUnder(e) is null) return;
+            _viewModel.IsRibbonExpanded = true;
+            _ribbonShownAt = DateTime.UtcNow;
+        }, RoutingStrategies.Bubble, handledEventsToo: true);
+        RibbonTabs.DoubleTapped += (_, e) =>
+        {
+            // The first click of this double click already showed the hidden ribbon: keep it.
+            if (TabUnder(e) is null || DateTime.UtcNow - _ribbonShownAt < TimeSpan.FromSeconds(1)) return;
+            _viewModel.IsRibbonExpanded = !_viewModel.IsRibbonExpanded;
+            e.Handled = true;
+        };
+        ShowRibbonPage();
         UpdateStatus();
     }
 
     public MainWindowViewModel ViewModel => _viewModel;
+
+    private static TabStripItem? TabUnder(RoutedEventArgs e) =>
+        (e.Source as Visual)?.FindAncestorOfType<TabStripItem>(includeSelf: true);
+
+    /// <summary>The ribbon shows the commands of the tab picked in the top row.</summary>
+    private void ShowRibbonPage()
+    {
+        for (var i = 0; i < Ribbon.Children.Count; i++) Ribbon.Children[i].IsVisible = i == Math.Max(0, RibbonTabs.SelectedIndex);
+    }
+
+    /// <summary>
+    /// A saved (or default) size larger than the screen's work area would put the right side and the bottom (status
+    /// bar, page navigation) off screen, as on a 1366 × 768 laptop at 125 %: such a window opens maximized instead.
+    /// </summary>
+    private void FitToScreen()
+    {
+        if (WindowState != WindowState.Normal || (Screens.ScreenFromWindow(this) ?? Screens.Primary) is not { } screen) return;
+        var area = new Size(screen.WorkingArea.Width / screen.Scaling, screen.WorkingArea.Height / screen.Scaling);
+        if (WindowPlacement.Fit(new Size(Width, Height), area) is { } size) (Width, Height) = (size.Width, size.Height);
+        else WindowState = WindowState.Maximized;
+    }
 
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
     {
@@ -85,14 +127,15 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
         ArgumentNullException.ThrowIfNull(e);
         if (e.KeyModifiers == KeyModifiers.Control && e.Key == Key.F && _viewModel.HasDocument)
         {
-            Ribbon.SelectedIndex = 0;
+            RibbonTabs.SelectedIndex = 0;
+            _viewModel.IsRibbonExpanded = true;
             SearchBox.Focus();
             SearchBox.SelectAll();
             e.Handled = true;
         }
         else if (e.KeyModifiers == KeyModifiers.Control && e.Key == Key.F1)
         {
-            Ribbon.IsVisible = !Ribbon.IsVisible;
+            _viewModel.IsRibbonExpanded = !_viewModel.IsRibbonExpanded;
             e.Handled = true;
         }
         base.OnKeyDown(e);
@@ -128,10 +171,14 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
             Close();
             return;
         }
-        if (WindowState == WindowState.Normal)
+        if (WindowState is WindowState.Normal or WindowState.Maximized)
         {
-            _viewModel.Settings.Current.WindowWidth = Width;
-            _viewModel.Settings.Current.WindowHeight = Height;
+            _viewModel.Settings.Current.WindowMaximized = WindowState == WindowState.Maximized;
+            if (WindowState == WindowState.Normal)
+            {
+                _viewModel.Settings.Current.WindowWidth = Width;
+                _viewModel.Settings.Current.WindowHeight = Height;
+            }
             _viewModel.Settings.Save();
         }
     }
@@ -198,12 +245,37 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
     public Task ShowMessageAsync(string message) =>
         MessageWindow.AskAsync(this, message, [(Strings.Ok, true, true)], true);
 
+    public IDisposable ShowProgress(ProgressViewModel progress)
+    {
+        var window = new ProgressWindow(progress);
+        _ = window.ShowDialog(this);
+        return new ProgressHandle(window);
+    }
+
+    private sealed class ProgressHandle(ProgressWindow window) : IDisposable
+    {
+        public void Dispose() => window.Finish();
+    }
+
     public Task<bool> ConfirmAsync(string message) =>
         MessageWindow.AskAsync(this, message, [(Strings.Ok, true, true), (Strings.Cancel, false, false)], false);
 
+    /// <summary>Puts text on the clipboard, trying again for a moment while another program holds it open.</summary>
     public async Task SetClipboardTextAsync(string text)
     {
-        if (Clipboard is { } clipboard) await clipboard.SetTextAsync(text);
+        if (Clipboard is not { } clipboard) return;
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                await clipboard.SetTextAsync(text);
+                return;
+            }
+            catch (System.Runtime.InteropServices.ExternalException) when (attempt < 4)
+            {
+                await Task.Delay(50 * attempt);
+            }
+        }
     }
 
     public Task ShowAboutAsync() => new AboutWindow(_viewModel.Services.SourceCodeUrl).ShowDialog(this);
@@ -224,7 +296,10 @@ internal static class FileTypes
     public static FilePickerFileType For(FileKind kind) => kind switch
     {
         FileKind.Image => new(Strings.ImageFiles) { Patterns = ["*.png", "*.jpg", "*.jpeg", "*.bmp", "*.tif", "*.tiff", "*.gif"], MimeTypes = ["image/*"] },
-        FileKind.Office => new(Strings.OfficeFiles) { Patterns = ["*.docx", "*.doc", "*.pptx", "*.ppt", "*.xlsx", "*.xls", "*.odt", "*.odp", "*.ods"] },
+        FileKind.Office => new(Strings.OfficeOrImages)
+        {
+            Patterns = ["*.docx", "*.pptx", "*.xlsx", "*.png", "*.jpg", "*.jpeg", "*.bmp", "*.tif", "*.tiff", "*.gif"],
+        },
         FileKind.Word => new(Strings.WordFiles) { Patterns = ["*.docx"] },
         FileKind.PowerPoint => new(Strings.PowerPointFiles) { Patterns = ["*.pptx"] },
         FileKind.Excel => new(Strings.ExcelFiles) { Patterns = ["*.xlsx"] },

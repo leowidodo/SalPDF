@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Diagnostics;
+using Window = Avalonia.Controls.Window;
 using Avalonia.Headless;
 using Avalonia.Threading;
 using SalPDF.Engine;
@@ -17,9 +18,11 @@ internal static class TestSupport
     public static readonly Uri Source = new("https://example.invalid/source");
 
     /// <summary>Shows a main window; its dialogs and pickers are answered by <paramref name="ui"/> instead of real windows.</summary>
-    public static (MainWindow Window, MainWindowViewModel ViewModel) Show(Func<IPdfEngine> engine, FakeInteractions? ui = null, SettingsStore? settings = null)
+    public static (MainWindow Window, MainWindowViewModel ViewModel) Show(Func<IPdfEngine> engine, FakeInteractions? ui = null,
+        SettingsStore? settings = null, Func<AppServices, AppServices>? configure = null)
     {
-        var viewModel = new MainWindowViewModel(new AppServices(engine, new NoUpdateService(), [], Source), settings);
+        var services = new AppServices(engine, new NoUpdateService(), [], Source);
+        var viewModel = new MainWindowViewModel(configure?.Invoke(services) ?? services, settings);
         var window = new MainWindow(viewModel) { Width = 1000, Height = 700 };
         viewModel.Interactions = ui ?? new FakeInteractions();
         window.Show();
@@ -40,7 +43,7 @@ internal static class TestSupport
         Dispatcher.UIThread.RunJobs();
     }
 
-    public static void Capture(MainWindow window, string name)
+    public static void Capture(Window window, string name)
     {
         Dispatcher.UIThread.RunJobs();
         var frame = window.CaptureRenderedFrame();
@@ -120,6 +123,24 @@ internal sealed class FakeInteractions : IMainWindowInteractions
     {
         Messages.Add(message);
         return Task.CompletedTask;
+    }
+
+    /// <summary>Every progress window shown, and whether it is still open.</summary>
+    public List<(ProgressViewModel Progress, bool Open)> ProgressWindows { get; } = [];
+
+    public IDisposable ShowProgress(ProgressViewModel progress)
+    {
+        ProgressWindows.Add((progress, true));
+        return new Closer(() =>
+        {
+            var i = ProgressWindows.FindIndex(p => p.Progress == progress);
+            ProgressWindows[i] = (progress, false);
+        });
+    }
+
+    private sealed class Closer(Action close) : IDisposable
+    {
+        public void Dispose() => close();
     }
 
     public Task<bool> ConfirmAsync(string message)
@@ -204,6 +225,7 @@ internal sealed class FakeDocument(int pages) : IPdfDocument
     public void InsertPageFrom(IPdfDocument source, int sourcePageIndex, int destinationIndex) => throw new NotSupportedException();
     public void AddText(int pageIndex, string text, double x, double y, double fontSize, PdfColor color, double opacity = 1, double rotation = 0) => throw new NotSupportedException();
     public double MeasureText(string text, double fontSize, TextStyle style = TextStyle.None) => text.Length * fontSize * 0.5;
+    public double MeasureText(string text, double fontSize, StandardFont font, TextStyle style) => text.Length * fontSize * 0.5;
     public void FlattenPage(int pageIndex, double dpi) => throw new NotSupportedException();
     public void Redact(int pageIndex, PdfRect area) => throw new NotSupportedException();
     public string? GetMetadata(string key) => null;

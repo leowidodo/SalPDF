@@ -122,6 +122,7 @@ public sealed class PdfConverterTests : IDisposable
         Assert.StartsWith("exact-0.28; openxml ", PdfConverter.Toolchain, StringComparison.Ordinal);
         Assert.Contains("pdfpig ", PdfConverter.Toolchain, StringComparison.Ordinal);
         Assert.Contains("pdfsharp ", PdfConverter.Toolchain, StringComparison.Ordinal);
+        Assert.EndsWith($"; rules {ConversionRules.Version}", PdfConverter.Toolchain, StringComparison.Ordinal);
     }
 
     private static (int Width, int Height) PngSize(string path)

@@ -13,7 +13,8 @@ namespace SalPDF.Benchmark.Converters;
 /// <summary>
 /// Formats <c>docx</c>, <c>pptx</c> and <c>xlsx</c>: the product conversion (<see cref="PdfConverter"/>) of every page, read
 /// back with the same readers that score the 0.28 outputs, so the two scores compare like for like. The output file
-/// stays in the run's output folder for the report.
+/// stays in the run's output folder for the report. Each document is converted with the rules.json profile of its
+/// category (<see cref="ConversionRules.For"/>).
 /// </summary>
 public sealed class OfficeConverter(IPdfEngine engine, OfficeFormat format) : IBenchConverter
 {
@@ -25,11 +26,21 @@ public sealed class OfficeConverter(IPdfEngine engine, OfficeFormat format) : IB
         _ => throw new ArgumentOutOfRangeException(nameof(format)),
     };
 
-    public BenchDocument Convert(string sourcePdf, string outputDirectory, CancellationToken cancellationToken)
+    public BenchDocument Convert(string sourcePdf, string category, string outputDirectory, CancellationToken cancellationToken)
     {
         var pages = PdfComposer.ReadPagesAsync(engine, new PdfSource(sourcePdf), cancellationToken).GetAwaiter().GetResult();
         var output = Path.Combine(outputDirectory, $"output.{Format}");
-        PdfConverter.ConvertAsync(engine, pages, format, output, cancellationToken: cancellationToken).GetAwaiter().GetResult();
+        PdfConverter.ConvertAsync(engine, pages, format, output, rules: ConversionRules.For(category), cancellationToken: cancellationToken)
+            .GetAwaiter().GetResult();
         return OfficeReader.Read(output);
+    }
+
+    /// <summary>Word: <see cref="Metrics.Rules"/>, when the source has ruled lines.</summary>
+    public IReadOnlyDictionary<string, double> Measure(string sourcePdf, string outputDirectory, CancellationToken cancellationToken)
+    {
+        var measured = new Dictionary<string, double>(StringComparer.Ordinal);
+        if (Format == "docx" && RuleMetric.Score(engine, sourcePdf, Path.Combine(outputDirectory, "output.docx"), cancellationToken) is { } rules)
+            measured[Metrics.Rules] = rules;
+        return measured;
     }
 }

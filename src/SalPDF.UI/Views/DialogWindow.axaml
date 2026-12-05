@@ -3,147 +3,306 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:SalPDF.UI.ViewModels"
+        xmlns:v="using:SalPDF.UI.Views"
         xmlns:res="using:SalPDF.UI.Resources"
         xmlns:svc="using:SalPDF.UI.Services"
         x:Class="SalPDF.UI.Views.DialogWindow"
         x:DataType="vm:DialogViewModel"
         Title="{Binding Title}"
-        SizeToContent="WidthAndHeight" MinWidth="380" MaxWidth="640"
+        SizeToContent="WidthAndHeight" MinWidth="440" MaxWidth="660"
         CanResize="False" ShowInTaskbar="False"
+        Background="{DynamicResource SurfaceBrush}"
         WindowStartupLocation="CenterOwner">
+  <Window.Styles>
+    <!-- Field labels above their inputs, small and semi-bold. -->
+    <Style Selector="TextBlock.field">
+      <Setter Property="FontSize" Value="12.5" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="0,0,0,6" />
+    </Style>
+    <Style Selector="TextBlock.note">
+      <Setter Property="FontSize" Value="12.5" />
+      <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBox, ComboBox, NumericUpDown">
+      <Setter Property="MinHeight" Value="34" />
+    </Style>
+    <Style Selector="ComboBox">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="StackPanel.form">
+      <Setter Property="Spacing" Value="14" />
+    </Style>
+    <!-- Options as a group of cards: a radio button or check box with its explanation. -->
+    <Style Selector="Border.option">
+      <Setter Property="Padding" Value="12,8" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="{DynamicResource HairlineBrush}" />
+      <Setter Property="Background" Value="{DynamicResource SubtleBrush}" />
+    </Style>
+    <Style Selector="Border.strength">
+      <Setter Property="Height" Value="5" />
+      <Setter Property="CornerRadius" Value="3" />
+      <Setter Property="Background" Value="{DynamicResource HairlineBrush}" />
+    </Style>
+  </Window.Styles>
+
   <Window.DataTemplates>
     <DataTemplate DataType="vm:OpenPasswordDialogViewModel">
-      <StackPanel Spacing="10">
+      <StackPanel Classes="form" Width="400">
         <TextBlock Text="{Binding Prompt}" TextWrapping="Wrap" />
-        <TextBox x:Name="FirstInput" PasswordChar="&#x2022;" Text="{Binding Password}" RevealPassword="False" />
+        <TextBox x:Name="FirstInput" PasswordChar="&#x2022;" Text="{Binding Password}" RevealPassword="False"
+                 PlaceholderText="{x:Static res:Strings.PasswordPlaceholder}" />
       </StackPanel>
     </DataTemplate>
 
     <DataTemplate DataType="vm:PasswordSecurityDialogViewModel">
-      <StackPanel Spacing="10">
-        <TextBlock Text="{Binding Explanation}" TextWrapping="Wrap" />
-        <TextBlock Text="{x:Static res:Strings.NewPassword}" />
-        <TextBox x:Name="FirstInput" PasswordChar="&#x2022;" Text="{Binding Password}" />
-        <TextBlock Text="{x:Static res:Strings.ConfirmPassword}" />
-        <TextBox PasswordChar="&#x2022;" Text="{Binding Confirmation}" />
+      <StackPanel Classes="form" Width="440">
+        <Border Classes="option">
+          <DockPanel>
+            <v:IconLabel DockPanel.Dock="Left" Icon="{x:Static v:Icons.Shield}" IconSize="20" Margin="0,0,10,0" VerticalAlignment="Top"
+                         IconBrush="#16803C" />
+            <TextBlock Text="{Binding Explanation}" Classes="note" />
+          </DockPanel>
+        </Border>
+        <StackPanel>
+          <TextBlock Classes="field" Text="{x:Static res:Strings.NewPassword}" />
+          <TextBox x:Name="FirstInput" PasswordChar="&#x2022;" Text="{Binding Password}" RevealPassword="{Binding RevealPassword}">
+            <TextBox.InnerRightContent>
+              <ToggleButton Classes="clear" IsChecked="{Binding RevealPassword}" Width="28" Height="26" CornerRadius="6"
+                            ToolTip.Tip="{x:Static res:Strings.ShowPasswordTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.Eye}" IconSize="16" />
+              </ToggleButton>
+            </TextBox.InnerRightContent>
+          </TextBox>
+          <Grid ColumnDefinitions="*,*,*,*,Auto" ColumnSpacing="4" Margin="0,8,0,0">
+            <Panel Grid.Column="0">
+              <Border Classes="strength" />
+              <Border Classes="strength" Background="{Binding StrengthBrush}" IsVisible="{Binding Bar1}" />
+            </Panel>
+            <Panel Grid.Column="1">
+              <Border Classes="strength" />
+              <Border Classes="strength" Background="{Binding StrengthBrush}" IsVisible="{Binding Bar2}" />
+            </Panel>
+            <Panel Grid.Column="2">
+              <Border Classes="strength" />
+              <Border Classes="strength" Background="{Binding StrengthBrush}" IsVisible="{Binding Bar3}" />
+            </Panel>
+            <Panel Grid.Column="3">
+              <Border Classes="strength" />
+              <Border Classes="strength" Background="{Binding StrengthBrush}" IsVisible="{Binding Bar4}" />
+            </Panel>
+            <TextBlock Grid.Column="4" Text="{Binding StrengthText}" FontSize="12" Margin="8,0,0,0" MinWidth="80" VerticalAlignment="Center"
+                       Foreground="{Binding StrengthBrush}" FontWeight="SemiBold" />
+          </Grid>
+        </StackPanel>
+        <StackPanel>
+          <TextBlock Classes="field" Text="{x:Static res:Strings.ConfirmPassword}" />
+          <TextBox PasswordChar="&#x2022;" Text="{Binding Confirmation}" RevealPassword="{Binding RevealPassword}" />
+        </StackPanel>
       </StackPanel>
     </DataTemplate>
 
     <DataTemplate DataType="vm:PageScopeViewModel">
-      <StackPanel Spacing="6">
-        <TextBlock Text="{x:Static res:Strings.Pages}" FontWeight="SemiBold" />
-        <RadioButton Content="{x:Static res:Strings.AllPages}" IsChecked="{Binding IsAll}" />
-        <RadioButton Content="{x:Static res:Strings.CurrentPage}" IsChecked="{Binding IsCurrent}" />
-        <StackPanel Orientation="Horizontal" Spacing="8">
-          <RadioButton Content="{x:Static res:Strings.PageRange}" IsChecked="{Binding IsRange}" VerticalAlignment="Center" />
-          <TextBox Width="180" Text="{Binding RangeText}" PlaceholderText="1-3, 5" IsEnabled="{Binding IsRange}" />
-        </StackPanel>
+      <StackPanel>
+        <TextBlock Classes="field" Text="{x:Static res:Strings.Pages}" />
+        <Border Classes="option">
+          <StackPanel Spacing="2">
+            <RadioButton Content="{x:Static res:Strings.AllPages}" IsChecked="{Binding IsAll}" />
+            <RadioButton Content="{x:Static res:Strings.CurrentPage}" IsChecked="{Binding IsCurrent}" />
+            <DockPanel>
+              <RadioButton Content="{x:Static res:Strings.PageRange}" IsChecked="{Binding IsRange}" VerticalAlignment="Center" Margin="0,0,10,0" />
+              <TextBox Text="{Binding RangeText}" PlaceholderText="1-3, 5" IsEnabled="{Binding IsRange}" MinHeight="30" />
+            </DockPanel>
+          </StackPanel>
+        </Border>
       </StackPanel>
     </DataTemplate>
 
     <DataTemplate DataType="vm:WatermarkDialogViewModel">
-      <Grid ColumnDefinitions="Auto,12,*" RowDefinitions="Auto,8,Auto,8,Auto,8,Auto,8,Auto,8,Auto,8,Auto,16,Auto">
-        <TextBlock Grid.Row="0" Text="{x:Static res:Strings.WatermarkText}" VerticalAlignment="Center" />
-        <TextBox x:Name="FirstInput" Grid.Row="0" Grid.Column="2" Text="{Binding Text}" />
-        <TextBlock Grid.Row="2" Text="{x:Static res:Strings.FontSize}" VerticalAlignment="Center" />
-        <NumericUpDown Grid.Row="2" Grid.Column="2" Value="{Binding FontSize}" Minimum="6" Maximum="400" Increment="2" FormatString="0" />
-        <TextBlock Grid.Row="4" Text="{x:Static res:Strings.Color}" VerticalAlignment="Center" />
-        <ComboBox Grid.Row="4" Grid.Column="2" ItemsSource="{Binding Colors}" SelectedItem="{Binding Color}" HorizontalAlignment="Stretch" />
-        <TextBlock Grid.Row="6" Text="{x:Static res:Strings.Opacity}" VerticalAlignment="Center" />
-        <DockPanel Grid.Row="6" Grid.Column="2">
-          <TextBlock DockPanel.Dock="Right" Text="{Binding OpacityPercent, StringFormat='{}{0:0} %'}" Width="48" TextAlignment="Right" VerticalAlignment="Center" />
-          <Slider Minimum="5" Maximum="100" Value="{Binding OpacityPercent}" />
-        </DockPanel>
-        <TextBlock Grid.Row="8" Text="{x:Static res:Strings.RotationDegrees}" VerticalAlignment="Center" />
-        <NumericUpDown Grid.Row="8" Grid.Column="2" Value="{Binding Rotation}" Minimum="-180" Maximum="180" Increment="15" FormatString="0" />
-        <TextBlock Grid.Row="10" Text="{x:Static res:Strings.Position}" VerticalAlignment="Center" />
-        <ComboBox Grid.Row="10" Grid.Column="2" ItemsSource="{Binding Positions}" SelectedItem="{Binding Position}" HorizontalAlignment="Stretch" />
-        <CheckBox Grid.Row="12" Grid.ColumnSpan="3" IsChecked="{Binding Flatten}">
-          <TextBlock Text="{x:Static res:Strings.WatermarkFlatten}" TextWrapping="Wrap" MaxWidth="420" />
-        </CheckBox>
-        <ContentControl Grid.Row="14" Grid.ColumnSpan="3" Content="{Binding Pages}" />
-      </Grid>
+      <StackPanel Classes="form" Width="480">
+        <StackPanel>
+          <TextBlock Classes="field" Text="{x:Static res:Strings.WatermarkText}" />
+          <TextBox x:Name="FirstInput" Text="{Binding Text}" />
+        </StackPanel>
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="14" RowDefinitions="Auto,14,Auto">
+          <StackPanel>
+            <TextBlock Classes="field" Text="{x:Static res:Strings.FontSize}" />
+            <NumericUpDown Value="{Binding FontSize}" Minimum="6" Maximum="400" Increment="2" FormatString="0" />
+          </StackPanel>
+          <StackPanel Grid.Column="1">
+            <TextBlock Classes="field" Text="{x:Static res:Strings.Color}" />
+            <ComboBox ItemsSource="{Binding Colors}" SelectedItem="{Binding Color}" />
+          </StackPanel>
+          <StackPanel Grid.Row="2">
+            <TextBlock Classes="field" Text="{x:Static res:Strings.RotationDegrees}" />
+            <NumericUpDown Value="{Binding Rotation}" Minimum="-180" Maximum="180" Increment="15" FormatString="0" />
+          </StackPanel>
+          <StackPanel Grid.Row="2" Grid.Column="1">
+            <TextBlock Classes="field" Text="{x:Static res:Strings.Opacity}" />
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Right" Text="{Binding OpacityPercent, StringFormat='{}{0:0} %'}" Width="44" TextAlignment="Right" VerticalAlignment="Center" />
+              <Slider Minimum="5" Maximum="100" Value="{Binding OpacityPercent}" VerticalAlignment="Center" />
+            </DockPanel>
+          </StackPanel>
+        </Grid>
+        <StackPanel>
+          <TextBlock Classes="field" Text="{x:Static res:Strings.WatermarkLayoutLabel}" />
+          <Border Classes="option">
+            <StackPanel Spacing="6">
+              <RadioButton IsChecked="{Binding Tiled}" GroupName="layout">
+                <StackPanel Spacing="1">
+                  <TextBlock Text="{x:Static res:Strings.WatermarkTiled}" />
+                  <TextBlock Text="{x:Static res:Strings.WatermarkTiledHint}" Classes="note" FontSize="12" />
+                </StackPanel>
+              </RadioButton>
+              <DockPanel>
+                <RadioButton IsChecked="{Binding UsesPosition}" GroupName="layout" VerticalAlignment="Center" Margin="0,0,10,0"
+                             Content="{x:Static res:Strings.WatermarkSingle}" />
+                <ComboBox ItemsSource="{Binding Positions}" SelectedItem="{Binding Position}" IsEnabled="{Binding UsesPosition}" MinHeight="30" />
+              </DockPanel>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+        <Border Classes="option">
+          <CheckBox IsChecked="{Binding Flatten}">
+            <StackPanel Spacing="1">
+              <TextBlock Text="{x:Static res:Strings.WatermarkFlatten}" TextWrapping="Wrap" />
+              <TextBlock Text="{x:Static res:Strings.WatermarkFlattenHint}" Classes="note" FontSize="12" />
+            </StackPanel>
+          </CheckBox>
+        </Border>
+        <ContentControl Content="{Binding Pages}" />
+      </StackPanel>
     </DataTemplate>
 
     <DataTemplate DataType="vm:MergeDialogViewModel">
-      <DockPanel Width="520">
-        <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.MergeExplanation}" TextWrapping="Wrap" Margin="0,0,0,8" />
-        <StackPanel DockPanel.Dock="Right" Spacing="6" Margin="8,0,0,0">
-          <Button Content="{x:Static res:Strings.AddFiles}" Command="{Binding AddCommand}" HorizontalAlignment="Stretch" />
-          <Button Content="{x:Static res:Strings.Remove}" Command="{Binding RemoveCommand}" HorizontalAlignment="Stretch" />
-          <Button Content="{x:Static res:Strings.MoveUp}" Command="{Binding MoveUpCommand}" HorizontalAlignment="Stretch" />
-          <Button Content="{x:Static res:Strings.MoveDown}" Command="{Binding MoveDownCommand}" HorizontalAlignment="Stretch" />
+      <DockPanel Width="560">
+        <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.MergeExplanation}" Classes="note" Margin="0,0,0,12" />
+        <StackPanel DockPanel.Dock="Right" Spacing="6" Margin="12,0,0,0" Width="130">
+          <Button Classes="dlg accent" Content="{x:Static res:Strings.AddFiles}" Command="{Binding AddCommand}" HorizontalAlignment="Stretch" />
+          <Button Classes="dlg" Content="{x:Static res:Strings.Remove}" Command="{Binding RemoveCommand}" HorizontalAlignment="Stretch" />
+          <Button Classes="dlg" Content="{x:Static res:Strings.MoveUp}" Command="{Binding MoveUpCommand}" HorizontalAlignment="Stretch" />
+          <Button Classes="dlg" Content="{x:Static res:Strings.MoveDown}" Command="{Binding MoveDownCommand}" HorizontalAlignment="Stretch" />
         </StackPanel>
-        <ListBox ItemsSource="{Binding Files}" SelectedIndex="{Binding SelectedIndex}" Height="240" />
+        <Border CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource HairlineBrush}" ClipToBounds="True">
+          <ListBox ItemsSource="{Binding Files}" SelectedIndex="{Binding SelectedIndex}" Height="260" Background="Transparent">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <DockPanel>
+                  <v:IconLabel DockPanel.Dock="Left" Icon="{x:Static v:Icons.File}" IconSize="16" IconBrush="{StaticResource BrandRedBrush}" Margin="0,0,8,0" />
+                  <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip.Tip="{Binding}" />
+                </DockPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Border>
       </DockPanel>
     </DataTemplate>
 
     <DataTemplate DataType="vm:SplitDialogViewModel">
-      <StackPanel Spacing="8">
-        <RadioButton Content="{x:Static res:Strings.SplitEveryPage}" IsChecked="{Binding EveryPage}" />
-        <StackPanel Orientation="Horizontal" Spacing="8">
-          <RadioButton Content="{x:Static res:Strings.SplitByRanges}" IsChecked="{Binding ByRanges}" VerticalAlignment="Center" />
-          <TextBox x:Name="FirstInput" Width="200" Text="{Binding RangesText}" PlaceholderText="1-3, 4-7" IsEnabled="{Binding ByRanges}" />
-        </StackPanel>
-        <TextBlock Text="{x:Static res:Strings.SplitExplanation}" TextWrapping="Wrap" Opacity="0.7" MaxWidth="440" />
+      <StackPanel Classes="form" Width="440">
+        <Border Classes="option">
+          <StackPanel Spacing="4">
+            <RadioButton Content="{x:Static res:Strings.SplitEveryPage}" IsChecked="{Binding EveryPage}" />
+            <DockPanel>
+              <RadioButton Content="{x:Static res:Strings.SplitByRanges}" IsChecked="{Binding ByRanges}" VerticalAlignment="Center" Margin="0,0,10,0" />
+              <TextBox x:Name="FirstInput" Text="{Binding RangesText}" PlaceholderText="1-3, 4-7" IsEnabled="{Binding ByRanges}" MinHeight="30" />
+            </DockPanel>
+          </StackPanel>
+        </Border>
+        <TextBlock Text="{x:Static res:Strings.SplitExplanation}" Classes="note" />
       </StackPanel>
     </DataTemplate>
 
     <DataTemplate DataType="vm:InsertDialogViewModel">
-      <StackPanel Spacing="8">
-        <DockPanel>
-          <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.Browse}" Command="{Binding BrowseCommand}" Margin="8,0,0,0" />
-          <TextBox Text="{Binding FilePath}" IsReadOnly="True" PlaceholderText="{x:Static res:Strings.InsertChooseFile}" MinWidth="320" />
-        </DockPanel>
-        <TextBlock Text="{x:Static res:Strings.InsertWhere}" FontWeight="SemiBold" />
-        <RadioButton Content="{x:Static res:Strings.InsertBefore}" IsChecked="{Binding IsBefore}" />
-        <RadioButton Content="{x:Static res:Strings.InsertAfter}" IsChecked="{Binding IsAfter}" />
-        <RadioButton Content="{x:Static res:Strings.InsertAtEnd}" IsChecked="{Binding IsEnd}" />
+      <StackPanel Classes="form" Width="460">
+        <StackPanel>
+          <TextBlock Classes="field" Text="{x:Static res:Strings.InsertChooseFile}" />
+          <DockPanel>
+            <Button Classes="dlg" DockPanel.Dock="Right" Content="{x:Static res:Strings.Browse}" Command="{Binding BrowseCommand}" Margin="8,0,0,0" />
+            <TextBox Text="{Binding FilePath}" IsReadOnly="True" PlaceholderText="{x:Static res:Strings.InsertChooseFile}" />
+          </DockPanel>
+        </StackPanel>
+        <StackPanel>
+          <TextBlock Classes="field" Text="{x:Static res:Strings.InsertWhere}" />
+          <Border Classes="option">
+            <StackPanel Spacing="2">
+              <RadioButton Content="{x:Static res:Strings.InsertBefore}" IsChecked="{Binding IsBefore}" />
+              <RadioButton Content="{x:Static res:Strings.InsertAfter}" IsChecked="{Binding IsAfter}" />
+              <RadioButton Content="{x:Static res:Strings.InsertAtEnd}" IsChecked="{Binding IsEnd}" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
       </StackPanel>
     </DataTemplate>
 
     <DataTemplate DataType="vm:ConvertDialogViewModel">
-      <StackPanel Spacing="12">
+      <StackPanel Classes="form" Width="440">
         <ContentControl Content="{Binding Pages}" />
-        <StackPanel Spacing="4" IsVisible="{Binding IsExcel}">
-          <TextBlock Text="{x:Static res:Strings.ExcelWorksheets}" />
-          <ComboBox ItemsSource="{Binding ExcelLayouts}" SelectedItem="{Binding ExcelLayout}" MinWidth="280" />
+        <StackPanel IsVisible="{Binding IsExcel}">
+          <TextBlock Classes="field" Text="{x:Static res:Strings.ExcelWorksheets}" />
+          <ComboBox ItemsSource="{Binding ExcelLayouts}" SelectedItem="{Binding ExcelLayout}" />
         </StackPanel>
         <CheckBox Content="{x:Static res:Strings.OpenWhenDone}" IsChecked="{Binding OpenWhenDone}" />
       </StackPanel>
     </DataTemplate>
 
     <DataTemplate DataType="vm:ExtractDialogViewModel">
-      <ContentControl Content="{Binding Pages}" />
+      <StackPanel Width="440">
+        <ContentControl Content="{Binding Pages}" />
+      </StackPanel>
     </DataTemplate>
 
     <DataTemplate DataType="vm:PrintDialogViewModel">
-      <Grid ColumnDefinitions="Auto,12,*" RowDefinitions="Auto,8,Auto,8,Auto,16,Auto">
-        <TextBlock Text="{x:Static res:Strings.Printer}" VerticalAlignment="Center" />
-        <ComboBox Grid.Column="2" ItemsSource="{Binding Printers}" SelectedItem="{Binding Printer}" HorizontalAlignment="Stretch" MinWidth="280">
-          <ComboBox.ItemTemplate>
-            <DataTemplate x:DataType="svc:PrinterInfo">
-              <TextBlock Text="{Binding Name}" />
-            </DataTemplate>
-          </ComboBox.ItemTemplate>
-        </ComboBox>
-        <TextBlock Grid.Row="2" Text="{x:Static res:Strings.Copies}" VerticalAlignment="Center" />
-        <NumericUpDown Grid.Row="2" Grid.Column="2" Value="{Binding Copies}" Minimum="1" Maximum="999" FormatString="0" />
-        <CheckBox Grid.Row="4" Grid.ColumnSpan="3" Content="{x:Static res:Strings.FitToPaper}" IsChecked="{Binding FitToPage}" />
-        <ContentControl Grid.Row="6" Grid.ColumnSpan="3" Content="{Binding Pages}" />
-      </Grid>
+      <StackPanel Classes="form" Width="460">
+        <StackPanel>
+          <TextBlock Classes="field" Text="{x:Static res:Strings.Printer}" />
+          <ComboBox ItemsSource="{Binding Printers}" SelectedItem="{Binding Printer}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="svc:PrinterInfo">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <v:IconLabel Icon="{x:Static v:Icons.Print}" IconSize="16" />
+                  <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                </StackPanel>
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+        </StackPanel>
+        <Grid ColumnDefinitions="140,*" ColumnSpacing="14">
+          <StackPanel>
+            <TextBlock Classes="field" Text="{x:Static res:Strings.Copies}" />
+            <NumericUpDown Value="{Binding Copies}" Minimum="1" Maximum="999" FormatString="0" />
+          </StackPanel>
+          <CheckBox Grid.Column="1" Content="{x:Static res:Strings.FitToPaper}" IsChecked="{Binding FitToPage}" VerticalAlignment="Bottom" Margin="0,0,0,4" />
+        </Grid>
+        <ContentControl Content="{Binding Pages}" />
+      </StackPanel>
     </DataTemplate>
   </Window.DataTemplates>
 
-  <DockPanel Margin="20">
-    <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,16,0,0">
-      <TextBlock Text="{Binding Problem}" Foreground="#c92a2a" TextWrapping="Wrap"
-                 IsVisible="{Binding Problem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-      <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-        <Button Content="{x:Static res:Strings.Cancel}" Click="OnCancel" IsCancel="True" MinWidth="88" />
-        <Button Content="{Binding AcceptText}" Click="OnAccept" IsDefault="True" IsEnabled="{Binding CanAccept}" Classes="accent" MinWidth="88" />
-      </StackPanel>
-    </StackPanel>
-    <ContentControl Content="{Binding}" />
+  <DockPanel>
+    <!-- Header: the dialog's icon in a pale red tile and its title. -->
+    <DockPanel DockPanel.Dock="Top" Margin="24,20,24,0">
+      <Border DockPanel.Dock="Left" Width="36" Height="36" CornerRadius="9" Background="{StaticResource BrandRedSoftBrush}" Margin="0,0,12,0">
+        <v:IconLabel x:Name="HeaderIcon" IconSize="20" IconBrush="{StaticResource BrandRedBrush}" VerticalAlignment="Center" />
+      </Border>
+      <TextBlock Text="{Binding Title}" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
+    </DockPanel>
+    <!-- Footer: the problem, if any, on the left; Cancel and the main action on the right. -->
+    <Border DockPanel.Dock="Bottom" Background="{DynamicResource SubtleBrush}" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource HairlineBrush}"
+            Padding="24,14">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" Margin="16,0,0,0">
+          <Button Classes="dlg" Content="{x:Static res:Strings.Cancel}" Click="OnCancel" IsCancel="True" />
+          <Button Classes="dlg accent" Content="{Binding AcceptText}" Click="OnAccept" IsDefault="True" IsEnabled="{Binding CanAccept}" />
+        </StackPanel>
+        <TextBlock Text="{Binding Problem}" Foreground="#C92A2A" TextWrapping="Wrap" VerticalAlignment="Center" FontSize="12.5"
+                   IsVisible="{Binding Problem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      </DockPanel>
+    </Border>
+    <ContentControl Content="{Binding}" Margin="24,18,24,22" />
   </DockPanel>
 </Window>

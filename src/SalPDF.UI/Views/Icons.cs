@@ -1,0 +1,72 @@
+// Copyright (C) 2026 Leo R Widodo
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using Avalonia.Media;
+
+namespace SalPDF.UI.Views;
+
+/// <summary>
+/// The toolbar icons: simple line drawings on a 24 × 24 grid, drawn for this project and stroked in the text colour
+/// (<see cref="IconLabel"/>), so they follow the theme and the disabled state.
+/// </summary>
+public static class Icons
+{
+    private const string Doc = "M14,3 H7 A2,2 0 0 0 5,5 V19 A2,2 0 0 0 7,21 H17 A2,2 0 0 0 19,19 V8 Z M14,3 V8 H19 ";
+    private const string Lens = "M16.5,10.5 A6,6 0 1 1 4.5,10.5 A6,6 0 1 1 16.5,10.5 Z M14.8,14.8 L20,20 ";
+
+    public static Geometry Open { get; } = P("M3,7.5 A1.5,1.5 0 0 1 4.5,6 H9 L11,8 H19.5 A1.5,1.5 0 0 1 21,9.5 V17.5 A1.5,1.5 0 0 1 19.5,19 H4.5 A1.5,1.5 0 0 1 3,17.5 Z");
+    public static Geometry Create { get; } = P(Doc + "M12,11 V17 M9,14 H15");
+    public static Geometry Save { get; } = P("M5,4 H16 L20,8 V19 A1,1 0 0 1 19,20 H5 A1,1 0 0 1 4,19 V5 A1,1 0 0 1 5,4 Z M8,4 V9 H15 V4 M7,20 V14 H17 V20");
+    public static Geometry SaveAs { get; } = P("M5,4 H16 L20,8 V10.5 M11,20 H5 A1,1 0 0 1 4,19 V5 A1,1 0 0 1 5,4 M8,4 V9 H15 V4 M7,20 V14 H11 M14,21 L14.6,18.4 L20,13 L22,15 L16.6,20.4 Z");
+    public static Geometry Print { get; } = P("M7,9 V4 H17 V9 M7,17 H5 A2,2 0 0 1 3,15 V11 A2,2 0 0 1 5,9 H19 A2,2 0 0 1 21,11 V15 A2,2 0 0 1 19,17 H17 M7,14 H17 V20 H7 Z");
+    public static Geometry Undo { get; } = P("M9,14 L4,9 L9,4 M4,9 H15 A5,5 0 0 1 15,19 H11");
+    public static Geometry Redo { get; } = P("M15,14 L20,9 L15,4 M20,9 H9 A5,5 0 0 0 9,19 H13");
+    public static Geometry SelectText { get; } = P("M8,4 C10,4 11,5 12,6 C13,5 14,4 16,4 M8,20 C10,20 11,19 12,18 C13,19 14,20 16,20 M12,6 V18 M10,12 H14");
+    public static Geometry Hand { get; } = P("M8,13 V5.5 A1.5,1.5 0 0 1 11,5.5 V11 M11,10 V4.5 A1.5,1.5 0 0 1 14,4.5 V11 M14,10.5 V5.5 A1.5,1.5 0 0 1 17,5.5 V12 M17,9.5 A1.5,1.5 0 0 1 20,9.5 V14 A7,7 0 0 1 13,21 H12 A6,6 0 0 1 7,18.5 L4.5,14.5 A1.6,1.6 0 0 1 7.2,12.8 L8,13.8");
+    public static Geometry EditText { get; } = P("M4,7 V4 H15 V7 M9.5,4 V18 M7,18 H12 M13.5,21 L14.1,18.4 L19.5,13 L21.5,15 L16.1,20.4 Z");
+    public static Geometry Copy { get; } = P("M9,9 H19 A1,1 0 0 1 20,10 V20 A1,1 0 0 1 19,21 H9 A1,1 0 0 1 8,20 V10 A1,1 0 0 1 9,9 Z M5,15 H4.5 A0.5,0.5 0 0 1 4,14.5 V4 A1,1 0 0 1 5,3 H14.5 A0.5,0.5 0 0 1 15,3.5 V5");
+    public static Geometry Search { get; } = P(Lens);
+    public static Geometry Up { get; } = P("M12,19 V5 M6,11 L12,5 L18,11");
+    public static Geometry Down { get; } = P("M12,5 V19 M6,13 L12,19 L18,13");
+    public static Geometry RotateLeft { get; } = P("M4,4 V9 H9 M4.6,9 A8,8 0 1 1 6.3,17.7");
+    public static Geometry RotateRight { get; } = P("M20,4 V9 H15 M19.4,9 A8,8 0 1 0 17.7,17.7");
+    public static Geometry Delete { get; } = P("M4,7 H20 M9,7 V4.5 A0.5,0.5 0 0 1 9.5,4 H14.5 A0.5,0.5 0 0 1 15,4.5 V7 M6,7 L7,20 H17 L18,7 M10,11 V16 M14,11 V16");
+    public static Geometry MoveUp { get; } = P("M12,20 V7 M7,12 L12,7 L17,12 M5,3.5 H19");
+    public static Geometry MoveDown { get; } = P("M12,4 V17 M7,12 L12,17 L17,12 M5,20.5 H19");
+    public static Geometry Duplicate { get; } = P("M9,8 H19 A1,1 0 0 1 20,9 V20 A1,1 0 0 1 19,21 H9 A1,1 0 0 1 8,20 V9 A1,1 0 0 1 9,8 Z M5,16 V4 A1,1 0 0 1 6,3 H16 M14,11.5 V17.5 M11,14.5 H17");
+    public static Geometry Insert { get; } = P(Doc + "M12,10 V17 M9,14 L12,17 L15,14");
+    public static Geometry Extract { get; } = P(Doc + "M12,17 V10 M9,13 L12,10 L15,13");
+    public static Geometry Split { get; } = P("M4,4 H10 V20 H4 Z M14,4 H20 V20 H14 Z M12,2 V5 M12,8 V11 M12,14 V17 M12,20 V22");
+    public static Geometry Combine { get; } = P("M4,3 H10 V10 H4 Z M14,3 H20 V10 H14 Z M7,10 V12 A2,2 0 0 0 9,14 H15 A2,2 0 0 0 17,12 V10 M12,14 V21 M9.5,18.5 L12,21 L14.5,18.5");
+    public static Geometry Word { get; } = P(Doc + "M8.5,11.5 L10,17 L12,13 L14,17 L15.5,11.5");
+    public static Geometry PowerPoint { get; } = P(Doc + "M10,17.5 V11.5 H12.6 A1.9,1.9 0 0 1 12.6,15.3 H10");
+    public static Geometry Excel { get; } = P(Doc + "M9.5,11.5 L14.5,17.5 M14.5,11.5 L9.5,17.5");
+    public static Geometry Images { get; } = P("M4,5 H20 V19 H4 Z M4,16 L9,11 L13,15 L15.5,12.5 L20,17 M16.5,8.5 A1.5,1.5 0 1 1 13.5,8.5 A1.5,1.5 0 1 1 16.5,8.5 Z");
+    public static Geometry Lock { get; } = P("M6,11 H18 V20 H6 Z M8.5,11 V8 A3.5,3.5 0 0 1 15.5,8 V11 M12,14.5 V16.5");
+    public static Geometry Unlock { get; } = P("M6,11 H18 V20 H6 Z M8.5,11 V8 A3.5,3.5 0 0 1 15.2,6.5 M12,14.5 V16.5");
+    public static Geometry Watermark { get; } = P("M12,3.5 C12,3.5 6,10 6,14 A6,6 0 0 0 18,14 C18,10 12,3.5 12,3.5 Z M9,14.5 A3,3 0 0 0 12,17.5");
+    public static Geometry RemoveWatermark { get; } = P("M12,3.5 C12,3.5 6,10 6,14 A6,6 0 0 0 18,14 C18,10 12,3.5 12,3.5 Z M4,4 L20,20");
+    public static Geometry ZoomIn { get; } = P(Lens + "M10.5,7.5 V13.5 M7.5,10.5 H13.5");
+    public static Geometry ZoomOut { get; } = P(Lens + "M7.5,10.5 H13.5");
+    public static Geometry ActualSize { get; } = P("M4,6 H20 V18 H4 Z M8,10 V14 M12,10.5 V10.6 M12,13.5 V13.6 M16,10 V14");
+    public static Geometry FitWidth { get; } = P("M4,5 V19 M20,5 V19 M7,12 H17 M10,9 L7,12 L10,15 M14,9 L17,12 L14,15");
+    public static Geometry FitPage { get; } = P("M7,3 H17 A1,1 0 0 1 18,4 V20 A1,1 0 0 1 17,21 H7 A1,1 0 0 1 6,20 V4 A1,1 0 0 1 7,3 Z M9,8 H15 M9,12 H15 M9,16 H13");
+    public static Geometry Thumbnails { get; } = P("M4,4 H10 V10 H4 Z M14,4 H20 V10 H14 Z M4,14 H10 V20 H4 Z M14,14 H20 V20 H14 Z");
+    public static Geometry Smaller { get; } = P("M6,6 H10.5 V10.5 H6 Z M13.5,6 H18 V10.5 H13.5 Z M6,13.5 H10.5 V18 H6 Z M13.5,13.5 H18 V18 H13.5 Z");
+    public static Geometry Larger { get; } = P("M4,4 H20 V20 H4 Z M9,12 H15 M12,9 V15");
+    public static Geometry Presentation { get; } = P("M3,4 H21 V16 H3 Z M12,16 V20 M8,20 H16 M10,7.5 V12.5 L14.5,10 Z");
+    public static Geometry ChevronUp { get; } = P("M6,15 L12,9 L18,15");
+    public static Geometry ChevronDown { get; } = P("M6,9 L12,15 L18,9");
+    public static Geometry Clock { get; } = P("M12,3.5 A8.5,8.5 0 1 1 11.99,3.5 Z M12,7.5 V12 L15,14");
+    public static Geometry Sort { get; } = P("M4,6 H14 M4,12 H11 M4,18 H8 M18,5 V19 M15,16 L18,19 L21,16");
+    public static Geometry Info { get; } = P("M12,3.5 A8.5,8.5 0 1 1 11.99,3.5 Z M12,11 V16.5 M12,7.6 V7.7");
+    public static Geometry Check { get; } = P("M5,12.5 L10,17.5 L19,7");
+    public static Geometry Shield { get; } = P("M12,3 L19,6 V11.5 C19,16 16,19.5 12,21 C8,19.5 5,16 5,11.5 V6 Z M9,12 L11.2,14.2 L15.5,9.8");
+    public static Geometry Eye { get; } = P("M2.5,12 C5,7.5 8.3,5.5 12,5.5 C15.7,5.5 19,7.5 21.5,12 C19,16.5 15.7,18.5 12,18.5 C8.3,18.5 5,16.5 2.5,12 Z M15,12 A3,3 0 1 1 9,12 A3,3 0 1 1 15,12 Z");
+    public static Geometry Previous { get; } = P("M15,6 L9,12 L15,18");
+    public static Geometry Next { get; } = P("M9,6 L15,12 L9,18");
+    public static Geometry Close { get; } = P("M6,6 L18,18 M18,6 L6,18");
+    public static Geometry File { get; } = P(Doc);
+
+    private static StreamGeometry P(string data) => StreamGeometry.Parse(data);
+}

@@ -38,6 +38,7 @@ public enum PdfEngineCapabilities
     ImageDocuments = 1 << 6,
     Metadata = 1 << 7,
     ImageAndPathExtraction = 1 << 8,
+    Ocr = 1 << 9,
 }
 
 public class PdfEngineException : Exception

@@ -138,6 +138,28 @@ public sealed class EditSession
         return changed;
     }
 
+    /// <summary>True when a page has text edits that the next save will apply.</summary>
+    public bool HasTextEdits => _pages.Exists(p => p.TextEdits.Count > 0);
+
+    /// <summary>
+    /// Adds a text edit to a page, or replaces its edit number <paramref name="replace"/> (to change text edited
+    /// before). Positions are those of the source page, so pages turned in this edit cannot be edited (as in 0.28).
+    /// </summary>
+    public void ApplyTextEdit(int index, TextEdit edit, int? replace = null)
+    {
+        EnsureIndex(index);
+        ArgumentNullException.ThrowIfNull(edit);
+        var page = _pages[index];
+        if (page.Rotation != 0) throw new InvalidOperationException("Turn the page back before editing its text.");
+        if (replace is { } r && (uint)r >= (uint)page.TextEdits.Count) throw new ArgumentOutOfRangeException(nameof(replace));
+        Record();
+        var edits = page.TextEdits.ToList();
+        if (replace is { } at) edits[at] = edit;
+        else edits.Add(edit);
+        _pages[index] = page with { TextEdits = edits.ToArray() };
+        MarkModified();
+    }
+
     /// <summary>Encrypts the file with AES-256 on the next save. See <see cref="PasswordPolicy"/>.</summary>
     public void SetPasswordSecurity(string openPassword)
     {

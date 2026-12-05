@@ -1,0 +1,102 @@
+// Copyright (C) 2026 Leo R Widodo
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using System.Text.Json;
+
+namespace SalPDF.Conversion;
+
+/// <summary>
+/// Conversion rules that can be switched per document category (CLAUDE.md §4 rule 7, plan §9.2). The switches live in the
+/// embedded <c>Rules/rules.json</c>: profile <c>default</c> is what the application uses, and a category profile (the
+/// benchmark's <c>invoice</c>, <c>table</c>, ...) overrides only the switches it names. A new rule starts disabled and is
+/// enabled per category once the regression gate shows that category improving and no other getting worse.
+/// </summary>
+public sealed record ConversionRules
+{
+    /// <summary>Word: thin table borders and rules survive erasing the text next to them, and no white text box covers them.</summary>
+    public bool WordKeepRuleLines { get; init; }
+
+    /// <summary>Word: logos, icons and pictures away from text become separate, selectable pictures.</summary>
+    public bool WordSeparateGraphics { get; init; }
+
+    /// <summary>Word: thin lines of the page background are made at least two pixels wide and solid, so Word's scaled-down
+    /// display does not turn them faint or broken.</summary>
+    public bool WordSolidHairlines { get; init; }
+
+    /// <summary>Word forms: text is erased from the background including descenders (no stray marks under the editable
+    /// text), and the form's lines are kept whole.</summary>
+    public bool WordFormCleanText { get; init; }
+
+    /// <summary>Word forms: pictures away from the text (a letterhead logo) become separate pictures.</summary>
+    public bool WordFormSeparateGraphics { get; init; }
+
+    /// <summary>Word: a separate picture holding several things split by a blank gap (logo beside a name) is cut into one
+    /// picture per thing.</summary>
+    public bool WordSplitPictures { get; init; }
+
+    /// <summary>Every rule off: the conversion as ported from 0.28.</summary>
+    public static ConversionRules None { get; } = new();
+
+    /// <summary>The <c>version</c> of rules.json, recorded in the benchmark toolchain.</summary>
+    public static int Version => File.Value.Version;
+
+    /// <summary>The <c>default</c> profile: what the application converts with.</summary>
+    public static ConversionRules Default => For(null);
+
+    /// <summary>The profile of a document category; an unknown or <c>null</c> category gets the default profile.</summary>
+    public static ConversionRules For(string? category)
+    {
+        var rules = File.Value;
+        var result = rules.Profiles["default"];
+        return category is not null && rules.Overrides.TryGetValue(category, out var apply) ? apply(result) : result;
+    }
+
+    private static readonly Lazy<RulesFile> File = new(Load);
+
+    internal sealed record RulesFile(int Version, Dictionary<string, ConversionRules> Profiles,
+        Dictionary<string, Func<ConversionRules, ConversionRules>> Overrides);
+
+    private static RulesFile Load()
+    {
+        using var stream = typeof(ConversionRules).Assembly.GetManifestResourceStream("SalPDF.Conversion.Rules.rules.json")
+            ?? throw new InvalidOperationException("rules.json is not embedded.");
+        return Parse(stream);
+    }
+
+    /// <summary>Reads a rules file; unknown switch names are an error so a typo can never silently leave a rule off.</summary>
+    internal static RulesFile Parse(Stream json)
+    {
+        using var document = JsonDocument.Parse(json);
+        var root = document.RootElement;
+        var version = root.GetProperty("version").GetInt32();
+        var profiles = root.GetProperty("profiles");
+        var defaults = Apply(None, profiles.GetProperty("default"));
+        var overrides = new Dictionary<string, Func<ConversionRules, ConversionRules>>(StringComparer.Ordinal);
+        foreach (var profile in profiles.EnumerateObject())
+        {
+            if (profile.NameEquals("default")) continue;
+            var element = profile.Value.Clone();
+            overrides[profile.Name] = baseRules => Apply(baseRules, element);
+        }
+        return new RulesFile(version, new(StringComparer.Ordinal) { ["default"] = defaults }, overrides);
+    }
+
+    private static ConversionRules Apply(ConversionRules rules, JsonElement profile)
+    {
+        foreach (var rule in profile.EnumerateObject())
+        {
+            var on = rule.Value.GetBoolean();
+            rules = rule.Name switch
+            {
+                nameof(WordKeepRuleLines) => rules with { WordKeepRuleLines = on },
+                nameof(WordSeparateGraphics) => rules with { WordSeparateGraphics = on },
+                nameof(WordSolidHairlines) => rules with { WordSolidHairlines = on },
+                nameof(WordFormCleanText) => rules with { WordFormCleanText = on },
+                nameof(WordFormSeparateGraphics) => rules with { WordFormSeparateGraphics = on },
+                nameof(WordSplitPictures) => rules with { WordSplitPictures = on },
+                _ => throw new FormatException($"rules.json: unknown rule '{rule.Name}'."),
+            };
+        }
+        return rules;
+    }
+}

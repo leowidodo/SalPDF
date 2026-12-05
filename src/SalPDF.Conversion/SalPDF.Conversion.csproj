@@ -19,6 +19,10 @@
     <PackageReference Include="System.Security.Cryptography.Pkcs" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Per-category switches of the conversion rules (ConversionRules). -->
+    <EmbeddedResource Include="Rules/rules.json" LogicalName="SalPDF.Conversion.Rules.rules.json" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="SalPDF.Conversion.Tests" />
     <InternalsVisibleTo Include="SalPDF.Benchmark" />
   </ItemGroup>

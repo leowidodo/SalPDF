@@ -39,6 +39,9 @@ public interface IMainWindowInteractions
 
     Task ShowMessageAsync(string message);
 
+    /// <summary>Shows a progress window for a long operation until the returned object is disposed.</summary>
+    IDisposable ShowProgress(ProgressViewModel progress);
+
     Task<bool> ConfirmAsync(string message);
 
     Task SetClipboardTextAsync(string text);

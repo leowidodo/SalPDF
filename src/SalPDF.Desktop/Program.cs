@@ -37,6 +37,14 @@ internal static class Program
                 ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SalPDF", "settings.json")
                 : null,
             Printing = OperatingSystem.IsWindows() ? new WindowsPrintService(createEngine) : new CupsPrintService(),
+            // Microsoft Office first (0.28 behaviour), LibreOffice otherwise.
+            OfficeConverters = OperatingSystem.IsWindows()
+                ? [new OfficeComConverter(), new LibreOfficeConverter()]
+                : [new LibreOfficeConverter()],
+            // Installed copies carry tessdata/ (packaging/fetch-tessdata.sh); a development run may point SALPDF_TESSDATA at it.
+            OcrDataDirectory = Directory.Exists(Path.Combine(AppContext.BaseDirectory, "tessdata"))
+                ? Path.Combine(AppContext.BaseDirectory, "tessdata")
+                : Environment.GetEnvironmentVariable("SALPDF_TESSDATA"),
         };
         instance.Listen(App.OpenFromOtherInstance);
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);

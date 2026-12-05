@@ -4,6 +4,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
+using Avalonia.Markup.Xaml.MarkupExtensions;
 using SalPDF.UI.Resources;
 
 namespace SalPDF.UI.Views;
@@ -18,16 +19,18 @@ internal static class MessageWindow
         {
             Title = Strings.AppTitle,
             SizeToContent = SizeToContent.WidthAndHeight,
-            MinWidth = 360,
+            MinWidth = 400,
             MaxWidth = 560,
             CanResize = false,
             ShowInTaskbar = false,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
         };
+        window[!Window.BackgroundProperty] = new DynamicResourceExtension("SurfaceBrush");
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right };
         foreach (var (text, value, isDefault) in buttons)
         {
-            var button = new Button { Content = text, MinWidth = 88, IsDefault = isDefault, IsCancel = Equals(value, whenClosed) };
+            var button = new Button { Content = text, IsDefault = isDefault, IsCancel = Equals(value, whenClosed) };
+            button.Classes.Add("dlg");
             if (isDefault) button.Classes.Add("accent");
             button.Click += (_, _) =>
             {
@@ -36,11 +39,43 @@ internal static class MessageWindow
             };
             row.Children.Add(button);
         }
-        window.Content = new StackPanel
+        // The message beside an icon tile, the buttons in a footer band (same look as the other dialogs).
+        var tile = new Border
         {
-            Margin = new Thickness(20),
-            Spacing = 20,
-            Children = { new SelectableTextBlock { Text = message, TextWrapping = Avalonia.Media.TextWrapping.Wrap }, row },
+            Width = 36,
+            Height = 36,
+            CornerRadius = new CornerRadius(9),
+            Margin = new Thickness(0, 0, 14, 0),
+            VerticalAlignment = VerticalAlignment.Top,
+            Child = new IconLabel { Icon = Icons.Info, IconSize = 20, VerticalAlignment = VerticalAlignment.Center },
+        };
+        tile[!Border.BackgroundProperty] = new DynamicResourceExtension("BrandRedSoftBrush");
+        tile.Child[!IconLabel.IconBrushProperty] = new DynamicResourceExtension("BrandRedBrush");
+        DockPanel.SetDock(tile, Dock.Left);
+        var footer = new Border
+        {
+            Padding = new Thickness(24, 14),
+            BorderThickness = new Thickness(0, 1, 0, 0),
+            Child = row,
+        };
+        footer[!Border.BackgroundProperty] = new DynamicResourceExtension("SubtleBrush");
+        footer[!Border.BorderBrushProperty] = new DynamicResourceExtension("HairlineBrush");
+        DockPanel.SetDock(footer, Dock.Bottom);
+        window.Content = new DockPanel
+        {
+            Children =
+            {
+                footer,
+                new DockPanel
+                {
+                    Margin = new Thickness(24, 22, 24, 22),
+                    Children =
+                    {
+                        tile,
+                        new SelectableTextBlock { Text = message, TextWrapping = Avalonia.Media.TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center },
+                    },
+                },
+            },
         };
         await window.ShowDialog(owner);
         return result;

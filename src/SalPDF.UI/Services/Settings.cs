@@ -14,8 +14,12 @@ public sealed class AppSettings
     public string? LastFolder { get; set; }
     public double WindowWidth { get; set; } = 1280;
     public double WindowHeight { get; set; } = 820;
+    public bool WindowMaximized { get; set; }
     public bool ThumbnailsVisible { get; set; } = true;
     public double ThumbnailWidth { get; set; } = 120;
+
+    /// <summary>Only the ribbon's tab row shows (the commands are hidden to leave more room for the pages).</summary>
+    public bool RibbonCollapsed { get; set; }
 
     /// <summary><c>width</c>, <c>page</c> or a zoom factor such as <c>1</c>.</summary>
     public string DefaultZoom { get; set; } = "width";

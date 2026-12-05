@@ -29,7 +29,7 @@ public sealed class MuPdfEngine : IPdfEngine
     public PdfEngineCapabilities Capabilities =>
         PdfEngineCapabilities.Render | PdfEngineCapabilities.StructuredText | PdfEngineCapabilities.PageEditing |
         PdfEngineCapabilities.Encryption | PdfEngineCapabilities.Redaction | PdfEngineCapabilities.ContentInsertion |
-        PdfEngineCapabilities.ImageDocuments | PdfEngineCapabilities.Metadata | PdfEngineCapabilities.ImageAndPathExtraction;
+        PdfEngineCapabilities.ImageDocuments | PdfEngineCapabilities.Metadata | PdfEngineCapabilities.ImageAndPathExtraction | PdfEngineCapabilities.Ocr;
 
     public unsafe IPdfDocument Open(string path, string? password = null)
     {
@@ -135,8 +135,17 @@ internal sealed unsafe class MuPdfDocument(IntPtr handle) : IPdfDocument
         lock (_gate)
         {
             CheckPage(pageIndex);
-            var pixmap = Native.Render(Handle, pageIndex, (float)dpi, out var width, out var height, out var stride, out var n, out var samples);
-            if (pixmap == IntPtr.Zero) throw Error();
+            var handle = Handle;
+            IntPtr pixmap, samples;
+            int width, height, stride, n;
+            // A page that scrolled away stops rendering at once instead of holding the document for seconds.
+            using (cancellationToken.Register(() => Native.Abort(handle)))
+                pixmap = Native.Render(handle, pageIndex, (float)dpi, out width, out height, out stride, out n, out samples);
+            if (pixmap == IntPtr.Zero)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                throw Error();
+            }
             try
             {
                 var pixels = GC.AllocateUninitializedArray<byte>(width * 4 * height);
@@ -178,6 +187,42 @@ internal sealed unsafe class MuPdfDocument(IntPtr handle) : IPdfDocument
         WithStext(pageIndex, 0, r => new StructuredTextPage(r.Size, r.Blocks));
 
     public IReadOnlyList<PdfImageInfo> ExtractImages(int pageIndex) => WithStext(pageIndex, PreserveImages, r => r.Images);
+
+    /// <summary>Tesseract keeps process-wide state, so only one page is recognised at a time.</summary>
+    private static readonly Lock s_ocrGate = new();
+
+    public StructuredTextPage RecognizeText(int pageIndex, OcrOptions options, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        ArgumentException.ThrowIfNullOrWhiteSpace(options.Languages);
+        ArgumentOutOfRangeException.ThrowIfLessThan(options.Dpi, 72);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(options.Dpi, 600);
+        cancellationToken.ThrowIfCancellationRequested();
+        lock (s_ocrGate)
+        lock (_gate)
+        {
+            CheckPage(pageIndex);
+            var handle = Handle;
+            IntPtr buffer, data;
+            nuint length;
+            float width, height;
+            // salpdf_abort only sets a flag that the OCR progress callback reads, so it is safe without the lock.
+            using (cancellationToken.Register(() => Native.Abort(handle)))
+                buffer = Native.Ocr(handle, pageIndex, (float)options.Dpi, options.Languages, options.DataDirectory,
+                    out data, out length, out width, out height);
+            if (buffer == IntPtr.Zero)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                throw Error();
+            }
+            try
+            {
+                var records = PageRecords.Decode(new ReadOnlySpan<byte>((void*)data, checked((int)length)), BoldFlag);
+                return new StructuredTextPage(new PdfSize(width, height), records.Blocks);
+            }
+            finally { Native.BufferDrop(handle, buffer); }
+        }
+    }
 
     /// <summary>
     /// Rule lines for table detection: vector blocks whose bounding box is thin (≤ 3 pt across, ≥ 3× longer), stroked
@@ -299,12 +344,107 @@ internal sealed unsafe class MuPdfDocument(IntPtr handle) : IPdfDocument
         }
     }
 
-    public void Redact(int pageIndex, PdfRect area)
+    public void Redact(int pageIndex, PdfRect area) => RedactMode(pageIndex, area, 0);
+
+    public void RemoveText(int pageIndex, PdfRect area) => RedactMode(pageIndex, area, 1);
+
+    private void RedactMode(int pageIndex, PdfRect area, int mode)
     {
         lock (_gate)
         {
             CheckPage(pageIndex);
-            Check(Native.Redact(Handle, pageIndex, (float)area.X, (float)area.Y, (float)area.Right, (float)area.Bottom));
+            Check(Native.RedactMode(Handle, pageIndex, (float)area.X, (float)area.Y, (float)area.Right, (float)area.Bottom, mode));
+            Changed();
+        }
+    }
+
+    public void AddText(int pageIndex, string text, double x, double y, double fontSize, PdfColor color, double opacity,
+        double rotation, StandardFont font, TextStyle style)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        lock (_gate)
+        {
+            CheckPage(pageIndex);
+            Check(Native.AddTextStyled(Handle, pageIndex, text, (float)x, (float)y, (float)fontSize,
+                color.R / 255f, color.G / 255f, color.B / 255f, (float)Math.Clamp(opacity, 0, 1), (float)rotation,
+                (int)font, (int)(style & (TextStyle.Bold | TextStyle.Italic))));
+            Changed();
+        }
+    }
+
+    public IPageFonts? OpenPageFonts(int pageIndex)
+    {
+        lock (_gate)
+        {
+            CheckPage(pageIndex);
+            var set = Native.PageFonts(Handle, pageIndex);
+            return set == IntPtr.Zero ? throw Error() : new PageFonts(this, set);
+        }
+    }
+
+    /// <summary>A native font set of one page; used under the document's lock.</summary>
+    private sealed class PageFonts(MuPdfDocument document, IntPtr set) : IPageFonts
+    {
+        private IntPtr _set = set;
+
+        public double? Measure(string fontName, string text, double fontSize)
+        {
+            ArgumentNullException.ThrowIfNull(fontName);
+            ArgumentNullException.ThrowIfNull(text);
+            lock (document._gate)
+            {
+                var status = Native.FontTextWidth(document.Handle, Set, fontName, text, (float)fontSize, out var width);
+                if (status == Native.NoFont) return null;
+                document.Check(status);
+                return width;
+            }
+        }
+
+        public bool TryAddText(int pageIndex, string fontName, string text, double x, double y, double fontSize, PdfColor color)
+        {
+            ArgumentNullException.ThrowIfNull(fontName);
+            ArgumentNullException.ThrowIfNull(text);
+            lock (document._gate)
+            {
+                document.CheckPage(pageIndex);
+                var status = Native.AddTextFont(document.Handle, pageIndex, Set, fontName, text, (float)x, (float)y, (float)fontSize,
+                    color.R / 255f, color.G / 255f, color.B / 255f);
+                if (status == Native.NoFont) return false;
+                document.Check(status);
+                document.Changed();
+                return true;
+            }
+        }
+
+        private IntPtr Set => _set != IntPtr.Zero ? _set : throw new ObjectDisposedException(nameof(IPageFonts));
+
+        public void Dispose()
+        {
+            lock (document._gate)
+            {
+                var set = Interlocked.Exchange(ref _set, IntPtr.Zero);
+                if (set != IntPtr.Zero && document._handle != IntPtr.Zero) Native.FontSetDrop(document._handle, set);
+            }
+        }
+    }
+
+    public double MeasureText(string text, double fontSize, StandardFont font, TextStyle style)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        lock (_gate)
+        {
+            Check(Native.TextWidthStyled(Handle, text, (float)fontSize, (int)font, (int)(style & (TextStyle.Bold | TextStyle.Italic)), out var width));
+            return width;
+        }
+    }
+
+    public void FillRectangle(int pageIndex, PdfRect area, PdfColor color)
+    {
+        lock (_gate)
+        {
+            CheckPage(pageIndex);
+            Check(Native.AddRect(Handle, pageIndex, (float)area.X, (float)area.Y, (float)area.Right, (float)area.Bottom,
+                color.R / 255f, color.G / 255f, color.B / 255f));
             Changed();
         }
     }
@@ -423,10 +563,11 @@ internal sealed record PageRecords(PdfSize Size, List<TextBlock> Blocks, List<Pd
                     var argb = (uint)I(ref s);
                     var fontIndex = I(ref s);
                     var flags = I(ref s);
+                    var baseline = F(ref s);
                     var (fontName, style) = fontIndex >= 0 ? fonts[fontIndex] : ("", TextStyle.None);
                     if ((flags & boldFlag) != 0) style |= TextStyle.Bold;
                     chars!.Add(new TextChar(char.ConvertFromUtf32(c), bounds, fontName, fontSize, style,
-                        new PdfColor((byte)(argb >> 16), (byte)(argb >> 8), (byte)argb)));
+                        new PdfColor((byte)(argb >> 16), (byte)(argb >> 8), (byte)argb)) { Baseline = baseline });
                     break;
                 }
                 case 4:
@@ -508,8 +649,29 @@ internal static unsafe partial class Native
     internal static partial int TextWidth(IntPtr doc, string text, float size, int style, out float width);
     [LibraryImport(Lib, EntryPoint = "salpdf_flatten_page")]
     internal static partial int FlattenPage(IntPtr doc, int page, float dpi);
-    [LibraryImport(Lib, EntryPoint = "salpdf_redact")]
-    internal static partial int Redact(IntPtr doc, int page, float x0, float y0, float x1, float y1);
+    [LibraryImport(Lib, EntryPoint = "salpdf_redact_mode")]
+    internal static partial int RedactMode(IntPtr doc, int page, float x0, float y0, float x1, float y1, int mode);
+    internal const int NoFont = 4;
+
+    [LibraryImport(Lib, EntryPoint = "salpdf_page_fonts")] internal static partial IntPtr PageFonts(IntPtr doc, int page);
+    [LibraryImport(Lib, EntryPoint = "salpdf_fontset_drop")] internal static partial void FontSetDrop(IntPtr doc, IntPtr set);
+    [LibraryImport(Lib, EntryPoint = "salpdf_font_text_width", StringMarshalling = StringMarshalling.Utf8)]
+    internal static partial int FontTextWidth(IntPtr doc, IntPtr set, string name, string text, float size, out float width);
+    [LibraryImport(Lib, EntryPoint = "salpdf_add_text_font", StringMarshalling = StringMarshalling.Utf8)]
+    internal static partial int AddTextFont(IntPtr doc, int page, IntPtr set, string name, string text, float x, float y, float size,
+        float r, float g, float b);
+
+    [LibraryImport(Lib, EntryPoint = "salpdf_add_text_styled", StringMarshalling = StringMarshalling.Utf8)]
+    internal static partial int AddTextStyled(IntPtr doc, int page, string text, float x, float y, float size, float r, float g, float b,
+        float opacity, float rotation, int family, int style);
+    [LibraryImport(Lib, EntryPoint = "salpdf_text_width_styled", StringMarshalling = StringMarshalling.Utf8)]
+    internal static partial int TextWidthStyled(IntPtr doc, string text, float size, int family, int style, out float width);
+    [LibraryImport(Lib, EntryPoint = "salpdf_add_rect")]
+    internal static partial int AddRect(IntPtr doc, int page, float x0, float y0, float x1, float y1, float r, float g, float b);
+    [LibraryImport(Lib, EntryPoint = "salpdf_ocr", StringMarshalling = StringMarshalling.Utf8)]
+    internal static partial IntPtr Ocr(IntPtr doc, int page, float dpi, string languages, string? dataDirectory,
+        out IntPtr data, out nuint length, out float width, out float height);
+    [LibraryImport(Lib, EntryPoint = "salpdf_abort")] internal static partial void Abort(IntPtr doc);
     [LibraryImport(Lib, EntryPoint = "salpdf_save", StringMarshalling = StringMarshalling.Utf8)]
     internal static partial int Save(IntPtr doc, string path, int compress, int garbage, int encrypt, int permissions, string? userPassword, string? ownerPassword);
 

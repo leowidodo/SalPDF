@@ -21,5 +21,9 @@ public static class TestApp
 /// <summary>The real application styles without the desktop lifetime wiring.</summary>
 public sealed class HeadlessApp : Application
 {
-    public override void Initialize() => Styles.Add(new Avalonia.Themes.Fluent.FluentTheme());
+    // The application's own theme (Fluent, brand accent, logo, shared styles), so captures look like the app.
+    public override void Initialize() => Styles.Add(new Avalonia.Markup.Xaml.Styling.StyleInclude(new Uri("avares://SalPDF.UI/"))
+    {
+        Source = new Uri("avares://SalPDF.UI/Assets/Theme.axaml"),
+    });
 }

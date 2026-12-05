@@ -4,6 +4,7 @@
 using System.Globalization;
 using System.Reflection;
 using Avalonia.Controls;
+using Avalonia.Platform.Storage;
 using SalPDF.UI.Resources;
 
 namespace SalPDF.UI.Views;
@@ -20,7 +21,17 @@ public sealed partial class AboutWindow : Window
         InitializeComponent();
         var version = typeof(AboutWindow).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "?";
         VersionText.Text = string.Format(CultureInfo.CurrentCulture, Strings.AboutVersion, version.Split('+')[0]);
+        Features.ItemsSource = Strings.AboutFeatures.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         SourceButton.Click += async (_, _) => await Launcher.LaunchUriAsync(sourceCodeUrl);
+        // The notices of the libraries and fonts SalPDF uses ship next to the program (THIRD-PARTY-NOTICES.md).
+        LicensesButton.Click += async (_, _) =>
+        {
+            var notices = new FileInfo(Path.Combine(AppContext.BaseDirectory, NoticesFile));
+            if (notices.Exists) await Launcher.LaunchFileInfoAsync(notices);
+            else await Launcher.LaunchUriAsync(new Uri(sourceCodeUrl.AbsoluteUri.TrimEnd('/') + "/blob/main/" + NoticesFile));
+        };
         CloseButton.Click += (_, _) => Close();
     }
+
+    internal const string NoticesFile = "THIRD-PARTY-NOTICES.md";
 }

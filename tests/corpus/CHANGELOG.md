@@ -31,3 +31,17 @@ Contoh (bukan entri):
   "Exact" 0.28; render lewat MuPDF). Toolchain mencatat entri baru `conversion` (versi OpenXml, PdfPig, PDFsharp); hanya
   entri toolchain itu yang ditambahkan ke `baseline.json`, tanpa skor. Skor docx/pptx/xlsx pertama masuk lewat `ratchet`
   setelah merge. Di corpus publik setiap dokumen × format ≥ skor 0.28 (sama persis, 12 laporan pptx sedikit naik).
+- 2026-12-05 — fase 6: lapisan C (`native/shim/salpdf_mupdf.c`) mendapat OCR, teks bergaya, isi persegi dan redaksi khusus
+  teks; MuPDF sekarang dibangun dengan `tesseract=yes`. Hanya entri toolchain `shim` di `baseline.json` yang diganti
+  (hash baru), tanpa skor. Gate lokal: 60 dokumen × `ir` tetap sama persis, tidak ada yang turun.
+- 2026-12-05 — fase 6 (perbaikan tinjauan pengguna): hanya entri toolchain di `baseline.json` yang diganti, tanpa skor.
+  `shim` = hash baru (teks baru memakai font asli halaman, pembatalan render di dalam MuPDF); `scoring` = 2 (metrik baru
+  `rules` dan `objects`, di luar komposit, masuk baseline lewat `ratchet`); `conversion` mencatat `rules 2`
+  (`src/SalPDF.Conversion/Rules/rules.json`: `WordKeepRuleLines` dan `WordSeparateGraphics` aktif di profil `default`).
+  Bukti benchmark docx (aturan mati → hidup, 60 dokumen): tidak ada dokumen × metrik yang turun; `multicolumn` `rules`
+  0,330 → 1,000; `report` `objects` 0,000 → 0,995, `layout` 0,358 → 0,386, komposit 0,747 → 0,756; kategori lain sama.
+- 2026-12-05 — `conversion` mencatat `rules 3`: aturan Word `WordSolidHairlines`, `WordFormCleanText`,
+  `WordFormSeparateGraphics`, `WordSplitPictures` aktif di profil `default`. Hanya entri toolchain itu yang diganti, tanpa
+  skor. Bukti: corpus publik docx sama persis (60 dokumen, tidak ada yang naik atau turun); corpus privat (dokumen nyata
+  pengguna, formulir) naik di `rules`, `objects`, `layout` dan komposit, tidak ada yang turun. Pembanding font sekarang
+  menilai teks lebih dari 3.000 karakter per blok (sebelumnya gagal); skor dokumen yang lebih pendek tidak berubah.

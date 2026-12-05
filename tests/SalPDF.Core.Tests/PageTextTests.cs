@@ -54,6 +54,17 @@ public sealed class PageTextTests
     }
 
     [Fact]
+    public void IsOnText_OnlyOnOrRightNextToACharacter()
+    {
+        var page = Page(["abc", "def"]); // 5 points per character, lines 8 points high, 10 apart
+        Assert.True(page.IsOnText(7, 4));
+        Assert.True(page.IsOnText(16, 4));  // just past the 'c'
+        Assert.False(page.IsOnText(150, 12));
+        Assert.False(page.IsOnText(7, 40));
+        Assert.False(Page([]).IsOnText(0, 0));
+    }
+
+    [Fact]
     public void ClickingAWordSelectsIt()
     {
         var page = Page(["Hari-hari baik, ya"]);

@@ -43,6 +43,12 @@ public sealed record TextWatermark
     /// and the page has no selectable text. When false the watermark is vector text on top of the original page.
     /// </summary>
     public bool Flatten { get; init; } = true;
+
+    /// <summary>
+    /// Repeats the text over the whole page in staggered rows (<see cref="Position"/> is then ignored). Together with
+    /// <see cref="Flatten"/> it is the hardest to remove: no single area can be cropped or painted over to clear it.
+    /// </summary>
+    public bool Tiled { get; init; }
 }
 
 /// <summary>Where a watermark goes on a page; same rules as 0.28 (24 pt margin, shrink to fit the page width).</summary>
@@ -75,14 +81,57 @@ public static class WatermarkLayout
         var row = (int)watermark.Position / 3;
         var left = column switch { 0 => Margin, 2 => page.Width - width - Margin, _ => (page.Width - width) / 2 };
         var top = row switch { 0 => Margin, 2 => page.Height - height - Margin, _ => (page.Height - height) / 2 };
-        var centerX = left + width / 2;
-        var centerY = top + height / 2;
+        var (x, y) = Baseline(left + width / 2, top + height / 2, width, fontSize, watermark.Rotation);
+        return (fontSize, x, y);
+    }
 
+    /// <summary>
+    /// Font size and baseline starts for <see cref="TextWatermark.Tiled"/>: copies of the text in rows that follow its
+    /// rotation and cover the whole page, every other row shifted by half a copy, about two lines apart.
+    /// </summary>
+    public static (double FontSize, IReadOnlyList<(double X, double Y)> Starts) Tile(PdfSize page, double textWidth, TextWatermark watermark)
+    {
+        ArgumentNullException.ThrowIfNull(watermark);
+        var fontSize = watermark.FontSize;
+        var width = textWidth;
+        var maximumWidth = Math.Max(10, Math.Min(page.Width, page.Height) - Margin * 2);
+        if (width > maximumWidth)
+        {
+            fontSize *= maximumWidth / width;
+            width = maximumWidth;
+        }
+        // A grid in the text's own directions: u along the line, v across the lines, centred on the page.
+        var (sin, cos) = Math.SinCos(watermark.Rotation * Math.PI / 180);
+        var stepU = width + fontSize * 1.5;
+        var stepV = fontSize * 3.5;
+        var reach = Math.Sqrt(page.Width * page.Width + page.Height * page.Height) / 2 + stepU;
+        var (midX, midY) = (page.Width / 2, page.Height / 2);
+        var starts = new List<(double, double)>();
+        var rows = (int)Math.Ceiling(reach / stepV);
+        var columns = (int)Math.Ceiling(reach / stepU);
+        for (var j = -rows; j <= rows; j++)
+        {
+            var shift = (j & 1) == 0 ? 0 : stepU / 2;
+            for (var i = -columns; i <= columns; i++)
+            {
+                var (u, v) = (i * stepU + shift, j * stepV);
+                var (cx, cy) = (midX + u * cos - v * sin, midY + u * sin + v * cos);
+                // Keep the copies that reach onto the page.
+                if (cx < -width / 2 || cx > page.Width + width / 2 || cy < -width / 2 || cy > page.Height + width / 2) continue;
+                starts.Add(Baseline(cx, cy, width, fontSize, watermark.Rotation));
+            }
+        }
+        return (fontSize, starts);
+    }
+
+    /// <summary>Baseline start of a line <paramref name="width"/> wide whose box is centred on (cx, cy), turned clockwise.</summary>
+    private static (double X, double Y) Baseline(double cx, double cy, double width, double fontSize, double rotation)
+    {
         // Baseline start relative to the box centre, turned clockwise (y grows downwards).
         var dx = -width / 2;
         var dy = (Ascent - 0.5) * fontSize;
-        var (sin, cos) = Math.SinCos(watermark.Rotation * Math.PI / 180);
-        return (fontSize, centerX + dx * cos - dy * sin, centerY + dx * sin + dy * cos);
+        var (sin, cos) = Math.SinCos(rotation * Math.PI / 180);
+        return (cx + dx * cos - dy * sin, cy + dx * sin + dy * cos);
     }
 
     /// <summary>Resolution for a flattened page: ~300 DPI as in 0.28, at least 1200 px wide, at most 6000 px on the longest edge.</summary>

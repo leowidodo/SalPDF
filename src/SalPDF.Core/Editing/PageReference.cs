@@ -26,12 +26,15 @@ public sealed class PdfSource
 
 /// <summary>
 /// One page of an edited document: which source page it shows, the rotation added on top of the page's own
-/// <c>/Rotate</c>, and a watermark to apply when saving. <see cref="Id"/> identifies the page across moves and
+/// <c>/Rotate</c>, and the watermark and text edits to apply when saving. <see cref="Id"/> identifies the page across moves and
 /// rotations; only <see cref="Duplicate"/> creates a new one.
 /// </summary>
 public sealed record PageReference(PdfSource Source, int SourcePageIndex, int Rotation = 0, TextWatermark? Watermark = null)
 {
     public Guid Id { get; init; } = Guid.NewGuid();
+
+    /// <summary>Text replaced on this page, applied in order when saving (a new list for every change).</summary>
+    public IReadOnlyList<TextEdit> TextEdits { get; init; } = [];
 
     public PageReference RotateClockwise() => this with { Rotation = Normalize(Rotation + 90) };
 

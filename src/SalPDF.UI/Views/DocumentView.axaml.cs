@@ -27,10 +27,11 @@ public sealed partial class DocumentView : UserControl
     public DocumentView()
     {
         InitializeComponent();
-        PageList.ContainerPrepared += (_, e) => (e.Container.DataContext as PageViewModel)?.Realize();
-        PageList.ContainerClearing += (_, e) => (e.Container.DataContext as PageViewModel)?.Unrealize();
-        Thumbnails.ContainerPrepared += (_, e) => (e.Container.DataContext as PageViewModel)?.RealizeThumbnail();
-        Thumbnails.ContainerClearing += (_, e) => (e.Container.DataContext as PageViewModel)?.UnrealizeThumbnail();
+        // A recycled container may already show another page, and ContainerClearing does not always see the page it
+        // showed: remember which page each container holds, so a page that left the screen always frees its bitmap
+        // (otherwise every page visited keeps one, and a zoom re-renders all of them).
+        Track(PageList, p => p.Realize(), p => p.Unrealize());
+        Track(Thumbnails, p => p.RealizeThumbnail(), p => p.UnrealizeThumbnail());
         Thumbnails.SelectionChanged += OnThumbnailSelectionChanged;
         Scroller.ScrollChanged += (_, _) => ReportScroll();
         Scroller.SizeChanged += (_, _) => ReportScroll();
@@ -38,7 +39,43 @@ public sealed partial class DocumentView : UserControl
         PageList.AddHandler(PointerPressedEvent, OnPointerPressed, RoutingStrategies.Tunnel);
         PageList.AddHandler(PointerMovedEvent, OnPointerMoved, RoutingStrategies.Tunnel);
         PageList.AddHandler(PointerReleasedEvent, OnPointerReleased, RoutingStrategies.Tunnel);
+        PageList.AddHandler(KeyDownEvent, OnEditorKeyDown, RoutingStrategies.Tunnel);
+        // Dragging the panel's edge sizes the thumbnails (rendered again once, when the drag ends).
+        // Dragged narrower than the smallest thumbnails, the panel closes (the rail's buttons open it again).
+        PanelSplitter.DragCompleted += (_, _) =>
+        {
+            if (_document is { } d)
+            {
+                if (SidePanelHost.Bounds.Width < ClosePanelWidth) d.ThumbnailsVisible = false;
+                else d.SetPanelWidth(SidePanelHost.Bounds.Width);
+            }
+            UpdatePanelColumn();
+        };
+        SidePanelHost.SizeChanged += (_, _) => UpdateQuickActions();
+        SearchList.SelectionChanged += (_, _) =>
+        {
+            if (SearchList.SelectedItem is SearchResultItem result) _document?.ShowSearchResult(result);
+        };
         DataContextChanged += (_, _) => Attach(DataContext as DocumentViewModel);
+    }
+
+    private static void Track(ItemsControl list, Action<PageViewModel> realize, Action<PageViewModel> unrealize)
+    {
+        var shown = new Dictionary<Control, PageViewModel>();
+        list.ContainerPrepared += (_, e) =>
+        {
+            var page = (list.ItemFromContainer(e.Container) ?? e.Container.DataContext) as PageViewModel;
+            if (shown.Remove(e.Container, out var previous) && !ReferenceEquals(previous, page)) unrealize(previous);
+            if (page is not null)
+            {
+                shown[e.Container] = page;
+                realize(page);
+            }
+        };
+        list.ContainerClearing += (_, e) =>
+        {
+            if (shown.Remove(e.Container, out var page)) unrealize(page);
+        };
     }
 
     private void Attach(DocumentViewModel? document)
@@ -54,6 +91,40 @@ public sealed partial class DocumentView : UserControl
         document.PropertyChanged += OnDocumentPropertyChanged;
         PageList.ContextMenu = BuildContextMenu(document);
         UpdateCursor();
+        UpdatePanelColumn();
+    }
+
+    /// <summary>A panel dragged narrower than this closes when the drag ends.</summary>
+    internal const double ClosePanelWidth = DocumentViewModel.MinimumThumbnailWidth + DocumentViewModel.PanelMargin - 24;
+
+    /// <summary>The quick page actions fit in one row of the panel from this width; narrower they go to the rail.</summary>
+    internal const double QuickActionsPanelWidth = 200;
+
+    /// <summary>
+    /// The side panel's column: the panel's width while it is open, nothing while it is closed. It may be dragged down
+    /// to nothing; a drag that ends below <see cref="ClosePanelWidth"/> closes the panel.
+    /// </summary>
+    private void UpdatePanelColumn()
+    {
+        if (_document is not { } d) return;
+        var column = Layout.ColumnDefinitions[1];
+        column.MinWidth = 0;
+        column.MaxWidth = DocumentViewModel.MaximumThumbnailWidth + DocumentViewModel.PanelMargin;
+        column.Width = d.ThumbnailsVisible ? new GridLength(d.ThumbnailPaneWidth) : GridLength.Auto;
+        UpdateQuickActions();
+    }
+
+    /// <summary>
+    /// The quick page actions sit above the thumbnails when the pages panel is wide enough, otherwise (panel narrow,
+    /// closed or showing the search) in the rail on the far left, so they are always one click away.
+    /// </summary>
+    private void UpdateQuickActions()
+    {
+        if (_document is not { } d) return;
+        var width = SidePanelHost.Bounds.Width > 0 ? SidePanelHost.Bounds.Width : d.ThumbnailPaneWidth;
+        var inPanel = d.ThumbnailsVisible && d.IsPagesPanel && width >= QuickActionsPanelWidth;
+        PanelQuickActions.IsVisible = inPanel;
+        RailQuickActions.IsVisible = !inPanel;
     }
 
     private static ContextMenu BuildContextMenu(DocumentViewModel d) => new()
@@ -77,14 +148,60 @@ public sealed partial class DocumentView : UserControl
             case nameof(DocumentViewModel.Tool):
                 UpdateCursor();
                 break;
+            case nameof(DocumentViewModel.ThumbnailsVisible) or nameof(DocumentViewModel.ThumbnailPaneWidth):
+                UpdatePanelColumn();
+                break;
+            case nameof(DocumentViewModel.IsPagesPanel):
+                UpdateQuickActions();
+                break;
+            case nameof(DocumentViewModel.IsSearchPanel) when _document?.IsSearchPanel == true:
+                Dispatcher.UIThread.Post(() => PanelSearchBox.Focus(), DispatcherPriority.Background);
+                break;
             case nameof(DocumentViewModel.CurrentIndex) when _document is { } d && d.CurrentIndex < d.Pages.Count && !_syncingThumbnails:
                 Thumbnails.ScrollIntoView(d.CurrentIndex);
                 break;
         }
     }
 
-    private void UpdateCursor() =>
-        PageList.Cursor = new Cursor(_document?.Tool == ViewerTool.Hand ? StandardCursorType.Hand : StandardCursorType.Ibeam);
+    private void UpdateCursor() => PageList.Cursor = new Cursor(_document?.Tool switch
+    {
+        ViewerTool.Hand => StandardCursorType.Hand,
+        ViewerTool.EditText => StandardCursorType.Cross,
+        _ => StandardCursorType.Ibeam,
+    });
+
+    /// <summary>The editor's text box takes the keyboard as soon as it opens, with its text selected.</summary>
+    private void OnEditorLoaded(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not TextBox box) return;
+        box.Focus();
+        box.SelectAll();
+    }
+
+    /// <summary>Ctrl+Enter finishes the edit and Esc cancels it (Enter alone starts a new line).</summary>
+    private void OnEditorKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (_document?.Editor is not { } editor) return;
+        if (e.Key == Key.Escape)
+        {
+            editor.CancelCommand.Execute(null);
+            Scroller.Focus();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Enter && e.KeyModifiers.HasFlag(KeyModifiers.Control))
+        {
+            // Push a size still being typed in the format bar before building the edit.
+            if (TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is TextBox { Name: not "EditorBox" } size &&
+                Avalonia.Data.BindingOperations.GetBindingExpressionBase(size, TextBox.TextProperty) is { } binding)
+                binding.UpdateSource();
+            editor.FinishCommand.Execute(null);
+            Scroller.Focus();
+            e.Handled = true;
+        }
+    }
+
+    private static bool InEditor(PointerEventArgs e) =>
+        (e.Source as Visual)?.GetSelfAndVisualAncestors().Any(v => v is Canvas { Name: "EditorLayer" }) == true;
 
     private void ReportScroll() => _document?.OnScrolled(Scroller.Offset.Y, Scroller.Viewport);
 
@@ -132,13 +249,21 @@ public sealed partial class DocumentView : UserControl
     {
         if (_document is not { } d) return;
         var point = e.GetCurrentPoint(PageList);
-        if (!point.Properties.IsLeftButtonPressed) return;
+        if (!point.Properties.IsLeftButtonPressed || InEditor(e)) return;
         Scroller.Focus();
         if (d.Tool == ViewerTool.Hand)
         {
             _pan = (e.GetPosition(Scroller), Scroller.Offset);
             e.Pointer.Capture(PageList);
             e.Handled = true;
+            return;
+        }
+        if (d.Tool == ViewerTool.EditText)
+        {
+            // A click elsewhere keeps what was typed (Finish), then opens the editor at the new spot.
+            d.Editor?.FinishCommand.Execute(null);
+            e.Handled = true;
+            if (PageAt(e) is { } target) await d.BeginTextEditAsync(target.Page, e.GetPosition(target.Surface));
             return;
         }
         if (PageAt(e) is not { } hit)
@@ -165,10 +290,16 @@ public sealed partial class DocumentView : UserControl
         if (surface is not null) d.ExtendSelection(page, e.GetPosition(surface));
     }
 
+    /// <summary>
+    /// Ends a pan or a selection drag. The pointer is let go only when the viewer captured it: this handler runs (tunnel)
+    /// before the control under the pointer, and taking the capture from a button in the editor's format bar made it
+    /// drop its click, so Finish and ✕ did nothing.
+    /// </summary>
     private void OnPointerReleased(object? sender, PointerReleasedEventArgs e)
     {
+        if (_pan is null && _selectingPage is null) return;
         _pan = null;
         _selectingPage = null;
-        e.Pointer.Capture(null);
+        if (ReferenceEquals(e.Pointer.Captured, PageList)) e.Pointer.Capture(null);
     }
 }

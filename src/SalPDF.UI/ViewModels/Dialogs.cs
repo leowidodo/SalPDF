@@ -3,6 +3,8 @@
 
 using System.Collections.ObjectModel;
 using System.Globalization;
+using Avalonia.Media;
+using Avalonia.Media.Immutable;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SalPDF.Conversion;
@@ -73,7 +75,50 @@ public sealed partial class PasswordSecurityDialogViewModel : DialogViewModel
         _ => Password.Length == 0 ? "" : Strings.PasswordInvalid,
     };
 
-    partial void OnPasswordChanged(string value) => Revalidate();
+    /// <summary>Shows the typed passwords in plain text (the eye button).</summary>
+    [ObservableProperty]
+    public partial bool RevealPassword { get; set; }
+
+    public PasswordStrength Strength => PasswordPolicy.Estimate(Password);
+
+    /// <summary>0–4 filled segments of the strength bar.</summary>
+    public int StrengthLevel => (int)Strength;
+
+    public bool Bar1 => StrengthLevel >= 1;
+    public bool Bar2 => StrengthLevel >= 2;
+    public bool Bar3 => StrengthLevel >= 3;
+    public bool Bar4 => StrengthLevel >= 4;
+
+    /// <summary>Red, amber, green, dark green.</summary>
+    public IBrush StrengthBrush => Strength switch
+    {
+        PasswordStrength.Weak => s_weak,
+        PasswordStrength.Fair => s_fair,
+        PasswordStrength.Strong => s_strong,
+        _ => s_veryStrong,
+    };
+
+    private static readonly IBrush s_weak = new ImmutableSolidColorBrush(Color.Parse("#D32F2F"));
+    private static readonly IBrush s_fair = new ImmutableSolidColorBrush(Color.Parse("#E08600"));
+    private static readonly IBrush s_strong = new ImmutableSolidColorBrush(Color.Parse("#22A06B"));
+    private static readonly IBrush s_veryStrong = new ImmutableSolidColorBrush(Color.Parse("#16803C"));
+
+    public string StrengthText => Strength switch
+    {
+        PasswordStrength.Weak => Strings.StrengthWeak,
+        PasswordStrength.Fair => Strings.StrengthFair,
+        PasswordStrength.Strong => Strings.StrengthStrong,
+        PasswordStrength.VeryStrong => Strings.StrengthVeryStrong,
+        _ => "",
+    };
+
+    partial void OnPasswordChanged(string value)
+    {
+        Revalidate();
+        foreach (var name in (string[])[nameof(Strength), nameof(StrengthLevel), nameof(StrengthText), nameof(StrengthBrush),
+                     nameof(Bar1), nameof(Bar2), nameof(Bar3), nameof(Bar4)])
+            OnPropertyChanged(name);
+    }
 
     partial void OnConfirmationChanged(string value) => Revalidate();
 }
@@ -187,6 +232,14 @@ public sealed partial class WatermarkDialogViewModel : DialogViewModel
     [ObservableProperty]
     public partial bool Flatten { get; set; } = true;
 
+    /// <summary>The text repeated over the whole page (the position is then not used).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(UsesPosition))]
+    public partial bool Tiled { get; set; } = true;
+
+    /// <summary>One copy at <see cref="Position"/> (the other choice of the layout).</summary>
+    public bool UsesPosition { get => !Tiled; set => Tiled = !value; }
+
     public IReadOnlyList<Choice<WatermarkPosition>> Positions { get; } =
     [
         new(WatermarkPosition.Center, Strings.PositionCenter),
@@ -216,6 +269,7 @@ public sealed partial class WatermarkDialogViewModel : DialogViewModel
         Position = Position.Value,
         Color = Color.Value,
         Flatten = Flatten,
+        Tiled = Tiled,
     };
 }
 

@@ -3,6 +3,7 @@
 
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using SalPDF.UI.ViewModels;
@@ -20,10 +21,29 @@ public sealed partial class DialogWindow : Window
     {
         DataContext = dialog;
         InitializeComponent();
+        HeaderIcon.Icon = IconFor(dialog);
         // Focus the first input of the dialog once its template is applied.
         Opened += (_, _) => Dispatcher.UIThread.Post(() =>
             this.GetVisualDescendants().OfType<TextBox>().FirstOrDefault(t => t.Name == "FirstInput")?.Focus(), DispatcherPriority.Loaded);
     }
+
+    /// <summary>The picture in the dialog's header.</summary>
+    internal static Geometry IconFor(DialogViewModel dialog) => dialog switch
+    {
+        OpenPasswordDialogViewModel => Icons.Lock,
+        PasswordSecurityDialogViewModel => Icons.Shield,
+        WatermarkDialogViewModel => Icons.Watermark,
+        MergeDialogViewModel => Icons.Combine,
+        SplitDialogViewModel => Icons.Split,
+        InsertDialogViewModel => Icons.Insert,
+        ExtractDialogViewModel => Icons.Extract,
+        PrintDialogViewModel => Icons.Print,
+        ConvertDialogViewModel { Target: ConvertTarget.Word } => Icons.Word,
+        ConvertDialogViewModel { Target: ConvertTarget.PowerPoint } => Icons.PowerPoint,
+        ConvertDialogViewModel { Target: ConvertTarget.Excel } => Icons.Excel,
+        ConvertDialogViewModel => Icons.Images,
+        _ => Icons.File,
+    };
 
     private void OnAccept(object? sender, RoutedEventArgs e)
     {

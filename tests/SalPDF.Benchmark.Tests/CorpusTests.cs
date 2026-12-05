@@ -112,6 +112,21 @@ public sealed class CorpusTests : IDisposable
     }
 
     [Fact]
+    public void PrivateCorpus_AllowsRealDocumentsWithPermission()
+    {
+        var root = Path.Combine(_dir, "private");
+        var doc = Directory.CreateDirectory(Path.Combine(root, "lab", "x")).FullName;
+        File.WriteAllBytes(Path.Combine(doc, "source.pdf"), [0x25]);
+        Directory.CreateDirectory(Path.Combine(doc, "golden"));
+        File.WriteAllText(Path.Combine(doc, "golden", "text.txt"), "x");
+        CorpusStore.WriteMeta(doc, new CorpusMeta("lab/x", "lab", "id", "shared by its owner", "LicenseRef-Private-Permission", true));
+        Assert.Empty(CorpusStore.Validate(root, privateCorpus: true));
+        Assert.Contains(CorpusStore.Validate(root), p => p.Contains("personal data", StringComparison.Ordinal));
+        CorpusStore.WriteMeta(doc, new CorpusMeta("lab/x", "lab", "id", "shared by its owner", "", true));
+        Assert.Contains(CorpusStore.Validate(root, privateCorpus: true), p => p.Contains("permission", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void QuarantineIsNotACategory()
     {
         var root = Path.Combine(_dir, "q");

@@ -138,6 +138,8 @@ public static class PdfComposer
                     if ((uint)page.SourcePageIndex >= (uint)source.PageCount)
                         throw new PdfEngineException($"{page.Source.Path} no longer has page {page.SourcePageIndex + 1}.");
                     output.InsertPageFrom(source, page.SourcePageIndex, i);
+                    // Edit positions belong to the source page, so they are applied before the edit's rotation.
+                    TextEditor.Apply(output, i, page.TextEdits, flatten: true);
                     if (page.Rotation != 0)
                         output.SetPageRotation(i, PageReference.Normalize(output.GetPageRotation(i) + page.Rotation));
                     if (page.Watermark is { } watermark) AddWatermark(output, i, watermark);
@@ -164,8 +166,18 @@ public static class PdfComposer
     private static void AddWatermark(IPdfDocument output, int pageIndex, TextWatermark watermark)
     {
         var size = output.GetPageSize(pageIndex);
-        var (fontSize, x, y) = WatermarkLayout.Place(size, output.MeasureText(watermark.Text, watermark.FontSize), watermark);
-        output.AddText(pageIndex, watermark.Text, x, y, fontSize, watermark.Color, watermark.Opacity, watermark.Rotation);
+        var textWidth = output.MeasureText(watermark.Text, watermark.FontSize);
+        if (watermark.Tiled)
+        {
+            var (fontSize, starts) = WatermarkLayout.Tile(size, textWidth, watermark);
+            foreach (var (x, y) in starts)
+                output.AddText(pageIndex, watermark.Text, x, y, fontSize, watermark.Color, watermark.Opacity, watermark.Rotation);
+        }
+        else
+        {
+            var (fontSize, x, y) = WatermarkLayout.Place(size, textWidth, watermark);
+            output.AddText(pageIndex, watermark.Text, x, y, fontSize, watermark.Color, watermark.Opacity, watermark.Rotation);
+        }
         if (watermark.Flatten) output.FlattenPage(pageIndex, WatermarkLayout.FlattenDpi(size));
     }
 

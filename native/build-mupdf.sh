@@ -31,8 +31,10 @@ if [ ! -d "$SRC/.git" ]; then
 fi
 COMMIT="$(git -C "$SRC" rev-parse HEAD)"
 
-LIBDIR="build/salpdf-release"
-make -C "$SRC" -j"$JOBS" build=release OUT="$LIBDIR" \
+# tesseract=yes builds Tesseract + Leptonica (Apache-2.0 / BSD-2) from MuPDF's thirdparty tree for OCR. They are C++, so
+# the shared library links the C++ runtime (libstdc++ statically on Linux, the system libc++ on macOS).
+LIBDIR="build/salpdf-release-ocr"
+make -C "$SRC" -j"$JOBS" build=release tesseract=yes OUT="$LIBDIR" \
   XCFLAGS="-fPIC -ffunction-sections -fdata-sections -fvisibility=hidden $FONT_FLAGS" libs
 LIBS=("$SRC/$LIBDIR/libmupdf.a")
 [ -f "$SRC/$LIBDIR/libmupdf-third.a" ] && LIBS+=("$SRC/$LIBDIR/libmupdf-third.a")
@@ -44,13 +46,13 @@ if [ "$OS" = "Darwin" ]; then
   LIB="$OUT/libsalpdf_mupdf.dylib"
   echo '_salpdf_*' > "$EXPORTS"
   "$CC" -O2 -fPIC -dynamiclib -fvisibility=hidden -I"$SRC/include" "$HERE/shim/salpdf_mupdf.c" "${LIBS[@]}" \
-    -Wl,-dead_strip -Wl,-exported_symbols_list,"$EXPORTS" -install_name @rpath/libsalpdf_mupdf.dylib -o "$LIB"
+    -lc++ -Wl,-dead_strip -Wl,-exported_symbols_list,"$EXPORTS" -install_name @rpath/libsalpdf_mupdf.dylib -o "$LIB"
   strip -x "$LIB"
 else
   LIB="$OUT/libsalpdf_mupdf.so"
   echo '{ global: salpdf_*; local: *; };' > "$EXPORTS"
   "$CC" -O2 -fPIC -shared -fvisibility=hidden -I"$SRC/include" "$HERE/shim/salpdf_mupdf.c" "${LIBS[@]}" \
-    -lm -Wl,--gc-sections -Wl,--version-script="$EXPORTS" -Wl,-z,defs -Wl,-s -o "$LIB"
+    -Wl,-Bstatic -lstdc++ -Wl,-Bdynamic -lm -lpthread -Wl,--gc-sections -Wl,--version-script="$EXPORTS" -Wl,-z,defs -Wl,-s -o "$LIB"
 fi
 rm -f "$EXPORTS"
 

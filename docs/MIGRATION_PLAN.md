@@ -475,6 +475,8 @@ Dokumen gagal (laporan pengguna yang diizinkan / temuan internal)
 | **Layout** | Rata-rata IoU blok yang dipasangkan (Hungarian matching) antara IR hasil, yang diproyeksikan dari output, dan `layout.json`. Ditambah skor visual SSIM antara render output (LibreOffice headless versi terkunci → PDF → PNG 100 DPI) dan render sumber |
 | **Tabel** | **TEDS** (Tree-Edit-Distance Similarity) antara struktur tabel hasil dan `tables.json`. Ditambah akurasi isi sel |
 | **Font** | Persentase span yang cocok untuk keluarga font (setelah pemetaan), ukuran (±0,5 pt), bold, italic, dan warna |
+| **Garis** (`rules`, Word) | Bagian garis tabel/pemisah/garis formulir di halaman sumber (run tinta lurus ≥ 24 pt mendatar atau ≥ 18 pt tegak, tebal ≤ 3 pt, dari render 1,5 px/pt) yang masih terlihat di halaman Word seperti digambar Word: gambar latar, gambar terpisah, kotak teks berisi putih (menutupi), dan border tabel. Garis yang ikut terhapus bersama teks atau tertutup kotak teks dihitung hilang. Di luar komposit, di-gate per dokumen |
+| **Objek** (`objects`) | Metrik layout yang dibatasi ke blok gambar: logo/ikon/gambar golden yang menjadi objek terpisah (bisa dipilih) di hasil. Gambar yang hanya tertanam di latar halaman bernilai 0. Di luar komposit, di-gate per dokumen |
 | **Komposit** | Rata-rata berbobot per format (bobot di `tests/corpus/weights.json`, misalnya Word: teks 0,4 · layout 0,25 · tabel 0,2 · font 0,15) |
 
 Skor disimpan **per dokumen × per format output × per metrik**, bukan hanya rata-rata.
@@ -528,7 +530,24 @@ Skor disimpan **per dokumen × per format output × per metrik**, bukan hanya ra
   tabel dokumen **naik / turun / tetap**, delta per metrik, rata-rata per kategori × format, dan perbandingan dengan legacy.
 - Untuk setiap dokumen yang berubah: **render berdampingan** per halaman (sumber | baseline | sesudah | diff-heatmap) sebagai PNG.
 
-### 10.7 GitHub Actions
+### 10.7 Rencana peningkatan pengujian konversi
+
+Skor teks/layout/tabel/font menilai *isi* hasil, tetapi tidak melihat apa yang benar-benar tampak di Word. Laporan pengguna
+(tanggal berubah, garis tabel terputus, logo tidak bisa dipilih) menunjukkan celah itu. Urutan perbaikannya:
+
+1. **Metrik struktural per masalah yang dilaporkan.** Setiap jenis keluhan mendapat metrik sendiri di luar komposit,
+   sehingga regresinya terlihat langsung. Yang sudah ada: `rules` dan `objects`. Berikutnya: kesetaraan string penting
+   (tanggal, angka, nomor dokumen) sebagai token utuh, dan kecocokan font/ukuran asli per span.
+2. **Render visual (SSIM).** Hasil DOCX/PPTX/XLSX dirender lewat LibreOffice versi terkunci, dibandingkan dengan render
+   sumber per halaman, dan ditampilkan sebagai heatmap di laporan.
+3. **Corpus dari kasus nyata.** Dokumen pengguna yang diizinkan masuk `tests/corpus-private/_quarantine/` → kategori,
+   dengan ekspektasi kecil per dokumen (misalnya "garis tabel utuh", "logo = objek terpisah", "tanggal 05-12-2026 utuh").
+   Dokumen sintetis yang meniru kasus itu (tanpa data pribadi) ditambahkan ke corpus publik.
+4. **Satu aturan = satu switch.** Perbaikan masuk sebagai aturan baru di `rules.json` (mulai nonaktif), lalu benchmark
+   dijalankan dengan dan tanpa aturan itu. Aturan diaktifkan per kategori hanya jika skor naik dan tidak ada yang turun.
+5. **Gate yang sama untuk corpus publik (CI) dan privat (lokal)**, termasuk metrik baru begitu masuk baseline.
+
+### 10.8 GitHub Actions
 
 - `regression-gate.yml` berjalan di **setiap PR** (dan push ke `main`) di container Linux dengan image dikunci per digest
   (berisi LibreOffice dan font terkunci). Hasil konversi juga diuji di Windows/macOS untuk memastikan output **identik byte**
