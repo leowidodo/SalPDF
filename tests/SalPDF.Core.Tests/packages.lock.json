@@ -171,6 +171,12 @@
       },
       "salpdf.engine.abstractions": {
         "type": "Project"
+      },
+      "salpdf.engine.mupdf": {
+        "type": "Project",
+        "dependencies": {
+          "SalPDF.Engine.Abstractions": "[0.1.0, )"
+        }
       }
     }
   }

@@ -188,13 +188,15 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
         if (_session is not { } session) return;
         try
         {
-            var size = await session.GetPageSizeAsync(PageIndex);
-            var dpi = ZoomMath.RenderDpi(size.Width, size.Height, Zoom, RenderScaling);
-            var bitmap = await session.RenderAsync(PageIndex, dpi);
+            var (zoom, scaling, page) = (Zoom, RenderScaling, PageIndex);
+            double DpiFor(PdfSize size) => ZoomMath.RenderDpi(size.Width, size.Height, zoom, scaling);
+            var bitmap = await session.RenderAsync(page, DpiFor(await session.GetPageSizeAsync(page)));
             if (!ReferenceEquals(session, _session)) return;
             var previous = PageImage;
             PageImage = ToWriteableBitmap(bitmap, 96 * RenderScaling);
             previous?.Dispose();
+            // Render the next and previous page while the user reads this one (0.28 kept the same ±1 window).
+            _ = PrefetchQuietlyAsync(session, [page + 1, page - 1], DpiFor);
         }
         catch (OperationCanceledException)
         {
@@ -207,6 +209,18 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
         catch (PdfEngineException ex)
         {
             Status = string.Format(CultureInfo.CurrentCulture, Strings.ErrorRender, ex.Message);
+        }
+    }
+
+    private static async Task PrefetchQuietlyAsync(DocumentSession session, int[] pages, Func<PdfSize, double> dpiFor)
+    {
+        try
+        {
+            await session.PrefetchAsync(pages, dpiFor);
+        }
+        catch (Exception ex) when (ex is PdfEngineException or ObjectDisposedException)
+        {
+            // Only a head start: the page renders (and reports errors) normally when the user goes there.
         }
     }
 

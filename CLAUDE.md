@@ -107,7 +107,7 @@ dotnet run --project src/SalPDF.Desktop                       # jalankan aplikas
 bash packaging/pack.sh <rid> <versi>                          # installer Velopack → artifacts/releases/<rid>
 ```
 
-Regression gate (`tests/SalPDF.Benchmark -- --gate`) belum ada; dibuat saat fitur konversi pertama masuk (fase 2).
+Regression gate (`tests/SalPDF.Benchmark -- --gate`) belum ada; dibuat di fase 3, sebelum fitur konversi pertama (fase 5).
 
 ## 6. Status
 
@@ -118,4 +118,6 @@ Regression gate (`tests/SalPDF.Benchmark -- --gate`) belum ada; dibuat saat fitu
   lolos gerbang 1–3, 5, 6 di 6 RID. Gerbang 4 paralel (≥ 2,5×) belum terbukti di runner CI; ukur di mesin fisik.
 - Kerangka aplikasi desktop (Avalonia: buka/navigasi/zoom/kata sandi, Tentang, cek update Velopack) dan installer 6 RID
   lewat `.github/workflows/release.yml` sudah jalan. Belum: ikon (Q13), tanda tangan kode (Q7), paket .deb.
-- **Berikutnya: fase 2 (fitur konversi + corpus + regression gate).**
+- **Fase 2 (Core PDF) sedang berjalan** di branch `feat/core-pdf`: `SalPDF.Core.Editing` (`EditSession`, `PdfComposer`) untuk
+  putar/hapus/pindah/duplikat/sisip, simpan aman (file sementara + pindah atomik), AES-256, gabung/ekstrak/pisah,
+  watermark teks (vektor atau flatten ±300 DPI, perilaku 0.28); viewer: cache render LRU (anggaran byte) + prefetch ±1 halaman. Fase 3 (benchmark & gate) wajib selesai sebelum konversi (fase 5).

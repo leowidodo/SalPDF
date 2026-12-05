@@ -34,6 +34,46 @@ public sealed class ZoomMathTests
     }
 }
 
+public sealed class RenderCacheTests
+{
+    private static PdfBitmap Bitmap(int bytes) => new(bytes / 4, 1, bytes, new byte[bytes]);
+
+    [Fact]
+    public void EvictsTheLeastRecentlyUsedPage_WhenOverBudget()
+    {
+        var cache = new RenderCache(300);
+        cache.Add(0, 96, Bitmap(100));
+        cache.Add(1, 96, Bitmap(100));
+        cache.Add(2, 96, Bitmap(100));
+        Assert.True(cache.TryGet(0, 96, out _)); // page 0 is now the most recently used
+
+        cache.Add(3, 96, Bitmap(100));
+
+        Assert.False(cache.Contains(1, 96));
+        Assert.True(cache.Contains(0, 96));
+        Assert.True(cache.Contains(3, 96));
+        Assert.Equal(300, cache.SizeBytes);
+    }
+
+    [Fact]
+    public void ReplacesAnEntry_AndIgnoresBitmapsLargerThanTheBudget()
+    {
+        var cache = new RenderCache(300);
+        cache.Add(0, 96, Bitmap(100));
+        cache.Add(0, 96, Bitmap(200));
+        Assert.Equal(1, cache.Count);
+        Assert.Equal(200, cache.SizeBytes);
+
+        cache.Add(1, 96, Bitmap(400));
+        Assert.False(cache.Contains(1, 96));
+        Assert.True(cache.Contains(0, 96));
+
+        cache.Clear();
+        Assert.Equal(0, cache.Count);
+        Assert.Equal(0, cache.SizeBytes);
+    }
+}
+
 public sealed class DocumentSessionTests
 {
     [Fact]
@@ -78,6 +118,43 @@ public sealed class DocumentSessionTests
         Assert.Equal(2, (await second).Width);
     }
 
+    [Fact]
+    public async Task RenderingTheSamePageAgain_ComesFromTheCache()
+    {
+        var document = new FakeDocument(3);
+        await using var session = await DocumentSession.OpenAsync(new FakeEngine(document), "a.pdf", cancellationToken: TestContext.Current.CancellationToken);
+        var first = await session.RenderAsync(1, 96, TestContext.Current.CancellationToken);
+        var again = await session.RenderAsync(1, 96, TestContext.Current.CancellationToken);
+        Assert.Same(first, again);
+        await session.RenderAsync(1, 144, TestContext.Current.CancellationToken); // another zoom is another entry
+        Assert.Equal(2, document.RenderCount);
+    }
+
+    [Fact]
+    public async Task Prefetch_FillsTheCache_SoTheNextPageNeedsNoRender()
+    {
+        var document = new FakeDocument(3);
+        await using var session = await DocumentSession.OpenAsync(new FakeEngine(document), "a.pdf", cancellationToken: TestContext.Current.CancellationToken);
+        await session.PrefetchAsync([1, 2, 7, -1], _ => 96, TestContext.Current.CancellationToken); // out-of-range pages are ignored
+        Assert.Equal(2, document.RenderCount);
+        Assert.Equal(3, (await session.RenderAsync(2, 96, TestContext.Current.CancellationToken)).Width);
+        Assert.Equal(2, document.RenderCount);
+    }
+
+    [Fact]
+    public async Task Render_StopsARunningPrefetch()
+    {
+        var document = new FakeDocument(3) { BlockFirstRender = true };
+        await using var session = await DocumentSession.OpenAsync(new FakeEngine(document), "a.pdf", cancellationToken: TestContext.Current.CancellationToken);
+        var prefetch = session.PrefetchAsync([1, 2], _ => 96, TestContext.Current.CancellationToken);
+        await document.FirstRenderStarted.Task.WaitAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(1, (await session.RenderAsync(0, 96, TestContext.Current.CancellationToken)).Width);
+        await prefetch; // completes quietly
+        Assert.False(session.Cache.Contains(1, 96));
+        Assert.False(session.Cache.Contains(2, 96));
+    }
+
     private sealed class FakeEngine(FakeDocument document) : IPdfEngine
     {
         public string? RequirePassword { get; init; }
@@ -95,6 +172,7 @@ public sealed class DocumentSessionTests
     {
         private int _renders;
         public bool Disposed { get; private set; }
+        public int RenderCount => Volatile.Read(ref _renders);
         public bool BlockFirstRender { get; init; }
         public TaskCompletionSource FirstRenderStarted { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public int PageCount => pageCount;
@@ -105,7 +183,7 @@ public sealed class DocumentSessionTests
 
         public PdfBitmap Render(int pageIndex, double dpi, CancellationToken cancellationToken = default)
         {
-            if (BlockFirstRender && Interlocked.Increment(ref _renders) == 1)
+            if (Interlocked.Increment(ref _renders) == 1 && BlockFirstRender)
             {
                 FirstRenderStarted.SetResult();
                 Task.Delay(Timeout.Infinite, cancellationToken).GetAwaiter().GetResult();
@@ -120,7 +198,9 @@ public sealed class DocumentSessionTests
         public void DeletePage(int pageIndex) => throw new NotSupportedException();
         public void MovePage(int fromIndex, int toIndex) => throw new NotSupportedException();
         public void InsertPageFrom(IPdfDocument source, int sourcePageIndex, int destinationIndex) => throw new NotSupportedException();
-        public void AddText(int pageIndex, string text, double x, double y, double fontSize, PdfColor color, double opacity = 1) => throw new NotSupportedException();
+        public void AddText(int pageIndex, string text, double x, double y, double fontSize, PdfColor color, double opacity = 1, double rotation = 0) => throw new NotSupportedException();
+        public double MeasureText(string text, double fontSize) => throw new NotSupportedException();
+        public void FlattenPage(int pageIndex, double dpi) => throw new NotSupportedException();
         public void Redact(int pageIndex, PdfRect area) => throw new NotSupportedException();
         public string? GetMetadata(string key) => null;
         public void SetMetadata(string key, string value) => throw new NotSupportedException();

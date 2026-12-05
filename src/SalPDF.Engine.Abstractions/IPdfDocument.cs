@@ -38,8 +38,17 @@ public interface IPdfDocument : IDisposable
     void InsertPageFrom(IPdfDocument source, int sourcePageIndex, int destinationIndex);
 
     // --- content ------------------------------------------------------------------------
-    /// <summary>Adds text using a built-in Helvetica font. Coordinates are PDF points from the top-left corner.</summary>
-    void AddText(int pageIndex, string text, double x, double y, double fontSize, PdfColor color, double opacity = 1);
+    /// <summary>Adds text using a built-in Helvetica font (characters outside Windows-1252 become '?').
+    /// (<paramref name="x"/>, <paramref name="y"/>) is the start of the baseline in points from the top-left corner of
+    /// the page as displayed; the text is turned <paramref name="rotation"/> degrees clockwise around that point.</summary>
+    void AddText(int pageIndex, string text, double x, double y, double fontSize, PdfColor color, double opacity = 1, double rotation = 0);
+
+    /// <summary>Width in points of <paramref name="text"/> as <see cref="AddText"/> would set it.</summary>
+    double MeasureText(string text, double fontSize);
+
+    /// <summary>Replaces a page by an image of itself (content, annotations, added text) rendered at
+    /// <paramref name="dpi"/>, keeping its displayed size. Afterwards the page has no selectable text.</summary>
+    void FlattenPage(int pageIndex, double dpi);
 
     /// <summary>Removes all content under the rectangle (true redaction, not overlay).</summary>
     void Redact(int pageIndex, PdfRect area);

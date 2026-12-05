@@ -262,14 +262,39 @@ internal sealed unsafe class MuPdfDocument(IntPtr handle) : IPdfDocument
 
     // --- content ---------------------------------------------------------------------------
 
-    public void AddText(int pageIndex, string text, double x, double y, double fontSize, PdfColor color, double opacity = 1)
+    public void AddText(int pageIndex, string text, double x, double y, double fontSize, PdfColor color, double opacity = 1, double rotation = 0)
     {
         ArgumentNullException.ThrowIfNull(text);
         lock (_gate)
         {
             CheckPage(pageIndex);
             Check(Native.AddText(Handle, pageIndex, text, (float)x, (float)y, (float)fontSize,
-                color.R / 255f, color.G / 255f, color.B / 255f, (float)Math.Clamp(opacity, 0, 1)));
+                color.R / 255f, color.G / 255f, color.B / 255f, (float)Math.Clamp(opacity, 0, 1), (float)rotation));
+            Changed();
+        }
+    }
+
+    public double MeasureText(string text, double fontSize)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        lock (_gate)
+        {
+            Check(Native.TextWidth(Handle, text, (float)fontSize, out var width));
+            return width;
+        }
+    }
+
+    /// <summary>Largest resolution accepted by <see cref="FlattenPage"/>; an A4 page at 1200 DPI is ~140 MB of pixels.</summary>
+    public const double MaxFlattenDpi = 1200;
+
+    public void FlattenPage(int pageIndex, double dpi)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(dpi);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(dpi, MaxFlattenDpi);
+        lock (_gate)
+        {
+            CheckPage(pageIndex);
+            Check(Native.FlattenPage(Handle, pageIndex, (float)dpi));
             Changed();
         }
     }
@@ -478,7 +503,11 @@ internal static unsafe partial class Native
     internal static partial int ImportPage(IntPtr doc, ulong sourceKey, byte* data, nuint length, int sourcePage, int to);
 
     [LibraryImport(Lib, EntryPoint = "salpdf_add_text", StringMarshalling = StringMarshalling.Utf8)]
-    internal static partial int AddText(IntPtr doc, int page, string text, float x, float y, float size, float r, float g, float b, float opacity);
+    internal static partial int AddText(IntPtr doc, int page, string text, float x, float y, float size, float r, float g, float b, float opacity, float rotation);
+    [LibraryImport(Lib, EntryPoint = "salpdf_text_width", StringMarshalling = StringMarshalling.Utf8)]
+    internal static partial int TextWidth(IntPtr doc, string text, float size, out float width);
+    [LibraryImport(Lib, EntryPoint = "salpdf_flatten_page")]
+    internal static partial int FlattenPage(IntPtr doc, int page, float dpi);
     [LibraryImport(Lib, EntryPoint = "salpdf_redact")]
     internal static partial int Redact(IntPtr doc, int page, float x0, float y0, float x1, float y1);
     [LibraryImport(Lib, EntryPoint = "salpdf_save", StringMarshalling = StringMarshalling.Utf8)]
