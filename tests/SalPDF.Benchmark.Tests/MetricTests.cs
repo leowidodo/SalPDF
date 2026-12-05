@@ -263,6 +263,17 @@ public sealed class ScorerTests
         Assert.Equal(entry, SalPDF.Benchmark.Readers.DocxComposite.PartName(target));
 
     [Fact]
+    public void FontMetric_ScoresLongDocumentsInBlocks()
+    {
+        var words = Enumerable.Range(0, 3000).Select(i => $"w{i % 97}").ToArray();
+        var golden = words.Select((w, i) => new TextSpan(w + " ", "Helvetica", 10, i % 5 == 0, false, "#000000")).ToList();
+        Assert.True(golden.Sum(s => s.Text.Length) > 2 * FontMetric.MaxAlignedLength);
+        Assert.Equal(1, FontMetric.Score(golden, golden));
+        var wrongSize = golden.Select((s, i) => i % 2 == 0 ? s with { Size = 12 } : s).ToList();
+        Assert.InRange(FontMetric.Score(golden, wrongSize), 0.85, 0.95);
+    }
+
+    [Fact]
     public void Png_DecodesEveryRowFilter()
     {
         // 2 × 2 RGB: rows with filter 1 (sub) and 2 (up).

@@ -123,7 +123,7 @@ internal static class Cli
 
     private static int CheckCorpus(string corpus, TextWriter output, TextWriter error)
     {
-        var problems = CorpusStore.Validate(corpus);
+        var problems = CorpusStore.Validate(corpus, privateCorpus: Path.GetFileName(corpus) == "corpus-private");
         foreach (var problem in problems) error.WriteLine(problem);
         output.WriteLine(problems.Count == 0 ? $"Corpus OK: {CorpusStore.List(corpus).Count} documents." : $"{problems.Count} corpus problem(s).");
         return problems.Count == 0 ? 0 : 1;
