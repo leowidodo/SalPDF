@@ -18,6 +18,45 @@ public sealed class EditSessionTests : IDisposable
 
     private static string[] Labels(string path) => [.. FakeFileEngine.Read(path).Pages.Select(p => p.Label)];
 
+    [Fact]
+    public async Task UndoAndRedoWalkThroughTheEdits_AndUndoingEverythingIsUnmodified()
+    {
+        var session = await EditSession.OpenAsync(_engine, FakeFileEngine.Write(PathFor("in.pdf"), "1", "2", "3"), cancellationToken: Ct);
+        var original = session.Pages.ToArray();
+        session.Rotate(0, clockwise: true);
+        session.Delete(2);
+        session.SetPasswordSecurity("correct horse battery");
+
+        Assert.True(session.Undo());
+        Assert.Null(session.OpenPassword);
+        Assert.True(session.Undo());
+        Assert.Equal(3, session.Pages.Count);
+        Assert.True(session.IsModified);
+        Assert.True(session.Undo());
+        Assert.Equal(original, session.Pages);
+        Assert.False(session.IsModified);
+        Assert.False(session.Undo());
+
+        Assert.True(session.Redo());
+        Assert.Equal(90, session.Pages[0].Rotation);
+        Assert.True(session.IsModified);
+        session.Duplicate(0);           // a new edit drops what could still be redone
+        Assert.False(session.CanRedo);
+    }
+
+    [Fact]
+    public async Task SavingEndsTheHistory()
+    {
+        var path = FakeFileEngine.Write(PathFor("in.pdf"), "1", "2");
+        var session = await EditSession.OpenAsync(_engine, path, cancellationToken: Ct);
+        session.Delete(0);
+
+        await session.SaveAsync(path, cancellationToken: Ct);
+
+        Assert.False(session.CanUndo);
+        Assert.False(session.IsModified);
+    }
+
     // Ported: ReorderRotateDelete_UpdatesDocumentModel
     [Fact]
     public async Task ReorderRotateDelete_UpdatesDocumentModel()
