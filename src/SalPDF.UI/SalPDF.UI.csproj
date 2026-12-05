@@ -20,6 +20,10 @@
     <ProjectReference Include="../SalPDF.Engine.Abstractions/SalPDF.Engine.Abstractions.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Window and task-bar icon, drawn from Assets/Brand.axaml by tools/SalPDF.IconGen. -->
+    <AvaloniaResource Include="Assets/salpdf.ico" />
+  </ItemGroup>
+  <ItemGroup>
     <!-- UI text lives only in .resx (English neutral + Indonesian); the culture follows the OS. -->
     <EmbeddedResource Update="Resources/Strings.resx"
                       StronglyTypedLanguage="CSharp" StronglyTypedClassName="Strings"

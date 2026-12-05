@@ -254,4 +254,21 @@
   <data name="MoveUpText" xml:space="preserve"><value>Geser ke atas</value></data>
   <data name="MoveDownText" xml:space="preserve"><value>Geser ke bawah</value></data>
   <data name="ScanToText" xml:space="preserve"><value>Halaman hasil scan dibaca dengan OCR (Indonesia dan Inggris).</value></data>
+  <data name="GroupFile" xml:space="preserve"><value>Berkas</value></data>
+  <data name="GroupHistory" xml:space="preserve"><value>Riwayat</value></data>
+  <data name="GroupTools" xml:space="preserve"><value>Alat</value></data>
+  <data name="GroupFind" xml:space="preserve"><value>Cari</value></data>
+  <data name="GroupPage" xml:space="preserve"><value>Halaman</value></data>
+  <data name="GroupDocument" xml:space="preserve"><value>Dokumen</value></data>
+  <data name="GroupConvertTo" xml:space="preserve"><value>Ubah PDF ke</value></data>
+  <data name="GroupSecurity" xml:space="preserve"><value>Keamanan</value></data>
+  <data name="GroupWatermark" xml:space="preserve"><value>Watermark</value></data>
+  <data name="GroupZoom" xml:space="preserve"><value>Zoom</value></data>
+  <data name="GroupPanels" xml:space="preserve"><value>Panel</value></data>
+  <data name="GroupShow" xml:space="preserve"><value>Tampilan</value></data>
+  <data name="StartOpenHint" xml:space="preserve"><value>Buka PDF dari komputer Anda</value></data>
+  <data name="StartCreateHint" xml:space="preserve"><value>Dari Word, PowerPoint, Excel atau gambar</value></data>
+  <data name="StartCombineHint" xml:space="preserve"><value>Gabungkan beberapa PDF menjadi satu</value></data>
+  <data name="NoRecent" xml:space="preserve"><value>Dokumen yang Anda buka akan muncul di sini.</value></data>
+  <data name="AppTagline" xml:space="preserve"><value>Editor dan konverter PDF gratis</value></data>
 </root>

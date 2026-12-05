@@ -8,30 +8,58 @@
         x:Class="SalPDF.UI.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="{Binding Title}"
+        Icon="avares://SalPDF.UI/Assets/salpdf.ico"
         Width="1280" Height="820" MinWidth="640" MinHeight="420"
         WindowStartupLocation="CenterScreen"
         DragDrop.AllowDrop="True">
   <Window.Styles>
-    <Style Selector="StackPanel.group > Button, StackPanel.group > ToggleButton, StackPanel.group > DropDownButton">
-      <Setter Property="Padding" Value="10,5" />
+    <!-- Ribbon: icon-over-label buttons in captioned groups -->
+    <Style Selector="Button.rb, ToggleButton.rb, DropDownButton.rb">
+      <Setter Property="Padding" Value="8,5" />
+      <Setter Property="MinWidth" Value="58" />
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="FontSize" Value="12" />
     </Style>
-    <Style Selector="StackPanel.group">
-      <Setter Property="Orientation" Value="Horizontal" />
-      <Setter Property="Spacing" Value="2" />
+    <Style Selector="Button.small, ToggleButton.small">
+      <Setter Property="Padding" Value="6" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="6" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
-    <Style Selector="Separator.v">
-      <Setter Property="Width" Value="1" />
-      <Setter Property="Height" Value="24" />
-      <Setter Property="Margin" Value="8,0" />
-      <Setter Property="Background" Value="{DynamicResource SystemControlForegroundBaseLowBrush}" />
+    <Style Selector="StackPanel.buttons">
+      <Setter Property="Orientation" Value="Horizontal" />
+      <Setter Property="Spacing" Value="2" />
+    </Style>
+    <Style Selector="Border.rgroup">
+      <Setter Property="Padding" Value="6,0" />
+      <Setter Property="BorderThickness" Value="0,0,1,0" />
+      <Setter Property="BorderBrush" Value="{DynamicResource SystemControlForegroundBaseLowBrush}" />
+    </Style>
+    <Style Selector="TextBlock.rcaption">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="Opacity" Value="0.6" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="Margin" Value="0,3,0,0" />
     </Style>
     <Style Selector="TabControl.ribbon > TabItem">
-      <Setter Property="FontSize" Value="14" />
-      <Setter Property="MinHeight" Value="34" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="MinHeight" Value="30" />
       <Setter Property="Padding" Value="12,0" />
+    </Style>
+    <!-- Start page cards -->
+    <Style Selector="Button.card">
+      <Setter Property="Width" Value="230" />
+      <Setter Property="Height" Value="120" />
+      <Setter Property="Padding" Value="16,12" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="VerticalContentAlignment" Value="Top" />
     </Style>
   </Window.Styles>
 
@@ -63,8 +91,10 @@
   </Window.KeyBindings>
 
   <DockPanel>
-    <!-- Menu bar -->
-    <Menu DockPanel.Dock="Top">
+    <!-- Menu bar with the logo -->
+    <DockPanel DockPanel.Dock="Top" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
+      <Image DockPanel.Dock="Left" Source="{StaticResource Logo}" Width="20" Height="20" Margin="10,0,2,0" VerticalAlignment="Center" />
+    <Menu>
       <MenuItem Header="{x:Static res:Strings.MenuFile}">
         <MenuItem Header="{x:Static res:Strings.Open}" Command="{Binding OpenCommand}" InputGesture="Ctrl+O" />
         <MenuItem Header="{x:Static res:Strings.RecentDocuments}" ItemsSource="{Binding Recent}" Classes="recent">
@@ -93,132 +123,326 @@
         <MenuItem Header="{x:Static res:Strings.About}" Command="{Binding AboutCommand}" />
       </MenuItem>
     </Menu>
+    </DockPanel>
 
-    <!-- Ribbon: document commands; the panels are disabled without a document -->
-    <TabControl x:Name="Ribbon" DockPanel.Dock="Top" Classes="ribbon" Padding="8,2,8,6"
+    <!-- Ribbon: document commands in captioned groups; the groups are disabled without a document -->
+    <TabControl x:Name="Ribbon" DockPanel.Dock="Top" Classes="ribbon" Padding="8,0,8,6"
                 BorderThickness="0,0,0,1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
       <TabItem Header="{x:Static res:Strings.TabHome}">
-        <StackPanel Orientation="Horizontal">
-          <StackPanel Classes="group">
-            <Button Content="{x:Static res:Strings.OpenPdf}" Command="{Binding OpenCommand}" ToolTip.Tip="{x:Static res:Strings.OpenTip}" />
-            <DropDownButton Content="{x:Static res:Strings.CreatePdf}" ToolTip.Tip="{x:Static res:Strings.CreatePdfTip}">
-              <DropDownButton.Flyout>
-                <MenuFlyout>
-                  <MenuItem Header="{x:Static res:Strings.FromWord}" Command="{Binding CreatePdfCommand}" CommandParameter="word" />
-                  <MenuItem Header="{x:Static res:Strings.FromPowerPoint}" Command="{Binding CreatePdfCommand}" CommandParameter="powerpoint" />
-                  <MenuItem Header="{x:Static res:Strings.FromExcel}" Command="{Binding CreatePdfCommand}" CommandParameter="excel" />
-                  <MenuItem Header="{x:Static res:Strings.FromImages}" Command="{Binding CreatePdfCommand}" CommandParameter="images"
-                            ToolTip.Tip="{x:Static res:Strings.FromImagesTip}" />
-                </MenuFlyout>
-              </DropDownButton.Flyout>
-            </DropDownButton>
-          </StackPanel>
-          <StackPanel Classes="group" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
-                      IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
-            <Button Content="{x:Static res:Strings.Save}" Command="{Binding SaveCommand}" ToolTip.Tip="{x:Static res:Strings.SaveTip}" />
-            <Button Content="{x:Static res:Strings.SaveAs}" Command="{Binding SaveAsCommand}" />
-            <Button Content="{x:Static res:Strings.Print}" Command="{Binding PrintCommand}" ToolTip.Tip="{x:Static res:Strings.PrintTip}" />
-            <Separator Classes="v" />
-            <Button Content="{x:Static res:Strings.Undo}" Command="{Binding UndoCommand}" ToolTip.Tip="{x:Static res:Strings.UndoTip}" />
-            <Button Content="{x:Static res:Strings.Redo}" Command="{Binding RedoCommand}" ToolTip.Tip="{x:Static res:Strings.RedoTip}" />
-            <Separator Classes="v" />
-            <ToggleButton Content="{x:Static res:Strings.SelectText}" IsChecked="{Binding IsSelectTool}" />
-            <ToggleButton Content="{x:Static res:Strings.Hand}" IsChecked="{Binding IsHandTool}" ToolTip.Tip="{x:Static res:Strings.HandTip}" />
-            <ToggleButton Content="{x:Static res:Strings.EditText}" IsChecked="{Binding IsEditTool}" ToolTip.Tip="{x:Static res:Strings.EditTextTip}" />
-            <Button Content="{x:Static res:Strings.CopyText}" Command="{Binding CopyTextCommand}" />
-            <Separator Classes="v" />
-            <TextBox x:Name="SearchBox" Width="200" PlaceholderText="{x:Static res:Strings.SearchPlaceholder}" Text="{Binding SearchText}"
-                     ToolTip.Tip="{x:Static res:Strings.SearchTip}">
-              <TextBox.KeyBindings>
-                <KeyBinding Gesture="Enter" Command="{Binding FindNextCommand}" />
-                <KeyBinding Gesture="Shift+Enter" Command="{Binding FindPreviousCommand}" />
-                <KeyBinding Gesture="Escape" Command="{Binding ClearSearchCommand}" />
-              </TextBox.KeyBindings>
-            </TextBox>
-            <Button Content="&#x2191;" Command="{Binding FindPreviousCommand}" ToolTip.Tip="{x:Static res:Strings.FindPrevious}" />
-            <Button Content="&#x2193;" Command="{Binding FindNextCommand}" ToolTip.Tip="{x:Static res:Strings.FindNext}" />
-            <TextBlock Text="{Binding SearchStatus}" VerticalAlignment="Center" Margin="6,0" />
-          </StackPanel>
+        <StackPanel Orientation="Horizontal" Height="82">
+          <Border Classes="rgroup">
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Bottom" Classes="rcaption" Text="{x:Static res:Strings.GroupFile}" />
+              <StackPanel Classes="buttons">
+              <Button Classes="rb" Command="{Binding OpenCommand}" ToolTip.Tip="{x:Static res:Strings.OpenTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.Open}" Text="{x:Static res:Strings.OpenPdf}" Orientation="Vertical" />
+              </Button>
+              <DropDownButton Classes="rb" ToolTip.Tip="{x:Static res:Strings.CreatePdfTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.Create}" Text="{x:Static res:Strings.CreatePdf}" Orientation="Vertical" />
+                <DropDownButton.Flyout>
+                  <MenuFlyout>
+                    <MenuItem Header="{x:Static res:Strings.FromWord}" Command="{Binding CreatePdfCommand}" CommandParameter="word" />
+                    <MenuItem Header="{x:Static res:Strings.FromPowerPoint}" Command="{Binding CreatePdfCommand}" CommandParameter="powerpoint" />
+                    <MenuItem Header="{x:Static res:Strings.FromExcel}" Command="{Binding CreatePdfCommand}" CommandParameter="excel" />
+                    <MenuItem Header="{x:Static res:Strings.FromImages}" Command="{Binding CreatePdfCommand}" CommandParameter="images"
+                              ToolTip.Tip="{x:Static res:Strings.FromImagesTip}" />
+                  </MenuFlyout>
+                </DropDownButton.Flyout>
+              </DropDownButton>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+          <Border Classes="rgroup">
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Bottom" Classes="rcaption" Text="{x:Static res:Strings.GroupDocument}" />
+              <StackPanel Classes="buttons" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
+                    IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
+              <Button Classes="rb" Command="{Binding SaveCommand}" ToolTip.Tip="{x:Static res:Strings.SaveTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.Save}" Text="{x:Static res:Strings.Save}" Orientation="Vertical" />
+              </Button>
+              <Button Classes="rb" Command="{Binding SaveAsCommand}">
+                <v:IconLabel Icon="{x:Static v:Icons.SaveAs}" Text="{x:Static res:Strings.SaveAs}" Orientation="Vertical" />
+              </Button>
+              <Button Classes="rb" Command="{Binding PrintCommand}" ToolTip.Tip="{x:Static res:Strings.PrintTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.Print}" Text="{x:Static res:Strings.Print}" Orientation="Vertical" />
+              </Button>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+          <Border Classes="rgroup">
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Bottom" Classes="rcaption" Text="{x:Static res:Strings.GroupHistory}" />
+              <StackPanel Classes="buttons" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
+                    IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
+              <Button Classes="rb" Command="{Binding UndoCommand}" ToolTip.Tip="{x:Static res:Strings.UndoTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.Undo}" Text="{x:Static res:Strings.Undo}" Orientation="Vertical" />
+              </Button>
+              <Button Classes="rb" Command="{Binding RedoCommand}" ToolTip.Tip="{x:Static res:Strings.RedoTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.Redo}" Text="{x:Static res:Strings.Redo}" Orientation="Vertical" />
+              </Button>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+          <Border Classes="rgroup">
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Bottom" Classes="rcaption" Text="{x:Static res:Strings.GroupTools}" />
+              <StackPanel Classes="buttons" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
+                    IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
+              <ToggleButton Classes="rb" IsChecked="{Binding IsSelectTool}">
+                <v:IconLabel Icon="{x:Static v:Icons.SelectText}" Text="{x:Static res:Strings.SelectText}" Orientation="Vertical" />
+              </ToggleButton>
+              <ToggleButton Classes="rb" IsChecked="{Binding IsHandTool}" ToolTip.Tip="{x:Static res:Strings.HandTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.Hand}" Text="{x:Static res:Strings.Hand}" Orientation="Vertical" />
+              </ToggleButton>
+              <ToggleButton Classes="rb" IsChecked="{Binding IsEditTool}" ToolTip.Tip="{x:Static res:Strings.EditTextTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.EditText}" Text="{x:Static res:Strings.EditText}" Orientation="Vertical" />
+              </ToggleButton>
+              <Button Classes="rb" Command="{Binding CopyTextCommand}">
+                <v:IconLabel Icon="{x:Static v:Icons.Copy}" Text="{x:Static res:Strings.CopyText}" Orientation="Vertical" />
+              </Button>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+          <Border Classes="rgroup">
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Bottom" Classes="rcaption" Text="{x:Static res:Strings.GroupFind}" />
+              <StackPanel Classes="buttons" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
+                    IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
+              <StackPanel Spacing="4" VerticalAlignment="Center">
+                <TextBox x:Name="SearchBox" Width="210" PlaceholderText="{x:Static res:Strings.SearchPlaceholder}" Text="{Binding SearchText}"
+                         ToolTip.Tip="{x:Static res:Strings.SearchTip}">
+                  <TextBox.KeyBindings>
+                    <KeyBinding Gesture="Enter" Command="{Binding FindNextCommand}" />
+                    <KeyBinding Gesture="Shift+Enter" Command="{Binding FindPreviousCommand}" />
+                    <KeyBinding Gesture="Escape" Command="{Binding ClearSearchCommand}" />
+                  </TextBox.KeyBindings>
+                </TextBox>
+                <StackPanel Orientation="Horizontal" Spacing="2">
+                  <Button Classes="small" Command="{Binding FindPreviousCommand}" ToolTip.Tip="{x:Static res:Strings.FindPrevious}">
+                    <v:IconLabel Icon="{x:Static v:Icons.Up}" IconSize="16" />
+                  </Button>
+                  <Button Classes="small" Command="{Binding FindNextCommand}" ToolTip.Tip="{x:Static res:Strings.FindNext}">
+                    <v:IconLabel Icon="{x:Static v:Icons.Down}" IconSize="16" />
+                  </Button>
+                  <TextBlock Text="{Binding SearchStatus}" VerticalAlignment="Center" Margin="6,0" FontSize="12" Opacity="0.8" />
+                </StackPanel>
+              </StackPanel>
+              </StackPanel>
+            </DockPanel>
+          </Border>
         </StackPanel>
       </TabItem>
 
       <TabItem Header="{x:Static res:Strings.TabPages}">
-        <StackPanel Orientation="Horizontal">
-          <StackPanel Classes="group" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
-                      IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
-            <Button Content="{x:Static res:Strings.RotateLeft}" Command="{Binding RotateLeftCommand}" ToolTip.Tip="{x:Static res:Strings.RotateLeftTip}" />
-            <Button Content="{x:Static res:Strings.RotateRight}" Command="{Binding RotateRightCommand}" ToolTip.Tip="{x:Static res:Strings.RotateRightTip}" />
-            <Button Content="{x:Static res:Strings.DeletePage}" Command="{Binding DeleteCommand}" />
-            <Button Content="{x:Static res:Strings.MoveUp}" Command="{Binding MoveUpCommand}" />
-            <Button Content="{x:Static res:Strings.MoveDown}" Command="{Binding MoveDownCommand}" />
-            <Button Content="{x:Static res:Strings.DuplicatePage}" Command="{Binding DuplicateCommand}" />
-            <Separator Classes="v" />
-            <Button Content="{x:Static res:Strings.InsertPdf}" Command="{Binding InsertCommand}" />
-            <Button Content="{x:Static res:Strings.Extract}" Command="{Binding ExtractCommand}" />
-            <Button Content="{x:Static res:Strings.SplitPdf}" Command="{Binding SplitCommand}" />
-          </StackPanel>
-          <StackPanel Classes="group">
-            <Separator Classes="v" />
-            <Button Content="{x:Static res:Strings.CombineFiles}" Command="{Binding MergeCommand}" ToolTip.Tip="{x:Static res:Strings.CombineTip}" />
-          </StackPanel>
+        <StackPanel Orientation="Horizontal" Height="82">
+          <Border Classes="rgroup">
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Bottom" Classes="rcaption" Text="{x:Static res:Strings.GroupPage}" />
+              <StackPanel Classes="buttons" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
+                    IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
+              <Button Classes="rb" Command="{Binding RotateLeftCommand}" ToolTip.Tip="{x:Static res:Strings.RotateLeftTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.RotateLeft}" Text="{x:Static res:Strings.RotateLeft}" Orientation="Vertical" />
+              </Button>
+              <Button Classes="rb" Command="{Binding RotateRightCommand}" ToolTip.Tip="{x:Static res:Strings.RotateRightTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.RotateRight}" Text="{x:Static res:Strings.RotateRight}" Orientation="Vertical" />
+              </Button>
+              <Button Classes="rb" Command="{Binding DeleteCommand}">
+                <v:IconLabel Icon="{x:Static v:Icons.Delete}" Text="{x:Static res:Strings.DeletePage}" Orientation="Vertical" />
+              </Button>
+              <Button Classes="rb" Command="{Binding MoveUpCommand}">
+                <v:IconLabel Icon="{x:Static v:Icons.MoveUp}" Text="{x:Static res:Strings.MoveUp}" Orientation="Vertical" />
+              </Button>
+              <Button Classes="rb" Command="{Binding MoveDownCommand}">
+                <v:IconLabel Icon="{x:Static v:Icons.MoveDown}" Text="{x:Static res:Strings.MoveDown}" Orientation="Vertical" />
+              </Button>
+              <Button Classes="rb" Command="{Binding DuplicateCommand}">
+                <v:IconLabel Icon="{x:Static v:Icons.Duplicate}" Text="{x:Static res:Strings.DuplicatePage}" Orientation="Vertical" />
+              </Button>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+          <Border Classes="rgroup">
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Bottom" Classes="rcaption" Text="{x:Static res:Strings.GroupDocument}" />
+              <StackPanel Classes="buttons" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
+                    IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
+              <Button Classes="rb" Command="{Binding InsertCommand}">
+                <v:IconLabel Icon="{x:Static v:Icons.Insert}" Text="{x:Static res:Strings.InsertPdf}" Orientation="Vertical" />
+              </Button>
+              <Button Classes="rb" Command="{Binding ExtractCommand}">
+                <v:IconLabel Icon="{x:Static v:Icons.Extract}" Text="{x:Static res:Strings.Extract}" Orientation="Vertical" />
+              </Button>
+              <Button Classes="rb" Command="{Binding SplitCommand}">
+                <v:IconLabel Icon="{x:Static v:Icons.Split}" Text="{x:Static res:Strings.SplitPdf}" Orientation="Vertical" />
+              </Button>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+          <Border Classes="rgroup">
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Bottom" Classes="rcaption" Text="{x:Static res:Strings.CombineFiles}" />
+              <StackPanel Classes="buttons">
+              <Button Classes="rb" Command="{Binding MergeCommand}" ToolTip.Tip="{x:Static res:Strings.CombineTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.Combine}" Text="{x:Static res:Strings.CombineFiles}" Orientation="Vertical" />
+              </Button>
+              </StackPanel>
+            </DockPanel>
+          </Border>
         </StackPanel>
       </TabItem>
 
       <TabItem Header="{x:Static res:Strings.TabConvert}">
-        <StackPanel x:Name="ConvertPanel" Classes="group" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
+        <StackPanel Orientation="Horizontal" Height="82">
+          <Border Classes="rgroup">
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Bottom" Classes="rcaption" Text="{x:Static res:Strings.GroupConvertTo}" />
+              <StackPanel Classes="buttons" x:Name="ConvertPanel" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
                     IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
-          <Button Content="{x:Static res:Strings.ConvertToWord}" Command="{Binding ConvertToWordCommand}" ToolTip.Tip="{x:Static res:Strings.ConvertToWordTip}" />
-          <Button Content="{x:Static res:Strings.ConvertToPowerPoint}" Command="{Binding ConvertToPowerPointCommand}" ToolTip.Tip="{x:Static res:Strings.ConvertToPowerPointTip}" />
-          <Button Content="{x:Static res:Strings.ConvertToExcel}" Command="{Binding ConvertToExcelCommand}" ToolTip.Tip="{x:Static res:Strings.ConvertToExcelTip}" />
-          <Button Content="{x:Static res:Strings.ConvertToImages}" Command="{Binding ConvertToImagesCommand}" ToolTip.Tip="{x:Static res:Strings.ConvertToImagesTip}" />
+              <Button Classes="rb" Command="{Binding ConvertToWordCommand}" ToolTip.Tip="{x:Static res:Strings.ConvertToWordTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.Word}" Text="{x:Static res:Strings.ConvertToWord}" Orientation="Vertical" IconBrush="#2B579A" />
+              </Button>
+              <Button Classes="rb" Command="{Binding ConvertToPowerPointCommand}" ToolTip.Tip="{x:Static res:Strings.ConvertToPowerPointTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.PowerPoint}" Text="{x:Static res:Strings.ConvertToPowerPoint}" Orientation="Vertical" IconBrush="#C43E1C" />
+              </Button>
+              <Button Classes="rb" Command="{Binding ConvertToExcelCommand}" ToolTip.Tip="{x:Static res:Strings.ConvertToExcelTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.Excel}" Text="{x:Static res:Strings.ConvertToExcel}" Orientation="Vertical" IconBrush="#217346" />
+              </Button>
+              <Button Classes="rb" Command="{Binding ConvertToImagesCommand}" ToolTip.Tip="{x:Static res:Strings.ConvertToImagesTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.Images}" Text="{x:Static res:Strings.ConvertToImages}" Orientation="Vertical" />
+              </Button>
+              </StackPanel>
+            </DockPanel>
+          </Border>
         </StackPanel>
       </TabItem>
 
       <TabItem Header="{x:Static res:Strings.TabProtect}">
-        <StackPanel Classes="group" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
+        <StackPanel Orientation="Horizontal" Height="82">
+          <Border Classes="rgroup">
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Bottom" Classes="rcaption" Text="{x:Static res:Strings.GroupSecurity}" />
+              <StackPanel Classes="buttons" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
                     IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
-          <Button Content="{x:Static res:Strings.PasswordSecurity}" Command="{Binding PasswordSecurityCommand}" ToolTip.Tip="{x:Static res:Strings.PasswordSecurityTip}" />
-          <Button Content="{x:Static res:Strings.RemovePassword}" Command="{Binding RemovePasswordCommand}" />
-          <Separator Classes="v" />
-          <Button Content="{x:Static res:Strings.AddWatermark}" Command="{Binding WatermarkCommand}" ToolTip.Tip="{x:Static res:Strings.WatermarkTip}" />
-          <Button Content="{x:Static res:Strings.RemoveWatermark}" Command="{Binding RemoveWatermarkCommand}" />
+              <Button Classes="rb" Command="{Binding PasswordSecurityCommand}" ToolTip.Tip="{x:Static res:Strings.PasswordSecurityTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.Lock}" Text="{x:Static res:Strings.PasswordSecurity}" Orientation="Vertical" />
+              </Button>
+              <Button Classes="rb" Command="{Binding RemovePasswordCommand}">
+                <v:IconLabel Icon="{x:Static v:Icons.Unlock}" Text="{x:Static res:Strings.RemovePassword}" Orientation="Vertical" />
+              </Button>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+          <Border Classes="rgroup">
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Bottom" Classes="rcaption" Text="{x:Static res:Strings.GroupWatermark}" />
+              <StackPanel Classes="buttons" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
+                    IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
+              <Button Classes="rb" Command="{Binding WatermarkCommand}" ToolTip.Tip="{x:Static res:Strings.WatermarkTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.Watermark}" Text="{x:Static res:Strings.AddWatermark}" Orientation="Vertical" />
+              </Button>
+              <Button Classes="rb" Command="{Binding RemoveWatermarkCommand}">
+                <v:IconLabel Icon="{x:Static v:Icons.RemoveWatermark}" Text="{x:Static res:Strings.RemoveWatermark}" Orientation="Vertical" />
+              </Button>
+              </StackPanel>
+            </DockPanel>
+          </Border>
         </StackPanel>
       </TabItem>
 
       <TabItem Header="{x:Static res:Strings.TabView}">
-        <StackPanel Classes="group" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
+        <StackPanel Orientation="Horizontal" Height="82">
+          <Border Classes="rgroup">
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Bottom" Classes="rcaption" Text="{x:Static res:Strings.GroupZoom}" />
+              <StackPanel Classes="buttons" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
                     IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
-          <Button Content="&#x2212;" Command="{Binding ZoomOutCommand}" ToolTip.Tip="{x:Static res:Strings.ZoomOut}" />
-          <Button Content="{Binding ZoomLabel, FallbackValue='100 %'}" Command="{Binding ActualSizeCommand}" MinWidth="64" ToolTip.Tip="{x:Static res:Strings.ActualSize}" />
-          <Button Content="+" Command="{Binding ZoomInCommand}" ToolTip.Tip="{x:Static res:Strings.ZoomIn}" />
-          <Button Content="{x:Static res:Strings.FitWidth}" Command="{Binding FitWidthCommand}" />
-          <Button Content="{x:Static res:Strings.FitPage}" Command="{Binding FitPageCommand}" />
-          <Separator Classes="v" />
-          <ToggleButton Content="{x:Static res:Strings.Thumbnails}" IsChecked="{Binding ThumbnailsVisible}" />
-          <Button Content="{x:Static res:Strings.SmallerThumbnails}" Command="{Binding SmallerThumbnailsCommand}" />
-          <Button Content="{x:Static res:Strings.LargerThumbnails}" Command="{Binding LargerThumbnailsCommand}" />
-          <Separator Classes="v" />
-          <Button Content="{x:Static res:Strings.Presentation}" Command="{Binding PresentationCommand}" ToolTip.Tip="{x:Static res:Strings.PresentationTip}" />
+              <Button Classes="rb" Command="{Binding ZoomOutCommand}">
+                <v:IconLabel Icon="{x:Static v:Icons.ZoomOut}" Text="{x:Static res:Strings.ZoomOut}" Orientation="Vertical" />
+              </Button>
+              <Button Classes="rb" Command="{Binding ActualSizeCommand}" ToolTip.Tip="{x:Static res:Strings.ActualSize}">
+                <StackPanel Spacing="3">
+                  <TextBlock Text="{Binding ZoomLabel, FallbackValue='100 %'}" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" Height="22" />
+                  <TextBlock Text="{x:Static res:Strings.ActualSize}" HorizontalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <Button Classes="rb" Command="{Binding ZoomInCommand}">
+                <v:IconLabel Icon="{x:Static v:Icons.ZoomIn}" Text="{x:Static res:Strings.ZoomIn}" Orientation="Vertical" />
+              </Button>
+              <Button Classes="rb" Command="{Binding FitWidthCommand}">
+                <v:IconLabel Icon="{x:Static v:Icons.FitWidth}" Text="{x:Static res:Strings.FitWidth}" Orientation="Vertical" />
+              </Button>
+              <Button Classes="rb" Command="{Binding FitPageCommand}">
+                <v:IconLabel Icon="{x:Static v:Icons.FitPage}" Text="{x:Static res:Strings.FitPage}" Orientation="Vertical" />
+              </Button>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+          <Border Classes="rgroup">
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Bottom" Classes="rcaption" Text="{x:Static res:Strings.GroupPanels}" />
+              <StackPanel Classes="buttons" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
+                    IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
+              <ToggleButton Classes="rb" IsChecked="{Binding ThumbnailsVisible}">
+                <v:IconLabel Icon="{x:Static v:Icons.Thumbnails}" Text="{x:Static res:Strings.Thumbnails}" Orientation="Vertical" />
+              </ToggleButton>
+              <Button Classes="rb" Command="{Binding SmallerThumbnailsCommand}">
+                <v:IconLabel Icon="{x:Static v:Icons.Smaller}" Text="{x:Static res:Strings.SmallerThumbnails}" Orientation="Vertical" />
+              </Button>
+              <Button Classes="rb" Command="{Binding LargerThumbnailsCommand}">
+                <v:IconLabel Icon="{x:Static v:Icons.Larger}" Text="{x:Static res:Strings.LargerThumbnails}" Orientation="Vertical" />
+              </Button>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+          <Border Classes="rgroup">
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Bottom" Classes="rcaption" Text="{x:Static res:Strings.GroupShow}" />
+              <StackPanel Classes="buttons" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
+                    IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
+              <Button Classes="rb" Command="{Binding PresentationCommand}" ToolTip.Tip="{x:Static res:Strings.PresentationTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.Presentation}" Text="{x:Static res:Strings.Presentation}" Orientation="Vertical" />
+              </Button>
+              </StackPanel>
+            </DockPanel>
+          </Border>
         </StackPanel>
       </TabItem>
     </TabControl>
 
-    <!-- Status bar -->
-    <Border DockPanel.Dock="Bottom" Padding="8,3" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+    <!-- Status bar: message, progress, page navigation and zoom -->
+    <Border DockPanel.Dock="Bottom" Padding="8,2" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
+            Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
       <DockPanel>
         <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.UpdateInstall}" Command="{Binding InstallUpdateCommand}"
-                IsVisible="{Binding IsUpdateAvailable}" Margin="8,0,0,0" />
-        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" DataContext="{Binding SelectedDocument}"
+                IsVisible="{Binding IsUpdateAvailable}" Margin="8,0,0,0" Classes="accent" />
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4" DataContext="{Binding SelectedDocument}"
                     x:DataType="vm:DocumentViewModel" IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
           <ProgressBar Width="120" Minimum="0" Maximum="1" Value="{Binding Progress}" IsVisible="{Binding IsBusy}" VerticalAlignment="Center" />
-          <Button Content="{x:Static res:Strings.Cancel}" Command="{Binding CancelOperationCommand}" IsVisible="{Binding IsBusy}" Padding="8,0" />
-          <Button Content="&#x2039;" Command="{Binding PreviousPageCommand}" Padding="8,0" ToolTip.Tip="{x:Static res:Strings.PreviousPage}" />
-          <TextBox x:Name="PageBox" Text="{Binding PageLabel, Mode=OneWay}" MinWidth="80" TextAlignment="Center" Padding="4,2"
-                   ToolTip.Tip="{x:Static res:Strings.GoToPageTip}" />
-          <Button Content="&#x203A;" Command="{Binding NextPageCommand}" Padding="8,0" ToolTip.Tip="{x:Static res:Strings.NextPage}" />
-          <TextBlock Text="{Binding ZoomLabel}" VerticalAlignment="Center" MinWidth="48" />
+          <Button Content="{x:Static res:Strings.Cancel}" Command="{Binding CancelOperationCommand}" IsVisible="{Binding IsBusy}" Padding="8,2" />
+          <Button Classes="small" Command="{Binding PreviousPageCommand}" ToolTip.Tip="{x:Static res:Strings.PreviousPage}">
+            <v:IconLabel Icon="{x:Static v:Icons.Previous}" IconSize="16" />
+          </Button>
+          <TextBox x:Name="PageBox" Text="{Binding PageLabel, Mode=OneWay}" MinWidth="80" TextAlignment="Center" Padding="4,2" MinHeight="26"
+                   VerticalAlignment="Center" ToolTip.Tip="{x:Static res:Strings.GoToPageTip}" />
+          <Button Classes="small" Command="{Binding NextPageCommand}" ToolTip.Tip="{x:Static res:Strings.NextPage}">
+            <v:IconLabel Icon="{x:Static v:Icons.Next}" IconSize="16" />
+          </Button>
+          <Border Width="1" Height="18" Margin="6,0" Background="{DynamicResource SystemControlForegroundBaseLowBrush}" />
+          <Button Classes="small" Command="{Binding ZoomOutCommand}" ToolTip.Tip="{x:Static res:Strings.ZoomOut}">
+            <v:IconLabel Icon="{x:Static v:Icons.ZoomOut}" IconSize="16" />
+          </Button>
+          <TextBlock Text="{Binding ZoomLabel}" VerticalAlignment="Center" MinWidth="44" TextAlignment="Center" />
+          <Button Classes="small" Command="{Binding ZoomInCommand}" ToolTip.Tip="{x:Static res:Strings.ZoomIn}">
+            <v:IconLabel Icon="{x:Static v:Icons.ZoomIn}" IconSize="16" />
+          </Button>
+          <Button Classes="small" Command="{Binding FitWidthCommand}" ToolTip.Tip="{x:Static res:Strings.FitWidth}">
+            <v:IconLabel Icon="{x:Static v:Icons.FitWidth}" IconSize="16" />
+          </Button>
+          <Button Classes="small" Command="{Binding FitPageCommand}" ToolTip.Tip="{x:Static res:Strings.FitPage}">
+            <v:IconLabel Icon="{x:Static v:Icons.FitPage}" IconSize="16" />
+          </Button>
         </StackPanel>
-        <TextBlock x:Name="StatusText" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        <TextBlock x:Name="StatusText" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontSize="12" />
       </DockPanel>
     </Border>
 
@@ -229,10 +453,12 @@
         <TabControl.ItemTemplate>
           <DataTemplate x:DataType="vm:DocumentViewModel">
             <StackPanel Orientation="Horizontal" Spacing="6" ToolTip.Tip="{Binding FilePath}">
+              <v:IconLabel Icon="{x:Static v:Icons.File}" IconSize="16" IconBrush="{StaticResource BrandRedBrush}" VerticalAlignment="Center" />
               <TextBlock Text="{Binding Header}" VerticalAlignment="Center" FontSize="13" />
-              <Button Content="&#x2715;" Padding="4,0" FontSize="11" Background="Transparent" BorderThickness="0"
-                      Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CloseTabCommand}" CommandParameter="{Binding}"
-                      ToolTip.Tip="{x:Static res:Strings.CloseDocument}" />
+              <Button Classes="small" Padding="3" Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CloseTabCommand}"
+                      CommandParameter="{Binding}" ToolTip.Tip="{x:Static res:Strings.CloseDocument}">
+                <v:IconLabel Icon="{x:Static v:Icons.Close}" IconSize="12" />
+              </Button>
             </StackPanel>
           </DataTemplate>
         </TabControl.ItemTemplate>
@@ -244,43 +470,77 @@
       </TabControl>
 
       <!-- Start page -->
-      <Grid IsVisible="{Binding ShowStartPage}" ColumnDefinitions="*,2*" Margin="32">
-        <StackPanel Grid.Column="0" Spacing="12" Margin="0,0,32,0">
-          <TextBlock Text="{x:Static res:Strings.WelcomeTitle}" FontSize="26" FontWeight="SemiBold" />
-          <TextBlock Text="{x:Static res:Strings.WelcomeSubtitle}" Opacity="0.75" TextWrapping="Wrap" />
-          <Button Content="{x:Static res:Strings.OpenPdf}" Command="{Binding OpenCommand}" Classes="accent" Padding="16,8" />
-          <Button Content="{x:Static res:Strings.CombineFiles}" Command="{Binding MergeCommand}" Padding="16,8" />
-          <Button Content="{x:Static res:Strings.CreatePdf}" Command="{Binding CreatePdfCommand}" Padding="16,8"
-                  ToolTip.Tip="{x:Static res:Strings.CreatePdfTip}" />
-          <TextBlock Text="{x:Static res:Strings.EmptyHint}" Opacity="0.6" TextWrapping="Wrap" Margin="0,12,0,0" />
-        </StackPanel>
-        <DockPanel Grid.Column="1">
-          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-            <ToggleButton DockPanel.Dock="Right" Content="{x:Static res:Strings.SortByName}" IsChecked="{Binding SortRecentByName}" Margin="8,0,0,0" />
-            <TextBox DockPanel.Dock="Right" Width="220" PlaceholderText="{x:Static res:Strings.SearchRecent}" Text="{Binding RecentFilter}" />
-            <TextBlock Text="{x:Static res:Strings.RecentDocuments}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
+      <ScrollViewer IsVisible="{Binding ShowStartPage}" HorizontalScrollBarVisibility="Disabled"
+                    Background="{DynamicResource SystemControlBackgroundAltHighBrush}">
+        <StackPanel MaxWidth="980" Margin="40,32" Spacing="28">
+          <StackPanel Orientation="Horizontal" Spacing="18">
+            <Image Source="{StaticResource Logo}" Width="72" Height="72" />
+            <StackPanel VerticalAlignment="Center" Spacing="4">
+              <TextBlock Text="{x:Static res:Strings.WelcomeTitle}" FontSize="28" FontWeight="SemiBold" />
+              <TextBlock Text="{x:Static res:Strings.WelcomeSubtitle}" Opacity="0.7" TextWrapping="Wrap" />
+            </StackPanel>
+          </StackPanel>
+
+          <WrapPanel Orientation="Horizontal" ItemSpacing="16" LineSpacing="16">
+            <Button Classes="card accent" Command="{Binding OpenCommand}" ToolTip.Tip="{x:Static res:Strings.OpenTip}">
+              <StackPanel Spacing="8">
+                <v:IconLabel Icon="{x:Static v:Icons.Open}" IconSize="28" HorizontalAlignment="Left" />
+                <TextBlock Text="{x:Static res:Strings.OpenPdf}" FontWeight="SemiBold" FontSize="15" />
+                <TextBlock Text="{x:Static res:Strings.StartOpenHint}" FontSize="12" Opacity="0.85" TextWrapping="Wrap" />
+              </StackPanel>
+            </Button>
+            <Button Classes="card" Command="{Binding CreatePdfCommand}" ToolTip.Tip="{x:Static res:Strings.CreatePdfTip}">
+              <StackPanel Spacing="8">
+                <v:IconLabel Icon="{x:Static v:Icons.Create}" IconSize="28" IconBrush="{StaticResource BrandRedBrush}" HorizontalAlignment="Left" />
+                <TextBlock Text="{x:Static res:Strings.CreatePdf}" FontWeight="SemiBold" FontSize="15" />
+                <TextBlock Text="{x:Static res:Strings.StartCreateHint}" FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
+              </StackPanel>
+            </Button>
+            <Button Classes="card" Command="{Binding MergeCommand}" ToolTip.Tip="{x:Static res:Strings.CombineTip}">
+              <StackPanel Spacing="8">
+                <v:IconLabel Icon="{x:Static v:Icons.Combine}" IconSize="28" IconBrush="{StaticResource BrandRedBrush}" HorizontalAlignment="Left" />
+                <TextBlock Text="{x:Static res:Strings.CombineFiles}" FontWeight="SemiBold" FontSize="15" />
+                <TextBlock Text="{x:Static res:Strings.StartCombineHint}" FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
+              </StackPanel>
+            </Button>
+          </WrapPanel>
+
+          <DockPanel>
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+              <ToggleButton DockPanel.Dock="Right" Content="{x:Static res:Strings.SortByName}" IsChecked="{Binding SortRecentByName}" Margin="8,0,0,0" />
+              <TextBox DockPanel.Dock="Right" Width="240" PlaceholderText="{x:Static res:Strings.SearchRecent}" Text="{Binding RecentFilter}" />
+              <TextBlock Text="{x:Static res:Strings.RecentDocuments}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
+            </DockPanel>
+            <TextBlock DockPanel.Dock="Bottom" Text="{x:Static res:Strings.EmptyHint}" Opacity="0.6" TextWrapping="Wrap" Margin="0,12,0,0" />
+            <Border CornerRadius="10" BorderThickness="1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}" ClipToBounds="True">
+              <Panel>
+                <TextBlock Text="{x:Static res:Strings.NoRecent}" Opacity="0.6" Margin="16" IsVisible="{Binding !Recent.Count}" />
+                <ListBox ItemsSource="{Binding Recent}" x:Name="RecentList" Background="Transparent">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:RecentItemViewModel">
+                      <DockPanel ToolTip.Tip="{Binding Path}" Background="Transparent">
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding When}" Opacity="0.6" VerticalAlignment="Center" Margin="12,0,0,0" FontSize="12" />
+                        <v:IconLabel DockPanel.Dock="Left" Icon="{x:Static v:Icons.File}" IconSize="26" IconBrush="{StaticResource BrandRedBrush}"
+                                     VerticalAlignment="Center" Margin="0,0,12,0" />
+                        <StackPanel VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Text="{Binding Folder}" Opacity="0.6" FontSize="12" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <DockPanel.ContextMenu>
+                          <ContextMenu>
+                            <MenuItem Header="{x:Static res:Strings.RemoveFromList}"
+                                      Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RemoveRecentCommand}" CommandParameter="{Binding}" />
+                          </ContextMenu>
+                        </DockPanel.ContextMenu>
+                      </DockPanel>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </Panel>
+            </Border>
           </DockPanel>
-          <ListBox ItemsSource="{Binding Recent}" x:Name="RecentList" Background="Transparent">
-            <ListBox.ItemTemplate>
-              <DataTemplate x:DataType="vm:RecentItemViewModel">
-                <DockPanel ToolTip.Tip="{Binding Path}" Background="Transparent">
-                  <TextBlock DockPanel.Dock="Right" Text="{Binding When}" Opacity="0.6" VerticalAlignment="Center" Margin="12,0,0,0" />
-                  <StackPanel>
-                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
-                    <TextBlock Text="{Binding Folder}" Opacity="0.6" FontSize="12" TextTrimming="CharacterEllipsis" />
-                  </StackPanel>
-                  <DockPanel.ContextMenu>
-                    <ContextMenu>
-                      <MenuItem Header="{x:Static res:Strings.RemoveFromList}"
-                                Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RemoveRecentCommand}" CommandParameter="{Binding}" />
-                    </ContextMenu>
-                  </DockPanel.ContextMenu>
-                </DockPanel>
-              </DataTemplate>
-            </ListBox.ItemTemplate>
-          </ListBox>
-        </DockPanel>
-      </Grid>
+        </StackPanel>
+      </ScrollViewer>
     </Panel>
   </DockPanel>
 </Window>

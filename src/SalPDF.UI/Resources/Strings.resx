@@ -254,4 +254,21 @@
   <data name="MoveUpText" xml:space="preserve"><value>Move up</value></data>
   <data name="MoveDownText" xml:space="preserve"><value>Move down</value></data>
   <data name="ScanToText" xml:space="preserve"><value>Scanned pages are read with OCR (Indonesian and English).</value></data>
+  <data name="GroupFile" xml:space="preserve"><value>File</value></data>
+  <data name="GroupHistory" xml:space="preserve"><value>History</value></data>
+  <data name="GroupTools" xml:space="preserve"><value>Tools</value></data>
+  <data name="GroupFind" xml:space="preserve"><value>Find</value></data>
+  <data name="GroupPage" xml:space="preserve"><value>Page</value></data>
+  <data name="GroupDocument" xml:space="preserve"><value>Document</value></data>
+  <data name="GroupConvertTo" xml:space="preserve"><value>Convert PDF to</value></data>
+  <data name="GroupSecurity" xml:space="preserve"><value>Security</value></data>
+  <data name="GroupWatermark" xml:space="preserve"><value>Watermark</value></data>
+  <data name="GroupZoom" xml:space="preserve"><value>Zoom</value></data>
+  <data name="GroupPanels" xml:space="preserve"><value>Panels</value></data>
+  <data name="GroupShow" xml:space="preserve"><value>Show</value></data>
+  <data name="StartOpenHint" xml:space="preserve"><value>Open a PDF from your computer</value></data>
+  <data name="StartCreateHint" xml:space="preserve"><value>From Word, PowerPoint, Excel or images</value></data>
+  <data name="StartCombineHint" xml:space="preserve"><value>Join several PDFs into one</value></data>
+  <data name="NoRecent" xml:space="preserve"><value>Documents you open appear here.</value></data>
+  <data name="AppTagline" xml:space="preserve"><value>Free PDF editor and converter</value></data>
 </root>
