@@ -85,6 +85,31 @@ jobs:
       - name: Run benchmark
         run: dotnet run --project tests/SalPDF.Benchmark -c Release --no-build -- run
 
+      # The base branch's own code over this PR's corpus gives the "baseline" panel of the side-by-side renders and a
+      # baseline → now diff. Advisory only: skipped when the base has no benchmark that saves candidates or another
+      # native shim, and a failure here never fails the gate.
+      - name: Run the base branch (for the renders)
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          base="$RUNNER_TEMP/base"
+          git worktree add --detach "$base" "$BASE_SHA"
+          if ! grep -qs CandidateFolder "$base/tests/SalPDF.Benchmark/BenchmarkRunner.cs"; then
+            echo "The base branch has no benchmark that saves candidates; the renders compare with the golden."
+            exit 0
+          fi
+          if ! diff -rq native/shim "$base/native/shim" > /dev/null; then
+            echo "The base branch has another native shim; the renders compare with the golden."
+            exit 0
+          fi
+          mkdir -p "$base/native/build" && cp -r "native/build/$RID" "$base/native/build/"
+          dotnet restore "$base/tests/SalPDF.Benchmark/SalPDF.Benchmark.csproj" --locked-mode
+          dotnet build "$base/tests/SalPDF.Benchmark/SalPDF.Benchmark.csproj" -c Release --no-restore
+          dotnet run --project "$base/tests/SalPDF.Benchmark" -c Release --no-build -- run --corpus "$GITHUB_WORKSPACE/tests/corpus" --out "$RUNNER_TEMP/base-run"
+
       - name: Gate
         env:
           APPROVED: ${{ contains(github.event.pull_request.labels.*.name, 'approved-score-decrease') }}
@@ -93,6 +118,7 @@ jobs:
           args=(gate)
           if [ -f "$RUNNER_TEMP/base-baseline.json" ]; then args+=(--base-baseline "$RUNNER_TEMP/base-baseline.json"); fi
           if [ "$APPROVED" = "true" ]; then args+=(--label-approved); fi
+          if [ -d "$RUNNER_TEMP/base-run/outputs" ]; then args+=(--base-outputs "$RUNNER_TEMP/base-run/outputs"); fi
           dotnet run --project tests/SalPDF.Benchmark -c Release --no-build -- "${args[@]}"
 
       - name: Upload report
@@ -102,5 +128,7 @@ jobs:
           name: benchmark-report
           path: |
             artifacts/benchmark/corpus/report.md
+            artifacts/benchmark/corpus/report.html
+            artifacts/benchmark/corpus/renders/
             artifacts/benchmark/corpus/results.json
           if-no-files-found: ignore
