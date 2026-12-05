@@ -372,6 +372,62 @@ internal sealed unsafe class MuPdfDocument(IntPtr handle) : IPdfDocument
         }
     }
 
+    public IPageFonts? OpenPageFonts(int pageIndex)
+    {
+        lock (_gate)
+        {
+            CheckPage(pageIndex);
+            var set = Native.PageFonts(Handle, pageIndex);
+            return set == IntPtr.Zero ? throw Error() : new PageFonts(this, set);
+        }
+    }
+
+    /// <summary>A native font set of one page; used under the document's lock.</summary>
+    private sealed class PageFonts(MuPdfDocument document, IntPtr set) : IPageFonts
+    {
+        private IntPtr _set = set;
+
+        public double? Measure(string fontName, string text, double fontSize)
+        {
+            ArgumentNullException.ThrowIfNull(fontName);
+            ArgumentNullException.ThrowIfNull(text);
+            lock (document._gate)
+            {
+                var status = Native.FontTextWidth(document.Handle, Set, fontName, text, (float)fontSize, out var width);
+                if (status == Native.NoFont) return null;
+                document.Check(status);
+                return width;
+            }
+        }
+
+        public bool TryAddText(int pageIndex, string fontName, string text, double x, double y, double fontSize, PdfColor color)
+        {
+            ArgumentNullException.ThrowIfNull(fontName);
+            ArgumentNullException.ThrowIfNull(text);
+            lock (document._gate)
+            {
+                document.CheckPage(pageIndex);
+                var status = Native.AddTextFont(document.Handle, pageIndex, Set, fontName, text, (float)x, (float)y, (float)fontSize,
+                    color.R / 255f, color.G / 255f, color.B / 255f);
+                if (status == Native.NoFont) return false;
+                document.Check(status);
+                document.Changed();
+                return true;
+            }
+        }
+
+        private IntPtr Set => _set != IntPtr.Zero ? _set : throw new ObjectDisposedException(nameof(IPageFonts));
+
+        public void Dispose()
+        {
+            lock (document._gate)
+            {
+                var set = Interlocked.Exchange(ref _set, IntPtr.Zero);
+                if (set != IntPtr.Zero && document._handle != IntPtr.Zero) Native.FontSetDrop(document._handle, set);
+            }
+        }
+    }
+
     public double MeasureText(string text, double fontSize, StandardFont font, TextStyle style)
     {
         ArgumentNullException.ThrowIfNull(text);
@@ -595,6 +651,16 @@ internal static unsafe partial class Native
     internal static partial int FlattenPage(IntPtr doc, int page, float dpi);
     [LibraryImport(Lib, EntryPoint = "salpdf_redact_mode")]
     internal static partial int RedactMode(IntPtr doc, int page, float x0, float y0, float x1, float y1, int mode);
+    internal const int NoFont = 4;
+
+    [LibraryImport(Lib, EntryPoint = "salpdf_page_fonts")] internal static partial IntPtr PageFonts(IntPtr doc, int page);
+    [LibraryImport(Lib, EntryPoint = "salpdf_fontset_drop")] internal static partial void FontSetDrop(IntPtr doc, IntPtr set);
+    [LibraryImport(Lib, EntryPoint = "salpdf_font_text_width", StringMarshalling = StringMarshalling.Utf8)]
+    internal static partial int FontTextWidth(IntPtr doc, IntPtr set, string name, string text, float size, out float width);
+    [LibraryImport(Lib, EntryPoint = "salpdf_add_text_font", StringMarshalling = StringMarshalling.Utf8)]
+    internal static partial int AddTextFont(IntPtr doc, int page, IntPtr set, string name, string text, float x, float y, float size,
+        float r, float g, float b);
+
     [LibraryImport(Lib, EntryPoint = "salpdf_add_text_styled", StringMarshalling = StringMarshalling.Utf8)]
     internal static partial int AddTextStyled(IntPtr doc, int page, string text, float x, float y, float size, float r, float g, float b,
         float opacity, float rotation, int family, int style);

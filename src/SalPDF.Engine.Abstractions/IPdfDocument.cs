@@ -62,6 +62,12 @@ public interface IPdfDocument : IDisposable
     /// <summary>Width in points of <paramref name="text"/> as the styled <see cref="AddText(int, string, double, double, double, PdfColor, double, double, StandardFont, TextStyle)"/> sets it.</summary>
     double MeasureText(string text, double fontSize, StandardFont font, TextStyle style) => throw new NotSupportedException();
 
+    /// <summary>
+    /// The embedded fonts of the text on page <paramref name="pageIndex"/>, so new text can be set in the same font as
+    /// the text it replaces. Null when the engine cannot. Open it before removing the original text.
+    /// </summary>
+    IPageFonts? OpenPageFonts(int pageIndex) => null;
+
     /// <summary>Fills a rectangle (points, page as displayed) with an opaque colour, on top of the content.</summary>
     void FillRectangle(int pageIndex, PdfRect area, PdfColor color) => throw new NotSupportedException();
 
