@@ -49,7 +49,12 @@ public static class CorpusStore
     public static BenchDocument ReadGolden(CorpusDocument document)
     {
         ArgumentNullException.ThrowIfNull(document);
-        var dir = document.GoldenDirectory;
+        return ReadBench(document.GoldenDirectory);
+    }
+
+    /// <summary>Reads a document in golden form: a corpus golden folder or a candidate saved by the benchmark run.</summary>
+    public static BenchDocument ReadBench(string dir)
+    {
         var text = File.ReadAllText(Path.Combine(dir, "text.txt")).ReplaceLineEndings("\n");
         return new BenchDocument
         {

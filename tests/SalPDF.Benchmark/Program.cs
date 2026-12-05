@@ -6,6 +6,7 @@ using SalPDF.Benchmark.Converters;
 using SalPDF.Benchmark.Corpus;
 using SalPDF.Benchmark.Gate;
 using SalPDF.Benchmark.Readers;
+using SalPDF.Benchmark.Report;
 using SalPDF.Benchmark.Scoring;
 using SalPDF.Engine;
 using SalPDF.Engine.MuPdf;
@@ -35,11 +36,15 @@ internal static class Cli
           run                        convert and score every document     [--corpus DIR] [--out DIR] [--format ir,...]
           gate                       compare results with the baseline    [--baseline F] [--results F] [--report F]
                                      [--base-baseline F] [--changelog F] [--label-approved]
+                                     [--html F] [--render changed|all|none] [--outputs DIR] [--base-outputs DIR]
           ratchet                    raise the baseline: max(old, new)   [--baseline F] [--results F]
           score                      score one output file per metric     --doc category/doc-id --file F [--format F]
 
         --corpus accepts a folder or 'public' (tests/corpus, default) / 'private' (tests/corpus-private). The baseline,
         CHANGELOG.md and weights.json default to the corpus folder (weights fall back to tests/corpus/weights.json).
+        The gate writes report.md (scores and IDs only) and report.html with side-by-side renders of the changed documents
+        (--render; renders/ next to it). --base-outputs is the outputs/ folder of a run of the base branch: it adds a
+        "baseline" panel and the diff becomes baseline → now (without it: golden → now).
         Exit codes: 0 ok, 1 gate failed, 2 usage error.
         """;
 
@@ -64,7 +69,8 @@ internal static class Cli
             case "--gate":
                 if (CheckCorpus(corpus, output, error) != 0) return 1;
                 RunBenchmark(root, corpus, outDir, weightsPath, null, output);
-                return RunGate(baseline, results, Path.Combine(outDir, "report.md"), null, Path.Combine(corpus, "CHANGELOG.md"), false, output);
+                return RunGate(new GateArgs(baseline, results, Path.Combine(outDir, "report.md"), null, Path.Combine(corpus, "CHANGELOG.md"), false,
+                    corpus, Path.Combine(outDir, "outputs"), null, "changed", Path.Combine(outDir, "report.html")), output);
             case "generate-corpus":
                 var perCategory = int.Parse(options.Get("per-category") ?? "4", System.Globalization.CultureInfo.InvariantCulture);
                 using (var engine = new MuPdfEngine())
@@ -96,8 +102,14 @@ internal static class Cli
                 RunBenchmark(root, corpus, outDir, weightsPath, options.Get("format")?.Split(','), output);
                 return 0;
             case "gate":
-                return RunGate(baseline, results, Path.GetFullPath(options.Get("report") ?? Path.Combine(Path.GetDirectoryName(results)!, "report.md")),
-                    options.Get("base-baseline"), options.Get("changelog") ?? Path.Combine(corpus, "CHANGELOG.md"), options.Has("label-approved"), output);
+                var resultsDir = Path.GetDirectoryName(results)!;
+                var report = Path.GetFullPath(options.Get("report") ?? Path.Combine(resultsDir, "report.md"));
+                var render = options.Get("render") ?? "changed";
+                if (render is not ("changed" or "all" or "none")) throw new UsageException($"--render must be changed, all or none, not '{render}'.");
+                return RunGate(new GateArgs(baseline, results, report, options.Get("base-baseline"), options.Get("changelog") ?? Path.Combine(corpus, "CHANGELOG.md"),
+                    options.Has("label-approved"), corpus, Path.GetFullPath(options.Get("outputs") ?? Path.Combine(resultsDir, "outputs")),
+                    options.Get("base-outputs") is { } baseOutputs ? Path.GetFullPath(baseOutputs) : null, render,
+                    Path.GetFullPath(options.Get("html") ?? Path.ChangeExtension(report, ".html"))), output);
             case "ratchet":
                 var merged = Ratchet.Apply(File.Exists(baseline) ? ScoreSheet.Load(baseline) : new ScoreSheet(), ScoreSheet.Load(results));
                 merged.Save(baseline);
@@ -130,30 +142,65 @@ internal static class Cli
         output.WriteLine($"Results: {Path.Combine(outDir, "results.json")}");
     }
 
-    private static int RunGate(string baselinePath, string resultsPath, string reportPath, string? baseBaselinePath, string changelogPath,
-        bool labelApproved, TextWriter output)
+    private sealed record GateArgs(string Baseline, string Results, string Report, string? BaseBaseline, string Changelog, bool LabelApproved,
+        string Corpus, string Outputs, string? BaseOutputs, string Render, string Html);
+
+    private static int RunGate(GateArgs a, TextWriter output)
     {
-        var results = ScoreSheet.Load(resultsPath);
-        var baseline = File.Exists(baselinePath) ? ScoreSheet.Load(baselinePath) : null;
-        if (baseline is null) output.WriteLine($"No baseline at {baselinePath}: every document is new; the post-merge ratchet creates it.");
+        var results = ScoreSheet.Load(a.Results);
+        var baseline = File.Exists(a.Baseline) ? ScoreSheet.Load(a.Baseline) : null;
+        if (baseline is null) output.WriteLine($"No baseline at {a.Baseline}: every document is new; the post-merge ratchet creates it.");
         baseline ??= new ScoreSheet { Toolchain = results.Toolchain };
 
         var report = RegressionGate.Evaluate(baseline, results);
         IReadOnlyList<GateViolation> audit = [];
-        if (baseBaselinePath is not null && File.Exists(baseBaselinePath))
-            audit = BaselineAudit.Check(ScoreSheet.Load(baseBaselinePath), baseline,
-                File.Exists(changelogPath) ? File.ReadAllText(changelogPath) : "", labelApproved);
+        if (a.BaseBaseline is not null && File.Exists(a.BaseBaseline))
+            audit = BaselineAudit.Check(ScoreSheet.Load(a.BaseBaseline), baseline,
+                File.Exists(a.Changelog) ? File.ReadAllText(a.Changelog) : "", a.LabelApproved);
 
         var markdown = GateReportWriter.Write(report, baseline, results, audit);
-        Directory.CreateDirectory(Path.GetDirectoryName(reportPath)!);
-        File.WriteAllText(reportPath, markdown);
+        Directory.CreateDirectory(Path.GetDirectoryName(a.Report)!);
+        File.WriteAllText(a.Report, markdown);
         if (Environment.GetEnvironmentVariable("GITHUB_STEP_SUMMARY") is { Length: > 0 } summary) File.AppendAllText(summary, markdown);
+
+        var htmlDir = Path.GetDirectoryName(a.Html)!;
+        var (renders, note) = Render(a, report, results, htmlDir, output);
+        var corpusName = Path.GetFileName(a.Corpus.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+        Directory.CreateDirectory(htmlDir);
+        File.WriteAllText(a.Html, HtmlReportWriter.Write(report, baseline, results, audit,
+            new HtmlReportOptions(corpusName, corpusName == "corpus-private", renders, note)));
 
         foreach (var violation in report.Violations.Concat(audit)) output.WriteLine(violation);
         var passed = report.Passed && audit.Count == 0;
         output.WriteLine(passed ? "Regression gate PASSED" : "Regression gate FAILED");
-        output.WriteLine($"Report: {reportPath}");
+        output.WriteLine($"Report: {a.Report}");
+        output.WriteLine($"HTML:   {a.Html} ({renders.Count} document × format render(s))");
         return passed ? 0 : 1;
+    }
+
+    /// <summary>Side-by-side renders for the HTML report; a missing native engine only skips them (the gate result stands).</summary>
+    private static (IReadOnlyList<RenderSet> Renders, string? Note) Render(GateArgs a, GateReport report, ScoreSheet results, string htmlDir, TextWriter output)
+    {
+        var folder = Path.Combine(htmlDir, ReportRenderer.RendersFolder);
+        if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true);
+        if (a.Render == "none") return ([], "Renders were turned off (--render none).");
+        var subjects = a.Render == "all"
+            ? results.Documents.SelectMany(d => d.Value.Where(f => f.Value.ContainsKey(Metrics.Composite))
+                .Select(f => new RenderSubject(d.Key, f.Key, report.Changes.FirstOrDefault(c => c.DocumentId == d.Key && c.Format == f.Key)?.Kind.ToString() ?? "")))
+            : report.Changes.Where(c => c.Kind != ChangeKind.Unchanged).Select(c => new RenderSubject(c.DocumentId, c.Format, c.Kind.ToString()));
+        var list = subjects.ToList();
+        if (list.Count == 0) return ([], null);
+        if (!MuPdfEngine.IsAvailable)
+        {
+            output.WriteLine("Renders skipped: native salpdf_mupdf library not found.");
+            return ([], "Renders skipped: the native engine was not found on the machine that ran the gate.");
+        }
+        if (a.BaseOutputs is not null && !Directory.Exists(a.BaseOutputs))
+            output.WriteLine($"No base-branch outputs at {a.BaseOutputs}; the diff is golden → now.");
+        using var engine = new MuPdfEngine();
+        var renders = new ReportRenderer(engine, htmlDir).Render(list, CorpusStore.List(a.Corpus), a.Outputs,
+            a.BaseOutputs is not null && Directory.Exists(a.BaseOutputs) ? a.BaseOutputs : null);
+        return (renders, null);
     }
 
     private sealed class Options

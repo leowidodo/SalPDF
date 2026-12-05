@@ -16,6 +16,13 @@ namespace SalPDF.Benchmark;
 /// <summary>Runs every converter over every corpus document and scores the outputs against the goldens.</summary>
 public sealed class BenchmarkRunner(IReadOnlyList<IBenchConverter> converters, MetricWeights weights)
 {
+    /// <summary>Folder in <c>outputs/&lt;category&gt;/&lt;doc&gt;/&lt;format&gt;/</c> with the converted result in golden form.</summary>
+    public const string CandidateFolder = "candidate";
+
+    /// <summary>Output folder of one document × format below <paramref name="outputsRoot"/> (the run's <c>outputs/</c>).</summary>
+    public static string OutputFolder(string outputsRoot, string documentId, string format) =>
+        Path.Combine(outputsRoot, ScoreSheet.CategoryOf(documentId), documentId[(documentId.IndexOf('/', StringComparison.Ordinal) + 1)..], format);
+
     public ScoreSheet Run(IReadOnlyList<CorpusDocument> documents, string outputRoot, IReadOnlyDictionary<string, string> toolchain,
         TextWriter log, CancellationToken cancellationToken = default)
     {
@@ -29,11 +36,13 @@ public sealed class BenchmarkRunner(IReadOnlyList<IBenchConverter> converters, M
             foreach (var converter in converters)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                var output = Path.Combine(outputRoot, "outputs", document.Category, Path.GetFileName(document.Directory), converter.Format);
+                var output = OutputFolder(Path.Combine(outputRoot, "outputs"), document.Id, converter.Format);
                 try
                 {
                     Directory.CreateDirectory(output);
                     var candidate = converter.Convert(document.SourcePath, output, cancellationToken);
+                    // Kept in golden form so the report can draw it, also as the "baseline" of a later base-branch run.
+                    CorpusStore.WriteGolden(Path.Combine(output, CandidateFolder), candidate);
                     var scores = Scorer.Score(golden, candidate, weights.For(converter.Format));
                     results.SetScores(document.Id, converter.Format, scores);
                     log.WriteLine($"{document.Id,-28} {converter.Format,-5} {RegressionGate.F(scores[Metrics.Composite])}");
