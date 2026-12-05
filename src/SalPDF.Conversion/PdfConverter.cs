@@ -40,6 +40,7 @@ public static class PdfConverter
     /// </summary>
     public static string Toolchain { get; } = string.Join("; ",
         "exact-0.28",
+        "rules " + ConversionRules.Version.ToString(CultureInfo.InvariantCulture),
         "openxml " + VersionOf(typeof(DocumentFormat.OpenXml.OpenXmlElement)),
         "pdfpig " + VersionOf(typeof(UglyToad.PdfPig.PdfDocument)),
         "pdfsharp " + VersionOf(typeof(PdfSharp.Pdf.PdfDocument)));
@@ -57,10 +58,12 @@ public static class PdfConverter
     private const double SnapshotShare = 0.1;
 
     /// <param name="ocr">Tesseract settings to read scanned pages (0.28 behaviour); <c>null</c> converts them as pictures.</param>
+    /// <param name="rules">Rule switches (<see cref="ConversionRules"/>); <c>null</c> is the <c>default</c> profile of rules.json.</param>
     public static Task ConvertAsync(IPdfEngine engine, IReadOnlyList<PageReference> pages, OfficeFormat format, string destination,
         ExcelLayout excelLayout = ExcelLayout.OneWorksheetPerPage, OcrOptions? ocr = null, IProgress<double>? progress = null,
-        CancellationToken cancellationToken = default)
+        ConversionRules? rules = null, CancellationToken cancellationToken = default)
     {
+        rules ??= ConversionRules.Default;
         ArgumentException.ThrowIfNullOrWhiteSpace(destination);
         return WithSnapshotAsync(engine, pages, progress, cancellationToken, (snapshot, files, renderer, pageStarted) =>
         {
@@ -68,10 +71,10 @@ public static class PdfConverter
             switch (format)
             {
                 case OfficeFormat.Word:
-                    new PdfConversionService(files, renderer, reader) { PageStarted = pageStarted }.ConvertToWord(snapshot, destination);
+                    new PdfConversionService(files, renderer, reader) { PageStarted = pageStarted, Rules = rules }.ConvertToWord(snapshot, destination);
                     break;
                 case OfficeFormat.PowerPoint:
-                    new PdfConversionService(files, renderer, reader) { PageStarted = pageStarted }.ConvertToPowerPoint(snapshot, destination);
+                    new PdfConversionService(files, renderer, reader) { PageStarted = pageStarted, Rules = rules }.ConvertToPowerPoint(snapshot, destination);
                     break;
                 case OfficeFormat.Excel:
                     var mode = excelLayout == ExcelLayout.SingleWorksheet ? ExcelWorksheetMode.SingleWorksheet : ExcelWorksheetMode.OneWorksheetPerPage;
