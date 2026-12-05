@@ -95,10 +95,32 @@ public sealed partial class WordRulesTests : IDisposable
         return new MuPdfEngine();
     }
 
-    private async Task<WordPage> ConvertAsync(MuPdfEngine engine, ConversionRules rules)
+    [Fact]
+    public async Task Word_SolidHairlines_ThinLinesBecomeTwoPixelsAndDark()
     {
-        var source = Path.Combine(_temp, "ruled.pdf");
-        File.WriteAllBytes(source, RuledPagePdf());
+        using var engine = Engine();
+        var thin = await ConvertAsync(engine, ConversionRules.None, lineWidth: 0.2);
+        var solid = await ConvertAsync(engine, ConversionRules.None with { WordSolidHairlines = true }, lineWidth: 0.2);
+        // Across the rule at y = 589, well away from any text.
+        Assert.True(thin.ThicknessAcross(400, 589) <= 1, $"source hairline: {thin.ThicknessAcross(400, 589)} px");
+        Assert.True(solid.ThicknessAcross(400, 589) >= 2, $"solid hairline: {solid.ThicknessAcross(400, 589)} px");
+        Assert.True(solid.ThicknessAcross(400, 589) <= 3);
+    }
+
+    [Fact]
+    public async Task Word_SplitPictures_ALogoBesideItsNameBecomesTwoPictures()
+    {
+        using var engine = Engine();
+        var whole = await ConvertAsync(engine, ConversionRules.None with { WordSeparateGraphics = true }, splitLogo: true);
+        var split = await ConvertAsync(engine, ConversionRules.None with { WordSeparateGraphics = true, WordSplitPictures = true }, splitLogo: true);
+        Assert.Equal(2, whole.Pictures); // raster (logo + name) and the vector logo
+        Assert.Equal(3, split.Pictures);
+    }
+
+    private async Task<WordPage> ConvertAsync(MuPdfEngine engine, ConversionRules rules, double lineWidth = 0.75, bool splitLogo = false)
+    {
+        var source = Path.Combine(_temp, $"ruled-{Guid.NewGuid():N}.pdf");
+        File.WriteAllBytes(source, RuledPagePdf(lineWidth, splitLogo));
         var pages = await PdfComposer.ReadPagesAsync(engine, new PdfSource(source), TestContext.Current.CancellationToken);
         var output = Path.Combine(_temp, $"out-{Guid.NewGuid():N}.docx");
         await PdfConverter.ConvertAsync(engine, pages, OfficeFormat.Word, output, rules: rules,
@@ -160,6 +182,19 @@ public sealed partial class WordRulesTests : IDisposable
                 if (DarkNear(x, top)) visible++;
             }
             return visible / (double)(steps - 4);
+        }
+
+        /// <summary>Dark pixels across a horizontal line at (x, y) in PDF points, counted around it.</summary>
+        public int ThicknessAcross(double x, double y)
+        {
+            int px = Px(x, _width, PageWidth), py = Px(PageHeight - y, _height, PageHeight);
+            var count = 0;
+            for (var dy = -6; dy <= 6; dy++)
+            {
+                var o = ((py + dy) * _width + px) * 3;
+                if (_rgb[o] + _rgb[o + 1] + _rgb[o + 2] < 400) count++;
+            }
+            return count;
         }
 
         /// <summary>Share of dark pixels in a rectangle given in PDF points.</summary>
@@ -246,19 +281,22 @@ public sealed partial class WordRulesTests : IDisposable
 
     /// <summary>One A4 page: three labelled lines with their text just above the rule, a vertical rule close to the text,
     /// a 16 × 16 grey raster logo (top left) and a red vector logo (top right).</summary>
-    private static byte[] RuledPagePdf()
+    /// <param name="splitLogo">The raster logo is 64 × 16: a block, a blank gap, a block (a logo beside its name).</param>
+    private static byte[] RuledPagePdf(double lineWidth, bool splitLogo)
     {
         var content = string.Join("\n",
-            "q 50 0 0 50 60 742 cm /Im1 Do Q",
+            splitLogo ? "q 200 0 0 50 60 742 cm /Im1 Do Q" : "q 50 0 0 50 60 742 cm /Im1 Do Q",
             "0.8 0.1 0.1 rg 480 742 50 50 re f 1 1 1 rg 490 752 m 520 752 l 505 782 l h f",
-            "0 0 0 rg 0 0 0 RG 0.75 w",
+            string.Create(CultureInfo.InvariantCulture, $"0 0 0 rg 0 0 0 RG {lineWidth} w"),
             "BT /F1 11 Tf 60 652 Td (Nama lengkap: Contoh Pemohon) Tj ET",
             "BT /F1 11 Tf 60 622 Td (Alamat: Jalan Sampel Nomor 12) Tj ET",
             "BT /F1 11 Tf 60 592 Td (Tanggal: 05-12-2026) Tj ET",
             string.Join("\n", Lines.Select(l => string.Create(CultureInfo.InvariantCulture, $"{l.X1} {l.Y1} m {l.X2} {l.Y2} l S"))),
             "BT /F1 11 Tf 260 652 Td (Keterangan tambahan) Tj ET");
-        var logo = new byte[16 * 16];
-        for (var i = 0; i < logo.Length; i++) logo[i] = (byte)((i / 16 + i % 16) % 4 == 0 ? 30 : 110);
+        var logoWidth = splitLogo ? 64 : 16;
+        var logo = new byte[logoWidth * 16];
+        for (var i = 0; i < logo.Length; i++)
+            logo[i] = splitLogo && i % logoWidth is >= 16 and < 28 ? (byte)255 : (byte)((i / logoWidth + i % logoWidth) % 4 == 0 ? 30 : 110);
         var objects = new List<byte[]>
         {
             Ascii("<< /Type /Catalog /Pages 2 0 R >>"),
@@ -267,7 +305,7 @@ public sealed partial class WordRulesTests : IDisposable
                   "/Resources << /Font << /F1 5 0 R >> /XObject << /Im1 6 0 R >> >> >>"),
             Stream("", Ascii(content)),
             Ascii("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"),
-            Stream("/Type /XObject /Subtype /Image /Width 16 /Height 16 /ColorSpace /DeviceGray /BitsPerComponent 8", logo),
+            Stream($"/Type /XObject /Subtype /Image /Width {logoWidth} /Height 16 /ColorSpace /DeviceGray /BitsPerComponent 8", logo),
         };
         using var pdf = new MemoryStream();
         pdf.Write(Ascii("%PDF-1.4\n"));

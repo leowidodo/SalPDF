@@ -368,24 +368,35 @@ internal sealed partial class PdfConversionService
                 // Rule WordSeparateGraphics: pictures and vector logos/icons away from the text become their own
                 // Word pictures (cropped from the final render, so masks and stacking match the PDF) and leave the
                 // background. Thin line art and large panels stay in the background.
-                var separateGraphics = target == ConversionTarget.Word && Rules.WordSeparateGraphics &&
-                    !usedOcr && !isEditableFormPage;
+                // Rule WordFormSeparateGraphics does the same for pictures (not line art) on form pages.
+                var separateGraphics = target == ConversionTarget.Word && !usedOcr &&
+                    (isEditableFormPage ? Rules.WordFormSeparateGraphics : Rules.WordSeparateGraphics);
                 var selectableImages = separateGraphics
                     ? sourceImages.Where(image => image.Width * image.Height < 0.5 && !allVisibleWords.Any(word =>
                         RectanglesOverlap(image.X, image.Y, image.Width, image.Height,
                             word.X, word.Y, word.Width, word.Height))).ToArray()
                     : [];
+                // Rule WordSplitPictures: one picture per part when a blank gap divides it (logo | name).
+                var selectablePictures = Rules.WordSplitPictures
+                    ? selectableImages.SelectMany(image => SplitAtGaps(rendered, image, page.Width)).ToArray()
+                    : selectableImages;
                 var imagesToErase = target == ConversionTarget.Word
                     ? textCarrierImages.Concat(selectableImages)
                     : sourceImages.Concat(textCarrierImages.Where(image => image.Width * image.Height <= 0.35));
                 var graphicsToExtract = target != ConversionTarget.Word ? graphicRegions
-                    : separateGraphics
+                    : separateGraphics && !isEditableFormPage
                         ? graphicRegions.Where(region => Math.Min(region.Width * page.Width, region.Height * page.Height) >= 8 &&
                             region.Width * region.Height < 0.25).ToArray()
                         : [];
+                // Rule WordSolidHairlines: thin lines of the background solid and two pixels wide.
+                if (target == ConversionTarget.Word && Rules.WordSolidHairlines)
+                    backgroundSource = SolidifyHairlines(backgroundSource, page.Width, allVisibleWords);
                 // Rule WordKeepRuleLines: the text is erased with a wide margin; table borders and rules next to it
-                // are kept, and a white text box never covers them.
-                var ruleLines = target == ConversionTarget.Word && Rules.WordKeepRuleLines && !isEditableFormPage
+                // are kept, and a white text box never covers them. Rule WordFormCleanText does the same on form
+                // pages and erases their text down to the descenders.
+                var formCleanText = target == ConversionTarget.Word && isEditableFormPage && Rules.WordFormCleanText;
+                var ruleLines = target == ConversionTarget.Word &&
+                    (isEditableFormPage ? formCleanText : Rules.WordKeepRuleLines)
                     ? FindRuleLines(backgroundSource, page.Width, allVisibleWords)
                     : null;
                 if (ruleLines is not null)
@@ -395,7 +406,9 @@ internal sealed partial class PdfConversionService
                         : word).ToList();
                 var extraction = RemoveTextFromBackground(backgroundSource, sourceWords,
                     (isEditableFormPage
-                        ? extractedPdfWords
+                        ? formCleanText
+                            ? extractedPdfWords.Select(word => word with { Height = word.Height * 1.3 })
+                            : extractedPdfWords
                         : usedOcr ? ocrEraseWords.Concat(allVisibleWords) : pdfWords)
                         .Concat(edits?.Select(edit => new ConversionText(edit.ReplacementText, edit.X, edit.Y,
                             edit.Width, edit.Height, edit.FontFamily, edit.FontSize, edit.Bold, edit.Italic, "000000")) ?? []),
@@ -421,7 +434,7 @@ internal sealed partial class PdfConversionService
                         // overlap that cleared area; images outside it already remain in the
                         // background and must not be duplicated.
                         : separateGraphics
-                            ? selectableImages.Concat(extraction.Graphics).ToArray()
+                            ? selectablePictures.Concat(extraction.Graphics).ToArray()
                         : target == ConversionTarget.Word && usedOcr
                             ? sourceImages.Where(image => largeGraphicRegions.Any(region =>
                                 RectanglesOverlap(image.X, image.Y, image.Width, image.Height,
@@ -1571,7 +1584,13 @@ internal sealed partial class PdfConversionService
         var width = Math.Clamp(bounds.Width / pageWidth, 0, 1 - x);
         var height = Math.Clamp(bounds.Height / pageHeight, 0, 1 - y);
         if (width <= 0 || height <= 0) return null;
+        return CropVisible(rendered, x, y, width, height);
+    }
 
+    /// <summary>A region of the render (normalised coordinates) as a picture: background at its edges made
+    /// transparent and trimmed to what is visible; <c>null</c> when nothing is.</summary>
+    private static ConversionImage? CropVisible(RenderedPage rendered, double x, double y, double width, double height)
+    {
         var left = Math.Clamp((int)Math.Floor(x * rendered.Width), 0, rendered.Width - 1);
         var top = Math.Clamp((int)Math.Floor(y * rendered.Height), 0, rendered.Height - 1);
         var right = Math.Clamp((int)Math.Ceiling((x + width) * rendered.Width), left + 1, rendered.Width);

@@ -19,6 +19,21 @@ public sealed record ConversionRules
     /// <summary>Word: logos, icons and pictures away from text become separate, selectable pictures.</summary>
     public bool WordSeparateGraphics { get; init; }
 
+    /// <summary>Word: thin lines of the page background are made at least two pixels wide and solid, so Word's scaled-down
+    /// display does not turn them faint or broken.</summary>
+    public bool WordSolidHairlines { get; init; }
+
+    /// <summary>Word forms: text is erased from the background including descenders (no stray marks under the editable
+    /// text), and the form's lines are kept whole.</summary>
+    public bool WordFormCleanText { get; init; }
+
+    /// <summary>Word forms: pictures away from the text (a letterhead logo) become separate pictures.</summary>
+    public bool WordFormSeparateGraphics { get; init; }
+
+    /// <summary>Word: a separate picture holding several things split by a blank gap (logo beside a name) is cut into one
+    /// picture per thing.</summary>
+    public bool WordSplitPictures { get; init; }
+
     /// <summary>Every rule off: the conversion as ported from 0.28.</summary>
     public static ConversionRules None { get; } = new();
 
@@ -75,6 +90,10 @@ public sealed record ConversionRules
             {
                 nameof(WordKeepRuleLines) => rules with { WordKeepRuleLines = on },
                 nameof(WordSeparateGraphics) => rules with { WordSeparateGraphics = on },
+                nameof(WordSolidHairlines) => rules with { WordSolidHairlines = on },
+                nameof(WordFormCleanText) => rules with { WordFormCleanText = on },
+                nameof(WordFormSeparateGraphics) => rules with { WordFormSeparateGraphics = on },
+                nameof(WordSplitPictures) => rules with { WordSplitPictures = on },
                 _ => throw new FormatException($"rules.json: unknown rule '{rule.Name}'."),
             };
         }
