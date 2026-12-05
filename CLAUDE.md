@@ -106,7 +106,7 @@ dotnet test SalPDF.sln -c Release                             # SALPDF_REQUIRE_M
 dotnet run --project src/SalPDF.Desktop                       # jalankan aplikasi
 bash packaging/pack.sh <rid> <versi>                          # installer Velopack → artifacts/releases/<rid>
 
-# Regression gate (butuh engine native). Laporan: artifacts/benchmark/<corpus>/report.md
+# Regression gate (butuh engine native). Laporan: artifacts/benchmark/<corpus>/report.md + report.html (render berdampingan)
 dotnet run --project tests/SalPDF.Benchmark -c Release -- --gate                      # corpus publik, seperti CI
 dotnet run --project tests/SalPDF.Benchmark -c Release -- --gate --corpus private     # corpus privat (lokal)
 dotnet run --project tests/SalPDF.Benchmark -c Release -- generate-corpus             # tulis ulang corpus sintetis
@@ -129,5 +129,6 @@ dotnet run --project tests/SalPDF.Benchmark -c Release -- generate-corpus       
 - **Fase 3 (benchmark & gate) sedang berjalan** di branch `feat/benchmark-gate`: `tests/SalPDF.Benchmark` (metrik teks/layout/
   tabel/font + komposit, gate, ratchet, audit CHANGELOG), corpus sintetis 20 dokumen × format `ir` (tahap ekstraksi) + baseline,
   workflow `regression-gate.yml` dan `baseline-ratchet.yml`, CODEOWNERS; `tools/SalPDF.LegacyBaseline` (salinan beku konversi
-  0.28) + pembaca docx/pptx/xlsx → skor `legacy` per dokumen × format. Belum: SSIM/render berdampingan, laporan HTML,
-  corpus ±60 dokumen, deteksi tabel di xlsx. Fase 3 wajib selesai sebelum konversi (fase 5).
+  0.28) + pembaca docx/pptx/xlsx → skor `legacy` per dokumen × format; laporan HTML + render berdampingan per halaman
+  (sumber | golden | 0.28 | baseline | sesudah | diff blok; baseline dari run branch dasar di CI). Belum: SSIM (butuh
+  LibreOffice terkunci, bersama konversi Office), corpus ±60 dokumen, deteksi tabel di xlsx. Fase 3 wajib selesai sebelum konversi (fase 5).
