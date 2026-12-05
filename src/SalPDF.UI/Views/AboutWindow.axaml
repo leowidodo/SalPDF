@@ -2,21 +2,66 @@
      SPDX-License-Identifier: AGPL-3.0-or-later -->
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:v="using:SalPDF.UI.Views"
         xmlns:res="using:SalPDF.UI.Resources"
         x:Class="SalPDF.UI.Views.AboutWindow"
         Title="{x:Static res:Strings.About}"
-        Width="460" SizeToContent="Height" CanResize="False"
+        Width="540" SizeToContent="Height" CanResize="False" ShowInTaskbar="False"
+        Background="{DynamicResource SurfaceBrush}"
         WindowStartupLocation="CenterOwner">
-  <StackPanel Margin="20" Spacing="10">
-    <TextBlock Text="{x:Static res:Strings.AppTitle}" FontSize="22" FontWeight="SemiBold" />
-    <TextBlock x:Name="VersionText" />
-    <TextBlock Text="{x:Static res:Strings.AboutCopyright}" />
-    <TextBlock Text="{x:Static res:Strings.AboutLicense}" TextWrapping="Wrap" />
-    <TextBlock Text="{x:Static res:Strings.AboutThirdParty}" TextWrapping="Wrap" />
-    <TextBlock Text="{x:Static res:Strings.AboutPrivacy}" TextWrapping="Wrap" />
-    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,8,0,0">
-      <Button x:Name="SourceButton" Content="{x:Static res:Strings.AboutSource}" />
-      <Button x:Name="CloseButton" Content="{x:Static res:Strings.Close}" Classes="accent" IsDefault="True" IsCancel="True" />
+  <Window.Styles>
+    <Style Selector="ItemsControl#Features v|IconLabel">
+      <Setter Property="IconBrush" Value="#16803C" />
+    </Style>
+  </Window.Styles>
+  <DockPanel>
+    <!-- Footer: licences, source code, close. -->
+    <Border DockPanel.Dock="Bottom" Background="{DynamicResource SubtleBrush}" BorderThickness="0,1,0,0"
+            BorderBrush="{DynamicResource HairlineBrush}" Padding="24,14">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+          <Button x:Name="CloseButton" Classes="dlg accent" Content="{x:Static res:Strings.Close}" IsDefault="True" IsCancel="True" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button x:Name="LicensesButton" Classes="dlg" Content="{x:Static res:Strings.AboutLicenses}" ToolTip.Tip="{x:Static res:Strings.AboutLicensesTip}" />
+          <Button x:Name="SourceButton" Classes="dlg" Content="{x:Static res:Strings.AboutSource}" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <StackPanel Margin="28,24,28,22" Spacing="18">
+      <!-- Name and version -->
+      <DockPanel>
+        <Image DockPanel.Dock="Left" Source="{StaticResource Logo}" Width="56" Height="56" Margin="0,0,16,0" />
+        <StackPanel VerticalAlignment="Center" Spacing="2">
+          <TextBlock Text="{x:Static res:Strings.AppTitle}" FontSize="24" FontWeight="SemiBold" />
+          <TextBlock x:Name="VersionText" Classes="muted" />
+        </StackPanel>
+      </DockPanel>
+
+      <!-- What this version does -->
+      <StackPanel Spacing="10">
+        <TextBlock Text="{x:Static res:Strings.AboutFeaturesTitle}" Classes="section" />
+        <Border Classes="card" Padding="16,12" CornerRadius="10">
+          <ItemsControl x:Name="Features">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <DockPanel Margin="0,4">
+                  <v:IconLabel DockPanel.Dock="Left" Icon="{x:Static v:Icons.Check}" IconSize="16" Margin="0,1,10,0" VerticalAlignment="Top" />
+                  <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+                </DockPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Border>
+      </StackPanel>
+
+      <!-- Licence, warranty and privacy -->
+      <StackPanel Spacing="6">
+        <TextBlock Text="{x:Static res:Strings.AboutCopyright}" FontWeight="SemiBold" FontSize="12.5" />
+        <TextBlock Text="{x:Static res:Strings.AboutLicense}" TextWrapping="Wrap" Classes="muted" FontSize="12.5" />
+        <TextBlock Text="{x:Static res:Strings.AboutPrivacy}" TextWrapping="Wrap" Classes="muted" FontSize="12.5" />
+      </StackPanel>
     </StackPanel>
-  </StackPanel>
+  </DockPanel>
 </Window>

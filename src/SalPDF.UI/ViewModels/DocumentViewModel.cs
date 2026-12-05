@@ -161,7 +161,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     /// <summary>Side panel width around a thumbnail (padding, selection frame, scroll bar).</summary>
     public const double PanelMargin = 56;
 
-    public const double MinimumThumbnailWidth = 80, MaximumThumbnailWidth = 400;
+    public const double MinimumThumbnailWidth = 64, MaximumThumbnailWidth = 400;
 
     /// <summary>Pages with search hits, for the search panel (empty until a search ran).</summary>
     public ObservableCollection<SearchResultItem> SearchResults { get; } = [];
@@ -198,7 +198,11 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     public partial string SelectedText { get; private set; } = "";
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSearchText))]
     public partial string SearchText { get; set; } = "";
+
+    /// <summary>Shows the ✕ that empties the search box.</summary>
+    public bool HasSearchText => SearchText.Length > 0;
 
     [ObservableProperty]
     public partial string SearchStatus { get; private set; } = "";
@@ -762,6 +766,14 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         if (SearchText.Trim().Length == 0) return;
         ClearSearch();
         if (await SearchAllAsync() && _hits.Count > 0) await FindAsync(+1);
+    }
+
+    /// <summary>The ✕ in a search box: empties it and removes the hits and the result list.</summary>
+    [RelayCommand]
+    private void ClearSearchText()
+    {
+        SearchText = "";
+        ClearSearch();
     }
 
     [RelayCommand]

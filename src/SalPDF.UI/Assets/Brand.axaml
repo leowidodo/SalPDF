@@ -14,11 +14,31 @@
 
   <!-- Behind the pages: a neutral grey in light mode, a dark one in dark mode. -->
   <ResourceDictionary.ThemeDictionaries>
+    <!-- Surfaces shared by the start page, the window chrome, the side panel and the dialogs, so every screen has the
+         same look: white cards on a light grey ground with hairline borders (dark greys in dark mode). -->
     <ResourceDictionary x:Key="Light">
       <SolidColorBrush x:Key="ViewerBackgroundBrush" Color="#E4E6EA" />
+      <SolidColorBrush x:Key="AppBackgroundBrush" Color="#F4F5F7" />
+      <SolidColorBrush x:Key="ChromeBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="SubtleBrush" Color="#F7F8FA" />
+      <SolidColorBrush x:Key="HairlineBrush" Color="#E1E3E8" />
+      <SolidColorBrush x:Key="HoverBrush" Color="#0F1F2937" />
+      <SolidColorBrush x:Key="PressedBrush" Color="#1A1F2937" />
+      <SolidColorBrush x:Key="MutedTextBrush" Color="#5F6670" />
+      <SolidColorBrush x:Key="AccentTextBrush" Color="#C62828" />
     </ResourceDictionary>
     <ResourceDictionary x:Key="Dark">
       <SolidColorBrush x:Key="ViewerBackgroundBrush" Color="#2B2B2E" />
+      <SolidColorBrush x:Key="AppBackgroundBrush" Color="#1B1B1D" />
+      <SolidColorBrush x:Key="ChromeBrush" Color="#232326" />
+      <SolidColorBrush x:Key="SurfaceBrush" Color="#2A2A2E" />
+      <SolidColorBrush x:Key="SubtleBrush" Color="#202023" />
+      <SolidColorBrush x:Key="HairlineBrush" Color="#3A3A3F" />
+      <SolidColorBrush x:Key="HoverBrush" Color="#1AFFFFFF" />
+      <SolidColorBrush x:Key="PressedBrush" Color="#26FFFFFF" />
+      <SolidColorBrush x:Key="MutedTextBrush" Color="#A0A4AB" />
+      <SolidColorBrush x:Key="AccentTextBrush" Color="#EF9A9A" />
     </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries>
 

@@ -4,10 +4,12 @@
 using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
+using Avalonia.VisualTree;
 using SalPDF.UI.Resources;
 using SalPDF.UI.Services;
 using SalPDF.UI.ViewModels;
@@ -19,6 +21,7 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
     private readonly MainWindowViewModel _viewModel;
     private DocumentViewModel? _observed;
     private bool _closeConfirmed;
+    private DateTime _ribbonShownAt;
 
     // Required by the XAML designer/loader.
     public MainWindow() : this(new MainWindowViewModel(new AppServices(
@@ -57,10 +60,35 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
         {
             if (e.Key == Key.Enter && RecentList.SelectedItem is RecentItemViewModel item) await _viewModel.OpenRecentCommand.ExecuteAsync(item);
         };
+        RibbonTabs.SelectionChanged += (_, _) => ShowRibbonPage();
+        // With the ribbon hidden a click on a tab shows it again; a double click on a tab hides or shows it (as in Office).
+        RibbonTabs.AddHandler(PointerReleasedEvent, (_, e) =>
+        {
+            if (e.InitialPressMouseButton != MouseButton.Left || _viewModel.IsRibbonExpanded || TabUnder(e) is null) return;
+            _viewModel.IsRibbonExpanded = true;
+            _ribbonShownAt = DateTime.UtcNow;
+        }, RoutingStrategies.Bubble, handledEventsToo: true);
+        RibbonTabs.DoubleTapped += (_, e) =>
+        {
+            // The first click of this double click already showed the hidden ribbon: keep it.
+            if (TabUnder(e) is null || DateTime.UtcNow - _ribbonShownAt < TimeSpan.FromSeconds(1)) return;
+            _viewModel.IsRibbonExpanded = !_viewModel.IsRibbonExpanded;
+            e.Handled = true;
+        };
+        ShowRibbonPage();
         UpdateStatus();
     }
 
     public MainWindowViewModel ViewModel => _viewModel;
+
+    private static TabStripItem? TabUnder(RoutedEventArgs e) =>
+        (e.Source as Visual)?.FindAncestorOfType<TabStripItem>(includeSelf: true);
+
+    /// <summary>The ribbon shows the commands of the tab picked in the top row.</summary>
+    private void ShowRibbonPage()
+    {
+        for (var i = 0; i < Ribbon.Children.Count; i++) Ribbon.Children[i].IsVisible = i == Math.Max(0, RibbonTabs.SelectedIndex);
+    }
 
     /// <summary>
     /// A saved (or default) size larger than the screen's work area would put the right side and the bottom (status
@@ -99,14 +127,15 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
         ArgumentNullException.ThrowIfNull(e);
         if (e.KeyModifiers == KeyModifiers.Control && e.Key == Key.F && _viewModel.HasDocument)
         {
-            Ribbon.SelectedIndex = 0;
+            RibbonTabs.SelectedIndex = 0;
+            _viewModel.IsRibbonExpanded = true;
             SearchBox.Focus();
             SearchBox.SelectAll();
             e.Handled = true;
         }
         else if (e.KeyModifiers == KeyModifiers.Control && e.Key == Key.F1)
         {
-            Ribbon.IsVisible = !Ribbon.IsVisible;
+            _viewModel.IsRibbonExpanded = !_viewModel.IsRibbonExpanded;
             e.Handled = true;
         }
         base.OnKeyDown(e);

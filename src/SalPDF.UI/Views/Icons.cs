@@ -55,6 +55,14 @@ public static class Icons
     public static Geometry Smaller { get; } = P("M6,6 H10.5 V10.5 H6 Z M13.5,6 H18 V10.5 H13.5 Z M6,13.5 H10.5 V18 H6 Z M13.5,13.5 H18 V18 H13.5 Z");
     public static Geometry Larger { get; } = P("M4,4 H20 V20 H4 Z M9,12 H15 M12,9 V15");
     public static Geometry Presentation { get; } = P("M3,4 H21 V16 H3 Z M12,16 V20 M8,20 H16 M10,7.5 V12.5 L14.5,10 Z");
+    public static Geometry ChevronUp { get; } = P("M6,15 L12,9 L18,15");
+    public static Geometry ChevronDown { get; } = P("M6,9 L12,15 L18,9");
+    public static Geometry Clock { get; } = P("M12,3.5 A8.5,8.5 0 1 1 11.99,3.5 Z M12,7.5 V12 L15,14");
+    public static Geometry Sort { get; } = P("M4,6 H14 M4,12 H11 M4,18 H8 M18,5 V19 M15,16 L18,19 L21,16");
+    public static Geometry Info { get; } = P("M12,3.5 A8.5,8.5 0 1 1 11.99,3.5 Z M12,11 V16.5 M12,7.6 V7.7");
+    public static Geometry Check { get; } = P("M5,12.5 L10,17.5 L19,7");
+    public static Geometry Shield { get; } = P("M12,3 L19,6 V11.5 C19,16 16,19.5 12,21 C8,19.5 5,16 5,11.5 V6 Z M9,12 L11.2,14.2 L15.5,9.8");
+    public static Geometry Eye { get; } = P("M2.5,12 C5,7.5 8.3,5.5 12,5.5 C15.7,5.5 19,7.5 21.5,12 C19,16.5 15.7,18.5 12,18.5 C8.3,18.5 5,16.5 2.5,12 Z M15,12 A3,3 0 1 1 9,12 A3,3 0 1 1 15,12 Z");
     public static Geometry Previous { get; } = P("M15,6 L9,12 L15,18");
     public static Geometry Next { get; } = P("M9,6 L15,12 L9,18");
     public static Geometry Close { get; } = P("M6,6 L18,18 M18,6 L6,18");

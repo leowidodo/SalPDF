@@ -41,11 +41,17 @@ public sealed partial class DocumentView : UserControl
         PageList.AddHandler(PointerReleasedEvent, OnPointerReleased, RoutingStrategies.Tunnel);
         PageList.AddHandler(KeyDownEvent, OnEditorKeyDown, RoutingStrategies.Tunnel);
         // Dragging the panel's edge sizes the thumbnails (rendered again once, when the drag ends).
+        // Dragged narrower than the smallest thumbnails, the panel closes (the rail's buttons open it again).
         PanelSplitter.DragCompleted += (_, _) =>
         {
-            _document?.SetPanelWidth(SidePanelHost.Bounds.Width);
+            if (_document is { } d)
+            {
+                if (SidePanelHost.Bounds.Width < ClosePanelWidth) d.ThumbnailsVisible = false;
+                else d.SetPanelWidth(SidePanelHost.Bounds.Width);
+            }
             UpdatePanelColumn();
         };
+        SidePanelHost.SizeChanged += (_, _) => UpdateQuickActions();
         SearchList.SelectionChanged += (_, _) =>
         {
             if (SearchList.SelectedItem is SearchResultItem result) _document?.ShowSearchResult(result);
@@ -88,14 +94,37 @@ public sealed partial class DocumentView : UserControl
         UpdatePanelColumn();
     }
 
-    /// <summary>The side panel's column: the panel's width while it is open, nothing while it is closed.</summary>
+    /// <summary>A panel dragged narrower than this closes when the drag ends.</summary>
+    internal const double ClosePanelWidth = DocumentViewModel.MinimumThumbnailWidth + DocumentViewModel.PanelMargin - 24;
+
+    /// <summary>The quick page actions fit in one row of the panel from this width; narrower they go to the rail.</summary>
+    internal const double QuickActionsPanelWidth = 200;
+
+    /// <summary>
+    /// The side panel's column: the panel's width while it is open, nothing while it is closed. It may be dragged down
+    /// to nothing; a drag that ends below <see cref="ClosePanelWidth"/> closes the panel.
+    /// </summary>
     private void UpdatePanelColumn()
     {
         if (_document is not { } d) return;
         var column = Layout.ColumnDefinitions[1];
-        column.MinWidth = d.ThumbnailsVisible ? DocumentViewModel.MinimumThumbnailWidth + DocumentViewModel.PanelMargin : 0;
+        column.MinWidth = 0;
         column.MaxWidth = DocumentViewModel.MaximumThumbnailWidth + DocumentViewModel.PanelMargin;
         column.Width = d.ThumbnailsVisible ? new GridLength(d.ThumbnailPaneWidth) : GridLength.Auto;
+        UpdateQuickActions();
+    }
+
+    /// <summary>
+    /// The quick page actions sit above the thumbnails when the pages panel is wide enough, otherwise (panel narrow,
+    /// closed or showing the search) in the rail on the far left, so they are always one click away.
+    /// </summary>
+    private void UpdateQuickActions()
+    {
+        if (_document is not { } d) return;
+        var width = SidePanelHost.Bounds.Width > 0 ? SidePanelHost.Bounds.Width : d.ThumbnailPaneWidth;
+        var inPanel = d.ThumbnailsVisible && d.IsPagesPanel && width >= QuickActionsPanelWidth;
+        PanelQuickActions.IsVisible = inPanel;
+        RailQuickActions.IsVisible = !inPanel;
     }
 
     private static ContextMenu BuildContextMenu(DocumentViewModel d) => new()
@@ -121,6 +150,9 @@ public sealed partial class DocumentView : UserControl
                 break;
             case nameof(DocumentViewModel.ThumbnailsVisible) or nameof(DocumentViewModel.ThumbnailPaneWidth):
                 UpdatePanelColumn();
+                break;
+            case nameof(DocumentViewModel.IsPagesPanel):
+                UpdateQuickActions();
                 break;
             case nameof(DocumentViewModel.IsSearchPanel) when _document?.IsSearchPanel == true:
                 Dispatcher.UIThread.Post(() => PanelSearchBox.Focus(), DispatcherPriority.Background);

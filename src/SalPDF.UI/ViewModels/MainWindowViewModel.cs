@@ -41,8 +41,29 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
         Services = services;
         Log = log ?? NullLog.Instance;
         Settings = settings ?? new SettingsStore(null, Log);
+        _ribbonExpanded = !Settings.Current.RibbonCollapsed;
         RefreshRecent();
     }
+
+    private bool _ribbonExpanded;
+
+    /// <summary>
+    /// The ribbon's commands show under the tab row. Hidden (the chevron, Ctrl+F1 or a double click on a tab) only
+    /// the tab row stays, leaving more room for the pages; remembered for the next start.
+    /// </summary>
+    public bool IsRibbonExpanded
+    {
+        get => _ribbonExpanded;
+        set
+        {
+            if (!SetProperty(ref _ribbonExpanded, value)) return;
+            Settings.Current.RibbonCollapsed = !value;
+            Settings.Save();
+        }
+    }
+
+    [RelayCommand]
+    private void ToggleRibbon() => IsRibbonExpanded = !IsRibbonExpanded;
 
     public AppServices Services { get; }
 
@@ -79,6 +100,17 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
 
     public ObservableCollection<RecentItemViewModel> Recent { get; } = [];
 
+    /// <summary>The start page's list has documents to show (after the search box's filter).</summary>
+    public bool HasRecent => Recent.Count > 0;
+
+    /// <summary>No document was ever opened (the start page then shows a hint instead of an empty list).</summary>
+    public bool NoRecentAtAll => Settings.Current.Recent.Count == 0;
+
+    public bool HasRecentFilter => RecentFilter.Length > 0;
+
+    [RelayCommand]
+    private void ClearRecentFilter() => RecentFilter = "";
+
     [ObservableProperty]
     public partial string RecentFilter { get; set; } = "";
 
@@ -100,6 +132,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
             : items.OrderByDescending(r => r.LastOpened);
         Recent.Clear();
         foreach (var item in items) Recent.Add(item);
+        OnPropertyChanged(nameof(HasRecent));
+        OnPropertyChanged(nameof(NoRecentAtAll));
+        OnPropertyChanged(nameof(HasRecentFilter));
     }
 
     /// <summary>

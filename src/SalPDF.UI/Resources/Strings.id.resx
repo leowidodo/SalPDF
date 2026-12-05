@@ -101,7 +101,7 @@
   <data name="CombineTip" xml:space="preserve"><value>Gabungkan beberapa berkas PDF menjadi satu</value></data>
   <data name="PasswordSecurity" xml:space="preserve"><value>Keamanan kata sandi</value></data>
   <data name="PasswordSecurityTip" xml:space="preserve"><value>Lindungi dokumen dengan kata sandi (AES-256)</value></data>
-  <data name="PasswordSecurityExplanation" xml:space="preserve"><value>Siapa pun yang membuka dokumen akan memerlukan kata sandi ini. Gunakan minimal {0} karakter. Kata sandi tidak bisa dipulihkan jika Anda lupa.</value></data>
+  <data name="PasswordSecurityExplanation" xml:space="preserve"><value>Dokumen dienkripsi dengan AES-256 (PDF 2.0, standar PDF terkuat). Siapa pun yang membukanya memerlukan kata sandi ini. Gunakan minimal {0} karakter; kalimat panjang mudah diingat dan sulit ditebak. Kata sandi tidak bisa dipulihkan jika Anda lupa.</value></data>
   <data name="RemovePassword" xml:space="preserve"><value>Hapus kata sandi</value></data>
   <data name="AddWatermark" xml:space="preserve"><value>Tambah watermark</value></data>
   <data name="WatermarkTip" xml:space="preserve"><value>Tambahkan watermark teks ke halaman</value></data>
@@ -149,7 +149,7 @@
   <data name="WatermarkText" xml:space="preserve"><value>Teks</value></data>
   <data name="WatermarkDefaultText" xml:space="preserve"><value>RAHASIA</value></data>
   <data name="WatermarkTextRequired" xml:space="preserve"><value>Masukkan teks watermark.</value></data>
-  <data name="WatermarkFlatten" xml:space="preserve"><value>Gabungkan watermark ke gambar halaman (tidak bisa dihapus nanti)</value></data>
+  <data name="WatermarkFlatten" xml:space="preserve"><value>Gabungkan watermark ke gambar halaman</value></data>
   <data name="FontSize" xml:space="preserve"><value>Ukuran huruf</value></data>
   <data name="Color" xml:space="preserve"><value>Warna</value></data>
   <data name="ColorGrey" xml:space="preserve"><value>Abu-abu</value></data>
@@ -291,4 +291,25 @@
   <data name="UpdateAvailableAsk" xml:space="preserve"><value>SalPDF {0} sudah tersedia (versi Anda {1}). Unduh dan mulai ulang sekarang?</value></data>
   <data name="UpdateUpToDateVersion" xml:space="preserve"><value>SalPDF {0} sudah versi terbaru.</value></data>
   <data name="UpdateCheckFailed" xml:space="preserve"><value>Tidak dapat memeriksa pembaruan: {0}&#10;&#10;Periksa koneksi internet lalu coba lagi.</value></data>
+  <data name="HideRibbonTip" xml:space="preserve"><value>Sembunyikan ribbon (Ctrl+F1)</value></data>
+  <data name="ShowRibbonTip" xml:space="preserve"><value>Tampilkan ribbon (Ctrl+F1)</value></data>
+  <data name="ClearSearchTip" xml:space="preserve"><value>Hapus pencarian (Esc)</value></data>
+  <data name="StartSection" xml:space="preserve"><value>MULAI</value></data>
+  <data name="StartDropHint" xml:space="preserve"><value>Tips: seret berkas PDF ke jendela ini untuk membukanya, atau tekan Ctrl+O.</value></data>
+  <data name="NoRecentMatch" xml:space="preserve"><value>Tidak ada dokumen terakhir yang cocok dengan pencarian.</value></data>
+  <data name="PasswordPlaceholder" xml:space="preserve"><value>Kata sandi</value></data>
+  <data name="ShowPasswordTip" xml:space="preserve"><value>Tampilkan atau sembunyikan kata sandi</value></data>
+  <data name="StrengthWeak" xml:space="preserve"><value>Lemah</value></data>
+  <data name="StrengthFair" xml:space="preserve"><value>Cukup</value></data>
+  <data name="StrengthStrong" xml:space="preserve"><value>Kuat</value></data>
+  <data name="StrengthVeryStrong" xml:space="preserve"><value>Sangat kuat</value></data>
+  <data name="WatermarkLayoutLabel" xml:space="preserve"><value>Tata letak</value></data>
+  <data name="WatermarkTiled" xml:space="preserve"><value>Ulangi di seluruh halaman</value></data>
+  <data name="WatermarkTiledHint" xml:space="preserve"><value>Paling aman: tidak ada bagian yang bisa dipotong atau ditutup untuk menghapusnya.</value></data>
+  <data name="WatermarkSingle" xml:space="preserve"><value>Sekali, di</value></data>
+  <data name="WatermarkFlattenHint" xml:space="preserve"><value>Disarankan: watermark tidak bisa lagi dihapus sebagai objek. Teks halaman lalu tidak bisa dipilih.</value></data>
+  <data name="AboutFeaturesTitle" xml:space="preserve"><value>FITUR UTAMA</value></data>
+  <data name="AboutFeatures" xml:space="preserve"><value>Membaca PDF: tab, thumbnail, pencarian, zoom dan mode presentasi|Edit teks, juga pada halaman hasil pindai (OCR bahasa Indonesia dan Inggris)|Putar, hapus, pindahkan, gandakan dan sisipkan halaman, dengan undo dan redo|Gabung, pisah dan ekstrak PDF|Ubah PDF ke Word, PowerPoint, Excel dan gambar|Buat PDF dari Word, PowerPoint, Excel dan gambar|Lindungi dengan kata sandi AES-256 dan watermark yang tidak bisa dihapus|Cetak, dan pembaruan otomatis</value></data>
+  <data name="AboutLicenses" xml:space="preserve"><value>Lisensi</value></data>
+  <data name="AboutLicensesTip" xml:space="preserve"><value>Lisensi pustaka dan font yang dipakai SalPDF</value></data>
 </root>

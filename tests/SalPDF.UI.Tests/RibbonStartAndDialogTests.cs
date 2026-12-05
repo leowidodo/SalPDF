@@ -1,0 +1,260 @@
+// Copyright (C) 2026 Leo R Widodo
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using SalPDF.Core.Editing;
+using SalPDF.UI.Resources;
+using SalPDF.UI.Services;
+using SalPDF.UI.ViewModels;
+using SalPDF.UI.Views;
+using Xunit;
+using static SalPDF.UI.Tests.TestSupport;
+
+namespace SalPDF.UI.Tests;
+
+/// <summary>
+/// The window's top row (File, Help and the ribbon tabs in one line, the ribbon hidden or shown), clearing a search,
+/// the quick page actions moving to the rail, the side-by-side start page, the dialogs and About.
+/// </summary>
+public sealed class RibbonStartAndDialogTests
+{
+    [AvaloniaFact]
+    public async Task Ribbon_TabsShareTheMenuRow_AndTheRibbonHidesAndShows()
+    {
+        using var temp = new TempFolder();
+        var settings = new SettingsStore(temp.Path, NullLog.Instance);
+        settings.Load();
+        var (window, viewModel) = Show(() => new FakeEngine(1), settings: settings);
+        var tabs = window.FindControl<TabStrip>("RibbonTabs")!;
+        var menu = window.GetVisualDescendants().OfType<Menu>().First();
+        var body = window.FindControl<Border>("RibbonBody")!;
+        var pages = window.FindControl<Panel>("Ribbon")!;
+
+        // One row: the tabs sit right of File/Help, at the same height.
+        var tabsAt = tabs.TranslatePoint(default, window)!.Value;
+        var menuAt = menu.TranslatePoint(default, window)!.Value;
+        Assert.True(tabsAt.X > menuAt.X + menu.Bounds.Width - 1, "the tabs follow the menu");
+        Assert.InRange(tabsAt.Y + tabs.Bounds.Height / 2 - (menuAt.Y + menu.Bounds.Height / 2), -3, 3);
+        Assert.Equal(5, tabs.ItemCount);
+
+        // A tab shows its own commands.
+        tabs.SelectedIndex = 2;
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal([false, false, true, false, false], pages.Children.Select(c => c.IsVisible));
+        Capture(window, "ribbon-convert");
+
+        // The chevron hides the commands (remembered); a click on a tab shows them again.
+        var toggle = window.FindControl<Button>("RibbonToggle")!;
+        Click(window, Center(window, toggle));
+        Assert.False(viewModel.IsRibbonExpanded);
+        Assert.False(body.IsVisible);
+        Assert.True(settings.Current.RibbonCollapsed);
+        Capture(window, "ribbon-hidden");
+        var home = tabs.GetVisualDescendants().OfType<TabStripItem>().First();
+        Click(window, Center(window, home));
+        Assert.True(viewModel.IsRibbonExpanded);
+        Assert.True(body.IsVisible);
+        Assert.Equal(0, tabs.SelectedIndex);
+        Assert.False(settings.Current.RibbonCollapsed);
+
+        // Ctrl+F1 hides and shows it too.
+        window.KeyPressQwerty(PhysicalKey.F1, RawInputModifiers.Control);
+        Assert.False(body.IsVisible);
+        window.KeyPressQwerty(PhysicalKey.F1, RawInputModifiers.Control);
+        Assert.True(body.IsVisible);
+
+        // The next window starts the way the last one was left.
+        viewModel.IsRibbonExpanded = false;
+        await viewModel.DisposeAsync();
+        var reloaded = new SettingsStore(temp.Path, NullLog.Instance);
+        reloaded.Load();
+        var (_, next) = Show(() => new FakeEngine(1), settings: reloaded);
+        Assert.False(next.IsRibbonExpanded);
+        await next.DisposeAsync();
+    }
+
+    [AvaloniaFact]
+    public async Task Search_TheClearButtonEmptiesTheBoxAndTheHits()
+    {
+        using var temp = new TempFolder();
+        var (window, viewModel) = Show(() => new FakeEngine(3));
+        await viewModel.OpenPathAsync(temp.File("a.pdf"));
+        var document = viewModel.SelectedDocument!;
+        var box = window.FindControl<TextBox>("SearchBox")!;
+        var clear = (Button)box.InnerRightContent!;
+        Assert.False(clear.IsVisible);
+
+        document.SearchText = "hello";
+        await document.FindNextCommand.ExecuteAsync(null);
+        await WaitUntilAsync(() => document.SearchStatus.Length > 0 && document.Pages[0].SearchRects.Count > 0, "the hits");
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(clear.IsVisible);
+        Capture(window, "search-clear");
+
+        clear.Command!.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal("", document.SearchText);
+        Assert.Equal("", document.SearchStatus);
+        Assert.Empty(document.SearchResults);
+        Assert.All(document.Pages, p => Assert.Empty(p.SearchRects));
+        Assert.False(clear.IsVisible);
+
+        // Escape in the box clears it too.
+        document.SearchText = "Page";
+        box.Focus();
+        window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+        Assert.Equal("", document.SearchText);
+        await viewModel.DisposeAsync();
+    }
+
+    [AvaloniaFact]
+    public async Task SidePanel_QuickActionsMoveToTheRail_WhenThePanelIsNarrowOrClosed()
+    {
+        using var temp = new TempFolder();
+        var (window, viewModel) = Show(() => new FakeEngine(2));
+        await viewModel.OpenPathAsync(temp.File("a.pdf"));
+        var document = viewModel.SelectedDocument!;
+        await WaitUntilAsync(() => window.GetVisualDescendants().Any(b => b.Name == "PanelQuickActions"), "the side panel");
+        var inPanel = window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "PanelQuickActions");
+        var inRail = window.GetVisualDescendants().OfType<StackPanel>().First(b => b.Name == "RailQuickActions");
+
+        document.SetPanelWidth(DocumentView.QuickActionsPanelWidth + 60);
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(inPanel.IsVisible);
+        Assert.False(inRail.IsVisible);
+
+        document.SetPanelWidth(DocumentViewModel.MinimumThumbnailWidth + DocumentViewModel.PanelMargin);
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(inPanel.IsVisible);
+        Assert.True(inRail.IsVisible);
+        Capture(window, "panel-narrow");
+
+        document.ThumbnailsVisible = false;
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(inRail.IsVisible);
+        var rotate = inRail.Children.OfType<Button>().First(b => b.Command == document.RotateRightCommand);
+        Assert.True(rotate.IsEffectivelyEnabled);
+        Capture(window, "panel-closed");
+        Assert.True(DocumentView.ClosePanelWidth < DocumentViewModel.MinimumThumbnailWidth + DocumentViewModel.PanelMargin);
+        await viewModel.DisposeAsync();
+    }
+
+    [AvaloniaFact]
+    public async Task StartPage_WelcomeLeft_RecentDocumentsRight()
+    {
+        using var temp = new TempFolder();
+        var settings = new SettingsStore(temp.Path, NullLog.Instance);
+        settings.Load();
+        settings.AddRecent(temp.File("Laporan tahunan.pdf"));
+        settings.AddRecent(temp.File("Kontrak.pdf"));
+        var (window, viewModel) = Show(() => new FakeEngine(1), settings: settings);
+        var grid = window.FindControl<Grid>("StartPage")!;
+        var (left, right) = (grid.Children[0], grid.Children[1]);
+        var leftAt = left.TranslatePoint(default, window)!.Value;
+        var rightAt = right.TranslatePoint(default, window)!.Value;
+        Assert.True(rightAt.X >= leftAt.X + left.Bounds.Width, "recent documents are beside the welcome");
+        Assert.Equal(leftAt.Y, rightAt.Y, 1);
+        Assert.True(right.Bounds.Width > left.Bounds.Width);
+        Assert.Equal(2, viewModel.Recent.Count);
+        Capture(window, "start-page-recent");
+
+        // The search box filters and its ✕ clears the filter.
+        viewModel.RecentFilter = "kontrak";
+        Assert.Single(viewModel.Recent);
+        viewModel.RecentFilter = "nothing like it";
+        Assert.False(viewModel.HasRecent);
+        Assert.False(viewModel.NoRecentAtAll);
+        viewModel.ClearRecentFilterCommand.Execute(null);
+        Assert.Equal(2, viewModel.Recent.Count);
+        await viewModel.DisposeAsync();
+    }
+
+    [AvaloniaFact]
+    public void Dialogs_HaveAHeaderIconAndCentredButtonsOfOneSize()
+    {
+        var dialogs = new (string Name, DialogViewModel Dialog)[]
+        {
+            ("password", new PasswordSecurityDialogViewModel { Password = "Kucing makan 3 ikan!", Confirmation = "Kucing" }),
+            ("watermark", new WatermarkDialogViewModel(5, 0)),
+            ("print", new PrintDialogViewModel([new PrinterInfo("Kantor", true)], 5, 0)),
+            ("convert", new ConvertDialogViewModel(ConvertTarget.Excel, 5, 0, [])),
+            ("split", new SplitDialogViewModel(5)),
+        };
+        foreach (var (name, dialog) in dialogs)
+        {
+            var window = new DialogWindow(dialog);
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            Capture(window, $"dialog-{name}");
+            var icon = window.FindControl<IconLabel>("HeaderIcon")!;
+            Assert.Same(DialogWindow.IconFor(dialog), icon.Icon);
+            var buttons = window.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("dlg") && b.IsVisible).ToList();
+            Assert.NotEmpty(buttons);
+            foreach (var button in buttons)
+            {
+                Assert.Equal(Avalonia.Layout.HorizontalAlignment.Center, button.HorizontalContentAlignment);
+                Assert.True(button.Bounds.Height >= 34, $"{name}: {button.Content} is {button.Bounds.Height} high");
+            }
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void PasswordDialog_ShowsTheStrength()
+    {
+        var dialog = new PasswordSecurityDialogViewModel { Password = "aaaaaaaaaaaa" };
+        Assert.Equal(PasswordStrength.Weak, dialog.Strength);
+        Assert.Equal(Strings.StrengthWeak, dialog.StrengthText);
+        Assert.True(dialog.Bar1);
+        Assert.False(dialog.Bar2);
+        dialog.Password = "k8#Vq2!mZ7@pL4";
+        Assert.Equal(PasswordStrength.VeryStrong, dialog.Strength);
+        Assert.True(dialog.Bar4);
+        Assert.Contains("AES-256", dialog.Explanation, StringComparison.Ordinal);
+    }
+
+    [AvaloniaFact]
+    public void WatermarkDialog_RepeatsOverThePageAndFlattensByDefault()
+    {
+        var dialog = new WatermarkDialogViewModel(3, 0);
+        var watermark = dialog.Build();
+        Assert.True(watermark.Tiled);
+        Assert.True(watermark.Flatten);
+        dialog.UsesPosition = true;
+        Assert.False(dialog.Build().Tiled);
+    }
+
+    [AvaloniaFact]
+    public void About_ListsTheFeatures_NotTheLibraries()
+    {
+        var window = new AboutWindow(Source);
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        Capture(window, "about");
+        var features = window.FindControl<ItemsControl>("Features")!;
+        Assert.Equal(8, features.ItemCount);
+        var text = string.Join("\n", window.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text));
+        Assert.DoesNotContain("Avalonia", text, StringComparison.Ordinal);
+        Assert.Contains(Strings.AboutLicense, text, StringComparison.Ordinal); // the AGPL notice and "no warranty" stay
+        Assert.NotNull(window.FindControl<Button>("LicensesButton"));
+        Assert.NotNull(window.FindControl<Button>("SourceButton"));
+        window.Close();
+    }
+
+    private static Point Center(Window window, Control control) =>
+        control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;
+
+    private static void Click(Window window, Point at)
+    {
+        window.MouseDown(at, MouseButton.Left);
+        window.MouseUp(at, MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+    }
+}

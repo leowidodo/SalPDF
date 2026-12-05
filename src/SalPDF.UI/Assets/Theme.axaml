@@ -21,6 +21,75 @@
     </FluentTheme.Palettes>
   </FluentTheme>
 
+  <!-- Every button: its content centred, softly rounded corners. -->
+  <Style Selector="Button, ToggleButton, RepeatButton, DropDownButton">
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="CornerRadius" Value="6" />
+  </Style>
+  <Style Selector="TextBox, ComboBox, NumericUpDown">
+    <Setter Property="CornerRadius" Value="6" />
+  </Style>
+
+  <!-- Dialog buttons: one height and a comfortable width; the secondary ones white with a hairline border. -->
+  <Style Selector="Button.dlg">
+    <Setter Property="MinWidth" Value="100" />
+    <Setter Property="MinHeight" Value="34" />
+    <Setter Property="Padding" Value="18,6" />
+  </Style>
+  <Style Selector="Button.dlg:not(.accent)">
+    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource HairlineBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+
+  <!-- Flat buttons (ribbon, toolbars, panels): no fill until the pointer is over them; a pale brand red when switched on. -->
+  <Style Selector="Button.rb:pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.rb:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.small:pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.small:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+  </Style>
+  <Style Selector="Button.rb:pressed /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.rb:pressed /template/ ContentPresenter#PART_ContentPresenter, Button.small:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource PressedBrush}" />
+  </Style>
+  <Style Selector="ToggleButton.rb:checked /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.small:checked /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.rb:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.small:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource BrandRedSoftBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+  </Style>
+
+  <!-- Cards and text on the start page, in the side panel and in dialogs. -->
+  <Style Selector="Border.card">
+    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource HairlineBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="12" />
+  </Style>
+  <Style Selector="TextBlock.muted">
+    <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
+  </Style>
+  <Style Selector="TextBlock.section">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
+  </Style>
+
+  <!-- The ✕ inside a search box: a small round button that clears the box. -->
+  <Style Selector=":is(Button).clear">
+    <Setter Property="Width" Value="22" />
+    <Setter Property="Height" Value="22" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Margin" Value="0,0,4,0" />
+    <Setter Property="CornerRadius" Value="11" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Cursor" Value="Arrow" />
+  </Style>
+  <Style Selector=":is(Button).clear:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+  </Style>
+  <Style Selector="ToggleButton.clear:checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{StaticResource BrandRedSoftBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+  </Style>
+
   <!-- Flat toolbar buttons stay flat when disabled (no grey box), only their content fades. -->
   <Style Selector="Button.rb:disabled /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.rb:disabled /template/ ContentPresenter#PART_ContentPresenter, Button.small:disabled /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="Transparent" />
@@ -32,10 +101,4 @@
     <Setter Property="Opacity" Value="0.45" />
   </Style>
 
-  <!-- Start page cards: white tiles with a hairline border; the primary one in the accent colour. -->
-  <Style Selector="Button.card:not(.accent)">
-    <Setter Property="Background" Value="{DynamicResource SystemControlBackgroundAltHighBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource SystemControlForegroundBaseLowBrush}" />
-    <Setter Property="BorderThickness" Value="1" />
-  </Style>
 </Styles>

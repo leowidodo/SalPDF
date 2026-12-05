@@ -32,6 +32,23 @@
       <Setter Property="Background" Value="{StaticResource BrandRedSoftBrush}" />
       <Setter Property="Foreground" Value="{StaticResource BrandRedBrush}" />
     </Style>
+    <Style Selector="Button.rail.small-rail">
+      <Setter Property="Width" Value="34" />
+      <Setter Property="Height" Value="30" />
+    </Style>
+    <Style Selector="Button.rail:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.quick:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+    </Style>
+    <Style Selector="Button.rail.active:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource BrandRedSoftBrush}" />
+      <Setter Property="Foreground" Value="{StaticResource BrandRedBrush}" />
+    </Style>
+    <Style Selector="Button.rail:disabled /template/ ContentPresenter#PART_ContentPresenter, Button.quick:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.rail:disabled, Button.quick:disabled">
+      <Setter Property="Opacity" Value="0.4" />
+    </Style>
     <Style Selector="Button.quick">
       <Setter Property="Padding" Value="4,6" />
       <Setter Property="HorizontalAlignment" Value="Stretch" />
@@ -42,27 +59,52 @@
     </Style>
   </UserControl.Styles>
   <Grid x:Name="Layout" ColumnDefinitions="Auto,Auto,Auto,*">
-    <!-- Navigation rail (0.28): pages and search; a second click on the open one closes the panel. -->
-    <Border Grid.Column="0" Width="44" BorderThickness="0,0,1,0" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}"
-            BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+    <!-- Navigation rail (0.28): pages and search; a second click on the open one closes the panel. The quick page
+         actions move here when the panel is closed or too narrow for them. -->
+    <Border Grid.Column="0" Width="46" BorderThickness="0,0,1,0" Background="{DynamicResource ChromeBrush}"
+            BorderBrush="{DynamicResource HairlineBrush}">
       <StackPanel Margin="0,6" Spacing="4">
         <Button Classes="rail" Classes.active="{Binding IsPagesPanel}" Command="{Binding ShowPanelCommand}" CommandParameter="Pages"
                 ToolTip.Tip="{x:Static res:Strings.PanelPages}">
-          <v:IconLabel Icon="{x:Static v:Icons.Thumbnails}" IconSize="20" />
+          <v:IconLabel Icon="{x:Static v:Icons.Thumbnails}" IconSize="19" />
         </Button>
         <Button Classes="rail" Classes.active="{Binding IsSearchPanel}" Command="{Binding ShowPanelCommand}" CommandParameter="Search"
                 ToolTip.Tip="{x:Static res:Strings.PanelSearch}">
-          <v:IconLabel Icon="{x:Static v:Icons.Search}" IconSize="20" />
+          <v:IconLabel Icon="{x:Static v:Icons.Search}" IconSize="19" />
         </Button>
+        <StackPanel x:Name="RailQuickActions" Spacing="2" IsVisible="False">
+          <Border Height="1" Margin="10,4" Background="{DynamicResource HairlineBrush}" />
+          <Button Classes="rail small-rail" Command="{Binding RotateLeftCommand}" ToolTip.Tip="{x:Static res:Strings.RotateLeftTip}">
+            <v:IconLabel Icon="{x:Static v:Icons.RotateLeft}" IconSize="17" />
+          </Button>
+          <Button Classes="rail small-rail" Command="{Binding RotateRightCommand}" ToolTip.Tip="{x:Static res:Strings.RotateRightTip}">
+            <v:IconLabel Icon="{x:Static v:Icons.RotateRight}" IconSize="17" />
+          </Button>
+          <Button Classes="rail small-rail" Command="{Binding DeleteCommand}" ToolTip.Tip="{x:Static res:Strings.DeletePage}">
+            <v:IconLabel Icon="{x:Static v:Icons.Delete}" IconSize="17" />
+          </Button>
+          <Button Classes="rail small-rail" Command="{Binding InsertCommand}" ToolTip.Tip="{x:Static res:Strings.InsertPdfTip}">
+            <v:IconLabel Icon="{x:Static v:Icons.Insert}" IconSize="17" />
+          </Button>
+          <Button Classes="rail small-rail" Command="{Binding DuplicateCommand}" ToolTip.Tip="{x:Static res:Strings.DuplicatePage}">
+            <v:IconLabel Icon="{x:Static v:Icons.Duplicate}" IconSize="17" />
+          </Button>
+          <Button Classes="rail small-rail" Command="{Binding SmallerThumbnailsCommand}" ToolTip.Tip="{x:Static res:Strings.SmallerThumbnails}">
+            <v:IconLabel Icon="{x:Static v:Icons.Smaller}" IconSize="17" />
+          </Button>
+          <Button Classes="rail small-rail" Command="{Binding LargerThumbnailsCommand}" ToolTip.Tip="{x:Static res:Strings.LargerThumbnails}">
+            <v:IconLabel Icon="{x:Static v:Icons.Larger}" IconSize="17" />
+          </Button>
+        </StackPanel>
       </StackPanel>
     </Border>
 
-    <!-- Side panel: its width is set by the view (dragging the splitter sizes the thumbnails). -->
+    <!-- Side panel: its width is set by the view (dragging the splitter sizes the thumbnails; dragged narrow, it closes). -->
     <DockPanel x:Name="SidePanelHost" Grid.Column="1" IsVisible="{Binding ThumbnailsVisible}"
-               Background="{DynamicResource SystemControlBackgroundAltHighBrush}">
-      <DockPanel DockPanel.Dock="Top" Height="38" Margin="12,0,4,0">
+               Background="{DynamicResource SurfaceBrush}">
+      <DockPanel DockPanel.Dock="Top" Height="40" Margin="14,0,6,0">
         <Button DockPanel.Dock="Right" Classes="small" Command="{Binding ClosePanelCommand}" ToolTip.Tip="{x:Static res:Strings.ClosePanel}">
-          <v:IconLabel Icon="{x:Static v:Icons.Close}" IconSize="14" />
+          <v:IconLabel Icon="{x:Static v:Icons.Close}" IconSize="13" />
         </Button>
         <Panel VerticalAlignment="Center">
           <TextBlock Text="{x:Static res:Strings.PanelPages}" FontWeight="SemiBold" IsVisible="{Binding IsPagesPanel}" />
@@ -71,29 +113,29 @@
       </DockPanel>
 
       <!-- Quick page actions (0.28): they act on the picked thumbnails, or the current page. -->
-      <Border DockPanel.Dock="Top" IsVisible="{Binding IsPagesPanel}" Margin="6,0,6,6" Padding="2" CornerRadius="8" BorderThickness="1"
-              BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+      <Border x:Name="PanelQuickActions" DockPanel.Dock="Top" Margin="8,0,8,6" Padding="2" CornerRadius="8" BorderThickness="1"
+              BorderBrush="{DynamicResource HairlineBrush}" Background="{DynamicResource SubtleBrush}">
         <UniformGrid Rows="1">
           <Button Classes="quick" Command="{Binding RotateLeftCommand}" ToolTip.Tip="{x:Static res:Strings.RotateLeftTip}">
-            <v:IconLabel Icon="{x:Static v:Icons.RotateLeft}" IconSize="17" />
+            <v:IconLabel Icon="{x:Static v:Icons.RotateLeft}" IconSize="16" />
           </Button>
           <Button Classes="quick" Command="{Binding RotateRightCommand}" ToolTip.Tip="{x:Static res:Strings.RotateRightTip}">
-            <v:IconLabel Icon="{x:Static v:Icons.RotateRight}" IconSize="17" />
+            <v:IconLabel Icon="{x:Static v:Icons.RotateRight}" IconSize="16" />
           </Button>
           <Button Classes="quick" Command="{Binding DeleteCommand}" ToolTip.Tip="{x:Static res:Strings.DeletePage}">
-            <v:IconLabel Icon="{x:Static v:Icons.Delete}" IconSize="17" />
+            <v:IconLabel Icon="{x:Static v:Icons.Delete}" IconSize="16" />
           </Button>
           <Button Classes="quick" Command="{Binding InsertCommand}" ToolTip.Tip="{x:Static res:Strings.InsertPdfTip}">
-            <v:IconLabel Icon="{x:Static v:Icons.Insert}" IconSize="17" />
+            <v:IconLabel Icon="{x:Static v:Icons.Insert}" IconSize="16" />
           </Button>
           <Button Classes="quick" Command="{Binding DuplicateCommand}" ToolTip.Tip="{x:Static res:Strings.DuplicatePage}">
-            <v:IconLabel Icon="{x:Static v:Icons.Duplicate}" IconSize="17" />
+            <v:IconLabel Icon="{x:Static v:Icons.Duplicate}" IconSize="16" />
           </Button>
           <Button Classes="quick" Command="{Binding SmallerThumbnailsCommand}" ToolTip.Tip="{x:Static res:Strings.SmallerThumbnails}">
-            <v:IconLabel Icon="{x:Static v:Icons.Smaller}" IconSize="17" />
+            <v:IconLabel Icon="{x:Static v:Icons.Smaller}" IconSize="16" />
           </Button>
           <Button Classes="quick" Command="{Binding LargerThumbnailsCommand}" ToolTip.Tip="{x:Static res:Strings.LargerThumbnails}">
-            <v:IconLabel Icon="{x:Static v:Icons.Larger}" IconSize="17" />
+            <v:IconLabel Icon="{x:Static v:Icons.Larger}" IconSize="16" />
           </Button>
         </UniformGrid>
       </Border>
@@ -101,18 +143,24 @@
       <!-- Search: every page with hits, with the text around the first one. -->
       <StackPanel DockPanel.Dock="Top" IsVisible="{Binding IsSearchPanel}" Margin="8,0,8,6" Spacing="6">
         <DockPanel>
-          <Button DockPanel.Dock="Right" Classes="accent" Margin="4,0,0,0" Padding="8,5" Command="{Binding SearchCommand}"
+          <Button DockPanel.Dock="Right" Classes="accent" Margin="4,0,0,0" Padding="9,6" Command="{Binding SearchCommand}"
                   ToolTip.Tip="{x:Static res:Strings.SearchButton}">
             <v:IconLabel Icon="{x:Static v:Icons.Search}" IconSize="16" />
           </Button>
           <TextBox x:Name="PanelSearchBox" Text="{Binding SearchText}" PlaceholderText="{x:Static res:Strings.SearchPlaceholder}">
+            <TextBox.InnerRightContent>
+              <Button Classes="clear" Command="{Binding ClearSearchTextCommand}" IsVisible="{Binding HasSearchText}"
+                      ToolTip.Tip="{x:Static res:Strings.ClearSearchTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.Close}" IconSize="11" />
+              </Button>
+            </TextBox.InnerRightContent>
             <TextBox.KeyBindings>
               <KeyBinding Gesture="Enter" Command="{Binding SearchCommand}" />
-              <KeyBinding Gesture="Escape" Command="{Binding ClearSearchCommand}" />
+              <KeyBinding Gesture="Escape" Command="{Binding ClearSearchTextCommand}" />
             </TextBox.KeyBindings>
           </TextBox>
         </DockPanel>
-        <TextBlock Text="{Binding SearchStatus}" FontSize="12" Opacity="0.75" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding SearchStatus}" FontSize="12" Classes="muted" TextWrapping="Wrap" />
       </StackPanel>
 
       <Panel>
@@ -151,8 +199,8 @@
         </ListBox>
       </Panel>
     </DockPanel>
-    <GridSplitter x:Name="PanelSplitter" Grid.Column="2" Width="5" ResizeDirection="Columns" IsVisible="{Binding ThumbnailsVisible}"
-                  Background="{DynamicResource SystemControlForegroundBaseLowBrush}" />
+    <GridSplitter x:Name="PanelSplitter" Grid.Column="2" Width="4" ResizeDirection="Columns" IsVisible="{Binding ThumbnailsVisible}"
+                  Background="{DynamicResource HairlineBrush}" />
 
     <!-- Pages -->
     <ScrollViewer x:Name="Scroller" Grid.Column="3" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Diagnostics;
+using Window = Avalonia.Controls.Window;
 using Avalonia.Headless;
 using Avalonia.Threading;
 using SalPDF.Engine;
@@ -42,7 +43,7 @@ internal static class TestSupport
         Dispatcher.UIThread.RunJobs();
     }
 
-    public static void Capture(MainWindow window, string name)
+    public static void Capture(Window window, string name)
     {
         Dispatcher.UIThread.RunJobs();
         var frame = window.CaptureRenderedFrame();

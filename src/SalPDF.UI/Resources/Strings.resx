@@ -101,7 +101,7 @@
   <data name="CombineTip" xml:space="preserve"><value>Combine several PDF files into one</value></data>
   <data name="PasswordSecurity" xml:space="preserve"><value>Password security</value></data>
   <data name="PasswordSecurityTip" xml:space="preserve"><value>Protect the document with a password (AES-256)</value></data>
-  <data name="PasswordSecurityExplanation" xml:space="preserve"><value>Anyone who opens the document will need this password. Use at least {0} characters. The password cannot be recovered if you forget it.</value></data>
+  <data name="PasswordSecurityExplanation" xml:space="preserve"><value>The document is encrypted with AES-256 (PDF 2.0, the strongest PDF standard). Anyone who opens it needs this password. Use at least {0} characters; a long sentence is easy to remember and hard to guess. The password cannot be recovered if you forget it.</value></data>
   <data name="RemovePassword" xml:space="preserve"><value>Remove password</value></data>
   <data name="AddWatermark" xml:space="preserve"><value>Add watermark</value></data>
   <data name="WatermarkTip" xml:space="preserve"><value>Add a text watermark to the pages</value></data>
@@ -149,7 +149,7 @@
   <data name="WatermarkText" xml:space="preserve"><value>Text</value></data>
   <data name="WatermarkDefaultText" xml:space="preserve"><value>CONFIDENTIAL</value></data>
   <data name="WatermarkTextRequired" xml:space="preserve"><value>Enter the watermark text.</value></data>
-  <data name="WatermarkFlatten" xml:space="preserve"><value>Merge the watermark into the page image (cannot be removed later)</value></data>
+  <data name="WatermarkFlatten" xml:space="preserve"><value>Merge the watermark into the page image</value></data>
   <data name="FontSize" xml:space="preserve"><value>Font size</value></data>
   <data name="Color" xml:space="preserve"><value>Colour</value></data>
   <data name="ColorGrey" xml:space="preserve"><value>Grey</value></data>
@@ -291,4 +291,25 @@
   <data name="UpdateAvailableAsk" xml:space="preserve"><value>SalPDF {0} is available (you have {1}). Download it and restart now?</value></data>
   <data name="UpdateUpToDateVersion" xml:space="preserve"><value>SalPDF {0} is the latest version.</value></data>
   <data name="UpdateCheckFailed" xml:space="preserve"><value>Could not check for updates: {0}&#10;&#10;Check the internet connection and try again.</value></data>
+  <data name="HideRibbonTip" xml:space="preserve"><value>Hide the ribbon (Ctrl+F1)</value></data>
+  <data name="ShowRibbonTip" xml:space="preserve"><value>Show the ribbon (Ctrl+F1)</value></data>
+  <data name="ClearSearchTip" xml:space="preserve"><value>Clear the search (Esc)</value></data>
+  <data name="StartSection" xml:space="preserve"><value>GET STARTED</value></data>
+  <data name="StartDropHint" xml:space="preserve"><value>Tip: drag PDF files onto this window to open them, or press Ctrl+O.</value></data>
+  <data name="NoRecentMatch" xml:space="preserve"><value>No recent document matches the search.</value></data>
+  <data name="PasswordPlaceholder" xml:space="preserve"><value>Password</value></data>
+  <data name="ShowPasswordTip" xml:space="preserve"><value>Show or hide the password</value></data>
+  <data name="StrengthWeak" xml:space="preserve"><value>Weak</value></data>
+  <data name="StrengthFair" xml:space="preserve"><value>Fair</value></data>
+  <data name="StrengthStrong" xml:space="preserve"><value>Strong</value></data>
+  <data name="StrengthVeryStrong" xml:space="preserve"><value>Very strong</value></data>
+  <data name="WatermarkLayoutLabel" xml:space="preserve"><value>Layout</value></data>
+  <data name="WatermarkTiled" xml:space="preserve"><value>Repeat over the whole page</value></data>
+  <data name="WatermarkTiledHint" xml:space="preserve"><value>Most secure: no area can be cut off or covered to remove it.</value></data>
+  <data name="WatermarkSingle" xml:space="preserve"><value>Once, at</value></data>
+  <data name="WatermarkFlattenHint" xml:space="preserve"><value>Recommended: it can no longer be removed as an object. The page text can then no longer be selected.</value></data>
+  <data name="AboutFeaturesTitle" xml:space="preserve"><value>KEY FEATURES</value></data>
+  <data name="AboutFeatures" xml:space="preserve"><value>Read PDFs: tabs, thumbnails, search, zoom and presentation mode|Edit text, also on scanned pages (OCR in Indonesian and English)|Rotate, delete, move, duplicate and insert pages, with undo and redo|Merge, split and extract PDFs|Convert PDF to Word, PowerPoint, Excel and images|Create PDFs from Word, PowerPoint, Excel and images|Protect with an AES-256 password and a watermark that cannot be removed|Print, and update automatically</value></data>
+  <data name="AboutLicenses" xml:space="preserve"><value>Licenses</value></data>
+  <data name="AboutLicensesTip" xml:space="preserve"><value>Licenses of the libraries and fonts SalPDF uses</value></data>
 </root>

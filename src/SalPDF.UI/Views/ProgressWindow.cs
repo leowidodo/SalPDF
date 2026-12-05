@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Layout;
+using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
 using SalPDF.UI.Resources;
 using SalPDF.UI.ViewModels;
@@ -39,16 +40,19 @@ internal sealed class ProgressWindow : Window
         var bar = new ProgressBar { Minimum = 0, Maximum = 100, Height = 8, CornerRadius = new CornerRadius(4) };
         bar.Bind(RangeBase.ValueProperty, new Binding(nameof(ProgressViewModel.Percent)));
         bar.Bind(ProgressBar.IsIndeterminateProperty, new Binding(nameof(ProgressViewModel.IsIndeterminate)));
-        var detail = new TextBlock { TextTrimming = TextTrimming.CharacterEllipsis, Opacity = 0.8 };
+        var detail = new TextBlock { TextTrimming = TextTrimming.CharacterEllipsis, FontSize = 12.5 };
+        detail.Classes.Add("muted");
         detail.Bind(TextBlock.TextProperty, new Binding(nameof(ProgressViewModel.Detail)));
         var percent = new TextBlock { VerticalAlignment = VerticalAlignment.Center, FontWeight = FontWeight.SemiBold };
         percent.Bind(TextBlock.TextProperty, new Binding(nameof(ProgressViewModel.PercentText)));
-        var cancel = new Button { Content = Strings.Cancel, MinWidth = 96, HorizontalContentAlignment = HorizontalAlignment.Center, IsVisible = progress.CanCancel };
+        var cancel = new Button { Content = Strings.Cancel, IsVisible = progress.CanCancel };
+        cancel.Classes.Add("dlg");
         cancel.Bind(Button.CommandProperty, new Binding(nameof(ProgressViewModel.CancelCommand)));
+        this[!BackgroundProperty] = new DynamicResourceExtension("SurfaceBrush");
         Content = new StackPanel
         {
-            Margin = new Thickness(20, 18),
-            Spacing = 10,
+            Margin = new Thickness(24, 20),
+            Spacing = 12,
             Children =
             {
                 new StackPanel
@@ -58,7 +62,7 @@ internal sealed class ProgressWindow : Window
                     Children =
                     {
                         new Image { Source = (IImage?)Application.Current?.FindResource("Logo"), Width = 32, Height = 32 },
-                        new TextBlock { Text = progress.Title, FontSize = 16, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center },
+                        new TextBlock { Text = progress.Title, FontSize = 17, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center },
                     },
                 },
                 detail,
