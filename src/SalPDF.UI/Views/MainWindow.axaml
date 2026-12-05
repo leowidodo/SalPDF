@@ -67,9 +67,10 @@
     <Menu DockPanel.Dock="Top">
       <MenuItem Header="{x:Static res:Strings.MenuFile}">
         <MenuItem Header="{x:Static res:Strings.Open}" Command="{Binding OpenCommand}" InputGesture="Ctrl+O" />
-        <MenuItem Header="{x:Static res:Strings.RecentDocuments}" ItemsSource="{Binding Recent}">
+        <MenuItem Header="{x:Static res:Strings.RecentDocuments}" ItemsSource="{Binding Recent}" Classes="recent">
           <MenuItem.Styles>
-            <Style Selector="MenuItem > MenuItem" x:DataType="vm:RecentItemViewModel">
+            <!-- Only the generated items: "MenuItem > MenuItem" would also match this item inside File. -->
+            <Style Selector="MenuItem.recent > MenuItem" x:DataType="vm:RecentItemViewModel">
               <Setter Property="Header" Value="{Binding Name}" />
               <Setter Property="ToolTip.Tip" Value="{Binding Path}" />
               <Setter Property="Command" Value="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenRecentCommand}" />
