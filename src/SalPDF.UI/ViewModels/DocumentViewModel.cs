@@ -1,0 +1,804 @@
+// Copyright (C) 2026 Leo R Widodo
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using System.Collections.ObjectModel;
+using System.Globalization;
+using Avalonia;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using SalPDF.Core.Editing;
+using SalPDF.Core.Viewing;
+using SalPDF.Engine;
+using SalPDF.UI.Resources;
+using SalPDF.UI.Services;
+
+namespace SalPDF.UI.ViewModels;
+
+public enum ZoomMode
+{
+    Custom,
+    FitWidth,
+    FitPage,
+}
+
+public enum ViewerTool
+{
+    SelectText,
+    Hand,
+}
+
+/// <summary>Asks the view to bring a page into view; <see cref="Fraction"/> is how far down the page the viewport's top goes.</summary>
+public sealed record ScrollRequest(int PageIndex, double Fraction = 0, double? PageY = null);
+
+/// <summary>
+/// One open document (a tab): the edit session with its page list, the pages on screen, zoom, current page, text
+/// selection, search and every page and file operation of SalPDF 0.28. Runs on the UI thread; slow work runs on the
+/// thread pool through <see cref="EditSession"/> / <see cref="PageRenderService"/>.
+/// </summary>
+public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposable
+{
+    /// <summary>Gap between pages in the page list, in DIPs.</summary>
+    public const double PageGap = 12;
+
+    private readonly MainWindowViewModel _owner;
+    private readonly IPdfEngine _engine;
+    private IPdfDocument? _measurer; // created on first watermark preview
+    private (PageViewModel Page, int Anchor, int Focus)? _selection;
+    private List<(PageViewModel Page, TextRange Hit)> _hits = [];
+    private int _hitIndex = -1;
+    private CancellationTokenSource? _search;
+    private CancellationTokenSource? _sizes;
+    private Size _viewport;
+    private bool _disposed;
+
+    internal DocumentViewModel(MainWindowViewModel owner, IPdfEngine engine, EditSession session)
+    {
+        _owner = owner;
+        _engine = engine;
+        Session = session;
+        Renderer = new PageRenderService(engine);
+        ThumbnailWidth = owner.Settings.Current.ThumbnailWidth;
+        ThumbnailsVisible = owner.Settings.Current.ThumbnailsVisible;
+        ZoomMode = owner.Settings.Current.DefaultZoom switch
+        {
+            "page" => ZoomMode.FitPage,
+            "width" => ZoomMode.FitWidth,
+            var z when double.TryParse(z, NumberStyles.Float, CultureInfo.InvariantCulture, out var factor) => SetCustom(factor),
+            _ => ZoomMode.FitWidth,
+        };
+        session.Changed += (_, _) => OnSessionChanged();
+        SyncPages();
+        _ = LoadSizesAsync();
+    }
+
+    private ZoomMode SetCustom(double factor)
+    {
+        Zoom = Math.Clamp(factor, ZoomMath.Min, ZoomMath.Max);
+        return ZoomMode.Custom;
+    }
+
+    public EditSession Session { get; }
+
+    internal PageRenderService Renderer { get; }
+
+    public ObservableCollection<PageViewModel> Pages { get; } = [];
+
+    /// <summary>Pages picked in the thumbnail strip (for extract, delete, rotate of several pages).</summary>
+    public ObservableCollection<PageViewModel> SelectedThumbnails { get; } = [];
+
+    public string FilePath => Session.FilePath ?? "";
+
+    public string FileName => Path.GetFileName(FilePath);
+
+    public string Header => Session.IsModified ? FileName + " •" : FileName;
+
+    public double RenderScaling => _owner.RenderScaling;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ZoomLabel))]
+    public partial double Zoom { get; private set; } = 1;
+
+    [ObservableProperty]
+    public partial ZoomMode ZoomMode { get; private set; }
+
+    public string ZoomLabel => string.Format(CultureInfo.CurrentCulture, "{0:0} %", Zoom * 100);
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PageLabel), nameof(CurrentPage))]
+    [NotifyCanExecuteChangedFor(nameof(PreviousPageCommand), nameof(NextPageCommand), nameof(MoveUpCommand), nameof(MoveDownCommand))]
+    public partial int CurrentIndex { get; private set; }
+
+    public PageViewModel? CurrentPage => CurrentIndex >= 0 && CurrentIndex < Pages.Count ? Pages[CurrentIndex] : null;
+
+    public string PageLabel => string.Format(CultureInfo.CurrentCulture, Strings.PageOf, CurrentIndex + 1, Pages.Count);
+
+    [ObservableProperty]
+    public partial bool ThumbnailsVisible { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ThumbnailPaneWidth))]
+    public partial double ThumbnailWidth { get; private set; }
+
+    public double ThumbnailPaneWidth => ThumbnailWidth + 48;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsSelectTool), nameof(IsHandTool))]
+    public partial ViewerTool Tool { get; set; } = ViewerTool.SelectText;
+
+    public bool IsSelectTool { get => Tool == ViewerTool.SelectText; set { if (value) Tool = ViewerTool.SelectText; } }
+
+    public bool IsHandTool { get => Tool == ViewerTool.Hand; set { if (value) Tool = ViewerTool.Hand; } }
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(CopyTextCommand))]
+    public partial string SelectedText { get; private set; } = "";
+
+    [ObservableProperty]
+    public partial string SearchText { get; set; } = "";
+
+    [ObservableProperty]
+    public partial string SearchStatus { get; private set; } = "";
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand), nameof(SaveAsCommand), nameof(PrintCommand))]
+    public partial bool IsBusy { get; private set; }
+
+    [ObservableProperty]
+    public partial string Status { get; private set; } = "";
+
+    [ObservableProperty]
+    public partial double Progress { get; private set; }
+
+    /// <summary>Raised when the view should scroll (page navigation, search, zoom keeping the place).</summary>
+    public event EventHandler<ScrollRequest>? ScrollRequested;
+
+    private IMainWindowInteractions? Ui => _owner.Interactions;
+
+    internal double MeasureWatermark(string text, double fontSize) => (_measurer ??= _engine.CreateEmpty()).MeasureText(text, fontSize);
+
+    // ---------------------------------------------------------------- page list
+
+    private void OnSessionChanged()
+    {
+        SyncPages();
+        OnPropertyChanged(nameof(Header));
+        OnPropertyChanged(nameof(FilePath));
+        OnPropertyChanged(nameof(FileName));
+        UndoCommand.NotifyCanExecuteChanged();
+        RedoCommand.NotifyCanExecuteChanged();
+        RemoveWatermarkCommand.NotifyCanExecuteChanged();
+        RemovePasswordCommand.NotifyCanExecuteChanged();
+        DeleteCommand.NotifyCanExecuteChanged();
+        _owner.OnDocumentChanged(this);
+        _ = Renderer.RetainAsync(Session.Pages.Select(p => p.Source).Distinct());
+    }
+
+    /// <summary>Brings <see cref="Pages"/> in line with the session, reusing the view model of every unchanged page.</summary>
+    private void SyncPages()
+    {
+        var existing = Pages.ToDictionary(p => p.Page);
+        var fallback = Pages.Count > 0 ? Pages[0].Size : new PdfSize(595, 842);
+        var wanted = Session.Pages.Select((page, i) =>
+        {
+            if (existing.Remove(page, out var vm)) return vm;
+            var known = Pages.FirstOrDefault(p => p.Page.Source == page.Source && p.Page.SourcePageIndex == page.SourcePageIndex);
+            var size = known is null ? fallback : PageGeometry.Rotate(PageGeometry.Rotate(known.Size, -known.Page.Rotation), page.Rotation);
+            return new PageViewModel(this, page, i, size);
+        }).ToList();
+
+        foreach (var gone in existing.Values)
+        {
+            gone.ReleaseAll();
+            Pages.Remove(gone);
+            SelectedThumbnails.Remove(gone);
+            if (_selection?.Page == gone) ClearSelection();
+        }
+        for (var i = 0; i < wanted.Count; i++)
+        {
+            var vm = wanted[i];
+            vm.Index = i;
+            var at = Pages.IndexOf(vm);
+            if (at == i) continue;
+            if (at >= 0) Pages.Move(at, i);
+            else Pages.Insert(i, vm);
+        }
+        while (Pages.Count > wanted.Count) Pages.RemoveAt(Pages.Count - 1);
+        if (_hits.Count > 0) ClearSearch();
+        CurrentIndex = Math.Clamp(CurrentIndex, 0, Math.Max(0, Pages.Count - 1));
+        UpdateCurrentFlags();
+        OnPropertyChanged(nameof(PageLabel));
+        if (Pages.Any(p => p.Size == fallback && p.Page.Rotation == 0)) _ = LoadSizesAsync();
+    }
+
+    /// <summary>Reads every page's real size in the background (pages show at the first page's size until then).</summary>
+    private async Task LoadSizesAsync()
+    {
+        _sizes?.Cancel();
+        var cts = _sizes = new CancellationTokenSource();
+        try
+        {
+            foreach (var page in Pages.ToList())
+            {
+                var size = await Renderer.GetPageSizeAsync(page.Page, cts.Token);
+                page.SetSize(size);
+            }
+            if (ZoomMode != ZoomMode.Custom) ApplyZoomMode();
+        }
+        catch (Exception ex) when (ex is OperationCanceledException or ObjectDisposedException or PdfEngineException)
+        {
+        }
+    }
+
+    internal void ReportRenderError(PageViewModel page, PdfEngineException ex)
+    {
+        Status = string.Format(CultureInfo.CurrentCulture, Strings.ErrorRender, ex.Message);
+        _owner.Log.Warn($"Render of page {page.Number} of {FileName} failed: {ex.Message}");
+    }
+
+    // ---------------------------------------------------------------- viewport, zoom, navigation
+
+    /// <summary>The view reports its scroll position: the current page is the one at a third of the viewport's height.</summary>
+    public void OnScrolled(double offsetY, Size viewport)
+    {
+        var sizeChanged = viewport != _viewport;
+        _viewport = viewport;
+        if (sizeChanged && ZoomMode != ZoomMode.Custom) ApplyZoomMode();
+        var probe = offsetY + viewport.Height / 3;
+        var y = PageGap;
+        for (var i = 0; i < Pages.Count; i++)
+        {
+            y += Pages[i].Height + PageGap;
+            if (probe < y || i == Pages.Count - 1)
+            {
+                if (CurrentIndex != i)
+                {
+                    CurrentIndex = i;
+                    UpdateCurrentFlags();
+                }
+                return;
+            }
+        }
+    }
+
+    /// <summary>Top of a page in the page list (DIPs), for scrolling.</summary>
+    public double PageTop(int index)
+    {
+        var y = PageGap;
+        for (var i = 0; i < index && i < Pages.Count; i++) y += Pages[i].Height + PageGap;
+        return y;
+    }
+
+    private void UpdateCurrentFlags()
+    {
+        for (var i = 0; i < Pages.Count; i++) Pages[i].IsCurrent = i == CurrentIndex;
+    }
+
+    public void GoToPage(int index, double fraction = 0)
+    {
+        if (Pages.Count == 0) return;
+        CurrentIndex = Math.Clamp(index, 0, Pages.Count - 1);
+        UpdateCurrentFlags();
+        ScrollRequested?.Invoke(this, new ScrollRequest(CurrentIndex, fraction));
+    }
+
+    /// <summary>Page number typed in the toolbar box.</summary>
+    public void GoToPageNumber(string text)
+    {
+        if (int.TryParse(text, NumberStyles.Integer, CultureInfo.CurrentCulture, out var number)) GoToPage(number - 1);
+        else OnPropertyChanged(nameof(PageLabel));
+    }
+
+    private bool CanGoPrevious() => CurrentIndex > 0;
+
+    [RelayCommand(CanExecute = nameof(CanGoPrevious))]
+    private void PreviousPage() => GoToPage(CurrentIndex - 1);
+
+    private bool CanGoNext() => CurrentIndex < Pages.Count - 1;
+
+    [RelayCommand(CanExecute = nameof(CanGoNext))]
+    private void NextPage() => GoToPage(CurrentIndex + 1);
+
+    [RelayCommand]
+    private void FirstPage() => GoToPage(0);
+
+    [RelayCommand]
+    private void LastPage() => GoToPage(Pages.Count - 1);
+
+    [RelayCommand]
+    private void ZoomIn() => SetZoom(ZoomMath.ZoomIn(Zoom), ZoomMode.Custom);
+
+    [RelayCommand]
+    private void ZoomOut() => SetZoom(ZoomMath.ZoomOut(Zoom), ZoomMode.Custom);
+
+    [RelayCommand]
+    private void ActualSize() => SetZoom(1, ZoomMode.Custom);
+
+    [RelayCommand]
+    private void FitWidth()
+    {
+        ZoomMode = ZoomMode.FitWidth;
+        ApplyZoomMode();
+    }
+
+    [RelayCommand]
+    private void FitPage()
+    {
+        ZoomMode = ZoomMode.FitPage;
+        ApplyZoomMode();
+    }
+
+    /// <summary>Ctrl+wheel: one zoom step per notch.</summary>
+    public void ZoomByWheel(double delta) => SetZoom(delta > 0 ? ZoomMath.ZoomIn(Zoom) : ZoomMath.ZoomOut(Zoom), ZoomMode.Custom);
+
+    private void ApplyZoomMode()
+    {
+        if (Pages.Count == 0 || _viewport.Width <= 0) return;
+        const double scrollbar = 18;
+        var widest = Pages.Max(p => p.Size.Width) * 96 / 72;
+        var fitWidth = (_viewport.Width - 2 * PageGap - scrollbar) / widest;
+        var zoom = ZoomMode switch
+        {
+            ZoomMode.FitPage when CurrentPage is { } page => Math.Min(fitWidth, (_viewport.Height - 2 * PageGap) / (page.Size.Height * 96 / 72)),
+            _ => fitWidth,
+        };
+        SetZoom(zoom, ZoomMode);
+    }
+
+    private void SetZoom(double zoom, ZoomMode mode)
+    {
+        zoom = Math.Clamp(zoom, ZoomMath.Min, ZoomMath.Max);
+        ZoomMode = mode;
+        if (Math.Abs(zoom - Zoom) < 1e-4) return;
+        var index = CurrentIndex;
+        Zoom = zoom;
+        foreach (var page in Pages) page.UpdateLayout();
+        ScrollRequested?.Invoke(this, new ScrollRequest(index));
+    }
+
+    [RelayCommand]
+    private void ToggleThumbnails()
+    {
+        ThumbnailsVisible = !ThumbnailsVisible;
+        _owner.Settings.Current.ThumbnailsVisible = ThumbnailsVisible;
+        _owner.Settings.Save();
+    }
+
+    [RelayCommand]
+    private void LargerThumbnails() => SetThumbnailWidth(ThumbnailWidth + 40);
+
+    [RelayCommand]
+    private void SmallerThumbnails() => SetThumbnailWidth(ThumbnailWidth - 40);
+
+    private void SetThumbnailWidth(double width)
+    {
+        ThumbnailWidth = Math.Clamp(width, 80, 280);
+        _owner.Settings.Current.ThumbnailWidth = ThumbnailWidth;
+        _owner.Settings.Save();
+        foreach (var page in Pages)
+        {
+            page.UnrealizeThumbnail();
+            page.UpdateLayout();
+        }
+    }
+
+    // ---------------------------------------------------------------- text selection
+
+    /// <summary>Mouse down on a page with the select tool (point in page DIPs). A click without a drag selects the word.</summary>
+    public async Task BeginSelectionAsync(PageViewModel page, Point dip)
+    {
+        var text = await TextOfAsync(page);
+        if (text is null) return;
+        ClearSelection();
+        var index = text.HitTest(dip.X / page.PointsToDip, dip.Y / page.PointsToDip);
+        if (index < 0) return;
+        _selection = (page, index, index);
+        var word = text.Word(index);
+        if (word.End >= word.Start) SetSelection(page, word);
+    }
+
+    public void ExtendSelection(PageViewModel page, Point dip)
+    {
+        if (_selection is not { } s || s.Page != page || page.Text is not { } text) return;
+        var focus = text.HitTest(dip.X / page.PointsToDip, dip.Y / page.PointsToDip);
+        if (focus < 0) return;
+        _selection = s with { Focus = focus };
+        SetSelection(page, text.Range(s.Anchor, focus));
+    }
+
+    /// <summary>Ctrl+A: all text of the current page.</summary>
+    [RelayCommand]
+    private async Task SelectAllAsync()
+    {
+        if (CurrentPage is not { } page) return;
+        var text = await TextOfAsync(page);
+        if (text is null || text.Length == 0) return;
+        ClearSelection();
+        _selection = (page, 0, text.Length - 1);
+        SetSelection(page, text.Range(0, text.Length - 1));
+    }
+
+    private void SetSelection(PageViewModel page, TextRange range)
+    {
+        SelectedText = range.Text;
+        page.SelectionRects = [.. range.Rects.Select(r => ToDip(r, page))];
+    }
+
+    public void ClearSelection()
+    {
+        if (_selection is { } s) s.Page.SelectionRects = [];
+        _selection = null;
+        SelectedText = "";
+    }
+
+    private bool HasSelection() => SelectedText.Length > 0;
+
+    [RelayCommand(CanExecute = nameof(HasSelection))]
+    private async Task CopyTextAsync()
+    {
+        if (Ui is { } ui && SelectedText.Length > 0) await ui.SetClipboardTextAsync(SelectedText);
+    }
+
+    private async Task<PageText?> TextOfAsync(PageViewModel page)
+    {
+        if (page.Text is { } cached) return cached;
+        try
+        {
+            page.Text = new PageText(await Renderer.GetTextAsync(page.Page));
+            return page.Text;
+        }
+        catch (Exception ex) when (ex is ObjectDisposedException or PdfEngineException or OperationCanceledException)
+        {
+            return null;
+        }
+    }
+
+    private static Rect ToDip(PdfRect r, PageViewModel page)
+    {
+        var k = page.PointsToDip;
+        return new Rect(r.X * k, r.Y * k, r.Width * k, r.Height * k);
+    }
+
+    internal void RefreshOverlays(PageViewModel page)
+    {
+        if (_selection is { } s && s.Page == page && page.Text is { } text) SetSelection(page, text.Range(s.Anchor, s.Focus));
+        page.SearchRects = [.. _hits.Where(h => h.Page == page).SelectMany(h => h.Hit.Rects).Select(r => ToDip(r, page))];
+        page.CurrentSearchRects = _hitIndex >= 0 && _hitIndex < _hits.Count && _hits[_hitIndex].Page == page
+            ? [.. _hits[_hitIndex].Hit.Rects.Select(r => ToDip(r, page))]
+            : [];
+    }
+
+    // ---------------------------------------------------------------- search
+
+    partial void OnSearchTextChanged(string value)
+    {
+        if (_hits.Count > 0 || SearchStatus.Length > 0) ClearSearch();
+    }
+
+    [RelayCommand]
+    private Task FindNextAsync() => FindAsync(+1);
+
+    [RelayCommand]
+    private Task FindPreviousAsync() => FindAsync(-1);
+
+    private async Task FindAsync(int direction)
+    {
+        if (SearchText.Trim().Length == 0) return;
+        if (_hits.Count == 0 && !await SearchAllAsync()) return;
+        if (_hits.Count == 0) return;
+        _hitIndex = _hitIndex < 0
+            ? (direction > 0 ? Math.Max(0, _hits.FindIndex(h => h.Page.Index >= CurrentIndex)) : _hits.Count - 1)
+            : (_hitIndex + direction + _hits.Count) % _hits.Count;
+        foreach (var page in _hits.Select(h => h.Page).Distinct()) RefreshOverlays(page);
+        var (hitPage, hit) = _hits[_hitIndex];
+        SearchStatus = string.Format(CultureInfo.CurrentCulture, Strings.SearchHitOf, _hitIndex + 1, _hits.Count);
+        CurrentIndex = hitPage.Index;
+        UpdateCurrentFlags();
+        ScrollRequested?.Invoke(this, new ScrollRequest(hitPage.Index, 0, hit.Rects[0].Y * hitPage.PointsToDip));
+    }
+
+    /// <summary>Reads every page's text (cached per page) and collects the hits; false when cancelled.</summary>
+    private async Task<bool> SearchAllAsync()
+    {
+        _search?.Cancel();
+        var cts = _search = new CancellationTokenSource();
+        var query = SearchText;
+        var hits = new List<(PageViewModel, TextRange)>();
+        SearchStatus = Strings.Searching;
+        foreach (var page in Pages.ToList())
+        {
+            if (cts.IsCancellationRequested) return false;
+            var text = await TextOfAsync(page);
+            if (text is null) continue;
+            hits.AddRange(text.Find(query).Select(h => (page, h)));
+        }
+        if (cts.IsCancellationRequested || query != SearchText) return false;
+        _hits = hits;
+        _hitIndex = -1;
+        if (hits.Count == 0) SearchStatus = Strings.SearchNoHits;
+        return true;
+    }
+
+    [RelayCommand]
+    private void ClearSearch()
+    {
+        _search?.Cancel();
+        var pages = _hits.Select(h => h.Page).Distinct().ToList();
+        _hits = [];
+        _hitIndex = -1;
+        SearchStatus = "";
+        foreach (var page in pages) RefreshOverlays(page);
+    }
+
+    // ---------------------------------------------------------------- page operations
+
+    /// <summary>The pages an operation applies to: the thumbnails picked when there are several, otherwise the current page.</summary>
+    private IReadOnlyList<int> TargetIndices() =>
+        SelectedThumbnails.Count > 1 ? [.. SelectedThumbnails.Select(p => p.Index).Order()] : CurrentPage is null ? [] : [CurrentIndex];
+
+    [RelayCommand]
+    private void RotateLeft() => Rotate(clockwise: false);
+
+    [RelayCommand]
+    private void RotateRight() => Rotate(clockwise: true);
+
+    private void Rotate(bool clockwise)
+    {
+        var current = CurrentIndex;
+        foreach (var index in TargetIndices()) Session.Rotate(index, clockwise);
+        GoToPage(current);
+    }
+
+    private bool CanDelete() => Pages.Count > 1;
+
+    [RelayCommand(CanExecute = nameof(CanDelete))]
+    private async Task DeleteAsync()
+    {
+        var targets = TargetIndices();
+        if (targets.Count == 0) return;
+        if (targets.Count >= Pages.Count)
+        {
+            if (Ui is { } ui) await ui.ShowMessageAsync(Strings.CannotDeleteAll);
+            return;
+        }
+        if (targets.Count > 1 && Ui is { } confirm &&
+            !await confirm.ConfirmAsync(string.Format(CultureInfo.CurrentCulture, Strings.ConfirmDeletePages, targets.Count)))
+            return;
+        foreach (var index in targets.OrderDescending()) Session.Delete(index);
+        GoToPage(Math.Min(targets[0], Pages.Count - 1));
+    }
+
+    private bool CanMoveUp() => CurrentIndex > 0;
+
+    [RelayCommand(CanExecute = nameof(CanMoveUp))]
+    private void MoveUp()
+    {
+        var index = CurrentIndex;
+        if (Session.Move(index, -1)) GoToPage(index - 1);
+    }
+
+    private bool CanMoveDown() => CurrentIndex < Pages.Count - 1;
+
+    [RelayCommand(CanExecute = nameof(CanMoveDown))]
+    private void MoveDown()
+    {
+        var index = CurrentIndex;
+        if (Session.Move(index, 1)) GoToPage(index + 1);
+    }
+
+    [RelayCommand]
+    private void Duplicate()
+    {
+        var index = CurrentIndex;
+        Session.Duplicate(index);
+        GoToPage(index + 1);
+    }
+
+    private bool CanUndo() => Session.CanUndo;
+
+    [RelayCommand(CanExecute = nameof(CanUndo))]
+    private void Undo() => Session.Undo();
+
+    private bool CanRedo() => Session.CanRedo;
+
+    [RelayCommand(CanExecute = nameof(CanRedo))]
+    private void Redo() => Session.Redo();
+
+    [RelayCommand]
+    private async Task InsertAsync()
+    {
+        if (Ui is not { } ui) return;
+        var dialog = new InsertDialogViewModel(() => ui.PickFilesAsync(FileKind.Pdf, multiple: false));
+        if (!await ui.ShowDialogAsync(dialog) || dialog.FilePath is not { } path) return;
+        var position = dialog.Position switch
+        {
+            InsertPosition.Before => CurrentIndex,
+            InsertPosition.After => CurrentIndex + 1,
+            _ => Pages.Count,
+        };
+        await RunAsync(Strings.StatusInserting, async (_, token) =>
+        {
+            var password = await _owner.WithPasswordAsync(path, pw => Session.InsertAsync(path, position, pw, token));
+            if (password.Cancelled) return;
+            GoToPage(position);
+            Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusInserted, password.Result, Path.GetFileName(path));
+        });
+    }
+
+    [RelayCommand]
+    private async Task ExtractAsync()
+    {
+        if (Ui is not { } ui) return;
+        var dialog = new ExtractDialogViewModel(Pages.Count, CurrentIndex, [.. SelectedThumbnails.Select(p => p.Index).Order()]);
+        if (!await ui.ShowDialogAsync(dialog)) return;
+        var indices = dialog.Pages.Indices();
+        var destination = await ui.PickSaveFileAsync(FileKind.Pdf, Path.GetFileNameWithoutExtension(FilePath) + "-" + Strings.ExtractSuffix + ".pdf");
+        if (destination is null) return;
+        await RunAsync(Strings.StatusExtracting, async (progress, token) =>
+        {
+            await PdfComposer.ExtractAsync(_engine, Session.Pages, indices, destination, progress, token);
+            Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusExtracted, indices.Count, Path.GetFileName(destination));
+        });
+    }
+
+    [RelayCommand]
+    private async Task SplitAsync()
+    {
+        if (Ui is not { } ui) return;
+        var dialog = new SplitDialogViewModel(Pages.Count);
+        if (!await ui.ShowDialogAsync(dialog)) return;
+        var folder = await ui.PickFolderAsync();
+        if (folder is null) return;
+        var baseName = Path.GetFileNameWithoutExtension(FilePath);
+        await RunAsync(Strings.StatusSplitting, async (progress, token) =>
+        {
+            var files = dialog.EveryPage
+                ? await PdfComposer.SplitEveryPageAsync(_engine, Session.Pages, folder, baseName, progress, token)
+                : await PdfComposer.SplitByRangesAsync(_engine, Session.Pages, dialog.RangesText, folder, baseName, progress, token);
+            Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusSplit, files.Count, folder);
+            ui.Reveal(folder);
+        });
+    }
+
+    // ---------------------------------------------------------------- protect
+
+    [RelayCommand]
+    private async Task WatermarkAsync()
+    {
+        if (Ui is not { } ui) return;
+        var dialog = new WatermarkDialogViewModel(Pages.Count, CurrentIndex);
+        if (!await ui.ShowDialogAsync(dialog)) return;
+        Session.ApplyWatermark(dialog.Pages.Indices(), dialog.Build());
+        Status = Strings.StatusWatermarkPending;
+    }
+
+    private bool CanRemoveWatermark() => Session.HasWatermark;
+
+    [RelayCommand(CanExecute = nameof(CanRemoveWatermark))]
+    private void RemoveWatermark() => Session.RemoveWatermarks();
+
+    [RelayCommand]
+    private async Task PasswordSecurityAsync()
+    {
+        if (Ui is not { } ui) return;
+        var dialog = new PasswordSecurityDialogViewModel();
+        if (!await ui.ShowDialogAsync(dialog)) return;
+        Session.SetPasswordSecurity(dialog.Password);
+        Status = Strings.StatusPasswordPending;
+    }
+
+    private bool CanRemovePassword() => Session.HasPasswordSecurity;
+
+    [RelayCommand(CanExecute = nameof(CanRemovePassword))]
+    private void RemovePassword()
+    {
+        if (Session.RemovePasswordSecurity()) Status = Strings.StatusPasswordRemovedPending;
+    }
+
+    // ---------------------------------------------------------------- save, print
+
+    private bool NotBusy() => !IsBusy;
+
+    [RelayCommand(CanExecute = nameof(NotBusy))]
+    public Task<bool> SaveAsync() => SaveToAsync(FilePath);
+
+    [RelayCommand(CanExecute = nameof(NotBusy))]
+    private async Task SaveAsAsync()
+    {
+        if (Ui is not { } ui) return;
+        var path = await ui.PickSaveFileAsync(FileKind.Pdf, FileName);
+        if (path is not null) await SaveToAsync(path);
+    }
+
+    /// <summary>Safe save (temporary file, then replace) to <paramref name="path"/>; true when it worked.</summary>
+    public async Task<bool> SaveToAsync(string path)
+    {
+        var saved = false;
+        await RunAsync(Strings.StatusSaving, async (progress, token) =>
+        {
+            ClearSelection();
+            // Our own open handles on the file would block replacing it on Windows.
+            await Renderer.ReleaseAsync(path);
+            await Session.SaveAsync(path, progress, token);
+            _owner.Settings.AddRecent(path);
+            Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusSaved, Path.GetFileName(path));
+            saved = true;
+        });
+        return saved;
+    }
+
+    [RelayCommand(CanExecute = nameof(NotBusy))]
+    private async Task PrintAsync()
+    {
+        if (Ui is not { } ui) return;
+        var printing = _owner.Services.Printing;
+        if (!printing.IsSupported)
+        {
+            await ui.ShowMessageAsync(Strings.PrintNotSupported);
+            return;
+        }
+        IReadOnlyList<PrinterInfo> printers;
+        try { printers = await printing.GetPrintersAsync(); }
+        catch (Exception ex) when (ex is IOException or InvalidOperationException or PlatformNotSupportedException or System.ComponentModel.Win32Exception)
+        {
+            await ui.ShowMessageAsync(string.Format(CultureInfo.CurrentCulture, Strings.PrintFailed, ex.Message));
+            return;
+        }
+        var dialog = new PrintDialogViewModel(printers, Pages.Count, CurrentIndex);
+        if (!await ui.ShowDialogAsync(dialog)) return;
+        var pages = dialog.Pages.Indices().Select(i => i + 1).ToList();
+        await RunAsync(Strings.StatusPrinting, async (progress, token) =>
+        {
+            // What is printed is what is shown, unsaved edits included: a private temporary copy, deleted afterwards.
+            var temporary = Path.Combine(Path.GetTempPath(), $"salpdf-print-{Guid.NewGuid():N}.pdf");
+            try
+            {
+                await PdfComposer.WriteAsync(_engine, Session.Pages, temporary, null, null, token);
+                await printing.PrintAsync(new PrintRequest(temporary, dialog.Printer!.Name, (int)dialog.Copies, pages, dialog.FitToPage), progress, token);
+                Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusPrinted, pages.Count, dialog.Printer.Name);
+            }
+            finally
+            {
+                try { File.Delete(temporary); } catch (IOException) { }
+            }
+        });
+    }
+
+    [RelayCommand]
+    private void Presentation() => Ui?.ShowPresentation(this);
+
+    /// <summary>Runs a slow operation with busy state, progress and errors reported in the status bar and the log.</summary>
+    internal async Task RunAsync(string status, Func<IProgress<double>, CancellationToken, Task> work)
+    {
+        if (IsBusy) return;
+        IsBusy = true;
+        Status = status;
+        Progress = 0;
+        try
+        {
+            await work(new Progress<double>(p => Progress = p), CancellationToken.None);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or PdfEngineException or InvalidOperationException
+            or ArgumentException or NotSupportedException or System.ComponentModel.Win32Exception)
+        {
+            _owner.Log.Fail($"{status} failed for {FileName}", ex);
+            Status = string.Format(CultureInfo.CurrentCulture, Strings.OperationFailed, ex.Message);
+            if (Ui is { } ui) await ui.ShowMessageAsync(Status);
+        }
+        finally
+        {
+            IsBusy = false;
+            Progress = 0;
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_disposed) return;
+        _disposed = true;
+        _search?.Cancel();
+        _sizes?.Cancel();
+        foreach (var page in Pages) page.ReleaseAll();
+        await Renderer.DisposeAsync();
+        _measurer?.Dispose();
+    }
+}

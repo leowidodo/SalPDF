@@ -1,0 +1,151 @@
+// Copyright (C) 2026 Leo R Widodo
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace SalPDF.UI.Services;
+
+public sealed class AppSettings
+{
+    public const int MaxRecent = 20;
+
+    public List<RecentFile> Recent { get; set; } = [];
+    public string? LastFolder { get; set; }
+    public double WindowWidth { get; set; } = 1280;
+    public double WindowHeight { get; set; } = 820;
+    public bool ThumbnailsVisible { get; set; } = true;
+    public double ThumbnailWidth { get; set; } = 120;
+
+    /// <summary><c>width</c>, <c>page</c> or a zoom factor such as <c>1</c>.</summary>
+    public string DefaultZoom { get; set; } = "width";
+
+    /// <summary>UI language: <c>null</c> follows the OS, otherwise <c>en</c> or <c>id</c>.</summary>
+    public string? Language { get; set; }
+
+    /// <summary>Set once the 0.28 settings were imported (or there were none), so the import never repeats.</summary>
+    public bool LegacyImported { get; set; }
+}
+
+public sealed record RecentFile(string Path, DateTimeOffset LastOpened);
+
+[JsonSourceGenerationOptions(WriteIndented = true, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
+[JsonSerializable(typeof(AppSettings))]
+internal sealed partial class SettingsJson : JsonSerializerContext;
+
+/// <summary>The 0.28 settings file (PascalCase, recent files as plain paths).</summary>
+internal sealed class LegacySettings
+{
+    public double WindowWidth { get; set; }
+    public double WindowHeight { get; set; }
+    public string? LastFolder { get; set; }
+    public List<string> RecentFiles { get; set; } = [];
+}
+
+[JsonSerializable(typeof(LegacySettings))]
+internal sealed partial class LegacySettingsJson : JsonSerializerContext;
+
+/// <summary>
+/// Local settings (<c>settings.json</c> in the data folder). Without a data folder everything stays in memory. A broken
+/// file is set aside and replaced by defaults rather than stopping the app.
+/// </summary>
+public sealed class SettingsStore
+{
+    private readonly string? _path;
+    private readonly ILog _log;
+
+    public SettingsStore(string? dataDirectory, ILog log)
+    {
+        ArgumentNullException.ThrowIfNull(log);
+        _path = dataDirectory is null ? null : Path.Combine(dataDirectory, "settings.json");
+        _log = log;
+    }
+
+    public AppSettings Current { get; private set; } = new();
+
+    public AppSettings Load(string? legacyFile = null)
+    {
+        if (_path is not null && File.Exists(_path))
+        {
+            try
+            {
+                Current = JsonSerializer.Deserialize(File.ReadAllText(_path), SettingsJson.Default.AppSettings) ?? new();
+            }
+            catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
+            {
+                _log.Warn($"Settings could not be read and were reset: {ex.Message}");
+                try { File.Move(_path, _path + ".broken", overwrite: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+                Current = new();
+            }
+        }
+        if (!Current.LegacyImported)
+        {
+            ImportLegacy(legacyFile);
+            Current.LegacyImported = true;
+            Save();
+        }
+        return Current;
+    }
+
+    /// <summary>One-way import of SalPDF 0.28 settings (Q12): window size, last folder and recent files. The old file is only read.</summary>
+    private void ImportLegacy(string? legacyFile)
+    {
+        if (legacyFile is null || !File.Exists(legacyFile)) return;
+        try
+        {
+            var old = JsonSerializer.Deserialize(File.ReadAllText(legacyFile), LegacySettingsJson.Default.LegacySettings);
+            if (old is null) return;
+            if (old.WindowWidth >= 480 && old.WindowHeight >= 360) (Current.WindowWidth, Current.WindowHeight) = (old.WindowWidth, old.WindowHeight);
+            Current.LastFolder ??= old.LastFolder;
+            var now = DateTimeOffset.UtcNow;
+            foreach (var (path, i) in old.RecentFiles.Select((p, i) => (p, i)))
+                if (!Current.Recent.Exists(r => SamePath(r.Path, path)))
+                    Current.Recent.Add(new RecentFile(path, now.AddSeconds(-i)));
+            Trim();
+            _log.Info($"Imported {old.RecentFiles.Count} recent file(s) from SalPDF 0.28.");
+        }
+        catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
+        {
+            _log.Warn($"SalPDF 0.28 settings could not be imported: {ex.Message}");
+        }
+    }
+
+    public void AddRecent(string path)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(path);
+        Current.Recent.RemoveAll(r => SamePath(r.Path, path));
+        Current.Recent.Insert(0, new RecentFile(path, DateTimeOffset.UtcNow));
+        Current.LastFolder = Path.GetDirectoryName(path);
+        Trim();
+        Save();
+    }
+
+    public void RemoveRecent(string path)
+    {
+        if (Current.Recent.RemoveAll(r => SamePath(r.Path, path)) > 0) Save();
+    }
+
+    public void Save()
+    {
+        if (_path is null) return;
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
+            var temporary = _path + ".tmp";
+            File.WriteAllText(temporary, JsonSerializer.Serialize(Current, SettingsJson.Default.AppSettings));
+            File.Move(temporary, _path, overwrite: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _log.Warn($"Settings could not be saved: {ex.Message}");
+        }
+    }
+
+    private void Trim()
+    {
+        if (Current.Recent.Count > AppSettings.MaxRecent) Current.Recent.RemoveRange(AppSettings.MaxRecent, Current.Recent.Count - AppSettings.MaxRecent);
+    }
+
+    internal static bool SamePath(string a, string b) =>
+        string.Equals(Path.GetFullPath(a), Path.GetFullPath(b), OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase);
+}

@@ -42,4 +42,164 @@
   <data name="AboutThirdParty" xml:space="preserve"><value>Uses MuPDF (AGPL-3.0, Artifex Software), Avalonia UI (MIT), Velopack (MIT) and the Inter font (OFL-1.1). See THIRD-PARTY-NOTICES.md.</value></data>
   <data name="AboutSource" xml:space="preserve"><value>Source code</value></data>
   <data name="AboutPrivacy" xml:space="preserve"><value>SalPDF works offline. It sends nothing anywhere; the network is used only when you check for updates.</value></data>
+  <data name="MenuFile" xml:space="preserve"><value>_File</value></data>
+  <data name="MenuHelp" xml:space="preserve"><value>_Help</value></data>
+  <data name="RecentDocuments" xml:space="preserve"><value>Recent documents</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="SaveAs" xml:space="preserve"><value>Save as…</value></data>
+  <data name="SaveTip" xml:space="preserve"><value>Save the document (Ctrl+S)</value></data>
+  <data name="PrintMenu" xml:space="preserve"><value>Print…</value></data>
+  <data name="Print" xml:space="preserve"><value>Print</value></data>
+  <data name="PrintTip" xml:space="preserve"><value>Print the document (Ctrl+P)</value></data>
+  <data name="CloseDocument" xml:space="preserve"><value>Close document</value></data>
+  <data name="NewWindow" xml:space="preserve"><value>New window</value></data>
+  <data name="Exit" xml:space="preserve"><value>Exit</value></data>
+  <data name="TabHome" xml:space="preserve"><value>Home</value></data>
+  <data name="TabPages" xml:space="preserve"><value>Pages</value></data>
+  <data name="TabConvert" xml:space="preserve"><value>Convert</value></data>
+  <data name="TabProtect" xml:space="preserve"><value>Protect</value></data>
+  <data name="TabView" xml:space="preserve"><value>View</value></data>
+  <data name="OpenPdf" xml:space="preserve"><value>Open</value></data>
+  <data name="OpenTip" xml:space="preserve"><value>Open PDF documents (Ctrl+O)</value></data>
+  <data name="Undo" xml:space="preserve"><value>Undo</value></data>
+  <data name="UndoTip" xml:space="preserve"><value>Undo the last page change (Ctrl+Z)</value></data>
+  <data name="Redo" xml:space="preserve"><value>Redo</value></data>
+  <data name="RedoTip" xml:space="preserve"><value>Redo (Ctrl+Y)</value></data>
+  <data name="SelectText" xml:space="preserve"><value>Select text</value></data>
+  <data name="Hand" xml:space="preserve"><value>Hand</value></data>
+  <data name="HandTip" xml:space="preserve"><value>Drag to scroll the page</value></data>
+  <data name="CopyText" xml:space="preserve"><value>Copy text</value></data>
+  <data name="SelectAllText" xml:space="preserve"><value>Select all text on the page</value></data>
+  <data name="SearchPlaceholder" xml:space="preserve"><value>Search text</value></data>
+  <data name="SearchTip" xml:space="preserve"><value>Search the document (Ctrl+F); Enter finds the next hit</value></data>
+  <data name="FindPrevious" xml:space="preserve"><value>Previous hit (Shift+F3)</value></data>
+  <data name="FindNext" xml:space="preserve"><value>Next hit (F3)</value></data>
+  <data name="Searching" xml:space="preserve"><value>Searching…</value></data>
+  <data name="SearchHitOf" xml:space="preserve"><value>Hit {0} of {1}</value></data>
+  <data name="SearchNoHits" xml:space="preserve"><value>Text not found.</value></data>
+  <data name="RotateLeft" xml:space="preserve"><value>Rotate left</value></data>
+  <data name="RotateLeftTip" xml:space="preserve"><value>Rotate the selected pages 90° counter-clockwise</value></data>
+  <data name="RotateRight" xml:space="preserve"><value>Rotate right</value></data>
+  <data name="RotateRightTip" xml:space="preserve"><value>Rotate the selected pages 90° clockwise</value></data>
+  <data name="DeletePage" xml:space="preserve"><value>Delete page</value></data>
+  <data name="MoveUp" xml:space="preserve"><value>Move up</value></data>
+  <data name="MoveDown" xml:space="preserve"><value>Move down</value></data>
+  <data name="DuplicatePage" xml:space="preserve"><value>Duplicate page</value></data>
+  <data name="InsertPdf" xml:space="preserve"><value>Insert PDF</value></data>
+  <data name="SplitPdf" xml:space="preserve"><value>Split PDF</value></data>
+  <data name="Extract" xml:space="preserve"><value>Extract</value></data>
+  <data name="CombineFiles" xml:space="preserve"><value>Combine files</value></data>
+  <data name="CombineTip" xml:space="preserve"><value>Combine several PDF files into one</value></data>
+  <data name="ConvertComingSoon" xml:space="preserve"><value>Converting PDF to Word, PowerPoint, Excel and images is coming in the next version.</value></data>
+  <data name="PasswordSecurity" xml:space="preserve"><value>Password security</value></data>
+  <data name="PasswordSecurityTip" xml:space="preserve"><value>Protect the document with a password (AES-256)</value></data>
+  <data name="PasswordSecurityExplanation" xml:space="preserve"><value>Anyone who opens the document will need this password. Use at least {0} characters. The password cannot be recovered if you forget it.</value></data>
+  <data name="RemovePassword" xml:space="preserve"><value>Remove password</value></data>
+  <data name="AddWatermark" xml:space="preserve"><value>Add watermark</value></data>
+  <data name="WatermarkTip" xml:space="preserve"><value>Add a text watermark to the pages</value></data>
+  <data name="RemoveWatermark" xml:space="preserve"><value>Remove watermark</value></data>
+  <data name="FitWidth" xml:space="preserve"><value>Fit width</value></data>
+  <data name="FitPage" xml:space="preserve"><value>Fit page</value></data>
+  <data name="Thumbnails" xml:space="preserve"><value>Thumbnails</value></data>
+  <data name="SmallerThumbnails" xml:space="preserve"><value>Smaller thumbnails</value></data>
+  <data name="LargerThumbnails" xml:space="preserve"><value>Larger thumbnails</value></data>
+  <data name="Presentation" xml:space="preserve"><value>Presentation</value></data>
+  <data name="PresentationTip" xml:space="preserve"><value>Show the pages full screen (F5); Esc ends</value></data>
+  <data name="GoToPageTip" xml:space="preserve"><value>Type a page number and press Enter</value></data>
+  <data name="WelcomeTitle" xml:space="preserve"><value>Welcome to SalPDF</value></data>
+  <data name="WelcomeSubtitle" xml:space="preserve"><value>Open a PDF, drop files here, or pick a recent document.</value></data>
+  <data name="SortByName" xml:space="preserve"><value>Sort by name</value></data>
+  <data name="SearchRecent" xml:space="preserve"><value>Search recent documents</value></data>
+  <data name="RemoveFromList" xml:space="preserve"><value>Remove from list</value></data>
+  <data name="Ok" xml:space="preserve"><value>OK</value></data>
+  <data name="DontSave" xml:space="preserve"><value>Don't save</value></data>
+  <data name="AskSaveChanges" xml:space="preserve"><value>Save changes to "{0}"?</value></data>
+  <data name="ChooseFiles" xml:space="preserve"><value>Choose files</value></data>
+  <data name="ChooseFolder" xml:space="preserve"><value>Choose a folder</value></data>
+  <data name="ImageFiles" xml:space="preserve"><value>Images</value></data>
+  <data name="OfficeFiles" xml:space="preserve"><value>Office documents</value></data>
+  <data name="WordFiles" xml:space="preserve"><value>Word documents</value></data>
+  <data name="PowerPointFiles" xml:space="preserve"><value>PowerPoint presentations</value></data>
+  <data name="ExcelFiles" xml:space="preserve"><value>Excel workbooks</value></data>
+  <data name="PngFiles" xml:space="preserve"><value>PNG images</value></data>
+  <data name="OperationFailed" xml:space="preserve"><value>The operation failed: {0}</value></data>
+  <data name="NotAPdf" xml:space="preserve"><value>"{0}" is not a PDF file.</value></data>
+  <data name="FileNotFound" xml:space="preserve"><value>File not found: {0}</value></data>
+  <data name="PasswordTitle" xml:space="preserve"><value>Password</value></data>
+  <data name="PasswordPromptFile" xml:space="preserve"><value>"{0}" is protected. Enter its password:</value></data>
+  <data name="PasswordWrongFile" xml:space="preserve"><value>Wrong password for "{0}". Try again:</value></data>
+  <data name="NewPassword" xml:space="preserve"><value>New password</value></data>
+  <data name="ConfirmPassword" xml:space="preserve"><value>Confirm password</value></data>
+  <data name="PasswordMismatch" xml:space="preserve"><value>The passwords do not match.</value></data>
+  <data name="PasswordTooShort" xml:space="preserve"><value>The password needs at least {0} characters.</value></data>
+  <data name="PasswordTooLong" xml:space="preserve"><value>The password is too long.</value></data>
+  <data name="PasswordInvalid" xml:space="preserve"><value>The password contains characters that cannot be used.</value></data>
+  <data name="Pages" xml:space="preserve"><value>Pages</value></data>
+  <data name="AllPages" xml:space="preserve"><value>All pages</value></data>
+  <data name="CurrentPage" xml:space="preserve"><value>Current page</value></data>
+  <data name="PageRange" xml:space="preserve"><value>Pages (e.g. 1-3, 5):</value></data>
+  <data name="RangeInvalid" xml:space="preserve"><value>Enter page numbers or ranges such as 1-3, 5.</value></data>
+  <data name="WatermarkText" xml:space="preserve"><value>Text</value></data>
+  <data name="WatermarkDefaultText" xml:space="preserve"><value>CONFIDENTIAL</value></data>
+  <data name="WatermarkTextRequired" xml:space="preserve"><value>Enter the watermark text.</value></data>
+  <data name="WatermarkFlatten" xml:space="preserve"><value>Merge the watermark into the page image (cannot be removed later)</value></data>
+  <data name="FontSize" xml:space="preserve"><value>Font size</value></data>
+  <data name="Color" xml:space="preserve"><value>Colour</value></data>
+  <data name="ColorGrey" xml:space="preserve"><value>Grey</value></data>
+  <data name="ColorRed" xml:space="preserve"><value>Red</value></data>
+  <data name="ColorBlue" xml:space="preserve"><value>Blue</value></data>
+  <data name="ColorBlack" xml:space="preserve"><value>Black</value></data>
+  <data name="Opacity" xml:space="preserve"><value>Opacity (%)</value></data>
+  <data name="RotationDegrees" xml:space="preserve"><value>Rotation (degrees)</value></data>
+  <data name="Position" xml:space="preserve"><value>Position</value></data>
+  <data name="PositionCenter" xml:space="preserve"><value>Centre</value></data>
+  <data name="PositionTopLeft" xml:space="preserve"><value>Top left</value></data>
+  <data name="PositionTopRight" xml:space="preserve"><value>Top right</value></data>
+  <data name="PositionBottomLeft" xml:space="preserve"><value>Bottom left</value></data>
+  <data name="PositionBottomRight" xml:space="preserve"><value>Bottom right</value></data>
+  <data name="MergeTitle" xml:space="preserve"><value>Combine files</value></data>
+  <data name="Merge" xml:space="preserve"><value>Combine</value></data>
+  <data name="MergeExplanation" xml:space="preserve"><value>The files are combined in this order.</value></data>
+  <data name="MergeNeedsTwo" xml:space="preserve"><value>Add at least two files.</value></data>
+  <data name="MergedFileName" xml:space="preserve"><value>Combined</value></data>
+  <data name="AddFiles" xml:space="preserve"><value>Add files…</value></data>
+  <data name="Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="SplitTitle" xml:space="preserve"><value>Split PDF</value></data>
+  <data name="Split" xml:space="preserve"><value>Split</value></data>
+  <data name="SplitEveryPage" xml:space="preserve"><value>One file per page</value></data>
+  <data name="SplitByRanges" xml:space="preserve"><value>By page ranges</value></data>
+  <data name="SplitExplanation" xml:space="preserve"><value>Each range becomes one file. Separate ranges with commas, e.g. 1-3, 4-6, 7</value></data>
+  <data name="InsertTitle" xml:space="preserve"><value>Insert PDF</value></data>
+  <data name="Insert" xml:space="preserve"><value>Insert</value></data>
+  <data name="InsertChooseFile" xml:space="preserve"><value>Choose the PDF file to insert.</value></data>
+  <data name="InsertWhere" xml:space="preserve"><value>Insert</value></data>
+  <data name="InsertBefore" xml:space="preserve"><value>Before the current page</value></data>
+  <data name="InsertAfter" xml:space="preserve"><value>After the current page</value></data>
+  <data name="InsertAtEnd" xml:space="preserve"><value>At the end</value></data>
+  <data name="Browse" xml:space="preserve"><value>Browse…</value></data>
+  <data name="ExtractTitle" xml:space="preserve"><value>Extract pages</value></data>
+  <data name="ExtractSuffix" xml:space="preserve"><value>pages</value></data>
+  <data name="Printer" xml:space="preserve"><value>Printer</value></data>
+  <data name="Copies" xml:space="preserve"><value>Copies</value></data>
+  <data name="FitToPaper" xml:space="preserve"><value>Fit to paper</value></data>
+  <data name="PrintNoPrinter" xml:space="preserve"><value>No printer is installed.</value></data>
+  <data name="PrintNotSupported" xml:space="preserve"><value>Printing is not available on this system.</value></data>
+  <data name="PrintFailed" xml:space="preserve"><value>Printing failed: {0}</value></data>
+  <data name="CannotDeleteAll" xml:space="preserve"><value>A document needs at least one page.</value></data>
+  <data name="ConfirmDeletePages" xml:space="preserve"><value>Delete {0} pages?</value></data>
+  <data name="StatusInserting" xml:space="preserve"><value>Inserting pages…</value></data>
+  <data name="StatusInserted" xml:space="preserve"><value>Inserted {0} pages from {1}.</value></data>
+  <data name="StatusExtracting" xml:space="preserve"><value>Extracting pages…</value></data>
+  <data name="StatusExtracted" xml:space="preserve"><value>Extracted {0} pages to {1}.</value></data>
+  <data name="StatusSplitting" xml:space="preserve"><value>Splitting…</value></data>
+  <data name="StatusSplit" xml:space="preserve"><value>Wrote {0} files to {1}.</value></data>
+  <data name="StatusMerging" xml:space="preserve"><value>Combining files…</value></data>
+  <data name="StatusMerged" xml:space="preserve"><value>Combined {0} files into {1}.</value></data>
+  <data name="StatusWatermarkPending" xml:space="preserve"><value>Watermark added. Save to keep it.</value></data>
+  <data name="StatusPasswordPending" xml:space="preserve"><value>Password set. Save to apply it.</value></data>
+  <data name="StatusPasswordRemovedPending" xml:space="preserve"><value>Password removed. Save to apply it.</value></data>
+  <data name="StatusSaving" xml:space="preserve"><value>Saving…</value></data>
+  <data name="StatusSaved" xml:space="preserve"><value>Saved {0}.</value></data>
+  <data name="StatusPrinting" xml:space="preserve"><value>Printing…</value></data>
+  <data name="StatusPrinted" xml:space="preserve"><value>Sent {0} pages to {1}.</value></data>
 </root>

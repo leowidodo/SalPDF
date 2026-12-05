@@ -1,7 +1,12 @@
 // Copyright (C) 2026 Leo R Widodo
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using System.ComponentModel;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Input.Platform;
+using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using SalPDF.UI.Resources;
 using SalPDF.UI.Services;
@@ -12,49 +17,218 @@ namespace SalPDF.UI.Views;
 public sealed partial class MainWindow : Window, IMainWindowInteractions
 {
     private readonly MainWindowViewModel _viewModel;
-    private readonly Uri _sourceCodeUrl;
+    private DocumentViewModel? _observed;
+    private bool _closeConfirmed;
 
     // Required by the XAML designer/loader.
     public MainWindow() : this(new MainWindowViewModel(new AppServices(
-        () => throw new PlatformNotSupportedException(), new NoUpdateService(), null, new Uri("https://example.invalid"))),
-        new Uri("https://example.invalid"))
+        () => throw new PlatformNotSupportedException(), new NoUpdateService(), [], new Uri("https://example.invalid"))))
     {
     }
 
-    public MainWindow(MainWindowViewModel viewModel, Uri sourceCodeUrl)
+    public MainWindow(MainWindowViewModel viewModel)
     {
+        ArgumentNullException.ThrowIfNull(viewModel);
         _viewModel = viewModel;
-        _sourceCodeUrl = sourceCodeUrl;
         viewModel.Interactions = this;
         DataContext = viewModel;
         InitializeComponent();
+        Width = viewModel.Settings.Current.WindowWidth;
+        Height = viewModel.Settings.Current.WindowHeight;
+
         Opened += async (_, _) =>
         {
             _viewModel.RenderScaling = RenderScaling;
             await _viewModel.StartAsync();
         };
-        ScalingChanged += async (_, _) =>
+        ScalingChanged += (_, _) => _viewModel.RenderScaling = RenderScaling;
+        _viewModel.PropertyChanged += OnViewModelChanged;
+        AddHandler(DragDrop.DragOverEvent, OnDragOver);
+        AddHandler(DragDrop.DropEvent, OnDrop);
+        PageBox.KeyDown += OnPageBoxKeyDown;
+        PageBox.LostFocus += (_, _) => _observed?.GoToPageNumber(PageBox.Text?.Split('/')[0].Trim() ?? "");
+        RecentList.DoubleTapped += async (_, _) =>
         {
-            _viewModel.RenderScaling = RenderScaling;
-            await _viewModel.RenderAsync();
+            if (RecentList.SelectedItem is RecentItemViewModel item) await _viewModel.OpenRecentCommand.ExecuteAsync(item);
         };
-        _viewModel.PropertyChanged += (_, e) =>
+        RecentList.KeyDown += async (_, e) =>
         {
-            if (e.PropertyName == nameof(MainWindowViewModel.IsPasswordRequired) && _viewModel.IsPasswordRequired)
-                PasswordBox.Focus();
+            if (e.Key == Key.Enter && RecentList.SelectedItem is RecentItemViewModel item) await _viewModel.OpenRecentCommand.ExecuteAsync(item);
         };
+        UpdateStatus();
     }
 
-    public async Task<string?> PickPdfAsync()
+    public MainWindowViewModel ViewModel => _viewModel;
+
+    private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(MainWindowViewModel.SelectedDocument))
+        {
+            if (_observed is not null) _observed.PropertyChanged -= OnDocumentChanged;
+            _observed = _viewModel.SelectedDocument;
+            if (_observed is not null) _observed.PropertyChanged += OnDocumentChanged;
+        }
+        if (e.PropertyName is nameof(MainWindowViewModel.Status) or nameof(MainWindowViewModel.SelectedDocument)) UpdateStatus();
+    }
+
+    private void OnDocumentChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(DocumentViewModel.Status)) UpdateStatus();
+    }
+
+    /// <summary>The document's own message wins over the window's (open, merge, update).</summary>
+    private void UpdateStatus() =>
+        StatusText.Text = _observed is { Status.Length: > 0 } d ? d.Status : _viewModel.Status;
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        if (e.KeyModifiers == KeyModifiers.Control && e.Key == Key.F && _viewModel.HasDocument)
+        {
+            Ribbon.SelectedIndex = 0;
+            SearchBox.Focus();
+            SearchBox.SelectAll();
+            e.Handled = true;
+        }
+        else if (e.KeyModifiers == KeyModifiers.Control && e.Key == Key.F1)
+        {
+            Ribbon.IsVisible = !Ribbon.IsVisible;
+            e.Handled = true;
+        }
+        base.OnKeyDown(e);
+    }
+
+    private void OnPageBoxKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter || _observed is null) return;
+        _observed.GoToPageNumber(PageBox.Text?.Split('/')[0].Trim() ?? "");
+        PageBox.Text = _observed.PageLabel;
+        e.Handled = true;
+    }
+
+    private void OnDragOver(object? sender, DragEventArgs e) =>
+        e.DragEffects = e.DataTransfer.Contains(DataFormat.File) ? DragDropEffects.Copy : DragDropEffects.None;
+
+    private async void OnDrop(object? sender, DragEventArgs e)
+    {
+        var paths = e.DataTransfer.TryGetFiles()?.Select(f => f.TryGetLocalPath()).OfType<string>().ToList() ?? [];
+        if (paths.Count > 0) await _viewModel.OpenPathsAsync(paths);
+    }
+
+    protected override async void OnClosing(WindowClosingEventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        base.OnClosing(e);
+        if (_closeConfirmed) return;
+        if (_viewModel.Documents.Any(d => d.Session.IsModified))
+        {
+            e.Cancel = true;
+            if (!await _viewModel.CanCloseWindowAsync()) return;
+            _closeConfirmed = true;
+            Close();
+            return;
+        }
+        if (WindowState == WindowState.Normal)
+        {
+            _viewModel.Settings.Current.WindowWidth = Width;
+            _viewModel.Settings.Current.WindowHeight = Height;
+            _viewModel.Settings.Save();
+        }
+    }
+
+    protected override async void OnClosed(EventArgs e)
+    {
+        base.OnClosed(e);
+        await _viewModel.DisposeAsync();
+    }
+
+    private void OnExit(object? sender, RoutedEventArgs e) => App.ExitAll();
+
+    // ------------------------------------------------------------ IMainWindowInteractions
+
+    public async Task<IReadOnlyList<string>> PickFilesAsync(FileKind kind, bool multiple)
     {
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = Strings.OpenDialogTitle,
-            AllowMultiple = false,
-            FileTypeFilter = [new FilePickerFileType(Strings.PdfDocuments) { Patterns = ["*.pdf"], MimeTypes = ["application/pdf"], AppleUniformTypeIdentifiers = ["com.adobe.pdf"] }],
+            Title = kind == FileKind.Pdf ? Strings.OpenDialogTitle : Strings.ChooseFiles,
+            AllowMultiple = multiple,
+            SuggestedStartLocation = await StartFolderAsync(),
+            FileTypeFilter = [FileTypes.For(kind)],
         });
-        return files.Count > 0 ? files[0].TryGetLocalPath() : null;
+        return [.. files.Select(f => f.TryGetLocalPath()).OfType<string>()];
     }
 
-    public Task ShowAboutAsync() => new AboutWindow(_sourceCodeUrl).ShowDialog(this);
+    public async Task<string?> PickSaveFileAsync(FileKind kind, string suggestedName)
+    {
+        var type = FileTypes.For(kind);
+        var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            SuggestedFileName = suggestedName,
+            SuggestedStartLocation = await StartFolderAsync(),
+            DefaultExtension = type.Patterns?[0].TrimStart('*', '.'),
+            FileTypeChoices = [type],
+            ShowOverwritePrompt = true,
+        });
+        return file?.TryGetLocalPath();
+    }
+
+    public async Task<string?> PickFolderAsync()
+    {
+        var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+        {
+            Title = Strings.ChooseFolder,
+            SuggestedStartLocation = await StartFolderAsync(),
+        });
+        return folders.Count > 0 ? folders[0].TryGetLocalPath() : null;
+    }
+
+    private async Task<IStorageFolder?> StartFolderAsync()
+    {
+        var folder = _viewModel.SelectedDocument is { } d ? Path.GetDirectoryName(d.FilePath) : _viewModel.Settings.Current.LastFolder;
+        return folder is not null && Directory.Exists(folder) ? await StorageProvider.TryGetFolderFromPathAsync(folder) : null;
+    }
+
+    public Task<bool> ShowDialogAsync(DialogViewModel dialog) => new DialogWindow(dialog).ShowDialog<bool>(this);
+
+    public async Task<SaveChoice> AskSaveChangesAsync(string documentName) =>
+        await MessageWindow.AskAsync(this, string.Format(System.Globalization.CultureInfo.CurrentCulture, Strings.AskSaveChanges, documentName),
+            [(Strings.Save, SaveChoice.Save, true), (Strings.DontSave, SaveChoice.DontSave, false), (Strings.Cancel, SaveChoice.Cancel, false)],
+            SaveChoice.Cancel);
+
+    public Task ShowMessageAsync(string message) =>
+        MessageWindow.AskAsync(this, message, [(Strings.Ok, true, true)], true);
+
+    public Task<bool> ConfirmAsync(string message) =>
+        MessageWindow.AskAsync(this, message, [(Strings.Ok, true, true), (Strings.Cancel, false, false)], false);
+
+    public async Task SetClipboardTextAsync(string text)
+    {
+        if (Clipboard is { } clipboard) await clipboard.SetTextAsync(text);
+    }
+
+    public Task ShowAboutAsync() => new AboutWindow(_viewModel.Services.SourceCodeUrl).ShowDialog(this);
+
+    public void ShowPresentation(DocumentViewModel document) => new PresentationWindow(document).Show(this);
+
+    public void OpenNewWindow() => App.OpenWindow([]);
+
+    public void Reveal(string path)
+    {
+        if (Directory.Exists(path)) _ = Launcher.LaunchDirectoryInfoAsync(new DirectoryInfo(path));
+        else if (File.Exists(path)) _ = Launcher.LaunchFileInfoAsync(new FileInfo(path));
+    }
+}
+
+internal static class FileTypes
+{
+    public static FilePickerFileType For(FileKind kind) => kind switch
+    {
+        FileKind.Image => new(Strings.ImageFiles) { Patterns = ["*.png", "*.jpg", "*.jpeg", "*.bmp", "*.tif", "*.tiff", "*.gif"], MimeTypes = ["image/*"] },
+        FileKind.Office => new(Strings.OfficeFiles) { Patterns = ["*.docx", "*.doc", "*.pptx", "*.ppt", "*.xlsx", "*.xls", "*.odt", "*.odp", "*.ods"] },
+        FileKind.Word => new(Strings.WordFiles) { Patterns = ["*.docx"] },
+        FileKind.PowerPoint => new(Strings.PowerPointFiles) { Patterns = ["*.pptx"] },
+        FileKind.Excel => new(Strings.ExcelFiles) { Patterns = ["*.xlsx"] },
+        FileKind.Png => new(Strings.PngFiles) { Patterns = ["*.png"], MimeTypes = ["image/png"] },
+        _ => new(Strings.PdfDocuments) { Patterns = ["*.pdf"], MimeTypes = ["application/pdf"], AppleUniformTypeIdentifiers = ["com.adobe.pdf"] },
+    };
 }

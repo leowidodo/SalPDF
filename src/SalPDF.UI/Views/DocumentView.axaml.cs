@@ -1,0 +1,174 @@
+// Copyright (C) 2026 Leo R Widodo
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using System.ComponentModel;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using SalPDF.UI.Resources;
+using SalPDF.UI.ViewModels;
+
+namespace SalPDF.UI.Views;
+
+/// <summary>
+/// The page list and thumbnails of one document. Pages render when their container is realized by the virtualizing
+/// panel and drop their bitmap when it is recycled; the pointer selects text or pans (hand tool).
+/// </summary>
+public sealed partial class DocumentView : UserControl
+{
+    private DocumentViewModel? _document;
+    private bool _syncingThumbnails;
+    private (Point Start, Vector Offset)? _pan;
+    private PageViewModel? _selectingPage;
+
+    public DocumentView()
+    {
+        InitializeComponent();
+        PageList.ContainerPrepared += (_, e) => (e.Container.DataContext as PageViewModel)?.Realize();
+        PageList.ContainerClearing += (_, e) => (e.Container.DataContext as PageViewModel)?.Unrealize();
+        Thumbnails.ContainerPrepared += (_, e) => (e.Container.DataContext as PageViewModel)?.RealizeThumbnail();
+        Thumbnails.ContainerClearing += (_, e) => (e.Container.DataContext as PageViewModel)?.UnrealizeThumbnail();
+        Thumbnails.SelectionChanged += OnThumbnailSelectionChanged;
+        Scroller.ScrollChanged += (_, _) => ReportScroll();
+        Scroller.SizeChanged += (_, _) => ReportScroll();
+        Scroller.AddHandler(PointerWheelChangedEvent, OnWheel, RoutingStrategies.Tunnel);
+        PageList.AddHandler(PointerPressedEvent, OnPointerPressed, RoutingStrategies.Tunnel);
+        PageList.AddHandler(PointerMovedEvent, OnPointerMoved, RoutingStrategies.Tunnel);
+        PageList.AddHandler(PointerReleasedEvent, OnPointerReleased, RoutingStrategies.Tunnel);
+        DataContextChanged += (_, _) => Attach(DataContext as DocumentViewModel);
+    }
+
+    private void Attach(DocumentViewModel? document)
+    {
+        if (_document is not null)
+        {
+            _document.ScrollRequested -= OnScrollRequested;
+            _document.PropertyChanged -= OnDocumentPropertyChanged;
+        }
+        _document = document;
+        if (document is null) return;
+        document.ScrollRequested += OnScrollRequested;
+        document.PropertyChanged += OnDocumentPropertyChanged;
+        PageList.ContextMenu = BuildContextMenu(document);
+        UpdateCursor();
+    }
+
+    private static ContextMenu BuildContextMenu(DocumentViewModel d) => new()
+    {
+        Items =
+        {
+            new MenuItem { Header = Strings.CopyText, Command = d.CopyTextCommand, InputGesture = new KeyGesture(Key.C, KeyModifiers.Control) },
+            new MenuItem { Header = Strings.SelectAllText, Command = d.SelectAllCommand, InputGesture = new KeyGesture(Key.A, KeyModifiers.Control) },
+            new Separator(),
+            new MenuItem { Header = Strings.RotateLeft, Command = d.RotateLeftCommand },
+            new MenuItem { Header = Strings.RotateRight, Command = d.RotateRightCommand },
+            new MenuItem { Header = Strings.DuplicatePage, Command = d.DuplicateCommand },
+            new MenuItem { Header = Strings.DeletePage, Command = d.DeleteCommand },
+        },
+    };
+
+    private void OnDocumentPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        switch (e.PropertyName)
+        {
+            case nameof(DocumentViewModel.Tool):
+                UpdateCursor();
+                break;
+            case nameof(DocumentViewModel.CurrentIndex) when _document is { } d && d.CurrentIndex < d.Pages.Count && !_syncingThumbnails:
+                Thumbnails.ScrollIntoView(d.CurrentIndex);
+                break;
+        }
+    }
+
+    private void UpdateCursor() =>
+        PageList.Cursor = new Cursor(_document?.Tool == ViewerTool.Hand ? StandardCursorType.Hand : StandardCursorType.Ibeam);
+
+    private void ReportScroll() => _document?.OnScrolled(Scroller.Offset.Y, Scroller.Viewport);
+
+    private void OnScrollRequested(object? sender, ScrollRequest request)
+    {
+        // After a zoom the page heights change first: scroll once the layout has caught up.
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (_document is not { } d || request.PageIndex >= d.Pages.Count) return;
+            var page = d.Pages[request.PageIndex];
+            var y = d.PageTop(request.PageIndex) + (request.PageY is { } py ? Math.Max(0, py - Scroller.Viewport.Height / 3) : request.Fraction * page.Height);
+            Scroller.Offset = new Vector(Scroller.Offset.X, Math.Max(0, y - (request.PageY is null ? DocumentViewModel.PageGap / 2 : 0)));
+        }, DispatcherPriority.Background);
+    }
+
+    private void OnThumbnailSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_document is not { } d) return;
+        _syncingThumbnails = true;
+        try
+        {
+            foreach (var removed in e.RemovedItems.OfType<PageViewModel>()) d.SelectedThumbnails.Remove(removed);
+            foreach (var added in e.AddedItems.OfType<PageViewModel>()) if (!d.SelectedThumbnails.Contains(added)) d.SelectedThumbnails.Add(added);
+            if (e.AddedItems.Count == 1 && e.AddedItems[0] is PageViewModel page) d.GoToPage(page.Index);
+        }
+        finally
+        {
+            _syncingThumbnails = false;
+        }
+    }
+
+    private void OnWheel(object? sender, PointerWheelEventArgs e)
+    {
+        if (_document is null || !e.KeyModifiers.HasFlag(KeyModifiers.Control)) return;
+        _document.ZoomByWheel(e.Delta.Y);
+        e.Handled = true;
+    }
+
+    private static (PageViewModel Page, Control Surface)? PageAt(PointerEventArgs e) =>
+        (e.Source as Visual)?.GetSelfAndVisualAncestors().OfType<Border>().FirstOrDefault(b => b.Name == "PageSurface") is { DataContext: PageViewModel page } surface
+            ? (page, surface)
+            : null;
+
+    private async void OnPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (_document is not { } d) return;
+        var point = e.GetCurrentPoint(PageList);
+        if (!point.Properties.IsLeftButtonPressed) return;
+        Scroller.Focus();
+        if (d.Tool == ViewerTool.Hand)
+        {
+            _pan = (e.GetPosition(Scroller), Scroller.Offset);
+            e.Pointer.Capture(PageList);
+            e.Handled = true;
+            return;
+        }
+        if (PageAt(e) is not { } hit)
+        {
+            d.ClearSelection();
+            return;
+        }
+        _selectingPage = hit.Page;
+        e.Pointer.Capture(PageList);
+        await d.BeginSelectionAsync(hit.Page, e.GetPosition(hit.Surface));
+    }
+
+    private void OnPointerMoved(object? sender, PointerEventArgs e)
+    {
+        if (_document is not { } d) return;
+        if (_pan is { } pan)
+        {
+            var delta = e.GetPosition(Scroller) - pan.Start;
+            Scroller.Offset = new Vector(Math.Max(0, pan.Offset.X - delta.X), Math.Max(0, pan.Offset.Y - delta.Y));
+            return;
+        }
+        if (_selectingPage is not { } page) return;
+        var surface = PageList.GetVisualDescendants().OfType<Border>().FirstOrDefault(b => b.Name == "PageSurface" && b.DataContext == page);
+        if (surface is not null) d.ExtendSelection(page, e.GetPosition(surface));
+    }
+
+    private void OnPointerReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        _pan = null;
+        _selectingPage = null;
+        e.Pointer.Capture(null);
+    }
+}

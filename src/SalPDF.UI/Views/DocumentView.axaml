@@ -1,0 +1,71 @@
+<!-- Copyright (C) 2026 Leo R Widodo
+     SPDX-License-Identifier: AGPL-3.0-or-later -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SalPDF.UI.ViewModels"
+             xmlns:v="using:SalPDF.UI.Views"
+             xmlns:res="using:SalPDF.UI.Resources"
+             x:Class="SalPDF.UI.Views.DocumentView"
+             x:DataType="vm:DocumentViewModel">
+  <Grid ColumnDefinitions="Auto,*">
+    <!-- Thumbnails -->
+    <Border Grid.Column="0" IsVisible="{Binding ThumbnailsVisible}" BorderThickness="0,0,1,0"
+            BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+      <ListBox x:Name="Thumbnails" ItemsSource="{Binding Pages}" SelectionMode="Multiple" Background="Transparent"
+               Width="{Binding ThumbnailPaneWidth}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+        <ListBox.ItemsPanel>
+          <ItemsPanelTemplate>
+            <VirtualizingStackPanel />
+          </ItemsPanelTemplate>
+        </ListBox.ItemsPanel>
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:PageViewModel">
+            <StackPanel Spacing="4" HorizontalAlignment="Center" Margin="0,4">
+              <Border Background="White" BorderThickness="1" BorderBrush="#99000000" BoxShadow="0 1 3 0 #33000000"
+                      Width="{Binding ThumbnailWidth}" Height="{Binding ThumbnailHeight}">
+                <Image Source="{Binding Thumbnail}" Stretch="Fill" />
+              </Border>
+              <TextBlock Text="{Binding Number}" HorizontalAlignment="Center" FontSize="12" />
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Border>
+
+    <!-- Pages -->
+    <ScrollViewer x:Name="Scroller" Grid.Column="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                  Background="{DynamicResource SystemControlBackgroundBaseLowBrush}" Focusable="True">
+      <ItemsControl x:Name="PageList" ItemsSource="{Binding Pages}" Margin="12,12,12,0">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <VirtualizingStackPanel />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:PageViewModel">
+            <!-- Page gap (DocumentViewModel.PageGap) as a bottom margin: VirtualizingStackPanel has no Spacing. -->
+            <Border Name="PageSurface" Width="{Binding Width}" Height="{Binding Height}" Background="White" Margin="0,0,0,12"
+                    HorizontalAlignment="Center" BoxShadow="0 1 6 0 #44000000" ClipToBounds="True">
+              <Panel>
+                <Image Source="{Binding Image}" Stretch="Fill" />
+                <v:RectsOverlay Rects="{Binding SearchRects}" Fill="#55ffd43b" />
+                <v:RectsOverlay Rects="{Binding CurrentSearchRects}" Fill="#99fd7e14" />
+                <v:RectsOverlay Rects="{Binding SelectionRects}" Fill="#663399ff" />
+                <Canvas IsHitTestVisible="False" IsVisible="{Binding Watermark, Converter={x:Static ObjectConverters.IsNotNull}}">
+                  <TextBlock Text="{Binding Watermark.Text, FallbackValue=''}" FontSize="{Binding Watermark.FontSize, FallbackValue=12}"
+                             Foreground="{Binding Watermark.Brush, FallbackValue={x:Null}}" FontFamily="Arial, Helvetica, Liberation Sans, sans-serif"
+                             Canvas.Left="{Binding Watermark.X, FallbackValue=0}" Canvas.Top="{Binding Watermark.Top, FallbackValue=0}"
+                             RenderTransformOrigin="{Binding Watermark.Origin, FallbackValue='0,0'}">
+                    <TextBlock.RenderTransform>
+                      <RotateTransform Angle="{Binding Watermark.Rotation, FallbackValue=0}" />
+                    </TextBlock.RenderTransform>
+                  </TextBlock>
+                </Canvas>
+              </Panel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

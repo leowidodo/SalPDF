@@ -3,81 +3,264 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:SalPDF.UI.ViewModels"
+        xmlns:v="using:SalPDF.UI.Views"
         xmlns:res="using:SalPDF.UI.Resources"
         x:Class="SalPDF.UI.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="{Binding Title}"
-        Width="1100" Height="800" MinWidth="480" MinHeight="360"
-        WindowStartupLocation="CenterScreen">
+        Width="1280" Height="820" MinWidth="640" MinHeight="420"
+        WindowStartupLocation="CenterScreen"
+        DragDrop.AllowDrop="True">
+  <Window.Styles>
+    <Style Selector="StackPanel.group > Button, StackPanel.group > ToggleButton">
+      <Setter Property="Padding" Value="10,5" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="StackPanel.group">
+      <Setter Property="Orientation" Value="Horizontal" />
+      <Setter Property="Spacing" Value="2" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Separator.v">
+      <Setter Property="Width" Value="1" />
+      <Setter Property="Height" Value="24" />
+      <Setter Property="Margin" Value="8,0" />
+      <Setter Property="Background" Value="{DynamicResource SystemControlForegroundBaseLowBrush}" />
+    </Style>
+    <Style Selector="TabControl.ribbon > TabItem">
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="MinHeight" Value="34" />
+      <Setter Property="Padding" Value="12,0" />
+    </Style>
+  </Window.Styles>
+
   <Window.KeyBindings>
     <KeyBinding Gesture="Ctrl+O" Command="{Binding OpenCommand}" />
-    <KeyBinding Gesture="PageDown" Command="{Binding NextPageCommand}" />
-    <KeyBinding Gesture="PageUp" Command="{Binding PreviousPageCommand}" />
-    <KeyBinding Gesture="Ctrl+OemPlus" Command="{Binding ZoomInCommand}" />
-    <KeyBinding Gesture="Ctrl+Add" Command="{Binding ZoomInCommand}" />
-    <KeyBinding Gesture="Ctrl+OemMinus" Command="{Binding ZoomOutCommand}" />
-    <KeyBinding Gesture="Ctrl+Subtract" Command="{Binding ZoomOutCommand}" />
-    <KeyBinding Gesture="Ctrl+D0" Command="{Binding ActualSizeCommand}" />
+    <KeyBinding Gesture="Ctrl+W" Command="{Binding CloseDocumentCommand}" />
+    <KeyBinding Gesture="Ctrl+N" Command="{Binding NewWindowCommand}" />
+    <KeyBinding Gesture="Ctrl+S" Command="{Binding SelectedDocument.SaveCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Shift+S" Command="{Binding SelectedDocument.SaveAsCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+P" Command="{Binding SelectedDocument.PrintCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Z" Command="{Binding SelectedDocument.UndoCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Y" Command="{Binding SelectedDocument.RedoCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+C" Command="{Binding SelectedDocument.CopyTextCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+A" Command="{Binding SelectedDocument.SelectAllCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="PageDown" Command="{Binding SelectedDocument.NextPageCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="PageUp" Command="{Binding SelectedDocument.PreviousPageCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Home" Command="{Binding SelectedDocument.FirstPageCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+End" Command="{Binding SelectedDocument.LastPageCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+OemPlus" Command="{Binding SelectedDocument.ZoomInCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Add" Command="{Binding SelectedDocument.ZoomInCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+OemMinus" Command="{Binding SelectedDocument.ZoomOutCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Subtract" Command="{Binding SelectedDocument.ZoomOutCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+D0" Command="{Binding SelectedDocument.ActualSizeCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+D1" Command="{Binding SelectedDocument.FitPageCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+D2" Command="{Binding SelectedDocument.FitWidthCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="F3" Command="{Binding SelectedDocument.FindNextCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Shift+F3" Command="{Binding SelectedDocument.FindPreviousCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="F5" Command="{Binding SelectedDocument.PresentationCommand, FallbackValue={x:Null}}" />
   </Window.KeyBindings>
 
   <DockPanel>
-    <Border DockPanel.Dock="Top" Padding="8,6" BorderThickness="0,0,0,1"
-            BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
-      <DockPanel LastChildFill="False">
-        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="6">
-          <Button Content="{x:Static res:Strings.Open}" Command="{Binding OpenCommand}" />
-          <Button Content="&#x2039;" Command="{Binding PreviousPageCommand}"
-                  ToolTip.Tip="{x:Static res:Strings.PreviousPage}" />
-          <TextBlock Text="{Binding PageLabel}" VerticalAlignment="Center" MinWidth="64" TextAlignment="Center" />
-          <Button Content="&#x203A;" Command="{Binding NextPageCommand}"
-                  ToolTip.Tip="{x:Static res:Strings.NextPage}" />
-          <Button Content="&#x2212;" Command="{Binding ZoomOutCommand}" ToolTip.Tip="{x:Static res:Strings.ZoomOut}" />
-          <Button Content="{Binding ZoomLabel}" Command="{Binding ActualSizeCommand}" MinWidth="64"
-                  ToolTip.Tip="{x:Static res:Strings.ActualSize}" />
-          <Button Content="+" Command="{Binding ZoomInCommand}" ToolTip.Tip="{x:Static res:Strings.ZoomIn}" />
-        </StackPanel>
-        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
-          <Button Content="{x:Static res:Strings.CheckForUpdates}" Command="{Binding CheckForUpdatesCommand}" />
-          <Button Content="{x:Static res:Strings.About}" Command="{Binding AboutCommand}" />
-        </StackPanel>
-      </DockPanel>
-    </Border>
+    <!-- Menu bar -->
+    <Menu DockPanel.Dock="Top">
+      <MenuItem Header="{x:Static res:Strings.MenuFile}">
+        <MenuItem Header="{x:Static res:Strings.Open}" Command="{Binding OpenCommand}" InputGesture="Ctrl+O" />
+        <MenuItem Header="{x:Static res:Strings.RecentDocuments}" ItemsSource="{Binding Recent}">
+          <MenuItem.Styles>
+            <Style Selector="MenuItem > MenuItem" x:DataType="vm:RecentItemViewModel">
+              <Setter Property="Header" Value="{Binding Name}" />
+              <Setter Property="ToolTip.Tip" Value="{Binding Path}" />
+              <Setter Property="Command" Value="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenRecentCommand}" />
+              <Setter Property="CommandParameter" Value="{Binding}" />
+            </Style>
+          </MenuItem.Styles>
+        </MenuItem>
+        <Separator />
+        <MenuItem Header="{x:Static res:Strings.Save}" Command="{Binding SelectedDocument.SaveCommand, FallbackValue={x:Null}}" InputGesture="Ctrl+S" />
+        <MenuItem Header="{x:Static res:Strings.SaveAs}" Command="{Binding SelectedDocument.SaveAsCommand, FallbackValue={x:Null}}" InputGesture="Ctrl+Shift+S" />
+        <MenuItem Header="{x:Static res:Strings.PrintMenu}" Command="{Binding SelectedDocument.PrintCommand, FallbackValue={x:Null}}" InputGesture="Ctrl+P" />
+        <Separator />
+        <MenuItem Header="{x:Static res:Strings.CloseDocument}" Command="{Binding CloseDocumentCommand}" InputGesture="Ctrl+W" />
+        <MenuItem Header="{x:Static res:Strings.NewWindow}" Command="{Binding NewWindowCommand}" InputGesture="Ctrl+N" />
+        <Separator />
+        <MenuItem Header="{x:Static res:Strings.Exit}" Click="OnExit" />
+      </MenuItem>
+      <MenuItem Header="{x:Static res:Strings.MenuHelp}">
+        <MenuItem Header="{x:Static res:Strings.CheckForUpdates}" Command="{Binding CheckForUpdatesCommand}" />
+        <MenuItem Header="{x:Static res:Strings.About}" Command="{Binding AboutCommand}" />
+      </MenuItem>
+    </Menu>
 
-    <Border DockPanel.Dock="Bottom" Padding="8,4" BorderThickness="0,1,0,0"
-            BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
-      <DockPanel>
-        <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.UpdateInstall}"
-                Command="{Binding InstallUpdateCommand}" IsVisible="{Binding IsUpdateAvailable}" />
-        <TextBlock Text="{Binding Status}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-      </DockPanel>
-    </Border>
-
-    <Panel Background="{DynamicResource SystemControlBackgroundBaseLowBrush}">
-      <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
-                    IsVisible="{Binding HasDocument}">
-        <Image Source="{Binding PageImage}" Stretch="None" Margin="16"
-               HorizontalAlignment="Center" VerticalAlignment="Top" />
-      </ScrollViewer>
-
-      <TextBlock Text="{x:Static res:Strings.EmptyHint}" IsVisible="{Binding ShowEmptyHint}"
-                 HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="16" />
-
-      <Border IsVisible="{Binding IsPasswordRequired}" HorizontalAlignment="Center" VerticalAlignment="Center"
-              Padding="20" CornerRadius="6" MaxWidth="420"
-              Background="{DynamicResource SystemControlBackgroundAltHighBrush}">
-        <StackPanel Spacing="10">
-          <TextBlock Text="{Binding PasswordPrompt}" TextWrapping="Wrap" />
-          <TextBox x:Name="PasswordBox" PasswordChar="&#x2022;" Text="{Binding Password}">
-            <TextBox.KeyBindings>
-              <KeyBinding Gesture="Enter" Command="{Binding UnlockCommand}" />
-            </TextBox.KeyBindings>
-          </TextBox>
-          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-            <Button Content="{x:Static res:Strings.Cancel}" Command="{Binding CancelUnlockCommand}" />
-            <Button Content="{x:Static res:Strings.Unlock}" Command="{Binding UnlockCommand}" Classes="accent" />
+    <!-- Ribbon: document commands; the panels are disabled without a document -->
+    <TabControl x:Name="Ribbon" DockPanel.Dock="Top" Classes="ribbon" Padding="8,2,8,6"
+                BorderThickness="0,0,0,1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+      <TabItem Header="{x:Static res:Strings.TabHome}">
+        <StackPanel Orientation="Horizontal">
+          <StackPanel Classes="group">
+            <Button Content="{x:Static res:Strings.OpenPdf}" Command="{Binding OpenCommand}" ToolTip.Tip="{x:Static res:Strings.OpenTip}" />
+          </StackPanel>
+          <StackPanel Classes="group" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
+                      IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
+            <Button Content="{x:Static res:Strings.Save}" Command="{Binding SaveCommand}" ToolTip.Tip="{x:Static res:Strings.SaveTip}" />
+            <Button Content="{x:Static res:Strings.SaveAs}" Command="{Binding SaveAsCommand}" />
+            <Button Content="{x:Static res:Strings.Print}" Command="{Binding PrintCommand}" ToolTip.Tip="{x:Static res:Strings.PrintTip}" />
+            <Separator Classes="v" />
+            <Button Content="{x:Static res:Strings.Undo}" Command="{Binding UndoCommand}" ToolTip.Tip="{x:Static res:Strings.UndoTip}" />
+            <Button Content="{x:Static res:Strings.Redo}" Command="{Binding RedoCommand}" ToolTip.Tip="{x:Static res:Strings.RedoTip}" />
+            <Separator Classes="v" />
+            <ToggleButton Content="{x:Static res:Strings.SelectText}" IsChecked="{Binding IsSelectTool}" />
+            <ToggleButton Content="{x:Static res:Strings.Hand}" IsChecked="{Binding IsHandTool}" ToolTip.Tip="{x:Static res:Strings.HandTip}" />
+            <Button Content="{x:Static res:Strings.CopyText}" Command="{Binding CopyTextCommand}" />
+            <Separator Classes="v" />
+            <TextBox x:Name="SearchBox" Width="200" Watermark="{x:Static res:Strings.SearchPlaceholder}" Text="{Binding SearchText}"
+                     ToolTip.Tip="{x:Static res:Strings.SearchTip}">
+              <TextBox.KeyBindings>
+                <KeyBinding Gesture="Enter" Command="{Binding FindNextCommand}" />
+                <KeyBinding Gesture="Shift+Enter" Command="{Binding FindPreviousCommand}" />
+                <KeyBinding Gesture="Escape" Command="{Binding ClearSearchCommand}" />
+              </TextBox.KeyBindings>
+            </TextBox>
+            <Button Content="&#x2191;" Command="{Binding FindPreviousCommand}" ToolTip.Tip="{x:Static res:Strings.FindPrevious}" />
+            <Button Content="&#x2193;" Command="{Binding FindNextCommand}" ToolTip.Tip="{x:Static res:Strings.FindNext}" />
+            <TextBlock Text="{Binding SearchStatus}" VerticalAlignment="Center" Margin="6,0" />
           </StackPanel>
         </StackPanel>
-      </Border>
+      </TabItem>
+
+      <TabItem Header="{x:Static res:Strings.TabPages}">
+        <StackPanel Orientation="Horizontal">
+          <StackPanel Classes="group" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
+                      IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
+            <Button Content="{x:Static res:Strings.RotateLeft}" Command="{Binding RotateLeftCommand}" ToolTip.Tip="{x:Static res:Strings.RotateLeftTip}" />
+            <Button Content="{x:Static res:Strings.RotateRight}" Command="{Binding RotateRightCommand}" ToolTip.Tip="{x:Static res:Strings.RotateRightTip}" />
+            <Button Content="{x:Static res:Strings.DeletePage}" Command="{Binding DeleteCommand}" />
+            <Button Content="{x:Static res:Strings.MoveUp}" Command="{Binding MoveUpCommand}" />
+            <Button Content="{x:Static res:Strings.MoveDown}" Command="{Binding MoveDownCommand}" />
+            <Button Content="{x:Static res:Strings.DuplicatePage}" Command="{Binding DuplicateCommand}" />
+            <Separator Classes="v" />
+            <Button Content="{x:Static res:Strings.InsertPdf}" Command="{Binding InsertCommand}" />
+            <Button Content="{x:Static res:Strings.Extract}" Command="{Binding ExtractCommand}" />
+            <Button Content="{x:Static res:Strings.SplitPdf}" Command="{Binding SplitCommand}" />
+          </StackPanel>
+          <StackPanel Classes="group">
+            <Separator Classes="v" />
+            <Button Content="{x:Static res:Strings.CombineFiles}" Command="{Binding MergeCommand}" ToolTip.Tip="{x:Static res:Strings.CombineTip}" />
+          </StackPanel>
+        </StackPanel>
+      </TabItem>
+
+      <TabItem Header="{x:Static res:Strings.TabConvert}">
+        <StackPanel x:Name="ConvertPanel" Classes="group">
+          <TextBlock Text="{x:Static res:Strings.ConvertComingSoon}" VerticalAlignment="Center" Opacity="0.7" Margin="6,0" />
+        </StackPanel>
+      </TabItem>
+
+      <TabItem Header="{x:Static res:Strings.TabProtect}">
+        <StackPanel Classes="group" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
+                    IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
+          <Button Content="{x:Static res:Strings.PasswordSecurity}" Command="{Binding PasswordSecurityCommand}" ToolTip.Tip="{x:Static res:Strings.PasswordSecurityTip}" />
+          <Button Content="{x:Static res:Strings.RemovePassword}" Command="{Binding RemovePasswordCommand}" />
+          <Separator Classes="v" />
+          <Button Content="{x:Static res:Strings.AddWatermark}" Command="{Binding WatermarkCommand}" ToolTip.Tip="{x:Static res:Strings.WatermarkTip}" />
+          <Button Content="{x:Static res:Strings.RemoveWatermark}" Command="{Binding RemoveWatermarkCommand}" />
+        </StackPanel>
+      </TabItem>
+
+      <TabItem Header="{x:Static res:Strings.TabView}">
+        <StackPanel Classes="group" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
+                    IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
+          <Button Content="&#x2212;" Command="{Binding ZoomOutCommand}" ToolTip.Tip="{x:Static res:Strings.ZoomOut}" />
+          <Button Content="{Binding ZoomLabel, FallbackValue='100 %'}" Command="{Binding ActualSizeCommand}" MinWidth="64" ToolTip.Tip="{x:Static res:Strings.ActualSize}" />
+          <Button Content="+" Command="{Binding ZoomInCommand}" ToolTip.Tip="{x:Static res:Strings.ZoomIn}" />
+          <Button Content="{x:Static res:Strings.FitWidth}" Command="{Binding FitWidthCommand}" />
+          <Button Content="{x:Static res:Strings.FitPage}" Command="{Binding FitPageCommand}" />
+          <Separator Classes="v" />
+          <ToggleButton Content="{x:Static res:Strings.Thumbnails}" IsChecked="{Binding ThumbnailsVisible}" />
+          <Button Content="{x:Static res:Strings.SmallerThumbnails}" Command="{Binding SmallerThumbnailsCommand}" />
+          <Button Content="{x:Static res:Strings.LargerThumbnails}" Command="{Binding LargerThumbnailsCommand}" />
+          <Separator Classes="v" />
+          <Button Content="{x:Static res:Strings.Presentation}" Command="{Binding PresentationCommand}" ToolTip.Tip="{x:Static res:Strings.PresentationTip}" />
+        </StackPanel>
+      </TabItem>
+    </TabControl>
+
+    <!-- Status bar -->
+    <Border DockPanel.Dock="Bottom" Padding="8,3" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.UpdateInstall}" Command="{Binding InstallUpdateCommand}"
+                IsVisible="{Binding IsUpdateAvailable}" Margin="8,0,0,0" />
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" DataContext="{Binding SelectedDocument}"
+                    x:DataType="vm:DocumentViewModel" IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
+          <ProgressBar Width="120" Minimum="0" Maximum="1" Value="{Binding Progress}" IsVisible="{Binding IsBusy}" VerticalAlignment="Center" />
+          <Button Content="&#x2039;" Command="{Binding PreviousPageCommand}" Padding="8,0" ToolTip.Tip="{x:Static res:Strings.PreviousPage}" />
+          <TextBox x:Name="PageBox" Text="{Binding PageLabel, Mode=OneWay}" MinWidth="80" TextAlignment="Center" Padding="4,2"
+                   ToolTip.Tip="{x:Static res:Strings.GoToPageTip}" />
+          <Button Content="&#x203A;" Command="{Binding NextPageCommand}" Padding="8,0" ToolTip.Tip="{x:Static res:Strings.NextPage}" />
+          <TextBlock Text="{Binding ZoomLabel}" VerticalAlignment="Center" MinWidth="48" />
+        </StackPanel>
+        <TextBlock x:Name="StatusText" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+      </DockPanel>
+    </Border>
+
+    <Panel>
+      <!-- Document tabs -->
+      <TabControl x:Name="DocumentTabs" ItemsSource="{Binding Documents}" SelectedItem="{Binding SelectedDocument}"
+                  IsVisible="{Binding HasDocument}" Padding="0">
+        <TabControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:DocumentViewModel">
+            <StackPanel Orientation="Horizontal" Spacing="6" ToolTip.Tip="{Binding FilePath}">
+              <TextBlock Text="{Binding Header}" VerticalAlignment="Center" FontSize="13" />
+              <Button Content="&#x2715;" Padding="4,0" FontSize="11" Background="Transparent" BorderThickness="0"
+                      Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CloseTabCommand}" CommandParameter="{Binding}"
+                      ToolTip.Tip="{x:Static res:Strings.CloseDocument}" />
+            </StackPanel>
+          </DataTemplate>
+        </TabControl.ItemTemplate>
+        <TabControl.ContentTemplate>
+          <DataTemplate x:DataType="vm:DocumentViewModel">
+            <v:DocumentView />
+          </DataTemplate>
+        </TabControl.ContentTemplate>
+      </TabControl>
+
+      <!-- Start page -->
+      <Grid IsVisible="{Binding ShowStartPage}" ColumnDefinitions="*,2*" Margin="32">
+        <StackPanel Grid.Column="0" Spacing="12" Margin="0,0,32,0">
+          <TextBlock Text="{x:Static res:Strings.WelcomeTitle}" FontSize="26" FontWeight="SemiBold" />
+          <TextBlock Text="{x:Static res:Strings.WelcomeSubtitle}" Opacity="0.75" TextWrapping="Wrap" />
+          <Button Content="{x:Static res:Strings.OpenPdf}" Command="{Binding OpenCommand}" Classes="accent" Padding="16,8" />
+          <Button Content="{x:Static res:Strings.CombineFiles}" Command="{Binding MergeCommand}" Padding="16,8" />
+          <TextBlock Text="{x:Static res:Strings.EmptyHint}" Opacity="0.6" TextWrapping="Wrap" Margin="0,12,0,0" />
+        </StackPanel>
+        <DockPanel Grid.Column="1">
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+            <ToggleButton DockPanel.Dock="Right" Content="{x:Static res:Strings.SortByName}" IsChecked="{Binding SortRecentByName}" Margin="8,0,0,0" />
+            <TextBox DockPanel.Dock="Right" Width="220" Watermark="{x:Static res:Strings.SearchRecent}" Text="{Binding RecentFilter}" />
+            <TextBlock Text="{x:Static res:Strings.RecentDocuments}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
+          </DockPanel>
+          <ListBox ItemsSource="{Binding Recent}" x:Name="RecentList" Background="Transparent">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:RecentItemViewModel">
+                <DockPanel ToolTip.Tip="{Binding Path}" Background="Transparent">
+                  <TextBlock DockPanel.Dock="Right" Text="{Binding When}" Opacity="0.6" VerticalAlignment="Center" Margin="12,0,0,0" />
+                  <StackPanel>
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding Folder}" Opacity="0.6" FontSize="12" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                  <DockPanel.ContextMenu>
+                    <ContextMenu>
+                      <MenuItem Header="{x:Static res:Strings.RemoveFromList}"
+                                Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).RemoveRecentCommand}" CommandParameter="{Binding}" />
+                    </ContextMenu>
+                  </DockPanel.ContextMenu>
+                </DockPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </Grid>
     </Panel>
   </DockPanel>
 </Window>

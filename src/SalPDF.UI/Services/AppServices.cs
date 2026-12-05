@@ -11,9 +11,18 @@ namespace SalPDF.UI.Services;
 /// </summary>
 /// <param name="CreateEngine">Creates the PDF engine; may throw when the native library is missing.</param>
 /// <param name="Updates">Update service (Velopack on desktop).</param>
-/// <param name="StartupFile">Document to open at start (command line, file association), or <c>null</c>.</param>
+/// <param name="StartupFiles">Documents to open at start (command line, file association).</param>
 /// <param name="SourceCodeUrl">Where the corresponding source is offered (AGPL-3.0 §6/§13).</param>
-public sealed record AppServices(Func<IPdfEngine> CreateEngine, IUpdateService Updates, string? StartupFile, Uri SourceCodeUrl);
+public sealed record AppServices(Func<IPdfEngine> CreateEngine, IUpdateService Updates, IReadOnlyList<string> StartupFiles, Uri SourceCodeUrl)
+{
+    /// <summary>Folder for settings and logs; <c>null</c> keeps everything in memory (tests, previewer).</summary>
+    public string? DataDirectory { get; init; }
+
+    /// <summary>Settings file of SalPDF 0.28, imported once and never written (decision Q12); <c>null</c> when none.</summary>
+    public string? LegacySettingsFile { get; init; }
+
+    public IPrintService Printing { get; init; } = new NoPrintService();
+}
 
 public interface IUpdateService
 {
@@ -48,10 +57,31 @@ public sealed class NoUpdateService : IUpdateService
         throw new NotSupportedException();
 }
 
-/// <summary>What the view does for the view model (dialogs need a window).</summary>
-public interface IMainWindowInteractions
-{
-    Task<string?> PickPdfAsync();
+/// <summary>A printer the OS offers.</summary>
+public sealed record PrinterInfo(string Name, bool IsDefault);
 
-    Task ShowAboutAsync();
+/// <param name="PdfPath">A PDF holding exactly what is shown (the print service never sees unsaved edits otherwise).</param>
+/// <param name="Pages">One-based page numbers of <paramref name="PdfPath"/> to print, in order.</param>
+/// <param name="FitToPage">Scale each page to the paper's printable area (otherwise actual size, centred).</param>
+public sealed record PrintRequest(string PdfPath, string PrinterName, int Copies, IReadOnlyList<int> Pages, bool FitToPage);
+
+/// <summary>Printing through the OS (decision Q9): Windows spooler, CUPS on Linux/macOS.</summary>
+public interface IPrintService
+{
+    bool IsSupported { get; }
+
+    Task<IReadOnlyList<PrinterInfo>> GetPrintersAsync(CancellationToken cancellationToken = default);
+
+    Task PrintAsync(PrintRequest request, IProgress<double>? progress = null, CancellationToken cancellationToken = default);
+}
+
+public sealed class NoPrintService : IPrintService
+{
+    public bool IsSupported => false;
+
+    public Task<IReadOnlyList<PrinterInfo>> GetPrintersAsync(CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlyList<PrinterInfo>>([]);
+
+    public Task PrintAsync(PrintRequest request, IProgress<double>? progress = null, CancellationToken cancellationToken = default) =>
+        throw new NotSupportedException();
 }
