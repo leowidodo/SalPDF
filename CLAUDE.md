@@ -120,4 +120,4 @@ Regression gate (`tests/SalPDF.Benchmark -- --gate`) belum ada; dibuat di fase 3
   lewat `.github/workflows/release.yml` sudah jalan. Belum: ikon (Q13), tanda tangan kode (Q7), paket .deb.
 - **Fase 2 (Core PDF) sedang berjalan** di branch `feat/core-pdf`: `SalPDF.Core.Editing` (`EditSession`, `PdfComposer`) untuk
   putar/hapus/pindah/duplikat/sisip, simpan aman (file sementara + pindah atomik), AES-256, gabung/ekstrak/pisah,
-  watermark teks (vektor atau flatten ±300 DPI, perilaku 0.28). Belum: cache render. Fase 3 (benchmark & gate) wajib selesai sebelum konversi (fase 5).
+  watermark teks (vektor atau flatten ±300 DPI, perilaku 0.28); viewer: cache render LRU (anggaran byte) + prefetch ±1 halaman. Fase 3 (benchmark & gate) wajib selesai sebelum konversi (fase 5).
