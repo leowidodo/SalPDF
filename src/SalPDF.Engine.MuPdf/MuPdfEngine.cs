@@ -135,8 +135,17 @@ internal sealed unsafe class MuPdfDocument(IntPtr handle) : IPdfDocument
         lock (_gate)
         {
             CheckPage(pageIndex);
-            var pixmap = Native.Render(Handle, pageIndex, (float)dpi, out var width, out var height, out var stride, out var n, out var samples);
-            if (pixmap == IntPtr.Zero) throw Error();
+            var handle = Handle;
+            IntPtr pixmap, samples;
+            int width, height, stride, n;
+            // A page that scrolled away stops rendering at once instead of holding the document for seconds.
+            using (cancellationToken.Register(() => Native.Abort(handle)))
+                pixmap = Native.Render(handle, pageIndex, (float)dpi, out width, out height, out stride, out n, out samples);
+            if (pixmap == IntPtr.Zero)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                throw Error();
+            }
             try
             {
                 var pixels = GC.AllocateUninitializedArray<byte>(width * 4 * height);

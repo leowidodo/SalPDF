@@ -50,6 +50,8 @@ typedef struct sal_doc
 	pdf_graft_map *import_map;
 	/* set by salpdf_abort (any thread) to stop a running OCR */
 	volatile int abort;
+	/* progress/abort of a running salpdf_render; salpdf_abort sets its abort flag */
+	fz_cookie cookie;
 	char error[512];
 } sal_doc;
 
@@ -301,6 +303,7 @@ SAL_API fz_pixmap *salpdf_render(sal_doc *d, int page_number, float dpi,
 	fz_var(page);
 	fz_var(dev);
 	fz_var(pix);
+	memset(&d->cookie, 0, sizeof d->cookie);
 	fz_try(ctx)
 	{
 		fz_matrix ctm = fz_scale(dpi / 72.0f, dpi / 72.0f);
@@ -310,8 +313,10 @@ SAL_API fz_pixmap *salpdf_render(sal_doc *d, int page_number, float dpi,
 		pix = fz_new_pixmap_with_bbox(ctx, fz_device_bgr(ctx), bbox, NULL, 0);
 		fz_clear_pixmap_with_value(ctx, pix, 255);
 		dev = fz_new_draw_device(ctx, ctm, pix);
-		fz_run_page(ctx, page, dev, fz_identity, NULL);
+		fz_run_page(ctx, page, dev, fz_identity, &d->cookie);
 		fz_close_device(ctx, dev);
+		if (d->cookie.abort)
+			fz_throw(ctx, FZ_ERROR_GENERIC, "cancelled");
 		*width = fz_pixmap_width(ctx, pix);
 		*height = fz_pixmap_height(ctx, pix);
 		*stride = (int)fz_pixmap_stride(ctx, pix);
@@ -529,10 +534,14 @@ SAL_API fz_buffer *salpdf_ocr(sal_doc *d, int page_number, float dpi, const char
 	return buf;
 }
 
-/* Asks a running salpdf_ocr on this document to stop. Safe to call from another thread. */
+/* Asks a running salpdf_ocr or salpdf_render on this document to stop. Safe to call from another thread. */
 SAL_API void salpdf_abort(sal_doc *d)
 {
-	if (d) d->abort = 1;
+	if (d)
+	{
+		d->abort = 1;
+		d->cookie.abort = 1;
+	}
 }
 
 /* Constants of this MuPDF build, so the managed side never hard-codes them. */
