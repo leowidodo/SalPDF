@@ -41,7 +41,7 @@ public sealed partial class WordRulesTests : IDisposable
     [Fact]
     public void RulesFile_CategoriesInheritTheDefaultProfile_AndTyposAreErrors()
     {
-        Assert.True(ConversionRules.Version >= 2);
+        Assert.True(ConversionRules.Version >= 3);
         Assert.True(ConversionRules.Default.WordKeepRuleLines && ConversionRules.Default.WordSeparateGraphics);
         Assert.Equal(ConversionRules.Default, ConversionRules.For("no-such-category"));
         using var json = new MemoryStream(Encoding.UTF8.GetBytes(

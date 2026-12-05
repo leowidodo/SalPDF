@@ -40,3 +40,8 @@ Contoh (bukan entri):
   (`src/SalPDF.Conversion/Rules/rules.json`: `WordKeepRuleLines` dan `WordSeparateGraphics` aktif di profil `default`).
   Bukti benchmark docx (aturan mati → hidup, 60 dokumen): tidak ada dokumen × metrik yang turun; `multicolumn` `rules`
   0,330 → 1,000; `report` `objects` 0,000 → 0,995, `layout` 0,358 → 0,386, komposit 0,747 → 0,756; kategori lain sama.
+- 2026-12-05 — `conversion` mencatat `rules 3`: aturan Word `WordSolidHairlines`, `WordFormCleanText`,
+  `WordFormSeparateGraphics`, `WordSplitPictures` aktif di profil `default`. Hanya entri toolchain itu yang diganti, tanpa
+  skor. Bukti: corpus publik docx sama persis (60 dokumen, tidak ada yang naik atau turun); corpus privat (dokumen nyata
+  pengguna, formulir) naik di `rules`, `objects`, `layout` dan komposit, tidak ada yang turun. Pembanding font sekarang
+  menilai teks lebih dari 3.000 karakter per blok (sebelumnya gagal); skor dokumen yang lebih pendek tidak berubah.

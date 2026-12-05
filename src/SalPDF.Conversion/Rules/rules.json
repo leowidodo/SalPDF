@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "rules": {
     "WordKeepRuleLines": "Word: thin table borders and rules stay whole in the page background when the text next to them is erased, and white text boxes never cover them.",
     "WordSeparateGraphics": "Word: logos, icons and pictures that do not overlap text become separate, selectable pictures instead of part of the page background.",
@@ -11,7 +11,7 @@
   "profiles": {
     "default": {
       "WordKeepRuleLines": true, "WordSeparateGraphics": true,
-      "WordSolidHairlines": false, "WordFormCleanText": false, "WordFormSeparateGraphics": false, "WordSplitPictures": false
+      "WordSolidHairlines": true, "WordFormCleanText": true, "WordFormSeparateGraphics": true, "WordSplitPictures": true
     },
     "invoice": {},
     "letter": {},
