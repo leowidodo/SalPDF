@@ -147,6 +147,26 @@ public sealed class ReaderTests : IDisposable
         Assert.Null(doc.Layout);
     }
 
+    [Fact]
+    public void XlsxTablesAreRunsOfRowsWithTwoOrMoreCells()
+    {
+        var cells = new Dictionary<(int Row, int Column), string>
+        {
+            [(0, 0)] = "Title",                                       // one cell: a heading, not a table row
+            [(2, 0)] = "Head", [(2, 1)] = "",                          // merged A3:B3 → one cell spanning 2
+            [(2, 2)] = "Qty",
+            [(3, 0)] = "a", [(3, 1)] = "b", [(3, 2)] = "1",
+            [(4, 0)] = "c", [(4, 2)] = "2",                            // gap at B5 stays an empty cell
+            [(6, 0)] = "x", [(6, 1)] = "y",                            // lone row after an empty row: no table
+        };
+        var tables = XlsxReader.DetectTables(0, cells, [((2, 0), (2, 1))]);
+
+        var table = Assert.Single(tables);
+        Assert.Equal([new BenchCell("Head", 1, 2), new BenchCell("Qty")], table.Rows[0]);
+        Assert.Equal(["a", "b", "1"], table.Rows[1].Select(c => c.Text));
+        Assert.Equal(["c", "", "2"], table.Rows[2].Select(c => c.Text));
+    }
+
     [Theory]
     [InlineData("A1", 0, 0)]
     [InlineData("AB12", 11, 27)]

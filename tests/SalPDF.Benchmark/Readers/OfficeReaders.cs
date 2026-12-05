@@ -404,12 +404,15 @@ public static class XlsxReader
 
         var paragraphs = new List<string>();
         var spans = new List<TextSpan>();
+        var tables = new List<BenchTable>();
         var workbook = OfficeReader.Part(zip, "xl/workbook.xml").Root!;
+        var sheetIndex = -1;
         foreach (var sheet in workbook.Element(S + "sheets")?.Elements(S + "sheet") ?? [])
         {
+            sheetIndex++;
             var sheetPart = rels[(string)sheet.Attribute(R + "id")!];
             var worksheet = OfficeReader.Part(zip, sheetPart).Root!;
-            var items = new List<(int Row, int Column, string Text, IReadOnlyList<TextSpan> Spans)>();
+            var items = new List<(int Row, int Column, string Text, IReadOnlyList<TextSpan> Spans, bool IsCell)>();
             foreach (var cell in worksheet.Element(S + "sheetData")?.Elements(S + "row").SelectMany(r => r.Elements(S + "c")) ?? [])
             {
                 var text = TextMetric.Normalize((string?)cell.Attribute("t") switch
@@ -428,7 +431,7 @@ public static class XlsxReader
                     font?.Element(S + "sz") is { } sz ? OfficeReader.Number((string?)sz.Attribute("val")) : 11,
                     font?.Element(S + "b") is { } b && (string?)b.Attribute("val") is null or "1" or "true",
                     font?.Element(S + "i") is { } i && (string?)i.Attribute("val") is null or "1" or "true",
-                    OfficeReader.Hex((string?)font?.Element(S + "color")?.Attribute("rgb")))]));
+                    OfficeReader.Hex((string?)font?.Element(S + "color")?.Attribute("rgb")))], true));
             }
 
             var sheetRels = OfficeReader.Relationships(zip, sheetPart);
@@ -443,9 +446,18 @@ public static class XlsxReader
                     if (text.Length == 0) continue;
                     var from = anchor.Element(X + "from");
                     items.Add(((int)OfficeReader.Number((string?)from?.Element(X + "row")), (int)OfficeReader.Number((string?)from?.Element(X + "col")),
-                        text, [.. body.Descendants(A + "r").Select(PptxReader.Span).OfType<TextSpan>()]));
+                        text, [.. body.Descendants(A + "r").Select(PptxReader.Span).OfType<TextSpan>()], false));
                 }
             }
+
+            var cells = items.Where(i => i.IsCell)
+                .ToDictionary(i => (i.Row, i.Column), i => i.Text);
+            var merges = (worksheet.Element(S + "mergeCells")?.Elements(S + "mergeCell") ?? [])
+                .Select(m => ((string?)m.Attribute("ref") ?? "").Split(':'))
+                .Where(r => r.Length == 2)
+                .Select(r => (From: CellReference(r[0]), To: CellReference(r[1])))
+                .ToList();
+            tables.AddRange(DetectTables(sheetIndex, cells, merges));
 
             foreach (var item in items.OrderBy(i => i.Row).ThenBy(i => i.Column))
             {
@@ -453,7 +465,55 @@ public static class XlsxReader
                 spans.AddRange(item.Spans);
             }
         }
-        return new BenchDocument { Paragraphs = paragraphs, Spans = spans };
+        return new BenchDocument { Paragraphs = paragraphs, Spans = spans, Tables = tables };
+    }
+
+    /// <summary>
+    /// A spreadsheet has no table objects, so tables are found the way a reader sees them: a run of at least two
+    /// consecutive rows that each hold two or more filled cells (a merged cell counts once) becomes one table over the
+    /// columns those rows use. Merged cells become row/column spans; cells covered by a merge are left out.
+    /// </summary>
+    internal static IReadOnlyList<BenchTable> DetectTables(int page, IReadOnlyDictionary<(int Row, int Column), string> cells,
+        IReadOnlyList<((int Row, int Column) From, (int Row, int Column) To)> merges)
+    {
+        var covered = new HashSet<(int, int)>();
+        var spanOf = new Dictionary<(int, int), (int Rows, int Columns)>();
+        foreach (var (from, to) in merges)
+        {
+            spanOf[from] = (to.Row - from.Row + 1, to.Column - from.Column + 1);
+            for (var r = from.Row; r <= to.Row; r++)
+                for (var c = from.Column; c <= to.Column; c++)
+                    if ((r, c) != from) covered.Add((r, c));
+        }
+        var rows = cells.Keys.Where(k => !covered.Contains(k)).GroupBy(k => k.Row)
+            .Where(g => g.Count() >= 2).Select(g => g.Key).Order().ToList();
+
+        var tables = new List<BenchTable>();
+        for (var start = 0; start < rows.Count;)
+        {
+            var end = start;
+            while (end + 1 < rows.Count && rows[end + 1] == rows[end] + 1) end++;
+            if (end > start)
+            {
+                var keys = cells.Keys.Where(k => k.Row >= rows[start] && k.Row <= rows[end] && !covered.Contains(k)).ToList();
+                var (first, last) = (keys.Min(k => k.Column), keys.Max(k => k.Column));
+                var table = new List<IReadOnlyList<BenchCell>>();
+                for (var r = rows[start]; r <= rows[end]; r++)
+                {
+                    var row = new List<BenchCell>();
+                    for (var c = first; c <= last; c++)
+                    {
+                        if (covered.Contains((r, c))) continue;
+                        var (rowSpan, colSpan) = spanOf.GetValueOrDefault((r, c), (1, 1));
+                        row.Add(new BenchCell(cells.GetValueOrDefault((r, c), ""), Math.Min(rowSpan, rows[end] - r + 1), Math.Min(colSpan, last - c + 1)));
+                    }
+                    table.Add(row);
+                }
+                tables.Add(new BenchTable(page, table));
+            }
+            start = end + 1;
+        }
+        return tables;
     }
 
     /// <summary>"C12" → (11, 2), zero-based like the drawing anchors.</summary>
