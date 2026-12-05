@@ -223,7 +223,7 @@ internal sealed unsafe class PdfiumDocument(IntPtr handle) : IPdfDocument
         }
     }
 
-    public double MeasureText(string text, double fontSize) => throw new NotSupportedException("Not part of the PDFium spike.");
+    public double MeasureText(string text, double fontSize, TextStyle style = TextStyle.None) => throw new NotSupportedException("Not part of the PDFium spike.");
 
     public void FlattenPage(int pageIndex, double dpi) => throw new NotSupportedException("Not part of the PDFium spike.");
 

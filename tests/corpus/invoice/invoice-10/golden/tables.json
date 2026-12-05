@@ -1,0 +1,97 @@
+{
+  "tables": [
+    {
+      "page": 0,
+      "rows": [
+        [
+          {
+            "text": "Description",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Qty",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Price",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Amount",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Review progress",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "1",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 105.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 105.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Been document",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "11",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 925.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 10.175.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Stage monthly has",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "1",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 1.770.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 1.770.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ]
+      ]
+    }
+  ]
+}

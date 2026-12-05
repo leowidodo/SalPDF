@@ -1,7 +1,12 @@
-# Pemilik project wajib menyetujui perubahan baseline, golden output, dan aturan lisensi.
-# Ganti OWNER dengan username GitHub pemilik project setelah organisasi/repo dibuat (keputusan Q7).
-# /tests/corpus/baseline.json       OWNER
-# /tests/corpus/CHANGELOG.md        OWNER
-# /tests/corpus/**/golden/          OWNER
-# /tools/LicenseCheck/allowlist.json OWNER
-# /CLAUDE.md                        OWNER
+# Pemilik project wajib menyetujui perubahan baseline, golden output, cara penilaian, dan aturan lisensi
+# (CLAUDE.md §4 aturan 6, docs/MIGRATION_PLAN.md §10.5). Aktifkan "Require review from Code Owners" di branch protection main.
+/tests/corpus/baseline.json         @leowidodo
+/tests/corpus/CHANGELOG.md          @leowidodo
+/tests/corpus/weights.json          @leowidodo
+/tests/corpus/**/golden/            @leowidodo
+/tests/SalPDF.Benchmark/            @leowidodo
+/.github/workflows/regression-gate.yml  @leowidodo
+/.github/workflows/baseline-ratchet.yml @leowidodo
+/tools/LicenseCheck/allowlist.json  @leowidodo
+/CLAUDE.md                          @leowidodo
+/tools/SalPDF.LegacyBaseline/        @leowidodo

@@ -1,0 +1,119 @@
+{
+  "tables": [
+    {
+      "page": 0,
+      "rows": [
+        [
+          {
+            "text": "Uraian",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Jml",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Harga",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Jumlah",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Pelaksanaan kualitas",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "2",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 935.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 1.870.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Tim wilayah efisien",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "10",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 1.895.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 18.950.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Bulanan secara terpadu lanjutan",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "12",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 95.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 1.140.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Pengembangan berkala",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "6",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 640.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 3.840.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ]
+      ]
+    }
+  ]
+}

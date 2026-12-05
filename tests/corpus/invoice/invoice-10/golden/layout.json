@@ -1,0 +1,108 @@
+{
+  "pages": [
+    {
+      "width": 595,
+      "height": 842,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "x": 56,
+          "y": 56,
+          "width": 162.04,
+          "height": 18
+        },
+        {
+          "type": "paragraph",
+          "x": 456.76,
+          "y": 56,
+          "width": 82.24,
+          "height": 20
+        },
+        {
+          "type": "paragraph",
+          "x": 56,
+          "y": 78,
+          "width": 188.09,
+          "height": 9
+        },
+        {
+          "type": "paragraph",
+          "x": 424.95,
+          "y": 90,
+          "width": 114.05,
+          "height": 9.5
+        },
+        {
+          "type": "paragraph",
+          "x": 455.57,
+          "y": 102.5,
+          "width": 83.43,
+          "height": 9.5
+        },
+        {
+          "type": "paragraph",
+          "x": 56,
+          "y": 136,
+          "width": 26.39,
+          "height": 9.5
+        },
+        {
+          "type": "paragraph",
+          "x": 56,
+          "y": 148.5,
+          "width": 153.95,
+          "height": 10
+        },
+        {
+          "type": "paragraph",
+          "x": 56,
+          "y": 160.5,
+          "width": 194.1,
+          "height": 9
+        },
+        {
+          "type": "table",
+          "x": 56,
+          "y": 189.5,
+          "width": 483,
+          "height": 70
+        },
+        {
+          "type": "paragraph",
+          "x": 431.15,
+          "y": 269.5,
+          "width": 107.85,
+          "height": 10
+        },
+        {
+          "type": "paragraph",
+          "x": 431.16,
+          "y": 282.5,
+          "width": 107.84,
+          "height": 10
+        },
+        {
+          "type": "paragraph",
+          "x": 433.24,
+          "y": 295.5,
+          "width": 105.76,
+          "height": 11
+        },
+        {
+          "type": "paragraph",
+          "x": 56,
+          "y": 336.5,
+          "width": 274.46,
+          "height": 8.5
+        },
+        {
+          "type": "paragraph",
+          "x": 56,
+          "y": 351,
+          "width": 86.7,
+          "height": 8.5
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+PT Sasaran sistem Contoh
+
+FAKTUR
+
+Jl. Baru tahap No. 155, Desa Ilustrasi 73237
+
+Nomor: INV-2026005-198
+
+Tanggal: 5 Mei 2026
+
+Ditagihkan kepada
+
+PT Kantor perbaikan Contoh
+
+Jl. Kantor dalam No. 106, Kota Sampel 35998
+
+Uraian
+
+Jml
+
+Harga
+
+Jumlah
+
+Yang rencana perbaikan
+
+2
+
+Rp 1.035.000
+
+Rp 2.070.000
+
+Berkala perubahan telah
+
+10
+
+Rp 1.255.000
+
+Rp 12.550.000
+
+Kebijakan tahunan jasa
+
+1
+
+Rp 1.655.000
+
+Rp 1.655.000
+
+Subtotal: Rp 16.275.000
+
+PPN 11%: Rp 1.790.250
+
+Total: Rp 18.065.250
+
+Umum periode tahunan sistem anggaran pemantauan produk, pengembangan déjà vu kerja target pelaksanaan.

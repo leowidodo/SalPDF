@@ -1,0 +1,332 @@
+{
+  "spans": [
+    {
+      "text": "PT Realisasi dengan",
+      "family": "Helvetica",
+      "size": 18,
+      "bold": true,
+      "italic": false,
+      "color": "#1f3a93"
+    },
+    {
+      "text": "Contoh",
+      "family": "Helvetica",
+      "size": 18,
+      "bold": true,
+      "italic": false,
+      "color": "#1f3a93"
+    },
+    {
+      "text": "FAKTUR",
+      "family": "Helvetica",
+      "size": 20,
+      "bold": true,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Jl. Tahap pada No. 193, Kota Contoh 18552",
+      "family": "Helvetica",
+      "size": 9,
+      "bold": false,
+      "italic": false,
+      "color": "#606060"
+    },
+    {
+      "text": "Nomor: INV-2026003-729",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Tanggal: 27 November 2026",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Ditagihkan kepada",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": true,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "PT Dokumen usulan Contoh",
+      "family": "Helvetica",
+      "size": 10,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Jl. Hasil dokumen No. 96, Kota Sampel 54735",
+      "family": "Helvetica",
+      "size": 9,
+      "bold": false,
+      "italic": false,
+      "color": "#606060"
+    },
+    {
+      "text": "Uraian",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": true,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Jml",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": true,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Harga",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": true,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Jumlah",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": true,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Umum kegiatan anggaran",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "6",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 1.745.000",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 10.470.000",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Kerja berkala realisasi",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "11",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 205.000",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 2.255.000",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Proses baru",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "1",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 785.000",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 785.000",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Hasil informasi pengadaan informasi",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "3",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 5.000",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 15.000",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Periode informasi",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "11",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 390.000",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 4.290.000",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Program usulan program target",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "4",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 1.950.000",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 7.800.000",
+      "family": "Helvetica",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Subtotal: Rp 25.615.000",
+      "family": "Helvetica",
+      "size": 10,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "PPN 11%: Rp 2.817.650",
+      "family": "Helvetica",
+      "size": 10,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Total: Rp 28.432.650",
+      "family": "Helvetica",
+      "size": 11,
+      "bold": true,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Data khusus indikator kantor layanan sasaran 119.45 data, khusus tim perbaikan agar pelaksanaan proses.",
+      "family": "Helvetica",
+      "size": 8.5,
+      "bold": false,
+      "italic": true,
+      "color": "#606060"
+    }
+  ]
+}

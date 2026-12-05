@@ -1,0 +1,1049 @@
+{
+  "schema": 1,
+  "toolchain": {
+    "engine": "mupdf 1.28.7",
+    "runtime": "10.0",
+    "scoring": "1",
+    "sdk": "10.0.401",
+    "shim": "sha256:70019fe2ac7c13dc7eb9ee349dc0531905de472fc176ece89fa472304e378b3d"
+  },
+  "documents": {
+    "invoice/invoice-01": {
+      "docx": {
+        "legacy": 0.64853
+      },
+      "ir": {
+        "composite": 0.707501,
+        "font": 1,
+        "layout": 0.350388,
+        "text": 0.804769
+      },
+      "pptx": {
+        "legacy": 0.659952
+      },
+      "xlsx": {
+        "legacy": 0.7
+      }
+    },
+    "invoice/invoice-02": {
+      "docx": {
+        "legacy": 0.642478
+      },
+      "ir": {
+        "composite": 0.708132,
+        "font": 1,
+        "layout": 0.357047,
+        "text": 0.802035
+      },
+      "pptx": {
+        "legacy": 0.654276
+      },
+      "xlsx": {
+        "legacy": 0.7
+      }
+    },
+    "invoice/invoice-03": {
+      "docx": {
+        "legacy": 0.610405
+      },
+      "ir": {
+        "composite": 0.693656,
+        "font": 1,
+        "layout": 0.3178,
+        "text": 0.796631
+      },
+      "pptx": {
+        "legacy": 0.611149
+      },
+      "xlsx": {
+        "legacy": 0.655817
+      }
+    },
+    "invoice/invoice-04": {
+      "docx": {
+        "legacy": 0.649544
+      },
+      "ir": {
+        "composite": 0.692191,
+        "font": 1,
+        "layout": 0.313929,
+        "text": 0.796024
+      },
+      "pptx": {
+        "legacy": 0.645098
+      },
+      "xlsx": {
+        "legacy": 0.7
+      }
+    },
+    "invoice/invoice-05": {
+      "docx": {
+        "legacy": 0.587221
+      },
+      "ir": {
+        "composite": 0.711942,
+        "font": 1,
+        "layout": 0.351849,
+        "text": 0.812775
+      },
+      "pptx": {
+        "legacy": 0.668111
+      },
+      "xlsx": {
+        "legacy": 0.7
+      }
+    },
+    "invoice/invoice-06": {
+      "docx": {
+        "legacy": 0.639506
+      },
+      "ir": {
+        "composite": 0.71955,
+        "font": 1,
+        "layout": 0.382259,
+        "text": 0.809744
+      },
+      "pptx": {
+        "legacy": 0.660742
+      },
+      "xlsx": {
+        "legacy": 0.7
+      }
+    },
+    "invoice/invoice-07": {
+      "docx": {
+        "legacy": 0.640921
+      },
+      "ir": {
+        "composite": 0.673677,
+        "font": 1,
+        "layout": 0.263997,
+        "text": 0.788956
+      },
+      "pptx": {
+        "legacy": 0.65332
+      },
+      "xlsx": {
+        "legacy": 0.7
+      }
+    },
+    "invoice/invoice-08": {
+      "docx": {
+        "legacy": 0.599599
+      },
+      "ir": {
+        "composite": 0.721891,
+        "font": 1,
+        "layout": 0.391262,
+        "text": 0.809024
+      },
+      "pptx": {
+        "legacy": 0.608996
+      },
+      "xlsx": {
+        "legacy": 0.651942
+      }
+    },
+    "invoice/invoice-09": {
+      "docx": {
+        "legacy": 0.700163
+      },
+      "ir": {
+        "composite": 0.661124,
+        "font": 1,
+        "layout": 0.23313,
+        "text": 0.78237
+      },
+      "pptx": {
+        "legacy": 0.643112
+      },
+      "xlsx": {
+        "legacy": 0.7
+      }
+    },
+    "invoice/invoice-10": {
+      "docx": {
+        "legacy": 0.580615
+      },
+      "ir": {
+        "composite": 0.721734,
+        "font": 1,
+        "layout": 0.377525,
+        "text": 0.816952
+      },
+      "pptx": {
+        "legacy": 0.67039
+      },
+      "xlsx": {
+        "legacy": 0.7
+      }
+    },
+    "invoice/invoice-11": {
+      "docx": {
+        "legacy": 0.59618
+      },
+      "ir": {
+        "composite": 0.712663,
+        "font": 1,
+        "layout": 0.366692,
+        "text": 0.805311
+      },
+      "pptx": {
+        "legacy": 0.615105
+      },
+      "xlsx": {
+        "legacy": 0.646546
+      }
+    },
+    "invoice/invoice-12": {
+      "docx": {
+        "legacy": 0.620486
+      },
+      "ir": {
+        "composite": 0.710907,
+        "font": 1,
+        "layout": 0.356775,
+        "text": 0.807748
+      },
+      "pptx": {
+        "legacy": 0.654619
+      },
+      "xlsx": {
+        "legacy": 0.7
+      }
+    },
+    "letter/letter-01": {
+      "docx": {
+        "legacy": 0.759528
+      },
+      "ir": {
+        "composite": 0.935093,
+        "font": 1,
+        "layout": 0.783643,
+        "text": 1
+      },
+      "pptx": {
+        "legacy": 0.752663
+      },
+      "xlsx": {
+        "legacy": 0.940123
+      }
+    },
+    "letter/letter-02": {
+      "docx": {
+        "legacy": 0.797044
+      },
+      "ir": {
+        "composite": 0.930031,
+        "font": 1,
+        "layout": 0.766769,
+        "text": 1
+      },
+      "pptx": {
+        "legacy": 0.791784
+      },
+      "xlsx": {
+        "legacy": 0.95212
+      }
+    },
+    "letter/letter-03": {
+      "docx": {
+        "legacy": 0.759218
+      },
+      "ir": {
+        "composite": 0.935072,
+        "font": 1,
+        "layout": 0.783574,
+        "text": 1
+      },
+      "pptx": {
+        "legacy": 0.752262
+      },
+      "xlsx": {
+        "legacy": 0.940583
+      }
+    },
+    "letter/letter-04": {
+      "docx": {
+        "legacy": 0.792588
+      },
+      "ir": {
+        "composite": 0.93148,
+        "font": 1,
+        "layout": 0.771599,
+        "text": 1
+      },
+      "pptx": {
+        "legacy": 0.784064
+      },
+      "xlsx": {
+        "legacy": 0.965454
+      }
+    },
+    "letter/letter-05": {
+      "docx": {
+        "legacy": 0.74964
+      },
+      "ir": {
+        "composite": 0.93632,
+        "font": 1,
+        "layout": 0.787734,
+        "text": 1
+      },
+      "pptx": {
+        "legacy": 0.741228
+      },
+      "xlsx": {
+        "legacy": 0.941084
+      }
+    },
+    "letter/letter-06": {
+      "docx": {
+        "legacy": 0.772039
+      },
+      "ir": {
+        "composite": 0.932099,
+        "font": 1,
+        "layout": 0.773662,
+        "text": 1
+      },
+      "pptx": {
+        "legacy": 0.763348
+      },
+      "xlsx": {
+        "legacy": 0.949006
+      }
+    },
+    "letter/letter-07": {
+      "docx": {
+        "legacy": 0.758684
+      },
+      "ir": {
+        "composite": 0.935142,
+        "font": 1,
+        "layout": 0.783808,
+        "text": 1
+      },
+      "pptx": {
+        "legacy": 0.751528
+      },
+      "xlsx": {
+        "legacy": 0.94043
+      }
+    },
+    "letter/letter-08": {
+      "docx": {
+        "legacy": 0.782369
+      },
+      "ir": {
+        "composite": 0.931426,
+        "font": 1,
+        "layout": 0.771419,
+        "text": 1
+      },
+      "pptx": {
+        "legacy": 0.774688
+      },
+      "xlsx": {
+        "legacy": 0.951219
+      }
+    },
+    "letter/letter-09": {
+      "docx": {
+        "legacy": 0.751345
+      },
+      "ir": {
+        "composite": 0.935736,
+        "font": 1,
+        "layout": 0.785788,
+        "text": 1
+      },
+      "pptx": {
+        "legacy": 0.743516
+      },
+      "xlsx": {
+        "legacy": 0.940786
+      }
+    },
+    "letter/letter-10": {
+      "docx": {
+        "legacy": 0.80794
+      },
+      "ir": {
+        "composite": 0.93003,
+        "font": 1,
+        "layout": 0.766766,
+        "text": 1
+      },
+      "pptx": {
+        "legacy": 0.801618
+      },
+      "xlsx": {
+        "legacy": 0.964124
+      }
+    },
+    "letter/letter-11": {
+      "docx": {
+        "legacy": 0.742354
+      },
+      "ir": {
+        "composite": 0.936953,
+        "font": 1,
+        "layout": 0.789842,
+        "text": 1
+      },
+      "pptx": {
+        "legacy": 0.732878
+      },
+      "xlsx": {
+        "legacy": 0.939953
+      }
+    },
+    "letter/letter-12": {
+      "docx": {
+        "legacy": 0.797709
+      },
+      "ir": {
+        "composite": 0.93003,
+        "font": 1,
+        "layout": 0.766766,
+        "text": 1
+      },
+      "pptx": {
+        "legacy": 0.79253
+      },
+      "xlsx": {
+        "legacy": 0.952518
+      }
+    },
+    "multicolumn/multicolumn-01": {
+      "docx": {
+        "legacy": 0.687648
+      },
+      "ir": {
+        "composite": 0.852313,
+        "font": 1,
+        "layout": 0.594234,
+        "text": 0.948086
+      },
+      "pptx": {
+        "legacy": 0.677594
+      },
+      "xlsx": {
+        "legacy": 0.914504
+      }
+    },
+    "multicolumn/multicolumn-02": {
+      "docx": {
+        "legacy": 0.67317
+      },
+      "ir": {
+        "composite": 0.84116,
+        "font": 1,
+        "layout": 0.569092,
+        "text": 0.940865
+      },
+      "pptx": {
+        "legacy": 0.664117
+      },
+      "xlsx": {
+        "legacy": 0.905256
+      }
+    },
+    "multicolumn/multicolumn-03": {
+      "docx": {
+        "legacy": 0.635118
+      },
+      "ir": {
+        "composite": 0.843349,
+        "font": 1,
+        "layout": 0.602521,
+        "text": 0.925186
+      },
+      "pptx": {
+        "legacy": 0.62756
+      },
+      "xlsx": {
+        "legacy": 0.878694
+      }
+    },
+    "multicolumn/multicolumn-04": {
+      "docx": {
+        "legacy": 0.687401
+      },
+      "ir": {
+        "composite": 0.836974,
+        "font": 1,
+        "layout": 0.555901,
+        "text": 0.940407
+      },
+      "pptx": {
+        "legacy": 0.680167
+      },
+      "xlsx": {
+        "legacy": 0.90275
+      }
+    },
+    "multicolumn/multicolumn-05": {
+      "docx": {
+        "legacy": 0.686883
+      },
+      "ir": {
+        "composite": 0.850582,
+        "font": 1,
+        "layout": 0.588554,
+        "text": 0.948032
+      },
+      "pptx": {
+        "legacy": 0.676726
+      },
+      "xlsx": {
+        "legacy": 0.913176
+      }
+    },
+    "multicolumn/multicolumn-06": {
+      "docx": {
+        "legacy": 0.648531
+      },
+      "ir": {
+        "composite": 0.845137,
+        "font": 1,
+        "layout": 0.587364,
+        "text": 0.937855
+      },
+      "pptx": {
+        "legacy": 0.637885
+      },
+      "xlsx": {
+        "legacy": 0.897419
+      }
+    },
+    "multicolumn/multicolumn-07": {
+      "docx": {
+        "legacy": 0.682189
+      },
+      "ir": {
+        "composite": 0.851951,
+        "font": 1,
+        "layout": 0.593045,
+        "text": 0.948075
+      },
+      "pptx": {
+        "legacy": 0.671424
+      },
+      "xlsx": {
+        "legacy": 0.913688
+      }
+    },
+    "multicolumn/multicolumn-08": {
+      "docx": {
+        "legacy": 0.674309
+      },
+      "ir": {
+        "composite": 0.840712,
+        "font": 1,
+        "layout": 0.567518,
+        "text": 0.940913
+      },
+      "pptx": {
+        "legacy": 0.665374
+      },
+      "xlsx": {
+        "legacy": 0.901275
+      }
+    },
+    "multicolumn/multicolumn-09": {
+      "docx": {
+        "legacy": 0.64573
+      },
+      "ir": {
+        "composite": 0.848675,
+        "font": 1,
+        "layout": 0.590176,
+        "text": 0.943245
+      },
+      "pptx": {
+        "legacy": 0.636458
+      },
+      "xlsx": {
+        "legacy": 0.890792
+      }
+    },
+    "multicolumn/multicolumn-10": {
+      "docx": {
+        "legacy": 0.682576
+      },
+      "ir": {
+        "composite": 0.839965,
+        "font": 1,
+        "layout": 0.565507,
+        "text": 0.940626
+      },
+      "pptx": {
+        "legacy": 0.673557
+      },
+      "xlsx": {
+        "legacy": 0.904684
+      }
+    },
+    "multicolumn/multicolumn-11": {
+      "docx": {
+        "legacy": 0.692088
+      },
+      "ir": {
+        "composite": 0.849691,
+        "font": 1,
+        "layout": 0.585829,
+        "text": 0.947884
+      },
+      "pptx": {
+        "legacy": 0.682252
+      },
+      "xlsx": {
+        "legacy": 0.919997
+      }
+    },
+    "multicolumn/multicolumn-12": {
+      "docx": {
+        "legacy": 0.654208
+      },
+      "ir": {
+        "composite": 0.842008,
+        "font": 1,
+        "layout": 0.577583,
+        "text": 0.937466
+      },
+      "pptx": {
+        "legacy": 0.644416
+      },
+      "xlsx": {
+        "legacy": 0.895985
+      }
+    },
+    "report/report-01": {
+      "docx": {
+        "legacy": 0.745137
+      },
+      "ir": {
+        "composite": 0.945167,
+        "font": 1,
+        "layout": 0.817223,
+        "text": 1
+      },
+      "pptx": {
+        "legacy": 0.75225
+      },
+      "xlsx": {
+        "legacy": 0.926306
+      }
+    },
+    "report/report-02": {
+      "docx": {
+        "legacy": 0.759771
+      },
+      "ir": {
+        "composite": 0.943294,
+        "font": 1,
+        "layout": 0.810979,
+        "text": 1
+      },
+      "pptx": {
+        "legacy": 0.77159
+      },
+      "xlsx": {
+        "legacy": 0.92157
+      }
+    },
+    "report/report-03": {
+      "docx": {
+        "legacy": 0.732167
+      },
+      "ir": {
+        "composite": 0.94612,
+        "font": 1,
+        "layout": 0.820401,
+        "text": 1
+      },
+      "pptx": {
+        "legacy": 0.738905
+      },
+      "xlsx": {
+        "legacy": 0.916663
+      }
+    },
+    "report/report-04": {
+      "docx": {
+        "legacy": 0.758388
+      },
+      "ir": {
+        "composite": 0.944349,
+        "font": 1,
+        "layout": 0.814496,
+        "text": 1
+      },
+      "pptx": {
+        "legacy": 0.76741
+      },
+      "xlsx": {
+        "legacy": 0.934439
+      }
+    },
+    "report/report-05": {
+      "docx": {
+        "legacy": 0.745948
+      },
+      "ir": {
+        "composite": 0.944356,
+        "font": 1,
+        "layout": 0.814521,
+        "text": 1
+      },
+      "pptx": {
+        "legacy": 0.755228
+      },
+      "xlsx": {
+        "legacy": 0.916024
+      }
+    },
+    "report/report-06": {
+      "docx": {
+        "legacy": 0.727595
+      },
+      "ir": {
+        "composite": 0.949529,
+        "font": 1,
+        "layout": 0.831764,
+        "text": 1
+      },
+      "pptx": {
+        "legacy": 0.735406
+      },
+      "xlsx": {
+        "legacy": 0.920984
+      }
+    },
+    "report/report-07": {
+      "docx": {
+        "legacy": 0.748386
+      },
+      "ir": {
+        "composite": 0.946806,
+        "font": 1,
+        "layout": 0.822687,
+        "text": 1
+      },
+      "pptx": {
+        "legacy": 0.757258
+      },
+      "xlsx": {
+        "legacy": 0.926325
+      }
+    },
+    "report/report-08": {
+      "docx": {
+        "legacy": 0.750281
+      },
+      "ir": {
+        "composite": 0.944349,
+        "font": 1,
+        "layout": 0.814496,
+        "text": 1
+      },
+      "pptx": {
+        "legacy": 0.76024
+      },
+      "xlsx": {
+        "legacy": 0.919989
+      }
+    },
+    "report/report-09": {
+      "docx": {
+        "legacy": 0.7547
+      },
+      "ir": {
+        "composite": 0.943451,
+        "font": 1,
+        "layout": 0.811502,
+        "text": 1
+      },
+      "pptx": {
+        "legacy": 0.765075
+      },
+      "xlsx": {
+        "legacy": 0.916677
+      }
+    },
+    "report/report-10": {
+      "docx": {
+        "legacy": 0.749875
+      },
+      "ir": {
+        "composite": 0.944171,
+        "font": 1,
+        "layout": 0.813903,
+        "text": 1
+      },
+      "pptx": {
+        "legacy": 0.7598
+      },
+      "xlsx": {
+        "legacy": 0.92127
+      }
+    },
+    "report/report-11": {
+      "docx": {
+        "legacy": 0.727791
+      },
+      "ir": {
+        "composite": 0.947664,
+        "font": 1,
+        "layout": 0.825547,
+        "text": 1
+      },
+      "pptx": {
+        "legacy": 0.737399
+      },
+      "xlsx": {
+        "legacy": 0.907625
+      }
+    },
+    "report/report-12": {
+      "docx": {
+        "legacy": 0.76812
+      },
+      "ir": {
+        "composite": 0.943292,
+        "font": 1,
+        "layout": 0.810973,
+        "text": 1
+      },
+      "pptx": {
+        "legacy": 0.7791
+      },
+      "xlsx": {
+        "legacy": 0.930641
+      }
+    },
+    "table/table-01": {
+      "docx": {
+        "legacy": 0.777171
+      },
+      "ir": {
+        "composite": 0.649807,
+        "font": 1,
+        "layout": 0.211354,
+        "text": 0.772801
+      },
+      "pptx": {
+        "legacy": 0.612328
+      },
+      "xlsx": {
+        "legacy": 0.69475
+      }
+    },
+    "table/table-02": {
+      "docx": {
+        "legacy": 0.802882
+      },
+      "ir": {
+        "composite": 0.631453,
+        "font": 1,
+        "layout": 0.166064,
+        "text": 0.763267
+      },
+      "pptx": {
+        "legacy": 0.602165
+      },
+      "xlsx": {
+        "legacy": 0.690553
+      }
+    },
+    "table/table-03": {
+      "docx": {
+        "legacy": 0.7961
+      },
+      "ir": {
+        "composite": 0.633365,
+        "font": 1,
+        "layout": 0.145306,
+        "text": 0.779546
+      },
+      "pptx": {
+        "legacy": 0.610566
+      },
+      "xlsx": {
+        "legacy": 0.689154
+      }
+    },
+    "table/table-04": {
+      "docx": {
+        "legacy": 0.764193
+      },
+      "ir": {
+        "composite": 0.658956,
+        "font": 1,
+        "layout": 0.211354,
+        "text": 0.791099
+      },
+      "pptx": {
+        "legacy": 0.594353
+      },
+      "xlsx": {
+        "legacy": 0.694988
+      }
+    },
+    "table/table-05": {
+      "docx": {
+        "legacy": 0.803564
+      },
+      "ir": {
+        "composite": 0.637878,
+        "font": 1,
+        "layout": 0.154992,
+        "text": 0.78276
+      },
+      "pptx": {
+        "legacy": 0.568752
+      },
+      "xlsx": {
+        "legacy": 0.695249
+      }
+    },
+    "table/table-06": {
+      "docx": {
+        "legacy": 0.798841
+      },
+      "ir": {
+        "composite": 0.638337,
+        "font": 1,
+        "layout": 0.154992,
+        "text": 0.783678
+      },
+      "pptx": {
+        "legacy": 0.611592
+      },
+      "xlsx": {
+        "legacy": 0.687528
+      }
+    },
+    "table/table-07": {
+      "docx": {
+        "legacy": 0.78209
+      },
+      "ir": {
+        "composite": 0.673514,
+        "font": 1,
+        "layout": 0.258322,
+        "text": 0.792034
+      },
+      "pptx": {
+        "legacy": 0.616037
+      },
+      "xlsx": {
+        "legacy": 0.692677
+      }
+    },
+    "table/table-08": {
+      "docx": {
+        "legacy": 0.787882
+      },
+      "ir": {
+        "composite": 0.640243,
+        "font": 1,
+        "layout": 0.166064,
+        "text": 0.780848
+      },
+      "pptx": {
+        "legacy": 0.557252
+      },
+      "xlsx": {
+        "legacy": 0.694568
+      }
+    },
+    "table/table-09": {
+      "docx": {
+        "legacy": 0.765851
+      },
+      "ir": {
+        "composite": 0.645464,
+        "font": 1,
+        "layout": 0.169332,
+        "text": 0.789328
+      },
+      "pptx": {
+        "legacy": 0.609569
+      },
+      "xlsx": {
+        "legacy": 0.694772
+      }
+    },
+    "table/table-10": {
+      "docx": {
+        "legacy": 0.79503
+      },
+      "ir": {
+        "composite": 0.628645,
+        "font": 1,
+        "layout": 0.154822,
+        "text": 0.764396
+      },
+      "pptx": {
+        "legacy": 0.608242
+      },
+      "xlsx": {
+        "legacy": 0.689826
+      }
+    },
+    "table/table-11": {
+      "docx": {
+        "legacy": 0.777635
+      },
+      "ir": {
+        "composite": 0.650248,
+        "font": 1,
+        "layout": 0.211354,
+        "text": 0.773684
+      },
+      "pptx": {
+        "legacy": 0.578105
+      },
+      "xlsx": {
+        "legacy": 0.694413
+      }
+    },
+    "table/table-12": {
+      "docx": {
+        "legacy": 0.794709
+      },
+      "ir": {
+        "composite": 0.647796,
+        "font": 1,
+        "layout": 0.178837,
+        "text": 0.788289
+      },
+      "pptx": {
+        "legacy": 0.613701
+      },
+      "xlsx": {
+        "legacy": 0.692375
+      }
+    }
+  },
+  "categories": {
+    "invoice": {
+      "ir": 0.702914
+    },
+    "letter": {
+      "ir": 0.933284
+    },
+    "multicolumn": {
+      "ir": 0.84521
+    },
+    "report": {
+      "ir": 0.945212
+    },
+    "table": {
+      "ir": 0.644642
+    }
+  }
+}

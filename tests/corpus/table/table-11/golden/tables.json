@@ -1,0 +1,198 @@
+{
+  "tables": [
+    {
+      "page": 0,
+      "rows": [
+        [
+          {
+            "text": "Data",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Untuk",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Sesuai",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Catatan",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Pelanggan",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Umum pengembangan",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "457",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "54%",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "84%",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "14%",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Periode telah",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "88%",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "130.39",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "884.47",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "15",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Evaluasi berkala",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "362.26",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "61%",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "44%",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "678",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Tahap",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "568",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "50%",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "949.37",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "94%",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Wilayah perbaikan",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "634.59",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "385",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "706",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "75%",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Baru",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "956.65",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "243.58",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "968",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "934.87",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ]
+      ]
+    }
+  ]
+}

@@ -26,5 +26,17 @@ Struktur per dokumen: `<kategori>/<doc-id>/{source.pdf, meta.json, golden/, lega
 }
 ```
 
+Golden output (`golden/`): `text.txt` (paragraf dalam urutan baca, dipisah satu baris kosong), `layout.json` (blok per
+halaman, koordinat pt dari kiri atas), `tables.json` (sel per baris, `colSpan`/`rowSpan`), `fonts.json` (gaya per span).
+
+Isi saat ini: dokumen **sintetis** (`invoice`, `letter`, `multicolumn`, `report`, `table`) yang dibuat oleh
+`dotnet run --project tests/SalPDF.Benchmark -c Release -- generate-corpus` dari kosakata tetap dan seed deterministik,
+lisensi CC0-1.0, tanpa data pribadi. Golden-nya tepat karena dibuat dari keputusan tata letak yang sama dengan PDF-nya.
+Menjalankan ulang generator setelah kodenya berubah akan mengubah golden, sehingga perlu label `approved-score-decrease`
+dan entri `CHANGELOG.md`.
+
+`weights.json` berisi bobot metrik per format output. Format `ir` adalah tahap ekstraksi yang menjadi dasar semua konversi;
+format lain (`docx`, `xlsx`, …) ditambahkan bersama konverternya di fase 5.
+
 Aturan regression gate ada di `CLAUDE.md` §4 dan `docs/MIGRATION_PLAN.md` §10.
 Penurunan skor yang disengaja dicatat di `CHANGELOG.md`.

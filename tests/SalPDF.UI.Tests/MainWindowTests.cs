@@ -215,7 +215,7 @@ public sealed class MainWindowTests
         public void MovePage(int fromIndex, int toIndex) => throw new NotSupportedException();
         public void InsertPageFrom(IPdfDocument source, int sourcePageIndex, int destinationIndex) => throw new NotSupportedException();
         public void AddText(int pageIndex, string text, double x, double y, double fontSize, PdfColor color, double opacity = 1, double rotation = 0) => throw new NotSupportedException();
-        public double MeasureText(string text, double fontSize) => throw new NotSupportedException();
+        public double MeasureText(string text, double fontSize, TextStyle style = TextStyle.None) => throw new NotSupportedException();
         public void FlattenPage(int pageIndex, double dpi) => throw new NotSupportedException();
         public void Redact(int pageIndex, PdfRect area) => throw new NotSupportedException();
         public string? GetMetadata(string key) => null;

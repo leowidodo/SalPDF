@@ -1,0 +1,101 @@
+{
+  "pages": [
+    {
+      "width": 595,
+      "height": 842,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "x": 56,
+          "y": 56,
+          "width": 228.96,
+          "height": 20
+        },
+        {
+          "type": "paragraph",
+          "x": 56,
+          "y": 82,
+          "width": 279.37,
+          "height": 11
+        },
+        {
+          "type": "paragraph",
+          "x": 56,
+          "y": 113,
+          "width": 307.74,
+          "height": 13
+        },
+        {
+          "type": "paragraph",
+          "x": 56,
+          "y": 134,
+          "width": 469.76,
+          "height": 24.15
+        },
+        {
+          "type": "paragraph",
+          "x": 56,
+          "y": 166.15,
+          "width": 461.61,
+          "height": 24.15
+        },
+        {
+          "type": "paragraph",
+          "x": 56,
+          "y": 210.3,
+          "width": 218.14,
+          "height": 13
+        },
+        {
+          "type": "paragraph",
+          "x": 56,
+          "y": 231.3,
+          "width": 438.83,
+          "height": 24.15
+        },
+        {
+          "type": "paragraph",
+          "x": 56,
+          "y": 263.45,
+          "width": 467.45,
+          "height": 24.15
+        },
+        {
+          "type": "image",
+          "x": 116,
+          "y": 299.6,
+          "width": 363,
+          "height": 110
+        },
+        {
+          "type": "paragraph",
+          "x": 211.96,
+          "y": 415.6,
+          "width": 171.08,
+          "height": 9
+        },
+        {
+          "type": "paragraph",
+          "x": 56,
+          "y": 444.6,
+          "width": 141.58,
+          "height": 13
+        },
+        {
+          "type": "paragraph",
+          "x": 56,
+          "y": 465.6,
+          "width": 470.38,
+          "height": 24.15
+        },
+        {
+          "type": "paragraph",
+          "x": 56,
+          "y": 497.75,
+          "width": 441.18,
+          "height": 24.15
+        }
+      ]
+    }
+  ]
+}

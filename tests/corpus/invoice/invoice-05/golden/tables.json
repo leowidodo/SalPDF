@@ -1,0 +1,97 @@
+{
+  "tables": [
+    {
+      "page": 0,
+      "rows": [
+        [
+          {
+            "text": "Uraian",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Jml",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Harga",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Jumlah",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Yang rencana perbaikan",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "2",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 1.035.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 2.070.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Berkala perubahan telah",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "10",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 1.255.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 12.550.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Kebijakan tahunan jasa",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "1",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 1.655.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 1.655.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ]
+      ]
+    }
+  ]
+}

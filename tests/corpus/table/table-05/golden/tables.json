@@ -1,0 +1,252 @@
+{
+  "tables": [
+    {
+      "page": 0,
+      "rows": [
+        [
+          {
+            "text": "Laporan",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Anggaran evaluasi",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Target",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rencana",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Usulan",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Perubahan capaian layanan",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "591.33",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "372",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "37%",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "345",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Pelaksanaan pelaksanaan dari",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "58%",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "690.39",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "27%",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "397",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Kebijakan",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "139.50",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "988.70",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "79%",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "846.21",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Jadwal yang",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "601.39",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "803",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "50%",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "450.83",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Secara hasil tahap",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "65",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "677.37",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "954.67",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "22%",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Berkala kebijakan usulan",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "401.23",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "798.91",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "667",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "74%",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Bulanan",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "31%",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "24%",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "24%",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "97.96",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Informasi",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "415.55",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "97%",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "4%",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "70%",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ]
+      ]
+    }
+  ]
+}

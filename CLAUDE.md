@@ -105,9 +105,14 @@ dotnet build SalPDF.sln -c Release
 dotnet test SalPDF.sln -c Release                             # SALPDF_REQUIRE_MUPDF=1 → gagal bila engine native tidak ada
 dotnet run --project src/SalPDF.Desktop                       # jalankan aplikasi
 bash packaging/pack.sh <rid> <versi>                          # installer Velopack → artifacts/releases/<rid>
+
+# Regression gate (butuh engine native). Laporan: artifacts/benchmark/<corpus>/report.md + report.html (render berdampingan)
+dotnet run --project tests/SalPDF.Benchmark -c Release -- --gate                      # corpus publik, seperti CI
+dotnet run --project tests/SalPDF.Benchmark -c Release -- --gate --corpus private     # corpus privat (lokal)
+dotnet run --project tests/SalPDF.Benchmark -c Release -- generate-corpus             # tulis ulang corpus sintetis
 ```
 
-Regression gate (`tests/SalPDF.Benchmark -- --gate`) belum ada; dibuat di fase 3, sebelum fitur konversi pertama (fase 5).
+`baseline.json` hanya ditulis oleh `ratchet` di workflow `baseline-ratchet.yml` (dan sekali saat baseline pertama dibuat).
 
 ## 6. Status
 
@@ -120,4 +125,10 @@ Regression gate (`tests/SalPDF.Benchmark -- --gate`) belum ada; dibuat di fase 3
   lewat `.github/workflows/release.yml` sudah jalan. Belum: ikon (Q13), tanda tangan kode (Q7), paket .deb.
 - **Fase 2 (Core PDF) sedang berjalan** di branch `feat/core-pdf`: `SalPDF.Core.Editing` (`EditSession`, `PdfComposer`) untuk
   putar/hapus/pindah/duplikat/sisip, simpan aman (file sementara + pindah atomik), AES-256, gabung/ekstrak/pisah,
-  watermark teks (vektor atau flatten ±300 DPI, perilaku 0.28); viewer: cache render LRU (anggaran byte) + prefetch ±1 halaman. Fase 3 (benchmark & gate) wajib selesai sebelum konversi (fase 5).
+  watermark teks (vektor atau flatten ±300 DPI, perilaku 0.28); viewer: cache render LRU (anggaran byte) + prefetch ±1 halaman.
+- **Fase 3 (benchmark & gate) sedang berjalan** di branch `feat/benchmark-gate`: `tests/SalPDF.Benchmark` (metrik teks/layout/
+  tabel/font + komposit, gate, ratchet, audit CHANGELOG), corpus sintetis 60 dokumen (12 × 5 kategori) × format `ir` (tahap ekstraksi) + baseline,
+  workflow `regression-gate.yml` dan `baseline-ratchet.yml`, CODEOWNERS; `tools/SalPDF.LegacyBaseline` (salinan beku konversi
+  0.28) + pembaca docx/pptx/xlsx → skor `legacy` per dokumen × format; laporan HTML + render berdampingan per halaman
+  (sumber | golden | 0.28 | baseline | sesudah | diff blok; baseline dari run branch dasar di CI). Belum: SSIM (butuh
+  LibreOffice terkunci, bersama konversi Office). Pembaca xlsx mengenali tabel. Fase 3 selesai kecuali SSIM.

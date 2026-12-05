@@ -1,0 +1,9 @@
+{
+  "tool": "SalPDF 0.28.0 conversion, frozen copy in tools/SalPDF.LegacyBaseline",
+  "formats": [
+    "docx",
+    "xlsx",
+    "pptx"
+  ],
+  "errors": {}
+}

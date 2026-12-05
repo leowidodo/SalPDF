@@ -43,8 +43,9 @@ public interface IPdfDocument : IDisposable
     /// the page as displayed; the text is turned <paramref name="rotation"/> degrees clockwise around that point.</summary>
     void AddText(int pageIndex, string text, double x, double y, double fontSize, PdfColor color, double opacity = 1, double rotation = 0);
 
-    /// <summary>Width in points of <paramref name="text"/> as <see cref="AddText"/> would set it.</summary>
-    double MeasureText(string text, double fontSize);
+    /// <summary>Width in points of <paramref name="text"/> in Helvetica as <see cref="AddText"/> would set it;
+    /// <paramref name="style"/> Bold and Italic select the Helvetica-Bold / -Oblique / -BoldOblique metrics.</summary>
+    double MeasureText(string text, double fontSize, TextStyle style = TextStyle.None);
 
     /// <summary>Replaces a page by an image of itself (content, annotations, added text) rendered at
     /// <paramref name="dpi"/>, keeping its displayed size. Afterwards the page has no selectable text.</summary>

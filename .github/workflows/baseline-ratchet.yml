@@ -1,0 +1,75 @@
+# Copyright (C) 2026 Leo R Widodo
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Ratchet (CLAUDE.md §4 rule 3, docs/MIGRATION_PLAN.md §10.4): after a merge to main, run the corpus again and open a bot
+# PR that raises tests/corpus/baseline.json to max(old, new). Scores are never lowered here. Needs the repository setting
+# "Allow GitHub Actions to create and approve pull requests". PRs opened with GITHUB_TOKEN do not trigger other
+# workflows, so the owner reviews the bot PR (CODEOWNERS) and merges it, re-running checks if branch protection asks.
+name: baseline-ratchet
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'tests/corpus/baseline.json'   # the merged ratchet PR itself
+      - 'docs/**'
+      - '**/*.md'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: baseline-ratchet
+  cancel-in-progress: false
+
+env:
+  MUPDF_TAG: "1.28.7"   # keep in sync with ci.yml and release.yml
+  RID: linux-x64
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+  BOT_BRANCH: bot/baseline-ratchet
+
+jobs:
+  ratchet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - id: native-cache
+        uses: actions/cache@v6
+        with:
+          path: native/build/${{ env.RID }}
+          key: salpdf-mupdf-${{ env.RID }}-${{ env.MUPDF_TAG }}-${{ hashFiles('native/shim/**', 'native/build-mupdf.sh', 'native/build-mupdf-windows.ps1') }}
+      - name: Build native engine
+        if: steps.native-cache.outputs.cache-hit != 'true'
+        run: SALPDF_BUILD_ROOT="$RUNNER_TEMP/mupdf" bash native/build-mupdf.sh
+      - name: Restore (locked)
+        run: dotnet restore tests/SalPDF.Benchmark/SalPDF.Benchmark.csproj --locked-mode
+      - name: Build benchmark
+        run: dotnet build tests/SalPDF.Benchmark/SalPDF.Benchmark.csproj -c Release --no-restore
+      - name: Run and ratchet
+        run: |
+          set -euo pipefail
+          dotnet run --project tests/SalPDF.Benchmark -c Release --no-build -- run
+          dotnet run --project tests/SalPDF.Benchmark -c Release --no-build -- ratchet
+      - name: Open or update the bot PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- tests/corpus/baseline.json; then echo "Baseline unchanged."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$BOT_BRANCH"
+          git add tests/corpus/baseline.json
+          git commit -s -m "corpus: ratchet baseline after ${SHA:0:7}" -m "max(old, new) per document × format × metric; nothing lowered."
+          git push --force origin "$BOT_BRANCH"
+          body="Automatic ratchet after ${SHA}: every score in tests/corpus/baseline.json becomes max(old, new) (CLAUDE.md §4 rule 3). No entry is lowered."
+          if [ -z "$(gh pr list --head "$BOT_BRANCH" --state open --json number --jq '.[].number')" ]; then
+            gh pr create --base main --head "$BOT_BRANCH" --title "corpus: ratchet baseline" --body "$body"
+          fi

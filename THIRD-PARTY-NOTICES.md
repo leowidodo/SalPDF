@@ -50,6 +50,10 @@ MuPDF tag and commit, the compiler, the font flags and SHA-256 sums.
 |---|---|---|---|
 | xUnit.net v3 (`xunit.v3`, `xunit.runner.visualstudio`) | 3.2.2 / 3.1.5 | Apache-2.0 | Unit tests |
 | Avalonia.Headless.XUnit | 12.2.1 | MIT | Headless UI tests |
+| DocumentFormat.OpenXml (+ `.Framework`) | 3.5.1 | MIT | `tools/SalPDF.LegacyBaseline`: SalPDF 0.28 Word/PowerPoint/Excel writer |
+| PdfPig | 0.1.12 | Apache-2.0 | `tools/SalPDF.LegacyBaseline`: 0.28 text extraction |
+| PDFsharp (+ System.Security.Cryptography.Pkcs 10.0.14, MIT) | 6.2.4 | MIT | `tools/SalPDF.LegacyBaseline`: 0.28 PDF handling |
+| Docnet.Core (bundles PDFium, BSD-3-Clause) | 2.6.0 | MIT | `tools/SalPDF.LegacyBaseline`: 0.28 page rendering |
 | Avalonia.BuildServices | 12.0.0 | MIT | Pulled in by Avalonia at build time; sends anonymous build statistics unless `AVALONIA_TELEMETRY_OPTOUT=1` (set in CI). Nothing of it ships in the app |
 | vpk (Velopack CLI, dotnet tool) | 1.2.161 | MIT | Builds the installers in CI |
 | Microsoft.NET.Test.Sdk and Microsoft.Testing.* | 17.14.1 / 1.9.1 | MIT | Test host |

@@ -1,0 +1,38 @@
+{
+  "pages": [
+    {
+      "width": 595,
+      "height": 842,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "x": 56,
+          "y": 56,
+          "width": 222.54,
+          "height": 15
+        },
+        {
+          "type": "paragraph",
+          "x": 56,
+          "y": 81,
+          "width": 462.97,
+          "height": 23
+        },
+        {
+          "type": "table",
+          "x": 56,
+          "y": 120,
+          "width": 483,
+          "height": 177.05
+        },
+        {
+          "type": "paragraph",
+          "x": 56,
+          "y": 307.05,
+          "width": 163.95,
+          "height": 8.5
+        }
+      ]
+    }
+  ]
+}
