@@ -41,10 +41,10 @@ Status: ✅ selesai · 🟡 sebagian · ⬜ belum
 
 | Fitur 0.28 | Fase | Status | Catatan |
 |---|---|---|---|
-| PDF → Word | 5 | ⬜ | |
-| PDF → PowerPoint | 5 | ⬜ | |
-| PDF → Excel (satu sheet per halaman / gabungan) | 5 | ⬜ | |
-| PDF → gambar PNG | 5 | ⬜ | |
+| PDF → Word | 5 | ✅ | port mode "Exact" 0.28 (ADR-0002); corpus publik ≥ skor 0.28 |
+| PDF → PowerPoint | 5 | ✅ | idem |
+| PDF → Excel (satu sheet per halaman / gabungan) | 5 | ✅ | idem |
+| PDF → gambar PNG | 5 | ✅ | 3000 px lebar, seperti 0.28 |
 | Gambar (PNG, JPEG, BMP, TIFF, GIF) → PDF, beberapa gambar jadi satu | 6 | ⬜ | |
 | Word/PowerPoint/Excel → PDF (Office COM; baru: LibreOffice, Q5) | 6 | ⬜ | |
 
