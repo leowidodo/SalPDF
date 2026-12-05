@@ -149,9 +149,12 @@ public sealed class EditTextAndCreatePdfTests
         using (var engine = new MuPdfEngine())
         {
             // A faint watermark flattens the page (0.28 behaviour): the text becomes pixels only.
-            var session = await EditSession.OpenAsync(engine, temp.File("text.pdf", MainWindowTests.MinimalPdf));
+            var session = await EditSession.OpenAsync(engine, temp.File("text.pdf", LetterPdf));
             session.ApplyWatermark([0], new TextWatermark(".") { Opacity = 0.01 });
             await session.SaveAsync(scan);
+            using var check = engine.Open(scan);
+            Assert.Empty(check.ExtractText(0).GetText().Trim());
+            Assert.NotEmpty(check.ExtractImages(0));
         }
         var (_, viewModel) = Show(() => new MuPdfEngine(), configure: s => s with { OcrDataDirectory = data });
         await viewModel.OpenPathAsync(scan);
@@ -159,10 +162,11 @@ public sealed class EditTextAndCreatePdfTests
         var page = document.Pages[0];
         document.IsEditTool = true;
 
-        await document.BeginTextEditAsync(page, Dip(page, 90, 177));
-        var editor = Assert.IsType<TextEditorViewModel>(document.Editor);
+        await document.BeginTextEditAsync(page, Dip(page, 120, 92)); // "Surat Keterangan Kerja", 20 pt, baseline 100
+        Assert.True(document.Editor is not null, document.Status);
+        var editor = document.Editor;
         Assert.True(editor.IsScan);
-        Assert.Contains("Hello", editor.Text, StringComparison.Ordinal);
+        Assert.Contains("Keterangan", editor.Text, StringComparison.Ordinal);
         Assert.Equal(Strings.EditReviewOcr, document.Status);
         editor.Text = "Halo SalPDF";
         editor.FinishCommand.Execute(null);
@@ -172,6 +176,20 @@ public sealed class EditTextAndCreatePdfTests
     }
 
     private static OcrOptions? OcrDataFor(string directory) => Services.OcrData.Find(directory);
+
+    // One line of black text on white, 400 × 200 pt: what a scanned letter looks like once flattened.
+    private const string LetterPdf = """
+        %PDF-1.7
+        1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
+        2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
+        3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 400 200] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj
+        4 0 obj << /Length 60 >> stream
+        BT /F1 20 Tf 0 0 0 rg 40 100 Td (Surat Keterangan Kerja) Tj ET
+        endstream endobj
+        5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
+        trailer << /Root 1 0 R /Size 6 >>
+        %%EOF
+        """;
 
     [AvaloniaFact]
     public async Task RealEngine_CreatesAPdfFromImagesAndFromAnOfficeDocument()
@@ -188,13 +206,16 @@ public sealed class EditTextAndCreatePdfTests
         Assert.Equal(string.Format(CultureInfo.CurrentCulture, Strings.StatusCreatedPdf, "images.pdf"), viewModel.Status);
 
         ui.SaveFile = Path.Combine(temp.Path, "letter.pdf");
-        var letter = temp.File("letter.docx", "not used by the fake converter");
+        var letter = Path.Combine(temp.Path, "letter.docx");
+        using (var zip = System.IO.Compression.ZipFile.Open(letter, System.IO.Compression.ZipArchiveMode.Create))
+            zip.CreateEntry("[Content_Types].xml"); // enough of an OOXML package for the check; the fake converts it
+        var before = File.ReadAllBytes(letter);
         ui.PickedFiles.Enqueue([letter]);
         await viewModel.CreatePdfCommand.ExecuteAsync("word");
         Assert.Equal(1, office.Calls);
         Assert.Equal("letter.pdf", Path.GetFileName(viewModel.SelectedDocument?.FilePath));
         Assert.Equal(2, viewModel.SelectedDocument?.Pages.Count);
-        Assert.Equal("not used by the fake converter", File.ReadAllText(letter)); // the user's file is never touched
+        Assert.Equal(before, File.ReadAllBytes(letter)); // the user's file is never touched
         await viewModel.DisposeAsync();
     }
 

@@ -331,8 +331,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
             var engine = Engine();
             if (office.Count == 1) await OfficeToPdf.ConvertAsync(Services.OfficeConverters, engine, office[0], destination);
             else await PdfComposer.MergeAsync(engine, [.. files.Select(f => new PdfSource(f))], destination);
-            Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusCreatedPdf, Path.GetFileName(destination));
             await OpenPathAsync(destination);
+            if (SelectedDocument?.FilePath == destination)
+                Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusCreatedPdf, Path.GetFileName(destination));
         }
         catch (OfficeConverterMissingException)
         {
