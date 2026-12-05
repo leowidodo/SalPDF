@@ -83,6 +83,40 @@ public sealed class MuPdfTextEditTests : IDisposable
     }
 
     [Fact]
+    public async Task LegacyEditMetadata_IsReadButNotWrittenAgain()
+    {
+        using var engine = CreateEngine();
+        // A page as SalPDF 0.28 saved it: the edit is already in the content, its record in /SalPDFTextEdits (Q12).
+        const string json = "[{\\\"OriginalText\\\":\\\"Old\\\",\\\"ReplacementText\\\":\\\"New\\\"}]";
+        File.WriteAllText(PathFor("legacy.pdf"), $$"""
+            %PDF-1.7
+            1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
+            2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
+            3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >>
+              /SalPDFTextEdits ({{json}}) >> endobj
+            4 0 obj << /Length 44 >> stream
+            BT /F1 14 Tf 40 120 Td (New text) Tj ET
+            endstream endobj
+            5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
+            trailer << /Root 1 0 R /Size 6 >>
+            %%EOF
+            """);
+        using (var legacy = engine.Open(PathFor("legacy.pdf")))
+            Assert.Contains("ReplacementText", legacy.GetPageDictionaryString(0, "SalPDFTextEdits"), StringComparison.Ordinal);
+
+        var session = await EditSession.OpenAsync(engine, PathFor("legacy.pdf"), cancellationToken: Ct);
+        StructuredTextPage text;
+        using (var original = engine.Open(PathFor("legacy.pdf"))) text = original.ExtractText(0);
+        var run = Assert.IsType<TextRun>(TextRuns.At(text, 50, 75));
+        session.ApplyTextEdit(0, run.ToEdit() with { Text = "Newer text" });
+        await session.SaveAsync(PathFor("saved.pdf"), cancellationToken: Ct);
+
+        using var saved = engine.Open(PathFor("saved.pdf"));
+        Assert.Null(saved.GetPageDictionaryString(0, "SalPDFTextEdits"));
+        Assert.Contains("Newer text", saved.ExtractText(0).GetText(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task NativeEdit_ReplacesTheRunAndKeepsTheLinesAround()
     {
         using var engine = CreateEngine();
