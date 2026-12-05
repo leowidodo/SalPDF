@@ -35,6 +35,8 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
         InitializeComponent();
         Width = viewModel.Settings.Current.WindowWidth;
         Height = viewModel.Settings.Current.WindowHeight;
+        if (viewModel.Settings.Current.WindowMaximized) WindowState = WindowState.Maximized;
+        FitToScreen();
 
         Opened += async (_, _) =>
         {
@@ -59,6 +61,18 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
     }
 
     public MainWindowViewModel ViewModel => _viewModel;
+
+    /// <summary>
+    /// A saved (or default) size larger than the screen's work area would put the right side and the bottom (status
+    /// bar, page navigation) off screen, as on a 1366 × 768 laptop at 125 %: such a window opens maximized instead.
+    /// </summary>
+    private void FitToScreen()
+    {
+        if (WindowState != WindowState.Normal || (Screens.ScreenFromWindow(this) ?? Screens.Primary) is not { } screen) return;
+        var area = new Size(screen.WorkingArea.Width / screen.Scaling, screen.WorkingArea.Height / screen.Scaling);
+        if (WindowPlacement.Fit(new Size(Width, Height), area) is { } size) (Width, Height) = (size.Width, size.Height);
+        else WindowState = WindowState.Maximized;
+    }
 
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
     {
@@ -128,10 +142,14 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
             Close();
             return;
         }
-        if (WindowState == WindowState.Normal)
+        if (WindowState is WindowState.Normal or WindowState.Maximized)
         {
-            _viewModel.Settings.Current.WindowWidth = Width;
-            _viewModel.Settings.Current.WindowHeight = Height;
+            _viewModel.Settings.Current.WindowMaximized = WindowState == WindowState.Maximized;
+            if (WindowState == WindowState.Normal)
+            {
+                _viewModel.Settings.Current.WindowWidth = Width;
+                _viewModel.Settings.Current.WindowHeight = Height;
+            }
             _viewModel.Settings.Save();
         }
     }

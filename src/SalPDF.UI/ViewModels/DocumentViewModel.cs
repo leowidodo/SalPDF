@@ -51,6 +51,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     private CancellationTokenSource? _search;
     private CancellationTokenSource? _sizes;
     private Size _viewport;
+    private Size _fitted; // the viewport the fit zoom was computed for
     private bool _disposed;
 
     internal DocumentViewModel(MainWindowViewModel owner, IPdfEngine engine, EditSession session)
@@ -262,9 +263,9 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     /// <summary>The view reports its scroll position: the current page is the one at a third of the viewport's height.</summary>
     public void OnScrolled(double offsetY, Size viewport)
     {
-        var sizeChanged = viewport != _viewport;
+        var refit = NeedsRefit(_fitted, viewport, ZoomMode);
         _viewport = viewport;
-        if (sizeChanged && ZoomMode != ZoomMode.Custom) ApplyZoomMode();
+        if (refit && ZoomMode != ZoomMode.Custom) ApplyZoomMode();
         var probe = offsetY + viewport.Height / 3;
         var y = PageGap;
         for (var i = 0; i < Pages.Count; i++)
@@ -280,6 +281,20 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
                 return;
             }
         }
+    }
+
+    /// <summary>
+    /// Whether a viewport change calls for a new fit zoom. A smaller viewport always does (else the page would be cut
+    /// off); a slightly larger one does not, because a scroll bar that appears or hides changes the viewport by its own
+    /// width, and refitting on that would change the zoom, which shows or hides the scroll bar again, endlessly (and
+    /// re-renders every page each time).
+    /// </summary>
+    public static bool NeedsRefit(Size fitted, Size viewport, ZoomMode mode)
+    {
+        const double slack = 24; // more than a scroll bar
+        if (fitted == default) return true;
+        bool Changed(double before, double now) => now < before - 0.5 || now > before + slack;
+        return Changed(fitted.Width, viewport.Width) || (mode == ZoomMode.FitPage && Changed(fitted.Height, viewport.Height));
     }
 
     /// <summary>Top of a page in the page list (DIPs), for scrolling.</summary>
@@ -355,6 +370,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     private void ApplyZoomMode()
     {
         if (Pages.Count == 0 || _viewport.Width <= 0) return;
+        _fitted = _viewport;
         const double scrollbar = 18;
         var widest = Pages.Max(p => p.Size.Width) * 96 / 72;
         var fitWidth = (_viewport.Width - 2 * PageGap - scrollbar) / widest;
