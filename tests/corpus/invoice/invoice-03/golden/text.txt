@@ -1,0 +1,79 @@
+PT Realisasi dengan Contoh
+
+FAKTUR
+
+Jl. Tahap pada No. 193, Kota Contoh 18552
+
+Nomor: INV-2026003-729
+
+Tanggal: 27 November 2026
+
+Ditagihkan kepada
+
+PT Dokumen usulan Contoh
+
+Jl. Hasil dokumen No. 96, Kota Sampel 54735
+
+Uraian
+
+Jml
+
+Harga
+
+Jumlah
+
+Umum kegiatan anggaran
+
+6
+
+Rp 1.745.000
+
+Rp 10.470.000
+
+Kerja berkala realisasi
+
+11
+
+Rp 205.000
+
+Rp 2.255.000
+
+Proses baru
+
+1
+
+Rp 785.000
+
+Rp 785.000
+
+Hasil informasi pengadaan informasi
+
+3
+
+Rp 5.000
+
+Rp 15.000
+
+Periode informasi
+
+11
+
+Rp 390.000
+
+Rp 4.290.000
+
+Program usulan program target
+
+4
+
+Rp 1.950.000
+
+Rp 7.800.000
+
+Subtotal: Rp 25.615.000
+
+PPN 11%: Rp 2.817.650
+
+Total: Rp 28.432.650
+
+Data khusus indikator kantor layanan sasaran 119.45 data, khusus tim perbaikan agar pelaksanaan proses.

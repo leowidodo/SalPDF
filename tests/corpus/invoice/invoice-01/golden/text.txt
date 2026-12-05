@@ -1,0 +1,63 @@
+PT Program baru Contoh
+
+FAKTUR
+
+Jl. Sesuai efisien No. 187, Exampleton 85815
+
+Nomor: INV-2026001-797
+
+Tanggal: 6 Oktober 2026
+
+Ditagihkan kepada
+
+PT Dokumen sistem Contoh
+
+Jl. Dan rencana No. 175, Kota Sampel 60372
+
+Uraian
+
+Jml
+
+Harga
+
+Jumlah
+
+Tim tahap kantor
+
+2
+
+Rp 1.015.000
+
+Rp 2.030.000
+
+Produk dan capaian realisasi
+
+6
+
+Rp 1.095.000
+
+Rp 6.570.000
+
+Kegiatan periode
+
+5
+
+Rp 995.000
+
+Rp 4.975.000
+
+Anggaran barang usulan
+
+1
+
+Rp 1.515.000
+
+Rp 1.515.000
+
+Subtotal: Rp 15.090.000
+
+PPN 11%: Rp 1.659.900
+
+Total: Rp 16.749.900
+
+Catatan telah pengujian telah pengembangan jadwal proses café secara pengadaan.

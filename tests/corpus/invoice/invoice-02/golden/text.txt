@@ -1,0 +1,73 @@
+Stage supply Sample Ltd
+
+INVOICE
+
+Jl. Office new No. 120, Sample City 35303
+
+Number: INV-2026002-414
+
+Date: 6 May 2026
+
+Bill to
+
+Change for Sample Ltd
+
+Jl. From or No. 81, Kota Contoh 70990
+
+Description
+
+Qty
+
+Price
+
+Amount
+
+Or product
+
+8
+
+Rp 1.905.000
+
+Rp 15.240.000
+
+Work activity
+
+9
+
+Rp 20.000
+
+Rp 180.000
+
+Specific service
+
+11
+
+Rp 1.490.000
+
+Rp 16.390.000
+
+Activity product
+
+1
+
+Rp 1.345.000
+
+Rp 1.345.000
+
+Stage will testing
+
+12
+
+Rp 1.285.000
+
+Rp 15.420.000
+
+Subtotal: Rp 48.575.000
+
+VAT 11%: Rp 5.343.250
+
+Total: Rp 53.918.250
+
+New programme development specific specific been plan programme.
+
+Ref: 8LVL2AMYNF7C

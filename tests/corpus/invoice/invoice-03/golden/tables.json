@@ -1,0 +1,163 @@
+{
+  "tables": [
+    {
+      "page": 0,
+      "rows": [
+        [
+          {
+            "text": "Uraian",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Jml",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Harga",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Jumlah",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Umum kegiatan anggaran",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "6",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 1.745.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 10.470.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Kerja berkala realisasi",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "11",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 205.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 2.255.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Proses baru",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "1",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 785.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 785.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Hasil informasi pengadaan informasi",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "3",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 5.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 15.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Periode informasi",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "11",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 390.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 4.290.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Program usulan program target",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "4",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 1.950.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 7.800.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ]
+      ]
+    }
+  ]
+}

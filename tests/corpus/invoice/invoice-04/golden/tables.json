@@ -1,0 +1,185 @@
+{
+  "tables": [
+    {
+      "page": 0,
+      "rows": [
+        [
+          {
+            "text": "Description",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Qty",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Price",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Amount",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Regular process region",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "8",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 35.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 280.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "For process",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "8",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 1.255.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 10.040.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Has process product review",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "4",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 1.270.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 5.080.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Main improvement",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "2",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 545.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 1.090.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "From further",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "10",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 75.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 750.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Has efficient",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "5",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 1.720.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 8.600.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Supply document",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "3",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 1.065.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 3.195.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ]
+      ]
+    }
+  ]
+}

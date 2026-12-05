@@ -1,0 +1,189 @@
+{
+  "schema": 1,
+  "toolchain": {
+    "engine": "mupdf 1.28.7",
+    "runtime": "10.0",
+    "scoring": "1",
+    "sdk": "10.0.401",
+    "shim": "sha256:70019fe2ac7c13dc7eb9ee349dc0531905de472fc176ece89fa472304e378b3d"
+  },
+  "documents": {
+    "invoice/invoice-01": {
+      "ir": {
+        "composite": 0.707501,
+        "font": 1,
+        "layout": 0.350388,
+        "text": 0.804769
+      }
+    },
+    "invoice/invoice-02": {
+      "ir": {
+        "composite": 0.708132,
+        "font": 1,
+        "layout": 0.357047,
+        "text": 0.802035
+      }
+    },
+    "invoice/invoice-03": {
+      "ir": {
+        "composite": 0.693656,
+        "font": 1,
+        "layout": 0.3178,
+        "text": 0.796631
+      }
+    },
+    "invoice/invoice-04": {
+      "ir": {
+        "composite": 0.692191,
+        "font": 1,
+        "layout": 0.313929,
+        "text": 0.796024
+      }
+    },
+    "letter/letter-01": {
+      "ir": {
+        "composite": 0.935093,
+        "font": 1,
+        "layout": 0.783643,
+        "text": 1
+      }
+    },
+    "letter/letter-02": {
+      "ir": {
+        "composite": 0.930031,
+        "font": 1,
+        "layout": 0.766769,
+        "text": 1
+      }
+    },
+    "letter/letter-03": {
+      "ir": {
+        "composite": 0.935072,
+        "font": 1,
+        "layout": 0.783574,
+        "text": 1
+      }
+    },
+    "letter/letter-04": {
+      "ir": {
+        "composite": 0.93148,
+        "font": 1,
+        "layout": 0.771599,
+        "text": 1
+      }
+    },
+    "multicolumn/multicolumn-01": {
+      "ir": {
+        "composite": 0.852313,
+        "font": 1,
+        "layout": 0.594234,
+        "text": 0.948086
+      }
+    },
+    "multicolumn/multicolumn-02": {
+      "ir": {
+        "composite": 0.84116,
+        "font": 1,
+        "layout": 0.569092,
+        "text": 0.940865
+      }
+    },
+    "multicolumn/multicolumn-03": {
+      "ir": {
+        "composite": 0.843349,
+        "font": 1,
+        "layout": 0.602521,
+        "text": 0.925186
+      }
+    },
+    "multicolumn/multicolumn-04": {
+      "ir": {
+        "composite": 0.836974,
+        "font": 1,
+        "layout": 0.555901,
+        "text": 0.940407
+      }
+    },
+    "report/report-01": {
+      "ir": {
+        "composite": 0.945167,
+        "font": 1,
+        "layout": 0.817223,
+        "text": 1
+      }
+    },
+    "report/report-02": {
+      "ir": {
+        "composite": 0.943294,
+        "font": 1,
+        "layout": 0.810979,
+        "text": 1
+      }
+    },
+    "report/report-03": {
+      "ir": {
+        "composite": 0.94612,
+        "font": 1,
+        "layout": 0.820401,
+        "text": 1
+      }
+    },
+    "report/report-04": {
+      "ir": {
+        "composite": 0.944349,
+        "font": 1,
+        "layout": 0.814496,
+        "text": 1
+      }
+    },
+    "table/table-01": {
+      "ir": {
+        "composite": 0.649807,
+        "font": 1,
+        "layout": 0.211354,
+        "text": 0.772801
+      }
+    },
+    "table/table-02": {
+      "ir": {
+        "composite": 0.631453,
+        "font": 1,
+        "layout": 0.166064,
+        "text": 0.763267
+      }
+    },
+    "table/table-03": {
+      "ir": {
+        "composite": 0.633365,
+        "font": 1,
+        "layout": 0.145306,
+        "text": 0.779546
+      }
+    },
+    "table/table-04": {
+      "ir": {
+        "composite": 0.658956,
+        "font": 1,
+        "layout": 0.211354,
+        "text": 0.791099
+      }
+    }
+  },
+  "categories": {
+    "invoice": {
+      "ir": 0.70037
+    },
+    "letter": {
+      "ir": 0.932919
+    },
+    "multicolumn": {
+      "ir": 0.843449
+    },
+    "report": {
+      "ir": 0.944732
+    },
+    "table": {
+      "ir": 0.643395
+    }
+  }
+}

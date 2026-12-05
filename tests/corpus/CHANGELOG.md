@@ -4,14 +4,19 @@ Setiap **penurunan skor yang disengaja** di `baseline.json`, dan setiap perubaha
 Perubahan itu hanya boleh masuk lewat PR berlabel `approved-score-decrease` yang disetujui pemilik project.
 Regression gate menolak penurunan baseline yang tidak punya entri yang cocok di file ini.
 
-Format entri:
+Format entri: satu baris tabel per dokumen × format × metrik yang turun (metrik `*` = semua metrik dokumen × format itu,
+misalnya saat dokumen dihapus). Regression gate membaca tabel ini (`BaselineAudit`); kolom **alasan wajib diisi**.
+
+| Tanggal | Dokumen | Format | Metrik | Skor lama → baru | Alasan | PR |
+|---|---|---|---|---|---|---|
+
+Contoh (bukan entri):
 
 ```text
-## YYYY-MM-DD — PR #<nomor>
-- doc: <kategori>/<doc-id> · format: docx|xlsx|pptx|png · metrik: text|layout|table|font|composite
-- skor: <lama> → <baru>
-- alasan: <mengapa golden/baseline lama salah atau mengapa penurunan diterima>
-- disetujui oleh: <nama>
+| 2026-12-20 | invoice/invoice-02 | ir | layout | 0.91 → 0.88 | golden layout.json lama salah: kotak tabel terlalu lebar | #12 |
 ```
 
-_Belum ada entri._
+## Catatan golden & corpus
+
+- 2026-12-05 — corpus sintetis awal (`generate-corpus`, 4 dokumen × 5 kategori) dan baseline pertama, dibuat dengan
+  perintah `ratchet` dari hasil run pertama (belum ada skor lama, jadi tidak ada penurunan).

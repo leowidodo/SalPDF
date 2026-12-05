@@ -1,0 +1,89 @@
+Proposal in Sample Ltd
+
+INVOICE
+
+Jl. Testing according No. 134, Kota Sampel 74797
+
+Number: INV-2026004-649
+
+Date: 13 October 2026
+
+Bill to
+
+Improvement general Sample Ltd
+
+Jl. New proposal No. 115, Kota Sampel 55355
+
+Description
+
+Qty
+
+Price
+
+Amount
+
+Regular process region
+
+8
+
+Rp 35.000
+
+Rp 280.000
+
+For process
+
+8
+
+Rp 1.255.000
+
+Rp 10.040.000
+
+Has process product review
+
+4
+
+Rp 1.270.000
+
+Rp 5.080.000
+
+Main improvement
+
+2
+
+Rp 545.000
+
+Rp 1.090.000
+
+From further
+
+10
+
+Rp 75.000
+
+Rp 750.000
+
+Has efficient
+
+5
+
+Rp 1.720.000
+
+Rp 8.600.000
+
+Supply document
+
+3
+
+Rp 1.065.000
+
+Rp 3.195.000
+
+Subtotal: Rp 29.035.000
+
+VAT 11%: Rp 3.193.850
+
+Total: Rp 32.228.850
+
+Work monthly product result process improvement for, progress system 703 outcome according proposal.
+
+Ref: BL6Y6TJRVXFS
