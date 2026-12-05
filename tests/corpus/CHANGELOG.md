@@ -20,3 +20,5 @@ Contoh (bukan entri):
 
 - 2026-12-05 — corpus sintetis awal (`generate-corpus`, 4 dokumen × 5 kategori) dan baseline pertama, dibuat dengan
   perintah `ratchet` dari hasil run pertama (belum ada skor lama, jadi tidak ada penurunan).
+- 2026-12-05 — acuan SalPDF 0.28 (`tools/SalPDF.LegacyBaseline`) untuk semua dokumen: `legacy/output.docx|xlsx|pptx`.
+  Baseline mendapat entri `legacy` per dokumen × format (tidak di-gate); tidak ada skor yang diubah atau diturunkan.

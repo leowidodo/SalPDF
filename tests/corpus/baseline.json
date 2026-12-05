@@ -9,163 +9,343 @@
   },
   "documents": {
     "invoice/invoice-01": {
+      "docx": {
+        "legacy": 0.64853
+      },
       "ir": {
         "composite": 0.707501,
         "font": 1,
         "layout": 0.350388,
         "text": 0.804769
+      },
+      "pptx": {
+        "legacy": 0.659952
+      },
+      "xlsx": {
+        "legacy": 1
       }
     },
     "invoice/invoice-02": {
+      "docx": {
+        "legacy": 0.642478
+      },
       "ir": {
         "composite": 0.708132,
         "font": 1,
         "layout": 0.357047,
         "text": 0.802035
+      },
+      "pptx": {
+        "legacy": 0.654276
+      },
+      "xlsx": {
+        "legacy": 1
       }
     },
     "invoice/invoice-03": {
+      "docx": {
+        "legacy": 0.610405
+      },
       "ir": {
         "composite": 0.693656,
         "font": 1,
         "layout": 0.3178,
         "text": 0.796631
+      },
+      "pptx": {
+        "legacy": 0.611149
+      },
+      "xlsx": {
+        "legacy": 0.934774
       }
     },
     "invoice/invoice-04": {
+      "docx": {
+        "legacy": 0.649544
+      },
       "ir": {
         "composite": 0.692191,
         "font": 1,
         "layout": 0.313929,
         "text": 0.796024
+      },
+      "pptx": {
+        "legacy": 0.645098
+      },
+      "xlsx": {
+        "legacy": 1
       }
     },
     "letter/letter-01": {
+      "docx": {
+        "legacy": 0.759528
+      },
       "ir": {
         "composite": 0.935093,
         "font": 1,
         "layout": 0.783643,
         "text": 1
+      },
+      "pptx": {
+        "legacy": 0.752663
+      },
+      "xlsx": {
+        "legacy": 0.934859
       }
     },
     "letter/letter-02": {
+      "docx": {
+        "legacy": 0.797044
+      },
       "ir": {
         "composite": 0.930031,
         "font": 1,
         "layout": 0.766769,
         "text": 1
+      },
+      "pptx": {
+        "legacy": 0.791784
+      },
+      "xlsx": {
+        "legacy": 0.947542
       }
     },
     "letter/letter-03": {
+      "docx": {
+        "legacy": 0.759218
+      },
       "ir": {
         "composite": 0.935072,
         "font": 1,
         "layout": 0.783574,
         "text": 1
+      },
+      "pptx": {
+        "legacy": 0.752262
+      },
+      "xlsx": {
+        "legacy": 0.93522
       }
     },
     "letter/letter-04": {
+      "docx": {
+        "legacy": 0.792588
+      },
       "ir": {
         "composite": 0.93148,
         "font": 1,
         "layout": 0.771599,
         "text": 1
+      },
+      "pptx": {
+        "legacy": 0.784064
+      },
+      "xlsx": {
+        "legacy": 0.962556
       }
     },
     "multicolumn/multicolumn-01": {
+      "docx": {
+        "legacy": 0.687648
+      },
       "ir": {
         "composite": 0.852313,
         "font": 1,
         "layout": 0.594234,
         "text": 0.948086
+      },
+      "pptx": {
+        "legacy": 0.677594
+      },
+      "xlsx": {
+        "legacy": 0.906708
       }
     },
     "multicolumn/multicolumn-02": {
+      "docx": {
+        "legacy": 0.67317
+      },
       "ir": {
         "composite": 0.84116,
         "font": 1,
         "layout": 0.569092,
         "text": 0.940865
+      },
+      "pptx": {
+        "legacy": 0.664117
+      },
+      "xlsx": {
+        "legacy": 0.895807
       }
     },
     "multicolumn/multicolumn-03": {
+      "docx": {
+        "legacy": 0.635118
+      },
       "ir": {
         "composite": 0.843349,
         "font": 1,
         "layout": 0.602521,
         "text": 0.925186
+      },
+      "pptx": {
+        "legacy": 0.62756
+      },
+      "xlsx": {
+        "legacy": 0.86498
       }
     },
     "multicolumn/multicolumn-04": {
+      "docx": {
+        "legacy": 0.687401
+      },
       "ir": {
         "composite": 0.836974,
         "font": 1,
         "layout": 0.555901,
         "text": 0.940407
+      },
+      "pptx": {
+        "legacy": 0.680167
+      },
+      "xlsx": {
+        "legacy": 0.894332
       }
     },
     "report/report-01": {
+      "docx": {
+        "legacy": 0.745137
+      },
       "ir": {
         "composite": 0.945167,
         "font": 1,
         "layout": 0.817223,
         "text": 1
+      },
+      "pptx": {
+        "legacy": 0.75225
+      },
+      "xlsx": {
+        "legacy": 0.918924
       }
     },
     "report/report-02": {
+      "docx": {
+        "legacy": 0.759771
+      },
       "ir": {
         "composite": 0.943294,
         "font": 1,
         "layout": 0.810979,
         "text": 1
+      },
+      "pptx": {
+        "legacy": 0.77159
+      },
+      "xlsx": {
+        "legacy": 0.913861
       }
     },
     "report/report-03": {
+      "docx": {
+        "legacy": 0.732167
+      },
       "ir": {
         "composite": 0.94612,
         "font": 1,
         "layout": 0.820401,
         "text": 1
+      },
+      "pptx": {
+        "legacy": 0.738905
+      },
+      "xlsx": {
+        "legacy": 0.90813
       }
     },
     "report/report-04": {
+      "docx": {
+        "legacy": 0.758388
+      },
       "ir": {
         "composite": 0.944349,
         "font": 1,
         "layout": 0.814496,
         "text": 1
+      },
+      "pptx": {
+        "legacy": 0.76741
+      },
+      "xlsx": {
+        "legacy": 0.927775
       }
     },
     "table/table-01": {
+      "docx": {
+        "legacy": 0.777171
+      },
       "ir": {
         "composite": 0.649807,
         "font": 1,
         "layout": 0.211354,
         "text": 0.772801
+      },
+      "pptx": {
+        "legacy": 0.612328
+      },
+      "xlsx": {
+        "legacy": 0.991928
       }
     },
     "table/table-02": {
+      "docx": {
+        "legacy": 0.802882
+      },
       "ir": {
         "composite": 0.631453,
         "font": 1,
         "layout": 0.166064,
         "text": 0.763267
+      },
+      "pptx": {
+        "legacy": 0.602165
+      },
+      "xlsx": {
+        "legacy": 0.986694
       }
     },
     "table/table-03": {
+      "docx": {
+        "legacy": 0.7961
+      },
       "ir": {
         "composite": 0.633365,
         "font": 1,
         "layout": 0.145306,
         "text": 0.779546
+      },
+      "pptx": {
+        "legacy": 0.610566
+      },
+      "xlsx": {
+        "legacy": 0.984122
       }
     },
     "table/table-04": {
+      "docx": {
+        "legacy": 0.764193
+      },
       "ir": {
         "composite": 0.658956,
         "font": 1,
         "layout": 0.211354,
         "text": 0.791099
+      },
+      "pptx": {
+        "legacy": 0.594353
+      },
+      "xlsx": {
+        "legacy": 0.992532
       }
     }
   },
