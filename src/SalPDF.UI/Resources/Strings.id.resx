@@ -67,6 +67,8 @@
   <data name="Hand" xml:space="preserve"><value>Tangan</value></data>
   <data name="HandTip" xml:space="preserve"><value>Seret untuk menggulir halaman</value></data>
   <data name="CopyText" xml:space="preserve"><value>Salin teks</value></data>
+  <data name="StatusTextCopied" xml:space="preserve"><value>{0} karakter disalin.</value></data>
+  <data name="CopyFailed" xml:space="preserve"><value>Teks tidak dapat disalin: clipboard sedang dipakai program lain. Coba lagi.</value></data>
   <data name="SelectAllText" xml:space="preserve"><value>Pilih semua teks di halaman</value></data>
   <data name="SearchPlaceholder" xml:space="preserve"><value>Cari teks</value></data>
   <data name="SearchTip" xml:space="preserve"><value>Cari di dokumen (Ctrl+F); Enter mencari hasil berikutnya</value></data>

@@ -114,7 +114,7 @@ internal sealed class PresentationWindow : Window
             var bitmap = await _document.Renderer.RenderAsync(page.Page, dpi, cts.Token);
             if (cts.IsCancellationRequested) return;
             var previous = _image.Source as Bitmap;
-            _image.Source = BitmapConvert.ToAvalonia(bitmap, dpi / fit);
+            _image.Source = BitmapConvert.ToAvalonia(bitmap);
             _image.Width = size.Width * 96 / 72 * fit;
             _image.Height = size.Height * 96 / 72 * fit;
             previous?.Dispose();

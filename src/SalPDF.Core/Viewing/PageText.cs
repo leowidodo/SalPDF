@@ -55,6 +55,17 @@ public sealed class PageText
         return best;
     }
 
+    /// <summary>Whether a character lies at <paramref name="x"/>, <paramref name="y"/> or within <paramref name="tolerance"/> points of it.</summary>
+    public bool IsOnText(double x, double y, double tolerance = 2)
+    {
+        foreach (var (c, _) in _chars)
+        {
+            var r = c.Bounds;
+            if (x >= r.X - tolerance && x <= r.Right + tolerance && y >= r.Y - tolerance && y <= r.Bottom + tolerance) return true;
+        }
+        return false;
+    }
+
     /// <summary>Everything between two characters (in either order), as dragging from one to the other selects it.</summary>
     public TextRange Range(int from, int to)
     {

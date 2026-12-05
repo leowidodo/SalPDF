@@ -67,6 +67,8 @@
   <data name="Hand" xml:space="preserve"><value>Hand</value></data>
   <data name="HandTip" xml:space="preserve"><value>Drag to scroll the page</value></data>
   <data name="CopyText" xml:space="preserve"><value>Copy text</value></data>
+  <data name="StatusTextCopied" xml:space="preserve"><value>Copied {0} characters.</value></data>
+  <data name="CopyFailed" xml:space="preserve"><value>The text could not be copied: another program is using the clipboard. Try again.</value></data>
   <data name="SelectAllText" xml:space="preserve"><value>Select all text on the page</value></data>
   <data name="SearchPlaceholder" xml:space="preserve"><value>Search text</value></data>
   <data name="SearchTip" xml:space="preserve"><value>Search the document (Ctrl+F); Enter finds the next hit</value></data>

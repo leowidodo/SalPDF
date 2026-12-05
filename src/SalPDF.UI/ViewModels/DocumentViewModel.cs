@@ -3,6 +3,7 @@
 
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.Runtime.InteropServices;
 using Avalonia;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -421,15 +422,20 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
 
     // ---------------------------------------------------------------- text selection
 
-    /// <summary>Mouse down on a page with the select tool (point in page DIPs). A click without a drag selects the word.</summary>
+    /// <summary>
+    /// Mouse down on a page with the select tool (point in page DIPs). A click on text selects the word; a click beside
+    /// the text clears the selection, and a drag from there selects from the nearest character.
+    /// </summary>
     public async Task BeginSelectionAsync(PageViewModel page, Point dip)
     {
         var text = await TextOfAsync(page);
         if (text is null) return;
         ClearSelection();
-        var index = text.HitTest(dip.X / page.PointsToDip, dip.Y / page.PointsToDip);
+        var (x, y) = (dip.X / page.PointsToDip, dip.Y / page.PointsToDip);
+        var index = text.HitTest(x, y);
         if (index < 0) return;
         _selection = (page, index, index);
+        if (!text.IsOnText(x, y)) return;
         var word = text.Word(index);
         if (word.End >= word.Start) SetSelection(page, word);
     }
@@ -473,7 +479,17 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     [RelayCommand(CanExecute = nameof(HasSelection))]
     private async Task CopyTextAsync()
     {
-        if (Ui is { } ui && SelectedText.Length > 0) await ui.SetClipboardTextAsync(SelectedText);
+        if (Ui is not { } ui || SelectedText.Length == 0) return;
+        var text = SelectedText;
+        try
+        {
+            await ui.SetClipboardTextAsync(text);
+            Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusTextCopied, text.Length);
+        }
+        catch (ExternalException)
+        {
+            Status = Strings.CopyFailed;
+        }
     }
 
     private async Task<PageText?> TextOfAsync(PageViewModel page)

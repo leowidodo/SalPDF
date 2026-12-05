@@ -231,10 +231,16 @@ public sealed partial class DocumentView : UserControl
         if (surface is not null) d.ExtendSelection(page, e.GetPosition(surface));
     }
 
+    /// <summary>
+    /// Ends a pan or a selection drag. The pointer is let go only when the viewer captured it: this handler runs (tunnel)
+    /// before the control under the pointer, and taking the capture from a button in the editor's format bar made it
+    /// drop its click, so Finish and ✕ did nothing.
+    /// </summary>
     private void OnPointerReleased(object? sender, PointerReleasedEventArgs e)
     {
+        if (_pan is null && _selectingPage is null) return;
         _pan = null;
         _selectingPage = null;
-        e.Pointer.Capture(null);
+        if (ReferenceEquals(e.Pointer.Captured, PageList)) e.Pointer.Capture(null);
     }
 }

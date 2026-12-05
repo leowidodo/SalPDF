@@ -170,7 +170,7 @@ public sealed partial class PageViewModel : ObservableObject, IDisposable
             var bitmap = await _owner.Renderer.RenderAsync(Page, dpi, token);
             if (token.IsCancellationRequested || !_realized) return;
             // Copying a large page into an Avalonia bitmap takes tens of milliseconds: not on the UI thread.
-            var image = await Task.Run(() => BitmapConvert.ToAvalonia(bitmap, dpi / zoom), token); // shown at Width × Height DIPs
+            var image = await Task.Run(() => BitmapConvert.ToAvalonia(bitmap), token); // stretched to Width × Height DIPs
             if (token.IsCancellationRequested || !_realized)
             {
                 image.Dispose();
@@ -200,7 +200,7 @@ public sealed partial class PageViewModel : ObservableObject, IDisposable
             var dpi = _owner.ThumbnailWidth * _owner.RenderScaling / Size.Width * 72;
             var bitmap = await _owner.Renderer.RenderAsync(Page, dpi, RenderPriority.Background, token);
             if (token.IsCancellationRequested || !_thumbnailRealized) return;
-            Thumbnail = BitmapConvert.ToAvalonia(bitmap, 96 * _owner.RenderScaling);
+            Thumbnail = BitmapConvert.ToAvalonia(bitmap);
         }
         catch (OperationCanceledException)
         {

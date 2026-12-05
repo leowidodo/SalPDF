@@ -219,9 +219,22 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
     public Task<bool> ConfirmAsync(string message) =>
         MessageWindow.AskAsync(this, message, [(Strings.Ok, true, true), (Strings.Cancel, false, false)], false);
 
+    /// <summary>Puts text on the clipboard, trying again for a moment while another program holds it open.</summary>
     public async Task SetClipboardTextAsync(string text)
     {
-        if (Clipboard is { } clipboard) await clipboard.SetTextAsync(text);
+        if (Clipboard is not { } clipboard) return;
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                await clipboard.SetTextAsync(text);
+                return;
+            }
+            catch (System.Runtime.InteropServices.ExternalException) when (attempt < 4)
+            {
+                await Task.Delay(50 * attempt);
+            }
+        }
     }
 
     public Task ShowAboutAsync() => new AboutWindow(_viewModel.Services.SourceCodeUrl).ShowDialog(this);
