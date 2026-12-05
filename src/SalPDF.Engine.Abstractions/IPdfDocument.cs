@@ -54,6 +54,25 @@ public interface IPdfDocument : IDisposable
     /// <summary>Removes all content under the rectangle (true redaction, not overlay).</summary>
     void Redact(int pageIndex, PdfRect area);
 
+    /// <summary>Like <see cref="AddText"/>, in one of the standard Latin faces (<paramref name="font"/>, Bold/Italic
+    /// <paramref name="style"/>).</summary>
+    void AddText(int pageIndex, string text, double x, double y, double fontSize, PdfColor color, double opacity,
+        double rotation, StandardFont font, TextStyle style) => throw new NotSupportedException();
+
+    /// <summary>Width in points of <paramref name="text"/> as the styled <see cref="AddText(int, string, double, double, double, PdfColor, double, double, StandardFont, TextStyle)"/> sets it.</summary>
+    double MeasureText(string text, double fontSize, StandardFont font, TextStyle style) => throw new NotSupportedException();
+
+    /// <summary>Fills a rectangle (points, page as displayed) with an opaque colour, on top of the content.</summary>
+    void FillRectangle(int pageIndex, PdfRect area, PdfColor color) => throw new NotSupportedException();
+
+    /// <summary>Removes the text under the rectangle only (images, lines and backgrounds stay), so it can be replaced.</summary>
+    void RemoveText(int pageIndex, PdfRect area) => throw new NotSupportedException();
+
+    /// <summary>Recognises the text of a page from its rendered image (OCR). Positions are in points, like
+    /// <see cref="ExtractText"/>. Slow: run it off the UI thread.</summary>
+    StructuredTextPage RecognizeText(int pageIndex, OcrOptions options, CancellationToken cancellationToken = default) =>
+        throw new NotSupportedException();
+
     // --- metadata & save ----------------------------------------------------------------
     string? GetMetadata(string key);
 
