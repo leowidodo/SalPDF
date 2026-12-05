@@ -45,14 +45,14 @@ Status: ✅ selesai · 🟡 sebagian · ⬜ belum
 | PDF → PowerPoint | 5 | ✅ | idem |
 | PDF → Excel (satu sheet per halaman / gabungan) | 5 | ✅ | idem |
 | PDF → gambar PNG | 5 | ✅ | 3000 px lebar, seperti 0.28 |
-| Gambar (PNG, JPEG, BMP, TIFF, GIF) → PDF, beberapa gambar jadi satu | 6 | ⬜ | |
-| Word/PowerPoint/Excel → PDF (Office COM; baru: LibreOffice, Q5) | 6 | ⬜ | |
+| Gambar (PNG, JPEG, BMP, TIFF, GIF) → PDF, beberapa gambar jadi satu | 6 | ✅ | satu halaman per gambar; ukuran dari DPI file (tanpa DPI: 72, 0.28 memakai 96) |
+| Word/PowerPoint/Excel → PDF (Office COM; baru: LibreOffice, Q5) | 6 | 🟡 | DOCX/PPTX/XLSX tanpa makro; Office COM di Windows, LibreOffice headless di semua OS. Diuji dengan konverter palsu; belum diuji dengan Office/LibreOffice sungguhan dan belum masuk benchmark (butuh LibreOffice terkunci, sama seperti SSIM) |
 
 ## Edit & OCR
 
 | Fitur 0.28 | Fase | Status | Catatan |
 |---|---|---|---|
-| Edit teks native (font, ukuran, tebal, miring), undo/redo edit | 6 | ⬜ | |
-| Edit teks pada scan dengan OCR otomatis | 6 | ⬜ | |
-| OCR lokal Indonesia + Inggris (Tesseract) | 6 | ⬜ | |
-| Baca metadata edit lama `/SalPDFTextEdits` (Q12) | 6 | ⬜ | |
+| Edit teks native (font, ukuran, tebal, miring), undo/redo edit | 6 | ✅ | editor di atas halaman: jenis font (sans/serif/mono standar PDF), ukuran 4–144, tebal, miring, perataan, geser 1 pt; Ctrl+Enter/Esc. Halaman yang diputar ditolak seperti 0.28 |
+| Edit teks pada scan dengan OCR otomatis | 6 | ✅ | warna kertas & tinta diambil dari scan; halaman di-flatten ±300 DPI saat disimpan |
+| OCR lokal Indonesia + Inggris (Tesseract) | 6 | ✅ | Tesseract di dalam MuPDF; tessdata_fast 4.1.0 (hash SHA-256 sama dengan 0.28) dikemas di installer. Corpus benchmark belum punya kategori scan: OCR baru diuji lewat tes |
+| Baca metadata edit lama `/SalPDFTextEdits` (Q12) | 5/6 | ✅ | dibaca oleh konversi; di viewer edit 0.28 sudah ada di isi halaman dan bisa diedit lagi; metadata tidak ditulis ulang saat simpan (diuji) |

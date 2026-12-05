@@ -3,8 +3,10 @@
 
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.Reflection;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using SalPDF.Conversion;
 using SalPDF.Core.Editing;
 using SalPDF.Engine;
 using SalPDF.UI.Resources;
@@ -49,6 +51,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
     public ILog Log { get; }
 
     public IMainWindowInteractions? Interactions { get; set; }
+
+    /// <summary>OCR settings when the verified language files are installed (checked once per process).</summary>
+    internal OcrOptions? OcrOptions => OcrData.Find(Services.OcrDataDirectory);
 
     /// <summary>Device pixels per DIP of the window, set by the view.</summary>
     public double RenderScaling { get; set; } = 1;
@@ -295,13 +300,85 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
         }
     }
 
+    /// <summary>
+    /// Create PDF (0.28 "Buat PDF"): <paramref name="kind"/> is word, powerpoint, excel, images or null for either kind
+    /// (start page). Images become one page each; an Office document is converted by Office or LibreOffice.
+    /// </summary>
+    [RelayCommand]
+    private async Task CreatePdfAsync(string? kind)
+    {
+        if (Interactions is not { } ui) return;
+        var (fileKind, multiple) = kind switch
+        {
+            "word" => (FileKind.Word, false),
+            "powerpoint" => (FileKind.PowerPoint, false),
+            "excel" => (FileKind.Excel, false),
+            "images" => (FileKind.Image, true),
+            _ => (FileKind.Office, true),
+        };
+        var files = await ui.PickFilesAsync(fileKind, multiple);
+        if (files.Count == 0) return;
+        var office = files.Where(OfficeToPdf.IsOfficeFile).ToList();
+        if (office.Count > 0 && files.Count > 1)
+        {
+            await ui.ShowMessageAsync(Strings.CreatePdfMixed);
+            return;
+        }
+        var destination = await ui.PickSaveFileAsync(FileKind.Pdf, Path.GetFileNameWithoutExtension(files[0]) + ".pdf");
+        if (destination is null) return;
+        Status = Strings.StatusCreatingPdf;
+        using var cancel = new CancellationTokenSource();
+        var progress = new ProgressViewModel(Strings.StatusCreatingPdf,
+            $"{(files.Count == 1 ? Path.GetFileName(files[0]) : string.Format(CultureInfo.CurrentCulture, Strings.FileCount, files.Count))} → {Path.GetFileName(destination)}",
+            cancel.Cancel);
+        try
+        {
+            var engine = Engine();
+            using (ui.ShowProgress(progress))
+            {
+                if (office.Count == 1) await OfficeToPdf.ConvertAsync(Services.OfficeConverters, engine, office[0], destination, cancel.Token);
+                else await PdfComposer.MergeAsync(engine, [.. files.Select(f => new PdfSource(f))], destination,
+                    new Progress<double>(progress.Report), cancel.Token);
+            }
+            await OpenPathAsync(destination);
+            if (SelectedDocument?.FilePath == destination)
+                Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusCreatedPdf, Path.GetFileName(destination));
+        }
+        catch (OperationCanceledException) when (cancel.IsCancellationRequested)
+        {
+            Status = Strings.StatusCancelled;
+        }
+        catch (OfficeConverterMissingException)
+        {
+            Status = string.Format(CultureInfo.CurrentCulture, Strings.OfficeConverterMissing, Path.GetExtension(files[0]).TrimStart('.').ToUpperInvariant());
+            await ui.ShowMessageAsync(Status);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or PdfEngineException or ArgumentException
+                                       or NotSupportedException or InvalidOperationException or TimeoutException
+                                       or System.Runtime.InteropServices.ExternalException)
+        {
+            Log.Fail("Create PDF failed", ex);
+            Status = string.Format(CultureInfo.CurrentCulture, Strings.OperationFailed, ex.Message);
+            await ui.ShowMessageAsync(Status);
+        }
+    }
+
     [RelayCommand]
     private void NewWindow() => Interactions?.OpenNewWindow();
 
+    /// <summary>This build's version ("0.1.0-ci.17"), without the commit hash.</summary>
+    public static string AppVersion { get; } =
+        (typeof(MainWindowViewModel).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "?").Split('+')[0];
+
+    /// <summary>
+    /// Help › Check for updates. The answer comes in a message (the status bar line was hidden behind the open
+    /// document's own message, so the check seemed to do nothing); an available update can be installed at once.
+    /// </summary>
     [RelayCommand]
     private async Task CheckForUpdatesAsync()
     {
         Status = Strings.UpdateChecking;
+        string message;
         try
         {
             var result = await Services.Updates.CheckAsync();
@@ -312,6 +389,17 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
                 UpdateCheckStatus.UpToDate => Strings.UpdateUpToDate,
                 _ => Strings.UpdateNotInstalled,
             };
+            Log.Info($"Update check: {result.Status} {result.Version}");
+            if (result.Status == UpdateCheckStatus.Available)
+            {
+                if (Interactions is { } ui &&
+                    await ui.ConfirmAsync(string.Format(CultureInfo.CurrentCulture, Strings.UpdateAvailableAsk, result.Version, AppVersion)))
+                    await InstallUpdateAsync();
+                return;
+            }
+            message = result.Status == UpdateCheckStatus.UpToDate
+                ? string.Format(CultureInfo.CurrentCulture, Strings.UpdateUpToDateVersion, AppVersion)
+                : Strings.UpdateNotInstalled;
         }
 #pragma warning disable CA1031 // Any updater/network failure is reported to the user, never fatal.
         catch (Exception ex)
@@ -319,7 +407,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
         {
             Status = string.Format(CultureInfo.CurrentCulture, Strings.UpdateFailed, ex.Message);
             Log.Warn($"Update check failed: {ex.Message}");
+            message = string.Format(CultureInfo.CurrentCulture, Strings.UpdateCheckFailed, ex.Message);
         }
+        if (Interactions is { } shown) await shown.ShowMessageAsync(message);
     }
 
     [RelayCommand]

@@ -83,9 +83,11 @@ public static class CorpusStore
         "CC0-1.0", "PDDL-1.0", "CC-BY-4.0", "CC-BY-SA-4.0", "MIT", "Apache-2.0", "AGPL-3.0-or-later", "LicenseRef-PublicDomain",
     };
 
-    /// <summary>Hygiene of the public corpus (CLAUDE.md §3, plan §9.4): every document has a complete meta.json with an
-    /// allowed licence and no personal data, and a golden text. Returns one message per problem.</summary>
-    public static IReadOnlyList<string> Validate(string root)
+    /// <summary>Hygiene of a corpus (CLAUDE.md §3, plan §9.4): every document has a complete meta.json and a golden text.
+    /// The public corpus also needs an allowed licence and no personal data; the private corpus (never committed) may
+    /// hold real documents shared with permission, so it needs only a licence or permission note. Returns one message per
+    /// problem.</summary>
+    public static IReadOnlyList<string> Validate(string root, bool privateCorpus = false)
     {
         var problems = new List<string>();
         foreach (var document in List(root))
@@ -98,8 +100,15 @@ public static class CorpusStore
             if (meta.Id != document.Id) problems.Add($"{document.Id}: meta.json id is '{meta.Id}'");
             if (meta.Category != document.Category) problems.Add($"{document.Id}: meta.json category is '{meta.Category}'");
             if (string.IsNullOrWhiteSpace(meta.Source)) problems.Add($"{document.Id}: meta.json has no source");
-            if (!AllowedLicenses.Contains(meta.License ?? "")) problems.Add($"{document.Id}: licence '{meta.License}' is not in the allowlist");
-            if (meta.ContainsPersonalData) problems.Add($"{document.Id}: contains personal data; it belongs in tests/corpus-private");
+            if (privateCorpus)
+            {
+                if (string.IsNullOrWhiteSpace(meta.License)) problems.Add($"{document.Id}: meta.json has no licence or permission");
+            }
+            else
+            {
+                if (!AllowedLicenses.Contains(meta.License ?? "")) problems.Add($"{document.Id}: licence '{meta.License}' is not in the allowlist");
+                if (meta.ContainsPersonalData) problems.Add($"{document.Id}: contains personal data; it belongs in tests/corpus-private");
+            }
             if (!File.Exists(Path.Combine(document.GoldenDirectory, "text.txt"))) problems.Add($"{document.Id}: golden/text.txt is missing");
         }
         return problems;

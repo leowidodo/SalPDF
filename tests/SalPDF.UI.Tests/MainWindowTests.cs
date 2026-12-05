@@ -3,6 +3,7 @@
 
 using System.Globalization;
 using Avalonia.Headless.XUnit;
+using Avalonia.VisualTree;
 using SalPDF.Engine;
 using SalPDF.Engine.MuPdf;
 using SalPDF.UI.Resources;
@@ -43,6 +44,25 @@ public sealed class MainWindowTests
         Assert.False(viewModel.HasDocument);
         Assert.Equal(Strings.AppTitle, viewModel.Title);
         Capture(window, "start-page");
+        await viewModel.DisposeAsync();
+    }
+
+    /// <summary>Regression: opening File → Recent documents threw (the item got the open-recent command itself).</summary>
+    [AvaloniaFact]
+    public async Task FileMenu_RecentDocuments_OpensWithoutError()
+    {
+        using var temp = new TempFolder();
+        var (window, viewModel) = Show(() => new FakeEngine(1));
+        await viewModel.OpenPathAsync(temp.File("recent.pdf"));
+        var file = window.GetVisualDescendants().OfType<Avalonia.Controls.MenuItem>().First();
+        file.Open();
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        var recent = file.Items.OfType<Avalonia.Controls.MenuItem>().Single(m => m.Classes.Contains("recent"));
+        recent.Open(); // threw ArgumentException before the fix
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        Assert.True(recent.IsSubMenuOpen);
+        Assert.Null(recent.Command);
+        file.Close();
         await viewModel.DisposeAsync();
     }
 
@@ -278,6 +298,7 @@ public sealed class MainWindowTests
         await viewModel.CheckForUpdatesCommand.ExecuteAsync(null);
         Assert.Equal(Strings.UpdateNotInstalled, viewModel.Status);
         Assert.False(viewModel.IsUpdateAvailable);
+        Assert.Equal([Strings.UpdateNotInstalled], ((FakeInteractions)viewModel.Interactions!).Messages); // said in a message too
         await viewModel.DisposeAsync();
     }
 
@@ -330,7 +351,7 @@ public sealed class MainWindowTests
     }
 
     // Two A4 pages with text and a filled rectangle; the xref offsets are left to MuPDF's repair on purpose.
-    private const string MinimalPdf = """
+    internal const string MinimalPdf = """
         %PDF-1.7
         1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
         2 0 obj << /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >> endobj

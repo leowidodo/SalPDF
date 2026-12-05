@@ -14,6 +14,7 @@ public sealed class AppSettings
     public string? LastFolder { get; set; }
     public double WindowWidth { get; set; } = 1280;
     public double WindowHeight { get; set; } = 820;
+    public bool WindowMaximized { get; set; }
     public bool ThumbnailsVisible { get; set; } = true;
     public double ThumbnailWidth { get; set; } = 120;
 

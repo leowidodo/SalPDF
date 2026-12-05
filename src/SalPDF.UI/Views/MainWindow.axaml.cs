@@ -35,6 +35,8 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
         InitializeComponent();
         Width = viewModel.Settings.Current.WindowWidth;
         Height = viewModel.Settings.Current.WindowHeight;
+        if (viewModel.Settings.Current.WindowMaximized) WindowState = WindowState.Maximized;
+        FitToScreen();
 
         Opened += async (_, _) =>
         {
@@ -59,6 +61,18 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
     }
 
     public MainWindowViewModel ViewModel => _viewModel;
+
+    /// <summary>
+    /// A saved (or default) size larger than the screen's work area would put the right side and the bottom (status
+    /// bar, page navigation) off screen, as on a 1366 × 768 laptop at 125 %: such a window opens maximized instead.
+    /// </summary>
+    private void FitToScreen()
+    {
+        if (WindowState != WindowState.Normal || (Screens.ScreenFromWindow(this) ?? Screens.Primary) is not { } screen) return;
+        var area = new Size(screen.WorkingArea.Width / screen.Scaling, screen.WorkingArea.Height / screen.Scaling);
+        if (WindowPlacement.Fit(new Size(Width, Height), area) is { } size) (Width, Height) = (size.Width, size.Height);
+        else WindowState = WindowState.Maximized;
+    }
 
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
     {
@@ -128,10 +142,14 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
             Close();
             return;
         }
-        if (WindowState == WindowState.Normal)
+        if (WindowState is WindowState.Normal or WindowState.Maximized)
         {
-            _viewModel.Settings.Current.WindowWidth = Width;
-            _viewModel.Settings.Current.WindowHeight = Height;
+            _viewModel.Settings.Current.WindowMaximized = WindowState == WindowState.Maximized;
+            if (WindowState == WindowState.Normal)
+            {
+                _viewModel.Settings.Current.WindowWidth = Width;
+                _viewModel.Settings.Current.WindowHeight = Height;
+            }
             _viewModel.Settings.Save();
         }
     }
@@ -198,12 +216,37 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
     public Task ShowMessageAsync(string message) =>
         MessageWindow.AskAsync(this, message, [(Strings.Ok, true, true)], true);
 
+    public IDisposable ShowProgress(ProgressViewModel progress)
+    {
+        var window = new ProgressWindow(progress);
+        _ = window.ShowDialog(this);
+        return new ProgressHandle(window);
+    }
+
+    private sealed class ProgressHandle(ProgressWindow window) : IDisposable
+    {
+        public void Dispose() => window.Finish();
+    }
+
     public Task<bool> ConfirmAsync(string message) =>
         MessageWindow.AskAsync(this, message, [(Strings.Ok, true, true), (Strings.Cancel, false, false)], false);
 
+    /// <summary>Puts text on the clipboard, trying again for a moment while another program holds it open.</summary>
     public async Task SetClipboardTextAsync(string text)
     {
-        if (Clipboard is { } clipboard) await clipboard.SetTextAsync(text);
+        if (Clipboard is not { } clipboard) return;
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                await clipboard.SetTextAsync(text);
+                return;
+            }
+            catch (System.Runtime.InteropServices.ExternalException) when (attempt < 4)
+            {
+                await Task.Delay(50 * attempt);
+            }
+        }
     }
 
     public Task ShowAboutAsync() => new AboutWindow(_viewModel.Services.SourceCodeUrl).ShowDialog(this);
@@ -224,7 +267,10 @@ internal static class FileTypes
     public static FilePickerFileType For(FileKind kind) => kind switch
     {
         FileKind.Image => new(Strings.ImageFiles) { Patterns = ["*.png", "*.jpg", "*.jpeg", "*.bmp", "*.tif", "*.tiff", "*.gif"], MimeTypes = ["image/*"] },
-        FileKind.Office => new(Strings.OfficeFiles) { Patterns = ["*.docx", "*.doc", "*.pptx", "*.ppt", "*.xlsx", "*.xls", "*.odt", "*.odp", "*.ods"] },
+        FileKind.Office => new(Strings.OfficeOrImages)
+        {
+            Patterns = ["*.docx", "*.pptx", "*.xlsx", "*.png", "*.jpg", "*.jpeg", "*.bmp", "*.tif", "*.tiff", "*.gif"],
+        },
         FileKind.Word => new(Strings.WordFiles) { Patterns = ["*.docx"] },
         FileKind.PowerPoint => new(Strings.PowerPointFiles) { Patterns = ["*.pptx"] },
         FileKind.Excel => new(Strings.ExcelFiles) { Patterns = ["*.xlsx"] },

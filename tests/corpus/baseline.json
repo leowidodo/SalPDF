@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "toolchain": {
-    "conversion": "exact-0.28; openxml 3.5.1; pdfpig 0.1.12; pdfsharp 6.2.4",
+    "conversion": "exact-0.28; openxml 3.5.1; pdfpig 0.1.12; pdfsharp 6.2.4; rules 3",
     "engine": "mupdf 1.28.7",
     "runtime": "10.0",
-    "scoring": "1",
+    "scoring": "2",
     "sdk": "10.0.401",
-    "shim": "sha256:70019fe2ac7c13dc7eb9ee349dc0531905de472fc176ece89fa472304e378b3d"
+    "shim": "sha256:bcbd5e2e084215a37770517420cc3450236ac0b9c80a07e7184a7098ba344e75"
   },
   "documents": {
     "invoice/invoice-01": {

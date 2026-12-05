@@ -122,7 +122,8 @@ dotnet run --project tests/SalPDF.Benchmark -c Release -- generate-corpus       
 - SPIKE-001 selesai, **ADR-0001 diterima**: MuPDF 1.28.7 lewat lapisan C sendiri (`native/shim`), satu library statis per RID,
   lolos gerbang 1–3, 5, 6 di 6 RID. Gerbang 4 paralel (≥ 2,5×) belum terbukti di runner CI; ukur di mesin fisik.
 - Kerangka aplikasi desktop (Avalonia: buka/navigasi/zoom/kata sandi, Tentang, cek update Velopack) dan installer 6 RID
-  lewat `.github/workflows/release.yml` sudah jalan. Belum: ikon (Q13), tanda tangan kode (Q7), paket .deb.
+  lewat `.github/workflows/release.yml` sudah jalan. Logo baru digambar ulang sebagai vektor (`src/SalPDF.UI/Assets/Brand.axaml`,
+  konsep sama, tanpa menyalin gambar lama); ikon .ico/.png/.icns dibuat `tools/SalPDF.IconGen`. Belum: tanda tangan kode (Q7), paket .deb.
 - **Fase 2 (Core PDF) sedang berjalan** di branch `feat/core-pdf`: `SalPDF.Core.Editing` (`EditSession`, `PdfComposer`) untuk
   putar/hapus/pindah/duplikat/sisip, simpan aman (file sementara + pindah atomik), AES-256, gabung/ekstrak/pisah,
   watermark teks (vektor atau flatten ±300 DPI, perilaku 0.28); viewer: cache render LRU (anggaran byte) + prefetch ±1 halaman.
@@ -139,4 +140,12 @@ dotnet run --project tests/SalPDF.Benchmark -c Release -- generate-corpus       
 - **Fase 5 (konversi) di branch yang sama**: `src/SalPDF.Conversion` = port mode "Exact" 0.28 (PdfPig/PDFsharp untuk
   analisis, render lewat MuPDF, snapshot lewat `PdfComposer`; ADR-0002 **diusulkan**, menunggu konfirmasi pemilik).
   Benchmark docx/pptx/xlsx dari konversi produk: setiap dokumen × format ≥ skor 0.28. Toolchain mencatat `conversion`.
-  Tab Konversi di UI. Berikutnya: fase 6 (gambar → PDF, Office → PDF, OCR, edit teks).
+  Tab Konversi di UI.
+- **Fase 6 (paritas) di branch `feat/phase6-parity`**: edit teks (native + scan dengan OCR) lewat `TextEdit`/`TextEditor`
+  di `SalPDF.Core.Editing` (undo/redo, diterapkan saat simpan), OCR Tesseract di dalam MuPDF (`tesseract=yes`), tessdata_fast
+  4.1.0 ind+eng diunduh `packaging/fetch-tessdata.sh` (SHA-256 dikunci, juga di `OcrData`), gambar → PDF, Office → PDF
+  (`IOfficeToPdfConverter`: Office COM/LibreOffice). Tes OCR butuh `SALPDF_TESSDATA`. Aturan konversi per kategori di
+  `src/SalPDF.Conversion/Rules/rules.json` (v3, semua aktif: garis tabel utuh & tegas, teks formulir bersih, logo/gambar
+  jadi objek terpisah dan dipisah per bagian); metrik benchmark `rules` (garis tetap terlihat di Word) dan `objects`
+  (gambar = objek terpisah), di luar komposit. Corpus privat lokal: `lab/lab-01` (dokumen nyata pengguna, berizin). Belum: uji Office/LibreOffice sungguhan,
+  kategori scan di benchmark.

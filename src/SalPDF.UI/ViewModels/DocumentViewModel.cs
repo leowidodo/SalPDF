@@ -3,6 +3,7 @@
 
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.Runtime.InteropServices;
 using Avalonia;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -26,6 +27,22 @@ public enum ViewerTool
 {
     SelectText,
     Hand,
+    EditText,
+}
+
+/// <summary>What the side panel beside the pages shows (0.28 navigation rail).</summary>
+public enum SidePanel
+{
+    Pages,
+    Search,
+}
+
+/// <summary>One page with search hits, in the search panel: its number, how many hits and the text around the first.</summary>
+public sealed record SearchResultItem(int PageIndex, int HitIndex, int Count, string Snippet)
+{
+    public string PageText => string.Format(CultureInfo.CurrentCulture, Strings.SearchResultPage, PageIndex + 1);
+
+    public string CountText => string.Format(CultureInfo.CurrentCulture, Strings.SearchResultCount, Count);
 }
 
 /// <summary>Asks the view to bring a page into view; <see cref="Fraction"/> is how far down the page the viewport's top goes.</summary>
@@ -50,6 +67,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     private CancellationTokenSource? _search;
     private CancellationTokenSource? _sizes;
     private Size _viewport;
+    private Size _fitted; // the viewport the fit zoom was computed for
     private bool _disposed;
 
     internal DocumentViewModel(MainWindowViewModel owner, IPdfEngine engine, EditSession session)
@@ -113,22 +131,67 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
 
     public string PageLabel => string.Format(CultureInfo.CurrentCulture, Strings.PageOf, CurrentIndex + 1, Pages.Count);
 
+    /// <summary>Whether the side panel (pages or search) is open.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsPagesPanel), nameof(IsSearchPanel))]
     public partial bool ThumbnailsVisible { get; set; }
+
+    partial void OnThumbnailsVisibleChanged(bool value)
+    {
+        if (_owner.Settings.Current.ThumbnailsVisible == value) return;
+        _owner.Settings.Current.ThumbnailsVisible = value;
+        _owner.Settings.Save();
+    }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsPagesPanel), nameof(IsSearchPanel))]
+    public partial SidePanel Panel { get; private set; } = SidePanel.Pages;
+
+    public bool IsPagesPanel => ThumbnailsVisible && Panel == SidePanel.Pages;
+
+    public bool IsSearchPanel => ThumbnailsVisible && Panel == SidePanel.Search;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ThumbnailPaneWidth))]
     public partial double ThumbnailWidth { get; private set; }
 
-    public double ThumbnailPaneWidth => ThumbnailWidth + 48;
+    /// <summary>Width of the side panel: the thumbnails with their margins. Dragging its edge sizes the thumbnails.</summary>
+    public double ThumbnailPaneWidth => ThumbnailWidth + PanelMargin;
+
+    /// <summary>Side panel width around a thumbnail (padding, selection frame, scroll bar).</summary>
+    public const double PanelMargin = 56;
+
+    public const double MinimumThumbnailWidth = 80, MaximumThumbnailWidth = 400;
+
+    /// <summary>Pages with search hits, for the search panel (empty until a search ran).</summary>
+    public ObservableCollection<SearchResultItem> SearchResults { get; } = [];
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsSelectTool), nameof(IsHandTool))]
-    public partial ViewerTool Tool { get; set; } = ViewerTool.SelectText;
+    [NotifyPropertyChangedFor(nameof(IsSelectTool), nameof(IsHandTool), nameof(IsEditTool))]
+    public partial ViewerTool Tool { get; set; } = ViewerTool.Hand; // a document opens with the hand tool, like 0.28
 
     public bool IsSelectTool { get => Tool == ViewerTool.SelectText; set { if (value) Tool = ViewerTool.SelectText; } }
 
     public bool IsHandTool { get => Tool == ViewerTool.Hand; set { if (value) Tool = ViewerTool.Hand; } }
+
+    public bool IsEditTool { get => Tool == ViewerTool.EditText; set { if (value) Tool = ViewerTool.EditText; } }
+
+    partial void OnToolChanged(ViewerTool value)
+    {
+        if (value == ViewerTool.EditText)
+        {
+            ClearSelection();
+            Status = Strings.EditHint;
+        }
+        else CancelTextEdit();
+    }
+
+    /// <summary>The inline text editor while one is open (edit tool).</summary>
+    [ObservableProperty]
+    public partial TextEditorViewModel? Editor { get; private set; }
+
+    /// <summary>OCR settings for scanned pages, or null when the language files are missing.</summary>
+    internal OcrOptions? OcrOptions => _owner.OcrOptions;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(CopyTextCommand))]
@@ -161,6 +224,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
 
     private void OnSessionChanged()
     {
+        CancelTextEdit(); // the page it was editing may have been replaced (undo, delete, ...)
         SyncPages();
         OnPropertyChanged(nameof(Header));
         OnPropertyChanged(nameof(FilePath));
@@ -241,9 +305,9 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     /// <summary>The view reports its scroll position: the current page is the one at a third of the viewport's height.</summary>
     public void OnScrolled(double offsetY, Size viewport)
     {
-        var sizeChanged = viewport != _viewport;
+        var refit = NeedsRefit(_fitted, viewport, ZoomMode);
         _viewport = viewport;
-        if (sizeChanged && ZoomMode != ZoomMode.Custom) ApplyZoomMode();
+        if (refit && ZoomMode != ZoomMode.Custom) ApplyZoomMode();
         var probe = offsetY + viewport.Height / 3;
         var y = PageGap;
         for (var i = 0; i < Pages.Count; i++)
@@ -259,6 +323,20 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
                 return;
             }
         }
+    }
+
+    /// <summary>
+    /// Whether a viewport change calls for a new fit zoom. A smaller viewport always does (else the page would be cut
+    /// off); a slightly larger one does not, because a scroll bar that appears or hides changes the viewport by its own
+    /// width, and refitting on that would change the zoom, which shows or hides the scroll bar again, endlessly (and
+    /// re-renders every page each time).
+    /// </summary>
+    public static bool NeedsRefit(Size fitted, Size viewport, ZoomMode mode)
+    {
+        const double slack = 24; // more than a scroll bar
+        if (fitted == default) return true;
+        bool Changed(double before, double now) => now < before - 0.5 || now > before + slack;
+        return Changed(fitted.Width, viewport.Width) || (mode == ZoomMode.FitPage && Changed(fitted.Height, viewport.Height));
     }
 
     /// <summary>Top of a page in the page list (DIPs), for scrolling.</summary>
@@ -334,6 +412,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     private void ApplyZoomMode()
     {
         if (Pages.Count == 0 || _viewport.Width <= 0) return;
+        _fitted = _viewport;
         const double scrollbar = 18;
         var widest = Pages.Max(p => p.Size.Width) * 96 / 72;
         var fitWidth = (_viewport.Width - 2 * PageGap - scrollbar) / widest;
@@ -357,12 +436,24 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     }
 
     [RelayCommand]
-    private void ToggleThumbnails()
+    private void ToggleThumbnails() => ThumbnailsVisible = !ThumbnailsVisible;
+
+    /// <summary>A button of the navigation rail: opens its panel, or closes the panel when it already shows.</summary>
+    [RelayCommand]
+    private void ShowPanel(string? which)
     {
-        ThumbnailsVisible = !ThumbnailsVisible;
-        _owner.Settings.Current.ThumbnailsVisible = ThumbnailsVisible;
-        _owner.Settings.Save();
+        var panel = which == nameof(SidePanel.Search) ? SidePanel.Search : SidePanel.Pages;
+        if (ThumbnailsVisible && Panel == panel)
+        {
+            ThumbnailsVisible = false;
+            return;
+        }
+        Panel = panel;
+        ThumbnailsVisible = true;
     }
+
+    [RelayCommand]
+    private void ClosePanel() => ThumbnailsVisible = false;
 
     [RelayCommand]
     private void LargerThumbnails() => SetThumbnailWidth(ThumbnailWidth + 40);
@@ -370,29 +461,36 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     [RelayCommand]
     private void SmallerThumbnails() => SetThumbnailWidth(ThumbnailWidth - 40);
 
+    /// <summary>The side panel's edge was dragged to <paramref name="width"/> DIPs: the thumbnails follow.</summary>
+    public void SetPanelWidth(double width) => SetThumbnailWidth(width - PanelMargin);
+
     private void SetThumbnailWidth(double width)
     {
-        ThumbnailWidth = Math.Clamp(width, 80, 280);
+        width = Math.Round(Math.Clamp(width, MinimumThumbnailWidth, MaximumThumbnailWidth));
+        if (Math.Abs(width - ThumbnailWidth) < 0.5) return;
+        ThumbnailWidth = width;
         _owner.Settings.Current.ThumbnailWidth = ThumbnailWidth;
         _owner.Settings.Save();
-        foreach (var page in Pages)
-        {
-            page.UnrealizeThumbnail();
-            page.UpdateLayout();
-        }
+        // The thumbnails on screen render again at the new size (dropping them alone left the panel blank).
+        foreach (var page in Pages) page.RefreshThumbnail();
     }
 
     // ---------------------------------------------------------------- text selection
 
-    /// <summary>Mouse down on a page with the select tool (point in page DIPs). A click without a drag selects the word.</summary>
+    /// <summary>
+    /// Mouse down on a page with the select tool (point in page DIPs). A click on text selects the word; a click beside
+    /// the text clears the selection, and a drag from there selects from the nearest character.
+    /// </summary>
     public async Task BeginSelectionAsync(PageViewModel page, Point dip)
     {
         var text = await TextOfAsync(page);
         if (text is null) return;
         ClearSelection();
-        var index = text.HitTest(dip.X / page.PointsToDip, dip.Y / page.PointsToDip);
+        var (x, y) = (dip.X / page.PointsToDip, dip.Y / page.PointsToDip);
+        var index = text.HitTest(x, y);
         if (index < 0) return;
         _selection = (page, index, index);
+        if (!text.IsOnText(x, y)) return;
         var word = text.Word(index);
         if (word.End >= word.Start) SetSelection(page, word);
     }
@@ -436,7 +534,17 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     [RelayCommand(CanExecute = nameof(HasSelection))]
     private async Task CopyTextAsync()
     {
-        if (Ui is { } ui && SelectedText.Length > 0) await ui.SetClipboardTextAsync(SelectedText);
+        if (Ui is not { } ui || SelectedText.Length == 0) return;
+        var text = SelectedText;
+        try
+        {
+            await ui.SetClipboardTextAsync(text);
+            Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusTextCopied, text.Length);
+        }
+        catch (ExternalException)
+        {
+            Status = Strings.CopyFailed;
+        }
     }
 
     private async Task<PageText?> TextOfAsync(PageViewModel page)
@@ -466,6 +574,110 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         page.CurrentSearchRects = _hitIndex >= 0 && _hitIndex < _hits.Count && _hits[_hitIndex].Page == page
             ? [.. _hits[_hitIndex].Hit.Rects.Select(r => ToDip(r, page))]
             : [];
+    }
+
+    // ---------------------------------------------------------------- text editing
+
+    /// <summary>
+    /// Click with the edit tool (point in page DIPs): opens the editor on an earlier edit, on the text run there, or —
+    /// on a scanned page — on the words OCR reads there (0.28 behaviour).
+    /// </summary>
+    public async Task BeginTextEditAsync(PageViewModel page, Point dip)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        if (IsBusy) return;
+        CancelTextEdit();
+        if (page.Page.Rotation != 0)
+        {
+            Status = Strings.EditRotatedPage;
+            return;
+        }
+        var (x, y) = (dip.X / page.PointsToDip, dip.Y / page.PointsToDip);
+        var measure = _measurer ??= _engine.CreateEmpty();
+        var edits = page.Page.TextEdits;
+        for (var i = edits.Count - 1; i >= 0; i--)
+        {
+            var b = TextEditor.Bounds(measure, edits[i]);
+            if (x >= b.X && x <= b.Right && y >= b.Y && y <= b.Bottom)
+            {
+                OpenEditor(page, edits[i], i);
+                return;
+            }
+        }
+        try
+        {
+            if (TextRuns.At(await Renderer.GetTextAsync(page.Page), x, y) is { } run)
+            {
+                OpenEditor(page, run.ToEdit(), null);
+                return;
+            }
+            if (!await Renderer.IsScannedAsync(page.Page))
+            {
+                Status = Strings.EditNoText;
+                return;
+            }
+        }
+        catch (Exception ex) when (ex is ObjectDisposedException or PdfEngineException or OperationCanceledException)
+        {
+            return;
+        }
+        if (OcrOptions is not { } ocr)
+        {
+            Status = Strings.EditOcrUnavailable;
+            if (Ui is { } ui) await ui.ShowMessageAsync(Status);
+            return;
+        }
+        TextEdit? scan = null;
+        await RunAsync(Strings.EditReadingScan, async (_, token) =>
+        {
+            var recognized = await Renderer.RecognizeTextAsync(page.Page, ocr, token);
+            if (TextRuns.At(recognized, x, y, tolerance: 4) is not { } found)
+            {
+                Status = Strings.EditNoText;
+                return;
+            }
+            const double dpi = 150;
+            var bitmap = await Renderer.RenderAsync(page.Page, dpi, token);
+            var (paper, ink) = ScanColors.Sample(bitmap, found.Bounds, dpi / 72);
+            scan = found.ToEdit(isScan: true, paper) with { Color = ink, Font = StandardFont.Helvetica, Style = TextStyle.None };
+            Status = Strings.EditReviewOcr;
+        });
+        if (scan is not null && Tool == ViewerTool.EditText && Pages.Contains(page)) OpenEditor(page, scan, null);
+    }
+
+    private void OpenEditor(PageViewModel page, TextEdit edit, int? replace)
+    {
+        ClearSelection();
+        var editor = new TextEditorViewModel(this, page, edit, replace);
+        page.Editor = editor;
+        Editor = editor;
+    }
+
+    /// <summary>Finish in the editor: records the edit in the session (undoable), unless nothing changed.</summary>
+    internal void CommitTextEdit(TextEditorViewModel editor)
+    {
+        if (Editor != editor) return;
+        var edit = editor.Build();
+        CancelTextEdit();
+        if (editor.Replace is null && edit == editor.Start) return;
+        var index = Pages.IndexOf(editor.Page);
+        if (index < 0) return;
+        try
+        {
+            Session.ApplyTextEdit(index, edit, editor.Replace);
+            Status = edit.IsScan ? Strings.StatusScanEdited : Strings.StatusTextEdited;
+        }
+        catch (InvalidOperationException)
+        {
+            Status = Strings.EditRotatedPage;
+        }
+    }
+
+    public void CancelTextEdit()
+    {
+        if (Editor is not { } editor) return;
+        editor.Page.Editor = null;
+        Editor = null;
     }
 
     // ---------------------------------------------------------------- search
@@ -515,8 +727,41 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         if (cts.IsCancellationRequested || query != SearchText) return false;
         _hits = hits;
         _hitIndex = -1;
-        if (hits.Count == 0) SearchStatus = Strings.SearchNoHits;
+        SearchResults.Clear();
+        var first = 0;
+        foreach (var group in hits.GroupBy(h => h.Item1))
+        {
+            SearchResults.Add(new SearchResultItem(group.Key.Index, first, group.Count(), Snippet(group.Key, group.First().Item2)));
+            first += group.Count();
+        }
+        SearchStatus = hits.Count == 0 ? Strings.SearchNoHits : string.Format(CultureInfo.CurrentCulture, Strings.SearchHits, hits.Count, SearchResults.Count);
         return true;
+    }
+
+    /// <summary>The hit with some words around it, on one line.</summary>
+    private static string Snippet(PageViewModel page, TextRange hit)
+    {
+        if (page.Text is not { } text) return hit.Text;
+        var around = text.Range(Math.Max(0, hit.Start - 40), Math.Min(text.Length - 1, hit.End + 60)).Text;
+        return string.Join(' ', around.Split((char[])['\n', '\r', ' ', '\t'], StringSplitOptions.RemoveEmptyEntries));
+    }
+
+    /// <summary>A result in the search panel was picked: show its first hit.</summary>
+    public void ShowSearchResult(SearchResultItem result)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+        if (result.HitIndex >= _hits.Count) return;
+        _hitIndex = result.HitIndex - 1;
+        _ = FindAsync(+1);
+    }
+
+    /// <summary>Search panel: the search runs at once and lists every page with hits.</summary>
+    [RelayCommand]
+    private async Task SearchAsync()
+    {
+        if (SearchText.Trim().Length == 0) return;
+        ClearSearch();
+        if (await SearchAllAsync() && _hits.Count > 0) await FindAsync(+1);
     }
 
     [RelayCommand]
@@ -526,6 +771,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         var pages = _hits.Select(h => h.Page).Distinct().ToList();
         _hits = [];
         _hitIndex = -1;
+        SearchResults.Clear();
         SearchStatus = "";
         foreach (var page in pages) RefreshOverlays(page);
     }
@@ -691,7 +937,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
                 var files = await PdfConverter.ConvertToImagesAsync(_engine, pages, folder, baseName, progress, token);
                 Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusConvertedImages, files.Count, folder);
                 if (dialog.OpenWhenDone) ui.Reveal(folder);
-            });
+            }, window: true, detail: $"{FileName} → {folder}");
             return;
         }
         var (format, kind, extension) = target switch
@@ -704,11 +950,11 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         if (destination is null) return;
         await RunAsync(Strings.StatusConverting, async (progress, token) =>
         {
-            await PdfConverter.ConvertAsync(_engine, pages, format, destination, dialog.ExcelLayout.Value, progress, token);
+            await PdfConverter.ConvertAsync(_engine, pages, format, destination, dialog.ExcelLayout.Value, OcrOptions, progress, cancellationToken: token);
             Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusConverted, Path.GetFileName(destination));
             _owner.Log.Info($"Converted {pages.Count} page(s) of {FileName} to {format}.");
             if (dialog.OpenWhenDone) ui.Reveal(destination);
-        });
+        }, window: true, detail: $"{FileName} → {Path.GetFileName(destination)}");
     }
 
     // ---------------------------------------------------------------- protect
@@ -818,17 +1064,26 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     [RelayCommand]
     private void Presentation() => Ui?.ShowPresentation(this);
 
-    /// <summary>Runs a slow operation with busy state, progress and errors reported in the status bar and the log.</summary>
-    internal async Task RunAsync(string status, Func<IProgress<double>, CancellationToken, Task> work)
+    /// <summary>
+    /// Runs a slow operation with busy state, progress and errors reported in the status bar and the log; with
+    /// <paramref name="window"/> (conversions) also in a progress window with Cancel.
+    /// </summary>
+    internal async Task RunAsync(string status, Func<IProgress<double>, CancellationToken, Task> work, bool window = false, string? detail = null)
     {
         if (IsBusy) return;
         IsBusy = true;
         Status = status;
         Progress = 0;
         using var operation = _operation = new CancellationTokenSource();
+        var progressWindow = window ? new ProgressViewModel(status, detail ?? FileName, operation.Cancel) : null;
+        using var shown = progressWindow is not null ? Ui?.ShowProgress(progressWindow) : null;
         try
         {
-            await work(new Progress<double>(p => Progress = p), operation.Token);
+            await work(new Progress<double>(p =>
+            {
+                Progress = p;
+                progressWindow?.Report(p);
+            }), operation.Token);
         }
         catch (OperationCanceledException) when (operation.IsCancellationRequested)
         {

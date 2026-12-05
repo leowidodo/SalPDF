@@ -17,9 +17,10 @@
 //   font   : 4, index, style, nameLength, utf8 name bytes (padded to 4)  -- emitted before first use
 //   block  : 1, x0, y0, x1, y1                                            -- text block
 //   line   : 2, x0, y0, x1, y1
-//   char   : 3, codepoint, x0, y0, x1, y1, size, argb, fontIndex, flags
+//   char   : 3, codepoint, x0, y0, x1, y1, size, argb, fontIndex, flags, baselineY
 //   image  : 5, x0, y0, x1, y1, pixelWidth, pixelHeight                  -- with FZ_STEXT_PRESERVE_IMAGES
 //   vector : 6, x0, y0, x1, y1, flags, argb                              -- with FZ_STEXT_COLLECT_VECTORS
+// salpdf_ocr returns the same stream for the text Tesseract recognised in the rendered page.
 
 #include <mupdf/fitz.h>
 #include <mupdf/pdf.h>
@@ -35,7 +36,7 @@
 #define SAL_STORE_SIZE (64u << 20)
 #define SAL_MAX_FONTS 256
 
-enum { SAL_OK = 0, SAL_ERROR = 1, SAL_PASSWORD = 2, SAL_NOT_PDF = 3 };
+enum { SAL_OK = 0, SAL_ERROR = 1, SAL_PASSWORD = 2, SAL_NOT_PDF = 3, SAL_NO_FONT = 4 };
 enum { SAL_STYLE_BOLD = 1, SAL_STYLE_ITALIC = 2, SAL_STYLE_MONO = 4, SAL_STYLE_SERIF = 8 };
 
 typedef struct sal_doc
@@ -47,6 +48,10 @@ typedef struct sal_doc
 	unsigned long long import_key;
 	pdf_document *import_doc;
 	pdf_graft_map *import_map;
+	/* set by salpdf_abort (any thread) to stop a running OCR */
+	volatile int abort;
+	/* progress/abort of a running salpdf_render; salpdf_abort sets its abort flag */
+	fz_cookie cookie;
 	char error[512];
 } sal_doc;
 
@@ -298,6 +303,7 @@ SAL_API fz_pixmap *salpdf_render(sal_doc *d, int page_number, float dpi,
 	fz_var(page);
 	fz_var(dev);
 	fz_var(pix);
+	memset(&d->cookie, 0, sizeof d->cookie);
 	fz_try(ctx)
 	{
 		fz_matrix ctm = fz_scale(dpi / 72.0f, dpi / 72.0f);
@@ -307,8 +313,10 @@ SAL_API fz_pixmap *salpdf_render(sal_doc *d, int page_number, float dpi,
 		pix = fz_new_pixmap_with_bbox(ctx, fz_device_bgr(ctx), bbox, NULL, 0);
 		fz_clear_pixmap_with_value(ctx, pix, 255);
 		dev = fz_new_draw_device(ctx, ctm, pix);
-		fz_run_page(ctx, page, dev, fz_identity, NULL);
+		fz_run_page(ctx, page, dev, fz_identity, &d->cookie);
 		fz_close_device(ctx, dev);
+		if (d->cookie.abort)
+			fz_throw(ctx, FZ_ERROR_GENERIC, "cancelled");
 		*width = fz_pixmap_width(ctx, pix);
 		*height = fz_pixmap_height(ctx, pix);
 		*stride = (int)fz_pixmap_stride(ctx, pix);
@@ -337,9 +345,9 @@ SAL_API void salpdf_pixmap_drop(sal_doc *d, fz_pixmap *pix)
 /* ------------------------------------------------------------------------------------------------------------------ */
 /* structured text, images, vectors                                                                                   */
 
-static void put_rect(fz_context *ctx, fz_buffer *buf, int tag, fz_rect r)
+static void put_rect(fz_context *ctx, fz_buffer *buf, int tag, fz_rect r, float k)
 {
-	float v[4] = { r.x0, r.y0, r.x1, r.y1 };
+	float v[4] = { r.x0 * k, r.y0 * k, r.x1 * k, r.y1 * k };
 	fz_append_int32_le(ctx, buf, tag);
 	fz_append_data(ctx, buf, v, sizeof v);
 }
@@ -369,47 +377,52 @@ static int font_index(fz_context *ctx, fz_buffer *buf, fz_font **fonts, int *cou
 	return (*count)++;
 }
 
-static void put_blocks(fz_context *ctx, fz_buffer *buf, fz_stext_block *block, fz_font **fonts, int *font_count)
+/* k scales coordinates back to points (1 unless the page was run with a scaling matrix, as for OCR). */
+static void put_blocks(fz_context *ctx, fz_buffer *buf, fz_stext_block *block, fz_font **fonts, int *font_count, float k)
 {
 	for (; block; block = block->next)
 	{
 		if (block->type == FZ_STEXT_BLOCK_TEXT)
 		{
 			fz_stext_line *line;
-			put_rect(ctx, buf, 1, block->bbox);
+			put_rect(ctx, buf, 1, block->bbox, k);
 			for (line = block->u.t.first_line; line; line = line->next)
 			{
 				fz_stext_char *ch;
-				put_rect(ctx, buf, 2, line->bbox);
+				put_rect(ctx, buf, 2, line->bbox, k);
 				for (ch = line->first_char; ch; ch = ch->next)
 				{
 					int font = font_index(ctx, buf, fonts, font_count, ch->font);
 					fz_rect r = fz_rect_from_quad(ch->quad);
-					float v[5] = { r.x0, r.y0, r.x1, r.y1, ch->size };
+					float v[5] = { r.x0 * k, r.y0 * k, r.x1 * k, r.y1 * k, ch->size * k };
 					fz_append_int32_le(ctx, buf, 3);
 					fz_append_int32_le(ctx, buf, ch->c);
 					fz_append_data(ctx, buf, v, sizeof v);
 					fz_append_int32_le(ctx, buf, (int)ch->argb);
 					fz_append_int32_le(ctx, buf, font);
 					fz_append_int32_le(ctx, buf, ch->flags);
+					{
+						float baseline = ch->origin.y * k;
+						fz_append_data(ctx, buf, &baseline, sizeof baseline);
+					}
 				}
 			}
 		}
 		else if (block->type == FZ_STEXT_BLOCK_IMAGE)
 		{
-			put_rect(ctx, buf, 5, block->bbox);
+			put_rect(ctx, buf, 5, block->bbox, k);
 			fz_append_int32_le(ctx, buf, block->u.i.image ? block->u.i.image->w : 0);
 			fz_append_int32_le(ctx, buf, block->u.i.image ? block->u.i.image->h : 0);
 		}
 		else if (block->type == FZ_STEXT_BLOCK_VECTOR)
 		{
-			put_rect(ctx, buf, 6, block->bbox);
+			put_rect(ctx, buf, 6, block->bbox, k);
 			fz_append_int32_le(ctx, buf, (int)block->u.v.flags);
 			fz_append_int32_le(ctx, buf, (int)block->u.v.argb);
 		}
 		else if (block->type == FZ_STEXT_BLOCK_STRUCT && block->u.s.down)
 		{
-			put_blocks(ctx, buf, block->u.s.down->first_block, fonts, font_count);
+			put_blocks(ctx, buf, block->u.s.down->first_block, fonts, font_count, k);
 		}
 	}
 }
@@ -438,7 +451,7 @@ SAL_API fz_buffer *salpdf_stext(sal_doc *d, int page_number, int flags, unsigned
 		*page_height = bounds.y1 - bounds.y0;
 		text = fz_new_stext_page_from_page(ctx, page, &options);
 		buf = fz_new_buffer(ctx, 64 * 1024);
-		put_blocks(ctx, buf, text->first_block, fonts, &font_count);
+		put_blocks(ctx, buf, text->first_block, fonts, &font_count, 1);
 		*length = fz_buffer_storage(ctx, buf, data);
 	}
 	fz_always(ctx)
@@ -458,6 +471,77 @@ SAL_API fz_buffer *salpdf_stext(sal_doc *d, int page_number, int flags, unsigned
 SAL_API void salpdf_buffer_drop(sal_doc *d, fz_buffer *buf)
 {
 	fz_drop_buffer(d->ctx, buf);
+}
+
+static int ocr_progress(fz_context *ctx, void *arg, int percent)
+{
+	(void)ctx;
+	(void)percent;
+	return ((sal_doc *)arg)->abort ? 1 : 0;
+}
+
+/* Recognises the text of a page rendered at `dpi` with Tesseract (languages such as "ind+eng", traineddata files in
+   `datadir`) and returns it as a page record stream in points, like salpdf_stext. Fails when this build has no OCR.
+   salpdf_abort stops it. Free with salpdf_buffer_drop. */
+SAL_API fz_buffer *salpdf_ocr(sal_doc *d, int page_number, float dpi, const char *language, const char *datadir,
+	unsigned char **data, size_t *length, float *page_width, float *page_height)
+{
+	fz_context *ctx = d->ctx;
+	fz_page *page = NULL;
+	fz_stext_page *text = NULL;
+	fz_device *target = NULL, *ocr = NULL;
+	fz_buffer *buf = NULL;
+	fz_font *fonts[SAL_MAX_FONTS];
+	int font_count = 0;
+	fz_var(page);
+	fz_var(text);
+	fz_var(target);
+	fz_var(ocr);
+	fz_var(buf);
+	d->abort = 0;
+	fz_try(ctx)
+	{
+		fz_stext_options options = { 0 };
+		fz_matrix ctm = fz_scale(dpi / 72.0f, dpi / 72.0f);
+		fz_rect bounds;
+		page = fz_load_page(ctx, d->doc, page_number);
+		bounds = fz_bound_page(ctx, page);
+		*page_width = bounds.x1 - bounds.x0;
+		*page_height = bounds.y1 - bounds.y0;
+		text = fz_new_stext_page(ctx, fz_transform_rect(bounds, ctm));
+		target = fz_new_stext_device(ctx, text, &options);
+		ocr = fz_new_ocr_device(ctx, target, ctm, bounds, 1, language, datadir, ocr_progress, d);
+		fz_run_page(ctx, page, ocr, ctm, NULL);
+		fz_close_device(ctx, ocr);
+		fz_close_device(ctx, target);
+		buf = fz_new_buffer(ctx, 16 * 1024);
+		put_blocks(ctx, buf, text->first_block, fonts, &font_count, 72.0f / dpi);
+		*length = fz_buffer_storage(ctx, buf, data);
+	}
+	fz_always(ctx)
+	{
+		fz_drop_device(ctx, ocr);
+		fz_drop_device(ctx, target);
+		fz_drop_stext_page(ctx, text);
+		fz_drop_page(ctx, page);
+	}
+	fz_catch(ctx)
+	{
+		fz_drop_buffer(ctx, buf);
+		sal_set_error(d, d->abort ? "cancelled" : fz_caught_message(ctx));
+		return NULL;
+	}
+	return buf;
+}
+
+/* Asks a running salpdf_ocr or salpdf_render on this document to stop. Safe to call from another thread. */
+SAL_API void salpdf_abort(sal_doc *d)
+{
+	if (d)
+	{
+		d->abort = 1;
+		d->cookie.abort = 1;
+	}
 }
 
 /* Constants of this MuPDF build, so the managed side never hard-codes them. */
@@ -537,27 +621,88 @@ SAL_API int salpdf_move_page(sal_doc *d, int from, int to)
 	return result;
 }
 
-/* Decrypted PDF snapshot of the whole document, used to import its pages into another document. */
+/* A new PDF with the pages of a non-PDF document (an image, a multi-page TIFF, ...), drawn through the PDF device so
+   images keep their compressed data where MuPDF can pass it through. */
+static pdf_document *convert_to_pdf(fz_context *ctx, fz_document *src)
+{
+	pdf_document *pdf = pdf_create_document(ctx);
+	fz_page *page = NULL;
+	fz_device *dev = NULL;
+	pdf_obj *resources = NULL, *page_obj = NULL;
+	fz_buffer *contents = NULL;
+	fz_var(page);
+	fz_var(dev);
+	fz_var(resources);
+	fz_var(page_obj);
+	fz_var(contents);
+	fz_try(ctx)
+	{
+		int i, n = fz_count_pages(ctx, src);
+		for (i = 0; i < n; i++)
+		{
+			fz_rect box;
+			page = fz_load_page(ctx, src, i);
+			box = fz_bound_page(ctx, page);
+			dev = pdf_page_write(ctx, pdf, box, &resources, &contents);
+			fz_run_page(ctx, page, dev, fz_identity, NULL);
+			fz_close_device(ctx, dev);
+			fz_drop_device(ctx, dev);
+			dev = NULL;
+			page_obj = pdf_add_page(ctx, pdf, box, 0, resources, contents);
+			pdf_insert_page(ctx, pdf, -1, page_obj);
+			pdf_drop_obj(ctx, page_obj);
+			page_obj = NULL;
+			pdf_drop_obj(ctx, resources);
+			resources = NULL;
+			fz_drop_buffer(ctx, contents);
+			contents = NULL;
+			fz_drop_page(ctx, page);
+			page = NULL;
+		}
+	}
+	fz_always(ctx)
+	{
+		fz_drop_device(ctx, dev);
+		pdf_drop_obj(ctx, page_obj);
+		pdf_drop_obj(ctx, resources);
+		fz_drop_buffer(ctx, contents);
+		fz_drop_page(ctx, page);
+	}
+	fz_catch(ctx)
+	{
+		pdf_drop_document(ctx, pdf);
+		fz_rethrow(ctx);
+	}
+	return pdf;
+}
+
+/* Decrypted PDF snapshot of the whole document, used to import its pages into another document. A non-PDF document
+   (an image) is converted to PDF first. */
 SAL_API fz_buffer *salpdf_snapshot(sal_doc *d, unsigned char **data, size_t *length)
 {
 	fz_context *ctx = d->ctx;
 	fz_buffer *buf = NULL;
 	fz_output *out = NULL;
-	if (!sal_require_pdf(d)) return NULL;
+	pdf_document *converted = NULL;
 	fz_var(buf);
 	fz_var(out);
+	fz_var(converted);
 	fz_try(ctx)
 	{
 		pdf_write_options options = pdf_default_write_options;
+		pdf_document *pdf = d->pdf ? d->pdf : (converted = convert_to_pdf(ctx, d->doc));
 		options.do_encrypt = PDF_ENCRYPT_NONE;
 		buf = fz_new_buffer(ctx, 64 * 1024);
 		out = fz_new_output_with_buffer(ctx, buf);
-		pdf_write_document(ctx, d->pdf, out, &options);
+		pdf_write_document(ctx, pdf, out, &options);
 		fz_close_output(ctx, out);
 		*length = fz_buffer_storage(ctx, buf, data);
 	}
 	fz_always(ctx)
+	{
 		fz_drop_output(ctx, out);
+		pdf_drop_document(ctx, converted);
+	}
 	fz_catch(ctx)
 	{
 		fz_drop_buffer(ctx, buf);
@@ -637,75 +782,45 @@ static fz_buffer *ascii_buffer(fz_context *ctx, const char *s)
 	return buf;
 }
 
-/* Appends text (UTF-8, rendered with Helvetica/WinAnsi; unsupported characters become '?'). (x, y) is the start of the
-   baseline in points from the top-left corner of the page as displayed; the text is turned `rotation` degrees clockwise
-   around that point. The existing content is wrapped in q/Q so its graphics state cannot leak. */
-SAL_API int salpdf_add_text(sal_doc *d, int page_number, const char *text_utf8, float x, float y, float size,
-	float r, float g, float b, float opacity, float rotation)
+/* The 12 standard Latin faces: family 0 Helvetica, 1 Times, 2 Courier; style SAL_STYLE_BOLD / SAL_STYLE_ITALIC. */
+static const char *base14_face(int family, int style)
 {
-	fz_context *ctx = d->ctx;
-	pdf_page *page = NULL;
-	pdf_obj *font = NULL, *gs = NULL, *array = NULL, *prefix = NULL, *suffix = NULL;
-	fz_buffer *ops = NULL, *tmp = NULL;
-	int result = SAL_OK;
-	if (!sal_require_pdf(d)) return SAL_NOT_PDF;
-	fz_var(page); fz_var(font); fz_var(gs); fz_var(array); fz_var(prefix); fz_var(suffix); fz_var(ops); fz_var(tmp);
+	static const char *const faces[3][4] = {
+		{ "Helvetica", "Helvetica-Bold", "Helvetica-Oblique", "Helvetica-BoldOblique" },
+		{ "Times-Roman", "Times-Bold", "Times-Italic", "Times-BoldItalic" },
+		{ "Courier", "Courier-Bold", "Courier-Oblique", "Courier-BoldOblique" },
+	};
+	if (family < 0 || family > 2) family = 0;
+	return faces[family][((style & SAL_STYLE_BOLD) ? 1 : 0) + ((style & SAL_STYLE_ITALIC) ? 2 : 0)];
+}
+
+/* The page's resources, made a direct entry of the page so additions are found there. */
+static pdf_obj *page_resources(fz_context *ctx, pdf_obj *page_obj)
+{
+	pdf_obj *resources = pdf_dict_get_inheritable(ctx, page_obj, PDF_NAME(Resources));
+	if (resources)
+	{
+		pdf_dict_put(ctx, page_obj, PDF_NAME(Resources), resources);
+		return resources;
+	}
+	return pdf_dict_put_dict(ctx, page_obj, PDF_NAME(Resources), 4);
+}
+
+/* Wraps the existing content in q/Q, so its graphics state cannot leak, and appends `ops` in a fresh state. */
+static void append_content(fz_context *ctx, pdf_document *doc, pdf_obj *page_obj, fz_buffer *ops)
+{
+	pdf_obj *prefix = NULL, *suffix = NULL, *array = NULL;
+	fz_buffer *head = NULL, *tail = NULL;
+	fz_var(prefix); fz_var(suffix); fz_var(array); fz_var(head); fz_var(tail);
 	fz_try(ctx)
 	{
-		pdf_document *doc = d->pdf;
-		pdf_obj *page_obj = pdf_lookup_page_obj(ctx, doc, page_number);
-		pdf_obj *resources, *contents;
-		fz_rect mediabox;
-		fz_matrix ctm, tm;
-		float c = cosf(rotation * FZ_PI / 180), sn = sinf(rotation * FZ_PI / 180);
-		char font_name[32], gs_name[32];
-		const char *s = text_utf8;
-
-		page = pdf_load_page(ctx, doc, page_number);
-		pdf_page_transform(ctx, page, &mediabox, &ctm);
-		/* Text space (y up) -> displayed page (y down, rotated clockwise) -> PDF user space. */
-		tm = fz_concat(fz_make_matrix(c, sn, sn, -c, x, y), fz_invert_matrix(ctm));
-
-		resources = pdf_dict_get_inheritable(ctx, page_obj, PDF_NAME(Resources));
-		if (resources)
-			pdf_dict_put(ctx, page_obj, PDF_NAME(Resources), resources);
-		else
-			resources = pdf_dict_put_dict(ctx, page_obj, PDF_NAME(Resources), 4);
-
-		font = pdf_add_new_dict(ctx, doc, 4);
-		pdf_dict_put(ctx, font, PDF_NAME(Type), PDF_NAME(Font));
-		pdf_dict_put(ctx, font, PDF_NAME(Subtype), PDF_NAME(Type1));
-		pdf_dict_put_name(ctx, font, PDF_NAME(BaseFont), "Helvetica");
-		pdf_dict_put(ctx, font, PDF_NAME(Encoding), PDF_NAME(WinAnsiEncoding));
-		unique_name(ctx, sub_dict(ctx, resources, PDF_NAME(Font)), "SalF", font_name, sizeof font_name);
-		pdf_dict_puts(ctx, sub_dict(ctx, resources, PDF_NAME(Font)), font_name, font);
-
-		gs = pdf_new_dict(ctx, doc, 2);
-		pdf_dict_put_real(ctx, gs, PDF_NAME(ca), opacity);
-		pdf_dict_put_real(ctx, gs, PDF_NAME(CA), opacity);
-		unique_name(ctx, sub_dict(ctx, resources, PDF_NAME(ExtGState)), "SalGS", gs_name, sizeof gs_name);
-		pdf_dict_puts(ctx, sub_dict(ctx, resources, PDF_NAME(ExtGState)), gs_name, gs);
-
-		ops = fz_new_buffer(ctx, 256);
-		fz_append_printf(ctx, ops, "Q q /%s gs %g %g %g rg BT /%s %g Tf %g %g %g %g %g %g Tm (", gs_name, r, g, b, font_name,
-			size, tm.a, tm.b, tm.c, tm.d, tm.e, tm.f);
-		while (*s)
-		{
-			int rune, c;
-			s += fz_chartorune(&rune, s);
-			c = fz_windows_1252_from_unicode(rune);
-			if (c < 0) c = '?';
-			if (c == '(' || c == ')' || c == '\\') fz_append_printf(ctx, ops, "\\%c", c);
-			else if (c >= 32 && c < 127) fz_append_byte(ctx, ops, c);
-			else fz_append_printf(ctx, ops, "\\%03o", c);
-		}
-		fz_append_string(ctx, ops, ") Tj ET Q\n");
-
-		tmp = ascii_buffer(ctx, "q\n");
-		prefix = pdf_add_stream(ctx, doc, tmp, NULL, 0);
-		suffix = pdf_add_stream(ctx, doc, ops, NULL, 0);
-
-		contents = pdf_dict_get(ctx, page_obj, PDF_NAME(Contents));
+		pdf_obj *contents = pdf_dict_get(ctx, page_obj, PDF_NAME(Contents));
+		head = ascii_buffer(ctx, "q\n");
+		tail = ascii_buffer(ctx, "Q q\n");
+		fz_append_buffer(ctx, tail, ops);
+		fz_append_string(ctx, tail, "\nQ\n");
+		prefix = pdf_add_stream(ctx, doc, head, NULL, 0);
+		suffix = pdf_add_stream(ctx, doc, tail, NULL, 0);
 		array = pdf_new_array(ctx, doc, 4);
 		pdf_array_push(ctx, array, prefix);
 		if (pdf_is_array(ctx, contents))
@@ -720,9 +835,92 @@ SAL_API int salpdf_add_text(sal_doc *d, int page_number, const char *text_utf8, 
 	}
 	fz_always(ctx)
 	{
-		pdf_drop_obj(ctx, font); pdf_drop_obj(ctx, gs); pdf_drop_obj(ctx, array);
-		pdf_drop_obj(ctx, prefix); pdf_drop_obj(ctx, suffix);
-		fz_drop_buffer(ctx, ops); fz_drop_buffer(ctx, tmp);
+		pdf_drop_obj(ctx, prefix); pdf_drop_obj(ctx, suffix); pdf_drop_obj(ctx, array);
+		fz_drop_buffer(ctx, head); fz_drop_buffer(ctx, tail);
+	}
+	fz_catch(ctx)
+		fz_rethrow(ctx);
+}
+
+/* WinAnsi code for a character in a standard face: close equivalents for common characters WinAnsi lacks (Word's
+   non-breaking hyphen in dates, special spaces, the minus sign), '?' for the rest. */
+static int winansi_code(int rune)
+{
+	int ch = fz_windows_1252_from_unicode(rune);
+	if (ch >= 0) return ch;
+	switch (rune)
+	{
+	case 0x2010: case 0x2011: case 0x2012: case 0x2212: case 0x2043: return '-';
+	case 0x2007: case 0x2008: case 0x2009: case 0x200A: case 0x202F: case 0x205F: case 0x2002: case 0x2003: return ' ';
+	case 0x2044: case 0x2215: return '/';
+	case 0x2236: return ':';
+	default: return '?';
+	}
+}
+
+/* Appends text (UTF-8, set in a standard face with WinAnsi encoding, see winansi_code). (x, y) is the
+   start of the baseline in points from the top-left corner of the page as displayed; the text is turned `rotation`
+   degrees clockwise around that point. */
+SAL_API int salpdf_add_text_styled(sal_doc *d, int page_number, const char *text_utf8, float x, float y, float size,
+	float r, float g, float b, float opacity, float rotation, int family, int style)
+{
+	fz_context *ctx = d->ctx;
+	pdf_page *page = NULL;
+	pdf_obj *font = NULL, *gs = NULL;
+	fz_buffer *ops = NULL;
+	int result = SAL_OK;
+	if (!sal_require_pdf(d)) return SAL_NOT_PDF;
+	fz_var(page); fz_var(font); fz_var(gs); fz_var(ops);
+	fz_try(ctx)
+	{
+		pdf_document *doc = d->pdf;
+		pdf_obj *page_obj = pdf_lookup_page_obj(ctx, doc, page_number);
+		pdf_obj *resources;
+		fz_rect mediabox;
+		fz_matrix ctm, tm;
+		float c = cosf(rotation * FZ_PI / 180), sn = sinf(rotation * FZ_PI / 180);
+		char font_name[32], gs_name[32];
+		const char *s = text_utf8;
+
+		page = pdf_load_page(ctx, doc, page_number);
+		pdf_page_transform(ctx, page, &mediabox, &ctm);
+		/* Text space (y up) -> displayed page (y down, rotated clockwise) -> PDF user space. */
+		tm = fz_concat(fz_make_matrix(c, sn, sn, -c, x, y), fz_invert_matrix(ctm));
+		resources = page_resources(ctx, page_obj);
+
+		font = pdf_add_new_dict(ctx, doc, 4);
+		pdf_dict_put(ctx, font, PDF_NAME(Type), PDF_NAME(Font));
+		pdf_dict_put(ctx, font, PDF_NAME(Subtype), PDF_NAME(Type1));
+		pdf_dict_put_name(ctx, font, PDF_NAME(BaseFont), base14_face(family, style));
+		pdf_dict_put(ctx, font, PDF_NAME(Encoding), PDF_NAME(WinAnsiEncoding));
+		unique_name(ctx, sub_dict(ctx, resources, PDF_NAME(Font)), "SalF", font_name, sizeof font_name);
+		pdf_dict_puts(ctx, sub_dict(ctx, resources, PDF_NAME(Font)), font_name, font);
+
+		gs = pdf_new_dict(ctx, doc, 2);
+		pdf_dict_put_real(ctx, gs, PDF_NAME(ca), opacity);
+		pdf_dict_put_real(ctx, gs, PDF_NAME(CA), opacity);
+		unique_name(ctx, sub_dict(ctx, resources, PDF_NAME(ExtGState)), "SalGS", gs_name, sizeof gs_name);
+		pdf_dict_puts(ctx, sub_dict(ctx, resources, PDF_NAME(ExtGState)), gs_name, gs);
+
+		ops = fz_new_buffer(ctx, 256);
+		fz_append_printf(ctx, ops, "/%s gs %g %g %g rg BT /%s %g Tf %g %g %g %g %g %g Tm (", gs_name, r, g, b, font_name,
+			size, tm.a, tm.b, tm.c, tm.d, tm.e, tm.f);
+		while (*s)
+		{
+			int rune, ch;
+			s += fz_chartorune(&rune, s);
+			ch = winansi_code(rune);
+			if (ch == '(' || ch == ')' || ch == '\\') fz_append_printf(ctx, ops, "\\%c", ch);
+			else if (ch >= 32 && ch < 127) fz_append_byte(ctx, ops, ch);
+			else fz_append_printf(ctx, ops, "\\%03o", ch);
+		}
+		fz_append_string(ctx, ops, ") Tj ET");
+		append_content(ctx, doc, page_obj, ops);
+	}
+	fz_always(ctx)
+	{
+		pdf_drop_obj(ctx, font); pdf_drop_obj(ctx, gs);
+		fz_drop_buffer(ctx, ops);
 		fz_drop_page(ctx, (fz_page *)page);
 	}
 	fz_catch(ctx)
@@ -730,11 +928,48 @@ SAL_API int salpdf_add_text(sal_doc *d, int page_number, const char *text_utf8, 
 	return result;
 }
 
-/* Width in points of text_utf8 set in Helvetica at `size` (style: SAL_STYLE_BOLD / SAL_STYLE_ITALIC select the
-   Bold / Oblique / BoldOblique face), measured exactly as salpdf_add_text writes regular text. */
-SAL_API int salpdf_text_width(sal_doc *d, const char *text_utf8, float size, int style, float *width)
+/* Helvetica text; see salpdf_add_text_styled. */
+SAL_API int salpdf_add_text(sal_doc *d, int page_number, const char *text_utf8, float x, float y, float size,
+	float r, float g, float b, float opacity, float rotation)
 {
-	static const char *const faces[] = { "Helvetica", "Helvetica-Bold", "Helvetica-Oblique", "Helvetica-BoldOblique" };
+	return salpdf_add_text_styled(d, page_number, text_utf8, x, y, size, r, g, b, opacity, rotation, 0, 0);
+}
+
+/* Fills a rectangle (points, top-left origin of the page as displayed) with an opaque colour. */
+SAL_API int salpdf_add_rect(sal_doc *d, int page_number, float x0, float y0, float x1, float y1, float r, float g, float b)
+{
+	fz_context *ctx = d->ctx;
+	pdf_page *page = NULL;
+	fz_buffer *ops = NULL;
+	int result = SAL_OK;
+	if (!sal_require_pdf(d)) return SAL_NOT_PDF;
+	fz_var(page); fz_var(ops);
+	fz_try(ctx)
+	{
+		fz_rect mediabox, area;
+		fz_matrix ctm;
+		page = pdf_load_page(ctx, d->pdf, page_number);
+		pdf_page_transform(ctx, page, &mediabox, &ctm);
+		area = fz_transform_rect(fz_make_rect(x0, y0, x1, y1), fz_invert_matrix(ctm));
+		ops = fz_new_buffer(ctx, 128);
+		fz_append_printf(ctx, ops, "%g %g %g rg %g %g %g %g re f", r, g, b,
+			area.x0, area.y0, area.x1 - area.x0, area.y1 - area.y0);
+		append_content(ctx, d->pdf, pdf_lookup_page_obj(ctx, d->pdf, page_number), ops);
+	}
+	fz_always(ctx)
+	{
+		fz_drop_buffer(ctx, ops);
+		fz_drop_page(ctx, (fz_page *)page);
+	}
+	fz_catch(ctx)
+		result = sal_fail(d);
+	return result;
+}
+
+/* Width in points of text_utf8 set in the standard face (family, style) at `size`, measured exactly as
+   salpdf_add_text_styled writes it. */
+SAL_API int salpdf_text_width_styled(sal_doc *d, const char *text_utf8, float size, int family, int style, float *width)
+{
 	fz_context *ctx = d->ctx;
 	fz_font *font = NULL;
 	int result = SAL_OK;
@@ -743,18 +978,345 @@ SAL_API int salpdf_text_width(sal_doc *d, const char *text_utf8, float size, int
 	{
 		const char *s = text_utf8;
 		float w = 0;
-		font = fz_new_base14_font(ctx, faces[((style & SAL_STYLE_BOLD) ? 1 : 0) + ((style & SAL_STYLE_ITALIC) ? 2 : 0)]);
+		font = fz_new_base14_font(ctx, base14_face(family, style));
 		while (*s)
 		{
 			int rune;
 			s += fz_chartorune(&rune, s);
-			if (fz_windows_1252_from_unicode(rune) < 0) rune = '?';
+			rune = fz_unicode_from_windows_1252[winansi_code(rune) & 0xFF];
 			w += fz_advance_glyph(ctx, font, fz_encode_character(ctx, font, rune), 0);
 		}
 		*width = w * size;
 	}
 	fz_always(ctx)
 		fz_drop_font(ctx, font);
+	fz_catch(ctx)
+		result = sal_fail(d);
+	return result;
+}
+
+/* Helvetica width; see salpdf_text_width_styled. */
+SAL_API int salpdf_text_width(sal_doc *d, const char *text_utf8, float size, int style, float *width)
+{
+	return salpdf_text_width_styled(d, text_utf8, size, 0, style, width);
+}
+
+/* ------------------------------------------------------------------------------------------------------------------ */
+/* text in the page's own fonts                                                                                       */
+
+#define SAL_MAX_SET_FONTS 64
+
+/* An embedded font of a page and the glyph its text uses for each character. */
+typedef struct
+{
+	fz_font *font;
+	int count, cap;
+	int *ucs;
+	int *gid;
+} sal_font_map;
+
+typedef struct
+{
+	int count;
+	sal_font_map fonts[SAL_MAX_SET_FONTS];
+} sal_fontset;
+
+typedef struct
+{
+	fz_device super;
+	sal_fontset *set;
+} sal_font_device;
+
+/* Fonts that can be embedded again: real font programs, not substitutes, not Type 3, not the built-in standard faces. */
+static int reusable_font(fz_context *ctx, fz_font *font)
+{
+	unsigned char *data;
+	int size;
+	if (!font || !font->buffer || !fz_font_ft_face(ctx, font) || font->flags.ft_substitute) return 0;
+	fz_buffer_storage(ctx, font->buffer, &data);
+	return fz_lookup_base14_font(ctx, pdf_clean_font_name(fz_font_name(ctx, font)), &size) != data;
+}
+
+static int map_glyph(const sal_font_map *map, int ucs)
+{
+	int i;
+	for (i = 0; i < map->count; i++)
+		if (map->ucs[i] == ucs) return map->gid[i];
+	return -1;
+}
+
+static void collect_text(fz_context *ctx, sal_fontset *set, const fz_text *text)
+{
+	const fz_text_span *span;
+	for (span = text->head; span; span = span->next)
+	{
+		sal_font_map *map = NULL;
+		int i;
+		if (span->wmode || !reusable_font(ctx, span->font)) continue;
+		for (i = 0; i < set->count; i++)
+			if (set->fonts[i].font == span->font) map = &set->fonts[i];
+		if (!map)
+		{
+			if (set->count >= SAL_MAX_SET_FONTS) continue;
+			map = &set->fonts[set->count++];
+			map->font = fz_keep_font(ctx, span->font);
+		}
+		for (i = 0; i < span->len; i++)
+		{
+			const fz_text_item *item = &span->items[i];
+			if (item->ucs <= 0 || item->gid <= 0 || map_glyph(map, item->ucs) >= 0) continue;
+			if (map->count == map->cap)
+			{
+				int cap = map->cap ? map->cap * 2 : 64;
+				map->ucs = fz_realloc_array(ctx, map->ucs, cap, int);
+				map->gid = fz_realloc_array(ctx, map->gid, cap, int);
+				map->cap = cap;
+			}
+			map->ucs[map->count] = item->ucs;
+			map->gid[map->count] = item->gid;
+			map->count++;
+		}
+	}
+}
+
+static void font_fill_text(fz_context *ctx, fz_device *dev, const fz_text *text, fz_matrix ctm, fz_colorspace *cs,
+	const float *color, float alpha, fz_color_params cp)
+{
+	(void)ctm; (void)cs; (void)color; (void)alpha; (void)cp;
+	collect_text(ctx, ((sal_font_device *)dev)->set, text);
+}
+
+static void font_stroke_text(fz_context *ctx, fz_device *dev, const fz_text *text, const fz_stroke_state *stroke,
+	fz_matrix ctm, fz_colorspace *cs, const float *color, float alpha, fz_color_params cp)
+{
+	(void)stroke; (void)ctm; (void)cs; (void)color; (void)alpha; (void)cp;
+	collect_text(ctx, ((sal_font_device *)dev)->set, text);
+}
+
+static void font_clip_text(fz_context *ctx, fz_device *dev, const fz_text *text, fz_matrix ctm, fz_rect scissor)
+{
+	(void)ctm; (void)scissor;
+	collect_text(ctx, ((sal_font_device *)dev)->set, text);
+}
+
+/* The embedded fonts of a page's text and the characters each one has on the page. Free with salpdf_fontset_drop. */
+SAL_API sal_fontset *salpdf_page_fonts(sal_doc *d, int page_number)
+{
+	fz_context *ctx = d->ctx;
+	fz_page *page = NULL;
+	sal_font_device *dev = NULL;
+	sal_fontset *set = NULL;
+	fz_var(page); fz_var(dev); fz_var(set);
+	fz_try(ctx)
+	{
+		set = fz_malloc_struct(ctx, sal_fontset);
+		page = fz_load_page(ctx, d->doc, page_number);
+		dev = fz_new_derived_device(ctx, sal_font_device);
+		dev->set = set;
+		dev->super.fill_text = font_fill_text;
+		dev->super.stroke_text = font_stroke_text;
+		dev->super.clip_text = font_clip_text;
+		fz_run_page(ctx, page, &dev->super, fz_identity, NULL);
+		fz_close_device(ctx, &dev->super);
+	}
+	fz_always(ctx)
+	{
+		fz_drop_device(ctx, &dev->super);
+		fz_drop_page(ctx, page);
+	}
+	fz_catch(ctx)
+	{
+		if (set)
+		{
+			int i;
+			for (i = 0; i < set->count; i++)
+			{
+				fz_drop_font(ctx, set->fonts[i].font);
+				fz_free(ctx, set->fonts[i].ucs);
+				fz_free(ctx, set->fonts[i].gid);
+			}
+			fz_free(ctx, set);
+		}
+		sal_set_error(d, fz_caught_message(ctx));
+		return NULL;
+	}
+	return set;
+}
+
+SAL_API void salpdf_fontset_drop(sal_doc *d, sal_fontset *set)
+{
+	int i;
+	if (!set) return;
+	for (i = 0; i < set->count; i++)
+	{
+		fz_drop_font(d->ctx, set->fonts[i].font);
+		fz_free(d->ctx, set->fonts[i].ucs);
+		fz_free(d->ctx, set->fonts[i].gid);
+	}
+	fz_free(d->ctx, set);
+}
+
+/* A font name without a subset tag ("ABCDEF+Calibri" -> "Calibri"). */
+static const char *untagged(const char *name)
+{
+	int i;
+	for (i = 0; i < 6; i++)
+		if (name[i] < 'A' || name[i] > 'Z') return name;
+	return name[6] == '+' ? name + 7 : name;
+}
+
+/* The font named `name` (as salpdf_stext reports it, with or without its subset tag) that has a glyph on the page for every character of `text`
+   (spaces may be missing: they are then left as gaps of a quarter em). NULL when there is none. */
+static const sal_font_map *font_for_text(fz_context *ctx, const sal_fontset *set, const char *name, const char *text)
+{
+	int i;
+	for (i = 0; i < set->count; i++)
+	{
+		const sal_font_map *map = &set->fonts[i];
+		const char *s = text;
+		int ok = 1;
+		if (strcmp(untagged(fz_font_name(ctx, map->font)), untagged(name)) != 0) continue;
+		while (*s && ok)
+		{
+			int rune;
+			s += fz_chartorune(&rune, s);
+			if (rune != ' ' && map_glyph(map, rune) < 0) ok = 0;
+		}
+		if (ok) return map;
+	}
+	return NULL;
+}
+
+#define SAL_GAP_SPACE 0.25f
+
+/* Width in points of `text` at `size` in the page font `name`; SAL_NO_FONT when that font lacks a character. */
+SAL_API int salpdf_font_text_width(sal_doc *d, sal_fontset *set, const char *name, const char *text_utf8, float size, float *width)
+{
+	fz_context *ctx = d->ctx;
+	int result = SAL_OK;
+	fz_try(ctx)
+	{
+		const sal_font_map *map = font_for_text(ctx, set, name, text_utf8);
+		const char *s = text_utf8;
+		float w = 0;
+		if (!map)
+			result = SAL_NO_FONT;
+		else
+		{
+			while (*s)
+			{
+				int rune, gid;
+				s += fz_chartorune(&rune, s);
+				gid = map_glyph(map, rune);
+				w += gid < 0 ? SAL_GAP_SPACE : fz_advance_glyph(ctx, map->font, gid, 0);
+			}
+			*width = w * size;
+		}
+	}
+	fz_catch(ctx)
+		result = sal_fail(d);
+	return result;
+}
+
+/* Like salpdf_add_text_styled (opaque, not rotated) in the page font `name` from `set`, embedded again as a Type 0
+   font with the glyphs the page used. SAL_NO_FONT, writing nothing, when that font lacks a character of the text. */
+SAL_API int salpdf_add_text_font(sal_doc *d, int page_number, sal_fontset *set, const char *name, const char *text_utf8,
+	float x, float y, float size, float r, float g, float b)
+{
+	fz_context *ctx = d->ctx;
+	pdf_page *page = NULL;
+	pdf_obj *shared = NULL, *font = NULL, *descendants = NULL, *to_unicode = NULL;
+	fz_buffer *ops = NULL, *cmap = NULL;
+	int result = SAL_OK;
+	if (!sal_require_pdf(d)) return SAL_NOT_PDF;
+	fz_var(page); fz_var(shared); fz_var(font); fz_var(descendants); fz_var(to_unicode); fz_var(ops); fz_var(cmap);
+	fz_try(ctx)
+	{
+		pdf_document *doc = d->pdf;
+		const sal_font_map *map = font_for_text(ctx, set, name, text_utf8);
+		pdf_obj *page_obj, *resources;
+		fz_rect mediabox;
+		fz_matrix ctm, tm;
+		char font_name[32];
+		const char *s = text_utf8;
+		int i, open = 0;
+		if (!map)
+		{
+			result = SAL_NO_FONT;
+			break;
+		}
+		page_obj = pdf_lookup_page_obj(ctx, doc, page_number);
+		page = pdf_load_page(ctx, doc, page_number);
+		pdf_page_transform(ctx, page, &mediabox, &ctm);
+		tm = fz_concat(fz_make_matrix(1, 0, 0, -1, x, y), fz_invert_matrix(ctm));
+		resources = page_resources(ctx, page_obj);
+
+		/* The font program is embedded once per document (MuPDF keeps it as a resource); this page gets its own
+		   Type 0 font over it whose ToUnicode maps exactly the glyphs the page used, so the new text can be found,
+		   selected and copied like the original. */
+		shared = pdf_add_cid_font(ctx, doc, map->font);
+		font = pdf_add_new_dict(ctx, doc, 6);
+		pdf_dict_put(ctx, font, PDF_NAME(Type), PDF_NAME(Font));
+		pdf_dict_put(ctx, font, PDF_NAME(Subtype), PDF_NAME(Type0));
+		pdf_dict_put(ctx, font, PDF_NAME(BaseFont), pdf_dict_get(ctx, shared, PDF_NAME(BaseFont)));
+		pdf_dict_put(ctx, font, PDF_NAME(Encoding), PDF_NAME(Identity_H));
+		descendants = pdf_new_array(ctx, doc, 1);
+		pdf_array_push(ctx, descendants, pdf_array_get(ctx, pdf_dict_get(ctx, shared, PDF_NAME(DescendantFonts)), 0));
+		pdf_dict_put(ctx, font, PDF_NAME(DescendantFonts), descendants);
+		cmap = fz_new_buffer(ctx, 256 + map->count * 16);
+		fz_append_string(ctx, cmap, "/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n"
+			"/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n/CMapName /Adobe-Identity-UCS def\n"
+			"/CMapType 2 def\n1 begincodespacerange\n<0000> <FFFF>\nendcodespacerange\n");
+		for (i = 0; i < map->count; i += 100)
+		{
+			int j, n = fz_mini(100, map->count - i);
+			fz_append_printf(ctx, cmap, "%d beginbfchar\n", n);
+			for (j = i; j < i + n; j++)
+			{
+				int u = map->ucs[j];
+				if (u > 0xFFFF)
+					fz_append_printf(ctx, cmap, "<%04x> <%04x%04x>\n", map->gid[j],
+						0xD800 + ((u - 0x10000) >> 10), 0xDC00 + ((u - 0x10000) & 0x3FF));
+				else
+					fz_append_printf(ctx, cmap, "<%04x> <%04x>\n", map->gid[j], u);
+			}
+			fz_append_string(ctx, cmap, "endbfchar\n");
+		}
+		fz_append_string(ctx, cmap, "endcmap\nCMapName currentdict /CMap defineresource pop\nend\nend\n");
+		to_unicode = pdf_add_stream(ctx, doc, cmap, NULL, 0);
+		pdf_dict_put(ctx, font, PDF_NAME(ToUnicode), to_unicode);
+		unique_name(ctx, sub_dict(ctx, resources, PDF_NAME(Font)), "SalP", font_name, sizeof font_name);
+		pdf_dict_puts(ctx, sub_dict(ctx, resources, PDF_NAME(Font)), font_name, font);
+
+		ops = fz_new_buffer(ctx, 256);
+		fz_append_printf(ctx, ops, "%g %g %g rg BT /%s %g Tf %g %g %g %g %g %g Tm [", r, g, b, font_name, size,
+			tm.a, tm.b, tm.c, tm.d, tm.e, tm.f);
+		while (*s)
+		{
+			int rune, gid;
+			s += fz_chartorune(&rune, s);
+			gid = map_glyph(map, rune);
+			if (gid < 0)
+			{
+				if (open) fz_append_byte(ctx, ops, '>');
+				fz_append_printf(ctx, ops, " %g ", -SAL_GAP_SPACE * 1000);
+				open = 0;
+				continue;
+			}
+			if (!open) fz_append_byte(ctx, ops, '<');
+			fz_append_printf(ctx, ops, "%04x", gid);
+			open = 1;
+		}
+		if (open) fz_append_byte(ctx, ops, '>');
+		fz_append_string(ctx, ops, "] TJ ET");
+		append_content(ctx, doc, page_obj, ops);
+	}
+	fz_always(ctx)
+	{
+		pdf_drop_obj(ctx, shared); pdf_drop_obj(ctx, font); pdf_drop_obj(ctx, descendants); pdf_drop_obj(ctx, to_unicode);
+		fz_drop_buffer(ctx, ops); fz_drop_buffer(ctx, cmap);
+		fz_drop_page(ctx, (fz_page *)page);
+	}
 	fz_catch(ctx)
 		result = sal_fail(d);
 	return result;
@@ -811,8 +1373,9 @@ SAL_API int salpdf_flatten_page(sal_doc *d, int page_number, float dpi)
 	return result;
 }
 
-/* True redaction: removes text under the area, pixelates covered image parts and draws a black box. */
-SAL_API int salpdf_redact(sal_doc *d, int page_number, float x0, float y0, float x1, float y1)
+/* True redaction. mode 0: removes text under the area, pixelates covered image parts and draws a black box.
+   mode 1: removes only the text (images, line art and the background stay; no box), to replace it with new text. */
+SAL_API int salpdf_redact_mode(sal_doc *d, int page_number, float x0, float y0, float x1, float y1, int mode)
 {
 	fz_context *ctx = d->ctx;
 	pdf_page *page = NULL;
@@ -827,8 +1390,8 @@ SAL_API int salpdf_redact(sal_doc *d, int page_number, float x0, float y0, float
 		page = pdf_load_page(ctx, d->pdf, page_number);
 		annot = pdf_create_annot(ctx, page, PDF_ANNOT_REDACT);
 		pdf_set_annot_rect(ctx, annot, fz_make_rect(x0, y0, x1, y1));
-		options.black_boxes = 1;
-		options.image_method = PDF_REDACT_IMAGE_PIXELS;
+		options.black_boxes = mode == 0;
+		options.image_method = mode == 0 ? PDF_REDACT_IMAGE_PIXELS : PDF_REDACT_IMAGE_NONE;
 		options.line_art = PDF_REDACT_LINE_ART_NONE;
 		options.text = PDF_REDACT_TEXT_REMOVE;
 		pdf_redact_page(ctx, d->pdf, page, &options);
@@ -841,6 +1404,11 @@ SAL_API int salpdf_redact(sal_doc *d, int page_number, float x0, float y0, float
 	fz_catch(ctx)
 		result = sal_fail(d);
 	return result;
+}
+
+SAL_API int salpdf_redact(sal_doc *d, int page_number, float x0, float y0, float x1, float y1)
+{
+	return salpdf_redact_mode(d, page_number, x0, y0, x1, y1, 0);
 }
 
 /* ------------------------------------------------------------------------------------------------------------------ */

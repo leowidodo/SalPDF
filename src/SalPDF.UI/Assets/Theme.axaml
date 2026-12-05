@@ -1,0 +1,41 @@
+<!-- Copyright (C) 2026 Leo R Widodo
+     SPDX-License-Identifier: AGPL-3.0-or-later
+
+     The application theme: Fluent with the brand red as accent, the brand resources and shared control styles.
+     Loaded by App.axaml and by the UI tests, so test captures look like the application. -->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Styles.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://SalPDF.UI/Assets/Brand.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Styles.Resources>
+
+  <FluentTheme>
+    <!-- The brand red as the accent: selected tools, primary buttons, focus. -->
+    <FluentTheme.Palettes>
+      <ColorPaletteResources x:Key="Light" Accent="#C62828" />
+      <ColorPaletteResources x:Key="Dark" Accent="#EF5350" />
+    </FluentTheme.Palettes>
+  </FluentTheme>
+
+  <!-- Flat toolbar buttons stay flat when disabled (no grey box), only their content fades. -->
+  <Style Selector="Button.rb:disabled /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.rb:disabled /template/ ContentPresenter#PART_ContentPresenter, Button.small:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="DropDownButton.rb:disabled /template/ Border#RootBorder">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.rb:disabled, ToggleButton.rb:disabled, DropDownButton.rb:disabled, Button.small:disabled">
+    <Setter Property="Opacity" Value="0.45" />
+  </Style>
+
+  <!-- Start page cards: white tiles with a hairline border; the primary one in the accent colour. -->
+  <Style Selector="Button.card:not(.accent)">
+    <Setter Property="Background" Value="{DynamicResource SystemControlBackgroundAltHighBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource SystemControlForegroundBaseLowBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+</Styles>

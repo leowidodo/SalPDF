@@ -12,9 +12,14 @@ public interface IBenchConverter
     /// <summary>Format key used in weights.json and baseline.json (for example <c>ir</c>, <c>docx</c>).</summary>
     string Format { get; }
 
-    /// <summary>Converts <paramref name="sourcePdf"/>, keeps any output files in <paramref name="outputDirectory"/>,
-    /// and returns the output reduced to the neutral form.</summary>
-    BenchDocument Convert(string sourcePdf, string outputDirectory, CancellationToken cancellationToken);
+    /// <summary>Converts <paramref name="sourcePdf"/> with the rules of its <paramref name="category"/>, keeps any output
+    /// files in <paramref name="outputDirectory"/>, and returns the output reduced to the neutral form.</summary>
+    BenchDocument Convert(string sourcePdf, string category, string outputDirectory, CancellationToken cancellationToken);
+
+    /// <summary>Metrics measured on the output files against the source itself (outside the composite), after
+    /// <see cref="Convert"/>; none by default.</summary>
+    IReadOnlyDictionary<string, double> Measure(string sourcePdf, string outputDirectory, CancellationToken cancellationToken) =>
+        new Dictionary<string, double>();
 }
 
 /// <summary>
@@ -27,7 +32,7 @@ public sealed class ExtractionConverter(IPdfEngine engine) : IBenchConverter
 {
     public string Format => "ir";
 
-    public BenchDocument Convert(string sourcePdf, string outputDirectory, CancellationToken cancellationToken)
+    public BenchDocument Convert(string sourcePdf, string category, string outputDirectory, CancellationToken cancellationToken)
     {
         using var document = engine.Open(sourcePdf);
         var paragraphs = new List<string>();

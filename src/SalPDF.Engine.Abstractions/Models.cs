@@ -61,7 +61,23 @@ public enum TextStyle
     Serif = 8,
 }
 
-public sealed record TextChar(string Text, PdfRect Bounds, string FontName, double FontSize, TextStyle Style, PdfColor Color);
+/// <summary>The standard Latin font families every PDF reader has (no embedding needed).</summary>
+public enum StandardFont
+{
+    Helvetica,
+    Times,
+    Courier,
+}
+
+/// <summary>OCR settings: Tesseract languages (for example <c>ind+eng</c>), the folder with their
+/// <c>.traineddata</c> files, and the resolution the page is rendered at for recognition.</summary>
+public sealed record OcrOptions(string DataDirectory, string Languages = "ind+eng", double Dpi = 300);
+
+public sealed record TextChar(string Text, PdfRect Bounds, string FontName, double FontSize, TextStyle Style, PdfColor Color)
+{
+    /// <summary>Y of the baseline in points (top-left origin), or NaN when unknown (for example on a rotated view).</summary>
+    public double Baseline { get; init; } = double.NaN;
+}
 
 public sealed record PdfImageInfo(PdfRect Bounds, int PixelWidth, int PixelHeight);
 

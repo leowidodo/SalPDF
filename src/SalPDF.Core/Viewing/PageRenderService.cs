@@ -18,7 +18,7 @@ public sealed class PageRenderService : IAsyncDisposable
     private readonly IPdfEngine _engine;
     private readonly object _lock = new();
     private readonly Dictionary<PdfSource, Source> _sources = [];
-    private readonly BitmapCache<(PdfSource Source, int Page, double Dpi)> _cache;
+    private readonly BitmapCache<(PdfSource Source, int Page, double Dpi, IReadOnlyList<TextEdit>? Edits)> _cache;
     private bool _disposed;
 
     public PageRenderService(IPdfEngine engine, long cacheBytes = DocumentSession.DefaultRenderCacheBytes)
@@ -36,16 +36,26 @@ public sealed class PageRenderService : IAsyncDisposable
         return PageGeometry.Rotate(size, page.Rotation);
     }
 
-    /// <summary>Renders the page as displayed in the edit. The bitmap may be shared through the cache: do not modify it.</summary>
-    public async Task<PdfBitmap> RenderAsync(PageReference page, double dpi, CancellationToken cancellationToken = default)
+    /// <summary>
+    /// Renders the page as displayed in the edit. The bitmap may be shared through the cache: do not modify it.
+    /// <see cref="RenderPriority.Background"/> work (thumbnails) waits while visible pages are queued.
+    /// </summary>
+    public Task<PdfBitmap> RenderAsync(PageReference page, double dpi, CancellationToken cancellationToken = default) =>
+        RenderAsync(page, dpi, RenderPriority.Normal, cancellationToken);
+
+    /// <inheritdoc cref="RenderAsync(PageReference, double, CancellationToken)"/>
+    public async Task<PdfBitmap> RenderAsync(PageReference page, double dpi, RenderPriority priority, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(page);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(dpi);
-        var key = (page.Source, page.SourcePageIndex, Math.Round(dpi, 3));
+        var key = (page.Source, page.SourcePageIndex, Math.Round(dpi, 3), page.TextEdits.Count == 0 ? null : page.TextEdits);
         if (!_cache.TryGet(key, out var bitmap))
         {
-            bitmap = await UseAsync(page.Source, (document, _, token) => document.Render(page.SourcePageIndex, key.Item3, token), cancellationToken)
-                .ConfigureAwait(false);
+            bitmap = await UseAsync(page.Source, (document, source, token) =>
+            {
+                var (target, index) = Target(document, source, page);
+                return target.Render(index, key.Item3, token);
+            }, priority, cancellationToken).ConfigureAwait(false);
             _cache.Add(key, bitmap);
         }
         return page.Rotation == 0 ? bitmap : PageGeometry.Rotate(bitmap, page.Rotation);
@@ -57,8 +67,45 @@ public sealed class PageRenderService : IAsyncDisposable
         ArgumentNullException.ThrowIfNull(page);
         var text = await UseAsync(page.Source, (document, source, _) =>
         {
+            if (page.TextEdits.Count > 0)
+            {
+                var edited = Edited(document, source, page);
+                return edited.Text ??= edited.Document.ExtractText(0);
+            }
             if (!source.Text.TryGetValue(page.SourcePageIndex, out var cached))
                 source.Text[page.SourcePageIndex] = cached = document.ExtractText(page.SourcePageIndex);
+            return cached;
+        }, cancellationToken).ConfigureAwait(false);
+        return page.Rotation == 0 ? text : PageGeometry.Rotate(text, page.Rotation);
+    }
+
+    /// <summary>
+    /// True for a scanned page: images but no text in the source page, so its words can only be read with OCR.
+    /// </summary>
+    public Task<bool> IsScannedAsync(PageReference page, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        return UseAsync(page.Source, (document, source, _) =>
+        {
+            if (!source.Text.TryGetValue(page.SourcePageIndex, out var text))
+                source.Text[page.SourcePageIndex] = text = document.ExtractText(page.SourcePageIndex);
+            return !text.Blocks.Any(b => b.Lines.Any(l => l.Chars.Any(c => !string.IsNullOrWhiteSpace(c.Text))))
+                && document.ExtractImages(page.SourcePageIndex).Count > 0;
+        }, cancellationToken);
+    }
+
+    /// <summary>
+    /// Words of the source page read with OCR (cached per page), positioned like <see cref="GetTextAsync"/>. Slow the
+    /// first time: seconds per page.
+    /// </summary>
+    public async Task<StructuredTextPage> RecognizeTextAsync(PageReference page, OcrOptions options, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(options);
+        var text = await UseAsync(page.Source, (document, source, token) =>
+        {
+            if (!source.Ocr.TryGetValue(page.SourcePageIndex, out var cached))
+                source.Ocr[page.SourcePageIndex] = cached = document.RecognizeText(page.SourcePageIndex, options, token);
             return cached;
         }, cancellationToken).ConfigureAwait(false);
         return page.Rotation == 0 ? text : PageGeometry.Rotate(text, page.Rotation);
@@ -116,6 +163,31 @@ public sealed class PageRenderService : IAsyncDisposable
         _cache.Clear();
     }
 
+    /// <summary>The document and page index that show <paramref name="page"/>: the source itself, or a one-page copy
+    /// with the page's text edits applied (as vector text; saving flattens scan edits).</summary>
+    private (IPdfDocument Document, int Index) Target(IPdfDocument document, Source source, PageReference page) =>
+        page.TextEdits.Count == 0 ? (document, page.SourcePageIndex) : (Edited(document, source, page).Document, 0);
+
+    private EditedPage Edited(IPdfDocument document, Source source, PageReference page)
+    {
+        if (source.Edited.TryGetValue(page.SourcePageIndex, out var edited) && ReferenceEquals(edited.Edits, page.TextEdits))
+            return edited;
+        edited?.Document.Dispose();
+        var copy = _engine.CreateEmpty();
+        try
+        {
+            copy.InsertPageFrom(document, page.SourcePageIndex, 0);
+            TextEditor.Apply(copy, 0, page.TextEdits, flatten: false);
+        }
+        catch
+        {
+            copy.Dispose();
+            source.Edited.Remove(page.SourcePageIndex);
+            throw;
+        }
+        return source.Edited[page.SourcePageIndex] = new EditedPage(page.TextEdits, copy);
+    }
+
     private Task<PdfSize> GetSourceSizeAsync(PageReference page, CancellationToken cancellationToken) =>
         UseAsync(page.Source, (document, source, _) =>
         {
@@ -124,7 +196,11 @@ public sealed class PageRenderService : IAsyncDisposable
             return size;
         }, cancellationToken);
 
-    private async Task<T> UseAsync<T>(PdfSource key, Func<IPdfDocument, Source, CancellationToken, T> work, CancellationToken cancellationToken)
+    private Task<T> UseAsync<T>(PdfSource key, Func<IPdfDocument, Source, CancellationToken, T> work, CancellationToken cancellationToken) =>
+        UseAsync(key, work, RenderPriority.Normal, cancellationToken);
+
+    private async Task<T> UseAsync<T>(PdfSource key, Func<IPdfDocument, Source, CancellationToken, T> work, RenderPriority priority,
+        CancellationToken cancellationToken)
     {
         Source source;
         lock (_lock)
@@ -132,7 +208,7 @@ public sealed class PageRenderService : IAsyncDisposable
             ObjectDisposedException.ThrowIf(_disposed, this);
             if (!_sources.TryGetValue(key, out source!)) _sources[key] = source = new Source();
         }
-        await source.Gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        await source.Gate.WaitAsync(priority, cancellationToken).ConfigureAwait(false);
         try
         {
             ObjectDisposedException.ThrowIf(source.Closed, this);
@@ -151,21 +227,27 @@ public sealed class PageRenderService : IAsyncDisposable
     /// <summary>One open source file and what was read from it. Only touched while <see cref="Gate"/> is held.</summary>
     private sealed class Source
     {
-        public SemaphoreSlim Gate { get; } = new(1, 1);
+        public PriorityGate Gate { get; } = new();
         public IPdfDocument? Document { get; set; }
         public Dictionary<int, PdfSize> Sizes { get; } = [];
         public Dictionary<int, StructuredTextPage> Text { get; } = [];
+        public Dictionary<int, StructuredTextPage> Ocr { get; } = [];
+        /// <summary>The latest edited copy per source page (a page and its duplicates share it).</summary>
+        public Dictionary<int, EditedPage> Edited { get; } = [];
         public bool Closed { get; private set; }
 
         public async Task CloseAsync()
         {
-            await Gate.WaitAsync().ConfigureAwait(false);
+            await Gate.WaitAsync(RenderPriority.Normal).ConfigureAwait(false);
             try
             {
                 Closed = true;
                 Document?.Dispose();
                 Document = null;
                 Text.Clear();
+                Ocr.Clear();
+                foreach (var edited in Edited.Values) edited.Document.Dispose();
+                Edited.Clear();
             }
             finally
             {
@@ -173,6 +255,14 @@ public sealed class PageRenderService : IAsyncDisposable
             }
         }
     }
+}
+
+/// <summary>A one-page copy of a source page with text edits applied, and its text once read.</summary>
+internal sealed class EditedPage(IReadOnlyList<TextEdit> edits, IPdfDocument document)
+{
+    public IReadOnlyList<TextEdit> Edits { get; } = edits;
+    public IPdfDocument Document { get; } = document;
+    public StructuredTextPage? Text { get; set; }
 }
 
 /// <summary>Turning sizes, bitmaps and text positions by multiples of 90° clockwise.</summary>
@@ -196,7 +286,7 @@ public static class PageGeometry
         var size = page.PageSize;
         PdfRect R(PdfRect r) => Rotate(r, size, degrees);
         return new StructuredTextPage(Rotate(size, degrees), [.. page.Blocks.Select(b => new TextBlock(R(b.Bounds),
-            [.. b.Lines.Select(l => new TextLine(R(l.Bounds), [.. l.Chars.Select(c => c with { Bounds = R(c.Bounds) })]))]))]);
+            [.. b.Lines.Select(l => new TextLine(R(l.Bounds), [.. l.Chars.Select(c => c with { Bounds = R(c.Bounds), Baseline = double.NaN })]))]))]);
     }
 
     /// <summary>A new bitmap turned <paramref name="degrees"/> clockwise (0 returns the same instance).</summary>

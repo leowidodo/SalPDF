@@ -13,6 +13,12 @@ public static class Metrics
     public const string Font = "font";
     public const string Composite = "composite";
 
+    /// <summary>Ruled lines of the source still visible in the output (<see cref="RuleMetric"/>); outside the composite.</summary>
+    public const string Rules = "rules";
+
+    /// <summary>Pictures of the golden that are separate objects in the output (<see cref="Scorer"/>); outside the composite.</summary>
+    public const string Objects = "objects";
+
     /// <summary>Reference score of SalPDF 0.28 (tools/LegacyBaseline); stored next to the metrics, never gated.</summary>
     public const string Legacy = "legacy";
 
@@ -51,8 +57,13 @@ public static class Scorer
     /// <summary>
     /// A metric is scored when the format's weights include it and the golden document has that part (tables only when
     /// the golden has at least one). A candidate without the part scores 0 on it. The composite is the weighted mean of
-    /// the scored metrics. All values are rounded to 6 decimals so that results are stable across machines.
+    /// the scored metrics. <see cref="Metrics.Objects"/> is added outside the composite when the golden has pictures and
+    /// the output has a layout: the layout metric restricted to picture blocks, so a logo left in the page background
+    /// (not selectable) scores 0. All values are rounded to 6 decimals so that results are stable across machines.
     /// </summary>
+    private static LayoutPage[] Pictures(IReadOnlyList<LayoutPage> pages) =>
+        [.. pages.Select(p => p with { Blocks = [.. p.Blocks.Where(b => b.Type == BlockType.Image)] })];
+
     public static Dictionary<string, double> Score(BenchDocument golden, BenchDocument candidate, IReadOnlyDictionary<string, double> weights)
     {
         ArgumentNullException.ThrowIfNull(golden);
@@ -70,6 +81,8 @@ public static class Scorer
 
         var totalWeight = scores.Keys.Sum(k => weights[k]);
         scores[Metrics.Composite] = totalWeight == 0 ? 0 : Math.Round(scores.Sum(kv => weights[kv.Key] * kv.Value) / totalWeight, 6);
+        if (golden.Layout is { } goldenPages && goldenPages.Any(p => p.Blocks.Any(b => b.Type == BlockType.Image)) && candidate.Layout is { } candidatePages)
+            scores[Metrics.Objects] = LayoutMetric.Score(Pictures(goldenPages), Pictures(candidatePages));
         return scores;
     }
 }

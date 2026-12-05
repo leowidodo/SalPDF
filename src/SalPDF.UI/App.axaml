@@ -5,6 +5,6 @@
              x:Class="SalPDF.UI.App"
              RequestedThemeVariant="Default">
   <Application.Styles>
-    <FluentTheme />
+    <StyleInclude Source="avares://SalPDF.UI/Assets/Theme.axaml" />
   </Application.Styles>
 </Application>

@@ -42,7 +42,8 @@ public static class PdfConverter
         "exact-0.28",
         "openxml " + VersionOf(typeof(DocumentFormat.OpenXml.OpenXmlElement)),
         "pdfpig " + VersionOf(typeof(UglyToad.PdfPig.PdfDocument)),
-        "pdfsharp " + VersionOf(typeof(PdfSharp.Pdf.PdfDocument)));
+        "pdfsharp " + VersionOf(typeof(PdfSharp.Pdf.PdfDocument)),
+        "rules " + ConversionRules.Version.ToString(CultureInfo.InvariantCulture));
 
     private static string VersionOf(Type type)
     {
@@ -56,23 +57,28 @@ public static class PdfConverter
     /// <summary>The fraction of the progress spent writing the snapshot.</summary>
     private const double SnapshotShare = 0.1;
 
+    /// <param name="ocr">Tesseract settings to read scanned pages (0.28 behaviour); <c>null</c> converts them as pictures.</param>
+    /// <param name="rules">Rule switches (<see cref="ConversionRules"/>); <c>null</c> is the <c>default</c> profile of rules.json.</param>
     public static Task ConvertAsync(IPdfEngine engine, IReadOnlyList<PageReference> pages, OfficeFormat format, string destination,
-        ExcelLayout excelLayout = ExcelLayout.OneWorksheetPerPage, IProgress<double>? progress = null, CancellationToken cancellationToken = default)
+        ExcelLayout excelLayout = ExcelLayout.OneWorksheetPerPage, OcrOptions? ocr = null, IProgress<double>? progress = null,
+        ConversionRules? rules = null, CancellationToken cancellationToken = default)
     {
+        rules ??= ConversionRules.Default;
         ArgumentException.ThrowIfNullOrWhiteSpace(destination);
         return WithSnapshotAsync(engine, pages, progress, cancellationToken, (snapshot, files, renderer, pageStarted) =>
         {
+            var reader = ocr is null ? null : new Exact.Support.EngineOcrService(engine, ocr, cancellationToken);
             switch (format)
             {
                 case OfficeFormat.Word:
-                    new PdfConversionService(files, renderer) { PageStarted = pageStarted }.ConvertToWord(snapshot, destination);
+                    new PdfConversionService(files, renderer, reader) { PageStarted = pageStarted, Rules = rules }.ConvertToWord(snapshot, destination);
                     break;
                 case OfficeFormat.PowerPoint:
-                    new PdfConversionService(files, renderer) { PageStarted = pageStarted }.ConvertToPowerPoint(snapshot, destination);
+                    new PdfConversionService(files, renderer, reader) { PageStarted = pageStarted, Rules = rules }.ConvertToPowerPoint(snapshot, destination);
                     break;
                 case OfficeFormat.Excel:
                     var mode = excelLayout == ExcelLayout.SingleWorksheet ? ExcelWorksheetMode.SingleWorksheet : ExcelWorksheetMode.OneWorksheetPerPage;
-                    new PdfExcelConversionService(files, renderer) { PageStarted = pageStarted }.Convert(snapshot, destination, mode);
+                    new PdfExcelConversionService(files, renderer, reader) { PageStarted = pageStarted }.Convert(snapshot, destination, mode);
                     break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(format));

@@ -138,6 +138,8 @@ public static class PdfComposer
                     if ((uint)page.SourcePageIndex >= (uint)source.PageCount)
                         throw new PdfEngineException($"{page.Source.Path} no longer has page {page.SourcePageIndex + 1}.");
                     output.InsertPageFrom(source, page.SourcePageIndex, i);
+                    // Edit positions belong to the source page, so they are applied before the edit's rotation.
+                    TextEditor.Apply(output, i, page.TextEdits, flatten: true);
                     if (page.Rotation != 0)
                         output.SetPageRotation(i, PageReference.Normalize(output.GetPageRotation(i) + page.Rotation));
                     if (page.Watermark is { } watermark) AddWatermark(output, i, watermark);

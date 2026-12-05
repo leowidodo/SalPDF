@@ -29,8 +29,19 @@ MuPDF tag and commit, the compiler, the font flags and SHA-256 sums.
 | MuJS (in MuPDF) | as pinned by MuPDF | ISC | `thirdparty/mujs` | PDF JavaScript |
 | Gumbo (in MuPDF) | as pinned by MuPDF | Apache-2.0 | `thirdparty/gumbo-parser` | HTML parsing |
 | cmark-gfm (in MuPDF) | as pinned by MuPDF | BSD-2-Clause | `thirdparty/cmark-gfm` | Markdown parsing |
-| Tesseract, Leptonica, zxing-cpp, Zint (Windows build of MuPDF only) | as pinned by MuPDF | Apache-2.0, BSD-2-Clause, Apache-2.0, BSD-3-Clause | `thirdparty/*` | Linked by MuPDF's Windows project (OCR, barcodes); unused code is removed by the linker |
+| Tesseract (in MuPDF) | as pinned by MuPDF | Apache-2.0 | `thirdparty/tesseract` | OCR of scanned pages (edit text on scans, conversion of scans) |
+| Leptonica (in MuPDF) | as pinned by MuPDF | BSD-2-Clause | `thirdparty/leptonica` | Image handling for Tesseract |
+| zxing-cpp, Zint (Windows build of MuPDF only) | as pinned by MuPDF | Apache-2.0, BSD-3-Clause | `thirdparty/*` | Linked by MuPDF's Windows project (barcodes); unused code is removed by the linker |
 | Built-in fonts (URW base 35, Noto, Source Han, Droid Sans Fallback) | as pinned by MuPDF | OFL-1.1 (URW, Noto, Source Han), Apache-2.0 (Droid) | `resources/fonts` | Substitutes for fonts a PDF does not embed. Trimmed with `TOFU_CJK_EXT TOFU_EMOJI TOFU_HISTORIC TOFU_SIL` |
+
+### OCR language data (`tessdata/` next to the executable)
+
+Downloaded by `packaging/fetch-tessdata.sh` and checked against pinned SHA-256 sums (the application also refuses any
+other file). The same files as SalPDF 0.28.
+
+| Component | Version | License | Source | Purpose |
+|---|---|---|---|---|
+| tessdata_fast `ind.traineddata`, `eng.traineddata` | 4.1.0 | Apache-2.0 | https://github.com/tesseract-ocr/tessdata_fast | Indonesian and English OCR models |
 
 ### .NET packages (all verified by `tools/LicenseCheck`; versions in `Directory.Packages.props`)
 

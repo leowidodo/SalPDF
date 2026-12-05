@@ -4,6 +4,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
@@ -43,7 +44,12 @@ internal sealed class PresentationWindow : Window
             Content = new Panel { Children = { _image }, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
         };
         Content = _scroller;
-        Opened += (_, _) => _ = ShowPageAsync();
+        Focusable = true;
+        Opened += (_, _) =>
+        {
+            Focus(); // the keyboard goes to the presentation, not the window behind it
+            _ = ShowPageAsync();
+        };
         SizeChanged += (_, _) => _ = ShowPageAsync();
         PointerPressed += (_, e) =>
         {
@@ -51,11 +57,10 @@ internal sealed class PresentationWindow : Window
             if (point.Properties.IsLeftButtonPressed) Go(1);
             else if (point.Properties.IsRightButtonPressed) Go(-1);
         };
-        PointerWheelChanged += (_, e) =>
-        {
-            if (e.KeyModifiers.HasFlag(KeyModifiers.Control)) SetZoom(e.Delta.Y > 0 ? ZoomMath.ZoomIn(_zoom) : ZoomMath.ZoomOut(_zoom));
-            else if (_zoom <= 1) Go(e.Delta.Y < 0 ? 1 : -1);
-        };
+        // Tunnel: the window sees keys and the wheel before the scroll viewer, which otherwise used them to scroll (and
+        // swallowed them), so arrows, Home/End and Ctrl+wheel did nothing once it had the focus or the page was zoomed.
+        AddHandler(KeyDownEvent, OnKey, RoutingStrategies.Tunnel);
+        AddHandler(PointerWheelChangedEvent, OnWheel, RoutingStrategies.Tunnel);
         Closed += (_, _) =>
         {
             _render?.Cancel();
@@ -65,9 +70,13 @@ internal sealed class PresentationWindow : Window
         };
     }
 
-    protected override void OnKeyDown(KeyEventArgs e)
+    /// <summary>The page shown (0-based) and the zoom on top of fitting the screen; for tests.</summary>
+    internal int PageIndex => _index;
+
+    internal double Zoom => _zoom;
+
+    private void OnKey(object? sender, KeyEventArgs e)
     {
-        ArgumentNullException.ThrowIfNull(e);
         var control = e.KeyModifiers.HasFlag(KeyModifiers.Control);
         switch (e.Key)
         {
@@ -78,9 +87,18 @@ internal sealed class PresentationWindow : Window
             case Key.End: Go(_document.Pages.Count - 1 - _index); break;
             case Key.OemPlus or Key.Add when control: SetZoom(ZoomMath.ZoomIn(_zoom)); break;
             case Key.OemMinus or Key.Subtract when control: SetZoom(ZoomMath.ZoomOut(_zoom)); break;
-            case Key.D0 when control: SetZoom(1); break;
-            default: base.OnKeyDown(e); return;
+            case Key.D0 or Key.NumPad0 when control: SetZoom(1); break;
+            default: return;
         }
+        e.Handled = true;
+    }
+
+    /// <summary>Ctrl+wheel zooms; the wheel alone turns the page, or scrolls a zoomed-in page.</summary>
+    private void OnWheel(object? sender, PointerWheelEventArgs e)
+    {
+        if (e.KeyModifiers.HasFlag(KeyModifiers.Control)) SetZoom(e.Delta.Y > 0 ? ZoomMath.ZoomIn(_zoom) : ZoomMath.ZoomOut(_zoom));
+        else if (_zoom <= 1) Go(e.Delta.Y < 0 ? 1 : -1);
+        else return;
         e.Handled = true;
     }
 
@@ -114,7 +132,7 @@ internal sealed class PresentationWindow : Window
             var bitmap = await _document.Renderer.RenderAsync(page.Page, dpi, cts.Token);
             if (cts.IsCancellationRequested) return;
             var previous = _image.Source as Bitmap;
-            _image.Source = BitmapConvert.ToAvalonia(bitmap, dpi / fit);
+            _image.Source = BitmapConvert.ToAvalonia(bitmap);
             _image.Width = size.Width * 96 / 72 * fit;
             _image.Height = size.Height * 96 / 72 * fit;
             previous?.Dispose();

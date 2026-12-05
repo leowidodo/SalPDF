@@ -8,14 +8,19 @@ namespace SalPDF.Benchmark.Scoring;
 /// golden and candidate texts are aligned character by character (edit-distance alignment), and each aligned golden
 /// character scores the fraction of the five attributes that match; unaligned golden characters score 0.
 /// Font names are compared after <see cref="NormalizeFamily"/> (subset prefixes and style suffixes removed).
+/// Texts longer than <see cref="MaxAlignedLength"/> are aligned in consecutive blocks of the golden text, each against
+/// the stretch of the candidate that follows the previous block's last match, so real documents of any length can be
+/// scored; texts up to that length are aligned in one piece exactly as before.
 /// </summary>
 public static class FontMetric
 {
     public const double SizeTolerance = 0.5;
 
-    /// <summary>Largest text (characters) the quadratic alignment accepts (~36 MB). Enough for the synthetic corpus;
-    /// longer real documents need a chunked alignment (phase 5).</summary>
+    /// <summary>Largest text (characters) aligned in one piece by the quadratic alignment (~36 MB).</summary>
     public const int MaxAlignedLength = 3_000;
+
+    /// <summary>Golden characters per block when a text is longer than <see cref="MaxAlignedLength"/>.</summary>
+    public const int BlockLength = 1_500;
 
     public static double Score(IReadOnlyList<TextSpan> golden, IReadOnlyList<TextSpan> candidate)
     {
@@ -24,11 +29,9 @@ public static class FontMetric
         var g = Characters(golden);
         var c = Characters(candidate);
         if (g.Length == 0) return c.Length == 0 ? 1 : 0;
-        if (g.Length > MaxAlignedLength || c.Length > MaxAlignedLength)
-            throw new NotSupportedException($"Font scoring supports up to {MaxAlignedLength} characters per document.");
-
+        var pairs = g.Length <= MaxAlignedLength && c.Length <= MaxAlignedLength ? Align(g, c) : AlignInBlocks(g, c);
         double sum = 0;
-        foreach (var (gi, ci) in Align(g, c)) sum += Compare(g[gi].Style, c[ci].Style);
+        foreach (var (gi, ci) in pairs) sum += Compare(g[gi].Style, c[ci].Style);
         return Math.Round(sum / g.Length, 6);
     }
 
@@ -69,8 +72,26 @@ public static class FontMetric
     private static (char Char, TextSpan Style)[] Characters(IReadOnlyList<TextSpan> spans) =>
         [.. spans.SelectMany(s => TextMetric.Normalize(s.Text).Where(ch => ch != ' ').Select(ch => (ch, s)))];
 
+    private static List<(int, int)> AlignInBlocks((char Char, TextSpan Style)[] g, (char Char, TextSpan Style)[] c)
+    {
+        var pairs = new List<(int, int)>();
+        var next = 0;
+        for (var start = 0; start < g.Length; start += BlockLength)
+        {
+            var block = g[start..Math.Min(g.Length, start + BlockLength)];
+            var expected = (int)Math.Ceiling(block.Length * (double)c.Length / g.Length);
+            var window = Math.Min(c.Length - next, Math.Min(MaxAlignedLength, expected * 3 / 2 + 200));
+            var local = window > 0 ? Align(block, c[next..(next + window)], freeCandidateEnd: true) : [];
+            foreach (var (gi, ci) in local) pairs.Add((start + gi, next + ci));
+            next = local.Count > 0 ? next + local.Max(p => p.Item2) + 1 : Math.Min(c.Length, next + expected);
+        }
+        return pairs;
+    }
+
     /// <summary>Pairs of (golden index, candidate index) for characters that the edit-distance alignment matches.</summary>
-    private static List<(int, int)> Align((char Char, TextSpan Style)[] g, (char Char, TextSpan Style)[] c)
+    /// <param name="freeCandidateEnd">The candidate may continue past the golden text at no cost (a block of a longer
+    /// text is matched against a window that reaches beyond it).</param>
+    private static List<(int, int)> Align((char Char, TextSpan Style)[] g, (char Char, TextSpan Style)[] c, bool freeCandidateEnd = false)
     {
         var cost = new int[g.Length + 1, c.Length + 1];
         for (var i = 0; i <= g.Length; i++) cost[i, 0] = i;
@@ -80,8 +101,12 @@ public static class FontMetric
                 cost[i, j] = Math.Min(cost[i - 1, j - 1] + (g[i - 1].Char == c[j - 1].Char ? 0 : 1),
                     Math.Min(cost[i - 1, j], cost[i, j - 1]) + 1);
 
+        var end = c.Length;
+        if (freeCandidateEnd)
+            for (var j = 0; j <= c.Length; j++)
+                if (cost[g.Length, j] < cost[g.Length, end]) end = j;
         var pairs = new List<(int, int)>();
-        for (int i = g.Length, j = c.Length; i > 0 && j > 0;)
+        for (int i = g.Length, j = end; i > 0 && j > 0;)
         {
             if (g[i - 1].Char == c[j - 1].Char && cost[i, j] == cost[i - 1, j - 1]) { pairs.Add((i - 1, j - 1)); i--; j--; }
             else if (cost[i, j] == cost[i - 1, j - 1] + 1) { i--; j--; }

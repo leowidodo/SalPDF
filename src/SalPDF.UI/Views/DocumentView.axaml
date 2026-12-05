@@ -7,34 +7,156 @@
              xmlns:res="using:SalPDF.UI.Resources"
              x:Class="SalPDF.UI.Views.DocumentView"
              x:DataType="vm:DocumentViewModel">
-  <Grid ColumnDefinitions="Auto,*">
-    <!-- Thumbnails -->
-    <Border Grid.Column="0" IsVisible="{Binding ThumbnailsVisible}" BorderThickness="0,0,1,0"
+  <UserControl.Styles>
+    <Style Selector="Border.thumb">
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="#55000000" />
+    </Style>
+    <!-- The page in view is outlined in the accent colour. -->
+    <Style Selector="Border.thumb.current">
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="BorderBrush" Value="{DynamicResource SystemAccentColor}" />
+    </Style>
+    <Style Selector="Button.rail">
+      <Setter Property="Width" Value="36" />
+      <Setter Property="Height" Value="36" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="Button.rail.active">
+      <Setter Property="Background" Value="{StaticResource BrandRedSoftBrush}" />
+      <Setter Property="Foreground" Value="{StaticResource BrandRedBrush}" />
+    </Style>
+    <Style Selector="Button.quick">
+      <Setter Property="Padding" Value="4,6" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="6" />
+    </Style>
+  </UserControl.Styles>
+  <Grid x:Name="Layout" ColumnDefinitions="Auto,Auto,Auto,*">
+    <!-- Navigation rail (0.28): pages and search; a second click on the open one closes the panel. -->
+    <Border Grid.Column="0" Width="44" BorderThickness="0,0,1,0" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}"
             BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
-      <ListBox x:Name="Thumbnails" ItemsSource="{Binding Pages}" SelectionMode="Multiple" Background="Transparent"
-               Width="{Binding ThumbnailPaneWidth}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-        <ListBox.ItemsPanel>
-          <ItemsPanelTemplate>
-            <VirtualizingStackPanel />
-          </ItemsPanelTemplate>
-        </ListBox.ItemsPanel>
-        <ListBox.ItemTemplate>
-          <DataTemplate x:DataType="vm:PageViewModel">
-            <StackPanel Spacing="4" HorizontalAlignment="Center" Margin="0,4">
-              <Border Background="White" BorderThickness="1" BorderBrush="#99000000" BoxShadow="0 1 3 0 #33000000"
-                      Width="{Binding ThumbnailWidth}" Height="{Binding ThumbnailHeight}">
-                <Image Source="{Binding Thumbnail}" Stretch="Fill" />
-              </Border>
-              <TextBlock Text="{Binding Number}" HorizontalAlignment="Center" FontSize="12" />
-            </StackPanel>
-          </DataTemplate>
-        </ListBox.ItemTemplate>
-      </ListBox>
+      <StackPanel Margin="0,6" Spacing="4">
+        <Button Classes="rail" Classes.active="{Binding IsPagesPanel}" Command="{Binding ShowPanelCommand}" CommandParameter="Pages"
+                ToolTip.Tip="{x:Static res:Strings.PanelPages}">
+          <v:IconLabel Icon="{x:Static v:Icons.Thumbnails}" IconSize="20" />
+        </Button>
+        <Button Classes="rail" Classes.active="{Binding IsSearchPanel}" Command="{Binding ShowPanelCommand}" CommandParameter="Search"
+                ToolTip.Tip="{x:Static res:Strings.PanelSearch}">
+          <v:IconLabel Icon="{x:Static v:Icons.Search}" IconSize="20" />
+        </Button>
+      </StackPanel>
     </Border>
 
+    <!-- Side panel: its width is set by the view (dragging the splitter sizes the thumbnails). -->
+    <DockPanel x:Name="SidePanelHost" Grid.Column="1" IsVisible="{Binding ThumbnailsVisible}"
+               Background="{DynamicResource SystemControlBackgroundAltHighBrush}">
+      <DockPanel DockPanel.Dock="Top" Height="38" Margin="12,0,4,0">
+        <Button DockPanel.Dock="Right" Classes="small" Command="{Binding ClosePanelCommand}" ToolTip.Tip="{x:Static res:Strings.ClosePanel}">
+          <v:IconLabel Icon="{x:Static v:Icons.Close}" IconSize="14" />
+        </Button>
+        <Panel VerticalAlignment="Center">
+          <TextBlock Text="{x:Static res:Strings.PanelPages}" FontWeight="SemiBold" IsVisible="{Binding IsPagesPanel}" />
+          <TextBlock Text="{x:Static res:Strings.PanelSearch}" FontWeight="SemiBold" IsVisible="{Binding IsSearchPanel}" />
+        </Panel>
+      </DockPanel>
+
+      <!-- Quick page actions (0.28): they act on the picked thumbnails, or the current page. -->
+      <Border DockPanel.Dock="Top" IsVisible="{Binding IsPagesPanel}" Margin="6,0,6,6" Padding="2" CornerRadius="8" BorderThickness="1"
+              BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+        <UniformGrid Rows="1">
+          <Button Classes="quick" Command="{Binding RotateLeftCommand}" ToolTip.Tip="{x:Static res:Strings.RotateLeftTip}">
+            <v:IconLabel Icon="{x:Static v:Icons.RotateLeft}" IconSize="17" />
+          </Button>
+          <Button Classes="quick" Command="{Binding RotateRightCommand}" ToolTip.Tip="{x:Static res:Strings.RotateRightTip}">
+            <v:IconLabel Icon="{x:Static v:Icons.RotateRight}" IconSize="17" />
+          </Button>
+          <Button Classes="quick" Command="{Binding DeleteCommand}" ToolTip.Tip="{x:Static res:Strings.DeletePage}">
+            <v:IconLabel Icon="{x:Static v:Icons.Delete}" IconSize="17" />
+          </Button>
+          <Button Classes="quick" Command="{Binding InsertCommand}" ToolTip.Tip="{x:Static res:Strings.InsertPdfTip}">
+            <v:IconLabel Icon="{x:Static v:Icons.Insert}" IconSize="17" />
+          </Button>
+          <Button Classes="quick" Command="{Binding DuplicateCommand}" ToolTip.Tip="{x:Static res:Strings.DuplicatePage}">
+            <v:IconLabel Icon="{x:Static v:Icons.Duplicate}" IconSize="17" />
+          </Button>
+          <Button Classes="quick" Command="{Binding SmallerThumbnailsCommand}" ToolTip.Tip="{x:Static res:Strings.SmallerThumbnails}">
+            <v:IconLabel Icon="{x:Static v:Icons.Smaller}" IconSize="17" />
+          </Button>
+          <Button Classes="quick" Command="{Binding LargerThumbnailsCommand}" ToolTip.Tip="{x:Static res:Strings.LargerThumbnails}">
+            <v:IconLabel Icon="{x:Static v:Icons.Larger}" IconSize="17" />
+          </Button>
+        </UniformGrid>
+      </Border>
+
+      <!-- Search: every page with hits, with the text around the first one. -->
+      <StackPanel DockPanel.Dock="Top" IsVisible="{Binding IsSearchPanel}" Margin="8,0,8,6" Spacing="6">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Classes="accent" Margin="4,0,0,0" Padding="8,5" Command="{Binding SearchCommand}"
+                  ToolTip.Tip="{x:Static res:Strings.SearchButton}">
+            <v:IconLabel Icon="{x:Static v:Icons.Search}" IconSize="16" />
+          </Button>
+          <TextBox x:Name="PanelSearchBox" Text="{Binding SearchText}" PlaceholderText="{x:Static res:Strings.SearchPlaceholder}">
+            <TextBox.KeyBindings>
+              <KeyBinding Gesture="Enter" Command="{Binding SearchCommand}" />
+              <KeyBinding Gesture="Escape" Command="{Binding ClearSearchCommand}" />
+            </TextBox.KeyBindings>
+          </TextBox>
+        </DockPanel>
+        <TextBlock Text="{Binding SearchStatus}" FontSize="12" Opacity="0.75" TextWrapping="Wrap" />
+      </StackPanel>
+
+      <Panel>
+        <ListBox x:Name="Thumbnails" ItemsSource="{Binding Pages}" SelectionMode="Multiple" Background="Transparent"
+                 IsVisible="{Binding IsPagesPanel}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+          <ListBox.ItemsPanel>
+            <ItemsPanelTemplate>
+              <VirtualizingStackPanel />
+            </ItemsPanelTemplate>
+          </ListBox.ItemsPanel>
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:PageViewModel">
+              <StackPanel Spacing="4" HorizontalAlignment="Center" Margin="0,4">
+                <Border Classes="thumb" Classes.current="{Binding IsCurrent}" Background="White" BoxShadow="0 1 4 0 #33000000"
+                        Width="{Binding ThumbnailWidth}" Height="{Binding ThumbnailHeight}">
+                  <Image Source="{Binding Thumbnail}" Stretch="Fill" />
+                </Border>
+                <TextBlock Text="{Binding Number}" HorizontalAlignment="Center" FontSize="12" />
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <ListBox x:Name="SearchList" ItemsSource="{Binding SearchResults}" Background="Transparent" IsVisible="{Binding IsSearchPanel}"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:SearchResultItem">
+              <StackPanel Spacing="2" Margin="0,2">
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Right" Text="{Binding CountText}" FontSize="11" Opacity="0.65" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding PageText}" FontWeight="SemiBold" Foreground="{StaticResource BrandRedBrush}" />
+                </DockPanel>
+                <TextBlock Text="{Binding Snippet}" FontSize="12" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" Opacity="0.85" />
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Panel>
+    </DockPanel>
+    <GridSplitter x:Name="PanelSplitter" Grid.Column="2" Width="5" ResizeDirection="Columns" IsVisible="{Binding ThumbnailsVisible}"
+                  Background="{DynamicResource SystemControlForegroundBaseLowBrush}" />
+
     <!-- Pages -->
-    <ScrollViewer x:Name="Scroller" Grid.Column="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
-                  Background="{DynamicResource SystemControlBackgroundBaseLowBrush}" Focusable="True">
+    <ScrollViewer x:Name="Scroller" Grid.Column="3" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                  Background="{DynamicResource ViewerBackgroundBrush}" Focusable="True">
       <ItemsControl x:Name="PageList" ItemsSource="{Binding Pages}" Margin="12,12,12,0">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate>
@@ -45,7 +167,7 @@
           <DataTemplate x:DataType="vm:PageViewModel">
             <!-- Page gap (DocumentViewModel.PageGap) as a bottom margin: VirtualizingStackPanel has no Spacing. -->
             <Border Name="PageSurface" Width="{Binding Width}" Height="{Binding Height}" Background="White" Margin="0,0,0,12"
-                    HorizontalAlignment="Center" BoxShadow="0 1 6 0 #44000000" ClipToBounds="True">
+                    HorizontalAlignment="Center" BoxShadow="0 2 10 0 #40000000" ClipToBounds="True">
               <Panel>
                 <Image Source="{Binding Image}" Stretch="Fill" />
                 <v:RectsOverlay Rects="{Binding SearchRects}" Fill="#55ffd43b" />
@@ -61,6 +183,39 @@
                     </TextBlock.RenderTransform>
                   </TextBlock>
                 </Canvas>
+                <!-- Inline text editor (edit tool): the text over the run, and its format bar. -->
+                <ContentControl Content="{Binding Editor}">
+                  <ContentControl.ContentTemplate>
+                    <DataTemplate x:DataType="vm:TextEditorViewModel">
+                      <Canvas Name="EditorLayer">
+                        <TextBox Name="EditorBox" Text="{Binding Text}" AcceptsReturn="True" TextWrapping="NoWrap"
+                                 Canvas.Left="{Binding Left}" Canvas.Top="{Binding Top}" Width="{Binding EditorWidth}" MinHeight="{Binding EditorHeight}"
+                                 FontSize="{Binding FontSizeDip}" FontFamily="{Binding FontFamily}" FontWeight="{Binding FontWeight}"
+                                 FontStyle="{Binding FontStyle}" TextAlignment="{Binding TextAlignment}" Foreground="{Binding Foreground}"
+                                 Background="{Binding Background}" Padding="2,0" BorderThickness="1" BorderBrush="#1e6fd9"
+                                 Cursor="Ibeam" Loaded="OnEditorLoaded" />
+                        <Border Canvas.Left="{Binding ToolbarLeft}" Canvas.Top="{Binding ToolbarTop}" Cursor="Arrow" Padding="4" CornerRadius="4"
+                                Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}" BoxShadow="0 2 6 0 #44000000">
+                          <StackPanel Orientation="Horizontal" Spacing="4">
+                            <ComboBox ItemsSource="{Binding FontChoices}" SelectedIndex="{Binding FontChoice}" Width="185" />
+                            <TextBox Text="{Binding FontSizeText, UpdateSourceTrigger=LostFocus}" Width="52" MinHeight="0"
+                                     ToolTip.Tip="{x:Static res:Strings.FontSize}" />
+                            <ToggleButton Content="B" FontWeight="Bold" IsChecked="{Binding Bold}" ToolTip.Tip="{x:Static res:Strings.Bold}" />
+                            <ToggleButton Content="I" FontStyle="Italic" IsChecked="{Binding Italic}" ToolTip.Tip="{x:Static res:Strings.Italic}" />
+                            <ComboBox ItemsSource="{x:Static vm:TextEditorViewModel.Alignments}" SelectedIndex="{Binding AlignmentIndex}" Width="96" />
+                            <Button Content="←" Command="{Binding NudgeCommand}" CommandParameter="left" ToolTip.Tip="{x:Static res:Strings.MoveLeft}" />
+                            <Button Content="→" Command="{Binding NudgeCommand}" CommandParameter="right" ToolTip.Tip="{x:Static res:Strings.MoveRight}" />
+                            <Button Content="↑" Command="{Binding NudgeCommand}" CommandParameter="up" ToolTip.Tip="{x:Static res:Strings.MoveUpText}" />
+                            <Button Content="↓" Command="{Binding NudgeCommand}" CommandParameter="down" ToolTip.Tip="{x:Static res:Strings.MoveDownText}" />
+                            <Button Content="{x:Static res:Strings.EditorFinish}" Command="{Binding FinishCommand}" Classes="accent"
+                                    ToolTip.Tip="{x:Static res:Strings.EditorFinishTip}" />
+                            <Button Content="✕" Command="{Binding CancelCommand}" ToolTip.Tip="{x:Static res:Strings.EditorCancelTip}" />
+                          </StackPanel>
+                        </Border>
+                      </Canvas>
+                    </DataTemplate>
+                  </ContentControl.ContentTemplate>
+                </ContentControl>
               </Panel>
             </Border>
           </DataTemplate>

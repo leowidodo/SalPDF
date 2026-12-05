@@ -81,6 +81,10 @@ public sealed partial class PageViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial WatermarkPreview? Watermark { get; private set; }
 
+    /// <summary>The inline text editor when it is open on this page.</summary>
+    [ObservableProperty]
+    public partial TextEditorViewModel? Editor { get; internal set; }
+
     /// <summary>The page's characters once read (for selection and search).</summary>
     internal PageText? Text { get; set; }
 
@@ -104,6 +108,7 @@ public sealed partial class PageViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(PointsToDip));
         Watermark = Page.Watermark is { } w ? WatermarkPreview.Create(w, Size, PointsToDip, _owner.MeasureWatermark) : null;
         RefreshOverlays();
+        Editor?.Relayout();
         if (_realized && Math.Abs(_imageZoom - _owner.Zoom) > 1e-9) Realize();
     }
 
@@ -148,6 +153,15 @@ public sealed partial class PageViewModel : ObservableObject, IDisposable
         thumbnail?.Dispose();
     }
 
+    /// <summary>After a thumbnail size change: the new size, and a new bitmap if the thumbnail is on screen.</summary>
+    internal void RefreshThumbnail()
+    {
+        var shown = _thumbnailRealized;
+        UnrealizeThumbnail();
+        UpdateLayout();
+        if (shown) RealizeThumbnail();
+    }
+
     internal void ReleaseAll()
     {
         Unrealize();
@@ -164,8 +178,15 @@ public sealed partial class PageViewModel : ObservableObject, IDisposable
             var dpi = ZoomMath.RenderDpi(Size.Width, Size.Height, zoom, _owner.RenderScaling);
             var bitmap = await _owner.Renderer.RenderAsync(Page, dpi, token);
             if (token.IsCancellationRequested || !_realized) return;
+            // Copying a large page into an Avalonia bitmap takes tens of milliseconds: not on the UI thread.
+            var image = await Task.Run(() => BitmapConvert.ToAvalonia(bitmap), token); // stretched to Width × Height DIPs
+            if (token.IsCancellationRequested || !_realized)
+            {
+                image.Dispose();
+                return;
+            }
             var previous = Image;
-            Image = BitmapConvert.ToAvalonia(bitmap, dpi / zoom); // shown at Width × Height DIPs
+            Image = image;
             _imageZoom = zoom;
             previous?.Dispose();
         }
@@ -186,9 +207,9 @@ public sealed partial class PageViewModel : ObservableObject, IDisposable
         try
         {
             var dpi = _owner.ThumbnailWidth * _owner.RenderScaling / Size.Width * 72;
-            var bitmap = await _owner.Renderer.RenderAsync(Page, dpi, token);
+            var bitmap = await _owner.Renderer.RenderAsync(Page, dpi, RenderPriority.Background, token);
             if (token.IsCancellationRequested || !_thumbnailRealized) return;
-            Thumbnail = BitmapConvert.ToAvalonia(bitmap, 96 * _owner.RenderScaling);
+            Thumbnail = BitmapConvert.ToAvalonia(bitmap);
         }
         catch (OperationCanceledException)
         {
