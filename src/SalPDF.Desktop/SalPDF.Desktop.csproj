@@ -6,7 +6,8 @@
     <RootNamespace>SalPDF.Desktop</RootNamespace>
     <AssemblyName>SalPDF</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <BuiltInComInteropSupport>false</BuiltInComInteropSupport>
+    <!-- Office → PDF drives the installed Microsoft Office through COM automation (Windows only). -->
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
   </PropertyGroup>
   <ItemGroup>
