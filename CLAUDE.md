@@ -139,4 +139,9 @@ dotnet run --project tests/SalPDF.Benchmark -c Release -- generate-corpus       
 - **Fase 5 (konversi) di branch yang sama**: `src/SalPDF.Conversion` = port mode "Exact" 0.28 (PdfPig/PDFsharp untuk
   analisis, render lewat MuPDF, snapshot lewat `PdfComposer`; ADR-0002 **diusulkan**, menunggu konfirmasi pemilik).
   Benchmark docx/pptx/xlsx dari konversi produk: setiap dokumen × format ≥ skor 0.28. Toolchain mencatat `conversion`.
-  Tab Konversi di UI. Berikutnya: fase 6 (gambar → PDF, Office → PDF, OCR, edit teks).
+  Tab Konversi di UI.
+- **Fase 6 (paritas) di branch `feat/phase6-parity`**: edit teks (native + scan dengan OCR) lewat `TextEdit`/`TextEditor`
+  di `SalPDF.Core.Editing` (undo/redo, diterapkan saat simpan), OCR Tesseract di dalam MuPDF (`tesseract=yes`), tessdata_fast
+  4.1.0 ind+eng diunduh `packaging/fetch-tessdata.sh` (SHA-256 dikunci, juga di `OcrData`), gambar → PDF, Office → PDF
+  (`IOfficeToPdfConverter`: Office COM/LibreOffice). Tes OCR butuh `SALPDF_TESSDATA`. Belum: uji Office/LibreOffice sungguhan,
+  kategori scan di benchmark.
