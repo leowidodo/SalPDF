@@ -122,7 +122,8 @@ dotnet run --project tests/SalPDF.Benchmark -c Release -- generate-corpus       
 - SPIKE-001 selesai, **ADR-0001 diterima**: MuPDF 1.28.7 lewat lapisan C sendiri (`native/shim`), satu library statis per RID,
   lolos gerbang 1–3, 5, 6 di 6 RID. Gerbang 4 paralel (≥ 2,5×) belum terbukti di runner CI; ukur di mesin fisik.
 - Kerangka aplikasi desktop (Avalonia: buka/navigasi/zoom/kata sandi, Tentang, cek update Velopack) dan installer 6 RID
-  lewat `.github/workflows/release.yml` sudah jalan. Belum: ikon (Q13), tanda tangan kode (Q7), paket .deb.
+  lewat `.github/workflows/release.yml` sudah jalan. Logo baru digambar ulang sebagai vektor (`src/SalPDF.UI/Assets/Brand.axaml`,
+  konsep sama, tanpa menyalin gambar lama); ikon .ico/.png/.icns dibuat `tools/SalPDF.IconGen`. Belum: tanda tangan kode (Q7), paket .deb.
 - **Fase 2 (Core PDF) sedang berjalan** di branch `feat/core-pdf`: `SalPDF.Core.Editing` (`EditSession`, `PdfComposer`) untuk
   putar/hapus/pindah/duplikat/sisip, simpan aman (file sementara + pindah atomik), AES-256, gabung/ekstrak/pisah,
   watermark teks (vektor atau flatten ±300 DPI, perilaku 0.28); viewer: cache render LRU (anggaran byte) + prefetch ±1 halaman.

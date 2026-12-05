@@ -42,9 +42,11 @@ bash packaging/fetch-tessdata.sh "$PUBLISH/tessdata"
 
 args=(pack --packId "$PACK_ID" --packVersion "$VERSION" --packDir "$PUBLISH" --mainExe "$EXE"
       --packTitle "SalPDF" --packAuthors "Leo R Widodo" --runtime "$RID" --channel "$RID" --outputDir "$OUT")
+# Icons are made from the vector logo by tools/SalPDF.IconGen (one format per OS).
 case "$RID" in
-  linux-*) args+=(--categories "Office;Viewer") ;;
-  osx-*)   args+=(--bundleId "$BUNDLE_ID") ;;
+  win-*)   args+=(--icon src/SalPDF.UI/Assets/salpdf.ico) ;;
+  linux-*) args+=(--categories "Office;Viewer" --icon src/SalPDF.UI/Assets/salpdf-256.png) ;;
+  osx-*)   args+=(--bundleId "$BUNDLE_ID" --icon packaging/icons/salpdf.icns) ;;
 esac
 dotnet tool restore
 dotnet vpk "${args[@]}"
