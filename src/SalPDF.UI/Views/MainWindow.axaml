@@ -114,7 +114,7 @@
             <ToggleButton Content="{x:Static res:Strings.Hand}" IsChecked="{Binding IsHandTool}" ToolTip.Tip="{x:Static res:Strings.HandTip}" />
             <Button Content="{x:Static res:Strings.CopyText}" Command="{Binding CopyTextCommand}" />
             <Separator Classes="v" />
-            <TextBox x:Name="SearchBox" Width="200" Watermark="{x:Static res:Strings.SearchPlaceholder}" Text="{Binding SearchText}"
+            <TextBox x:Name="SearchBox" Width="200" PlaceholderText="{x:Static res:Strings.SearchPlaceholder}" Text="{Binding SearchText}"
                      ToolTip.Tip="{x:Static res:Strings.SearchTip}">
               <TextBox.KeyBindings>
                 <KeyBinding Gesture="Enter" Command="{Binding FindNextCommand}" />
@@ -242,7 +242,7 @@
         <DockPanel Grid.Column="1">
           <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
             <ToggleButton DockPanel.Dock="Right" Content="{x:Static res:Strings.SortByName}" IsChecked="{Binding SortRecentByName}" Margin="8,0,0,0" />
-            <TextBox DockPanel.Dock="Right" Width="220" Watermark="{x:Static res:Strings.SearchRecent}" Text="{Binding RecentFilter}" />
+            <TextBox DockPanel.Dock="Right" Width="220" PlaceholderText="{x:Static res:Strings.SearchRecent}" Text="{Binding RecentFilter}" />
             <TextBlock Text="{x:Static res:Strings.RecentDocuments}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
           </DockPanel>
           <ListBox ItemsSource="{Binding Recent}" x:Name="RecentList" Background="Transparent">

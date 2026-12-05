@@ -36,7 +36,7 @@
         <RadioButton Content="{x:Static res:Strings.CurrentPage}" IsChecked="{Binding IsCurrent}" />
         <StackPanel Orientation="Horizontal" Spacing="8">
           <RadioButton Content="{x:Static res:Strings.PageRange}" IsChecked="{Binding IsRange}" VerticalAlignment="Center" />
-          <TextBox Width="180" Text="{Binding RangeText}" Watermark="1-3, 5" IsEnabled="{Binding IsRange}" />
+          <TextBox Width="180" Text="{Binding RangeText}" PlaceholderText="1-3, 5" IsEnabled="{Binding IsRange}" />
         </StackPanel>
       </StackPanel>
     </DataTemplate>
@@ -83,7 +83,7 @@
         <RadioButton Content="{x:Static res:Strings.SplitEveryPage}" IsChecked="{Binding EveryPage}" />
         <StackPanel Orientation="Horizontal" Spacing="8">
           <RadioButton Content="{x:Static res:Strings.SplitByRanges}" IsChecked="{Binding ByRanges}" VerticalAlignment="Center" />
-          <TextBox x:Name="FirstInput" Width="200" Text="{Binding RangesText}" Watermark="1-3, 4-7" IsEnabled="{Binding ByRanges}" />
+          <TextBox x:Name="FirstInput" Width="200" Text="{Binding RangesText}" PlaceholderText="1-3, 4-7" IsEnabled="{Binding ByRanges}" />
         </StackPanel>
         <TextBlock Text="{x:Static res:Strings.SplitExplanation}" TextWrapping="Wrap" Opacity="0.7" MaxWidth="440" />
       </StackPanel>
@@ -93,7 +93,7 @@
       <StackPanel Spacing="8">
         <DockPanel>
           <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.Browse}" Command="{Binding BrowseCommand}" Margin="8,0,0,0" />
-          <TextBox Text="{Binding FilePath}" IsReadOnly="True" Watermark="{x:Static res:Strings.InsertChooseFile}" MinWidth="320" />
+          <TextBox Text="{Binding FilePath}" IsReadOnly="True" PlaceholderText="{x:Static res:Strings.InsertChooseFile}" MinWidth="320" />
         </DockPanel>
         <TextBlock Text="{x:Static res:Strings.InsertWhere}" FontWeight="SemiBold" />
         <RadioButton Content="{x:Static res:Strings.InsertBefore}" IsChecked="{Binding IsBefore}" />
