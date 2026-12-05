@@ -243,6 +243,31 @@ public sealed class MuPdfEditingTests : IDisposable
     }
 
     [Fact]
+    public async Task TiledWatermark_RepeatsOverThePage_AndFlattenedLeavesNoTextToRemove()
+    {
+        using var engine = CreateEngine();
+        var pdf = new SyntheticPdf();
+        pdf.AddPage(595, 842).Text("Original", 40, 60, 20);
+        pdf.AddPage(595, 842).Text("Original", 40, 60, 20);
+        var session = await EditSession.OpenAsync(engine, pdf.Save(PathFor("in.pdf")), cancellationToken: Ct);
+        session.ApplyWatermark([0], new TextWatermark("SECRET") { Tiled = true, Flatten = false });
+        session.ApplyWatermark([1], new TextWatermark("SECRET") { Tiled = true });
+
+        await session.SaveAsync(PathFor("out.pdf"), cancellationToken: Ct);
+
+        using var document = engine.Open(PathFor("out.pdf"));
+        var size = document.GetPageSize(0);
+        var marks = document.ExtractText(0).Blocks.SelectMany(b => b.Lines).Where(l => l.Text.Contains("SECRET", StringComparison.Ordinal)).ToArray();
+        Assert.InRange(marks.Length, 8, 80);
+        // Copies in every quarter of the page.
+        foreach (var (qx, qy) in new[] { (0, 0), (1, 0), (0, 1), (1, 1) })
+            Assert.Contains(marks, m => (m.Bounds.X + m.Bounds.Width / 2 < size.Width / 2) == (qx == 0) &&
+                                        (m.Bounds.Y + m.Bounds.Height / 2 < size.Height / 2) == (qy == 0));
+        // Flattened: the page is one image, no text object left to delete.
+        Assert.Empty(document.ExtractText(1).Blocks.SelectMany(b => b.Lines));
+    }
+
+    [Fact]
     public void MeasureText_UsesHelveticaMetrics()
     {
         using var engine = CreateEngine();

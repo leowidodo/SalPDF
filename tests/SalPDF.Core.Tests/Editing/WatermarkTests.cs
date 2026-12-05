@@ -55,6 +55,21 @@ public sealed class WatermarkLayoutTests
     public void FlattenDpi_StaysWithinPixelBounds(double width, double height, double expected) =>
         Assert.Equal(expected, WatermarkLayout.FlattenDpi(new PdfSize(width, height)), 2);
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-45)]
+    public void Tiled_CoversTheWholePage(double rotation)
+    {
+        var (size, starts) = WatermarkLayout.Tile(A4, 288, Mark(rotation: rotation) with { Tiled = true });
+        Assert.Equal(48, size);
+        Assert.InRange(starts.Count, 8, 60);
+        // Copies start near every edge of the page, not in one place that could be cropped away.
+        Assert.Contains(starts, s => s.X < 150);
+        Assert.Contains(starts, s => s.X > 300);
+        Assert.Contains(starts, s => s.Y < 200);
+        Assert.Contains(starts, s => s.Y > 650);
+    }
+
     [Fact]
     public void BlankText_IsRejected() => Assert.Throws<ArgumentException>(() => new TextWatermark(" "));
 }
@@ -111,6 +126,21 @@ public sealed class WatermarkSessionTests : IDisposable
         Assert.EndsWith(",-45", pages[2].AddedText, StringComparison.Ordinal);
         Assert.False(pages[2].Flattened);
         Assert.False(session.HasWatermark);
+    }
+
+    [Fact]
+    public async Task Save_TiledWatermark_RepeatsTheTextOverThePage_AndFlattensIt()
+    {
+        var session = await EditSession.OpenAsync(_engine, FakeFileEngine.Write(PathFor("in.pdf"), "1"), cancellationToken: Ct);
+        session.ApplyWatermark([0], new TextWatermark("SECRET") { Tiled = true });
+        await session.SaveAsync(PathFor("out.pdf"), cancellationToken: Ct);
+
+        var page = FakeFileEngine.Read(PathFor("out.pdf")).Pages[0];
+        var copies = page.AddedText!.Split(';');
+        Assert.Equal(WatermarkLayout.Tile(new PdfSize(595, 842), FakeFileEngine.TextWidth("SECRET", 48), new TextWatermark("SECRET") { Tiled = true }).Starts.Count,
+            copies.Length);
+        Assert.All(copies, c => Assert.StartsWith("SECRET@", c, StringComparison.Ordinal));
+        Assert.True(page.Flattened);
     }
 
     public void Dispose()

@@ -166,8 +166,18 @@ public static class PdfComposer
     private static void AddWatermark(IPdfDocument output, int pageIndex, TextWatermark watermark)
     {
         var size = output.GetPageSize(pageIndex);
-        var (fontSize, x, y) = WatermarkLayout.Place(size, output.MeasureText(watermark.Text, watermark.FontSize), watermark);
-        output.AddText(pageIndex, watermark.Text, x, y, fontSize, watermark.Color, watermark.Opacity, watermark.Rotation);
+        var textWidth = output.MeasureText(watermark.Text, watermark.FontSize);
+        if (watermark.Tiled)
+        {
+            var (fontSize, starts) = WatermarkLayout.Tile(size, textWidth, watermark);
+            foreach (var (x, y) in starts)
+                output.AddText(pageIndex, watermark.Text, x, y, fontSize, watermark.Color, watermark.Opacity, watermark.Rotation);
+        }
+        else
+        {
+            var (fontSize, x, y) = WatermarkLayout.Place(size, textWidth, watermark);
+            output.AddText(pageIndex, watermark.Text, x, y, fontSize, watermark.Color, watermark.Opacity, watermark.Rotation);
+        }
         if (watermark.Flatten) output.FlattenPage(pageIndex, WatermarkLayout.FlattenDpi(size));
     }
 

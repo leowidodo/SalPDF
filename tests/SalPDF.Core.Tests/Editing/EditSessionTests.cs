@@ -213,6 +213,17 @@ public sealed class EditSessionTests : IDisposable
     public void PasswordPolicy_ChecksLength(string? password, PasswordProblem expected) =>
         Assert.Equal(expected, PasswordPolicy.Check(password));
 
+    [Theory]
+    [InlineData("", PasswordStrength.None)]
+    [InlineData("aaaaaaaaaaaa", PasswordStrength.Weak)]
+    [InlineData("123456789012", PasswordStrength.Weak)]
+    [InlineData("Password1234", PasswordStrength.Weak)]
+    [InlineData("kucingkucing", PasswordStrength.Fair)]
+    [InlineData("kucingmakanikan", PasswordStrength.Strong)]
+    [InlineData("k8#Vq2!mZ7@pL4", PasswordStrength.VeryStrong)]
+    public void PasswordPolicy_EstimatesStrength(string password, PasswordStrength expected) =>
+        Assert.Equal(expected, PasswordPolicy.Estimate(password));
+
     [Fact]
     public async Task PasswordSecurity_RejectsWeakOrPdfIncompatiblePasswords()
     {
