@@ -451,6 +451,7 @@ internal sealed partial class PdfConversionService
         }
         finally
         {
+            _renderer.Release(snapshot);
             if (File.Exists(snapshot)) File.Delete(snapshot);
         }
     }

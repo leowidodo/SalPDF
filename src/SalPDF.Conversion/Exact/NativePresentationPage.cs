@@ -123,6 +123,10 @@ internal sealed partial class PdfConversionService
             return new ConversionPage(page.Width, page.Height, PngEncoder.EncodeOpaque(render, 0), [],
                 text, [], [], []);
         }
-        finally { File.Delete(path); }
+        finally
+        {
+            _renderer.Release(path);
+            File.Delete(path);
+        }
     }
 }

@@ -47,6 +47,7 @@ internal sealed class PdfExcelConversionService
             }
             finally
             {
+                _renderer.Release(snapshot);
                 if (File.Exists(snapshot)) File.Delete(snapshot);
             }
         });

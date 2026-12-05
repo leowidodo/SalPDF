@@ -101,6 +101,16 @@ internal sealed class PdfRenderService(IPdfEngine engine, PdfFileService files, 
         return new RenderedPage(bitmap.Pixels, bitmap.Width, bitmap.Height, bitmap.Stride);
     }
 
+    /// <summary>
+    /// Closes <paramref name="path"/> if a page of it was rendered. A temporary file must be released before it is
+    /// deleted: Windows does not delete a file that is still open ("being used by another process"). A copy made by
+    /// <see cref="PdfFileService.SavePages"/> is never opened (its original is rendered), so it has nothing to release.
+    /// </summary>
+    public void Release(string path)
+    {
+        if (_documents.Remove(path, out var document)) document.Dispose();
+    }
+
     public void Dispose()
     {
         foreach (var document in _documents.Values) document.Dispose();

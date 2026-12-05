@@ -90,7 +90,11 @@ internal sealed partial class PdfConversionService
             return new ConversionPage(page.Width, page.Height, PngEncoder.EncodeOpaque(render, 0),
                 [], text.Where(w => !inCells.Contains(w)).ToArray(), [], tables, []);
         }
-        finally { File.Delete(path); }
+        finally
+        {
+            _renderer.Release(path);
+            File.Delete(path);
+        }
     }
 
     private sealed record CellRule(double Y, double[] Edges);
