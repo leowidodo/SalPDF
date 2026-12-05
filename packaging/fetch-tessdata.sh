@@ -10,21 +10,25 @@
 set -euo pipefail
 DEST="${1:?directory}"
 BASE="https://github.com/tesseract-ocr/tessdata_fast/raw/4.1.0"
-declare -A SHA=(
-  [ind]=69786901da87ab8766c1ea7fbb10b28f2110c14da3f6c8f2735df131fba95d88
-  [eng]=7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2
-)
-sha256() { if command -v sha256sum >/dev/null; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi; }
+# bash 3.2 (macOS) has no associative arrays.
+expected() {
+  case "$1" in
+    ind) echo 69786901da87ab8766c1ea7fbb10b28f2110c14da3f6c8f2735df131fba95d88 ;;
+    eng) echo 7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2 ;;
+  esac
+}
+# Hash from stdin: with a path argument Git Bash's sha256sum escapes backslashes in the output ("\<hash>").
+sha256() { if command -v sha256sum >/dev/null; then sha256sum < "$1" | cut -c1-64; else shasum -a 256 < "$1" | cut -c1-64; fi; }
 
 mkdir -p "$DEST"
 for lang in ind eng; do
   file="$DEST/$lang.traineddata"
-  if [ ! -f "$file" ] || [ "$(sha256 "$file")" != "${SHA[$lang]}" ]; then
+  if [ ! -f "$file" ] || [ "$(sha256 "$file")" != "$(expected "$lang")" ]; then
     curl -fsSL --retry 3 -o "$file.part" "$BASE/$lang.traineddata"
     mv "$file.part" "$file"
   fi
   actual="$(sha256 "$file")"
-  if [ "$actual" != "${SHA[$lang]}" ]; then
+  if [ "$actual" != "$(expected "$lang")" ]; then
     rm -f "$file"
     echo "SHA-256 mismatch for $lang.traineddata: $actual" >&2
     exit 1
