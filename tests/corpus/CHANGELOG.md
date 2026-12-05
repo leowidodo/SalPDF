@@ -27,3 +27,7 @@ Contoh (bukan entri):
   Pembaca xlsx sekarang mengenali tabel (baris berurutan dengan ≥ 2 sel) dan bobot xlsx menjadi teks 0,5 · tabel 0,3 ·
   font 0,2, sehingga hanya nilai `legacy` xlsx yang berubah (tidak di-gate). Tidak ada skor `ir` yang turun; rata-rata
   kategori dihitung ulang atas 60 dokumen dan semuanya naik.
+- 2026-12-05 — fase 5: format `docx`, `pptx`, `xlsx` sekarang diukur dari konversi produk (`src/SalPDF.Conversion`, port mode
+  "Exact" 0.28; render lewat MuPDF). Toolchain mencatat entri baru `conversion` (versi OpenXml, PdfPig, PDFsharp); hanya
+  entri toolchain itu yang ditambahkan ke `baseline.json`, tanpa skor. Skor docx/pptx/xlsx pertama masuk lewat `ratchet`
+  setelah merge. Di corpus publik setiap dokumen × format ≥ skor 0.28 (sama persis, 12 laporan pptx sedikit naik).

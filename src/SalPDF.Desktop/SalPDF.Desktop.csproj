@@ -12,6 +12,8 @@
   <ItemGroup>
     <PackageReference Include="Avalonia.Desktop" />
     <PackageReference Include="Velopack" />
+    <!-- Windows printing (PrintDocument); only used on Windows. -->
+    <PackageReference Include="System.Drawing.Common" />
   </ItemGroup>
   <ItemGroup>
     <!-- AGPL-3.0 and the third-party licenses require these notices to travel with the binaries. -->

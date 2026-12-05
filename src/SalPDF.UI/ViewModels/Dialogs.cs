@@ -1,0 +1,448 @@
+// Copyright (C) 2026 Leo R Widodo
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using System.Collections.ObjectModel;
+using System.Globalization;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using SalPDF.Conversion;
+using SalPDF.Core;
+using SalPDF.Core.Editing;
+using SalPDF.Engine;
+using SalPDF.UI.Resources;
+using SalPDF.UI.Services;
+
+namespace SalPDF.UI.ViewModels;
+
+/// <summary>Base of every dialog: a title, an accept rule and the texts of its buttons.</summary>
+public abstract partial class DialogViewModel : ObservableObject
+{
+    public abstract string Title { get; }
+
+    public virtual string AcceptText => Strings.Ok;
+
+    /// <summary>Why the dialog cannot be accepted yet, or <c>null</c> when it can.</summary>
+    public virtual string? Problem => null;
+
+    public bool CanAccept => Problem is null;
+
+    /// <summary>Re-evaluates <see cref="Problem"/> and <see cref="CanAccept"/> after an input changed.</summary>
+    protected void Revalidate()
+    {
+        OnPropertyChanged(nameof(Problem));
+        OnPropertyChanged(nameof(CanAccept));
+    }
+}
+
+/// <summary>Asks for the password of an encrypted file before opening it.</summary>
+public sealed partial class OpenPasswordDialogViewModel(string fileName, bool retry) : DialogViewModel
+{
+    public override string Title => Strings.PasswordTitle;
+
+    public override string AcceptText => Strings.Unlock;
+
+    public string Prompt { get; } = string.Format(CultureInfo.CurrentCulture, retry ? Strings.PasswordWrongFile : Strings.PasswordPromptFile, fileName);
+
+    [ObservableProperty]
+    public partial string Password { get; set; } = "";
+
+    public override string? Problem => Password.Length == 0 ? "" : null;
+
+    partial void OnPasswordChanged(string value) => Revalidate();
+}
+
+/// <summary>Sets the AES-256 open password applied when saving (0.28 Password Security).</summary>
+public sealed partial class PasswordSecurityDialogViewModel : DialogViewModel
+{
+    public override string Title => Strings.PasswordSecurity;
+
+    public string Explanation { get; } = string.Format(CultureInfo.CurrentCulture, Strings.PasswordSecurityExplanation, PasswordPolicy.MinimumLength);
+
+    [ObservableProperty]
+    public partial string Password { get; set; } = "";
+
+    [ObservableProperty]
+    public partial string Confirmation { get; set; } = "";
+
+    public override string? Problem => PasswordPolicy.Check(Password) switch
+    {
+        PasswordProblem.None when Password != Confirmation => Confirmation.Length == 0 ? "" : Strings.PasswordMismatch,
+        PasswordProblem.None => null,
+        PasswordProblem.TooShort => string.Format(CultureInfo.CurrentCulture, Strings.PasswordTooShort, PasswordPolicy.MinimumLength),
+        PasswordProblem.TooLong => Strings.PasswordTooLong,
+        _ => Password.Length == 0 ? "" : Strings.PasswordInvalid,
+    };
+
+    partial void OnPasswordChanged(string value) => Revalidate();
+
+    partial void OnConfirmationChanged(string value) => Revalidate();
+}
+
+public enum PageScope
+{
+    All,
+    Current,
+    Range,
+}
+
+/// <summary>Which pages an operation applies to: all, the current one, or a range such as <c>1-3, 7</c>.</summary>
+public sealed partial class PageScopeViewModel : ObservableObject
+{
+    private readonly int _pageCount;
+    private readonly int _current;
+
+    public PageScopeViewModel(int pageCount, int current, PageScope initial = PageScope.All, IReadOnlyList<int>? selected = null)
+    {
+        _pageCount = pageCount;
+        _current = current;
+        Scope = initial;
+        if (selected is { Count: > 1 })
+        {
+            Scope = PageScope.Range;
+            RangeText = string.Join(", ", selected.Select(i => (i + 1).ToString(CultureInfo.InvariantCulture)));
+        }
+    }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsAll), nameof(IsCurrent), nameof(IsRange), nameof(Problem))]
+    public partial PageScope Scope { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Problem))]
+    public partial string RangeText { get; set; } = "";
+
+    public bool IsAll { get => Scope == PageScope.All; set { if (value) Scope = PageScope.All; } }
+    public bool IsCurrent { get => Scope == PageScope.Current; set { if (value) Scope = PageScope.Current; } }
+    public bool IsRange { get => Scope == PageScope.Range; set { if (value) Scope = PageScope.Range; } }
+
+    public string? Problem => Scope == PageScope.Range && TryIndices(out _) is false ? Strings.RangeInvalid : null;
+
+    /// <summary>Zero-based page indices in document order.</summary>
+    public IReadOnlyList<int> Indices() => TryIndices(out var indices) ? indices : throw new InvalidOperationException(Problem);
+
+    private bool TryIndices(out IReadOnlyList<int> indices)
+    {
+        indices = Scope switch
+        {
+            PageScope.All => [.. Enumerable.Range(0, _pageCount)],
+            PageScope.Current => [_current],
+            _ => [],
+        };
+        if (Scope != PageScope.Range) return true;
+        try
+        {
+            indices = [.. PageRangeParser.ParseGroups(RangeText, _pageCount).SelectMany(g => g).Distinct().Order()];
+            return indices.Count > 0;
+        }
+        catch (FormatException)
+        {
+            return false;
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
+    }
+}
+
+public sealed record Choice<T>(T Value, string Label)
+{
+    public override string ToString() => Label;
+}
+
+/// <summary>A text watermark (0.28 Add Watermark): text, look, position and pages.</summary>
+public sealed partial class WatermarkDialogViewModel : DialogViewModel
+{
+    public WatermarkDialogViewModel(int pageCount, int current)
+    {
+        Pages = new PageScopeViewModel(pageCount, current);
+        Pages.PropertyChanged += (_, _) => Revalidate();
+        Position = Positions[0];
+        Color = Colors[0];
+    }
+
+    public override string Title => Strings.AddWatermark;
+
+    public PageScopeViewModel Pages { get; }
+
+    [ObservableProperty]
+    public partial string Text { get; set; } = Strings.WatermarkDefaultText;
+
+    [ObservableProperty]
+    public partial double FontSize { get; set; } = 48;
+
+    [ObservableProperty]
+    public partial double OpacityPercent { get; set; } = 30;
+
+    [ObservableProperty]
+    public partial double Rotation { get; set; } = -45;
+
+    [ObservableProperty]
+    public partial Choice<WatermarkPosition> Position { get; set; }
+
+    [ObservableProperty]
+    public partial Choice<PdfColor> Color { get; set; }
+
+    /// <summary>0.28 behaviour: the page becomes an image so the watermark cannot be removed as an object.</summary>
+    [ObservableProperty]
+    public partial bool Flatten { get; set; } = true;
+
+    public IReadOnlyList<Choice<WatermarkPosition>> Positions { get; } =
+    [
+        new(WatermarkPosition.Center, Strings.PositionCenter),
+        new(WatermarkPosition.TopLeft, Strings.PositionTopLeft),
+        new(WatermarkPosition.TopRight, Strings.PositionTopRight),
+        new(WatermarkPosition.BottomLeft, Strings.PositionBottomLeft),
+        new(WatermarkPosition.BottomRight, Strings.PositionBottomRight),
+    ];
+
+    public IReadOnlyList<Choice<PdfColor>> Colors { get; } =
+    [
+        new(new PdfColor(128, 128, 128), Strings.ColorGrey),
+        new(new PdfColor(200, 30, 30), Strings.ColorRed),
+        new(new PdfColor(30, 80, 200), Strings.ColorBlue),
+        new(new PdfColor(0, 0, 0), Strings.ColorBlack),
+    ];
+
+    public override string? Problem => Text.Trim().Length == 0 ? Strings.WatermarkTextRequired : Pages.Problem;
+
+    partial void OnTextChanged(string value) => Revalidate();
+
+    public TextWatermark Build() => new(Text.Trim())
+    {
+        FontSize = Math.Clamp(FontSize, 6, 400),
+        Opacity = Math.Clamp(OpacityPercent / 100, 0.05, 1),
+        Rotation = Rotation,
+        Position = Position.Value,
+        Color = Color.Value,
+        Flatten = Flatten,
+    };
+}
+
+/// <summary>Merge an ordered list of PDFs into one new file (0.28 Combine Files).</summary>
+public sealed partial class MergeDialogViewModel : DialogViewModel
+{
+    private readonly Func<Task<IReadOnlyList<string>>> _pick;
+
+    public MergeDialogViewModel(Func<Task<IReadOnlyList<string>>> pick, IEnumerable<string> initial)
+    {
+        _pick = pick;
+        foreach (var file in initial) Files.Add(file);
+        Files.CollectionChanged += (_, _) => Revalidate();
+    }
+
+    public override string Title => Strings.MergeTitle;
+
+    public override string AcceptText => Strings.Merge;
+
+    public ObservableCollection<string> Files { get; } = [];
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(RemoveCommand), nameof(MoveUpCommand), nameof(MoveDownCommand))]
+    public partial int SelectedIndex { get; set; } = -1;
+
+    public override string? Problem => Files.Count < 2 ? Strings.MergeNeedsTwo : null;
+
+    [RelayCommand]
+    private async Task AddAsync()
+    {
+        foreach (var file in await _pick()) Files.Add(file);
+    }
+
+    private bool HasSelection() => SelectedIndex >= 0 && SelectedIndex < Files.Count;
+
+    [RelayCommand(CanExecute = nameof(HasSelection))]
+    private void Remove() => Files.RemoveAt(SelectedIndex);
+
+    [RelayCommand(CanExecute = nameof(HasSelection))]
+    private void MoveUp() => MoveSelected(-1);
+
+    [RelayCommand(CanExecute = nameof(HasSelection))]
+    private void MoveDown() => MoveSelected(1);
+
+    private void MoveSelected(int offset)
+    {
+        var target = SelectedIndex + offset;
+        if (target < 0 || target >= Files.Count) return;
+        Files.Move(SelectedIndex, target);
+        SelectedIndex = target;
+    }
+}
+
+/// <summary>Split into one file per page or per range such as <c>1-3, 4-7</c> (0.28 Split PDF).</summary>
+public sealed partial class SplitDialogViewModel(int pageCount) : DialogViewModel
+{
+    public override string Title => Strings.SplitTitle;
+
+    public override string AcceptText => Strings.Split;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ByRanges))]
+    public partial bool EveryPage { get; set; } = true;
+
+    public bool ByRanges { get => !EveryPage; set => EveryPage = !value; }
+
+    [ObservableProperty]
+    public partial string RangesText { get; set; } = "";
+
+    public override string? Problem => EveryPage ? null : Groups() is null ? Strings.RangeInvalid : null;
+
+    partial void OnEveryPageChanged(bool value) => Revalidate();
+
+    partial void OnRangesTextChanged(string value) => Revalidate();
+
+    public IReadOnlyList<IReadOnlyList<int>>? Groups()
+    {
+        try
+        {
+            var groups = PageRangeParser.ParseGroups(RangesText, pageCount);
+            return groups.Count > 0 ? groups : null;
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
+        catch (ArgumentException)
+        {
+            return null;
+        }
+    }
+}
+
+public enum InsertPosition
+{
+    Before,
+    After,
+    End,
+}
+
+/// <summary>Insert another PDF before or after the current page, or at the end (0.28 Insert PDF).</summary>
+public sealed partial class InsertDialogViewModel(Func<Task<IReadOnlyList<string>>> pick) : DialogViewModel
+{
+    public override string Title => Strings.InsertTitle;
+
+    public override string AcceptText => Strings.Insert;
+
+    [ObservableProperty]
+    public partial string? FilePath { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsBefore), nameof(IsAfter), nameof(IsEnd))]
+    public partial InsertPosition Position { get; set; } = InsertPosition.After;
+
+    public bool IsBefore { get => Position == InsertPosition.Before; set { if (value) Position = InsertPosition.Before; } }
+    public bool IsAfter { get => Position == InsertPosition.After; set { if (value) Position = InsertPosition.After; } }
+    public bool IsEnd { get => Position == InsertPosition.End; set { if (value) Position = InsertPosition.End; } }
+
+    public override string? Problem => FilePath is null ? Strings.InsertChooseFile : null;
+
+    partial void OnFilePathChanged(string? value) => Revalidate();
+
+    [RelayCommand]
+    private async Task BrowseAsync()
+    {
+        var files = await pick();
+        if (files.Count > 0) FilePath = files[0];
+    }
+}
+
+/// <summary>Extract pages into a new file (0.28 Extract).</summary>
+public sealed partial class ExtractDialogViewModel : DialogViewModel
+{
+    public ExtractDialogViewModel(int pageCount, int current, IReadOnlyList<int> selected)
+    {
+        Pages = new PageScopeViewModel(pageCount, current, PageScope.Current, selected);
+        Pages.PropertyChanged += (_, _) => Revalidate();
+    }
+
+    public override string Title => Strings.ExtractTitle;
+
+    public override string AcceptText => Strings.Extract;
+
+    public PageScopeViewModel Pages { get; }
+
+    public override string? Problem => Pages.Problem;
+}
+
+public enum ConvertTarget
+{
+    Word,
+    PowerPoint,
+    Excel,
+    Png,
+}
+
+/// <summary>Pages and options of a conversion (0.28 Convert menu); Excel also picks the worksheet layout.</summary>
+public sealed partial class ConvertDialogViewModel : DialogViewModel
+{
+    public ConvertDialogViewModel(ConvertTarget target, int pageCount, int current, IReadOnlyList<int> selected)
+    {
+        Target = target;
+        Pages = new PageScopeViewModel(pageCount, current, PageScope.All, selected);
+        Pages.PropertyChanged += (_, _) => Revalidate();
+        ExcelLayout = ExcelLayouts[0];
+    }
+
+    public ConvertTarget Target { get; }
+
+    public override string Title => Target switch
+    {
+        ConvertTarget.Word => Strings.ConvertToWord,
+        ConvertTarget.PowerPoint => Strings.ConvertToPowerPoint,
+        ConvertTarget.Excel => Strings.ConvertToExcel,
+        _ => Strings.ConvertToImages,
+    };
+
+    public override string AcceptText => Strings.Convert;
+
+    public PageScopeViewModel Pages { get; }
+
+    public bool IsExcel => Target == ConvertTarget.Excel;
+
+    public IReadOnlyList<Choice<ExcelLayout>> ExcelLayouts { get; } =
+    [
+        new(Conversion.ExcelLayout.OneWorksheetPerPage, Strings.ExcelOneWorksheetPerPage),
+        new(Conversion.ExcelLayout.SingleWorksheet, Strings.ExcelSingleWorksheet),
+    ];
+
+    [ObservableProperty]
+    public partial Choice<ExcelLayout> ExcelLayout { get; set; }
+
+    [ObservableProperty]
+    public partial bool OpenWhenDone { get; set; } = true;
+
+    public override string? Problem => Pages.Problem;
+}
+
+/// <summary>Printer, copies, pages and scaling (decision Q9: own dialog, OS spooler).</summary>
+public sealed partial class PrintDialogViewModel : DialogViewModel
+{
+    public PrintDialogViewModel(IReadOnlyList<PrinterInfo> printers, int pageCount, int current)
+    {
+        Printers = printers;
+        Printer = printers.FirstOrDefault(p => p.IsDefault) ?? (printers.Count > 0 ? printers[0] : null);
+        Pages = new PageScopeViewModel(pageCount, current);
+        Pages.PropertyChanged += (_, _) => Revalidate();
+    }
+
+    public override string Title => Strings.Print;
+
+    public override string AcceptText => Strings.Print;
+
+    public IReadOnlyList<PrinterInfo> Printers { get; }
+
+    [ObservableProperty]
+    public partial PrinterInfo? Printer { get; set; }
+
+    [ObservableProperty]
+    public partial decimal Copies { get; set; } = 1;
+
+    [ObservableProperty]
+    public partial bool FitToPage { get; set; } = true;
+
+    public PageScopeViewModel Pages { get; }
+
+    public override string? Problem => Printer is null ? Strings.PrintNoPrinter : Pages.Problem;
+
+    partial void OnPrinterChanged(PrinterInfo? value) => Revalidate();
+}

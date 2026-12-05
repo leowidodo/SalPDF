@@ -1,228 +1,302 @@
 // Copyright (C) 2026 Leo R Widodo
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using System.Collections.ObjectModel;
 using System.Globalization;
-using System.Runtime.InteropServices;
-using Avalonia;
-using Avalonia.Media.Imaging;
-using Avalonia.Platform;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using SalPDF.Core.Viewing;
+using SalPDF.Core.Editing;
 using SalPDF.Engine;
 using SalPDF.UI.Resources;
 using SalPDF.UI.Services;
 
 namespace SalPDF.UI.ViewModels;
 
-/// <summary>Single-document viewer: open (with password), page navigation, zoom, update check.</summary>
+/// <summary>A recent document on the start page.</summary>
+public sealed record RecentItemViewModel(string Path, DateTimeOffset LastOpened)
+{
+    public string Name => System.IO.Path.GetFileName(Path);
+    public string Folder => System.IO.Path.GetDirectoryName(Path) ?? "";
+    public string When => LastOpened.ToLocalTime().ToString("g", CultureInfo.CurrentCulture);
+}
+
+/// <summary>Result of an action that may need a file's password.</summary>
+public readonly record struct PasswordOutcome<T>(bool Cancelled, T Result, string? Password);
+
+/// <summary>
+/// A main window: its document tabs, the start page with recent documents, opening files (dialog, command line,
+/// drag-and-drop, another instance), merging, updates and closing with unsaved changes.
+/// </summary>
 public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDisposable
 {
-    private readonly AppServices _services;
-    private IPdfEngine? _engine;
-    private DocumentSession? _session;
-    private string? _pendingPath;
+    private static IPdfEngine? s_engine;
+    private static Func<IPdfEngine>? s_engineFactory;
+    private static readonly Lock s_engineLock = new();
 
-    public MainWindowViewModel(AppServices services)
+    public MainWindowViewModel(AppServices services, SettingsStore? settings = null, ILog? log = null)
     {
         ArgumentNullException.ThrowIfNull(services);
-        _services = services;
+        Services = services;
+        Log = log ?? NullLog.Instance;
+        Settings = settings ?? new SettingsStore(null, Log);
+        RefreshRecent();
     }
+
+    public AppServices Services { get; }
+
+    public SettingsStore Settings { get; }
+
+    public ILog Log { get; }
 
     public IMainWindowInteractions? Interactions { get; set; }
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasDocument), nameof(PageLabel))]
-    [NotifyCanExecuteChangedFor(nameof(PreviousPageCommand), nameof(NextPageCommand), nameof(ZoomInCommand),
-        nameof(ZoomOutCommand), nameof(ActualSizeCommand))]
-    public partial int PageCount { get; private set; }
+    /// <summary>Device pixels per DIP of the window, set by the view.</summary>
+    public double RenderScaling { get; set; } = 1;
+
+    public ObservableCollection<DocumentViewModel> Documents { get; } = [];
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(PageLabel))]
-    [NotifyCanExecuteChangedFor(nameof(PreviousPageCommand), nameof(NextPageCommand))]
-    public partial int PageIndex { get; private set; }
+    [NotifyPropertyChangedFor(nameof(HasDocument), nameof(ShowStartPage), nameof(Title))]
+    [NotifyCanExecuteChangedFor(nameof(CloseDocumentCommand))]
+    public partial DocumentViewModel? SelectedDocument { get; set; }
+
+    public bool HasDocument => SelectedDocument is not null;
+
+    public bool ShowStartPage => SelectedDocument is null;
+
+    public string Title => SelectedDocument is { } d ? $"{d.Header} - {Strings.AppTitle}" : Strings.AppTitle;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ZoomLabel))]
-    public partial double Zoom { get; private set; } = 1;
-
-    [ObservableProperty]
-    public partial WriteableBitmap? PageImage { get; private set; }
-
-    [ObservableProperty]
-    public partial string Title { get; private set; } = Strings.AppTitle;
-
-    [ObservableProperty]
-    public partial string Status { get; private set; } = string.Empty;
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowEmptyHint))]
-    public partial bool IsPasswordRequired { get; private set; }
-
-    [ObservableProperty]
-    public partial string PasswordPrompt { get; private set; } = Strings.PasswordPrompt;
-
-    [ObservableProperty]
-    public partial string Password { get; set; } = string.Empty;
+    public partial string Status { get; private set; } = "";
 
     [ObservableProperty]
     public partial bool IsUpdateAvailable { get; private set; }
 
-    /// <summary>Device pixels per logical pixel of the window, set by the view.</summary>
-    public double RenderScaling { get; set; } = 1;
+    public ObservableCollection<RecentItemViewModel> Recent { get; } = [];
 
-    public bool HasDocument => PageCount > 0;
+    [ObservableProperty]
+    public partial string RecentFilter { get; set; } = "";
 
-    public bool ShowEmptyHint => !HasDocument && !IsPasswordRequired;
+    [ObservableProperty]
+    public partial bool SortRecentByName { get; set; }
 
-    public string PageLabel => HasDocument
-        ? string.Format(CultureInfo.CurrentCulture, Strings.PageOf, PageIndex + 1, PageCount)
-        : string.Empty;
+    partial void OnRecentFilterChanged(string value) => RefreshRecent();
 
-    public string ZoomLabel => string.Format(CultureInfo.CurrentCulture, "{0:0} %", Zoom * 100);
+    partial void OnSortRecentByNameChanged(bool value) => RefreshRecent();
 
-    partial void OnPageCountChanged(int value) => OnPropertyChanged(nameof(ShowEmptyHint));
+    private void RefreshRecent()
+    {
+        var filter = RecentFilter.Trim();
+        var items = Settings.Current.Recent
+            .Where(r => filter.Length == 0 || Path.GetFileName(r.Path).Contains(filter, StringComparison.CurrentCultureIgnoreCase))
+            .Select(r => new RecentItemViewModel(r.Path, r.LastOpened));
+        items = SortRecentByName
+            ? items.OrderBy(r => r.Name, StringComparer.CurrentCultureIgnoreCase)
+            : items.OrderByDescending(r => r.LastOpened);
+        Recent.Clear();
+        foreach (var item in items) Recent.Add(item);
+    }
 
-    /// <summary>Opens the file given on the command line, if any.</summary>
-    public Task StartAsync() => _services.StartupFile is { } path ? OpenPathAsync(path) : Task.CompletedTask;
+    /// <summary>
+    /// The engine is shared by every window and document of the process (windows share <see cref="AppServices.CreateEngine"/>).
+    /// A different factory (tests) replaces it.
+    /// </summary>
+    private IPdfEngine Engine()
+    {
+        lock (s_engineLock)
+        {
+            if (s_engine is not null && s_engineFactory == Services.CreateEngine) return s_engine;
+            s_engine?.Dispose();
+            s_engine = null;
+            s_engineFactory = Services.CreateEngine;
+            return s_engine = Services.CreateEngine();
+        }
+    }
+
+    /// <summary>Opens the files given on the command line.</summary>
+    public async Task StartAsync()
+    {
+        foreach (var path in Services.StartupFiles) await OpenPathAsync(path);
+    }
 
     [RelayCommand]
     private async Task OpenAsync()
     {
         if (Interactions is null) return;
-        var path = await Interactions.PickPdfAsync();
-        if (path is not null) await OpenPathAsync(path);
+        foreach (var path in await Interactions.PickFilesAsync(FileKind.Pdf, multiple: true)) await OpenPathAsync(path);
     }
 
-    public async Task OpenPathAsync(string path, string? password = null)
+    [RelayCommand]
+    private Task OpenRecentAsync(RecentItemViewModel? item) => item is null ? Task.CompletedTask : OpenPathAsync(item.Path);
+
+    [RelayCommand]
+    private void RemoveRecent(RecentItemViewModel? item)
     {
-        Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusOpening, Path.GetFileName(path));
-        DocumentSession session;
-        try
+        if (item is null) return;
+        Settings.RemoveRecent(item.Path);
+        RefreshRecent();
+    }
+
+    /// <summary>Several files at once (drag-and-drop, another instance): PDFs open in tabs, anything else is reported.</summary>
+    public async Task OpenPathsAsync(IEnumerable<string> paths)
+    {
+        foreach (var path in paths)
         {
-            _engine ??= _services.CreateEngine();
-            session = await DocumentSession.OpenAsync(_engine, path, password);
+            if (string.Equals(Path.GetExtension(path), ".pdf", StringComparison.OrdinalIgnoreCase)) await OpenPathAsync(path);
+            else Status = string.Format(CultureInfo.CurrentCulture, Strings.NotAPdf, Path.GetFileName(path));
         }
-        catch (PdfPasswordException)
+    }
+
+    /// <summary>Opens a PDF in a new tab; a file that is already open selects its tab.</summary>
+    public async Task OpenPathAsync(string path)
+    {
+        var existing = Documents.FirstOrDefault(d => SettingsStore.SamePath(d.FilePath, path));
+        if (existing is not null)
         {
-            _pendingPath = path;
-            PasswordPrompt = password is null ? Strings.PasswordPrompt : Strings.PasswordWrong;
-            Password = string.Empty;
-            IsPasswordRequired = true;
-            Status = Path.GetFileName(path);
+            SelectedDocument = existing;
             return;
         }
-        catch (PlatformNotSupportedException)
+        if (!File.Exists(path))
+        {
+            Status = string.Format(CultureInfo.CurrentCulture, Strings.FileNotFound, path);
+            Settings.RemoveRecent(path);
+            RefreshRecent();
+            return;
+        }
+        Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusOpening, Path.GetFileName(path));
+        try
+        {
+            var engine = Engine();
+            var outcome = await WithPasswordAsync(path, password => EditSession.OpenAsync(engine, path, password));
+            if (outcome.Cancelled)
+            {
+                Status = "";
+                return;
+            }
+            var document = new DocumentViewModel(this, engine, outcome.Result);
+            Documents.Add(document);
+            SelectedDocument = document;
+            Settings.AddRecent(path);
+            RefreshRecent();
+            Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusPages, outcome.Result.Pages.Count);
+            Log.Info($"Opened {Path.GetFileName(path)} ({outcome.Result.Pages.Count} pages).");
+        }
+        catch (Exception ex) when (ex is PlatformNotSupportedException or DllNotFoundException or TypeInitializationException)
         {
             Status = Strings.EngineMissing;
-            return;
+            Log.Fail("PDF engine could not be loaded", ex);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or PdfEngineException or NotSupportedException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or PdfEngineException or NotSupportedException or InvalidOperationException)
         {
             Status = string.Format(CultureInfo.CurrentCulture, Strings.ErrorOpen, ex.Message);
-            return;
+            Log.Warn($"Open {Path.GetFileName(path)} failed: {ex.Message}");
+            if (Interactions is { } ui) await ui.ShowMessageAsync(Status);
         }
+    }
 
-        await CloseSessionAsync();
-        _session = session;
-        _pendingPath = null;
-        IsPasswordRequired = false;
-        Password = string.Empty;
-        PageIndex = 0;
-        PageCount = session.PageCount;
-        Title = $"{Path.GetFileName(path)} - {Strings.AppTitle}";
-        Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusPages, session.PageCount);
-        await RenderAsync();
+    /// <summary>Runs <paramref name="action"/> without a password, then asks for one as long as the file says it is needed or wrong.</summary>
+    public async Task<PasswordOutcome<T>> WithPasswordAsync<T>(string path, Func<string?, Task<T>> action)
+    {
+        ArgumentNullException.ThrowIfNull(action);
+        string? password = null;
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                return new PasswordOutcome<T>(false, await action(password), password);
+            }
+            catch (PdfPasswordException)
+            {
+                if (Interactions is not { } ui) throw;
+                var dialog = new OpenPasswordDialogViewModel(Path.GetFileName(path), retry: attempt > 0);
+                if (!await ui.ShowDialogAsync(dialog)) return new PasswordOutcome<T>(true, default!, null);
+                password = dialog.Password;
+            }
+        }
+    }
+
+    internal void OnDocumentChanged(DocumentViewModel document)
+    {
+        if (document == SelectedDocument) OnPropertyChanged(nameof(Title));
+    }
+
+    private bool CanCloseDocument() => SelectedDocument is not null;
+
+    [RelayCommand(CanExecute = nameof(CanCloseDocument))]
+    private Task CloseDocumentAsync() => SelectedDocument is { } d ? CloseAsync(d) : Task.CompletedTask;
+
+    [RelayCommand]
+    private Task CloseTabAsync(DocumentViewModel? document) => document is null ? Task.CompletedTask : CloseAsync(document);
+
+    /// <summary>Closes a tab, asking to save unsaved changes first; false when the user cancelled.</summary>
+    public async Task<bool> CloseAsync(DocumentViewModel document)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        if (document.Session.IsModified && Interactions is { } ui)
+        {
+            SelectedDocument = document;
+            switch (await ui.AskSaveChangesAsync(document.FileName))
+            {
+                case SaveChoice.Cancel:
+                    return false;
+                case SaveChoice.Save when !await document.SaveAsync():
+                    return false;
+            }
+        }
+        var index = Documents.IndexOf(document);
+        Documents.Remove(document);
+        if (SelectedDocument == document || SelectedDocument is null)
+            SelectedDocument = Documents.Count == 0 ? null : Documents[Math.Clamp(index, 0, Documents.Count - 1)];
+        await document.DisposeAsync();
+        return true;
+    }
+
+    /// <summary>Before the window closes: every tab with unsaved changes is offered for saving; false keeps the window open.</summary>
+    public async Task<bool> CanCloseWindowAsync()
+    {
+        foreach (var document in Documents.Where(d => d.Session.IsModified).ToList())
+            if (!await CloseAsync(document)) return false;
+        return true;
     }
 
     [RelayCommand]
-    private Task UnlockAsync() =>
-        _pendingPath is null ? Task.CompletedTask : OpenPathAsync(_pendingPath, Password);
+    private async Task MergeAsync()
+    {
+        if (Interactions is not { } ui) return;
+        var initial = SelectedDocument is { } d && !d.Session.IsModified ? [d.FilePath] : Array.Empty<string>();
+        var dialog = new MergeDialogViewModel(() => ui.PickFilesAsync(FileKind.Pdf, multiple: true), initial);
+        if (!await ui.ShowDialogAsync(dialog)) return;
+        var destination = await ui.PickSaveFileAsync(FileKind.Pdf, Strings.MergedFileName + ".pdf");
+        if (destination is null) return;
+        Status = Strings.StatusMerging;
+        try
+        {
+            var engine = Engine();
+            var sources = new List<PdfSource>();
+            foreach (var file in dialog.Files)
+            {
+                var outcome = await WithPasswordAsync(file, password => PdfComposer.ReadPagesAsync(engine, new PdfSource(file, password)));
+                if (outcome.Cancelled)
+                {
+                    Status = "";
+                    return;
+                }
+                sources.Add(new PdfSource(file, outcome.Password));
+            }
+            await PdfComposer.MergeAsync(engine, sources, destination);
+            Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusMerged, sources.Count, Path.GetFileName(destination));
+            await OpenPathAsync(destination);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or PdfEngineException or ArgumentException)
+        {
+            Log.Fail("Merge failed", ex);
+            Status = string.Format(CultureInfo.CurrentCulture, Strings.OperationFailed, ex.Message);
+            await ui.ShowMessageAsync(Status);
+        }
+    }
 
     [RelayCommand]
-    private void CancelUnlock()
-    {
-        _pendingPath = null;
-        Password = string.Empty;
-        IsPasswordRequired = false;
-        if (!HasDocument) Status = string.Empty;
-    }
-
-    private bool CanGoPrevious() => HasDocument && PageIndex > 0;
-
-    [RelayCommand(CanExecute = nameof(CanGoPrevious))]
-    private Task PreviousPageAsync() => GoToPageAsync(PageIndex - 1);
-
-    private bool CanGoNext() => HasDocument && PageIndex < PageCount - 1;
-
-    [RelayCommand(CanExecute = nameof(CanGoNext))]
-    private Task NextPageAsync() => GoToPageAsync(PageIndex + 1);
-
-    public Task GoToPageAsync(int pageIndex)
-    {
-        if (!HasDocument) return Task.CompletedTask;
-        PageIndex = Math.Clamp(pageIndex, 0, PageCount - 1);
-        return RenderAsync();
-    }
-
-    private bool CanZoom() => HasDocument;
-
-    [RelayCommand(CanExecute = nameof(CanZoom))]
-    private Task ZoomInAsync() => SetZoomAsync(ZoomMath.ZoomIn(Zoom));
-
-    [RelayCommand(CanExecute = nameof(CanZoom))]
-    private Task ZoomOutAsync() => SetZoomAsync(ZoomMath.ZoomOut(Zoom));
-
-    [RelayCommand(CanExecute = nameof(CanZoom))]
-    private Task ActualSizeAsync() => SetZoomAsync(1);
-
-    private Task SetZoomAsync(double zoom)
-    {
-        Zoom = Math.Clamp(zoom, ZoomMath.Min, ZoomMath.Max);
-        return RenderAsync();
-    }
-
-    /// <summary>Re-renders the current page, e.g. after the window moved to a screen with another scaling.</summary>
-    public async Task RenderAsync()
-    {
-        if (_session is not { } session) return;
-        try
-        {
-            var (zoom, scaling, page) = (Zoom, RenderScaling, PageIndex);
-            double DpiFor(PdfSize size) => ZoomMath.RenderDpi(size.Width, size.Height, zoom, scaling);
-            var bitmap = await session.RenderAsync(page, DpiFor(await session.GetPageSizeAsync(page)));
-            if (!ReferenceEquals(session, _session)) return;
-            var previous = PageImage;
-            PageImage = ToWriteableBitmap(bitmap, 96 * RenderScaling);
-            previous?.Dispose();
-            // Render the next and previous page while the user reads this one (0.28 kept the same ±1 window).
-            _ = PrefetchQuietlyAsync(session, [page + 1, page - 1], DpiFor);
-        }
-        catch (OperationCanceledException)
-        {
-            // Superseded by a newer page or zoom request.
-        }
-        catch (ObjectDisposedException)
-        {
-            // The document was closed meanwhile.
-        }
-        catch (PdfEngineException ex)
-        {
-            Status = string.Format(CultureInfo.CurrentCulture, Strings.ErrorRender, ex.Message);
-        }
-    }
-
-    private static async Task PrefetchQuietlyAsync(DocumentSession session, int[] pages, Func<PdfSize, double> dpiFor)
-    {
-        try
-        {
-            await session.PrefetchAsync(pages, dpiFor);
-        }
-        catch (Exception ex) when (ex is PdfEngineException or ObjectDisposedException)
-        {
-            // Only a head start: the page renders (and reports errors) normally when the user goes there.
-        }
-    }
+    private void NewWindow() => Interactions?.OpenNewWindow();
 
     [RelayCommand]
     private async Task CheckForUpdatesAsync()
@@ -230,7 +304,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
         Status = Strings.UpdateChecking;
         try
         {
-            var result = await _services.Updates.CheckAsync();
+            var result = await Services.Updates.CheckAsync();
             IsUpdateAvailable = result.Status == UpdateCheckStatus.Available;
             Status = result.Status switch
             {
@@ -244,17 +318,18 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
 #pragma warning restore CA1031
         {
             Status = string.Format(CultureInfo.CurrentCulture, Strings.UpdateFailed, ex.Message);
+            Log.Warn($"Update check failed: {ex.Message}");
         }
     }
 
     [RelayCommand]
     private async Task InstallUpdateAsync()
     {
+        if (Documents.Any(d => d.Session.IsModified) && !await CanCloseWindowAsync()) return;
         try
         {
-            var progress = new Progress<int>(percent =>
-                Status = string.Format(CultureInfo.CurrentCulture, Strings.UpdateDownloading, percent));
-            await _services.Updates.DownloadAndRestartAsync(progress);
+            var progress = new Progress<int>(percent => Status = string.Format(CultureInfo.CurrentCulture, Strings.UpdateDownloading, percent));
+            await Services.Updates.DownloadAndRestartAsync(progress);
         }
 #pragma warning disable CA1031 // Any updater/network failure is reported to the user, never fatal.
         catch (Exception ex)
@@ -269,32 +344,18 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
 
     public async ValueTask DisposeAsync()
     {
-        await CloseSessionAsync();
-        _engine?.Dispose();
-        _engine = null;
+        foreach (var document in Documents.ToList()) await document.DisposeAsync();
+        Documents.Clear();
     }
 
-    private async Task CloseSessionAsync()
+    /// <summary>Closes the shared engine when the last window of the process is gone.</summary>
+    public static void ShutdownEngine()
     {
-        if (_session is { } session)
+        lock (s_engineLock)
         {
-            _session = null;
-            await session.DisposeAsync();
+            s_engine?.Dispose();
+            s_engine = null;
+            s_engineFactory = null;
         }
-        PageCount = 0;
-        var image = PageImage;
-        PageImage = null;
-        image?.Dispose();
-    }
-
-    private static WriteableBitmap ToWriteableBitmap(PdfBitmap source, double dpi)
-    {
-        var bitmap = new WriteableBitmap(new PixelSize(source.Width, source.Height), new Vector(dpi, dpi),
-            PixelFormat.Bgra8888, AlphaFormat.Opaque);
-        using var buffer = bitmap.Lock();
-        var rowBytes = source.Width * 4;
-        for (var y = 0; y < source.Height; y++)
-            Marshal.Copy(source.Pixels, y * source.Stride, buffer.Address + y * buffer.RowBytes, rowBytes);
-        return bitmap;
     }
 }

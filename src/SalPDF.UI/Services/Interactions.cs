@@ -1,0 +1,54 @@
+// Copyright (C) 2026 Leo R Widodo
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using SalPDF.UI.ViewModels;
+
+namespace SalPDF.UI.Services;
+
+public enum FileKind
+{
+    Pdf,
+    Image,
+    Office,
+    Word,
+    PowerPoint,
+    Excel,
+    Png,
+}
+
+public enum SaveChoice
+{
+    Save,
+    DontSave,
+    Cancel,
+}
+
+/// <summary>What a window does for its view models (dialogs, pickers and the clipboard need a window).</summary>
+public interface IMainWindowInteractions
+{
+    Task<IReadOnlyList<string>> PickFilesAsync(FileKind kind, bool multiple);
+
+    Task<string?> PickSaveFileAsync(FileKind kind, string suggestedName);
+
+    Task<string?> PickFolderAsync();
+
+    /// <summary>Shows a dialog for <paramref name="dialog"/>; returns <c>true</c> when the user accepted it.</summary>
+    Task<bool> ShowDialogAsync(DialogViewModel dialog);
+
+    Task<SaveChoice> AskSaveChangesAsync(string documentName);
+
+    Task ShowMessageAsync(string message);
+
+    Task<bool> ConfirmAsync(string message);
+
+    Task SetClipboardTextAsync(string text);
+
+    Task ShowAboutAsync();
+
+    void ShowPresentation(DocumentViewModel document);
+
+    void OpenNewWindow();
+
+    /// <summary>Opens a folder or file with the OS (for "show in folder" after a conversion).</summary>
+    void Reveal(string path);
+}

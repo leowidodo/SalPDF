@@ -107,6 +107,7 @@ public static class Toolchain
             ["engine"] = $"{engine.Name} {engine.Version}",
             ["shim"] = "sha256:" + HashText(Path.Combine(repositoryRoot, "native", "shim", "salpdf_mupdf.c")),
             ["scoring"] = ScoringVersion,
+            ["conversion"] = SalPDF.Conversion.PdfConverter.Toolchain,
         };
     }
 

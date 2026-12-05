@@ -2,98 +2,279 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Globalization;
-using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
-using Avalonia.Threading;
 using SalPDF.Engine;
 using SalPDF.Engine.MuPdf;
 using SalPDF.UI.Resources;
 using SalPDF.UI.Services;
 using SalPDF.UI.ViewModels;
-using SalPDF.UI.Views;
 using Xunit;
+using static SalPDF.UI.Tests.TestSupport;
 
 namespace SalPDF.UI.Tests;
 
 public sealed class MainWindowTests
 {
-    private static readonly Uri Source = new("https://example.invalid/source");
-
     [Fact]
     public void Strings_ExistInEnglishAndIndonesian()
     {
         Assert.Equal("Open…", Strings.ResourceManager.GetString(nameof(Strings.Open), CultureInfo.InvariantCulture));
         Assert.Equal("Buka…", Strings.ResourceManager.GetString(nameof(Strings.Open), new CultureInfo("id-ID")));
         var neutral = Strings.ResourceManager.GetResourceSet(CultureInfo.InvariantCulture, true, false)!;
+        var indonesian = Strings.ResourceManager.GetResourceSet(new CultureInfo("id"), true, false)!;
         foreach (System.Collections.DictionaryEntry entry in neutral)
-            Assert.False(string.IsNullOrWhiteSpace(Strings.ResourceManager.GetString((string)entry.Key, new CultureInfo("id"))), (string)entry.Key);
+        {
+            var key = (string)entry.Key;
+            var translated = indonesian.GetString(key);
+            Assert.False(string.IsNullOrWhiteSpace(translated), $"{key} has no Indonesian text");
+            // Format strings must take the same placeholders in both languages.
+            Assert.Equal(Placeholders((string)entry.Value!), Placeholders(translated!));
+        }
+
+        static string Placeholders(string text) =>
+            string.Join(",", System.Text.RegularExpressions.Regex.Matches(text, @"\{\d+[^}]*\}").Select(m => m.Value).Order());
     }
 
     [AvaloniaFact]
-    public async Task EmptyWindow_ShowsHint()
+    public async Task EmptyWindow_ShowsStartPage()
     {
-        var (window, viewModel) = Show(new FakeEngine(pages: 1));
-        Assert.True(viewModel.ShowEmptyHint);
+        var (window, viewModel) = Show(() => new FakeEngine(1));
+        Assert.True(viewModel.ShowStartPage);
         Assert.False(viewModel.HasDocument);
-        Capture(window, "empty");
+        Assert.Equal(Strings.AppTitle, viewModel.Title);
+        Capture(window, "start-page");
         await viewModel.DisposeAsync();
     }
 
     [AvaloniaFact]
     public async Task OpenNavigateAndZoom_RendersPages()
     {
-        var (window, viewModel) = Show(new FakeEngine(pages: 3));
-        var labelChanged = false;
-        viewModel.PropertyChanged += (_, e) => labelChanged |= e.PropertyName == nameof(MainWindowViewModel.PageLabel);
-        await viewModel.OpenPathAsync("sample.pdf");
-        Assert.True(labelChanged);
-        Assert.Equal(3, viewModel.PageCount);
-        Assert.Equal("1 / 3", viewModel.PageLabel);
-        var width100 = viewModel.PageImage!.PixelSize.Width;
-
-        await viewModel.NextPageCommand.ExecuteAsync(null);
-        Assert.Equal(1, viewModel.PageIndex);
-        await viewModel.ZoomInCommand.ExecuteAsync(null);
-        Assert.Equal(1.1, viewModel.Zoom);
-        Assert.True(viewModel.PageImage!.PixelSize.Width > width100);
+        using var temp = new TempFolder();
+        var (window, viewModel) = Show(() => new FakeEngine(3));
+        await viewModel.OpenPathAsync(temp.File("sample.pdf"));
+        var document = Assert.IsType<DocumentViewModel>(viewModel.SelectedDocument);
+        Assert.Equal(3, document.Pages.Count);
+        Assert.Equal("1 / 3", document.PageLabel);
         Assert.Equal("sample.pdf - SalPDF", viewModel.Title);
+        await WaitUntilAsync(() => document.Pages[0].Image is not null, "the first page image");
+        Assert.Equal(ZoomMode.FitWidth, document.ZoomMode);
+
+        document.NextPageCommand.Execute(null);
+        Assert.Equal(1, document.CurrentIndex);
+        Assert.Equal("2 / 3", document.PageLabel);
+        await WaitUntilAsync(() => document.Pages[1].Image is not null, "the second page image");
+
+        var zoom = document.Zoom;
+        document.ZoomInCommand.Execute(null);
+        Assert.True(document.Zoom > zoom);
+        Assert.Equal(ZoomMode.Custom, document.ZoomMode);
+        document.ActualSizeCommand.Execute(null);
+        Assert.Equal(1, document.Zoom);
+        Assert.Equal(595 * 96 / 72.0, document.Pages[0].Width, 1);
         Capture(window, "fake-document");
+        await viewModel.DisposeAsync();
+    }
+
+    [AvaloniaFact]
+    public async Task Tabs_OneFileOpensOnce()
+    {
+        using var temp = new TempFolder();
+        var (_, viewModel) = Show(() => new FakeEngine(2));
+        var a = temp.File("a.pdf");
+        await viewModel.OpenPathsAsync([a, temp.File("b.pdf"), temp.File("notes.txt")]);
+        Assert.Equal(2, viewModel.Documents.Count);
+        Assert.Equal(string.Format(CultureInfo.CurrentCulture, Strings.NotAPdf, "notes.txt"), viewModel.Status);
+        Assert.Equal("b.pdf", viewModel.SelectedDocument!.FileName);
+
+        await viewModel.OpenPathAsync(a);
+        Assert.Equal(2, viewModel.Documents.Count);
+        Assert.Equal("a.pdf", viewModel.SelectedDocument!.FileName);
+        Assert.Equal(["b.pdf", "a.pdf"], viewModel.Recent.Select(r => r.Name).Take(2));
+        await viewModel.DisposeAsync();
+    }
+
+    [AvaloniaFact]
+    public async Task MissingFile_IsReportedAndLeavesRecent()
+    {
+        using var temp = new TempFolder();
+        var settings = new SettingsStore(null, NullLog.Instance);
+        var gone = Path.Combine(temp.Path, "gone.pdf");
+        settings.AddRecent(gone);
+        var (_, viewModel) = Show(() => new FakeEngine(1), settings: settings);
+        Assert.Single(viewModel.Recent);
+        await viewModel.OpenRecentCommand.ExecuteAsync(viewModel.Recent[0]);
+        Assert.Equal(string.Format(CultureInfo.CurrentCulture, Strings.FileNotFound, gone), viewModel.Status);
+        Assert.Empty(viewModel.Recent);
         await viewModel.DisposeAsync();
     }
 
     [AvaloniaFact]
     public async Task ProtectedDocument_AsksForPasswordUntilCorrect()
     {
-        var (_, viewModel) = Show(new FakeEngine(pages: 1) { Password = "secret" });
-        await viewModel.OpenPathAsync("locked.pdf");
-        Assert.True(viewModel.IsPasswordRequired);
-        Assert.Equal(Strings.PasswordPrompt, viewModel.PasswordPrompt);
+        using var temp = new TempFolder();
+        var ui = new FakeInteractions();
+        ui.Passwords.Enqueue("wrong");
+        ui.Passwords.Enqueue("secret");
+        var (_, viewModel) = Show(() => new FakeEngine(1) { Password = "secret" }, ui);
+        await viewModel.OpenPathAsync(temp.File("locked.pdf"));
+        Assert.Equal(2, ui.Dialogs.Count);
+        var retry = Assert.IsType<OpenPasswordDialogViewModel>(ui.Dialogs[1]);
+        Assert.Equal(string.Format(CultureInfo.CurrentCulture, Strings.PasswordWrongFile, "locked.pdf"), retry.Prompt);
+        Assert.Single(viewModel.Documents);
 
-        viewModel.Password = "wrong";
-        await viewModel.UnlockCommand.ExecuteAsync(null);
-        Assert.True(viewModel.IsPasswordRequired);
-        Assert.Equal(Strings.PasswordWrong, viewModel.PasswordPrompt);
+        // Cancelling the prompt opens nothing.
+        await viewModel.CloseAsync(viewModel.Documents[0]);
+        await viewModel.OpenPathAsync(temp.File("locked2.pdf"));
+        Assert.Empty(viewModel.Documents);
+        await viewModel.DisposeAsync();
+    }
 
-        viewModel.Password = "secret";
-        await viewModel.UnlockCommand.ExecuteAsync(null);
-        Assert.False(viewModel.IsPasswordRequired);
-        Assert.Equal(1, viewModel.PageCount);
+    [AvaloniaFact]
+    public async Task PageOperations_UndoRedoAndModifiedMark()
+    {
+        using var temp = new TempFolder();
+        var ui = new FakeInteractions();
+        var (_, viewModel) = Show(() => new FakeEngine(3), ui);
+        await viewModel.OpenPathAsync(temp.File("doc.pdf"));
+        var document = viewModel.SelectedDocument!;
+
+        document.RotateRightCommand.Execute(null);
+        Assert.Equal(90, document.Pages[0].Page.Rotation);
+        Assert.Equal(842 * 96 / 72.0 * document.Zoom, document.Pages[0].Width, 1);
+        Assert.Equal("doc.pdf •", document.Header);
+        Assert.Equal("doc.pdf • - SalPDF", viewModel.Title);
+
+        document.UndoCommand.Execute(null);
+        Assert.Equal(0, document.Pages[0].Page.Rotation);
+        Assert.Equal("doc.pdf", document.Header);
+        document.RedoCommand.Execute(null);
+        Assert.Equal(90, document.Pages[0].Page.Rotation);
+
+        document.GoToPage(2);
+        await document.DeleteCommand.ExecuteAsync(null);
+        Assert.Equal(2, document.Pages.Count);
+        Assert.Equal(1, document.CurrentIndex);
+
+        document.DuplicateCommand.Execute(null);
+        Assert.Equal(3, document.Pages.Count);
+        Assert.Equal(2, document.CurrentIndex);
+        Assert.Equal(document.Pages[1].Page.SourcePageIndex, document.Pages[2].Page.SourcePageIndex);
+
+        document.GoToPage(0);
+        document.MoveDownCommand.Execute(null);
+        Assert.Equal(1, document.CurrentIndex);
+        Assert.Equal(0, document.Pages[1].Page.SourcePageIndex);
+
+        // Deleting several thumbnails asks first; deleting every page is refused.
+        foreach (var page in document.Pages) document.SelectedThumbnails.Add(page);
+        await document.DeleteCommand.ExecuteAsync(null);
+        Assert.Equal(3, document.Pages.Count);
+        Assert.Equal(Strings.CannotDeleteAll, ui.Messages[^1]);
+        document.SelectedThumbnails.Remove(document.Pages[0]);
+        ui.Confirm = false;
+        await document.DeleteCommand.ExecuteAsync(null);
+        Assert.Equal(3, document.Pages.Count);
+        ui.Confirm = true;
+        await document.DeleteCommand.ExecuteAsync(null);
+        Assert.Single(document.Pages);
+        await viewModel.DisposeAsync();
+    }
+
+    [AvaloniaFact]
+    public async Task Close_AsksAboutUnsavedChanges()
+    {
+        using var temp = new TempFolder();
+        var ui = new FakeInteractions { SaveChoice = SaveChoice.Cancel };
+        var (_, viewModel) = Show(() => new FakeEngine(2), ui);
+        await viewModel.OpenPathAsync(temp.File("doc.pdf"));
+        var document = viewModel.SelectedDocument!;
+        Assert.True(await viewModel.CanCloseWindowAsync()); // nothing changed: no question
+        Assert.Equal(0, ui.SaveQuestions);
+
+        document.RotateLeftCommand.Execute(null);
+        Assert.False(await viewModel.CanCloseWindowAsync());
+        Assert.Equal(1, ui.SaveQuestions);
+        Assert.Single(viewModel.Documents);
+
+        ui.SaveChoice = SaveChoice.DontSave;
+        await viewModel.CloseDocumentCommand.ExecuteAsync(null);
+        Assert.Empty(viewModel.Documents);
+        Assert.True(viewModel.ShowStartPage);
+        await viewModel.DisposeAsync();
+    }
+
+    [AvaloniaFact]
+    public async Task SearchAndSelect_FindsTextAndCopiesIt()
+    {
+        using var temp = new TempFolder();
+        var ui = new FakeInteractions();
+        var (window, viewModel) = Show(() => new FakeEngine(3), ui);
+        await viewModel.OpenPathAsync(temp.File("doc.pdf"));
+        var document = viewModel.SelectedDocument!;
+
+        document.SearchText = "HELLO";
+        await document.FindNextCommand.ExecuteAsync(null);
+        Assert.Equal(string.Format(CultureInfo.CurrentCulture, Strings.SearchHitOf, 1, 3), document.SearchStatus);
+        Assert.Single(document.Pages[0].CurrentSearchRects);
+        await document.FindNextCommand.ExecuteAsync(null);
+        await document.FindNextCommand.ExecuteAsync(null);
+        Assert.Equal(2, document.CurrentIndex);
+        Assert.Single(document.Pages[2].CurrentSearchRects);
+        Assert.Empty(document.Pages[0].CurrentSearchRects);
+        await document.FindNextCommand.ExecuteAsync(null); // wraps around
+        Assert.Equal(0, document.CurrentIndex);
+        Capture(window, "search");
+
+        document.SearchText = "absent";
+        await document.FindNextCommand.ExecuteAsync(null);
+        Assert.Equal(Strings.SearchNoHits, document.SearchStatus);
+        Assert.Empty(document.Pages[0].SearchRects);
+
+        await document.SelectAllCommand.ExecuteAsync(null);
+        Assert.Equal(FakeDocument.TextOf(0), document.SelectedText);
+        Assert.Single(document.Pages[0].SelectionRects);
+        await document.CopyTextCommand.ExecuteAsync(null);
+        Assert.Equal(FakeDocument.TextOf(0), ui.Clipboard);
+        await viewModel.DisposeAsync();
+    }
+
+    [AvaloniaFact]
+    public async Task ConversionFailure_IsReportedAndLeavesNoFile()
+    {
+        using var temp = new TempFolder();
+        var ui = new FakeInteractions { SaveFile = Path.Combine(temp.Path, "out.xlsx") };
+        ui.Dialog = dialog =>
+        {
+            var convert = Assert.IsType<ConvertDialogViewModel>(dialog);
+            Assert.True(convert.IsExcel);
+            convert.ExcelLayout = convert.ExcelLayouts[1];
+            return true;
+        };
+        var (_, viewModel) = Show(() => new FakeEngine(2), ui);
+        await viewModel.OpenPathAsync(temp.File("doc.pdf"));
+        var document = viewModel.SelectedDocument!;
+        await document.ConvertToExcelCommand.ExecuteAsync(null); // the fake engine cannot write the snapshot
+        Assert.False(document.IsBusy);
+        Assert.StartsWith(Strings.OperationFailed[..Strings.OperationFailed.IndexOf('{', StringComparison.Ordinal)], ui.Messages[^1], StringComparison.Ordinal);
+        Assert.False(File.Exists(ui.SaveFile));
         await viewModel.DisposeAsync();
     }
 
     [AvaloniaFact]
     public async Task MissingEngine_IsReportedNotThrown()
     {
+        using var temp = new TempFolder();
         var (_, viewModel) = Show(() => throw new PlatformNotSupportedException());
-        await viewModel.OpenPathAsync("sample.pdf");
+        await viewModel.OpenPathAsync(temp.File("sample.pdf"));
         Assert.Equal(Strings.EngineMissing, viewModel.Status);
+        Assert.Empty(viewModel.Documents);
         await viewModel.DisposeAsync();
     }
 
     [AvaloniaFact]
     public async Task UpdateCheck_WhenNotInstalled_SaysSo()
     {
-        var (_, viewModel) = Show(new FakeEngine(pages: 1));
+        var (_, viewModel) = Show(() => new FakeEngine(1));
         await viewModel.CheckForUpdatesCommand.ExecuteAsync(null);
         Assert.Equal(Strings.UpdateNotInstalled, viewModel.Status);
         Assert.False(viewModel.IsUpdateAvailable);
@@ -102,29 +283,50 @@ public sealed class MainWindowTests
 
     /// <summary>End to end with the real MuPDF engine when the native library is present (CI builds it).</summary>
     [AvaloniaFact]
-    public async Task RealEngine_RendersAPdf()
+    public async Task RealEngine_RendersSearchesRotatesAndSaves()
     {
         if (!MuPdfEngine.IsAvailable)
         {
             Assert.False(Environment.GetEnvironmentVariable("SALPDF_REQUIRE_MUPDF") == "1", "salpdf_mupdf missing");
             Assert.Skip("Native salpdf_mupdf library not found.");
         }
-        var path = Path.Combine(Path.GetTempPath(), $"salpdf-ui-{Guid.NewGuid():N}.pdf");
-        await File.WriteAllTextAsync(path, MinimalPdf, TestContext.Current.CancellationToken);
-        try
-        {
-            var (window, viewModel) = Show(() => new MuPdfEngine());
-            await viewModel.OpenPathAsync(path);
-            Assert.Equal(2, viewModel.PageCount);
-            var image = viewModel.PageImage!;
-            Assert.InRange(image.PixelSize.Width, 792, 794);
-            Capture(window, "mupdf-document");
-            await viewModel.DisposeAsync();
-        }
-        finally
-        {
-            File.Delete(path);
-        }
+        using var temp = new TempFolder();
+        var path = temp.File("real.pdf", MinimalPdf);
+        var ui = new FakeInteractions();
+        var (window, viewModel) = Show(() => new MuPdfEngine(), ui);
+        await viewModel.OpenPathAsync(path);
+        var document = viewModel.SelectedDocument!;
+        Assert.Equal(2, document.Pages.Count);
+        await WaitUntilAsync(() => document.Pages[0].Image is not null, "the first page image");
+        Capture(window, "mupdf-document");
+
+        document.SearchText = "hello world";
+        await document.FindNextCommand.ExecuteAsync(null);
+        Assert.Equal(string.Format(CultureInfo.CurrentCulture, Strings.SearchHitOf, 1, 2), document.SearchStatus);
+
+        // Convert tab: the dialog is accepted as is (all pages), the file goes where the picker says.
+        ui.SaveFile = Path.Combine(temp.Path, "real.docx");
+        await document.ConvertToWordCommand.ExecuteAsync(null);
+        Assert.True(File.Exists(ui.SaveFile), document.Status);
+        Assert.Equal(string.Format(CultureInfo.CurrentCulture, Strings.StatusConverted, "real.docx"), document.Status);
+        var convert = Assert.IsType<ConvertDialogViewModel>(ui.Dialogs[^1]);
+        Assert.False(convert.IsExcel);
+        ui.Folder = Path.Combine(temp.Path, "png");
+        await document.ConvertToImagesCommand.ExecuteAsync(null);
+        Assert.Equal(2, Directory.GetFiles(ui.Folder, "*.png").Length);
+
+        document.GoToPage(0);
+        document.RotateRightCommand.Execute(null);
+        var copy = Path.Combine(temp.Path, "rotated.pdf");
+        Assert.True(await document.SaveToAsync(copy));
+        Assert.False(document.Session.IsModified);
+        await viewModel.DisposeAsync();
+
+        using var engine = new MuPdfEngine();
+        using var saved = engine.Open(copy);
+        Assert.Equal(2, saved.PageCount);
+        var size = saved.GetPageSize(0);
+        Assert.True(saved.GetPageRotation(0) == 90 || size.Width > size.Height, "page 1 is turned");
     }
 
     // Two A4 pages with text and a filled rectangle; the xref offsets are left to MuPDF's repair on purpose.
@@ -143,84 +345,4 @@ public sealed class MainWindowTests
         trailer << /Root 1 0 R /Size 7 >>
         %%EOF
         """;
-
-    private static (MainWindow Window, MainWindowViewModel ViewModel) Show(IPdfEngine engine) => Show(() => engine);
-
-    private static (MainWindow Window, MainWindowViewModel ViewModel) Show(Func<IPdfEngine> engine)
-    {
-        var viewModel = new MainWindowViewModel(new AppServices(engine, new NoUpdateService(), null, Source));
-        var window = new MainWindow(viewModel, Source) { Width = 900, Height = 650 };
-        window.Show();
-        Dispatcher.UIThread.RunJobs();
-        return (window, viewModel);
-    }
-
-    private static void Capture(MainWindow window, string name)
-    {
-        Dispatcher.UIThread.RunJobs();
-        var frame = window.CaptureRenderedFrame();
-        var dir = Environment.GetEnvironmentVariable("SALPDF_UI_CAPTURE_DIR");
-        if (frame is not null && !string.IsNullOrEmpty(dir))
-        {
-            Directory.CreateDirectory(dir);
-            frame.Save(Path.Combine(dir, $"{name}.png"), new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
-        }
-    }
-
-    private sealed class FakeEngine(int pages) : IPdfEngine
-    {
-        public string? Password { get; init; }
-        public string Name => "fake";
-        public string Version => "1";
-        public PdfEngineCapabilities Capabilities => PdfEngineCapabilities.Render;
-        public IPdfDocument CreateEmpty() => throw new NotSupportedException();
-        public void Dispose() { }
-
-        public IPdfDocument Open(string path, string? password = null) =>
-            Password is null || Password == password ? new FakeDocument(pages) : throw new PdfPasswordException();
-    }
-
-    /// <summary>A4 pages with a grey frame and a dark bar whose width grows with the page number.</summary>
-    private sealed class FakeDocument(int pages) : IPdfDocument
-    {
-        public int PageCount => pages;
-        public bool IsEncrypted => false;
-        public void Dispose() { }
-        public PdfSize GetPageSize(int pageIndex) => new(595, 842);
-        public int GetPageRotation(int pageIndex) => 0;
-
-        public PdfBitmap Render(int pageIndex, double dpi, CancellationToken cancellationToken = default)
-        {
-            var width = (int)Math.Round(595 * dpi / 72);
-            var height = (int)Math.Round(842 * dpi / 72);
-            var pixels = new byte[width * height * 4];
-            for (var y = 0; y < height; y++)
-            for (var x = 0; x < width; x++)
-            {
-                var i = (y * width + x) * 4;
-                var frame = x < 4 || y < 4 || x >= width - 4 || y >= height - 4;
-                var bar = y > height / 10 && y < height / 10 + 30 && x > width / 10 && x < width / 10 + 80 * (pageIndex + 1);
-                var value = frame ? (byte)160 : bar ? (byte)40 : (byte)255;
-                pixels[i] = pixels[i + 1] = pixels[i + 2] = value;
-                pixels[i + 3] = 255;
-            }
-            return new PdfBitmap(width, height, width * 4, pixels);
-        }
-
-        public StructuredTextPage ExtractText(int pageIndex) => throw new NotSupportedException();
-        public IReadOnlyList<PdfImageInfo> ExtractImages(int pageIndex) => throw new NotSupportedException();
-        public IReadOnlyList<PdfPathSegment> ExtractLines(int pageIndex) => throw new NotSupportedException();
-        public void SetPageRotation(int pageIndex, int degrees) => throw new NotSupportedException();
-        public void DeletePage(int pageIndex) => throw new NotSupportedException();
-        public void MovePage(int fromIndex, int toIndex) => throw new NotSupportedException();
-        public void InsertPageFrom(IPdfDocument source, int sourcePageIndex, int destinationIndex) => throw new NotSupportedException();
-        public void AddText(int pageIndex, string text, double x, double y, double fontSize, PdfColor color, double opacity = 1, double rotation = 0) => throw new NotSupportedException();
-        public double MeasureText(string text, double fontSize, TextStyle style = TextStyle.None) => throw new NotSupportedException();
-        public void FlattenPage(int pageIndex, double dpi) => throw new NotSupportedException();
-        public void Redact(int pageIndex, PdfRect area) => throw new NotSupportedException();
-        public string? GetMetadata(string key) => null;
-        public void SetMetadata(string key, string value) => throw new NotSupportedException();
-        public string? GetPageDictionaryString(int pageIndex, string key) => null;
-        public void Save(string path, PdfSaveOptions options) => throw new NotSupportedException();
-    }
 }

@@ -20,8 +20,6 @@
   <data name="About" xml:space="preserve"><value>Tentang</value></data>
   <data name="Close" xml:space="preserve"><value>Tutup</value></data>
   <data name="EmptyHint" xml:space="preserve"><value>Buka PDF untuk memulai (Ctrl+O).</value></data>
-  <data name="PasswordPrompt" xml:space="preserve"><value>Dokumen ini dilindungi. Masukkan kata sandinya:</value></data>
-  <data name="PasswordWrong" xml:space="preserve"><value>Kata sandi salah. Coba lagi:</value></data>
   <data name="Unlock" xml:space="preserve"><value>Buka</value></data>
   <data name="Cancel" xml:space="preserve"><value>Batal</value></data>
   <data name="StatusOpening" xml:space="preserve"><value>Membuka {0}…</value></data>
@@ -42,4 +40,180 @@
   <data name="AboutThirdParty" xml:space="preserve"><value>Memakai MuPDF (AGPL-3.0, Artifex Software), Avalonia UI (MIT), Velopack (MIT), dan font Inter (OFL-1.1). Lihat THIRD-PARTY-NOTICES.md.</value></data>
   <data name="AboutSource" xml:space="preserve"><value>Kode sumber</value></data>
   <data name="AboutPrivacy" xml:space="preserve"><value>SalPDF bekerja offline. Tidak ada data yang dikirim; jaringan hanya dipakai saat Anda memeriksa pembaruan.</value></data>
+  <data name="MenuFile" xml:space="preserve"><value>_Berkas</value></data>
+  <data name="MenuHelp" xml:space="preserve"><value>_Bantuan</value></data>
+  <data name="RecentDocuments" xml:space="preserve"><value>Dokumen terakhir</value></data>
+  <data name="Save" xml:space="preserve"><value>Simpan</value></data>
+  <data name="SaveAs" xml:space="preserve"><value>Simpan sebagai…</value></data>
+  <data name="SaveTip" xml:space="preserve"><value>Simpan dokumen (Ctrl+S)</value></data>
+  <data name="PrintMenu" xml:space="preserve"><value>Cetak…</value></data>
+  <data name="Print" xml:space="preserve"><value>Cetak</value></data>
+  <data name="PrintTip" xml:space="preserve"><value>Cetak dokumen (Ctrl+P)</value></data>
+  <data name="CloseDocument" xml:space="preserve"><value>Tutup dokumen</value></data>
+  <data name="NewWindow" xml:space="preserve"><value>Jendela baru</value></data>
+  <data name="Exit" xml:space="preserve"><value>Keluar</value></data>
+  <data name="TabHome" xml:space="preserve"><value>Beranda</value></data>
+  <data name="TabPages" xml:space="preserve"><value>Halaman</value></data>
+  <data name="TabConvert" xml:space="preserve"><value>Konversi</value></data>
+  <data name="TabProtect" xml:space="preserve"><value>Proteksi</value></data>
+  <data name="TabView" xml:space="preserve"><value>Tampilan</value></data>
+  <data name="OpenPdf" xml:space="preserve"><value>Buka</value></data>
+  <data name="OpenTip" xml:space="preserve"><value>Buka dokumen PDF (Ctrl+O)</value></data>
+  <data name="Undo" xml:space="preserve"><value>Urungkan</value></data>
+  <data name="UndoTip" xml:space="preserve"><value>Urungkan perubahan halaman terakhir (Ctrl+Z)</value></data>
+  <data name="Redo" xml:space="preserve"><value>Ulangi</value></data>
+  <data name="RedoTip" xml:space="preserve"><value>Ulangi (Ctrl+Y)</value></data>
+  <data name="SelectText" xml:space="preserve"><value>Pilih teks</value></data>
+  <data name="Hand" xml:space="preserve"><value>Tangan</value></data>
+  <data name="HandTip" xml:space="preserve"><value>Seret untuk menggulir halaman</value></data>
+  <data name="CopyText" xml:space="preserve"><value>Salin teks</value></data>
+  <data name="SelectAllText" xml:space="preserve"><value>Pilih semua teks di halaman</value></data>
+  <data name="SearchPlaceholder" xml:space="preserve"><value>Cari teks</value></data>
+  <data name="SearchTip" xml:space="preserve"><value>Cari di dokumen (Ctrl+F); Enter mencari hasil berikutnya</value></data>
+  <data name="FindPrevious" xml:space="preserve"><value>Hasil sebelumnya (Shift+F3)</value></data>
+  <data name="FindNext" xml:space="preserve"><value>Hasil berikutnya (F3)</value></data>
+  <data name="Searching" xml:space="preserve"><value>Mencari…</value></data>
+  <data name="SearchHitOf" xml:space="preserve"><value>Hasil {0} dari {1}</value></data>
+  <data name="SearchNoHits" xml:space="preserve"><value>Teks tidak ditemukan.</value></data>
+  <data name="RotateLeft" xml:space="preserve"><value>Putar kiri</value></data>
+  <data name="RotateLeftTip" xml:space="preserve"><value>Putar halaman terpilih 90° berlawanan arah jarum jam</value></data>
+  <data name="RotateRight" xml:space="preserve"><value>Putar kanan</value></data>
+  <data name="RotateRightTip" xml:space="preserve"><value>Putar halaman terpilih 90° searah jarum jam</value></data>
+  <data name="DeletePage" xml:space="preserve"><value>Hapus halaman</value></data>
+  <data name="MoveUp" xml:space="preserve"><value>Naikkan</value></data>
+  <data name="MoveDown" xml:space="preserve"><value>Turunkan</value></data>
+  <data name="DuplicatePage" xml:space="preserve"><value>Duplikat halaman</value></data>
+  <data name="InsertPdf" xml:space="preserve"><value>Sisipkan PDF</value></data>
+  <data name="SplitPdf" xml:space="preserve"><value>Pisah PDF</value></data>
+  <data name="Extract" xml:space="preserve"><value>Ekstrak</value></data>
+  <data name="CombineFiles" xml:space="preserve"><value>Gabung berkas</value></data>
+  <data name="CombineTip" xml:space="preserve"><value>Gabungkan beberapa berkas PDF menjadi satu</value></data>
+  <data name="PasswordSecurity" xml:space="preserve"><value>Keamanan kata sandi</value></data>
+  <data name="PasswordSecurityTip" xml:space="preserve"><value>Lindungi dokumen dengan kata sandi (AES-256)</value></data>
+  <data name="PasswordSecurityExplanation" xml:space="preserve"><value>Siapa pun yang membuka dokumen akan memerlukan kata sandi ini. Gunakan minimal {0} karakter. Kata sandi tidak bisa dipulihkan jika Anda lupa.</value></data>
+  <data name="RemovePassword" xml:space="preserve"><value>Hapus kata sandi</value></data>
+  <data name="AddWatermark" xml:space="preserve"><value>Tambah watermark</value></data>
+  <data name="WatermarkTip" xml:space="preserve"><value>Tambahkan watermark teks ke halaman</value></data>
+  <data name="RemoveWatermark" xml:space="preserve"><value>Hapus watermark</value></data>
+  <data name="FitWidth" xml:space="preserve"><value>Sesuai lebar</value></data>
+  <data name="FitPage" xml:space="preserve"><value>Sesuai halaman</value></data>
+  <data name="Thumbnails" xml:space="preserve"><value>Thumbnail</value></data>
+  <data name="SmallerThumbnails" xml:space="preserve"><value>Thumbnail lebih kecil</value></data>
+  <data name="LargerThumbnails" xml:space="preserve"><value>Thumbnail lebih besar</value></data>
+  <data name="Presentation" xml:space="preserve"><value>Presentasi</value></data>
+  <data name="PresentationTip" xml:space="preserve"><value>Tampilkan halaman layar penuh (F5); Esc untuk keluar</value></data>
+  <data name="GoToPageTip" xml:space="preserve"><value>Ketik nomor halaman lalu tekan Enter</value></data>
+  <data name="WelcomeTitle" xml:space="preserve"><value>Selamat datang di SalPDF</value></data>
+  <data name="WelcomeSubtitle" xml:space="preserve"><value>Buka PDF, letakkan berkas di sini, atau pilih dokumen terakhir.</value></data>
+  <data name="SortByName" xml:space="preserve"><value>Urutkan menurut nama</value></data>
+  <data name="SearchRecent" xml:space="preserve"><value>Cari dokumen terakhir</value></data>
+  <data name="RemoveFromList" xml:space="preserve"><value>Hapus dari daftar</value></data>
+  <data name="Ok" xml:space="preserve"><value>OK</value></data>
+  <data name="DontSave" xml:space="preserve"><value>Jangan simpan</value></data>
+  <data name="AskSaveChanges" xml:space="preserve"><value>Simpan perubahan pada "{0}"?</value></data>
+  <data name="ChooseFiles" xml:space="preserve"><value>Pilih berkas</value></data>
+  <data name="ChooseFolder" xml:space="preserve"><value>Pilih folder</value></data>
+  <data name="ImageFiles" xml:space="preserve"><value>Gambar</value></data>
+  <data name="OfficeFiles" xml:space="preserve"><value>Dokumen Office</value></data>
+  <data name="WordFiles" xml:space="preserve"><value>Dokumen Word</value></data>
+  <data name="PowerPointFiles" xml:space="preserve"><value>Presentasi PowerPoint</value></data>
+  <data name="ExcelFiles" xml:space="preserve"><value>Buku kerja Excel</value></data>
+  <data name="PngFiles" xml:space="preserve"><value>Gambar PNG</value></data>
+  <data name="OperationFailed" xml:space="preserve"><value>Operasi gagal: {0}</value></data>
+  <data name="NotAPdf" xml:space="preserve"><value>"{0}" bukan berkas PDF.</value></data>
+  <data name="FileNotFound" xml:space="preserve"><value>Berkas tidak ditemukan: {0}</value></data>
+  <data name="PasswordTitle" xml:space="preserve"><value>Kata sandi</value></data>
+  <data name="PasswordPromptFile" xml:space="preserve"><value>"{0}" dilindungi. Masukkan kata sandinya:</value></data>
+  <data name="PasswordWrongFile" xml:space="preserve"><value>Kata sandi untuk "{0}" salah. Coba lagi:</value></data>
+  <data name="NewPassword" xml:space="preserve"><value>Kata sandi baru</value></data>
+  <data name="ConfirmPassword" xml:space="preserve"><value>Konfirmasi kata sandi</value></data>
+  <data name="PasswordMismatch" xml:space="preserve"><value>Kata sandi tidak sama.</value></data>
+  <data name="PasswordTooShort" xml:space="preserve"><value>Kata sandi minimal {0} karakter.</value></data>
+  <data name="PasswordTooLong" xml:space="preserve"><value>Kata sandi terlalu panjang.</value></data>
+  <data name="PasswordInvalid" xml:space="preserve"><value>Kata sandi berisi karakter yang tidak bisa dipakai.</value></data>
+  <data name="Pages" xml:space="preserve"><value>Halaman</value></data>
+  <data name="AllPages" xml:space="preserve"><value>Semua halaman</value></data>
+  <data name="CurrentPage" xml:space="preserve"><value>Halaman saat ini</value></data>
+  <data name="PageRange" xml:space="preserve"><value>Halaman (mis. 1-3, 5):</value></data>
+  <data name="RangeInvalid" xml:space="preserve"><value>Masukkan nomor atau rentang halaman, misalnya 1-3, 5.</value></data>
+  <data name="WatermarkText" xml:space="preserve"><value>Teks</value></data>
+  <data name="WatermarkDefaultText" xml:space="preserve"><value>RAHASIA</value></data>
+  <data name="WatermarkTextRequired" xml:space="preserve"><value>Masukkan teks watermark.</value></data>
+  <data name="WatermarkFlatten" xml:space="preserve"><value>Gabungkan watermark ke gambar halaman (tidak bisa dihapus nanti)</value></data>
+  <data name="FontSize" xml:space="preserve"><value>Ukuran huruf</value></data>
+  <data name="Color" xml:space="preserve"><value>Warna</value></data>
+  <data name="ColorGrey" xml:space="preserve"><value>Abu-abu</value></data>
+  <data name="ColorRed" xml:space="preserve"><value>Merah</value></data>
+  <data name="ColorBlue" xml:space="preserve"><value>Biru</value></data>
+  <data name="ColorBlack" xml:space="preserve"><value>Hitam</value></data>
+  <data name="Opacity" xml:space="preserve"><value>Keburaman (%)</value></data>
+  <data name="RotationDegrees" xml:space="preserve"><value>Rotasi (derajat)</value></data>
+  <data name="Position" xml:space="preserve"><value>Posisi</value></data>
+  <data name="PositionCenter" xml:space="preserve"><value>Tengah</value></data>
+  <data name="PositionTopLeft" xml:space="preserve"><value>Kiri atas</value></data>
+  <data name="PositionTopRight" xml:space="preserve"><value>Kanan atas</value></data>
+  <data name="PositionBottomLeft" xml:space="preserve"><value>Kiri bawah</value></data>
+  <data name="PositionBottomRight" xml:space="preserve"><value>Kanan bawah</value></data>
+  <data name="MergeTitle" xml:space="preserve"><value>Gabung berkas</value></data>
+  <data name="Merge" xml:space="preserve"><value>Gabung</value></data>
+  <data name="MergeExplanation" xml:space="preserve"><value>Berkas digabung sesuai urutan ini.</value></data>
+  <data name="MergeNeedsTwo" xml:space="preserve"><value>Tambahkan minimal dua berkas.</value></data>
+  <data name="MergedFileName" xml:space="preserve"><value>Gabungan</value></data>
+  <data name="AddFiles" xml:space="preserve"><value>Tambah berkas…</value></data>
+  <data name="Remove" xml:space="preserve"><value>Hapus</value></data>
+  <data name="SplitTitle" xml:space="preserve"><value>Pisah PDF</value></data>
+  <data name="Split" xml:space="preserve"><value>Pisah</value></data>
+  <data name="SplitEveryPage" xml:space="preserve"><value>Satu berkas per halaman</value></data>
+  <data name="SplitByRanges" xml:space="preserve"><value>Menurut rentang halaman</value></data>
+  <data name="SplitExplanation" xml:space="preserve"><value>Setiap rentang menjadi satu berkas. Pisahkan rentang dengan koma, misalnya 1-3, 4-6, 7</value></data>
+  <data name="InsertTitle" xml:space="preserve"><value>Sisipkan PDF</value></data>
+  <data name="Insert" xml:space="preserve"><value>Sisipkan</value></data>
+  <data name="InsertChooseFile" xml:space="preserve"><value>Pilih berkas PDF yang akan disisipkan.</value></data>
+  <data name="InsertWhere" xml:space="preserve"><value>Sisipkan</value></data>
+  <data name="InsertBefore" xml:space="preserve"><value>Sebelum halaman saat ini</value></data>
+  <data name="InsertAfter" xml:space="preserve"><value>Sesudah halaman saat ini</value></data>
+  <data name="InsertAtEnd" xml:space="preserve"><value>Di akhir</value></data>
+  <data name="Browse" xml:space="preserve"><value>Telusuri…</value></data>
+  <data name="ExtractTitle" xml:space="preserve"><value>Ekstrak halaman</value></data>
+  <data name="ExtractSuffix" xml:space="preserve"><value>halaman</value></data>
+  <data name="Printer" xml:space="preserve"><value>Printer</value></data>
+  <data name="Copies" xml:space="preserve"><value>Salinan</value></data>
+  <data name="FitToPaper" xml:space="preserve"><value>Sesuaikan dengan kertas</value></data>
+  <data name="PrintNoPrinter" xml:space="preserve"><value>Tidak ada printer yang terpasang.</value></data>
+  <data name="PrintNotSupported" xml:space="preserve"><value>Pencetakan tidak tersedia di sistem ini.</value></data>
+  <data name="PrintFailed" xml:space="preserve"><value>Pencetakan gagal: {0}</value></data>
+  <data name="CannotDeleteAll" xml:space="preserve"><value>Dokumen harus memiliki minimal satu halaman.</value></data>
+  <data name="ConfirmDeletePages" xml:space="preserve"><value>Hapus {0} halaman?</value></data>
+  <data name="StatusInserting" xml:space="preserve"><value>Menyisipkan halaman…</value></data>
+  <data name="StatusInserted" xml:space="preserve"><value>{0} halaman dari {1} disisipkan.</value></data>
+  <data name="StatusExtracting" xml:space="preserve"><value>Mengekstrak halaman…</value></data>
+  <data name="StatusExtracted" xml:space="preserve"><value>{0} halaman diekstrak ke {1}.</value></data>
+  <data name="StatusSplitting" xml:space="preserve"><value>Memisahkan…</value></data>
+  <data name="StatusSplit" xml:space="preserve"><value>{0} berkas ditulis ke {1}.</value></data>
+  <data name="StatusMerging" xml:space="preserve"><value>Menggabungkan berkas…</value></data>
+  <data name="StatusMerged" xml:space="preserve"><value>{0} berkas digabung menjadi {1}.</value></data>
+  <data name="StatusWatermarkPending" xml:space="preserve"><value>Watermark ditambahkan. Simpan untuk menyimpannya.</value></data>
+  <data name="StatusPasswordPending" xml:space="preserve"><value>Kata sandi diatur. Simpan untuk menerapkannya.</value></data>
+  <data name="StatusPasswordRemovedPending" xml:space="preserve"><value>Kata sandi dihapus. Simpan untuk menerapkannya.</value></data>
+  <data name="StatusSaving" xml:space="preserve"><value>Menyimpan…</value></data>
+  <data name="StatusSaved" xml:space="preserve"><value>{0} disimpan.</value></data>
+  <data name="StatusPrinting" xml:space="preserve"><value>Mencetak…</value></data>
+  <data name="StatusPrinted" xml:space="preserve"><value>{0} halaman dikirim ke {1}.</value></data>
+  <data name="ConvertToWord" xml:space="preserve"><value>Ke Word</value></data>
+  <data name="ConvertToWordTip" xml:space="preserve"><value>Konversi halaman ke dokumen Word yang bisa diedit (.docx)</value></data>
+  <data name="ConvertToPowerPoint" xml:space="preserve"><value>Ke PowerPoint</value></data>
+  <data name="ConvertToPowerPointTip" xml:space="preserve"><value>Konversi halaman ke slide PowerPoint (.pptx)</value></data>
+  <data name="ConvertToExcel" xml:space="preserve"><value>Ke Excel</value></data>
+  <data name="ConvertToExcelTip" xml:space="preserve"><value>Konversi teks dan tabel ke buku kerja Excel (.xlsx)</value></data>
+  <data name="ConvertToImages" xml:space="preserve"><value>Ke gambar (PNG)</value></data>
+  <data name="ConvertToImagesTip" xml:space="preserve"><value>Simpan setiap halaman sebagai gambar PNG</value></data>
+  <data name="Convert" xml:space="preserve"><value>Konversi</value></data>
+  <data name="ExcelWorksheets" xml:space="preserve"><value>Lembar kerja</value></data>
+  <data name="ExcelOneWorksheetPerPage" xml:space="preserve"><value>Satu lembar kerja per halaman</value></data>
+  <data name="ExcelSingleWorksheet" xml:space="preserve"><value>Semua halaman dalam satu lembar kerja</value></data>
+  <data name="OpenWhenDone" xml:space="preserve"><value>Buka hasilnya setelah selesai</value></data>
+  <data name="StatusConverting" xml:space="preserve"><value>Mengonversi…</value></data>
+  <data name="StatusConverted" xml:space="preserve"><value>Dikonversi ke {0}.</value></data>
+  <data name="StatusConvertedImages" xml:space="preserve"><value>{0} gambar ditulis ke {1}.</value></data>
+  <data name="StatusCancelled" xml:space="preserve"><value>Dibatalkan.</value></data>
 </root>

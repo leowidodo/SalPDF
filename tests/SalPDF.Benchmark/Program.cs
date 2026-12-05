@@ -8,6 +8,7 @@ using SalPDF.Benchmark.Gate;
 using SalPDF.Benchmark.Readers;
 using SalPDF.Benchmark.Report;
 using SalPDF.Benchmark.Scoring;
+using SalPDF.Conversion;
 using SalPDF.Engine;
 using SalPDF.Engine.MuPdf;
 
@@ -132,7 +133,13 @@ internal static class Cli
     {
         var weights = MetricWeights.Load(weightsPath);
         using var engine = new MuPdfEngine();
-        IBenchConverter[] all = [new ExtractionConverter(engine)];
+        IBenchConverter[] all =
+        [
+            new ExtractionConverter(engine),
+            new OfficeConverter(engine, OfficeFormat.Word),
+            new OfficeConverter(engine, OfficeFormat.PowerPoint),
+            new OfficeConverter(engine, OfficeFormat.Excel),
+        ];
         var converters = all.Where(c => weights.Formats.Contains(c.Format) && (formats is null || formats.Contains(c.Format))).ToList();
         var documents = CorpusStore.List(corpus);
         output.WriteLine($"Benchmark: {documents.Count} documents × {converters.Count} format(s) from {corpus}");

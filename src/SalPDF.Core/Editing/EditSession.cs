@@ -14,6 +14,11 @@ public sealed class EditSession
 {
     private readonly IPdfEngine _engine;
     private readonly List<PageReference> _pages = [];
+    private readonly Stack<State> _undo = new();
+    private readonly Stack<State> _redo = new();
+    private int _version;
+    private int _nextVersion;
+    private int _savedVersion;
 
     private EditSession(IPdfEngine engine) => _engine = engine;
 
@@ -21,7 +26,11 @@ public sealed class EditSession
 
     public IReadOnlyList<PageReference> Pages => _pages;
 
-    public bool IsModified { get; private set; }
+    public bool IsModified => _version != _savedVersion;
+
+    public bool CanUndo => _undo.Count > 0;
+
+    public bool CanRedo => _redo.Count > 0;
 
     /// <summary>Open password applied when saving, or <c>null</c> for an unencrypted file. Starts as the password
     /// the document was opened with, so saving keeps an encrypted document encrypted.</summary>
@@ -48,6 +57,7 @@ public sealed class EditSession
     public void Rotate(int index, bool clockwise)
     {
         EnsureIndex(index);
+        Record();
         _pages[index] = clockwise ? _pages[index].RotateClockwise() : _pages[index].RotateCounterClockwise();
         MarkModified();
     }
@@ -56,6 +66,7 @@ public sealed class EditSession
     {
         EnsureIndex(index);
         if (_pages.Count == 1) throw new InvalidOperationException("The last page cannot be deleted.");
+        Record();
         _pages.RemoveAt(index);
         MarkModified();
     }
@@ -66,6 +77,7 @@ public sealed class EditSession
         EnsureIndex(index);
         var destination = index + offset;
         if (offset == 0 || destination < 0 || destination >= _pages.Count) return false;
+        Record();
         var page = _pages[index];
         _pages.RemoveAt(index);
         _pages.Insert(destination, page);
@@ -77,6 +89,7 @@ public sealed class EditSession
     public void Duplicate(int index)
     {
         EnsureIndex(index);
+        Record();
         _pages.Insert(index + 1, _pages[index].Duplicate());
         MarkModified();
     }
@@ -89,8 +102,10 @@ public sealed class EditSession
         var inserted = await PdfComposer.ReadPagesAsync(_engine, new PdfSource(path, password), cancellationToken)
             .ConfigureAwait(true); // back on the caller's (UI) thread before touching the list
         if (position > _pages.Count) throw new InvalidOperationException("The document changed while the file was read.");
+        if (inserted.Count == 0) return 0;
+        Record();
         _pages.InsertRange(position, inserted);
-        if (inserted.Count > 0) MarkModified();
+        MarkModified();
         return inserted.Count;
     }
 
@@ -102,6 +117,7 @@ public sealed class EditSession
         var targets = indices.Distinct().ToArray();
         foreach (var index in targets) EnsureIndex(index);
         if (targets.Length == 0) return;
+        Record();
         foreach (var index in targets) _pages[index] = _pages[index] with { Watermark = watermark };
         MarkModified();
     }
@@ -109,6 +125,8 @@ public sealed class EditSession
     /// <summary>Drops the watermarks that have not been saved yet. Returns <c>false</c> when there were none.</summary>
     public bool RemoveWatermarks()
     {
+        if (!HasWatermark) return false;
+        Record();
         var changed = false;
         for (var i = 0; i < _pages.Count; i++)
         {
@@ -124,6 +142,7 @@ public sealed class EditSession
     public void SetPasswordSecurity(string openPassword)
     {
         PasswordPolicy.Validate(openPassword);
+        Record();
         OpenPassword = openPassword;
         MarkModified();
     }
@@ -132,6 +151,7 @@ public sealed class EditSession
     public bool RemovePasswordSecurity()
     {
         if (OpenPassword is null) return false;
+        Record();
         // Sources keep their own password: the encrypted original still has to be read when saving.
         OpenPassword = null;
         MarkModified();
@@ -152,15 +172,44 @@ public sealed class EditSession
         OpenPassword = source.Password;
         _pages.Clear();
         _pages.AddRange(pages);
-        IsModified = false;
+        // The saved file replaces the sources the history points to, so the history ends here.
+        _undo.Clear();
+        _redo.Clear();
+        _version = _savedVersion = _nextVersion++;
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
-    private void MarkModified()
+    /// <summary>Goes back to the state before the last edit. Returns <c>false</c> when there is nothing to undo.</summary>
+    public bool Undo() => Restore(_undo, _redo);
+
+    /// <summary>Repeats the last undone edit. Returns <c>false</c> when there is nothing to redo.</summary>
+    public bool Redo() => Restore(_redo, _undo);
+
+    private bool Restore(Stack<State> from, Stack<State> to)
     {
-        IsModified = true;
+        if (!from.TryPop(out var state)) return false;
+        to.Push(Snapshot());
+        _pages.Clear();
+        _pages.AddRange(state.Pages);
+        OpenPassword = state.Password;
+        _version = state.Version;
         Changed?.Invoke(this, EventArgs.Empty);
+        return true;
     }
+
+    /// <summary>Called right before every edit: keeps the state to go back to and gives the edit a new version.</summary>
+    private void Record()
+    {
+        _undo.Push(Snapshot());
+        _redo.Clear();
+        _version = _nextVersion++;
+    }
+
+    private State Snapshot() => new([.. _pages], OpenPassword, _version);
+
+    private void MarkModified() => Changed?.Invoke(this, EventArgs.Empty);
+
+    private sealed record State(PageReference[] Pages, string? Password, int Version);
 
     private void EnsureIndex(int index)
     {

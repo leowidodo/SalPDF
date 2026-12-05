@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- PDF → Word, PowerPoint, Excel and PNG. No OS-specific APIs (CLAUDE.md §3). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SalPDF.Conversion</RootNamespace>
+    <!-- Exact/ is a port of the 0.28 conversion kept close to its source so its output stays comparable to the legacy
+         scores; it builds with the default analyser set until it is refactored into the IR pipeline (ADR-0002). -->
+    <AnalysisLevel>latest</AnalysisLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SalPDF.Core/SalPDF.Core.csproj" />
+    <ProjectReference Include="../SalPDF.Engine.Abstractions/SalPDF.Engine.Abstractions.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- OpenXml MIT, PdfPig Apache-2.0, PDFsharp MIT; Pkcs MIT overrides the vulnerable transitive version of PDFsharp. -->
+    <PackageReference Include="DocumentFormat.OpenXml" />
+    <PackageReference Include="PdfPig" />
+    <PackageReference Include="PDFsharp" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="SalPDF.Conversion.Tests" />
+    <InternalsVisibleTo Include="SalPDF.Benchmark" />
+  </ItemGroup>
+</Project>

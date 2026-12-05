@@ -16,6 +16,8 @@ internal sealed class FakeFileEngine : IPdfEngine
     private int _openDocuments;
 
     public int OpenDocuments => _openDocuments;
+    public int RenderCalls => _renderCalls;
+    private int _renderCalls;
     public bool FailOnSave { get; set; }
     public PdfSaveOptions? LastSaveOptions { get; private set; }
 
@@ -97,8 +99,23 @@ internal sealed class FakeFileEngine : IPdfEngine
             Interlocked.Decrement(ref _engine._openDocuments);
         }
 
-        public PdfBitmap Render(int pageIndex, double dpi, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public StructuredTextPage ExtractText(int pageIndex) => throw new NotSupportedException();
+        /// <summary>A page-sized bitmap whose first pixel's blue channel is the page index.</summary>
+        public PdfBitmap Render(int pageIndex, double dpi, CancellationToken cancellationToken = default)
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+            Interlocked.Increment(ref _engine._renderCalls);
+            var (w, h) = ((int)Math.Ceiling(595 * dpi / 72), (int)Math.Ceiling(842 * dpi / 72));
+            var pixels = new byte[w * h * 4];
+            pixels[0] = (byte)pageIndex;
+            return new PdfBitmap(w, h, w * 4, pixels);
+        }
+
+        /// <summary>One character: the page label's first letter at (10, 20), 5 × 8 pt.</summary>
+        public StructuredTextPage ExtractText(int pageIndex)
+        {
+            var c = new TextChar(_pages[pageIndex].Label[..1], new PdfRect(10, 20, 5, 8), "Helvetica", 8, TextStyle.None, PdfColor.Black);
+            return new StructuredTextPage(new PdfSize(595, 842), [new TextBlock(c.Bounds, [new TextLine(c.Bounds, [c])])]);
+        }
         public IReadOnlyList<PdfImageInfo> ExtractImages(int pageIndex) => throw new NotSupportedException();
         public IReadOnlyList<PdfPathSegment> ExtractLines(int pageIndex) => throw new NotSupportedException();
         public void AddText(int pageIndex, string text, double x, double y, double fontSize, PdfColor color, double opacity = 1, double rotation = 0) =>

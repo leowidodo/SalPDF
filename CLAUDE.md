@@ -132,3 +132,11 @@ dotnet run --project tests/SalPDF.Benchmark -c Release -- generate-corpus       
   0.28) + pembaca docx/pptx/xlsx → skor `legacy` per dokumen × format; laporan HTML + render berdampingan per halaman
   (sumber | golden | 0.28 | baseline | sesudah | diff blok; baseline dari run branch dasar di CI). Belum: SSIM (butuh
   LibreOffice terkunci, bersama konversi Office). Pembaca xlsx mengenali tabel. Fase 3 selesai kecuali SSIM.
+- **Fase 4 (UI desktop) di branch `feat/desktop-ui`**: tab per dokumen, layar sambutan + dokumen terakhir, scroll kontinu
+  tervirtualisasi, thumbnail, zoom/fit, pilih & salin teks, cari, presentasi, semua operasi halaman (+ undo/redo), gabung/pisah/
+  ekstrak/sisip, kata sandi, watermark, cetak (`IPrintService`: Windows `PrintDocument`, CUPS), single instance, settings di
+  ApplicationData/SalPDF (impor 0.28 sekali), log harian lokal. Status per fitur: `docs/PARITY.md`.
+- **Fase 5 (konversi) di branch yang sama**: `src/SalPDF.Conversion` = port mode "Exact" 0.28 (PdfPig/PDFsharp untuk
+  analisis, render lewat MuPDF, snapshot lewat `PdfComposer`; ADR-0002 **diusulkan**, menunggu konfirmasi pemilik).
+  Benchmark docx/pptx/xlsx dari konversi produk: setiap dokumen × format ≥ skor 0.28. Toolchain mencatat `conversion`.
+  Tab Konversi di UI. Berikutnya: fase 6 (gambar → PDF, Office → PDF, OCR, edit teks).
