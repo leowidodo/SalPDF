@@ -40,10 +40,11 @@ public sealed class BenchmarkRunner(IReadOnlyList<IBenchConverter> converters, M
                 try
                 {
                     Directory.CreateDirectory(output);
-                    var candidate = converter.Convert(document.SourcePath, output, cancellationToken);
+                    var candidate = converter.Convert(document.SourcePath, document.Category, output, cancellationToken);
                     // Kept in golden form so the report can draw it, also as the "baseline" of a later base-branch run.
                     CorpusStore.WriteGolden(Path.Combine(output, CandidateFolder), candidate);
                     var scores = Scorer.Score(golden, candidate, weights.For(converter.Format));
+                    foreach (var (metric, value) in converter.Measure(document.SourcePath, output, cancellationToken)) scores[metric] = value;
                     results.SetScores(document.Id, converter.Format, scores);
                     log.WriteLine($"{document.Id,-28} {converter.Format,-5} {RegressionGate.F(scores[Metrics.Composite])}");
                 }
@@ -94,7 +95,7 @@ public sealed class BenchmarkRunner(IReadOnlyList<IBenchConverter> converters, M
 public static class Toolchain
 {
     /// <summary>Bump when a metric or the scoring changes; the PR then records the new toolchain.</summary>
-    public const string ScoringVersion = "1";
+    public const string ScoringVersion = "2";
 
     public static SortedDictionary<string, string> Describe(IPdfEngine engine, string repositoryRoot)
     {

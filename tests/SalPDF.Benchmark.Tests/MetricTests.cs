@@ -221,6 +221,71 @@ public sealed class ScorerTests
     }
 
     [Fact]
+    public void Objects_ArePictureBlocksOnly_AndStayOutOfTheComposite()
+    {
+        var picture = new LayoutBlock(BlockType.Image, 10, 10, 30, 30);
+        var text = new LayoutBlock(BlockType.Paragraph, 10, 50, 80, 10);
+        var golden = new BenchDocument { Paragraphs = ["x"], Layout = [new LayoutPage(100, 100, [picture, text])] };
+        var inBackground = Scorer.Score(golden, golden with { Layout = [new LayoutPage(100, 100, [text])] }, Weights);
+        var separate = Scorer.Score(golden, golden, Weights);
+        Assert.Equal(0, inBackground[Metrics.Objects]);
+        Assert.Equal(1, separate[Metrics.Objects]);
+        Assert.Equal(1, separate[Metrics.Composite]);
+        Assert.False(Scorer.Score(golden with { Layout = [new LayoutPage(100, 100, [text])] }, golden, Weights).ContainsKey(Metrics.Objects));
+    }
+
+    [Fact]
+    public void RuleLines_AreLongThinRunsOnly()
+    {
+        const int width = 200, height = 100;
+        var ink = new bool[width * height];
+        void Box(int x, int y, int w, int h)
+        {
+            for (var j = y; j < y + h; j++)
+                for (var i = x; i < x + w; i++) ink[j * width + i] = true;
+        }
+        Box(10, 10, 150, 2);   // table border: 100 pt long, 1.3 pt thick
+        Box(10, 30, 150, 20);  // filled panel
+        Box(10, 70, 20, 2);    // short dash (13 pt)
+        Box(180, 20, 2, 60);   // vertical border (40 pt)
+        var lines = RuleMetric.Lines(ink, width, height);
+        Assert.True(lines[11 * width + 80]);
+        Assert.False(lines[40 * width + 80]);
+        Assert.False(lines[70 * width + 15]);
+        Assert.True(lines[50 * width + 180]);
+    }
+
+    [Theory]
+    [InlineData("/media/image.png", "media/image.png")]
+    [InlineData("media/image1.png", "word/media/image1.png")]
+    [InlineData("../media/a.png", "media/a.png")]
+    public void DocxPictures_ResolveRelationshipTargets(string target, string entry) =>
+        Assert.Equal(entry, SalPDF.Benchmark.Readers.DocxComposite.PartName(target));
+
+    [Fact]
+    public void Png_DecodesEveryRowFilter()
+    {
+        // 2 × 2 RGB: rows with filter 1 (sub) and 2 (up).
+        byte[] raw = [1, 10, 20, 30, 5, 5, 5, 2, 1, 1, 1, 0, 0, 0];
+        using var compressed = new MemoryStream();
+        using (var z = new System.IO.Compression.ZLibStream(compressed, System.IO.Compression.CompressionLevel.Optimal, true)) z.Write(raw);
+        using var png = new MemoryStream();
+        png.Write([137, 80, 78, 71, 13, 10, 26, 10]);
+        void Chunk(string type, byte[] data)
+        {
+            png.Write(System.Buffers.Binary.BinaryPrimitives.ReverseEndianness(data.Length) is var n ? BitConverter.GetBytes(n) : []);
+            png.Write(System.Text.Encoding.ASCII.GetBytes(type));
+            png.Write(data);
+            png.Write(new byte[4]); // CRC is not checked
+        }
+        Chunk("IHDR", [0, 0, 0, 2, 0, 0, 0, 2, 8, 2, 0, 0, 0]);
+        Chunk("IDAT", compressed.ToArray());
+        Chunk("IEND", []);
+        var image = SalPDF.Benchmark.Readers.Png.Decode(png.ToArray());
+        Assert.Equal([10, 20, 30, 255, 15, 25, 35, 255, 11, 21, 31, 255, 15, 25, 35, 255], image.Rgba);
+    }
+
+    [Fact]
     public void WeightsRejectUnknownMetrics() =>
         Assert.Throws<FormatException>(() => new MetricWeights(new() { ["ir"] = new() { ["colour"] = 1 } }));
 }
