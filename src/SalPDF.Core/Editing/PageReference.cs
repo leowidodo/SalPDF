@@ -25,11 +25,11 @@ public sealed class PdfSource
 }
 
 /// <summary>
-/// One page of an edited document: which source page it shows and the rotation added on top of the
-/// page's own <c>/Rotate</c>. <see cref="Id"/> identifies the page across moves and rotations; only
-/// <see cref="Duplicate"/> creates a new one.
+/// One page of an edited document: which source page it shows, the rotation added on top of the page's own
+/// <c>/Rotate</c>, and a watermark to apply when saving. <see cref="Id"/> identifies the page across moves and
+/// rotations; only <see cref="Duplicate"/> creates a new one.
 /// </summary>
-public sealed record PageReference(PdfSource Source, int SourcePageIndex, int Rotation = 0)
+public sealed record PageReference(PdfSource Source, int SourcePageIndex, int Rotation = 0, TextWatermark? Watermark = null)
 {
     public Guid Id { get; init; } = Guid.NewGuid();
 

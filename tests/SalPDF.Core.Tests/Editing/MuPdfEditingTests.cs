@@ -195,6 +195,61 @@ public sealed class MuPdfEditingTests : IDisposable
         Assert.Equal(["A2"], PageTexts(engine, split[1]));
     }
 
+    // Ported: Watermark_IsFlattenedIntoSinglePageImage
+    [Fact]
+    public async Task Watermark_IsFlattenedIntoSinglePageImage()
+    {
+        using var engine = CreateEngine();
+        var session = await EditSession.OpenAsync(engine, TextPdf("in.pdf", "Original searchable text", "Second page"), cancellationToken: Ct);
+        session.ApplyWatermark([0, 1], new TextWatermark("CONFIDENTIAL") { Opacity = 0.3, Rotation = -45, Position = WatermarkPosition.BottomRight });
+
+        await session.SaveAsync(PathFor("out.pdf"), cancellationToken: Ct);
+
+        Assert.False(session.IsModified);
+        Assert.False(session.HasWatermark);
+        using var document = engine.Open(PathFor("out.pdf"));
+        Assert.Equal(2, document.PageCount);
+        for (var i = 0; i < 2; i++)
+        {
+            Assert.Empty(document.ExtractText(i).GetText().Trim());
+            var image = Assert.Single(document.ExtractImages(i));
+            Assert.Equal(new PdfSize(300, 400), document.GetPageSize(i));
+            Assert.Equal(1250, image.PixelWidth); // 300 pt at 300 DPI
+        }
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(90)]   // page with its own /Rotate: placement follows the page as displayed
+    public async Task VectorWatermark_IsCentredAndKeepsTheOriginalText(int pageRotation)
+    {
+        using var engine = CreateEngine();
+        var pdf = new SyntheticPdf();
+        var spec = pdf.AddPage(400, 600).Text("Original", 40, 60, 20);
+        spec.Rotation = pageRotation;
+        var session = await EditSession.OpenAsync(engine, pdf.Save(PathFor("in.pdf")), cancellationToken: Ct);
+        session.ApplyWatermark([0], new TextWatermark("CONFIDENTIAL") { Rotation = -45, Flatten = false });
+
+        await session.SaveAsync(PathFor("out.pdf"), cancellationToken: Ct);
+
+        using var document = engine.Open(PathFor("out.pdf"));
+        var size = document.GetPageSize(0);
+        var lines = document.ExtractText(0).Blocks.SelectMany(b => b.Lines).ToArray();
+        Assert.Contains(lines, l => l.Text.Contains("Original", StringComparison.Ordinal));
+        var mark = Assert.Single(lines, l => l.Text.Contains("CONFIDENTIAL", StringComparison.Ordinal)).Bounds;
+        Assert.InRange(mark.X + mark.Width / 2, size.Width / 2 - 10, size.Width / 2 + 10);
+        Assert.InRange(mark.Y + mark.Height / 2, size.Height / 2 - 10, size.Height / 2 + 10);
+        Assert.InRange(mark.Width / mark.Height, 0.8, 1.25); // turned 45°, so the box is about square
+    }
+
+    [Fact]
+    public void MeasureText_UsesHelveticaMetrics()
+    {
+        using var engine = CreateEngine();
+        using var document = engine.CreateEmpty();
+        Assert.Equal(22.78, document.MeasureText("Hello", 10), 1); // H .722 + e .556 + l .222 + l .222 + o .556
+    }
+
     // Ported: PdfiumRenderer_PreservesOriginalLandscapeAspectRatio / PdfiumRenderer_HonorsIntrinsicPageRotation
     [Theory]
     [InlineData(1000, 400, 0, 2.49, 2.51)]

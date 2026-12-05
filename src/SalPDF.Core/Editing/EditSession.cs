@@ -29,6 +29,9 @@ public sealed class EditSession
 
     public bool HasPasswordSecurity => OpenPassword is not null;
 
+    /// <summary>True when a page has a watermark that the next save will apply.</summary>
+    public bool HasWatermark => _pages.Exists(p => p.Watermark is not null);
+
     /// <summary>Raised after any change to <see cref="Pages"/>, <see cref="IsModified"/> or <see cref="OpenPassword"/>.</summary>
     public event EventHandler? Changed;
 
@@ -89,6 +92,32 @@ public sealed class EditSession
         _pages.InsertRange(position, inserted);
         if (inserted.Count > 0) MarkModified();
         return inserted.Count;
+    }
+
+    /// <summary>Sets the watermark of the pages at <paramref name="indices"/> (replacing an earlier one); applied when saving.</summary>
+    public void ApplyWatermark(IEnumerable<int> indices, TextWatermark watermark)
+    {
+        ArgumentNullException.ThrowIfNull(indices);
+        ArgumentNullException.ThrowIfNull(watermark);
+        var targets = indices.Distinct().ToArray();
+        foreach (var index in targets) EnsureIndex(index);
+        if (targets.Length == 0) return;
+        foreach (var index in targets) _pages[index] = _pages[index] with { Watermark = watermark };
+        MarkModified();
+    }
+
+    /// <summary>Drops the watermarks that have not been saved yet. Returns <c>false</c> when there were none.</summary>
+    public bool RemoveWatermarks()
+    {
+        var changed = false;
+        for (var i = 0; i < _pages.Count; i++)
+        {
+            if (_pages[i].Watermark is null) continue;
+            _pages[i] = _pages[i] with { Watermark = null };
+            changed = true;
+        }
+        if (changed) MarkModified();
+        return changed;
     }
 
     /// <summary>Encrypts the file with AES-256 on the next save. See <see cref="PasswordPolicy"/>.</summary>

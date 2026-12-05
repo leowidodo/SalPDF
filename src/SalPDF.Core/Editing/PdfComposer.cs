@@ -140,6 +140,7 @@ public static class PdfComposer
                     output.InsertPageFrom(source, page.SourcePageIndex, i);
                     if (page.Rotation != 0)
                         output.SetPageRotation(i, PageReference.Normalize(output.GetPageRotation(i) + page.Rotation));
+                    if (page.Watermark is { } watermark) AddWatermark(output, i, watermark);
                     pageWritten?.Invoke(i + 1);
                 }
                 cancellationToken.ThrowIfCancellationRequested();
@@ -158,6 +159,14 @@ public static class PdfComposer
         {
             if (File.Exists(temporary)) File.Delete(temporary);
         }
+    }
+
+    private static void AddWatermark(IPdfDocument output, int pageIndex, TextWatermark watermark)
+    {
+        var size = output.GetPageSize(pageIndex);
+        var (fontSize, x, y) = WatermarkLayout.Place(size, output.MeasureText(watermark.Text, watermark.FontSize), watermark);
+        output.AddText(pageIndex, watermark.Text, x, y, fontSize, watermark.Color, watermark.Opacity, watermark.Rotation);
+        if (watermark.Flatten) output.FlattenPage(pageIndex, WatermarkLayout.FlattenDpi(size));
     }
 
     /// <summary>Open source documents, keyed by <see cref="PdfSource"/> instance.</summary>
