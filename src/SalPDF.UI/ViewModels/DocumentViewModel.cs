@@ -845,7 +845,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         if (destination is null) return;
         await RunAsync(Strings.StatusConverting, async (progress, token) =>
         {
-            await PdfConverter.ConvertAsync(_engine, pages, format, destination, dialog.ExcelLayout.Value, OcrOptions, progress, token);
+            await PdfConverter.ConvertAsync(_engine, pages, format, destination, dialog.ExcelLayout.Value, OcrOptions, progress, cancellationToken: token);
             Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusConverted, Path.GetFileName(destination));
             _owner.Log.Info($"Converted {pages.Count} page(s) of {FileName} to {format}.");
             if (dialog.OpenWhenDone) ui.Reveal(destination);
