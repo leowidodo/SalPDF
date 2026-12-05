@@ -3,7 +3,9 @@
 
 using System.Globalization;
 using Avalonia;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.VisualTree;
 using SalPDF.Conversion;
 using SalPDF.Core.Editing;
 using SalPDF.Engine;
@@ -136,6 +138,53 @@ public sealed class EditTextAndCreatePdfTests
         Assert.Contains("Halo SalPDF 2026", text, StringComparison.Ordinal);
         Assert.DoesNotContain("dunia", text, StringComparison.Ordinal);
         Assert.Contains("Halo dunia", saved.ExtractText(1).GetText(), StringComparison.Ordinal); // the other page is untouched
+    }
+
+    /// <summary>The real input path: click with the edit tool, type, Ctrl+Enter, as a user would.</summary>
+    [AvaloniaFact]
+    public async Task RealEngine_EditTextWithMouseAndKeyboard()
+    {
+        SkipWithoutMuPdf();
+        using var temp = new TempFolder();
+        var (window, viewModel) = Show(() => new MuPdfEngine());
+        await viewModel.OpenPathAsync(temp.File("real.pdf", MainWindowTests.MinimalPdf));
+        var document = viewModel.SelectedDocument!;
+        await WaitUntilAsync(() => document.Pages[0].Image is not null, "the first page image");
+        document.IsEditTool = true;
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+
+        var surface = window.GetVisualDescendants().OfType<Avalonia.Controls.Border>()
+            .First(b => b.Name == "PageSurface" && b.DataContext == document.Pages[0]);
+        var k = document.Pages[0].PointsToDip;
+        var at = surface.TranslatePoint(new Point(90 * k, 177 * k), window)!.Value;
+        window.MouseDown(at, Avalonia.Input.MouseButton.Left);
+        window.MouseUp(at, Avalonia.Input.MouseButton.Left);
+        await WaitUntilAsync(() => document.Editor is not null, "the editor to open");
+        Capture(window, "edit-input-open");
+
+        var box = window.GetVisualDescendants().OfType<Avalonia.Controls.TextBox>().First(b => b.Name == "EditorBox");
+        Assert.True(box.IsFocused, "the editor's text box has the keyboard");
+        window.KeyTextInput("Selamat pagi");
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        Assert.Equal("Selamat pagi", document.Editor!.Text); // the selected original text is replaced
+        window.KeyPressQwerty(Avalonia.Input.PhysicalKey.Enter, Avalonia.Input.RawInputModifiers.None);
+        window.KeyTextInput("dunia");
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        Assert.Equal("Selamat pagi\ndunia", document.Editor!.Text.Replace("\r", "", StringComparison.Ordinal));
+        window.KeyPressQwerty(Avalonia.Input.PhysicalKey.Backspace, Avalonia.Input.RawInputModifiers.None);
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        Assert.EndsWith("duni", document.Editor!.Text, StringComparison.Ordinal);
+        Assert.Equal(2, document.Pages.Count); // Backspace edits text, it does not touch pages
+        Capture(window, "edit-input-typed");
+
+        window.KeyPressQwerty(Avalonia.Input.PhysicalKey.Enter, Avalonia.Input.RawInputModifiers.Control);
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        Assert.Null(document.Editor);
+        Assert.Single(document.Session.Pages[0].TextEdits);
+        await WaitUntilAsync(() => document.Pages[0].Image is not null, "the edited page");
+        Assert.Equal("Selamat pagi\nduni", document.Session.Pages[0].TextEdits[0].Text);
+        Capture(window, "edit-input-done");
+        await viewModel.DisposeAsync();
     }
 
     [AvaloniaFact]
