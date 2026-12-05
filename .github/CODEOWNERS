@@ -9,3 +9,4 @@
 /.github/workflows/baseline-ratchet.yml @leowidodo
 /tools/LicenseCheck/allowlist.json  @leowidodo
 /CLAUDE.md                          @leowidodo
+/tools/SalPDF.LegacyBaseline/        @leowidodo

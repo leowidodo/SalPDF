@@ -20,6 +20,16 @@
     <PackageVersion Include="Velopack" Version="1.2.161" />
   </ItemGroup>
   <ItemGroup>
+    <!-- tools/SalPDF.LegacyBaseline only (development tool, never shipped): the exact versions SalPDF 0.28.0 used, so
+         the frozen copy of its conversion reproduces 0.28 output. OpenXml MIT, PdfPig Apache-2.0, PDFsharp MIT,
+         Docnet.Core MIT (bundles PDFium, BSD-3-Clause), Pkcs MIT. OpenXml is also used by the benchmark readers. -->
+    <PackageVersion Include="DocumentFormat.OpenXml" Version="3.5.1" />
+    <PackageVersion Include="PdfPig" Version="0.1.12" />
+    <PackageVersion Include="PDFsharp" Version="6.2.4" />
+    <PackageVersion Include="Docnet.Core" Version="2.6.0" />
+    <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.14" />
+  </ItemGroup>
+  <ItemGroup>
     <!-- Test (development only) -->
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageVersion Include="xunit.v3" Version="3.2.2" />
