@@ -223,12 +223,17 @@ internal sealed unsafe class PdfiumDocument(IntPtr handle) : IPdfDocument
         }
     }
 
-    public void AddText(int pageIndex, string text, double x, double y, double fontSize, PdfColor color, double opacity = 1) =>
+    public double MeasureText(string text, double fontSize) => throw new NotSupportedException("Not part of the PDFium spike.");
+
+    public void FlattenPage(int pageIndex, double dpi) => throw new NotSupportedException("Not part of the PDFium spike.");
+
+    public void AddText(int pageIndex, string text, double x, double y, double fontSize, PdfColor color, double opacity = 1, double rotation = 0) =>
         WithPage(pageIndex, page =>
         {
             var obj = Native.NewTextObj(Handle, "Helvetica", (float)fontSize);
             Native.TextSetText(obj, text);
-            Native.PageObjTransform(obj, 1, 0, 0, 1, x, Native.GetPageHeightF(page) - y);
+            var (sin, cos) = Math.SinCos(rotation * Math.PI / 180); // clockwise as displayed = clockwise in y-up PDF space
+            Native.PageObjTransform(obj, cos, -sin, sin, cos, x, Native.GetPageHeightF(page) - y);
             _ = Native.PageObjSetFillColor(obj, color.R, color.G, color.B, (uint)Math.Round(opacity * 255));
             Native.PageInsertObject(page, obj);
             if (Native.PageGenerateContent(page) == 0) throw new PdfEngineException("FPDFPage_GenerateContent failed.");

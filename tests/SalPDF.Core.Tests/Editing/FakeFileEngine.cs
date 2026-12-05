@@ -44,7 +44,11 @@ internal sealed class FakeFileEngine : IPdfEngine
 
     internal sealed record FakeFile(string? Password, List<FakePage> Pages);
 
-    internal sealed record FakePage(string Label, int Rotation);
+    /// <summary><paramref name="AddedText"/> records AddText calls as "text@x,y,size,rotation".</summary>
+    internal sealed record FakePage(string Label, int Rotation, string? AddedText = null, bool Flattened = false);
+
+    /// <summary>Fake metric: every character is half an em wide.</summary>
+    public static double TextWidth(string text, double fontSize) => text.Length * fontSize / 2;
 
     private sealed class Document : IPdfDocument
     {
@@ -97,7 +101,10 @@ internal sealed class FakeFileEngine : IPdfEngine
         public StructuredTextPage ExtractText(int pageIndex) => throw new NotSupportedException();
         public IReadOnlyList<PdfImageInfo> ExtractImages(int pageIndex) => throw new NotSupportedException();
         public IReadOnlyList<PdfPathSegment> ExtractLines(int pageIndex) => throw new NotSupportedException();
-        public void AddText(int pageIndex, string text, double x, double y, double fontSize, PdfColor color, double opacity = 1) => throw new NotSupportedException();
+        public void AddText(int pageIndex, string text, double x, double y, double fontSize, PdfColor color, double opacity = 1, double rotation = 0) =>
+            _pages[pageIndex] = _pages[pageIndex] with { AddedText = FormattableString.Invariant($"{text}@{x:0.##},{y:0.##},{fontSize:0.##},{rotation:0.##}") };
+        public double MeasureText(string text, double fontSize) => TextWidth(text, fontSize);
+        public void FlattenPage(int pageIndex, double dpi) => _pages[pageIndex] = _pages[pageIndex] with { Flattened = true };
         public void Redact(int pageIndex, PdfRect area) => throw new NotSupportedException();
         public string? GetMetadata(string key) => null;
         public void SetMetadata(string key, string value) => throw new NotSupportedException();
