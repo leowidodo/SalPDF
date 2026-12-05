@@ -31,3 +31,6 @@ Contoh (bukan entri):
   "Exact" 0.28; render lewat MuPDF). Toolchain mencatat entri baru `conversion` (versi OpenXml, PdfPig, PDFsharp); hanya
   entri toolchain itu yang ditambahkan ke `baseline.json`, tanpa skor. Skor docx/pptx/xlsx pertama masuk lewat `ratchet`
   setelah merge. Di corpus publik setiap dokumen × format ≥ skor 0.28 (sama persis, 12 laporan pptx sedikit naik).
+- 2026-12-05 — fase 6: lapisan C (`native/shim/salpdf_mupdf.c`) mendapat OCR, teks bergaya, isi persegi dan redaksi khusus
+  teks; MuPDF sekarang dibangun dengan `tesseract=yes`. Hanya entri toolchain `shim` di `baseline.json` yang diganti
+  (hash baru), tanpa skor. Gate lokal: 60 dokumen × `ir` tetap sama persis, tidak ada yang turun.

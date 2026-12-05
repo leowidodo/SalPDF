@@ -6,7 +6,7 @@
     "runtime": "10.0",
     "scoring": "1",
     "sdk": "10.0.401",
-    "shim": "sha256:70019fe2ac7c13dc7eb9ee349dc0531905de472fc176ece89fa472304e378b3d"
+    "shim": "sha256:c32977660ac9a30fe168057577248805dba8586eda2d39de2ae0eadb7123cb47"
   },
   "documents": {
     "invoice/invoice-01": {
