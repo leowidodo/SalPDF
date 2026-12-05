@@ -105,13 +105,14 @@ public static class PdfConverter
             return await Task.Run(() =>
             {
                 var exactPages = Enumerable.Range(0, pages.Count).Select(i => new ExactPage(snapshot, i)).ToArray();
-                using var renderer = new ExactRenderer(engine, cancellationToken);
+                var files = new ExactFiles();
+                using var renderer = new ExactRenderer(engine, files, cancellationToken);
                 void PageStarted(int done, int count)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
                     progress?.Report(SnapshotShare + (1 - SnapshotShare) * done / Math.Max(1, count));
                 }
-                var outputs = convert(exactPages, new ExactFiles(), renderer, PageStarted);
+                var outputs = convert(exactPages, files, renderer, PageStarted);
                 progress?.Report(1);
                 return outputs;
             }, cancellationToken).ConfigureAwait(false);

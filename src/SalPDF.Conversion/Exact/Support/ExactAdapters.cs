@@ -23,6 +23,12 @@ internal sealed class PdfFileService
 {
     private const string TextEditsMetadataKey = "/SalPDFTextEdits";
 
+    /// <summary>
+    /// Copy → original. The renderer reads the original, so the engine never holds the copy open and the 0.28 code can
+    /// delete it when it is done (Windows refuses to delete an open file).
+    /// </summary>
+    public Dictionary<string, string> Copies { get; } = new(StringComparer.Ordinal);
+
     public void SavePages(IEnumerable<PageReference> pages, string destination)
     {
         var list = pages.ToList();
@@ -31,6 +37,7 @@ internal sealed class PdfFileService
         if (list.Any(p => p.SourcePath != source) || list.Select(p => p.SourcePageIndex).Where((page, i) => page != i).Any())
             throw new NotSupportedException("The conversion snapshot must hold every page in order.");
         File.Copy(source, destination, overwrite: true);
+        Copies[destination] = Copies.GetValueOrDefault(source, source);
     }
 
     /// <summary>The text edits SalPDF 0.28 recorded per page (<c>/SalPDFTextEdits</c>), or null for pages without any.</summary>
@@ -77,7 +84,7 @@ internal sealed partial class TextEditJson : JsonSerializerContext;
 /// pixel layout (BGRA, white background). 0.28 asked for a target width in pixels; the page is scaled to that width
 /// (its height may be at most twice the width, as PDFium's page box allowed).
 /// </summary>
-internal sealed class PdfRenderService(IPdfEngine engine, CancellationToken cancellationToken) : IDisposable
+internal sealed class PdfRenderService(IPdfEngine engine, PdfFileService files, CancellationToken cancellationToken) : IDisposable
 {
     private readonly Dictionary<string, IPdfDocument> _documents = new(StringComparer.Ordinal);
 
@@ -85,8 +92,9 @@ internal sealed class PdfRenderService(IPdfEngine engine, CancellationToken canc
     {
         if (targetWidth is < 32 or > 6000) throw new ArgumentOutOfRangeException(nameof(targetWidth));
         cancellationToken.ThrowIfCancellationRequested();
-        if (!_documents.TryGetValue(page.SourcePath, out var document))
-            _documents[page.SourcePath] = document = engine.Open(page.SourcePath, page.SourcePassword);
+        var path = files.Copies.GetValueOrDefault(page.SourcePath, page.SourcePath);
+        if (!_documents.TryGetValue(path, out var document))
+            _documents[path] = document = engine.Open(path, page.SourcePassword);
         var size = document.GetPageSize(page.SourcePageIndex);
         var scale = Math.Min(targetWidth / size.Width, targetWidth * 2.0 / size.Height);
         var bitmap = document.Render(page.SourcePageIndex, scale * 72, cancellationToken);
