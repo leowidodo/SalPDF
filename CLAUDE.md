@@ -128,5 +128,6 @@ dotnet run --project tests/SalPDF.Benchmark -c Release -- generate-corpus       
   watermark teks (vektor atau flatten ±300 DPI, perilaku 0.28); viewer: cache render LRU (anggaran byte) + prefetch ±1 halaman.
 - **Fase 3 (benchmark & gate) sedang berjalan** di branch `feat/benchmark-gate`: `tests/SalPDF.Benchmark` (metrik teks/layout/
   tabel/font + komposit, gate, ratchet, audit CHANGELOG), corpus sintetis 20 dokumen × format `ir` (tahap ekstraksi) + baseline,
-  workflow `regression-gate.yml` dan `baseline-ratchet.yml`, CODEOWNERS. Belum: `tools/LegacyBaseline`, SSIM/render berdampingan,
-  laporan HTML, corpus ±60 dokumen. Fase 3 wajib selesai sebelum konversi (fase 5).
+  workflow `regression-gate.yml` dan `baseline-ratchet.yml`, CODEOWNERS; `tools/SalPDF.LegacyBaseline` (salinan beku konversi
+  0.28) + pembaca docx/pptx/xlsx → skor `legacy` per dokumen × format. Belum: SSIM/render berdampingan, laporan HTML,
+  corpus ±60 dokumen, deteksi tabel di xlsx. Fase 3 wajib selesai sebelum konversi (fase 5).
