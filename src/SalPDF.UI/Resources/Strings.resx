@@ -20,8 +20,6 @@
   <data name="About" xml:space="preserve"><value>About</value></data>
   <data name="Close" xml:space="preserve"><value>Close</value></data>
   <data name="EmptyHint" xml:space="preserve"><value>Open a PDF to start (Ctrl+O).</value></data>
-  <data name="PasswordPrompt" xml:space="preserve"><value>This document is protected. Enter its password:</value></data>
-  <data name="PasswordWrong" xml:space="preserve"><value>Wrong password. Try again:</value></data>
   <data name="Unlock" xml:space="preserve"><value>Open</value></data>
   <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="StatusOpening" xml:space="preserve"><value>Opening {0}…</value></data>
@@ -90,7 +88,6 @@
   <data name="Extract" xml:space="preserve"><value>Extract</value></data>
   <data name="CombineFiles" xml:space="preserve"><value>Combine files</value></data>
   <data name="CombineTip" xml:space="preserve"><value>Combine several PDF files into one</value></data>
-  <data name="ConvertComingSoon" xml:space="preserve"><value>Converting PDF to Word, PowerPoint, Excel and images is coming in the next version.</value></data>
   <data name="PasswordSecurity" xml:space="preserve"><value>Password security</value></data>
   <data name="PasswordSecurityTip" xml:space="preserve"><value>Protect the document with a password (AES-256)</value></data>
   <data name="PasswordSecurityExplanation" xml:space="preserve"><value>Anyone who opens the document will need this password. Use at least {0} characters. The password cannot be recovered if you forget it.</value></data>
@@ -202,4 +199,21 @@
   <data name="StatusSaved" xml:space="preserve"><value>Saved {0}.</value></data>
   <data name="StatusPrinting" xml:space="preserve"><value>Printing…</value></data>
   <data name="StatusPrinted" xml:space="preserve"><value>Sent {0} pages to {1}.</value></data>
+  <data name="ConvertToWord" xml:space="preserve"><value>To Word</value></data>
+  <data name="ConvertToWordTip" xml:space="preserve"><value>Convert the pages to an editable Word document (.docx)</value></data>
+  <data name="ConvertToPowerPoint" xml:space="preserve"><value>To PowerPoint</value></data>
+  <data name="ConvertToPowerPointTip" xml:space="preserve"><value>Convert the pages to PowerPoint slides (.pptx)</value></data>
+  <data name="ConvertToExcel" xml:space="preserve"><value>To Excel</value></data>
+  <data name="ConvertToExcelTip" xml:space="preserve"><value>Convert text and tables to an Excel workbook (.xlsx)</value></data>
+  <data name="ConvertToImages" xml:space="preserve"><value>To images (PNG)</value></data>
+  <data name="ConvertToImagesTip" xml:space="preserve"><value>Save each page as a PNG image</value></data>
+  <data name="Convert" xml:space="preserve"><value>Convert</value></data>
+  <data name="ExcelWorksheets" xml:space="preserve"><value>Worksheets</value></data>
+  <data name="ExcelOneWorksheetPerPage" xml:space="preserve"><value>One worksheet per page</value></data>
+  <data name="ExcelSingleWorksheet" xml:space="preserve"><value>All pages on one worksheet</value></data>
+  <data name="OpenWhenDone" xml:space="preserve"><value>Open the result when done</value></data>
+  <data name="StatusConverting" xml:space="preserve"><value>Converting…</value></data>
+  <data name="StatusConverted" xml:space="preserve"><value>Converted to {0}.</value></data>
+  <data name="StatusConvertedImages" xml:space="preserve"><value>Wrote {0} images to {1}.</value></data>
+  <data name="StatusCancelled" xml:space="preserve"><value>Cancelled.</value></data>
 </root>

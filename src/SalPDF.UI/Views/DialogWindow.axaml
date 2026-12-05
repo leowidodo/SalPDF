@@ -102,6 +102,17 @@
       </StackPanel>
     </DataTemplate>
 
+    <DataTemplate DataType="vm:ConvertDialogViewModel">
+      <StackPanel Spacing="12">
+        <ContentControl Content="{Binding Pages}" />
+        <StackPanel Spacing="4" IsVisible="{Binding IsExcel}">
+          <TextBlock Text="{x:Static res:Strings.ExcelWorksheets}" />
+          <ComboBox ItemsSource="{Binding ExcelLayouts}" SelectedItem="{Binding ExcelLayout}" MinWidth="280" />
+        </StackPanel>
+        <CheckBox Content="{x:Static res:Strings.OpenWhenDone}" IsChecked="{Binding OpenWhenDone}" />
+      </StackPanel>
+    </DataTemplate>
+
     <DataTemplate DataType="vm:ExtractDialogViewModel">
       <ContentControl Content="{Binding Pages}" />
     </DataTemplate>

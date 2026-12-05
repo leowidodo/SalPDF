@@ -5,6 +5,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using SalPDF.Conversion;
 using SalPDF.Core;
 using SalPDF.Core.Editing;
 using SalPDF.Engine;
@@ -359,6 +360,56 @@ public sealed partial class ExtractDialogViewModel : DialogViewModel
     public override string AcceptText => Strings.Extract;
 
     public PageScopeViewModel Pages { get; }
+
+    public override string? Problem => Pages.Problem;
+}
+
+public enum ConvertTarget
+{
+    Word,
+    PowerPoint,
+    Excel,
+    Png,
+}
+
+/// <summary>Pages and options of a conversion (0.28 Convert menu); Excel also picks the worksheet layout.</summary>
+public sealed partial class ConvertDialogViewModel : DialogViewModel
+{
+    public ConvertDialogViewModel(ConvertTarget target, int pageCount, int current, IReadOnlyList<int> selected)
+    {
+        Target = target;
+        Pages = new PageScopeViewModel(pageCount, current, PageScope.All, selected);
+        Pages.PropertyChanged += (_, _) => Revalidate();
+        ExcelLayout = ExcelLayouts[0];
+    }
+
+    public ConvertTarget Target { get; }
+
+    public override string Title => Target switch
+    {
+        ConvertTarget.Word => Strings.ConvertToWord,
+        ConvertTarget.PowerPoint => Strings.ConvertToPowerPoint,
+        ConvertTarget.Excel => Strings.ConvertToExcel,
+        _ => Strings.ConvertToImages,
+    };
+
+    public override string AcceptText => Strings.Convert;
+
+    public PageScopeViewModel Pages { get; }
+
+    public bool IsExcel => Target == ConvertTarget.Excel;
+
+    public IReadOnlyList<Choice<ExcelLayout>> ExcelLayouts { get; } =
+    [
+        new(Conversion.ExcelLayout.OneWorksheetPerPage, Strings.ExcelOneWorksheetPerPage),
+        new(Conversion.ExcelLayout.SingleWorksheet, Strings.ExcelSingleWorksheet),
+    ];
+
+    [ObservableProperty]
+    public partial Choice<ExcelLayout> ExcelLayout { get; set; }
+
+    [ObservableProperty]
+    public partial bool OpenWhenDone { get; set; } = true;
 
     public override string? Problem => Pages.Problem;
 }

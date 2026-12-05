@@ -152,8 +152,12 @@
       </TabItem>
 
       <TabItem Header="{x:Static res:Strings.TabConvert}">
-        <StackPanel x:Name="ConvertPanel" Classes="group">
-          <TextBlock Text="{x:Static res:Strings.ConvertComingSoon}" VerticalAlignment="Center" Opacity="0.7" Margin="6,0" />
+        <StackPanel x:Name="ConvertPanel" Classes="group" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
+                    IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
+          <Button Content="{x:Static res:Strings.ConvertToWord}" Command="{Binding ConvertToWordCommand}" ToolTip.Tip="{x:Static res:Strings.ConvertToWordTip}" />
+          <Button Content="{x:Static res:Strings.ConvertToPowerPoint}" Command="{Binding ConvertToPowerPointCommand}" ToolTip.Tip="{x:Static res:Strings.ConvertToPowerPointTip}" />
+          <Button Content="{x:Static res:Strings.ConvertToExcel}" Command="{Binding ConvertToExcelCommand}" ToolTip.Tip="{x:Static res:Strings.ConvertToExcelTip}" />
+          <Button Content="{x:Static res:Strings.ConvertToImages}" Command="{Binding ConvertToImagesCommand}" ToolTip.Tip="{x:Static res:Strings.ConvertToImagesTip}" />
         </StackPanel>
       </TabItem>
 
@@ -194,6 +198,7 @@
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" DataContext="{Binding SelectedDocument}"
                     x:DataType="vm:DocumentViewModel" IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
           <ProgressBar Width="120" Minimum="0" Maximum="1" Value="{Binding Progress}" IsVisible="{Binding IsBusy}" VerticalAlignment="Center" />
+          <Button Content="{x:Static res:Strings.Cancel}" Command="{Binding CancelOperationCommand}" IsVisible="{Binding IsBusy}" Padding="8,0" />
           <Button Content="&#x2039;" Command="{Binding PreviousPageCommand}" Padding="8,0" ToolTip.Tip="{x:Static res:Strings.PreviousPage}" />
           <TextBox x:Name="PageBox" Text="{Binding PageLabel, Mode=OneWay}" MinWidth="80" TextAlignment="Center" Padding="4,2"
                    ToolTip.Tip="{x:Static res:Strings.GoToPageTip}" />

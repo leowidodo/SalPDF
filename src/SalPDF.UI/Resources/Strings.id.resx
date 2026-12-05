@@ -20,8 +20,6 @@
   <data name="About" xml:space="preserve"><value>Tentang</value></data>
   <data name="Close" xml:space="preserve"><value>Tutup</value></data>
   <data name="EmptyHint" xml:space="preserve"><value>Buka PDF untuk memulai (Ctrl+O).</value></data>
-  <data name="PasswordPrompt" xml:space="preserve"><value>Dokumen ini dilindungi. Masukkan kata sandinya:</value></data>
-  <data name="PasswordWrong" xml:space="preserve"><value>Kata sandi salah. Coba lagi:</value></data>
   <data name="Unlock" xml:space="preserve"><value>Buka</value></data>
   <data name="Cancel" xml:space="preserve"><value>Batal</value></data>
   <data name="StatusOpening" xml:space="preserve"><value>Membuka {0}…</value></data>
@@ -90,7 +88,6 @@
   <data name="Extract" xml:space="preserve"><value>Ekstrak</value></data>
   <data name="CombineFiles" xml:space="preserve"><value>Gabung berkas</value></data>
   <data name="CombineTip" xml:space="preserve"><value>Gabungkan beberapa berkas PDF menjadi satu</value></data>
-  <data name="ConvertComingSoon" xml:space="preserve"><value>Konversi PDF ke Word, PowerPoint, Excel, dan gambar hadir di versi berikutnya.</value></data>
   <data name="PasswordSecurity" xml:space="preserve"><value>Keamanan kata sandi</value></data>
   <data name="PasswordSecurityTip" xml:space="preserve"><value>Lindungi dokumen dengan kata sandi (AES-256)</value></data>
   <data name="PasswordSecurityExplanation" xml:space="preserve"><value>Siapa pun yang membuka dokumen akan memerlukan kata sandi ini. Gunakan minimal {0} karakter. Kata sandi tidak bisa dipulihkan jika Anda lupa.</value></data>
@@ -202,4 +199,21 @@
   <data name="StatusSaved" xml:space="preserve"><value>{0} disimpan.</value></data>
   <data name="StatusPrinting" xml:space="preserve"><value>Mencetak…</value></data>
   <data name="StatusPrinted" xml:space="preserve"><value>{0} halaman dikirim ke {1}.</value></data>
+  <data name="ConvertToWord" xml:space="preserve"><value>Ke Word</value></data>
+  <data name="ConvertToWordTip" xml:space="preserve"><value>Konversi halaman ke dokumen Word yang bisa diedit (.docx)</value></data>
+  <data name="ConvertToPowerPoint" xml:space="preserve"><value>Ke PowerPoint</value></data>
+  <data name="ConvertToPowerPointTip" xml:space="preserve"><value>Konversi halaman ke slide PowerPoint (.pptx)</value></data>
+  <data name="ConvertToExcel" xml:space="preserve"><value>Ke Excel</value></data>
+  <data name="ConvertToExcelTip" xml:space="preserve"><value>Konversi teks dan tabel ke buku kerja Excel (.xlsx)</value></data>
+  <data name="ConvertToImages" xml:space="preserve"><value>Ke gambar (PNG)</value></data>
+  <data name="ConvertToImagesTip" xml:space="preserve"><value>Simpan setiap halaman sebagai gambar PNG</value></data>
+  <data name="Convert" xml:space="preserve"><value>Konversi</value></data>
+  <data name="ExcelWorksheets" xml:space="preserve"><value>Lembar kerja</value></data>
+  <data name="ExcelOneWorksheetPerPage" xml:space="preserve"><value>Satu lembar kerja per halaman</value></data>
+  <data name="ExcelSingleWorksheet" xml:space="preserve"><value>Semua halaman dalam satu lembar kerja</value></data>
+  <data name="OpenWhenDone" xml:space="preserve"><value>Buka hasilnya setelah selesai</value></data>
+  <data name="StatusConverting" xml:space="preserve"><value>Mengonversi…</value></data>
+  <data name="StatusConverted" xml:space="preserve"><value>Dikonversi ke {0}.</value></data>
+  <data name="StatusConvertedImages" xml:space="preserve"><value>{0} gambar ditulis ke {1}.</value></data>
+  <data name="StatusCancelled" xml:space="preserve"><value>Dibatalkan.</value></data>
 </root>

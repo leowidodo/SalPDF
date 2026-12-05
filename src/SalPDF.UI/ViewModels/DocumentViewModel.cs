@@ -6,6 +6,7 @@ using System.Globalization;
 using Avalonia;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using SalPDF.Conversion;
 using SalPDF.Core.Editing;
 using SalPDF.Core.Viewing;
 using SalPDF.Engine;
@@ -659,6 +660,57 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         });
     }
 
+    // ---------------------------------------------------------------- convert
+
+    [RelayCommand]
+    private Task ConvertToWordAsync() => ConvertAsync(ConvertTarget.Word);
+
+    [RelayCommand]
+    private Task ConvertToPowerPointAsync() => ConvertAsync(ConvertTarget.PowerPoint);
+
+    [RelayCommand]
+    private Task ConvertToExcelAsync() => ConvertAsync(ConvertTarget.Excel);
+
+    [RelayCommand]
+    private Task ConvertToImagesAsync() => ConvertAsync(ConvertTarget.Png);
+
+    /// <summary>Converts the chosen pages as they are shown (edits included, unsaved or not).</summary>
+    private async Task ConvertAsync(ConvertTarget target)
+    {
+        if (Ui is not { } ui || IsBusy) return;
+        var dialog = new ConvertDialogViewModel(target, Pages.Count, CurrentIndex, [.. SelectedThumbnails.Select(p => p.Index).Order()]);
+        if (!await ui.ShowDialogAsync(dialog)) return;
+        var pages = dialog.Pages.Indices().Select(i => Session.Pages[i]).ToList();
+        var baseName = Path.GetFileNameWithoutExtension(FilePath);
+        if (target == ConvertTarget.Png)
+        {
+            var folder = await ui.PickFolderAsync();
+            if (folder is null) return;
+            await RunAsync(Strings.StatusConverting, async (progress, token) =>
+            {
+                var files = await PdfConverter.ConvertToImagesAsync(_engine, pages, folder, baseName, progress, token);
+                Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusConvertedImages, files.Count, folder);
+                if (dialog.OpenWhenDone) ui.Reveal(folder);
+            });
+            return;
+        }
+        var (format, kind, extension) = target switch
+        {
+            ConvertTarget.Word => (OfficeFormat.Word, FileKind.Word, ".docx"),
+            ConvertTarget.PowerPoint => (OfficeFormat.PowerPoint, FileKind.PowerPoint, ".pptx"),
+            _ => (OfficeFormat.Excel, FileKind.Excel, ".xlsx"),
+        };
+        var destination = await ui.PickSaveFileAsync(kind, baseName + extension);
+        if (destination is null) return;
+        await RunAsync(Strings.StatusConverting, async (progress, token) =>
+        {
+            await PdfConverter.ConvertAsync(_engine, pages, format, destination, dialog.ExcelLayout.Value, progress, token);
+            Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusConverted, Path.GetFileName(destination));
+            _owner.Log.Info($"Converted {pages.Count} page(s) of {FileName} to {format}.");
+            if (dialog.OpenWhenDone) ui.Reveal(destination);
+        });
+    }
+
     // ---------------------------------------------------------------- protect
 
     [RelayCommand]
@@ -773,12 +825,18 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         IsBusy = true;
         Status = status;
         Progress = 0;
+        using var operation = _operation = new CancellationTokenSource();
         try
         {
-            await work(new Progress<double>(p => Progress = p), CancellationToken.None);
+            await work(new Progress<double>(p => Progress = p), operation.Token);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or PdfEngineException or InvalidOperationException
-            or ArgumentException or NotSupportedException or System.ComponentModel.Win32Exception)
+        catch (OperationCanceledException) when (operation.IsCancellationRequested)
+        {
+            Status = Strings.StatusCancelled;
+        }
+#pragma warning disable CA1031 // Any other failure of an operation (for example a malformed PDF in a converter) is reported, never fatal.
+        catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
+#pragma warning restore CA1031
         {
             _owner.Log.Fail($"{status} failed for {FileName}", ex);
             Status = string.Format(CultureInfo.CurrentCulture, Strings.OperationFailed, ex.Message);
@@ -786,10 +844,17 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         }
         finally
         {
+            _operation = null;
             IsBusy = false;
             Progress = 0;
         }
     }
+
+    private CancellationTokenSource? _operation;
+
+    /// <summary>Stops the running operation (conversion, save, split, ...) at its next page.</summary>
+    [RelayCommand]
+    private void CancelOperation() => _operation?.Cancel();
 
     public async ValueTask DisposeAsync()
     {

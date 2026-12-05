@@ -239,6 +239,28 @@ public sealed class MainWindowTests
     }
 
     [AvaloniaFact]
+    public async Task ConversionFailure_IsReportedAndLeavesNoFile()
+    {
+        using var temp = new TempFolder();
+        var ui = new FakeInteractions { SaveFile = Path.Combine(temp.Path, "out.xlsx") };
+        ui.Dialog = dialog =>
+        {
+            var convert = Assert.IsType<ConvertDialogViewModel>(dialog);
+            Assert.True(convert.IsExcel);
+            convert.ExcelLayout = convert.ExcelLayouts[1];
+            return true;
+        };
+        var (_, viewModel) = Show(() => new FakeEngine(2), ui);
+        await viewModel.OpenPathAsync(temp.File("doc.pdf"));
+        var document = viewModel.SelectedDocument!;
+        await document.ConvertToExcelCommand.ExecuteAsync(null); // the fake engine cannot write the snapshot
+        Assert.False(document.IsBusy);
+        Assert.StartsWith(Strings.OperationFailed[..Strings.OperationFailed.IndexOf('{', StringComparison.Ordinal)], ui.Messages[^1], StringComparison.Ordinal);
+        Assert.False(File.Exists(ui.SaveFile));
+        await viewModel.DisposeAsync();
+    }
+
+    [AvaloniaFact]
     public async Task MissingEngine_IsReportedNotThrown()
     {
         using var temp = new TempFolder();
@@ -270,7 +292,8 @@ public sealed class MainWindowTests
         }
         using var temp = new TempFolder();
         var path = temp.File("real.pdf", MinimalPdf);
-        var (window, viewModel) = Show(() => new MuPdfEngine());
+        var ui = new FakeInteractions();
+        var (window, viewModel) = Show(() => new MuPdfEngine(), ui);
         await viewModel.OpenPathAsync(path);
         var document = viewModel.SelectedDocument!;
         Assert.Equal(2, document.Pages.Count);
@@ -280,6 +303,17 @@ public sealed class MainWindowTests
         document.SearchText = "hello world";
         await document.FindNextCommand.ExecuteAsync(null);
         Assert.Equal(string.Format(CultureInfo.CurrentCulture, Strings.SearchHitOf, 1, 2), document.SearchStatus);
+
+        // Convert tab: the dialog is accepted as is (all pages), the file goes where the picker says.
+        ui.SaveFile = Path.Combine(temp.Path, "real.docx");
+        await document.ConvertToWordCommand.ExecuteAsync(null);
+        Assert.True(File.Exists(ui.SaveFile), document.Status);
+        Assert.Equal(string.Format(CultureInfo.CurrentCulture, Strings.StatusConverted, "real.docx"), document.Status);
+        var convert = Assert.IsType<ConvertDialogViewModel>(ui.Dialogs[^1]);
+        Assert.False(convert.IsExcel);
+        ui.Folder = Path.Combine(temp.Path, "png");
+        await document.ConvertToImagesCommand.ExecuteAsync(null);
+        Assert.Equal(2, Directory.GetFiles(ui.Folder, "*.png").Length);
 
         document.GoToPage(0);
         document.RotateRightCommand.Execute(null);
