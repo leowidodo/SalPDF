@@ -1,0 +1,245 @@
+// Copyright (C) 2026 Leo R Widodo
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using System.Globalization;
+using Avalonia;
+using Avalonia.Headless.XUnit;
+using SalPDF.Conversion;
+using SalPDF.Core.Editing;
+using SalPDF.Engine;
+using SalPDF.Engine.MuPdf;
+using SalPDF.UI.Resources;
+using SalPDF.UI.ViewModels;
+using Xunit;
+using static SalPDF.UI.Tests.TestSupport;
+
+namespace SalPDF.UI.Tests;
+
+/// <summary>The edit-text tool (0.28 inline editor) and Create PDF from Office documents or images.</summary>
+public sealed class EditTextAndCreatePdfTests
+{
+    private static Point Dip(PageViewModel page, double x, double y) => new(x * page.PointsToDip, y * page.PointsToDip);
+
+    private static void SkipWithoutMuPdf()
+    {
+        if (MuPdfEngine.IsAvailable) return;
+        Assert.False(Environment.GetEnvironmentVariable("SALPDF_REQUIRE_MUPDF") == "1", "salpdf_mupdf missing");
+        Assert.Skip("Native salpdf_mupdf library not found.");
+    }
+
+    [AvaloniaFact]
+    public async Task EditTool_OpensOnTheRun_CancelsAndRefusesTurnedPages()
+    {
+        using var temp = new TempFolder();
+        var (window, viewModel) = Show(() => new FakeEngine(2));
+        await viewModel.OpenPathAsync(temp.File("doc.pdf"));
+        var document = viewModel.SelectedDocument!;
+        var page = document.Pages[0];
+        document.IsEditTool = true;
+        Assert.Equal(Strings.EditHint, document.Status);
+
+        await document.BeginTextEditAsync(page, Dip(page, 80, 105)); // "Page 1 hello" at 72, 100
+        var editor = Assert.IsType<TextEditorViewModel>(document.Editor);
+        Assert.Same(editor, page.Editor);
+        Assert.Equal(FakeDocument.TextOf(0), editor.Text);
+        Assert.Equal(10, editor.FontSize);
+        Assert.InRange(editor.Left, 72 * page.PointsToDip - 3, 72 * page.PointsToDip);
+        Capture(window, "edit-text");
+
+        editor.FontSizeText = "500"; // clamped like 0.28
+        Assert.Equal(144, editor.FontSize);
+        editor.NudgeCommand.Execute("right");
+        Assert.Equal(1, editor.Build().OffsetX);
+        editor.CancelCommand.Execute(null);
+        Assert.Null(document.Editor);
+        Assert.Null(page.Editor);
+        Assert.Empty(document.Session.Pages[0].TextEdits);
+
+        await document.BeginTextEditAsync(page, Dip(page, 400, 600)); // nothing there, and not a scan
+        Assert.Null(document.Editor);
+        Assert.Equal(Strings.EditNoText, document.Status);
+
+        await document.BeginTextEditAsync(page, Dip(page, 80, 105));
+        Assert.NotNull(document.Editor);
+        document.IsSelectTool = true; // leaving the tool closes the editor
+        Assert.Null(document.Editor);
+
+        document.IsEditTool = true;
+        document.GoToPage(0);
+        document.RotateRightCommand.Execute(null);
+        await document.BeginTextEditAsync(document.Pages[0], new Point(10, 10));
+        Assert.Null(document.Editor);
+        Assert.Equal(Strings.EditRotatedPage, document.Status);
+        await viewModel.DisposeAsync();
+    }
+
+    [AvaloniaFact]
+    public async Task CreatePdf_ExplainsAMissingConverterAndMixedChoices()
+    {
+        using var temp = new TempFolder();
+        var ui = new FakeInteractions { SaveFile = Path.Combine(temp.Path, "out.pdf") };
+        var (_, viewModel) = Show(() => new FakeEngine(1), ui);
+
+        ui.PickedFiles.Enqueue([temp.File("letter.docx")]);
+        await viewModel.CreatePdfCommand.ExecuteAsync("word");
+        Assert.Equal(string.Format(CultureInfo.CurrentCulture, Strings.OfficeConverterMissing, "DOCX"), ui.Messages[^1]);
+
+        ui.PickedFiles.Enqueue([temp.File("a.docx"), temp.File("b.png")]);
+        await viewModel.CreatePdfCommand.ExecuteAsync(null);
+        Assert.Equal(Strings.CreatePdfMixed, ui.Messages[^1]);
+        Assert.False(File.Exists(ui.SaveFile));
+        Assert.Empty(viewModel.Documents);
+        await viewModel.DisposeAsync();
+    }
+
+    [AvaloniaFact]
+    public async Task RealEngine_EditedTextIsSavedInThePdf()
+    {
+        SkipWithoutMuPdf();
+        using var temp = new TempFolder();
+        var (window, viewModel) = Show(() => new MuPdfEngine());
+        await viewModel.OpenPathAsync(temp.File("real.pdf", MainWindowTests.MinimalPdf));
+        var document = viewModel.SelectedDocument!;
+        var page = document.Pages[0];
+        document.IsEditTool = true;
+
+        await document.BeginTextEditAsync(page, Dip(page, 90, 177)); // "Halo dunia / Hello world", 14 pt, baseline 182
+        var editor = Assert.IsType<TextEditorViewModel>(document.Editor);
+        Assert.Equal("Halo dunia / Hello world", editor.Text);
+        Assert.Equal(14, editor.FontSize, 0.5);
+        editor.Text = "Halo SalPDF";
+        editor.Bold = true;
+        editor.FinishCommand.Execute(null);
+        Assert.Null(document.Editor);
+        Assert.Equal(Strings.StatusTextEdited, document.Status);
+        Assert.Single(document.Session.Pages[0].TextEdits);
+        Assert.True(document.Session.IsModified);
+        await WaitUntilAsync(() => document.Pages[0].Image is not null, "the edited page image");
+        Capture(window, "edit-text-done");
+
+        // Clicking the edit again changes it instead of stacking a second one.
+        await document.BeginTextEditAsync(document.Pages[0], Dip(document.Pages[0], 75, 177));
+        var again = Assert.IsType<TextEditorViewModel>(document.Editor);
+        Assert.Equal(0, again.Replace);
+        Assert.True(again.Bold);
+        again.Text = "Halo SalPDF 2026";
+        again.FinishCommand.Execute(null);
+        Assert.Single(document.Session.Pages[0].TextEdits);
+
+        var copy = Path.Combine(temp.Path, "edited.pdf");
+        Assert.True(await document.SaveToAsync(copy));
+        await viewModel.DisposeAsync();
+
+        using var engine = new MuPdfEngine();
+        using var saved = engine.Open(copy);
+        var text = saved.ExtractText(0).GetText();
+        Assert.Contains("Halo SalPDF 2026", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("dunia", text, StringComparison.Ordinal);
+        Assert.Contains("Halo dunia", saved.ExtractText(1).GetText(), StringComparison.Ordinal); // the other page is untouched
+    }
+
+    [AvaloniaFact]
+    public async Task RealEngine_ScanIsReadWithOcrAndEdited()
+    {
+        SkipWithoutMuPdf();
+        var data = Environment.GetEnvironmentVariable("SALPDF_TESSDATA");
+        if (string.IsNullOrEmpty(data) || OcrDataFor(data) is null) Assert.Skip("SALPDF_TESSDATA has no verified Tesseract language files.");
+        using var temp = new TempFolder();
+        var scan = Path.Combine(temp.Path, "scan.pdf");
+        using (var engine = new MuPdfEngine())
+        {
+            // A faint watermark flattens the page (0.28 behaviour): the text becomes pixels only.
+            var session = await EditSession.OpenAsync(engine, temp.File("text.pdf", MainWindowTests.MinimalPdf));
+            session.ApplyWatermark([0], new TextWatermark(".") { Opacity = 0.01 });
+            await session.SaveAsync(scan);
+        }
+        var (_, viewModel) = Show(() => new MuPdfEngine(), configure: s => s with { OcrDataDirectory = data });
+        await viewModel.OpenPathAsync(scan);
+        var document = viewModel.SelectedDocument!;
+        var page = document.Pages[0];
+        document.IsEditTool = true;
+
+        await document.BeginTextEditAsync(page, Dip(page, 90, 177));
+        var editor = Assert.IsType<TextEditorViewModel>(document.Editor);
+        Assert.True(editor.IsScan);
+        Assert.Contains("Hello", editor.Text, StringComparison.Ordinal);
+        Assert.Equal(Strings.EditReviewOcr, document.Status);
+        editor.Text = "Halo SalPDF";
+        editor.FinishCommand.Execute(null);
+        Assert.Equal(Strings.StatusScanEdited, document.Status);
+        Assert.True(document.Session.Pages[0].TextEdits[0].IsScan);
+        await viewModel.DisposeAsync();
+    }
+
+    private static OcrOptions? OcrDataFor(string directory) => Services.OcrData.Find(directory);
+
+    [AvaloniaFact]
+    public async Task RealEngine_CreatesAPdfFromImagesAndFromAnOfficeDocument()
+    {
+        SkipWithoutMuPdf();
+        using var temp = new TempFolder();
+        var ui = new FakeInteractions { SaveFile = Path.Combine(temp.Path, "images.pdf") };
+        var office = new FakeOfficeConverter();
+        var (_, viewModel) = Show(() => new MuPdfEngine(), ui, configure: s => s with { OfficeConverters = [office] });
+
+        ui.PickedFiles.Enqueue([Bmp(temp, "one.bmp", 120, 80), Bmp(temp, "two.bmp", 60, 90)]);
+        await viewModel.CreatePdfCommand.ExecuteAsync("images");
+        Assert.Equal(2, viewModel.SelectedDocument?.Pages.Count);
+        Assert.Equal(string.Format(CultureInfo.CurrentCulture, Strings.StatusCreatedPdf, "images.pdf"), viewModel.Status);
+
+        ui.SaveFile = Path.Combine(temp.Path, "letter.pdf");
+        var letter = temp.File("letter.docx", "not used by the fake converter");
+        ui.PickedFiles.Enqueue([letter]);
+        await viewModel.CreatePdfCommand.ExecuteAsync("word");
+        Assert.Equal(1, office.Calls);
+        Assert.Equal("letter.pdf", Path.GetFileName(viewModel.SelectedDocument?.FilePath));
+        Assert.Equal(2, viewModel.SelectedDocument?.Pages.Count);
+        Assert.Equal("not used by the fake converter", File.ReadAllText(letter)); // the user's file is never touched
+        await viewModel.DisposeAsync();
+    }
+
+    /// <summary>Writes a 24-bit BMP of the given size (grey) for the image → PDF path.</summary>
+    private static string Bmp(TempFolder temp, string name, int width, int height)
+    {
+        var stride = (width * 3 + 3) & ~3;
+        using var stream = new MemoryStream();
+        using (var w = new BinaryWriter(stream, System.Text.Encoding.ASCII, leaveOpen: true))
+        {
+            w.Write((byte)'B');
+            w.Write((byte)'M');
+            w.Write(54 + stride * height);
+            w.Write(0);
+            w.Write(54);
+            w.Write(40);
+            w.Write(width);
+            w.Write(height);
+            w.Write((short)1);
+            w.Write((short)24);
+            w.Write(0);
+            w.Write(stride * height);
+            w.Write(2835);
+            w.Write(2835);
+            w.Write(0);
+            w.Write(0);
+            for (var i = 0; i < stride * height; i++) w.Write((byte)128);
+        }
+        var path = Path.Combine(temp.Path, name);
+        File.WriteAllBytes(path, stream.ToArray());
+        return path;
+    }
+
+    /// <summary>Stands in for Office/LibreOffice: "converts" by writing the two-page test PDF.</summary>
+    private sealed class FakeOfficeConverter : IOfficeToPdfConverter
+    {
+        public int Calls { get; private set; }
+        public string Name => "fake office";
+        public bool CanConvert(string extension) => extension == ".docx";
+
+        public Task ConvertAsync(string input, string output, CancellationToken cancellationToken)
+        {
+            Calls++;
+            File.WriteAllText(output, MainWindowTests.MinimalPdf);
+            return Task.CompletedTask;
+        }
+    }
+}

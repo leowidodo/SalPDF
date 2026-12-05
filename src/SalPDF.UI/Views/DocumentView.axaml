@@ -61,6 +61,39 @@
                     </TextBlock.RenderTransform>
                   </TextBlock>
                 </Canvas>
+                <!-- Inline text editor (edit tool): the text over the run, and its format bar. -->
+                <ContentControl Content="{Binding Editor}">
+                  <ContentControl.ContentTemplate>
+                    <DataTemplate x:DataType="vm:TextEditorViewModel">
+                      <Canvas Name="EditorLayer">
+                        <TextBox Name="EditorBox" Text="{Binding Text}" AcceptsReturn="True" TextWrapping="NoWrap"
+                                 Canvas.Left="{Binding Left}" Canvas.Top="{Binding Top}" Width="{Binding EditorWidth}" MinHeight="{Binding EditorHeight}"
+                                 FontSize="{Binding FontSizeDip}" FontFamily="{Binding FontFamily}" FontWeight="{Binding FontWeight}"
+                                 FontStyle="{Binding FontStyle}" TextAlignment="{Binding TextAlignment}" Foreground="{Binding Foreground}"
+                                 Background="{Binding Background}" Padding="2,0" BorderThickness="1" BorderBrush="#1e6fd9"
+                                 Cursor="Ibeam" Loaded="OnEditorLoaded" />
+                        <Border Canvas.Left="{Binding ToolbarLeft}" Canvas.Top="{Binding ToolbarTop}" Cursor="Arrow" Padding="4" CornerRadius="4"
+                                Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}" BoxShadow="0 2 6 0 #44000000">
+                          <StackPanel Orientation="Horizontal" Spacing="4">
+                            <ComboBox ItemsSource="{x:Static vm:TextEditorViewModel.Fonts}" SelectedIndex="{Binding FontIndex}" Width="110" />
+                            <TextBox Text="{Binding FontSizeText, UpdateSourceTrigger=LostFocus}" Width="52" MinHeight="0"
+                                     ToolTip.Tip="{x:Static res:Strings.FontSize}" />
+                            <ToggleButton Content="B" FontWeight="Bold" IsChecked="{Binding Bold}" ToolTip.Tip="{x:Static res:Strings.Bold}" />
+                            <ToggleButton Content="I" FontStyle="Italic" IsChecked="{Binding Italic}" ToolTip.Tip="{x:Static res:Strings.Italic}" />
+                            <ComboBox ItemsSource="{x:Static vm:TextEditorViewModel.Alignments}" SelectedIndex="{Binding AlignmentIndex}" Width="96" />
+                            <Button Content="←" Command="{Binding NudgeCommand}" CommandParameter="left" ToolTip.Tip="{x:Static res:Strings.MoveLeft}" />
+                            <Button Content="→" Command="{Binding NudgeCommand}" CommandParameter="right" ToolTip.Tip="{x:Static res:Strings.MoveRight}" />
+                            <Button Content="↑" Command="{Binding NudgeCommand}" CommandParameter="up" ToolTip.Tip="{x:Static res:Strings.MoveUpText}" />
+                            <Button Content="↓" Command="{Binding NudgeCommand}" CommandParameter="down" ToolTip.Tip="{x:Static res:Strings.MoveDownText}" />
+                            <Button Content="{x:Static res:Strings.EditorFinish}" Command="{Binding FinishCommand}" Classes="accent"
+                                    ToolTip.Tip="{x:Static res:Strings.EditorFinishTip}" />
+                            <Button Content="✕" Command="{Binding CancelCommand}" ToolTip.Tip="{x:Static res:Strings.EditorCancelTip}" />
+                          </StackPanel>
+                        </Border>
+                      </Canvas>
+                    </DataTemplate>
+                  </ContentControl.ContentTemplate>
+                </ContentControl>
               </Panel>
             </Border>
           </DataTemplate>

@@ -17,9 +17,11 @@ internal static class TestSupport
     public static readonly Uri Source = new("https://example.invalid/source");
 
     /// <summary>Shows a main window; its dialogs and pickers are answered by <paramref name="ui"/> instead of real windows.</summary>
-    public static (MainWindow Window, MainWindowViewModel ViewModel) Show(Func<IPdfEngine> engine, FakeInteractions? ui = null, SettingsStore? settings = null)
+    public static (MainWindow Window, MainWindowViewModel ViewModel) Show(Func<IPdfEngine> engine, FakeInteractions? ui = null,
+        SettingsStore? settings = null, Func<AppServices, AppServices>? configure = null)
     {
-        var viewModel = new MainWindowViewModel(new AppServices(engine, new NoUpdateService(), [], Source), settings);
+        var services = new AppServices(engine, new NoUpdateService(), [], Source);
+        var viewModel = new MainWindowViewModel(configure?.Invoke(services) ?? services, settings);
         var window = new MainWindow(viewModel) { Width = 1000, Height = 700 };
         viewModel.Interactions = ui ?? new FakeInteractions();
         window.Show();

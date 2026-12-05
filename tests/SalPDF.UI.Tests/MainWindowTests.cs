@@ -330,7 +330,7 @@ public sealed class MainWindowTests
     }
 
     // Two A4 pages with text and a filled rectangle; the xref offsets are left to MuPDF's repair on purpose.
-    private const string MinimalPdf = """
+    internal const string MinimalPdf = """
         %PDF-1.7
         1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
         2 0 obj << /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >> endobj

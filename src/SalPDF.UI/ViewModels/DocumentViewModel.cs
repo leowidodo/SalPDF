@@ -26,6 +26,7 @@ public enum ViewerTool
 {
     SelectText,
     Hand,
+    EditText,
 }
 
 /// <summary>Asks the view to bring a page into view; <see cref="Fraction"/> is how far down the page the viewport's top goes.</summary>
@@ -123,12 +124,31 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     public double ThumbnailPaneWidth => ThumbnailWidth + 48;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsSelectTool), nameof(IsHandTool))]
+    [NotifyPropertyChangedFor(nameof(IsSelectTool), nameof(IsHandTool), nameof(IsEditTool))]
     public partial ViewerTool Tool { get; set; } = ViewerTool.SelectText;
 
     public bool IsSelectTool { get => Tool == ViewerTool.SelectText; set { if (value) Tool = ViewerTool.SelectText; } }
 
     public bool IsHandTool { get => Tool == ViewerTool.Hand; set { if (value) Tool = ViewerTool.Hand; } }
+
+    public bool IsEditTool { get => Tool == ViewerTool.EditText; set { if (value) Tool = ViewerTool.EditText; } }
+
+    partial void OnToolChanged(ViewerTool value)
+    {
+        if (value == ViewerTool.EditText)
+        {
+            ClearSelection();
+            Status = Strings.EditHint;
+        }
+        else CancelTextEdit();
+    }
+
+    /// <summary>The inline text editor while one is open (edit tool).</summary>
+    [ObservableProperty]
+    public partial TextEditorViewModel? Editor { get; private set; }
+
+    /// <summary>OCR settings for scanned pages, or null when the language files are missing.</summary>
+    internal OcrOptions? OcrOptions => _owner.OcrOptions;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(CopyTextCommand))]
@@ -161,6 +181,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
 
     private void OnSessionChanged()
     {
+        CancelTextEdit(); // the page it was editing may have been replaced (undo, delete, ...)
         SyncPages();
         OnPropertyChanged(nameof(Header));
         OnPropertyChanged(nameof(FilePath));
@@ -468,6 +489,110 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
             : [];
     }
 
+    // ---------------------------------------------------------------- text editing
+
+    /// <summary>
+    /// Click with the edit tool (point in page DIPs): opens the editor on an earlier edit, on the text run there, or —
+    /// on a scanned page — on the words OCR reads there (0.28 behaviour).
+    /// </summary>
+    public async Task BeginTextEditAsync(PageViewModel page, Point dip)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        if (IsBusy) return;
+        CancelTextEdit();
+        if (page.Page.Rotation != 0)
+        {
+            Status = Strings.EditRotatedPage;
+            return;
+        }
+        var (x, y) = (dip.X / page.PointsToDip, dip.Y / page.PointsToDip);
+        var measure = _measurer ??= _engine.CreateEmpty();
+        var edits = page.Page.TextEdits;
+        for (var i = edits.Count - 1; i >= 0; i--)
+        {
+            var b = TextEditor.Bounds(measure, edits[i]);
+            if (x >= b.X && x <= b.Right && y >= b.Y && y <= b.Bottom)
+            {
+                OpenEditor(page, edits[i], i);
+                return;
+            }
+        }
+        try
+        {
+            if (TextRuns.At(await Renderer.GetTextAsync(page.Page), x, y) is { } run)
+            {
+                OpenEditor(page, run.ToEdit(), null);
+                return;
+            }
+            if (!await Renderer.IsScannedAsync(page.Page))
+            {
+                Status = Strings.EditNoText;
+                return;
+            }
+        }
+        catch (Exception ex) when (ex is ObjectDisposedException or PdfEngineException or OperationCanceledException)
+        {
+            return;
+        }
+        if (OcrOptions is not { } ocr)
+        {
+            Status = Strings.EditOcrUnavailable;
+            if (Ui is { } ui) await ui.ShowMessageAsync(Status);
+            return;
+        }
+        TextEdit? scan = null;
+        await RunAsync(Strings.EditReadingScan, async (_, token) =>
+        {
+            var recognized = await Renderer.RecognizeTextAsync(page.Page, ocr, token);
+            if (TextRuns.At(recognized, x, y, tolerance: 4) is not { } found)
+            {
+                Status = Strings.EditNoText;
+                return;
+            }
+            const double dpi = 150;
+            var bitmap = await Renderer.RenderAsync(page.Page, dpi, token);
+            var (paper, ink) = ScanColors.Sample(bitmap, found.Bounds, dpi / 72);
+            scan = found.ToEdit(isScan: true, paper) with { Color = ink, Font = StandardFont.Helvetica, Style = TextStyle.None };
+            Status = Strings.EditReviewOcr;
+        });
+        if (scan is not null && Tool == ViewerTool.EditText && Pages.Contains(page)) OpenEditor(page, scan, null);
+    }
+
+    private void OpenEditor(PageViewModel page, TextEdit edit, int? replace)
+    {
+        ClearSelection();
+        var editor = new TextEditorViewModel(this, page, edit, replace);
+        page.Editor = editor;
+        Editor = editor;
+    }
+
+    /// <summary>Finish in the editor: records the edit in the session (undoable), unless nothing changed.</summary>
+    internal void CommitTextEdit(TextEditorViewModel editor)
+    {
+        if (Editor != editor) return;
+        var edit = editor.Build();
+        CancelTextEdit();
+        if (editor.Replace is null && edit == editor.Start) return;
+        var index = Pages.IndexOf(editor.Page);
+        if (index < 0) return;
+        try
+        {
+            Session.ApplyTextEdit(index, edit, editor.Replace);
+            Status = edit.IsScan ? Strings.StatusScanEdited : Strings.StatusTextEdited;
+        }
+        catch (InvalidOperationException)
+        {
+            Status = Strings.EditRotatedPage;
+        }
+    }
+
+    public void CancelTextEdit()
+    {
+        if (Editor is not { } editor) return;
+        editor.Page.Editor = null;
+        Editor = null;
+    }
+
     // ---------------------------------------------------------------- search
 
     partial void OnSearchTextChanged(string value)
@@ -704,7 +829,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         if (destination is null) return;
         await RunAsync(Strings.StatusConverting, async (progress, token) =>
         {
-            await PdfConverter.ConvertAsync(_engine, pages, format, destination, dialog.ExcelLayout.Value, progress, token);
+            await PdfConverter.ConvertAsync(_engine, pages, format, destination, dialog.ExcelLayout.Value, OcrOptions, progress, token);
             Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusConverted, Path.GetFileName(destination));
             _owner.Log.Info($"Converted {pages.Count} page(s) of {FileName} to {format}.");
             if (dialog.OpenWhenDone) ui.Reveal(destination);

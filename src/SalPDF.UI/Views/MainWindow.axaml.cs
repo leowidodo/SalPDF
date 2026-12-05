@@ -224,7 +224,10 @@ internal static class FileTypes
     public static FilePickerFileType For(FileKind kind) => kind switch
     {
         FileKind.Image => new(Strings.ImageFiles) { Patterns = ["*.png", "*.jpg", "*.jpeg", "*.bmp", "*.tif", "*.tiff", "*.gif"], MimeTypes = ["image/*"] },
-        FileKind.Office => new(Strings.OfficeFiles) { Patterns = ["*.docx", "*.doc", "*.pptx", "*.ppt", "*.xlsx", "*.xls", "*.odt", "*.odp", "*.ods"] },
+        FileKind.Office => new(Strings.OfficeOrImages)
+        {
+            Patterns = ["*.docx", "*.pptx", "*.xlsx", "*.png", "*.jpg", "*.jpeg", "*.bmp", "*.tif", "*.tiff", "*.gif"],
+        },
         FileKind.Word => new(Strings.WordFiles) { Patterns = ["*.docx"] },
         FileKind.PowerPoint => new(Strings.PowerPointFiles) { Patterns = ["*.pptx"] },
         FileKind.Excel => new(Strings.ExcelFiles) { Patterns = ["*.xlsx"] },

@@ -114,7 +114,6 @@
   <data name="ChooseFiles" xml:space="preserve"><value>Choose files</value></data>
   <data name="ChooseFolder" xml:space="preserve"><value>Choose a folder</value></data>
   <data name="ImageFiles" xml:space="preserve"><value>Images</value></data>
-  <data name="OfficeFiles" xml:space="preserve"><value>Office documents</value></data>
   <data name="WordFiles" xml:space="preserve"><value>Word documents</value></data>
   <data name="PowerPointFiles" xml:space="preserve"><value>PowerPoint presentations</value></data>
   <data name="ExcelFiles" xml:space="preserve"><value>Excel workbooks</value></data>
@@ -216,4 +215,42 @@
   <data name="StatusConverted" xml:space="preserve"><value>Converted to {0}.</value></data>
   <data name="StatusConvertedImages" xml:space="preserve"><value>Wrote {0} images to {1}.</value></data>
   <data name="StatusCancelled" xml:space="preserve"><value>Cancelled.</value></data>
+  <data name="CreatePdf" xml:space="preserve"><value>Create PDF</value></data>
+  <data name="CreatePdfTip" xml:space="preserve"><value>Make a PDF from Office files or images</value></data>
+  <data name="FromWord" xml:space="preserve"><value>From Word</value></data>
+  <data name="FromPowerPoint" xml:space="preserve"><value>From PowerPoint</value></data>
+  <data name="FromExcel" xml:space="preserve"><value>From Excel</value></data>
+  <data name="FromImages" xml:space="preserve"><value>From images</value></data>
+  <data name="FromImagesTip" xml:space="preserve"><value>One page per image (PNG, JPEG, BMP, TIFF, GIF)</value></data>
+  <data name="OfficeOrImages" xml:space="preserve"><value>Office documents or images</value></data>
+  <data name="StatusCreatingPdf" xml:space="preserve"><value>Creating PDF…</value></data>
+  <data name="StatusCreatedPdf" xml:space="preserve"><value>Created {0}.</value></data>
+  <data name="OfficeConverterMissing" xml:space="preserve"><value>No installed application can convert {0} files. Install Microsoft Office or LibreOffice.</value></data>
+  <data name="CreatePdfMixed" xml:space="preserve"><value>Choose either one Office document or one or more images.</value></data>
+  <data name="EditText" xml:space="preserve"><value>Edit text</value></data>
+  <data name="EditTextTip" xml:space="preserve"><value>Click text on a page to change it; scanned pages are read with OCR</value></data>
+  <data name="EditHint" xml:space="preserve"><value>Click the text you want to change.</value></data>
+  <data name="EditRotatedPage" xml:space="preserve"><value>Turn the page back to its original orientation to edit its text.</value></data>
+  <data name="EditNoText" xml:space="preserve"><value>There is no text to edit here. Click on a line of text.</value></data>
+  <data name="EditReadingScan" xml:space="preserve"><value>Reading the scan with OCR…</value></data>
+  <data name="EditOcrUnavailable" xml:space="preserve"><value>The OCR language files are missing, so scanned text cannot be edited. Reinstall SalPDF.</value></data>
+  <data name="EditReviewOcr" xml:space="preserve"><value>Check the recognised text, then type the replacement.</value></data>
+  <data name="StatusTextEdited" xml:space="preserve"><value>Text changed. Save to keep the change.</value></data>
+  <data name="StatusScanEdited" xml:space="preserve"><value>Scan edit ready. Saving turns the page into a new image.</value></data>
+  <data name="EditorFinish" xml:space="preserve"><value>Finish</value></data>
+  <data name="EditorFinishTip" xml:space="preserve"><value>Apply the change (Ctrl+Enter)</value></data>
+  <data name="EditorCancelTip" xml:space="preserve"><value>Cancel (Esc)</value></data>
+  <data name="Bold" xml:space="preserve"><value>Bold</value></data>
+  <data name="Italic" xml:space="preserve"><value>Italic</value></data>
+  <data name="FontSans" xml:space="preserve"><value>Sans-serif</value></data>
+  <data name="FontSerif" xml:space="preserve"><value>Serif</value></data>
+  <data name="FontMono" xml:space="preserve"><value>Monospace</value></data>
+  <data name="AlignLeft" xml:space="preserve"><value>Left</value></data>
+  <data name="AlignCenter" xml:space="preserve"><value>Center</value></data>
+  <data name="AlignRight" xml:space="preserve"><value>Right</value></data>
+  <data name="MoveLeft" xml:space="preserve"><value>Move left</value></data>
+  <data name="MoveRight" xml:space="preserve"><value>Move right</value></data>
+  <data name="MoveUpText" xml:space="preserve"><value>Move up</value></data>
+  <data name="MoveDownText" xml:space="preserve"><value>Move down</value></data>
+  <data name="ScanToText" xml:space="preserve"><value>Scanned pages are read with OCR (Indonesian and English).</value></data>
 </root>

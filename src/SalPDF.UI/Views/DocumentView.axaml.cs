@@ -38,6 +38,7 @@ public sealed partial class DocumentView : UserControl
         PageList.AddHandler(PointerPressedEvent, OnPointerPressed, RoutingStrategies.Tunnel);
         PageList.AddHandler(PointerMovedEvent, OnPointerMoved, RoutingStrategies.Tunnel);
         PageList.AddHandler(PointerReleasedEvent, OnPointerReleased, RoutingStrategies.Tunnel);
+        PageList.AddHandler(KeyDownEvent, OnEditorKeyDown, RoutingStrategies.Tunnel);
         DataContextChanged += (_, _) => Attach(DataContext as DocumentViewModel);
     }
 
@@ -83,8 +84,45 @@ public sealed partial class DocumentView : UserControl
         }
     }
 
-    private void UpdateCursor() =>
-        PageList.Cursor = new Cursor(_document?.Tool == ViewerTool.Hand ? StandardCursorType.Hand : StandardCursorType.Ibeam);
+    private void UpdateCursor() => PageList.Cursor = new Cursor(_document?.Tool switch
+    {
+        ViewerTool.Hand => StandardCursorType.Hand,
+        ViewerTool.EditText => StandardCursorType.Cross,
+        _ => StandardCursorType.Ibeam,
+    });
+
+    /// <summary>The editor's text box takes the keyboard as soon as it opens, with its text selected.</summary>
+    private void OnEditorLoaded(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not TextBox box) return;
+        box.Focus();
+        box.SelectAll();
+    }
+
+    /// <summary>Ctrl+Enter finishes the edit and Esc cancels it (Enter alone starts a new line).</summary>
+    private void OnEditorKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (_document?.Editor is not { } editor) return;
+        if (e.Key == Key.Escape)
+        {
+            editor.CancelCommand.Execute(null);
+            Scroller.Focus();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Enter && e.KeyModifiers.HasFlag(KeyModifiers.Control))
+        {
+            // Push a size still being typed in the format bar before building the edit.
+            if (TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is TextBox { Name: not "EditorBox" } size &&
+                Avalonia.Data.BindingOperations.GetBindingExpressionBase(size, TextBox.TextProperty) is { } binding)
+                binding.UpdateSource();
+            editor.FinishCommand.Execute(null);
+            Scroller.Focus();
+            e.Handled = true;
+        }
+    }
+
+    private static bool InEditor(PointerEventArgs e) =>
+        (e.Source as Visual)?.GetSelfAndVisualAncestors().Any(v => v is Canvas { Name: "EditorLayer" }) == true;
 
     private void ReportScroll() => _document?.OnScrolled(Scroller.Offset.Y, Scroller.Viewport);
 
@@ -132,13 +170,21 @@ public sealed partial class DocumentView : UserControl
     {
         if (_document is not { } d) return;
         var point = e.GetCurrentPoint(PageList);
-        if (!point.Properties.IsLeftButtonPressed) return;
+        if (!point.Properties.IsLeftButtonPressed || InEditor(e)) return;
         Scroller.Focus();
         if (d.Tool == ViewerTool.Hand)
         {
             _pan = (e.GetPosition(Scroller), Scroller.Offset);
             e.Pointer.Capture(PageList);
             e.Handled = true;
+            return;
+        }
+        if (d.Tool == ViewerTool.EditText)
+        {
+            // A click elsewhere keeps what was typed (Finish), then opens the editor at the new spot.
+            d.Editor?.FinishCommand.Execute(null);
+            e.Handled = true;
+            if (PageAt(e) is { } target) await d.BeginTextEditAsync(target.Page, e.GetPosition(target.Surface));
             return;
         }
         if (PageAt(e) is not { } hit)

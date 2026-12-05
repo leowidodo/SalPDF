@@ -114,7 +114,6 @@
   <data name="ChooseFiles" xml:space="preserve"><value>Pilih berkas</value></data>
   <data name="ChooseFolder" xml:space="preserve"><value>Pilih folder</value></data>
   <data name="ImageFiles" xml:space="preserve"><value>Gambar</value></data>
-  <data name="OfficeFiles" xml:space="preserve"><value>Dokumen Office</value></data>
   <data name="WordFiles" xml:space="preserve"><value>Dokumen Word</value></data>
   <data name="PowerPointFiles" xml:space="preserve"><value>Presentasi PowerPoint</value></data>
   <data name="ExcelFiles" xml:space="preserve"><value>Buku kerja Excel</value></data>
@@ -216,4 +215,42 @@
   <data name="StatusConverted" xml:space="preserve"><value>Dikonversi ke {0}.</value></data>
   <data name="StatusConvertedImages" xml:space="preserve"><value>{0} gambar ditulis ke {1}.</value></data>
   <data name="StatusCancelled" xml:space="preserve"><value>Dibatalkan.</value></data>
+  <data name="CreatePdf" xml:space="preserve"><value>Buat PDF</value></data>
+  <data name="CreatePdfTip" xml:space="preserve"><value>Buat PDF dari file Office atau gambar</value></data>
+  <data name="FromWord" xml:space="preserve"><value>Dari Word</value></data>
+  <data name="FromPowerPoint" xml:space="preserve"><value>Dari PowerPoint</value></data>
+  <data name="FromExcel" xml:space="preserve"><value>Dari Excel</value></data>
+  <data name="FromImages" xml:space="preserve"><value>Dari gambar</value></data>
+  <data name="FromImagesTip" xml:space="preserve"><value>Satu halaman per gambar (PNG, JPEG, BMP, TIFF, GIF)</value></data>
+  <data name="OfficeOrImages" xml:space="preserve"><value>Dokumen Office atau gambar</value></data>
+  <data name="StatusCreatingPdf" xml:space="preserve"><value>Membuat PDF…</value></data>
+  <data name="StatusCreatedPdf" xml:space="preserve"><value>{0} sudah dibuat.</value></data>
+  <data name="OfficeConverterMissing" xml:space="preserve"><value>Tidak ada aplikasi terpasang yang bisa mengonversi file {0}. Pasang Microsoft Office atau LibreOffice.</value></data>
+  <data name="CreatePdfMixed" xml:space="preserve"><value>Pilih satu dokumen Office, atau satu gambar atau lebih.</value></data>
+  <data name="EditText" xml:space="preserve"><value>Edit teks</value></data>
+  <data name="EditTextTip" xml:space="preserve"><value>Klik teks di halaman untuk mengubahnya; halaman hasil scan dibaca dengan OCR</value></data>
+  <data name="EditHint" xml:space="preserve"><value>Klik teks yang ingin diubah.</value></data>
+  <data name="EditRotatedPage" xml:space="preserve"><value>Putar halaman kembali ke posisi aslinya untuk mengedit teksnya.</value></data>
+  <data name="EditNoText" xml:space="preserve"><value>Tidak ada teks yang bisa diedit di sini. Klik pada baris teks.</value></data>
+  <data name="EditReadingScan" xml:space="preserve"><value>Membaca hasil scan dengan OCR…</value></data>
+  <data name="EditOcrUnavailable" xml:space="preserve"><value>File bahasa OCR tidak ada, jadi teks hasil scan tidak bisa diedit. Pasang ulang SalPDF.</value></data>
+  <data name="EditReviewOcr" xml:space="preserve"><value>Periksa teks hasil OCR, lalu ketik penggantinya.</value></data>
+  <data name="StatusTextEdited" xml:space="preserve"><value>Teks diubah. Simpan agar perubahan tersimpan.</value></data>
+  <data name="StatusScanEdited" xml:space="preserve"><value>Edit scan siap. Saat disimpan, halaman menjadi gambar baru.</value></data>
+  <data name="EditorFinish" xml:space="preserve"><value>Selesai</value></data>
+  <data name="EditorFinishTip" xml:space="preserve"><value>Terapkan perubahan (Ctrl+Enter)</value></data>
+  <data name="EditorCancelTip" xml:space="preserve"><value>Batal (Esc)</value></data>
+  <data name="Bold" xml:space="preserve"><value>Tebal</value></data>
+  <data name="Italic" xml:space="preserve"><value>Miring</value></data>
+  <data name="FontSans" xml:space="preserve"><value>Sans-serif</value></data>
+  <data name="FontSerif" xml:space="preserve"><value>Serif</value></data>
+  <data name="FontMono" xml:space="preserve"><value>Monospasi</value></data>
+  <data name="AlignLeft" xml:space="preserve"><value>Kiri</value></data>
+  <data name="AlignCenter" xml:space="preserve"><value>Tengah</value></data>
+  <data name="AlignRight" xml:space="preserve"><value>Kanan</value></data>
+  <data name="MoveLeft" xml:space="preserve"><value>Geser ke kiri</value></data>
+  <data name="MoveRight" xml:space="preserve"><value>Geser ke kanan</value></data>
+  <data name="MoveUpText" xml:space="preserve"><value>Geser ke atas</value></data>
+  <data name="MoveDownText" xml:space="preserve"><value>Geser ke bawah</value></data>
+  <data name="ScanToText" xml:space="preserve"><value>Halaman hasil scan dibaca dengan OCR (Indonesia dan Inggris).</value></data>
 </root>

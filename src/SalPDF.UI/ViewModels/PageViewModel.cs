@@ -81,6 +81,10 @@ public sealed partial class PageViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial WatermarkPreview? Watermark { get; private set; }
 
+    /// <summary>The inline text editor when it is open on this page.</summary>
+    [ObservableProperty]
+    public partial TextEditorViewModel? Editor { get; internal set; }
+
     /// <summary>The page's characters once read (for selection and search).</summary>
     internal PageText? Text { get; set; }
 
@@ -104,6 +108,7 @@ public sealed partial class PageViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(PointsToDip));
         Watermark = Page.Watermark is { } w ? WatermarkPreview.Create(w, Size, PointsToDip, _owner.MeasureWatermark) : null;
         RefreshOverlays();
+        Editor?.Relayout();
         if (_realized && Math.Abs(_imageZoom - _owner.Zoom) > 1e-9) Realize();
     }
 

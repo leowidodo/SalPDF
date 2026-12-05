@@ -12,7 +12,7 @@
         WindowStartupLocation="CenterScreen"
         DragDrop.AllowDrop="True">
   <Window.Styles>
-    <Style Selector="StackPanel.group > Button, StackPanel.group > ToggleButton">
+    <Style Selector="StackPanel.group > Button, StackPanel.group > ToggleButton, StackPanel.group > DropDownButton">
       <Setter Property="Padding" Value="10,5" />
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
@@ -100,6 +100,17 @@
         <StackPanel Orientation="Horizontal">
           <StackPanel Classes="group">
             <Button Content="{x:Static res:Strings.OpenPdf}" Command="{Binding OpenCommand}" ToolTip.Tip="{x:Static res:Strings.OpenTip}" />
+            <DropDownButton Content="{x:Static res:Strings.CreatePdf}" ToolTip.Tip="{x:Static res:Strings.CreatePdfTip}">
+              <DropDownButton.Flyout>
+                <MenuFlyout>
+                  <MenuItem Header="{x:Static res:Strings.FromWord}" Command="{Binding CreatePdfCommand}" CommandParameter="word" />
+                  <MenuItem Header="{x:Static res:Strings.FromPowerPoint}" Command="{Binding CreatePdfCommand}" CommandParameter="powerpoint" />
+                  <MenuItem Header="{x:Static res:Strings.FromExcel}" Command="{Binding CreatePdfCommand}" CommandParameter="excel" />
+                  <MenuItem Header="{x:Static res:Strings.FromImages}" Command="{Binding CreatePdfCommand}" CommandParameter="images"
+                            ToolTip.Tip="{x:Static res:Strings.FromImagesTip}" />
+                </MenuFlyout>
+              </DropDownButton.Flyout>
+            </DropDownButton>
           </StackPanel>
           <StackPanel Classes="group" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
                       IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
@@ -112,6 +123,7 @@
             <Separator Classes="v" />
             <ToggleButton Content="{x:Static res:Strings.SelectText}" IsChecked="{Binding IsSelectTool}" />
             <ToggleButton Content="{x:Static res:Strings.Hand}" IsChecked="{Binding IsHandTool}" ToolTip.Tip="{x:Static res:Strings.HandTip}" />
+            <ToggleButton Content="{x:Static res:Strings.EditText}" IsChecked="{Binding IsEditTool}" ToolTip.Tip="{x:Static res:Strings.EditTextTip}" />
             <Button Content="{x:Static res:Strings.CopyText}" Command="{Binding CopyTextCommand}" />
             <Separator Classes="v" />
             <TextBox x:Name="SearchBox" Width="200" PlaceholderText="{x:Static res:Strings.SearchPlaceholder}" Text="{Binding SearchText}"
@@ -237,6 +249,8 @@
           <TextBlock Text="{x:Static res:Strings.WelcomeSubtitle}" Opacity="0.75" TextWrapping="Wrap" />
           <Button Content="{x:Static res:Strings.OpenPdf}" Command="{Binding OpenCommand}" Classes="accent" Padding="16,8" />
           <Button Content="{x:Static res:Strings.CombineFiles}" Command="{Binding MergeCommand}" Padding="16,8" />
+          <Button Content="{x:Static res:Strings.CreatePdf}" Command="{Binding CreatePdfCommand}" Padding="16,8"
+                  ToolTip.Tip="{x:Static res:Strings.CreatePdfTip}" />
           <TextBlock Text="{x:Static res:Strings.EmptyHint}" Opacity="0.6" TextWrapping="Wrap" Margin="0,12,0,0" />
         </StackPanel>
         <DockPanel Grid.Column="1">

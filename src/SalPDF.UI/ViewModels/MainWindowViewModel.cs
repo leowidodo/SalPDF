@@ -5,6 +5,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using SalPDF.Conversion;
 using SalPDF.Core.Editing;
 using SalPDF.Engine;
 using SalPDF.UI.Resources;
@@ -49,6 +50,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
     public ILog Log { get; }
 
     public IMainWindowInteractions? Interactions { get; set; }
+
+    /// <summary>OCR settings when the verified language files are installed (checked once per process).</summary>
+    internal OcrOptions? OcrOptions => OcrData.Find(Services.OcrDataDirectory);
 
     /// <summary>Device pixels per DIP of the window, set by the view.</summary>
     public double RenderScaling { get; set; } = 1;
@@ -290,6 +294,56 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or PdfEngineException or ArgumentException)
         {
             Log.Fail("Merge failed", ex);
+            Status = string.Format(CultureInfo.CurrentCulture, Strings.OperationFailed, ex.Message);
+            await ui.ShowMessageAsync(Status);
+        }
+    }
+
+    /// <summary>
+    /// Create PDF (0.28 "Buat PDF"): <paramref name="kind"/> is word, powerpoint, excel, images or null for either kind
+    /// (start page). Images become one page each; an Office document is converted by Office or LibreOffice.
+    /// </summary>
+    [RelayCommand]
+    private async Task CreatePdfAsync(string? kind)
+    {
+        if (Interactions is not { } ui) return;
+        var (fileKind, multiple) = kind switch
+        {
+            "word" => (FileKind.Word, false),
+            "powerpoint" => (FileKind.PowerPoint, false),
+            "excel" => (FileKind.Excel, false),
+            "images" => (FileKind.Image, true),
+            _ => (FileKind.Office, true),
+        };
+        var files = await ui.PickFilesAsync(fileKind, multiple);
+        if (files.Count == 0) return;
+        var office = files.Where(OfficeToPdf.IsOfficeFile).ToList();
+        if (office.Count > 0 && files.Count > 1)
+        {
+            await ui.ShowMessageAsync(Strings.CreatePdfMixed);
+            return;
+        }
+        var destination = await ui.PickSaveFileAsync(FileKind.Pdf, Path.GetFileNameWithoutExtension(files[0]) + ".pdf");
+        if (destination is null) return;
+        Status = Strings.StatusCreatingPdf;
+        try
+        {
+            var engine = Engine();
+            if (office.Count == 1) await OfficeToPdf.ConvertAsync(Services.OfficeConverters, engine, office[0], destination);
+            else await PdfComposer.MergeAsync(engine, [.. files.Select(f => new PdfSource(f))], destination);
+            Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusCreatedPdf, Path.GetFileName(destination));
+            await OpenPathAsync(destination);
+        }
+        catch (OfficeConverterMissingException)
+        {
+            Status = string.Format(CultureInfo.CurrentCulture, Strings.OfficeConverterMissing, Path.GetExtension(files[0]).TrimStart('.').ToUpperInvariant());
+            await ui.ShowMessageAsync(Status);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or PdfEngineException or ArgumentException
+                                       or NotSupportedException or InvalidOperationException or TimeoutException
+                                       or System.Runtime.InteropServices.ExternalException)
+        {
+            Log.Fail("Create PDF failed", ex);
             Status = string.Format(CultureInfo.CurrentCulture, Strings.OperationFailed, ex.Message);
             await ui.ShowMessageAsync(Status);
         }
