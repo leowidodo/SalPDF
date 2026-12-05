@@ -36,8 +36,15 @@ public sealed class PageRenderService : IAsyncDisposable
         return PageGeometry.Rotate(size, page.Rotation);
     }
 
-    /// <summary>Renders the page as displayed in the edit. The bitmap may be shared through the cache: do not modify it.</summary>
-    public async Task<PdfBitmap> RenderAsync(PageReference page, double dpi, CancellationToken cancellationToken = default)
+    /// <summary>
+    /// Renders the page as displayed in the edit. The bitmap may be shared through the cache: do not modify it.
+    /// <see cref="RenderPriority.Background"/> work (thumbnails) waits while visible pages are queued.
+    /// </summary>
+    public Task<PdfBitmap> RenderAsync(PageReference page, double dpi, CancellationToken cancellationToken = default) =>
+        RenderAsync(page, dpi, RenderPriority.Normal, cancellationToken);
+
+    /// <inheritdoc cref="RenderAsync(PageReference, double, CancellationToken)"/>
+    public async Task<PdfBitmap> RenderAsync(PageReference page, double dpi, RenderPriority priority, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(page);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(dpi);
@@ -48,7 +55,7 @@ public sealed class PageRenderService : IAsyncDisposable
             {
                 var (target, index) = Target(document, source, page);
                 return target.Render(index, key.Item3, token);
-            }, cancellationToken).ConfigureAwait(false);
+            }, priority, cancellationToken).ConfigureAwait(false);
             _cache.Add(key, bitmap);
         }
         return page.Rotation == 0 ? bitmap : PageGeometry.Rotate(bitmap, page.Rotation);
@@ -189,7 +196,11 @@ public sealed class PageRenderService : IAsyncDisposable
             return size;
         }, cancellationToken);
 
-    private async Task<T> UseAsync<T>(PdfSource key, Func<IPdfDocument, Source, CancellationToken, T> work, CancellationToken cancellationToken)
+    private Task<T> UseAsync<T>(PdfSource key, Func<IPdfDocument, Source, CancellationToken, T> work, CancellationToken cancellationToken) =>
+        UseAsync(key, work, RenderPriority.Normal, cancellationToken);
+
+    private async Task<T> UseAsync<T>(PdfSource key, Func<IPdfDocument, Source, CancellationToken, T> work, RenderPriority priority,
+        CancellationToken cancellationToken)
     {
         Source source;
         lock (_lock)
@@ -197,7 +208,7 @@ public sealed class PageRenderService : IAsyncDisposable
             ObjectDisposedException.ThrowIf(_disposed, this);
             if (!_sources.TryGetValue(key, out source!)) _sources[key] = source = new Source();
         }
-        await source.Gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        await source.Gate.WaitAsync(priority, cancellationToken).ConfigureAwait(false);
         try
         {
             ObjectDisposedException.ThrowIf(source.Closed, this);
@@ -216,7 +227,7 @@ public sealed class PageRenderService : IAsyncDisposable
     /// <summary>One open source file and what was read from it. Only touched while <see cref="Gate"/> is held.</summary>
     private sealed class Source
     {
-        public SemaphoreSlim Gate { get; } = new(1, 1);
+        public PriorityGate Gate { get; } = new();
         public IPdfDocument? Document { get; set; }
         public Dictionary<int, PdfSize> Sizes { get; } = [];
         public Dictionary<int, StructuredTextPage> Text { get; } = [];
@@ -227,7 +238,7 @@ public sealed class PageRenderService : IAsyncDisposable
 
         public async Task CloseAsync()
         {
-            await Gate.WaitAsync().ConfigureAwait(false);
+            await Gate.WaitAsync(RenderPriority.Normal).ConfigureAwait(false);
             try
             {
                 Closed = true;

@@ -27,10 +27,11 @@ public sealed partial class DocumentView : UserControl
     public DocumentView()
     {
         InitializeComponent();
-        PageList.ContainerPrepared += (_, e) => (e.Container.DataContext as PageViewModel)?.Realize();
-        PageList.ContainerClearing += (_, e) => (e.Container.DataContext as PageViewModel)?.Unrealize();
-        Thumbnails.ContainerPrepared += (_, e) => (e.Container.DataContext as PageViewModel)?.RealizeThumbnail();
-        Thumbnails.ContainerClearing += (_, e) => (e.Container.DataContext as PageViewModel)?.UnrealizeThumbnail();
+        // A recycled container may already show another page, and ContainerClearing does not always see the page it
+        // showed: remember which page each container holds, so a page that left the screen always frees its bitmap
+        // (otherwise every page visited keeps one, and a zoom re-renders all of them).
+        Track(PageList, p => p.Realize(), p => p.Unrealize());
+        Track(Thumbnails, p => p.RealizeThumbnail(), p => p.UnrealizeThumbnail());
         Thumbnails.SelectionChanged += OnThumbnailSelectionChanged;
         Scroller.ScrollChanged += (_, _) => ReportScroll();
         Scroller.SizeChanged += (_, _) => ReportScroll();
@@ -40,6 +41,25 @@ public sealed partial class DocumentView : UserControl
         PageList.AddHandler(PointerReleasedEvent, OnPointerReleased, RoutingStrategies.Tunnel);
         PageList.AddHandler(KeyDownEvent, OnEditorKeyDown, RoutingStrategies.Tunnel);
         DataContextChanged += (_, _) => Attach(DataContext as DocumentViewModel);
+    }
+
+    private static void Track(ItemsControl list, Action<PageViewModel> realize, Action<PageViewModel> unrealize)
+    {
+        var shown = new Dictionary<Control, PageViewModel>();
+        list.ContainerPrepared += (_, e) =>
+        {
+            var page = (list.ItemFromContainer(e.Container) ?? e.Container.DataContext) as PageViewModel;
+            if (shown.Remove(e.Container, out var previous) && !ReferenceEquals(previous, page)) unrealize(previous);
+            if (page is not null)
+            {
+                shown[e.Container] = page;
+                realize(page);
+            }
+        };
+        list.ContainerClearing += (_, e) =>
+        {
+            if (shown.Remove(e.Container, out var page)) unrealize(page);
+        };
     }
 
     private void Attach(DocumentViewModel? document)
