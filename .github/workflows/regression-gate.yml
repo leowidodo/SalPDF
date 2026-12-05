@@ -1,0 +1,106 @@
+# Copyright (C) 2026 Leo R Widodo
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Regression gate (CLAUDE.md §4, docs/MIGRATION_PLAN.md §10). Runs the public corpus through every conversion, scores it
+# and fails when anything is worse than tests/corpus/baseline.json. Make "regression gate" a required check on main.
+# This workflow never writes the baseline; baseline-ratchet.yml raises it after a merge.
+name: regression-gate
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gate-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  MUPDF_TAG: "1.28.7"   # keep in sync with ci.yml and release.yml
+  RID: linux-x64
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+  APPROVAL_LABEL: approved-score-decrease
+
+jobs:
+  gate:
+    name: regression gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0   # the base branch is needed for the baseline audit
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+
+      - id: native-cache
+        uses: actions/cache@v6
+        with:
+          path: native/build/${{ env.RID }}
+          key: salpdf-mupdf-${{ env.RID }}-${{ env.MUPDF_TAG }}-${{ hashFiles('native/shim/**', 'native/build-mupdf.sh', 'native/build-mupdf-windows.ps1') }}
+      - name: Build native engine
+        if: steps.native-cache.outputs.cache-hit != 'true'
+        run: SALPDF_BUILD_ROOT="$RUNNER_TEMP/mupdf" bash native/build-mupdf.sh
+
+      - name: Restore (locked)
+        run: dotnet restore tests/SalPDF.Benchmark/SalPDF.Benchmark.csproj --locked-mode
+      - name: Build benchmark
+        run: dotnet build tests/SalPDF.Benchmark/SalPDF.Benchmark.csproj -c Release --no-restore
+
+      - name: Corpus hygiene (meta.json, licences, goldens)
+        run: dotnet run --project tests/SalPDF.Benchmark -c Release --no-build -- check-corpus
+
+      # A PR may lower baseline.json or change existing goldens / source PDFs only with the approval label, an entry in
+      # tests/corpus/CHANGELOG.md (checked by the gate below) and the owner's review (CODEOWNERS).
+      - name: Changed goldens need approval
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          APPROVED: ${{ contains(github.event.pull_request.labels.*.name, 'approved-score-decrease') }}
+        run: |
+          set -euo pipefail
+          changed=$(git diff --name-only --diff-filter=MDR "origin/$BASE_REF...HEAD" -- 'tests/corpus/*/*/golden/*' 'tests/corpus/*/*/source.pdf' || true)
+          if [ -n "$changed" ] && [ "$APPROVED" != "true" ]; then
+            echo "Existing goldens or source PDFs changed; add the '$APPROVAL_LABEL' label and a tests/corpus/CHANGELOG.md entry:"
+            echo "$changed"
+            exit 1
+          fi
+          if [ -n "$changed" ] && ! git diff --name-only "origin/$BASE_REF...HEAD" | grep -qx 'tests/corpus/CHANGELOG.md'; then
+            echo "Goldens changed but tests/corpus/CHANGELOG.md did not."
+            exit 1
+          fi
+
+      - name: Base-branch baseline
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: git show "origin/$BASE_REF:tests/corpus/baseline.json" > "$RUNNER_TEMP/base-baseline.json" 2>/dev/null || rm -f "$RUNNER_TEMP/base-baseline.json"
+
+      - name: Run benchmark
+        run: dotnet run --project tests/SalPDF.Benchmark -c Release --no-build -- run
+
+      - name: Gate
+        env:
+          APPROVED: ${{ contains(github.event.pull_request.labels.*.name, 'approved-score-decrease') }}
+        run: |
+          set -euo pipefail
+          args=(gate)
+          if [ -f "$RUNNER_TEMP/base-baseline.json" ]; then args+=(--base-baseline "$RUNNER_TEMP/base-baseline.json"); fi
+          if [ "$APPROVED" = "true" ]; then args+=(--label-approved); fi
+          dotnet run --project tests/SalPDF.Benchmark -c Release --no-build -- "${args[@]}"
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: benchmark-report
+          path: |
+            artifacts/benchmark/corpus/report.md
+            artifacts/benchmark/corpus/results.json
+          if-no-files-found: ignore
