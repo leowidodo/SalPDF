@@ -1,0 +1,85 @@
+// Copyright (C) 2026 Leo R Widodo
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using System.Globalization;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Data.Converters;
+using Avalonia.Media;
+using Avalonia.Platform.Storage;
+using Avalonia.Threading;
+using SalPDF.Setup.ViewModels;
+
+namespace SalPDF.Setup.Views;
+
+public sealed partial class SetupWindow : Window
+{
+    /// <summary>How long each feature stays on screen while installing.</summary>
+    internal static readonly TimeSpan SlideTime = TimeSpan.FromSeconds(4.5);
+
+    private readonly DispatcherTimer _slides;
+
+    // For the XAML previewer only.
+    public SetupWindow() : this(new SetupViewModel(new PreviewSystem()))
+    {
+    }
+
+    public SetupWindow(SetupViewModel model)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+        DataContext = model;
+        InitializeComponent();
+        model.PickFolder = PickFolderAsync;
+        model.CloseRequested += (_, _) => Close();
+        _slides = new DispatcherTimer { Interval = SlideTime };
+        _slides.Tick += (_, _) => model.NextSlide();
+        model.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName != nameof(SetupViewModel.Page)) return;
+            if (model.IsInstalling) _slides.Start();
+            else _slides.Stop();
+        };
+        // The installation cannot be stopped halfway: the window stays open until it ends.
+        Closing += (_, e) => e.Cancel |= model.IsInstalling;
+    }
+
+    private async Task<string?> PickFolderAsync()
+    {
+        var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { AllowMultiple = false });
+        return folders.Count > 0 ? folders[0].TryGetLocalPath() : null;
+    }
+
+    /// <summary>Design-time data for the previewer.</summary>
+    private sealed class PreviewSystem : Model.ISetupSystem
+    {
+        public string Version => "1.0.0";
+        public string DefaultFolder => @"C:\Users\You\AppData\Local\Programs\SalPDF";
+        public Model.LegacyInstall? FindLegacy() => new("{00000000-0000-0000-0000-000000000000}", "0.28.0");
+        public Model.VelopackInstall? FindVelopack() => null;
+        public bool IsSalPdfRunning() => false;
+        public string? CheckFolder(string folder) => null;
+        public Task RemoveLegacyAsync(Model.LegacyInstall install, CancellationToken cancellationToken) => Task.CompletedTask;
+        public Task RemoveVelopackAsync(Model.VelopackInstall install, CancellationToken cancellationToken) => Task.CompletedTask;
+        public Task InstallAsync(string folder, CancellationToken cancellationToken) => Task.CompletedTask;
+        public void OpenDefaultAppsSettings() { }
+        public void Launch(string folder) { }
+    }
+}
+
+/// <summary>Looks up an application resource (the slide illustrations) by key.</summary>
+public sealed class ResourceConverter : IValueConverter
+{
+    public static ResourceConverter Instance { get; } = new();
+
+    /// <summary>SemiBold for <c>true</c> (the step that runs), Normal otherwise.</summary>
+    public static IValueConverter BoldWhenTrue { get; } =
+        new FuncValueConverter<bool, FontWeight>(value => value ? FontWeight.SemiBold : FontWeight.Normal);
+
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value is string key && Application.Current is { } app && app.TryGetResource(key, app.ActualThemeVariant, out var resource)
+            ? resource
+            : null;
+
+    public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}

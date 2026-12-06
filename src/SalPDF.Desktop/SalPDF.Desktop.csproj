@@ -9,6 +9,8 @@
     <ApplicationIcon>../SalPDF.UI/Assets/salpdf.ico</ApplicationIcon>
     <!-- Office → PDF drives the installed Microsoft Office through COM automation (Windows only). -->
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <!-- LibraryImport (source-generated P/Invoke) for SHChangeNotify in PdfFileAssociation. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
   </PropertyGroup>
   <ItemGroup>

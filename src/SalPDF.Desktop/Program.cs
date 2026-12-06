@@ -15,11 +15,18 @@ internal static class Program
     /// <summary>Public repository: source offer (AGPL-3.0) and update feed (GitHub Releases).</summary>
     internal static readonly Uri RepositoryUrl = new("https://github.com/leowidodo/SalPDF");
 
+    /// <summary>Passed by the setup wizard (SalPDF.Setup) to the first start after installing: exit at once.</summary>
+    internal const string SetupInstalledArgument = "--salpdf-installed";
+
     [STAThread]
     public static void Main(string[] args)
     {
         // Must run first: handles install/update/uninstall hooks and exits early when Velopack invokes the app.
-        VelopackApp.Build().Run();
+        var velopack = VelopackApp.Build();
+        if (OperatingSystem.IsWindows()) AddWindowsHooks(velopack);
+        velopack.Run();
+        // Velopack starts the app after installing; the setup wizard asks it not to and offers "Open SalPDF" itself.
+        if (args.Contains(SetupInstalledArgument, StringComparer.Ordinal)) return;
 
         var files = args.Where(File.Exists).Select(Path.GetFullPath).ToList();
         using var instance = SingleInstance.TryStart(files);
@@ -49,6 +56,17 @@ internal static class Program
         instance.Listen(App.OpenFromOtherInstance);
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
     }
+
+    /// <summary>SalPDF in "Open with" and Settings > Default apps for PDF files; the setup wizard asks the user to choose it.</summary>
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    private static void AddWindowsHooks(VelopackApp velopack) => velopack
+        .OnAfterInstallFastCallback(_ => RegisterPdfFiles())
+        .OnAfterUpdateFastCallback(_ => RegisterPdfFiles())
+        .OnBeforeUninstallFastCallback(_ => PdfFileAssociation.Unregister(PdfFileAssociation.LauncherPath()));
+
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    private static void RegisterPdfFiles() =>
+        PdfFileAssociation.Register(PdfFileAssociation.LauncherPath(), SalPDF.UI.Resources.Strings.PdfDocumentType);
 
     // Also used by the XAML previewer.
     public static AppBuilder BuildAvaloniaApp() =>

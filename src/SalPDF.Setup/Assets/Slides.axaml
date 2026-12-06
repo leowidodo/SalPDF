@@ -1,0 +1,163 @@
+<!-- Copyright (C) 2026 Leo R Widodo
+     SPDX-License-Identifier: AGPL-3.0-or-later
+
+     Illustrations of the main features, shown by the setup wizard while it installs. Drawn for this project in vector
+     form (320 × 200 units) with the brand colours; no text inside, so they need no translation. -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <SolidColorBrush x:Key="SlideBackdrop" Color="#FBE9E7" />
+  <SolidColorBrush x:Key="SlidePaper" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="SlideRed" Color="#D32F2F" />
+  <SolidColorBrush x:Key="SlidePink" Color="#FFCDD2" />
+  <Pen x:Key="SlideHairline" Brush="#D5D8DE" Thickness="1.5" />
+  <Pen x:Key="SlideTextLine" Brush="#C5C9D0" Thickness="4" LineCap="Round" />
+  <Pen x:Key="SlideRedArrow" Brush="#D32F2F" Thickness="6" LineCap="Round" LineJoin="Round" />
+  <Pen x:Key="SlideWhiteLetter" Brush="#FFFFFF" Thickness="4" LineCap="Round" LineJoin="Round" />
+  <StreamGeometry x:Key="SlideBackdropShape">M36,10 H284 A26,26 0 0 1 310,36 V164 A26,26 0 0 1 284,190 H36 A26,26 0 0 1 10,164 V36 A26,26 0 0 1 36,10 Z</StreamGeometry>
+
+  <!-- Read: a window with tabs, thumbnails, a page with a search hit and a magnifier. -->
+  <DrawingImage x:Key="SlideRead">
+    <DrawingGroup>
+      <GeometryDrawing Brush="{StaticResource SlideBackdrop}" Geometry="{StaticResource SlideBackdropShape}" />
+      <GeometryDrawing Brush="{StaticResource SlidePaper}" Pen="{StaticResource SlideHairline}"
+                       Geometry="M60,30 H260 A10,10 0 0 1 270,40 V160 A10,10 0 0 1 260,170 H60 A10,10 0 0 1 50,160 V40 A10,10 0 0 1 60,30 Z" />
+      <GeometryDrawing Brush="#F1F2F4" Geometry="M60,30 H260 A10,10 0 0 1 270,40 V52 H50 V40 A10,10 0 0 1 60,30 Z" />
+      <GeometryDrawing Brush="{StaticResource SlidePaper}" Geometry="M62,37 H112 V52 H62 Z" />
+      <GeometryDrawing Geometry="M62,37 H112">
+        <GeometryDrawing.Pen><Pen Brush="#D32F2F" Thickness="3" /></GeometryDrawing.Pen>
+      </GeometryDrawing>
+      <GeometryDrawing Brush="#E4E6EA" Geometry="M116,39 H158 V52 H116 Z" />
+      <GeometryDrawing Brush="#E4E6EA" Geometry="M88,52 H270 V160 A10,10 0 0 1 260,170 H88 Z" />
+      <GeometryDrawing Brush="#E4E6EA" Geometry="M58,60 H80 V82 H58 Z M58,116 H80 V138 H58 Z" />
+      <GeometryDrawing Brush="{StaticResource SlidePaper}" Geometry="M58,88 H80 V110 H58 Z">
+        <GeometryDrawing.Pen><Pen Brush="#D32F2F" Thickness="2" /></GeometryDrawing.Pen>
+      </GeometryDrawing>
+      <GeometryDrawing Brush="{StaticResource SlidePaper}" Pen="{StaticResource SlideHairline}" Geometry="M100,60 H208 V164 H100 Z" />
+      <GeometryDrawing Brush="#80FFE082" Geometry="M150,99 H192 V109 H150 Z" />
+      <GeometryDrawing Geometry="M112,72 H164">
+        <GeometryDrawing.Pen><Pen Brush="#5F6670" Thickness="6" LineCap="Round" /></GeometryDrawing.Pen>
+      </GeometryDrawing>
+      <GeometryDrawing Pen="{StaticResource SlideTextLine}" Geometry="M112,90 H194 M112,104 H188 M112,118 H194 M112,132 H170 M112,146 H186" />
+      <GeometryDrawing Brush="#99FFFFFF" Geometry="M254,118 A26,26 0 1 1 254,117.9 Z">
+        <GeometryDrawing.Pen><Pen Brush="#D32F2F" Thickness="6" /></GeometryDrawing.Pen>
+      </GeometryDrawing>
+      <GeometryDrawing Geometry="M247,137 L266,156">
+        <GeometryDrawing.Pen><Pen Brush="#D32F2F" Thickness="9" LineCap="Round" /></GeometryDrawing.Pen>
+      </GeometryDrawing>
+    </DrawingGroup>
+  </DrawingImage>
+
+  <!-- Edit: a page whose line is being retyped in a box, with a cursor and a pencil. -->
+  <DrawingImage x:Key="SlideEdit">
+    <DrawingGroup>
+      <GeometryDrawing Brush="{StaticResource SlideBackdrop}" Geometry="{StaticResource SlideBackdropShape}" />
+      <GeometryDrawing Brush="{StaticResource SlidePaper}" Pen="{StaticResource SlideHairline}" Geometry="M86,24 H206 L232,50 V180 H86 Z" />
+      <GeometryDrawing Brush="{StaticResource SlidePink}" Geometry="M206,24 V50 H232 Z" />
+      <GeometryDrawing Pen="{StaticResource SlideTextLine}" Geometry="M102,60 H186 M102,74 H212 M102,88 H178 M102,142 H214 M102,156 H194 M102,170 H168" />
+      <GeometryDrawing Brush="#FFF5F5" Geometry="M98,104 H226 V128 H98 Z">
+        <GeometryDrawing.Pen><Pen Brush="#D32F2F" Thickness="2" /></GeometryDrawing.Pen>
+      </GeometryDrawing>
+      <GeometryDrawing Geometry="M108,116 H176">
+        <GeometryDrawing.Pen><Pen Brush="#1F2937" Thickness="5" LineCap="Round" /></GeometryDrawing.Pen>
+      </GeometryDrawing>
+      <GeometryDrawing Geometry="M184,108 V124">
+        <GeometryDrawing.Pen><Pen Brush="#D32F2F" Thickness="2.5" /></GeometryDrawing.Pen>
+      </GeometryDrawing>
+      <GeometryDrawing Brush="#D32F2F" Geometry="M246,88 L268,110 L230,148 L208,126 Z" />
+      <GeometryDrawing Brush="{StaticResource SlidePink}" Geometry="M208,126 L230,148 L200,156 Z" />
+      <GeometryDrawing Brush="#8E0000" Geometry="M246,88 L254,80 A6,6 0 0 1 262,80 L276,94 A6,6 0 0 1 276,102 L268,110 Z" />
+      <!-- scan corners: OCR reads scanned pages -->
+      <GeometryDrawing Geometry="M64,40 V16 H88 M64,164 V188 H88">
+        <GeometryDrawing.Pen><Pen Brush="#D32F2F" Thickness="3" LineCap="Round" LineJoin="Round" /></GeometryDrawing.Pen>
+      </GeometryDrawing>
+    </DrawingGroup>
+  </DrawingImage>
+
+  <!-- Convert: a PDF page, an arrow, and Word, Excel and PowerPoint tiles. -->
+  <DrawingImage x:Key="SlideConvert">
+    <DrawingGroup>
+      <GeometryDrawing Brush="{StaticResource SlideBackdrop}" Geometry="{StaticResource SlideBackdropShape}" />
+      <GeometryDrawing Brush="{StaticResource SlidePaper}" Pen="{StaticResource SlideHairline}" Geometry="M44,34 H108 L128,54 V166 H44 Z" />
+      <GeometryDrawing Brush="{StaticResource SlidePink}" Geometry="M108,34 V54 H128 Z" />
+      <GeometryDrawing Pen="{StaticResource SlideTextLine}" Geometry="M58,70 H112 M58,84 H106 M58,98 H114 M58,112 H98" />
+      <GeometryDrawing Brush="#D32F2F" Geometry="M36,128 H100 A6,6 0 0 1 106,134 V150 A6,6 0 0 1 100,156 H36 A6,6 0 0 1 30,150 V134 A6,6 0 0 1 36,128 Z" />
+      <GeometryDrawing Geometry="M40,150 V134 H46 A4,4 0 0 1 46,142 H40 M58,134 V150 H61 A8,8 0 0 0 61,134 Z M80,150 V134 H90 M80,142 H88">
+        <GeometryDrawing.Pen><Pen Brush="#FFFFFF" Thickness="3" LineCap="Round" LineJoin="Round" /></GeometryDrawing.Pen>
+      </GeometryDrawing>
+      <GeometryDrawing Pen="{StaticResource SlideRedArrow}" Geometry="M144,100 H184 M174,88 L186,100 L174,112" />
+      <GeometryDrawing Brush="#2B579A" Geometry="M212,28 H264 A8,8 0 0 1 272,36 V64 A8,8 0 0 1 264,72 H212 A8,8 0 0 1 204,64 V36 A8,8 0 0 1 212,28 Z" />
+      <GeometryDrawing Pen="{StaticResource SlideWhiteLetter}" Geometry="M224,40 L230,60 L238,46 L246,60 L252,40" />
+      <GeometryDrawing Brush="#217346" Geometry="M212,78 H264 A8,8 0 0 1 272,86 V114 A8,8 0 0 1 264,122 H212 A8,8 0 0 1 204,114 V86 A8,8 0 0 1 212,78 Z" />
+      <GeometryDrawing Pen="{StaticResource SlideWhiteLetter}" Geometry="M228,90 L248,110 M248,90 L228,110" />
+      <GeometryDrawing Brush="#C43E1C" Geometry="M212,128 H264 A8,8 0 0 1 272,136 V164 A8,8 0 0 1 264,172 H212 A8,8 0 0 1 204,164 V136 A8,8 0 0 1 212,128 Z" />
+      <GeometryDrawing Pen="{StaticResource SlideWhiteLetter}" Geometry="M232,160 V140 H241 A5,5 0 0 1 241,150 H232" />
+    </DrawingGroup>
+  </DrawingImage>
+
+  <!-- Compress: a large page with a picture becomes a small one. -->
+  <DrawingImage x:Key="SlideCompress">
+    <DrawingGroup>
+      <GeometryDrawing Brush="{StaticResource SlideBackdrop}" Geometry="{StaticResource SlideBackdropShape}" />
+      <GeometryDrawing Brush="{StaticResource SlidePaper}" Pen="{StaticResource SlideHairline}" Geometry="M40,22 H130 L160,52 V180 H40 Z" />
+      <GeometryDrawing Brush="{StaticResource SlidePink}" Geometry="M130,22 V52 H160 Z" />
+      <GeometryDrawing Brush="#ECEFF3" Geometry="M54,64 H146 V126 H54 Z" />
+      <GeometryDrawing Brush="#C5C9D0" Geometry="M54,126 L86,92 L106,112 L120,100 L146,126 Z" />
+      <GeometryDrawing Brush="#E0B4B4" Geometry="M135,80 A7,7 0 1 1 135,79.9 Z" />
+      <GeometryDrawing Pen="{StaticResource SlideTextLine}" Geometry="M54,142 H140 M54,156 H128 M54,168 H136" />
+      <GeometryDrawing Pen="{StaticResource SlideRedArrow}" Geometry="M170,112 H196 M186,100 L198,112 L186,124" />
+      <GeometryDrawing Brush="{StaticResource SlidePaper}" Pen="{StaticResource SlideHairline}" Geometry="M212,72 H250 L266,88 V154 H212 Z" />
+      <GeometryDrawing Brush="{StaticResource SlidePink}" Geometry="M250,72 V88 H266 Z" />
+      <GeometryDrawing Brush="#ECEFF3" Geometry="M220,94 H258 V118 H220 Z" />
+      <GeometryDrawing Brush="#C5C9D0" Geometry="M220,118 L233,104 L241,112 L247,107 L258,118 Z" />
+      <GeometryDrawing Geometry="M220,128 H254 M220,138 H248 M220,146 H252">
+        <GeometryDrawing.Pen><Pen Brush="#C5C9D0" Thickness="3" LineCap="Round" /></GeometryDrawing.Pen>
+      </GeometryDrawing>
+      <GeometryDrawing Geometry="M206,64 L216,74 M272,64 L262,74 M206,162 L216,152 M272,162 L262,152">
+        <GeometryDrawing.Pen><Pen Brush="#D32F2F" Thickness="3" LineCap="Round" /></GeometryDrawing.Pen>
+      </GeometryDrawing>
+    </DrawingGroup>
+  </DrawingImage>
+
+  <!-- Pages: two documents merged into one stack. -->
+  <DrawingImage x:Key="SlidePages">
+    <DrawingGroup>
+      <GeometryDrawing Brush="{StaticResource SlideBackdrop}" Geometry="{StaticResource SlideBackdropShape}" />
+      <GeometryDrawing Brush="{StaticResource SlidePaper}" Pen="{StaticResource SlideHairline}" Geometry="M38,36 H104 V130 H38 Z" />
+      <GeometryDrawing Brush="#EF9A9A" Geometry="M38,36 H104 V50 H38 Z" />
+      <GeometryDrawing Pen="{StaticResource SlideTextLine}" Geometry="M48,64 H94 M48,76 H88 M48,88 H94 M48,100 H82" />
+      <GeometryDrawing Brush="{StaticResource SlidePaper}" Pen="{StaticResource SlideHairline}" Geometry="M82,66 H148 V160 H82 Z" />
+      <GeometryDrawing Brush="#90CAF9" Geometry="M82,66 H148 V80 H82 Z" />
+      <GeometryDrawing Pen="{StaticResource SlideTextLine}" Geometry="M92,94 H138 M92,106 H132 M92,118 H138 M92,130 H124" />
+      <GeometryDrawing Pen="{StaticResource SlideRedArrow}" Geometry="M162,110 H194 M184,98 L196,110 L184,122" />
+      <GeometryDrawing Brush="#EDEEF1" Pen="{StaticResource SlideHairline}" Geometry="M224,46 H286 V142 H224 Z" />
+      <GeometryDrawing Brush="#F6F7F9" Pen="{StaticResource SlideHairline}" Geometry="M217,54 H279 V150 H217 Z" />
+      <GeometryDrawing Brush="{StaticResource SlidePaper}" Pen="{StaticResource SlideHairline}" Geometry="M210,62 H272 V158 H210 Z" />
+      <GeometryDrawing Brush="#EF9A9A" Geometry="M210,62 H272 V76 H210 Z" />
+      <GeometryDrawing Pen="{StaticResource SlideTextLine}" Geometry="M220,90 H262 M220,102 H256 M220,114 H262 M220,126 H250" />
+      <GeometryDrawing Geometry="M226,140 H256">
+        <GeometryDrawing.Pen><Pen Brush="#90CAF9" Thickness="4" LineCap="Round" /></GeometryDrawing.Pen>
+      </GeometryDrawing>
+    </DrawingGroup>
+  </DrawingImage>
+
+  <!-- Protect: a page with a watermark and a shield with a lock. -->
+  <DrawingImage x:Key="SlideProtect">
+    <DrawingGroup>
+      <GeometryDrawing Brush="{StaticResource SlideBackdrop}" Geometry="{StaticResource SlideBackdropShape}" />
+      <GeometryDrawing Brush="{StaticResource SlidePaper}" Pen="{StaticResource SlideHairline}" Geometry="M64,24 H164 L190,50 V178 H64 Z" />
+      <GeometryDrawing Brush="{StaticResource SlidePink}" Geometry="M164,24 V50 H190 Z" />
+      <GeometryDrawing Pen="{StaticResource SlideTextLine}" Geometry="M78,60 H144 M78,74 H166 M78,88 H156" />
+      <GeometryDrawing Geometry="M80,156 L170,84 M92,172 L182,100">
+        <GeometryDrawing.Pen><Pen Brush="#40D32F2F" Thickness="8" LineCap="Round" /></GeometryDrawing.Pen>
+      </GeometryDrawing>
+      <GeometryDrawing Brush="#D32F2F" Geometry="M224,52 L264,68 V100 C264,126 247,146 224,156 C201,146 184,126 184,100 V68 Z" />
+      <GeometryDrawing Geometry="M215,101 V93 A9,9 0 0 1 233,93 V101">
+        <GeometryDrawing.Pen><Pen Brush="#FFFFFF" Thickness="4" LineCap="Round" /></GeometryDrawing.Pen>
+      </GeometryDrawing>
+      <GeometryDrawing Brush="#FFFFFF" Geometry="M210,100 H238 A3,3 0 0 1 241,103 V124 A3,3 0 0 1 238,127 H210 A3,3 0 0 1 207,124 V103 A3,3 0 0 1 210,100 Z" />
+      <GeometryDrawing Geometry="M224,109 V117">
+        <GeometryDrawing.Pen><Pen Brush="#D32F2F" Thickness="4" LineCap="Round" /></GeometryDrawing.Pen>
+      </GeometryDrawing>
+    </DrawingGroup>
+  </DrawingImage>
+</ResourceDictionary>

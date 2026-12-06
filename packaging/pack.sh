@@ -4,6 +4,8 @@
 #
 # Publishes SalPDF.Desktop self-contained for one RID and packs it with Velopack (vpk, pinned in dotnet-tools.json):
 #   Windows: SalPDF-<rid>-Setup.exe (+ portable zip)   Linux: SalPDF.AppImage   macOS: .pkg + portable zip, plus a .dmg
+# Windows also gets SalPDF-<rid>-Installer.exe: the setup wizard (src/SalPDF.Setup) with that Setup.exe inside. It removes
+# 0.28 and older copies, lets the user pick the folder and offers to make SalPDF the default PDF app.
 # Each RID is its own Velopack channel, so an installed app only receives updates for its own OS/architecture.
 #
 #   bash packaging/pack.sh <rid> <version>      e.g. bash packaging/pack.sh linux-x64 0.1.0-ci.12
@@ -52,6 +54,18 @@ case "$RID" in
 esac
 dotnet tool restore
 dotnet vpk "${args[@]}"
+
+# Windows: the setup wizard, one file, with the Velopack Setup.exe embedded (it runs it to install, so updates still work).
+if [[ "$RID" == win-* ]]; then
+  setup=$(ls "$OUT"/*-Setup.exe | head -1)
+  WIZARD="artifacts/publish/$RID-installer"
+  rm -rf "$WIZARD"
+  dotnet publish src/SalPDF.Setup -c Release -r "$RID" --self-contained true \
+    -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true \
+    -p:Version="$VERSION" -p:SalPdfSetupPayload="$ROOT/$setup" -o "$WIZARD"
+  [ -f "$WIZARD/SalPDF.Setup.exe" ] || { echo "setup wizard publish lacks SalPDF.Setup.exe" >&2; exit 1; }
+  cp "$WIZARD/SalPDF.Setup.exe" "$OUT/$PACK_ID-$RID-Installer.exe"
+fi
 
 # macOS: also a drag-to-Applications .dmg made from the portable .app (Velopack itself builds .pkg + zip).
 if [[ "$RID" == osx-* ]]; then

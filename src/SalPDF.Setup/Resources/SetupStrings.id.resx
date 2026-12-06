@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 Leo R Widodo
+     SPDX-License-Identifier: AGPL-3.0-or-later -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="WindowTitle" xml:space="preserve"><value>Instalasi SalPDF</value></data>
+  <data name="WelcomeTitle" xml:space="preserve"><value>Selamat datang di SalPDF {0}</value></data>
+  <data name="WelcomeText" xml:space="preserve"><value>Aplikasi gratis untuk membaca, mengedit, mengonversi, dan melindungi file PDF.</value></data>
+  <data name="FoundLegacy" xml:space="preserve"><value>Ditemukan SalPDF {0}. Versi ini akan dihapus otomatis; Windows meminta izin administrator sekali.</value></data>
+  <data name="FoundUpdate" xml:space="preserve"><value>SalPDF {0} sudah terpasang dan akan diganti dengan versi {1}.</value></data>
+  <data name="FoundNothing" xml:space="preserve"><value>SalPDF belum terpasang di komputer ini.</value></data>
+  <data name="LicenseNote" xml:space="preserve"><value>SalPDF adalah perangkat lunak bebas berlisensi GNU AGPL 3.0. Bekerja offline dan tidak mengumpulkan data.</value></data>
+  <data name="Next" xml:space="preserve"><value>Lanjut</value></data>
+  <data name="Back" xml:space="preserve"><value>Kembali</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Batal</value></data>
+  <data name="Install" xml:space="preserve"><value>Pasang</value></data>
+  <data name="Finish" xml:space="preserve"><value>Selesai</value></data>
+  <data name="Retry" xml:space="preserve"><value>Coba lagi</value></data>
+  <data name="Close" xml:space="preserve"><value>Tutup</value></data>
+  <data name="Browse" xml:space="preserve"><value>Telusuri…</value></data>
+  <data name="OptionsTitle" xml:space="preserve"><value>Di mana SalPDF dipasang?</value></data>
+  <data name="FolderLabel" xml:space="preserve"><value>Folder instalasi</value></data>
+  <data name="FolderHint" xml:space="preserve"><value>Dipasang untuk akun Anda saja, tanpa hak administrator. Pembaruan datang otomatis.</value></data>
+  <data name="MakeDefault" xml:space="preserve"><value>Jadikan SalPDF aplikasi bawaan untuk file PDF</value></data>
+  <data name="MakeDefaultHint" xml:space="preserve"><value>Setelah terpasang, Windows membuka Aplikasi bawaan: pilih SalPDF di sana untuk mengonfirmasi.</value></data>
+  <data name="FolderRequired" xml:space="preserve"><value>Pilih folder.</value></data>
+  <data name="FolderInvalid" xml:space="preserve"><value>Nama folder berisi karakter yang tidak diizinkan Windows.</value></data>
+  <data name="FolderNotFull" xml:space="preserve"><value>Tulis path lengkap, misalnya C:\Users\Anda\SalPDF.</value></data>
+  <data name="FolderIsDrive" xml:space="preserve"><value>Pilih sebuah folder, bukan seluruh drive.</value></data>
+  <data name="FolderNotEmpty" xml:space="preserve"><value>Folder ini sudah berisi file lain. Pilih folder kosong atau folder SalPDF.</value></data>
+  <data name="FolderNotWritable" xml:space="preserve"><value>Folder ini tidak bisa ditulis tanpa hak administrator. Pilih folder di profil pengguna Anda.</value></data>
+  <data name="CloseSalPdf" xml:space="preserve"><value>SalPDF sedang terbuka. Simpan pekerjaan Anda, tutup SalPDF, lalu klik Pasang lagi.</value></data>
+  <data name="InstallingTitle" xml:space="preserve"><value>Memasang SalPDF {0}…</value></data>
+  <data name="StepRemoveLegacy" xml:space="preserve"><value>Menghapus SalPDF {0}</value></data>
+  <data name="StepRemoveOld" xml:space="preserve"><value>Menghapus SalPDF {0} dari folder lama</value></data>
+  <data name="StepInstall" xml:space="preserve"><value>Memasang SalPDF {0}</value></data>
+  <data name="DoneTitle" xml:space="preserve"><value>SalPDF siap dipakai</value></data>
+  <data name="DoneText" xml:space="preserve"><value>SalPDF {0} terpasang di {1}. Anda bisa membukanya dari menu Start dan desktop.</value></data>
+  <data name="DoneDefaultText" xml:space="preserve"><value>Di jendela Pengaturan, pilih SalPDF untuk file .pdf agar menjadi aplikasi bawaan.</value></data>
+  <data name="LaunchNow" xml:space="preserve"><value>Buka SalPDF sekarang</value></data>
+  <data name="FailedTitle" xml:space="preserve"><value>SalPDF gagal dipasang</value></data>
+  <data name="LegacyElevationRefused" xml:space="preserve"><value>SalPDF 0.28 tidak dihapus karena izin administrator tidak diberikan. Klik Coba lagi lalu izinkan, atau hapus SalPDF 0.28 dulu di Pengaturan &gt; Aplikasi.</value></data>
+  <data name="LegacyRemoveFailed" xml:space="preserve"><value>SalPDF 0.28 gagal dihapus (kesalahan Windows Installer {0}). Hapus lewat Pengaturan &gt; Aplikasi, lalu coba lagi.</value></data>
+  <data name="OldVersionRemoveFailed" xml:space="preserve"><value>SalPDF versi lama gagal dihapus (kesalahan {0}).</value></data>
+  <data name="InstallFailed" xml:space="preserve"><value>Instalasi berhenti dengan kesalahan {0}. Rincian: {1}</value></data>
+  <data name="PayloadMissing" xml:space="preserve"><value>File instalasi ini tidak lengkap. Unduh ulang dari halaman rilis SalPDF.</value></data>
+  <data name="SlideReadTitle" xml:space="preserve"><value>Baca dengan nyaman</value></data>
+  <data name="SlideReadText" xml:space="preserve"><value>Tab, thumbnail, pencarian, dan mode presentasi</value></data>
+  <data name="SlideEditTitle" xml:space="preserve"><value>Edit teks, juga hasil pindai</value></data>
+  <data name="SlideEditText" xml:space="preserve"><value>Ubah kata langsung di halaman; OCR membaca halaman hasil pindai</value></data>
+  <data name="SlideConvertTitle" xml:space="preserve"><value>Ubah ke Office</value></data>
+  <data name="SlideConvertText" xml:space="preserve"><value>PDF ke Word, Excel, dan PowerPoint yang mirip aslinya</value></data>
+  <data name="SlideCompressTitle" xml:space="preserve"><value>File lebih kecil</value></data>
+  <data name="SlideCompressText" xml:space="preserve"><value>Kompres PDF untuk e-mail dan unggahan</value></data>
+  <data name="SlidePagesTitle" xml:space="preserve"><value>Atur halaman</value></data>
+  <data name="SlidePagesText" xml:space="preserve"><value>Gabung, pisah, putar, dan urutkan halaman</value></data>
+  <data name="SlideProtectTitle" xml:space="preserve"><value>Lindungi dokumen</value></data>
+  <data name="SlideProtectText" xml:space="preserve"><value>Kata sandi AES-256 dan watermark</value></data>
+</root>

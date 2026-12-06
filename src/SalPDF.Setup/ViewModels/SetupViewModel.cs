@@ -1,0 +1,231 @@
+// Copyright (C) 2026 Leo R Widodo
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using System.Collections.ObjectModel;
+using System.Globalization;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using SalPDF.Setup.Model;
+using SalPDF.Setup.Resources;
+
+namespace SalPDF.Setup.ViewModels;
+
+public enum SetupPage
+{
+    Welcome,
+    Options,
+    Installing,
+    Done,
+    Failed,
+}
+
+public enum StepState
+{
+    Waiting,
+    Running,
+    Done,
+}
+
+/// <summary>One line of the installing page: removing 0.28, removing an old folder, installing.</summary>
+public sealed partial class SetupStep(string text, Func<CancellationToken, Task> run) : ObservableObject
+{
+    public string Text { get; } = text;
+
+    internal Func<CancellationToken, Task> Run { get; } = run;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsRunning), nameof(IsDone))]
+    public partial StepState State { get; set; }
+
+    public bool IsRunning => State == StepState.Running;
+
+    public bool IsDone => State == StepState.Done;
+}
+
+/// <summary>A feature shown while installing: an illustration (resource key in Assets/Slides.axaml), a title and one line.</summary>
+public sealed record FeatureSlide(string Art, string Title, string Text);
+
+/// <summary>
+/// The wizard: welcome (what was found on the computer), options (folder, default PDF app), installing (steps and
+/// feature slides), done or failed. All changes to the computer go through <see cref="ISetupSystem"/>.
+/// </summary>
+public sealed partial class SetupViewModel : ObservableObject
+{
+    private readonly ISetupSystem _system;
+
+    public SetupViewModel(ISetupSystem system)
+    {
+        ArgumentNullException.ThrowIfNull(system);
+        _system = system;
+        Legacy = system.FindLegacy();
+        Existing = system.FindVelopack();
+        Folder = Existing?.Folder ?? system.DefaultFolder;
+        var found = new List<string>();
+        if (Legacy is not null) found.Add(string.Format(CultureInfo.CurrentCulture, SetupStrings.FoundLegacy, Legacy.Version));
+        if (Existing is not null) found.Add(string.Format(CultureInfo.CurrentCulture, SetupStrings.FoundUpdate, Existing.Version, Version));
+        if (found.Count == 0) found.Add(SetupStrings.FoundNothing);
+        Found = found;
+    }
+
+    /// <summary>Asks the user for a folder (the window's folder picker); <c>null</c> when cancelled.</summary>
+    public Func<Task<string?>>? PickFolder { get; set; }
+
+    /// <summary>Raised when the wizard should close.</summary>
+    public event EventHandler? CloseRequested;
+
+    public string Version => _system.Version;
+
+    public LegacyInstall? Legacy { get; }
+
+    public VelopackInstall? Existing { get; }
+
+    /// <summary>What the welcome page says was found (0.28 to remove, a version to replace, or nothing).</summary>
+    public IReadOnlyList<string> Found { get; }
+
+    public string WelcomeTitle => string.Format(CultureInfo.CurrentCulture, SetupStrings.WelcomeTitle, Version);
+
+    public string InstallingTitle => string.Format(CultureInfo.CurrentCulture, SetupStrings.InstallingTitle, Version);
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsWelcome), nameof(IsOptions), nameof(IsInstalling), nameof(IsDone), nameof(IsFailed), nameof(CanCancel))]
+    public partial SetupPage Page { get; set; } = SetupPage.Welcome;
+
+    public bool IsWelcome => Page == SetupPage.Welcome;
+    public bool IsOptions => Page == SetupPage.Options;
+    public bool IsInstalling => Page == SetupPage.Installing;
+    public bool IsDone => Page == SetupPage.Done;
+    public bool IsFailed => Page == SetupPage.Failed;
+
+    /// <summary>Nothing can be cancelled once the installation runs.</summary>
+    public bool CanCancel => Page is SetupPage.Welcome or SetupPage.Options or SetupPage.Failed;
+
+    [ObservableProperty]
+    public partial string Folder { get; set; }
+
+    /// <summary>Why the wizard cannot install yet (the folder, or SalPDF is open), shown under the folder.</summary>
+    [ObservableProperty]
+    public partial string? Problem { get; set; }
+
+    partial void OnFolderChanged(string value) => Problem = InstallFolder.Problem(value);
+
+    [ObservableProperty]
+    public partial bool MakeDefault { get; set; } = true;
+
+    [ObservableProperty]
+    public partial bool LaunchWhenDone { get; set; } = true;
+
+    public ObservableCollection<SetupStep> Steps { get; } = [];
+
+    [ObservableProperty]
+    public partial string? Error { get; set; }
+
+    public string DoneText => string.Format(CultureInfo.CurrentCulture, SetupStrings.DoneText, Version, Folder);
+
+    // ------------------------------------------------------------------------------------------------- slides
+
+    public IReadOnlyList<FeatureSlide> Slides { get; } =
+    [
+        new("SlideRead", SetupStrings.SlideReadTitle, SetupStrings.SlideReadText),
+        new("SlideEdit", SetupStrings.SlideEditTitle, SetupStrings.SlideEditText),
+        new("SlideConvert", SetupStrings.SlideConvertTitle, SetupStrings.SlideConvertText),
+        new("SlideCompress", SetupStrings.SlideCompressTitle, SetupStrings.SlideCompressText),
+        new("SlidePages", SetupStrings.SlidePagesTitle, SetupStrings.SlidePagesText),
+        new("SlideProtect", SetupStrings.SlideProtectTitle, SetupStrings.SlideProtectText),
+    ];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Slide), nameof(Dots))]
+    public partial int SlideIndex { get; set; }
+
+    public FeatureSlide Slide => Slides[SlideIndex];
+
+    /// <summary>One dot per slide, <c>true</c> for the one shown.</summary>
+    public IReadOnlyList<bool> Dots => [.. Slides.Select((_, i) => i == SlideIndex)];
+
+    /// <summary>Shows the next feature (the window's timer calls this every few seconds while installing).</summary>
+    public void NextSlide() => SlideIndex = (SlideIndex + 1) % Slides.Count;
+
+    // ------------------------------------------------------------------------------------------------ commands
+
+    [RelayCommand]
+    private void Next() => Page = SetupPage.Options;
+
+    [RelayCommand]
+    private void Back() => Page = SetupPage.Welcome;
+
+    [RelayCommand]
+    private void Cancel()
+    {
+        if (CanCancel) CloseRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    [RelayCommand]
+    private async Task BrowseAsync()
+    {
+        if (PickFolder is null || await PickFolder() is not { } picked) return;
+        Folder = InstallFolder.FromPicked(picked);
+    }
+
+    [RelayCommand]
+    private void Retry()
+    {
+        Error = null;
+        Page = SetupPage.Options;
+    }
+
+    [RelayCommand]
+    private void Finish()
+    {
+        if (LaunchWhenDone) _system.Launch(Folder);
+        CloseRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    [RelayCommand]
+    private async Task InstallAsync()
+    {
+        var folder = Folder.Trim();
+        Problem = InstallFolder.Problem(folder);
+        if (Problem is not null) return;
+        if (_system.IsSalPdfRunning())
+        {
+            Problem = SetupStrings.CloseSalPdf;
+            return;
+        }
+        Problem = _system.CheckFolder(folder);
+        if (Problem is not null) return;
+        Folder = folder;
+
+        Steps.Clear();
+        if (Legacy is { } legacy)
+            Steps.Add(new SetupStep(string.Format(CultureInfo.CurrentCulture, SetupStrings.StepRemoveLegacy, legacy.Version),
+                token => _system.RemoveLegacyAsync(legacy, token)));
+        // An installation in the chosen folder is replaced by Velopack itself; one elsewhere is uninstalled first.
+        if (Existing is { } existing && !InstallFolder.Same(existing.Folder, folder))
+            Steps.Add(new SetupStep(string.Format(CultureInfo.CurrentCulture, SetupStrings.StepRemoveOld, existing.Version),
+                token => _system.RemoveVelopackAsync(existing, token)));
+        Steps.Add(new SetupStep(string.Format(CultureInfo.CurrentCulture, SetupStrings.StepInstall, Version),
+            token => _system.InstallAsync(folder, token)));
+
+        Page = SetupPage.Installing;
+        try
+        {
+            foreach (var step in Steps)
+            {
+                step.State = StepState.Running;
+                await step.Run(CancellationToken.None).ConfigureAwait(true);
+                step.State = StepState.Done;
+            }
+        }
+#pragma warning disable CA1031 // Any failure ends on the failed page with its message; the wizard never crashes.
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+#pragma warning restore CA1031
+        {
+            Error = ex.Message;
+            Page = SetupPage.Failed;
+            return;
+        }
+        OnPropertyChanged(nameof(DoneText));
+        Page = SetupPage.Done;
+        if (MakeDefault) _system.OpenDefaultAppsSettings();
+    }
+}

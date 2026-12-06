@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 Leo R Widodo
+     SPDX-License-Identifier: AGPL-3.0-or-later -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+    <data name="WindowTitle" xml:space="preserve"><value>SalPDF Setup</value></data>
+  <data name="WelcomeTitle" xml:space="preserve"><value>Welcome to SalPDF {0}</value></data>
+  <data name="WelcomeText" xml:space="preserve"><value>A free app to read, edit, convert and protect PDF files.</value></data>
+  <data name="FoundLegacy" xml:space="preserve"><value>SalPDF {0} was found. It will be removed automatically; Windows asks for administrator permission once.</value></data>
+  <data name="FoundUpdate" xml:space="preserve"><value>SalPDF {0} is installed. It will be replaced by version {1}.</value></data>
+  <data name="FoundNothing" xml:space="preserve"><value>SalPDF is not installed on this computer yet.</value></data>
+  <data name="LicenseNote" xml:space="preserve"><value>SalPDF is free software under the GNU AGPL 3.0. It works offline and collects no data.</value></data>
+  <data name="Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Back" xml:space="preserve"><value>Back</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Install" xml:space="preserve"><value>Install</value></data>
+  <data name="Finish" xml:space="preserve"><value>Finish</value></data>
+  <data name="Retry" xml:space="preserve"><value>Try again</value></data>
+  <data name="Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Browse" xml:space="preserve"><value>Browse…</value></data>
+  <data name="OptionsTitle" xml:space="preserve"><value>Where should SalPDF be installed?</value></data>
+  <data name="FolderLabel" xml:space="preserve"><value>Installation folder</value></data>
+  <data name="FolderHint" xml:space="preserve"><value>Installed for your user account only, without administrator rights. Updates arrive automatically.</value></data>
+  <data name="MakeDefault" xml:space="preserve"><value>Make SalPDF the default app for PDF files</value></data>
+  <data name="MakeDefaultHint" xml:space="preserve"><value>After installing, Windows opens Default apps: choose SalPDF there to confirm.</value></data>
+  <data name="FolderRequired" xml:space="preserve"><value>Choose a folder.</value></data>
+  <data name="FolderInvalid" xml:space="preserve"><value>The folder name contains characters Windows does not allow.</value></data>
+  <data name="FolderNotFull" xml:space="preserve"><value>Enter a full path, for example C:\Users\You\SalPDF.</value></data>
+  <data name="FolderIsDrive" xml:space="preserve"><value>Choose a folder, not a whole drive.</value></data>
+  <data name="FolderNotEmpty" xml:space="preserve"><value>This folder already contains other files. Choose an empty folder or a SalPDF folder.</value></data>
+  <data name="FolderNotWritable" xml:space="preserve"><value>This folder cannot be written without administrator rights. Choose a folder in your user profile.</value></data>
+  <data name="CloseSalPdf" xml:space="preserve"><value>SalPDF is open. Save your work, close SalPDF and click Install again.</value></data>
+  <data name="InstallingTitle" xml:space="preserve"><value>Installing SalPDF {0}…</value></data>
+  <data name="StepRemoveLegacy" xml:space="preserve"><value>Removing SalPDF {0}</value></data>
+  <data name="StepRemoveOld" xml:space="preserve"><value>Removing SalPDF {0} from the old folder</value></data>
+  <data name="StepInstall" xml:space="preserve"><value>Installing SalPDF {0}</value></data>
+  <data name="DoneTitle" xml:space="preserve"><value>SalPDF is ready</value></data>
+  <data name="DoneText" xml:space="preserve"><value>SalPDF {0} is installed in {1}. You can open it from the Start menu and the desktop.</value></data>
+  <data name="DoneDefaultText" xml:space="preserve"><value>In the Settings window, choose SalPDF for .pdf files to make it the default app.</value></data>
+  <data name="LaunchNow" xml:space="preserve"><value>Open SalPDF now</value></data>
+  <data name="FailedTitle" xml:space="preserve"><value>SalPDF could not be installed</value></data>
+  <data name="LegacyElevationRefused" xml:space="preserve"><value>SalPDF 0.28 was not removed because administrator permission was not given. Click Try again and allow it, or uninstall SalPDF 0.28 in Settings &gt; Apps first.</value></data>
+  <data name="LegacyRemoveFailed" xml:space="preserve"><value>SalPDF 0.28 could not be removed (Windows Installer error {0}). Uninstall it in Settings &gt; Apps, then try again.</value></data>
+  <data name="OldVersionRemoveFailed" xml:space="preserve"><value>The older SalPDF could not be removed (error {0}).</value></data>
+  <data name="InstallFailed" xml:space="preserve"><value>Installation stopped with error {0}. Details: {1}</value></data>
+  <data name="PayloadMissing" xml:space="preserve"><value>This setup file is incomplete. Download it again from the SalPDF releases page.</value></data>
+  <data name="SlideReadTitle" xml:space="preserve"><value>Read comfortably</value></data>
+  <data name="SlideReadText" xml:space="preserve"><value>Tabs, thumbnails, search and presentation mode</value></data>
+  <data name="SlideEditTitle" xml:space="preserve"><value>Edit text, even in scans</value></data>
+  <data name="SlideEditText" xml:space="preserve"><value>Change words right on the page; OCR reads scanned pages</value></data>
+  <data name="SlideConvertTitle" xml:space="preserve"><value>Convert to Office</value></data>
+  <data name="SlideConvertText" xml:space="preserve"><value>PDF to Word, Excel and PowerPoint that look like the original</value></data>
+  <data name="SlideCompressTitle" xml:space="preserve"><value>Smaller files</value></data>
+  <data name="SlideCompressText" xml:space="preserve"><value>Compress PDFs for e-mail and uploads</value></data>
+  <data name="SlidePagesTitle" xml:space="preserve"><value>Organise pages</value></data>
+  <data name="SlidePagesText" xml:space="preserve"><value>Merge, split, rotate and reorder pages</value></data>
+  <data name="SlideProtectTitle" xml:space="preserve"><value>Protect documents</value></data>
+  <data name="SlideProtectText" xml:space="preserve"><value>AES-256 passwords and watermarks</value></data>
+</root>

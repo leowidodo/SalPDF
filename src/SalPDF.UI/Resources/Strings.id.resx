@@ -344,4 +344,5 @@
   <data name="StatusCompressing" xml:space="preserve"><value>Mengompres…</value></data>
   <data name="StatusCompressed" xml:space="preserve"><value>{0} dikompres: {1} → {2} ({3:0} % lebih kecil).</value></data>
   <data name="StatusCompressedNoGain" xml:space="preserve"><value>{0} ditulis ({1}); file tidak bisa diperkecil dengan pengaturan ini.</value></data>
+  <data name="PdfDocumentType" xml:space="preserve"><value>Dokumen PDF</value></data>
 </root>

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # Installers for 6 RIDs with Velopack (packaging/pack.sh):
-#   win-x64/arm64: Setup.exe   linux-x64/arm64: AppImage   osx-x64/arm64: .dmg + .pkg   (+ portable zips, update packages)
+#   win-x64/arm64: Installer.exe (setup wizard) + Setup.exe   linux-x64/arm64: AppImage   osx-x64/arm64: .dmg + .pkg   (+ portable zips, update packages)
 # Every push that touches the app builds them as workflow artifacts (version <Version>-ci.<run>): all 6 RIDs on main,
 # a tag or a manual run; on other branches only the Windows x64 Setup.exe (no portable zip), for quick testing.
 # A tag v<semver> additionally uploads them to a DRAFT GitHub Release; the owner reviews and publishes it by hand.
@@ -148,4 +148,8 @@ jobs:
             rid="${dir##*-${version}-}"
             dotnet vpk upload github --outputDir "$dir" --channel "$rid" --repoUrl "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
               --token "$GH_TOKEN" --tag "v$version" --releaseName "SalPDF $version" --merge "${pre[@]}"
+            # The setup wizard (Windows) is not a Velopack asset: upload it next to them.
+            for wizard in "$dir"/*-Installer.exe; do
+              if [ -f "$wizard" ]; then gh release upload "v$version" "$wizard" --clobber --repo "$GITHUB_REPOSITORY"; fi
+            done
           done

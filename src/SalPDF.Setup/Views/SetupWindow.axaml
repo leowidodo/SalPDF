@@ -1,0 +1,204 @@
+<!-- Copyright (C) 2026 Leo R Widodo
+     SPDX-License-Identifier: AGPL-3.0-or-later -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:SalPDF.Setup.ViewModels"
+        xmlns:v="using:SalPDF.Setup.Views"
+        xmlns:res="using:SalPDF.Setup.Resources"
+        x:Class="SalPDF.Setup.Views.SetupWindow"
+        x:DataType="vm:SetupViewModel"
+        Title="{x:Static res:SetupStrings.WindowTitle}"
+        Icon="avares://SalPDF.UI/Assets/salpdf.ico"
+        Width="760" Height="520" CanResize="False"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource SurfaceBrush}">
+  <Window.Styles>
+    <Style Selector="TextBlock.title">
+      <Setter Property="FontSize" Value="24" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.body">
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.note">
+      <Setter Property="FontSize" Value="12.5" />
+      <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.problem">
+      <Setter Property="FontSize" Value="12.5" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="Border.option">
+      <Setter Property="Padding" Value="14,10" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="{DynamicResource HairlineBrush}" />
+      <Setter Property="Background" Value="{DynamicResource SubtleBrush}" />
+    </Style>
+    <!-- Line glyphs drawn on a 24-unit grid (Viewbox scales them). -->
+    <Style Selector="Path.glyph">
+      <Setter Property="Width" Value="24" />
+      <Setter Property="Height" Value="24" />
+      <Setter Property="Stretch" Value="None" />
+      <Setter Property="Stroke" Value="{StaticResource BrandRedBrush}" />
+      <Setter Property="StrokeThickness" Value="2.2" />
+      <Setter Property="StrokeLineCap" Value="Round" />
+      <Setter Property="StrokeJoin" Value="Round" />
+    </Style>
+    <Style Selector="Path.glyph.muted">
+      <Setter Property="Stroke" Value="{DynamicResource MutedTextBrush}" />
+    </Style>
+    <Style Selector="Ellipse.dot">
+      <Setter Property="Width" Value="8" />
+      <Setter Property="Height" Value="8" />
+      <Setter Property="Margin" Value="4,0" />
+      <Setter Property="Fill" Value="{DynamicResource HairlineBrush}" />
+    </Style>
+    <Style Selector="Ellipse.dot.on">
+      <Setter Property="Fill" Value="{StaticResource BrandRedBrush}" />
+    </Style>
+  </Window.Styles>
+
+  <DockPanel>
+    <!-- Header: the logo and the version. -->
+    <Border DockPanel.Dock="Top" Padding="28,18,28,10">
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <Image Source="{StaticResource Logo}" Width="34" Height="34" />
+        <TextBlock Text="SalPDF" FontSize="19" FontWeight="SemiBold" VerticalAlignment="Center" />
+        <TextBlock Text="{Binding Version}" Classes="note" FontSize="13" VerticalAlignment="Center" Margin="0,3,0,0" />
+      </StackPanel>
+    </Border>
+
+    <!-- Footer: the buttons of the page shown. -->
+    <Border DockPanel.Dock="Bottom" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource HairlineBrush}"
+            Background="{DynamicResource SubtleBrush}" Padding="28,14">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+        <Button x:Name="BackButton" Classes="dlg" Content="{x:Static res:SetupStrings.Back}" Command="{Binding BackCommand}" IsVisible="{Binding IsOptions}" />
+        <Button x:Name="NextButton" Classes="dlg accent" Content="{x:Static res:SetupStrings.Next}" Command="{Binding NextCommand}" IsVisible="{Binding IsWelcome}" IsDefault="{Binding IsWelcome}" />
+        <Button x:Name="InstallButton" Classes="dlg accent" Content="{x:Static res:SetupStrings.Install}" Command="{Binding InstallCommand}" IsVisible="{Binding IsOptions}" IsDefault="{Binding IsOptions}" />
+        <Button x:Name="RetryButton" Classes="dlg accent" Content="{x:Static res:SetupStrings.Retry}" Command="{Binding RetryCommand}" IsVisible="{Binding IsFailed}" />
+        <Button x:Name="FinishButton" Classes="dlg accent" Content="{x:Static res:SetupStrings.Finish}" Command="{Binding FinishCommand}" IsVisible="{Binding IsDone}" IsDefault="{Binding IsDone}" />
+        <Button x:Name="CancelButton" Classes="dlg" Content="{x:Static res:SetupStrings.Cancel}" Command="{Binding CancelCommand}" IsVisible="{Binding CanCancel}" />
+      </StackPanel>
+    </Border>
+
+    <Panel Margin="28,6,28,18">
+      <!-- Welcome: what the wizard found. -->
+      <Grid x:Name="WelcomePage" ColumnDefinitions="*,220" ColumnSpacing="24" IsVisible="{Binding IsWelcome}">
+        <StackPanel Spacing="14" VerticalAlignment="Center">
+          <TextBlock Classes="title" Text="{Binding WelcomeTitle}" />
+          <TextBlock Classes="body" Text="{x:Static res:SetupStrings.WelcomeText}" />
+          <ItemsControl ItemsSource="{Binding Found}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <Border Classes="option" Margin="0,0,0,8">
+                  <DockPanel>
+                    <Viewbox DockPanel.Dock="Left" Width="17" Height="17" Margin="0,1,10,0" VerticalAlignment="Top">
+                      <Path Classes="glyph" Data="M12,3.5 A8.5,8.5 0 1 1 11.99,3.5 Z M12,11 V16.5 M12,7.6 V7.7" />
+                    </Viewbox>
+                    <TextBlock Classes="body" FontSize="13.5" Text="{Binding}" />
+                  </DockPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Classes="note" Text="{x:Static res:SetupStrings.LicenseNote}" />
+        </StackPanel>
+        <Image Grid.Column="1" Source="{StaticResource Logo}" Width="190" Height="190" VerticalAlignment="Center" />
+      </Grid>
+
+      <!-- Options: folder and default PDF app. -->
+      <StackPanel x:Name="OptionsPage" Spacing="16" IsVisible="{Binding IsOptions}" VerticalAlignment="Center">
+        <TextBlock Classes="title" Text="{x:Static res:SetupStrings.OptionsTitle}" />
+        <StackPanel Spacing="6">
+          <TextBlock Text="{x:Static res:SetupStrings.FolderLabel}" FontWeight="SemiBold" FontSize="12.5" />
+          <DockPanel>
+            <Button x:Name="BrowseButton" Classes="dlg" DockPanel.Dock="Right" Margin="8,0,0,0"
+                    Content="{x:Static res:SetupStrings.Browse}" Command="{Binding BrowseCommand}" />
+            <TextBox x:Name="FolderBox" Text="{Binding Folder}" MinHeight="34" VerticalContentAlignment="Center" />
+          </DockPanel>
+          <TextBlock x:Name="ProblemText" Classes="problem" Text="{Binding Problem}"
+                     IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <TextBlock Classes="note" Text="{x:Static res:SetupStrings.FolderHint}" />
+        </StackPanel>
+        <Border Classes="option">
+          <CheckBox x:Name="DefaultCheck" IsChecked="{Binding MakeDefault}">
+            <StackPanel Spacing="2">
+              <TextBlock Classes="body" Text="{x:Static res:SetupStrings.MakeDefault}" />
+              <TextBlock Classes="note" Text="{x:Static res:SetupStrings.MakeDefaultHint}" />
+            </StackPanel>
+          </CheckBox>
+        </Border>
+      </StackPanel>
+
+      <!-- Installing: the features, one at a time, and the steps. -->
+      <Grid x:Name="InstallingPage" RowDefinitions="*,Auto,Auto,Auto" IsVisible="{Binding IsInstalling}">
+        <Grid ColumnDefinitions="320,*" ColumnSpacing="28" VerticalAlignment="Center">
+          <Image x:Name="SlideArt" Width="320" Height="200"
+                 Source="{Binding Slide.Art, Converter={x:Static v:ResourceConverter.Instance}}" />
+          <StackPanel Grid.Column="1" Spacing="10" VerticalAlignment="Center">
+            <TextBlock x:Name="SlideTitle" Classes="title" FontSize="22" Text="{Binding Slide.Title}" />
+            <TextBlock Classes="body" Text="{Binding Slide.Text}" Foreground="{DynamicResource MutedTextBrush}" />
+            <ItemsControl ItemsSource="{Binding Dots}" Margin="-4,8,0,0">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:Boolean">
+                  <Ellipse Classes="dot" Classes.on="{Binding}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Grid>
+        <TextBlock Grid.Row="1" Classes="body" FontWeight="SemiBold" Text="{Binding InstallingTitle}" Margin="0,8,0,8" />
+        <ItemsControl Grid.Row="2" ItemsSource="{Binding Steps}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:SetupStep">
+              <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,2">
+                <Viewbox Width="15" Height="15" VerticalAlignment="Center">
+                  <Panel>
+                    <Path Classes="glyph" StrokeThickness="2.6" IsVisible="{Binding IsDone}" Data="M5,12.5 L10,17.5 L19,7" />
+                    <Path Classes="glyph muted" IsVisible="{Binding !IsDone}" Data="M12,5 A7,7 0 1 1 11.99,5 Z" />
+                  </Panel>
+                </Viewbox>
+                <TextBlock Classes="note" Text="{Binding Text}" FontWeight="{Binding IsRunning, Converter={x:Static v:ResourceConverter.BoldWhenTrue}}" />
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <ProgressBar Grid.Row="3" IsIndeterminate="True" Height="6" Margin="0,10,0,0" />
+      </Grid>
+
+      <!-- Done. -->
+      <StackPanel x:Name="DonePage" Spacing="14" IsVisible="{Binding IsDone}" VerticalAlignment="Center">
+        <Border Width="64" Height="64" CornerRadius="32" Background="{StaticResource BrandRedSoftBrush}" HorizontalAlignment="Left">
+          <Viewbox Width="32" Height="32">
+            <Path Classes="glyph" Data="M5,12.5 L10,17.5 L19,7" />
+          </Viewbox>
+        </Border>
+        <TextBlock Classes="title" Text="{x:Static res:SetupStrings.DoneTitle}" />
+        <TextBlock Classes="body" Text="{Binding DoneText}" />
+        <Border Classes="option" IsVisible="{Binding MakeDefault}">
+          <TextBlock Classes="body" FontSize="13.5" Text="{x:Static res:SetupStrings.DoneDefaultText}" />
+        </Border>
+        <CheckBox x:Name="LaunchCheck" IsChecked="{Binding LaunchWhenDone}" Content="{x:Static res:SetupStrings.LaunchNow}" />
+      </StackPanel>
+
+      <!-- Failed. -->
+      <StackPanel x:Name="FailedPage" Spacing="14" IsVisible="{Binding IsFailed}" VerticalAlignment="Center">
+        <Border Width="64" Height="64" CornerRadius="32" Background="{StaticResource BrandRedSoftBrush}" HorizontalAlignment="Left">
+          <Viewbox Width="32" Height="32">
+            <Path Classes="glyph" Data="M12,6 V13.5 M12,17.4 V17.5" />
+          </Viewbox>
+        </Border>
+        <TextBlock Classes="title" Text="{x:Static res:SetupStrings.FailedTitle}" />
+        <SelectableTextBlock x:Name="ErrorText" FontSize="14" TextWrapping="Wrap" Text="{Binding Error}" />
+      </StackPanel>
+    </Panel>
+  </DockPanel>
+</Window>
