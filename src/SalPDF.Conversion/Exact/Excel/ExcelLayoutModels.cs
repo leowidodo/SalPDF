@@ -7,7 +7,11 @@ using SalPDF.Conversion.Exact.Support;
 namespace SalPDF.Conversion.Exact.Excel;
 
 internal sealed record ExcelPageLayout(double Width, double Height, RenderedPage Rendered,
-    IReadOnlyList<ExcelText> Text, IReadOnlyList<ExcelTable> Tables, IReadOnlyList<ExcelImage> Images);
+    IReadOnlyList<ExcelText> Text, IReadOnlyList<ExcelTable> Tables, IReadOnlyList<ExcelImage> Images)
+{
+    /// <summary>The page's look without its text, in pieces that leave the tables free (rule ExcelPageBackground).</summary>
+    public IReadOnlyList<ExcelImage> Background { get; init; } = [];
+}
 
 internal sealed record ExcelText(string Text, double X, double Y, double Width, double Height,
     string FontFamily, double FontSize, bool Bold, bool Italic, string ColorHex);

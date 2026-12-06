@@ -13,11 +13,17 @@ namespace SalPDF.Conversion.Exact.Excel;
 
 internal static class ExcelWorkbookWriter
 {
+    /// <summary>Rows left empty between two pages stacked in one worksheet.</summary>
+    internal const int PageGapRows = 4;
+
+    /// <param name="stackPages">Rule <see cref="ConversionRules.ExcelStackedPages"/>: a single worksheet that is not a
+    /// recognised data table holds every page laid out as on its own sheet, one below the other, instead of a plain list
+    /// of the text.</param>
     public static void Write(IReadOnlyList<ExcelPageLayout> pages, string path,
-        ExcelWorksheetMode mode = ExcelWorksheetMode.OneWorksheetPerPage)
+        ExcelWorksheetMode mode = ExcelWorksheetMode.OneWorksheetPerPage, bool stackPages = false)
     {
         if (mode == ExcelWorksheetMode.SingleWorksheet && ExcelStructuredWorkbookWriter.TryWrite(pages, path, mode)) return;
-        if (mode == ExcelWorksheetMode.SingleWorksheet)
+        if (mode == ExcelWorksheetMode.SingleWorksheet && !stackPages)
         {
             ExcelStructuredWorkbookWriter.WriteSimpleCombined(pages, path);
             return;
@@ -28,10 +34,17 @@ internal static class ExcelWorkbookWriter
         var styles = new StyleCatalog(workbookPart.AddNewPart<WorkbookStylesPart>());
         var sheets = workbookPart.Workbook.AppendChild(new S.Sheets());
 
+        if (mode == ExcelWorksheetMode.SingleWorksheet)
+        {
+            var worksheetPart = workbookPart.AddNewPart<WorksheetPart>();
+            WritePages(worksheetPart, pages, styles);
+            sheets.Append(new S.Sheet { Id = workbookPart.GetIdOfPart(worksheetPart), SheetId = 1U, Name = "PDF" });
+        }
+        else
         for (var pageIndex = 0; pageIndex < pages.Count; pageIndex++)
         {
             var worksheetPart = workbookPart.AddNewPart<WorksheetPart>();
-            WritePage(worksheetPart, pages[pageIndex], styles);
+            WritePages(worksheetPart, [pages[pageIndex]], styles);
             sheets.Append(new S.Sheet
             {
                 Id = workbookPart.GetIdOfPart(worksheetPart),
@@ -51,136 +64,44 @@ internal static class ExcelWorkbookWriter
         workbookPart.Workbook.Save();
     }
 
-    private static void WritePage(WorksheetPart part, ExcelPageLayout page, StyleCatalog styles)
+    /// <summary>
+    /// Writes <paramref name="pages"/> into one worksheet, one below the other with <see cref="PageGapRows"/> empty rows
+    /// between them, each on the same 6-point grid as a page of its own (one page: exactly the 0.28 sheet).
+    /// </summary>
+    private static void WritePages(WorksheetPart part, IReadOnlyList<ExcelPageLayout> pages, StyleCatalog styles)
     {
-        var columnCount = (int)Math.Ceiling(page.Width / 6);
-        var rowCount = (int)Math.Ceiling(page.Height / 6);
         const double rowHeight = 6;
+        var sheetWidth = pages.Max(page => page.Width);
+        var columnCount = (int)Math.Ceiling(sheetWidth / 6);
+        var offsets = new int[pages.Count];
+        var heights = new List<double>();
+        for (var index = 0; index < pages.Count; index++)
+        {
+            if (index > 0) for (var gap = 0; gap < PageGapRows; gap++) heights.Add(rowHeight);
+            offsets[index] = heights.Count;
+            var pageRows = (int)Math.Ceiling(pages[index].Height / 6);
+            for (var row = 1; row <= pageRows; row++)
+                heights.Add(Math.Min(rowHeight, pages[index].Height - (row - 1) * rowHeight));
+        }
+        var rowCount = heights.Count;
         var rows = new SortedDictionary<int, S.Row>();
-        var occupied = new HashSet<(int Row, int Column)>();
-        var consumedWords = new HashSet<ExcelText>();
         var merges = new List<S.MergeCell>();
 
         S.Row GetRow(int index)
         {
             if (rows.TryGetValue(index, out var existing)) return existing;
-            var row = new S.Row { RowIndex = (uint)index, Height = Math.Min(rowHeight, page.Height - (index - 1) * rowHeight), CustomHeight = true };
+            var row = new S.Row { RowIndex = (uint)index, Height = heights[index - 1], CustomHeight = true };
             rows[index] = row;
             return row;
         }
 
-        void AddCell(int rowIndex, int columnIndex, int endRow, int endColumn, string text,
-            ExcelText styleSource, bool tableCell, string? fill)
-        {
-            if (string.IsNullOrWhiteSpace(text) && !tableCell) return;
-            rowIndex = Math.Clamp(rowIndex, 1, rowCount);
-            columnIndex = Math.Clamp(columnIndex, 1, columnCount);
-            endRow = Math.Clamp(Math.Max(rowIndex, endRow), rowIndex, rowCount);
-            endColumn = Math.Clamp(Math.Max(columnIndex, endColumn), columnIndex, columnCount);
-            for (var row = rowIndex; row <= endRow; row++)
-            for (var column = columnIndex; column <= endColumn; column++)
-            {
-                var borderMask = tableCell
-                    ? (column == columnIndex ? 1 : 0) | (column == endColumn ? 2 : 0) |
-                      (row == rowIndex ? 4 : 0) | (row == endRow ? 8 : 0)
-                    : 0;
-                var includeValue = row == rowIndex && column == columnIndex;
-                if (!includeValue && borderMask == 0 && fill is null)
-                {
-                    occupied.Add((row, column));
-                    continue;
-                }
-                var reference = CellReference(column, row);
-                var targetRow = GetRow(row);
-                if (targetRow.Elements<S.Cell>().Any(existing => existing.CellReference?.Value == reference))
-                {
-                    occupied.Add((row, column));
-                    continue;
-                }
-                var cell = new S.Cell
-                {
-                    CellReference = reference,
-                    StyleIndex = styles.GetStyle(styleSource, borderMask, fill,
-                        wrap: includeValue && (tableCell || text.Contains('\n')),
-                        centered: includeValue && tableCell && text.Length <= 24)
-                };
-                if (includeValue && TryNumber(text, out var number))
-                {
-                    cell.DataType = S.CellValues.Number;
-                    cell.CellValue = new S.CellValue(number.ToString(CultureInfo.InvariantCulture));
-                }
-                else if (includeValue && !string.IsNullOrWhiteSpace(text))
-                {
-                    cell.DataType = S.CellValues.InlineString;
-                    cell.InlineString = new S.InlineString(new S.Text(text)
-                        { Space = SpaceProcessingModeValues.Preserve });
-                }
-                InsertCell(targetRow, cell, column);
-                occupied.Add((row, column));
-            }
-            if (endRow > rowIndex || endColumn > columnIndex)
-                merges.Add(new S.MergeCell
-                {
-                    Reference = $"{CellReference(columnIndex, rowIndex)}:{CellReference(endColumn, endRow)}"
-                });
-        }
-
-        foreach (var table in page.Tables)
-        {
-            for (var row = 0; row < table.Rows.Count - 1; row++)
-            {
-                var top = table.Rows[row];
-                var bottom = table.Rows[row + 1];
-                var rowWords = page.Text.Where(word =>
-                {
-                    var centerX = word.X + word.Width / 2;
-                    var centerY = word.Y + word.Height / 2;
-                    return centerX >= table.Columns[0] - 0.0015 &&
-                           centerX <= table.Columns[^1] + 0.0015 &&
-                           centerY >= top - 0.0015 && centerY <= bottom + 0.0015;
-                }).OrderBy(word => word.Y).ThenBy(word => word.X).ToArray();
-                foreach (var word in rowWords) consumedWords.Add(word);
-
-                // Many business PDFs draw only the top and bottom of a long detail region.
-                // The previous implementation therefore placed every visual record in one
-                // multi-line cell. Infer internal record bands only when several columns share
-                // the same baselines across a tall region; compact multi-line headers remain
-                // a single source row.
-                var bands = InferDataRowBands(rowWords, table.Columns, top, bottom);
-                foreach (var (bandTop, bandBottom) in bands)
-                {
-                    for (var column = 0; column < table.Columns.Count - 1; column++)
-                    {
-                        var left = table.Columns[column];
-                        var right = table.Columns[column + 1];
-                        var words = rowWords.Where(word =>
-                        {
-                            var centerX = word.X + word.Width / 2;
-                            var centerY = word.Y + word.Height / 2;
-                            return centerX >= left - 0.0015 && centerX <= right + 0.0015 &&
-                                   centerY >= bandTop - 0.0005 && centerY <= bandBottom + 0.0005;
-                        }).OrderBy(word => word.Y).ThenBy(word => word.X).ToArray();
-                        var startColumn = Math.Clamp((int)Math.Floor(left * page.Width / 6) + 1, 1, columnCount);
-                        var endColumn = Math.Clamp((int)Math.Floor(right * page.Width / 6), startColumn, columnCount);
-                        var startRow = Math.Clamp((int)Math.Floor(bandTop * page.Height / 6) + 1, 1, rowCount);
-                        var endRow = Math.Clamp((int)Math.Floor(bandBottom * page.Height / 6), startRow, rowCount);
-                        var text = words.Length == 0 ? string.Empty : JoinWords(words);
-                        var fill = SampleFill(page, left, bandTop, right, bandBottom);
-                        var style = words.Length == 0
-                            ? new ExcelText(string.Empty, left, bandTop, right - left, bandBottom - bandTop,
-                                "Arial", 8, false, false, "000000")
-                            : DominantStyle(words);
-                        AddCell(startRow, startColumn, endRow, endColumn, text, style, true, fill);
-                    }
-                }
-            }
-        }
-
-        var chunks = CreateChunks(page.Text.Where(word => !consumedWords.Contains(word)).ToArray());
+        var drawing = new SheetDrawing(part, columnCount, sheetWidth);
+        for (var pageIndex = 0; pageIndex < pages.Count; pageIndex++)
+            WritePage(pages[pageIndex], offsets[pageIndex]);
 
         for (var row = 1; row <= rowCount; row++) GetRow(row);
         var sheetData = new S.SheetData(rows.Values);
-        var columns = ExcelGeometry.Columns(page.Width, columnCount);
+        var columns = ExcelGeometry.Columns(sheetWidth, columnCount);
         var dimension = new S.SheetDimension { Reference = $"A1:{CellReference(columnCount, rowCount)}" };
         part.Worksheet = new S.Worksheet(new S.SheetProperties(new S.PageSetupProperties { FitToPage = true }), dimension,
             new S.SheetViews(new S.SheetView
@@ -193,9 +114,119 @@ internal static class ExcelWorkbookWriter
         {
             Left = 0, Right = 0, Top = 0, Bottom = 0, Header = 0, Footer = 0
         });
-        part.Worksheet.Append(ExcelGeometry.PageSetup(page.Width, page.Height));
-        AddDrawings(part, page.Images, chunks, columnCount, rowCount, page.Width, page.Height);
+        part.Worksheet.Append(ExcelGeometry.PageSetup(pages[0].Width, pages[0].Height));
+        if (pages.Count > 1)
+            part.Worksheet.Append(new S.RowBreaks(offsets.Skip(1).Select(offset => new S.Break
+                { Id = (uint)(offset - PageGapRows), Max = 16383U, ManualPageBreak = true }))
+            { Count = (uint)(pages.Count - 1), ManualBreakCount = (uint)(pages.Count - 1) });
+        drawing.Finish();
         part.Worksheet.Save();
+
+        void WritePage(ExcelPageLayout page, int rowOffset)
+        {
+            var pageRows = (int)Math.Ceiling(page.Height / 6);
+            var consumedWords = new HashSet<ExcelText>();
+
+            void AddCell(int rowIndex, int columnIndex, int endRow, int endColumn, string text,
+                ExcelText styleSource, bool tableCell, string? fill)
+            {
+                if (string.IsNullOrWhiteSpace(text) && !tableCell) return;
+                rowIndex = Math.Clamp(rowIndex, 1, pageRows) + rowOffset;
+                columnIndex = Math.Clamp(columnIndex, 1, columnCount);
+                endRow = Math.Clamp(Math.Max(rowIndex, endRow + rowOffset), rowIndex, pageRows + rowOffset);
+                endColumn = Math.Clamp(Math.Max(columnIndex, endColumn), columnIndex, columnCount);
+                for (var row = rowIndex; row <= endRow; row++)
+                for (var column = columnIndex; column <= endColumn; column++)
+                {
+                    var borderMask = tableCell
+                        ? (column == columnIndex ? 1 : 0) | (column == endColumn ? 2 : 0) |
+                          (row == rowIndex ? 4 : 0) | (row == endRow ? 8 : 0)
+                        : 0;
+                    var includeValue = row == rowIndex && column == columnIndex;
+                    if (!includeValue && borderMask == 0 && fill is null) continue;
+                    var reference = CellReference(column, row);
+                    var targetRow = GetRow(row);
+                    if (targetRow.Elements<S.Cell>().Any(existing => existing.CellReference?.Value == reference)) continue;
+                    var cell = new S.Cell
+                    {
+                        CellReference = reference,
+                        StyleIndex = styles.GetStyle(styleSource, borderMask, fill,
+                            wrap: includeValue && (tableCell || text.Contains('\n')),
+                            centered: includeValue && tableCell && text.Length <= 24)
+                    };
+                    if (includeValue && TryNumber(text, out var number))
+                    {
+                        cell.DataType = S.CellValues.Number;
+                        cell.CellValue = new S.CellValue(number.ToString(CultureInfo.InvariantCulture));
+                    }
+                    else if (includeValue && !string.IsNullOrWhiteSpace(text))
+                    {
+                        cell.DataType = S.CellValues.InlineString;
+                        cell.InlineString = new S.InlineString(new S.Text(text)
+                            { Space = SpaceProcessingModeValues.Preserve });
+                    }
+                    InsertCell(targetRow, cell, column);
+                }
+                if (endRow > rowIndex || endColumn > columnIndex)
+                    merges.Add(new S.MergeCell
+                    {
+                        Reference = $"{CellReference(columnIndex, rowIndex)}:{CellReference(endColumn, endRow)}"
+                    });
+            }
+            foreach (var table in page.Tables)
+            {
+                for (var row = 0; row < table.Rows.Count - 1; row++)
+                {
+                    var top = table.Rows[row];
+                    var bottom = table.Rows[row + 1];
+                    var rowWords = page.Text.Where(word =>
+                    {
+                        var centerX = word.X + word.Width / 2;
+                        var centerY = word.Y + word.Height / 2;
+                        return centerX >= table.Columns[0] - 0.0015 &&
+                               centerX <= table.Columns[^1] + 0.0015 &&
+                               centerY >= top - 0.0015 && centerY <= bottom + 0.0015;
+                    }).OrderBy(word => word.Y).ThenBy(word => word.X).ToArray();
+                    foreach (var word in rowWords) consumedWords.Add(word);
+
+                    // Many business PDFs draw only the top and bottom of a long detail region.
+                    // The previous implementation therefore placed every visual record in one
+                    // multi-line cell. Infer internal record bands only when several columns share
+                    // the same baselines across a tall region; compact multi-line headers remain
+                    // a single source row.
+                    var bands = InferDataRowBands(rowWords, table.Columns, top, bottom);
+                    foreach (var (bandTop, bandBottom) in bands)
+                    {
+                        for (var column = 0; column < table.Columns.Count - 1; column++)
+                        {
+                            var left = table.Columns[column];
+                            var right = table.Columns[column + 1];
+                            var words = rowWords.Where(word =>
+                            {
+                                var centerX = word.X + word.Width / 2;
+                                var centerY = word.Y + word.Height / 2;
+                                return centerX >= left - 0.0015 && centerX <= right + 0.0015 &&
+                                       centerY >= bandTop - 0.0005 && centerY <= bandBottom + 0.0005;
+                            }).OrderBy(word => word.Y).ThenBy(word => word.X).ToArray();
+                            var startColumn = Math.Clamp((int)Math.Floor(left * page.Width / 6) + 1, 1, columnCount);
+                            var endColumn = Math.Clamp((int)Math.Floor(right * page.Width / 6), startColumn, columnCount);
+                            var startRow = Math.Clamp((int)Math.Floor(bandTop * page.Height / 6) + 1, 1, pageRows);
+                            var endRow = Math.Clamp((int)Math.Floor(bandBottom * page.Height / 6), startRow, pageRows);
+                            var text = words.Length == 0 ? string.Empty : JoinWords(words);
+                            var fill = SampleFill(page, left, bandTop, right, bandBottom);
+                            var style = words.Length == 0
+                                ? new ExcelText(string.Empty, left, bandTop, right - left, bandBottom - bandTop,
+                                    "Arial", 8, false, false, "000000")
+                                : DominantStyle(words);
+                            AddCell(startRow, startColumn, endRow, endColumn, text, style, true, fill);
+                        }
+                    }
+                }
+            }
+
+            var chunks = CreateChunks(page.Text.Where(word => !consumedWords.Contains(word)).ToArray());
+            drawing.Add(page, rowOffset, pageRows, chunks);
+        }
     }
 
     private static IReadOnlyList<ExcelText> CreateChunks(IReadOnlyList<ExcelText> words)
@@ -359,105 +390,154 @@ internal static class ExcelWorkbookWriter
             NumberStyles.AllowThousands, CultureInfo.InvariantCulture, out value);
     }
 
-    private static void AddDrawings(WorksheetPart worksheetPart, IReadOnlyList<ExcelImage> images,
-        IReadOnlyList<ExcelText> text, int columnCount, int rowCount, double pageWidth, double pageHeight)
+    /// <summary>The drawing layer of a worksheet: pictures and text boxes of every page on it, created when needed.</summary>
+    private sealed class SheetDrawing(WorksheetPart worksheetPart, int columnCount, double sheetWidth)
     {
-        T Marker<T>(double x, double y) where T : OpenXmlCompositeElement, new()
+        private DrawingsPart? _drawings;
+        private uint _id = 1;
+
+        private DrawingsPart Drawings
         {
-            var pixelX = Math.Clamp(x, 0, 1) * pageWidth * 96 / 72;
-            var column = 0;
-            while (column < columnCount && ExcelGeometry.ColumnBoundary(pageWidth, column + 1, columnCount) <= pixelX)
-                column++;
-            var row = Math.Min(rowCount - 1, (int)Math.Floor(Math.Clamp(y, 0, 1) * pageHeight / 6));
-            var marker = new T();
-            marker.Append(new Xdr.ColumnId(column.ToString(CultureInfo.InvariantCulture)),
-                new Xdr.ColumnOffset(((long)Math.Round((pixelX - ExcelGeometry.ColumnBoundary(pageWidth, column, columnCount)) * 9525)).ToString(CultureInfo.InvariantCulture)),
-                new Xdr.RowId(row.ToString(CultureInfo.InvariantCulture)),
-                new Xdr.RowOffset(((long)Math.Round((y * pageHeight - row * 6) * 12700)).ToString(CultureInfo.InvariantCulture)));
-            return marker;
+            get
+            {
+                if (_drawings is not null) return _drawings;
+                _drawings = worksheetPart.AddNewPart<DrawingsPart>();
+                _drawings.WorksheetDrawing = new Xdr.WorksheetDrawing();
+                return _drawings;
+            }
         }
 
-        var materialized = images.Where(image => image.Width * image.Height >= 0.00004).Take(180).ToArray();
-        var editableText = text.Where(item => !string.IsNullOrWhiteSpace(item.Text)).Take(500).ToArray();
-        if (materialized.Length == 0 && editableText.Length == 0) return;
-        var drawings = worksheetPart.AddNewPart<DrawingsPart>();
-        drawings.WorksheetDrawing = new Xdr.WorksheetDrawing();
-        uint id = 1;
-        foreach (var image in materialized)
+        /// <param name="rowOffset">Rows of the sheet above the page.</param>
+        /// <param name="pageRows">Rows the page takes.</param>
+        public void Add(ExcelPageLayout page, int rowOffset, int pageRows, IReadOnlyList<ExcelText> text)
         {
-            var isIcon = image.IsForegroundObject && image.Width <= 0.15 && image.Height <= 0.15 &&
-                         image.Width * image.Height <= 0.02;
-            var imagePart = drawings.AddImagePart(ImagePartType.Png);
-            using (var stream = new MemoryStream(image.PngBytes)) imagePart.FeedData(stream);
-            var relationship = drawings.GetIdOfPart(imagePart);
-            var picture = new Xdr.Picture(
-                new Xdr.NonVisualPictureProperties(
-                    new Xdr.NonVisualDrawingProperties
-                    {
-                        Id = id,
-                        Name = isIcon ? $"Editable PDF icon {id}" : $"PDF image {id}",
-                        Description = isIcon
-                            ? "PDF icon extracted as an independently selectable object."
-                            : "PDF image or graphic extracted as an independently selectable object."
-                    },
-                    new Xdr.NonVisualPictureDrawingProperties(new A.PictureLocks { NoChangeAspect = true })),
-                new Xdr.BlipFill(new A.Blip { Embed = relationship }, new A.Stretch(new A.FillRectangle())),
-                new Xdr.ShapeProperties(new A.Transform2D(),
-                    new A.PresetGeometry(new A.AdjustValueList()) { Preset = A.ShapeTypeValues.Rectangle }));
-            drawings.WorksheetDrawing.Append(new Xdr.TwoCellAnchor(
-                Marker<Xdr.FromMarker>(image.X, image.Y),
-                Marker<Xdr.ToMarker>(image.X + image.Width, image.Y + image.Height),
-                picture, new Xdr.ClientData()));
-            id++;
+            var pageWidth = page.Width;
+            var pageHeight = page.Height;
+            var rowCount = pageRows;
+            T Marker<T>(double x, double y) where T : OpenXmlCompositeElement, new()
+            {
+                var pixelX = Math.Clamp(x, 0, 1) * pageWidth * 96 / 72;
+                var column = 0;
+                while (column < columnCount && ExcelGeometry.ColumnBoundary(sheetWidth, column + 1, columnCount) <= pixelX)
+                    column++;
+                var row = Math.Min(rowCount - 1, (int)Math.Floor(Math.Clamp(y, 0, 1) * pageHeight / 6));
+                var marker = new T();
+                marker.Append(new Xdr.ColumnId(column.ToString(CultureInfo.InvariantCulture)),
+                    new Xdr.ColumnOffset(((long)Math.Round((pixelX - ExcelGeometry.ColumnBoundary(sheetWidth, column, columnCount)) * 9525)).ToString(CultureInfo.InvariantCulture)),
+                    new Xdr.RowId((row + rowOffset).ToString(CultureInfo.InvariantCulture)),
+                    new Xdr.RowOffset(((long)Math.Round((y * pageHeight - row * 6) * 12700)).ToString(CultureInfo.InvariantCulture)));
+                return marker;
+            }
+
+            // Rule ExcelPageBackground: the page's look under everything else, in pieces around the tables.
+            foreach (var piece in page.Background)
+            {
+                var part = Drawings.AddImagePart(ImagePartType.Png);
+                using (var stream = new MemoryStream(piece.PngBytes)) part.FeedData(stream);
+                var picture = new Xdr.Picture(
+                    new Xdr.NonVisualPictureProperties(
+                        new Xdr.NonVisualDrawingProperties
+                        {
+                            Id = _id, Name = $"PDF page background {_id}",
+                            Description = "The look of the PDF page (colours, lines, shapes) behind the editable text."
+                        },
+                        new Xdr.NonVisualPictureDrawingProperties(new A.PictureLocks { NoChangeAspect = true, NoMove = true, NoResize = true })),
+                    new Xdr.BlipFill(new A.Blip { Embed = Drawings.GetIdOfPart(part) }, new A.Stretch(new A.FillRectangle())),
+                    new Xdr.ShapeProperties(new A.Transform2D(),
+                        new A.PresetGeometry(new A.AdjustValueList()) { Preset = A.ShapeTypeValues.Rectangle }));
+                Drawings.WorksheetDrawing!.Append(new Xdr.TwoCellAnchor(
+                    Marker<Xdr.FromMarker>(piece.X, piece.Y),
+                    Marker<Xdr.ToMarker>(piece.X + piece.Width, piece.Y + piece.Height),
+                    picture, new Xdr.ClientData()) { EditAs = Xdr.EditAsValues.Absolute });
+                _id++;
+            }
+
+            var materialized = page.Images.Where(image => image.Width * image.Height >= 0.00004).Take(180).ToArray();
+            var editableText = text.Where(item => !string.IsNullOrWhiteSpace(item.Text)).Take(500).ToArray();
+            if (materialized.Length == 0 && editableText.Length == 0) return;
+            var drawings = Drawings;
+            ref var id = ref _id;
+            foreach (var image in materialized)
+            {
+                var isIcon = image.IsForegroundObject && image.Width <= 0.15 && image.Height <= 0.15 &&
+                             image.Width * image.Height <= 0.02;
+                var imagePart = drawings.AddImagePart(ImagePartType.Png);
+                using (var stream = new MemoryStream(image.PngBytes)) imagePart.FeedData(stream);
+                var relationship = drawings.GetIdOfPart(imagePart);
+                var picture = new Xdr.Picture(
+                    new Xdr.NonVisualPictureProperties(
+                        new Xdr.NonVisualDrawingProperties
+                        {
+                            Id = id,
+                            Name = isIcon ? $"Editable PDF icon {id}" : $"PDF image {id}",
+                            Description = isIcon
+                                ? "PDF icon extracted as an independently selectable object."
+                                : "PDF image or graphic extracted as an independently selectable object."
+                        },
+                        new Xdr.NonVisualPictureDrawingProperties(new A.PictureLocks { NoChangeAspect = true })),
+                    new Xdr.BlipFill(new A.Blip { Embed = relationship }, new A.Stretch(new A.FillRectangle())),
+                    new Xdr.ShapeProperties(new A.Transform2D(),
+                        new A.PresetGeometry(new A.AdjustValueList()) { Preset = A.ShapeTypeValues.Rectangle }));
+                drawings.WorksheetDrawing!.Append(new Xdr.TwoCellAnchor(
+                    Marker<Xdr.FromMarker>(image.X, image.Y),
+                    Marker<Xdr.ToMarker>(image.X + image.Width, image.Y + image.Height),
+                    picture, new Xdr.ClientData()));
+                id++;
+            }
+            foreach (var item in editableText)
+            {
+                var paddedRight = Math.Min(1, item.X + item.Width * 1.10 + 0.006);
+                var paddedBottom = Math.Min(1, item.Y + Math.Max(item.Height * 1.45,
+                    item.FontSize * 1.55 / Math.Max(1, rowCount * 4.5)));
+                var runProperties = new A.RunProperties
+                {
+                    Language = "en-US",
+                    FontSize = Math.Max(100, (int)Math.Round(item.FontSize * 100)),
+                    Bold = item.Bold,
+                    Italic = item.Italic
+                };
+                runProperties.Append(new A.SolidFill(new A.RgbColorModelHex { Val = item.ColorHex }));
+                runProperties.Append(new A.LatinFont { Typeface = item.FontFamily });
+                var runText = new A.Text(item.Text);
+                runText.SetAttribute(new OpenXmlAttribute("xml", "space",
+                    "http://www.w3.org/XML/1998/namespace", "preserve"));
+                var paragraph = new A.Paragraph(
+                    new A.ParagraphProperties { Alignment = A.TextAlignmentTypeValues.Left },
+                    new A.Run(runProperties, runText),
+                    new A.EndParagraphRunProperties { Language = "en-US" });
+                var bodyProperties = new A.BodyProperties
+                {
+                    LeftInset = 0,
+                    TopInset = 0,
+                    RightInset = 0,
+                    BottomInset = 0,
+                    Wrap = A.TextWrappingValues.None,
+                    Anchor = A.TextAnchoringTypeValues.Top
+                };
+                bodyProperties.Append(new A.NoAutoFit());
+                var shape = new Xdr.Shape(
+                    new Xdr.NonVisualShapeProperties(
+                        new Xdr.NonVisualDrawingProperties { Id = id, Name = $"Editable PDF text {id}" },
+                        new Xdr.NonVisualShapeDrawingProperties(new A.ShapeLocks { NoGrouping = true })),
+                    new Xdr.ShapeProperties(
+                        new A.Transform2D(),
+                        new A.PresetGeometry(new A.AdjustValueList()) { Preset = A.ShapeTypeValues.Rectangle },
+                        new A.NoFill(),
+                        new A.Outline(new A.NoFill())),
+                    new Xdr.TextBody(bodyProperties, new A.ListStyle(), paragraph));
+                drawings.WorksheetDrawing!.Append(new Xdr.TwoCellAnchor(
+                    Marker<Xdr.FromMarker>(item.X, item.Y),
+                    Marker<Xdr.ToMarker>(paddedRight, paddedBottom), shape, new Xdr.ClientData()));
+                id++;
+            }
         }
-        foreach (var item in editableText)
+
+        public void Finish()
         {
-            var paddedRight = Math.Min(1, item.X + item.Width * 1.10 + 0.006);
-            var paddedBottom = Math.Min(1, item.Y + Math.Max(item.Height * 1.45,
-                item.FontSize * 1.55 / Math.Max(1, rowCount * 4.5)));
-            var runProperties = new A.RunProperties
-            {
-                Language = "en-US",
-                FontSize = Math.Max(100, (int)Math.Round(item.FontSize * 100)),
-                Bold = item.Bold,
-                Italic = item.Italic
-            };
-            runProperties.Append(new A.SolidFill(new A.RgbColorModelHex { Val = item.ColorHex }));
-            runProperties.Append(new A.LatinFont { Typeface = item.FontFamily });
-            var runText = new A.Text(item.Text);
-            runText.SetAttribute(new OpenXmlAttribute("xml", "space",
-                "http://www.w3.org/XML/1998/namespace", "preserve"));
-            var paragraph = new A.Paragraph(
-                new A.ParagraphProperties { Alignment = A.TextAlignmentTypeValues.Left },
-                new A.Run(runProperties, runText),
-                new A.EndParagraphRunProperties { Language = "en-US" });
-            var bodyProperties = new A.BodyProperties
-            {
-                LeftInset = 0,
-                TopInset = 0,
-                RightInset = 0,
-                BottomInset = 0,
-                Wrap = A.TextWrappingValues.None,
-                Anchor = A.TextAnchoringTypeValues.Top
-            };
-            bodyProperties.Append(new A.NoAutoFit());
-            var shape = new Xdr.Shape(
-                new Xdr.NonVisualShapeProperties(
-                    new Xdr.NonVisualDrawingProperties { Id = id, Name = $"Editable PDF text {id}" },
-                    new Xdr.NonVisualShapeDrawingProperties(new A.ShapeLocks { NoGrouping = true })),
-                new Xdr.ShapeProperties(
-                    new A.Transform2D(),
-                    new A.PresetGeometry(new A.AdjustValueList()) { Preset = A.ShapeTypeValues.Rectangle },
-                    new A.NoFill(),
-                    new A.Outline(new A.NoFill())),
-                new Xdr.TextBody(bodyProperties, new A.ListStyle(), paragraph));
-            drawings.WorksheetDrawing.Append(new Xdr.TwoCellAnchor(
-                Marker<Xdr.FromMarker>(item.X, item.Y),
-                Marker<Xdr.ToMarker>(paddedRight, paddedBottom), shape, new Xdr.ClientData()));
-            id++;
+            if (_drawings is null) return;
+            _drawings.WorksheetDrawing!.Save();
+            worksheetPart.Worksheet!.Append(new S.Drawing { Id = worksheetPart.GetIdOfPart(_drawings) });
         }
-        drawings.WorksheetDrawing.Save();
-        worksheetPart.Worksheet!.Append(new S.Drawing { Id = worksheetPart.GetIdOfPart(drawings) });
     }
 
     private static void InsertCell(S.Row row, S.Cell cell, int column)

@@ -53,3 +53,8 @@ Contoh (bukan entri):
   toolchain itu yang diganti, tanpa skor. Bukti benchmark docx (aturan mati → hidup): corpus publik tidak ada dokumen ×
   metrik yang turun; komposit `invoice` 0,626 → 0,846, `table` 0,787 → 0,856, kategori lain sama. Corpus privat juga
   tidak ada yang turun (laporan pengguna: teks hilang, gambar tidak bisa dipilih, blok putih).
+- 2026-12-06 — `conversion` mencatat `rules 5`: aturan Excel baru `ExcelPageBackground` (tampilan halaman tanpa teks menjadi
+  gambar di bawah teks yang bisa diedit, dipotong di sekitar tabel agar sel tetap bisa diklik; tabel tanpa teks tetap di
+  latar) dan `ExcelStackedPages` (mode satu worksheet menyusun tata letak tiap halaman bertumpuk, bukan daftar teks), aktif
+  di profil `default`. Hanya entri toolchain itu yang diganti, tanpa skor. Bukti benchmark xlsx (aturan mati → hidup):
+  corpus publik dan privat sama persis (metrik xlsx hanya teks dan font), tidak ada yang turun.

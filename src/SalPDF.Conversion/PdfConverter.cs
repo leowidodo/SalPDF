@@ -78,7 +78,7 @@ public static class PdfConverter
                     break;
                 case OfficeFormat.Excel:
                     var mode = excelLayout == ExcelLayout.SingleWorksheet ? ExcelWorksheetMode.SingleWorksheet : ExcelWorksheetMode.OneWorksheetPerPage;
-                    new PdfExcelConversionService(files, renderer, reader) { PageStarted = pageStarted }.Convert(snapshot, destination, mode);
+                    new PdfExcelConversionService(files, renderer, reader) { PageStarted = pageStarted, Rules = rules }.Convert(snapshot, destination, mode);
                     break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(format));

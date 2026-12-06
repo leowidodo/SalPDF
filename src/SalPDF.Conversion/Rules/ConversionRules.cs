@@ -54,6 +54,14 @@ public sealed record ConversionRules
     /// strictly top to bottom.</summary>
     public bool WordReadingOrder { get; init; }
 
+    /// <summary>Excel: the look of the page (colours, lines, shapes, photos) without its text becomes pictures under the
+    /// editable text, cut around the tables so their cells stay free to click.</summary>
+    public bool ExcelPageBackground { get; init; }
+
+    /// <summary>Excel, one worksheet: a document that is not a recognised data table keeps every page's layout, one page
+    /// below the other, instead of becoming a plain list of its text.</summary>
+    public bool ExcelStackedPages { get; init; }
+
     /// <summary>Every rule off: the conversion as ported from 0.28.</summary>
     public static ConversionRules None { get; } = new();
 
@@ -119,6 +127,8 @@ public sealed record ConversionRules
                 nameof(WordInkErase) => rules with { WordInkErase = on },
                 nameof(WordBottomText) => rules with { WordBottomText = on },
                 nameof(WordReadingOrder) => rules with { WordReadingOrder = on },
+                nameof(ExcelPageBackground) => rules with { ExcelPageBackground = on },
+                nameof(ExcelStackedPages) => rules with { ExcelStackedPages = on },
                 _ => throw new FormatException($"rules.json: unknown rule '{rule.Name}'."),
             };
         }

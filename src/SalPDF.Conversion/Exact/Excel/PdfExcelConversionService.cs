@@ -22,6 +22,10 @@ internal sealed class PdfExcelConversionService
     /// <summary>Called before each page is analysed: (pages done, page count). Added in the port for progress.</summary>
     public Action<int, int>? PageStarted { get; init; }
 
+    /// <summary>Rule switches (rules.json); the Excel rules are <see cref="ConversionRules.ExcelPageBackground"/> and
+    /// <see cref="ConversionRules.ExcelStackedPages"/>.</summary>
+    public ConversionRules Rules { get; init; } = ConversionRules.None;
+
     public PdfExcelConversionService(PdfFileService files, PdfRenderService renderer,
         IPdfOcrService? ocr = null)
     {
@@ -43,7 +47,7 @@ internal sealed class PdfExcelConversionService
             {
                 _files.SavePages(pages, snapshot);
                 var layouts = ExtractLayouts(snapshot);
-                ExcelWorkbookWriter.Write(layouts, path, mode);
+                ExcelWorkbookWriter.Write(layouts, path, mode, Rules.ExcelStackedPages);
             }
             finally
             {
@@ -86,12 +90,27 @@ internal sealed class PdfExcelConversionService
             // Excel tables; cards and callout boxes are emitted as selectable drawings.
             var tables = ExcelLayoutAnalyzer.DetectTables(page, rendered)
                 .Where(table => table.Rows.Count >= 3 && table.Columns.Count >= 3)
+                // Rule ExcelPageBackground: a grid without any text is decoration; it stays in the background picture
+                // instead of becoming empty bordered cells drawn twice.
+                .Where(table => !Rules.ExcelPageBackground || native.Any(word =>
+                    word.X + word.Width / 2 >= table.X && word.X + word.Width / 2 <= table.X + table.Width &&
+                    word.Y + word.Height / 2 >= table.Y && word.Y + word.Height / 2 <= table.Y + table.Height))
                 .ToArray();
             var sourceImages = page.GetImages().Select(image => FromPdfImage(image, page.Width, page.Height))
                 .Where(image => image is not null).Cast<ExcelImage>()
                 .Where(image => !usedOcr || image.Width * image.Height < 0.72)
                 .ToArray();
-            var textFree = RemoveTextFromGraphics(rendered, native);
+            // Rule ExcelPageBackground: a photo covering the page is part of the background; the other pictures are cut
+            // from the rendered page, so soft masks, clipping and the true aspect ratio come out as in the PDF (the raw
+            // image data has none of them, and a picture reaching past the page edge was squeezed into it).
+            if (Rules.ExcelPageBackground)
+                sourceImages = sourceImages
+                    .Where(image => !(image.Width >= 0.9 && image.Height >= 0.9 || image.Width * image.Height >= 0.75))
+                    .Select(image => image with { PngBytes = CropRendered(rendered, image) })
+                    .ToArray();
+            // Rule ExcelPageBackground: the text leaves by its own pixels (a banner keeps its colour under white text);
+            // drawings cut from it and the background pictures then match.
+            var textFree = Rules.ExcelPageBackground ? EraseText(rendered, native) : RemoveTextFromGraphics(rendered, native);
             var graphicRegions = CreateGraphicRegions(page.Paths, page.Width, page.Height)
                 .Where(region => !tables.Any(table => RectanglesOverlap(region.X, region.Y,
                     region.Width, region.Height, table.X, table.Y, table.Width, table.Height)))
@@ -100,9 +119,101 @@ internal sealed class PdfExcelConversionService
                 .ToArray();
             var images = sourceImages.Concat(CropGraphics(textFree, graphicRegions)).ToArray();
             layouts.Add(new ExcelPageLayout(page.Width, page.Height, rendered,
-                native.OrderBy(word => word.Y).ThenBy(word => word.X).ToArray(), tables, images));
+                native.OrderBy(word => word.Y).ThenBy(word => word.X).ToArray(), tables, images)
+            {
+                Background = Rules.ExcelPageBackground ? CreateBackground(textFree, tables, images) : []
+            });
         }
         return layouts;
+    }
+
+    /// <summary>Rule ExcelPageBackground: the rendered page without its text; only the glyph pixels go (found by the
+    /// colour of the text), filled in from around them.</summary>
+    private static RenderedPage EraseText(RenderedPage rendered, IReadOnlyList<ExcelText> words)
+    {
+        var pixels = rendered.Pixels.ToArray();
+        int Px(double value, int size) => Math.Clamp((int)Math.Round(value * size), 0, size);
+        foreach (var word in words)
+        {
+            int left = Px(word.X, rendered.Width), top = Px(word.Y, rendered.Height);
+            int right = Px(word.X + word.Width, rendered.Width), bottom = Px(word.Y + word.Height, rendered.Height);
+            var margin = Math.Max(3, (int)Math.Round((bottom - top) * 0.35));
+            (left, top) = (Math.Max(0, left - margin), Math.Max(0, top - margin));
+            (right, bottom) = (Math.Min(rendered.Width, right + margin), Math.Min(rendered.Height, bottom + margin));
+            var erased = int.TryParse(word.ColorHex, System.Globalization.NumberStyles.HexNumber,
+                             System.Globalization.CultureInfo.InvariantCulture, out var rgb) &&
+                         BackgroundFill.EraseInk(pixels, rendered.Width, rendered.Height, rendered.Stride, left, top, right,
+                             bottom, [new BackgroundFill.Ink(left, top, right, bottom, (byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb)],
+                             null, null);
+            if (!erased)
+                BackgroundFill.FillRectangle(pixels, rendered.Width, rendered.Height, rendered.Stride, left, top, right, bottom, null);
+        }
+        return new RenderedPage(pixels, rendered.Width, rendered.Height, rendered.Stride);
+    }
+
+    /// <summary>
+    /// Rule ExcelPageBackground: the page without its text and without the pictures that are placed on their own, cut
+    /// into pieces around the tables. Excel draws pictures over the cells and a click on a picture selects it, so the
+    /// tables, whose cells hold their text, stay free.
+    /// </summary>
+    /// <param name="textFree">The rendered page with its text erased (<see cref="EraseText"/>).</param>
+    private static IReadOnlyList<ExcelImage> CreateBackground(RenderedPage textFree, IReadOnlyList<ExcelTable> tables,
+        IReadOnlyList<ExcelImage> images)
+    {
+        var rendered = textFree;
+        var pixels = textFree.Pixels.ToArray();
+        int Px(double value, int size) => Math.Clamp((int)Math.Round(value * size), 0, size);
+        foreach (var image in images)
+            BackgroundFill.FillRectangle(pixels, rendered.Width, rendered.Height, rendered.Stride,
+                Math.Max(0, Px(image.X, rendered.Width) - 2), Math.Max(0, Px(image.Y, rendered.Height) - 2),
+                Math.Min(rendered.Width, Px(image.X + image.Width, rendered.Width) + 2),
+                Math.Min(rendered.Height, Px(image.Y + image.Height, rendered.Height) + 2), null);
+
+        // Pieces: horizontal bands between the table edges; in a band, the spans beside the tables crossing it.
+        var holes = tables.Select(table => (Left: Px(table.X, rendered.Width), Top: Px(table.Y, rendered.Height),
+            Right: Px(table.X + table.Width, rendered.Width), Bottom: Px(table.Y + table.Height, rendered.Height))).ToArray();
+        var edges = holes.SelectMany(hole => new[] { hole.Top, hole.Bottom }).Append(0).Append(rendered.Height)
+            .Distinct().Order().ToArray();
+        var pieces = new List<ExcelImage>();
+        for (var band = 0; band < edges.Length - 1; band++)
+        {
+            int top = edges[band], bottom = edges[band + 1];
+            if (bottom - top < 2) continue;
+            var x = 0;
+            foreach (var hole in holes.Where(hole => hole.Top < bottom && hole.Bottom > top).OrderBy(hole => hole.Left))
+            {
+                if (hole.Left - x >= 2) pieces.Add(Piece(x, top, hole.Left, bottom));
+                x = Math.Max(x, hole.Right);
+            }
+            if (rendered.Width - x >= 2) pieces.Add(Piece(x, top, rendered.Width, bottom));
+        }
+        return pieces;
+
+        ExcelImage Piece(int left, int top, int right, int bottom)
+        {
+            var width = right - left;
+            var height = bottom - top;
+            var crop = new byte[width * height * 4];
+            for (var row = 0; row < height; row++)
+                Buffer.BlockCopy(pixels, (top + row) * rendered.Stride + left * 4, crop, row * width * 4, width * 4);
+            return new ExcelImage(PngEncoder.EncodeOpaque(new RenderedPage(crop, width, height, width * 4), 0),
+                left / (double)rendered.Width, top / (double)rendered.Height,
+                width / (double)rendered.Width, height / (double)rendered.Height);
+        }
+    }
+
+    private static byte[] CropRendered(RenderedPage rendered, ExcelImage image)
+    {
+        var left = Math.Clamp((int)Math.Floor(image.X * rendered.Width), 0, rendered.Width - 1);
+        var top = Math.Clamp((int)Math.Floor(image.Y * rendered.Height), 0, rendered.Height - 1);
+        var right = Math.Clamp((int)Math.Ceiling((image.X + image.Width) * rendered.Width), left + 1, rendered.Width);
+        var bottom = Math.Clamp((int)Math.Ceiling((image.Y + image.Height) * rendered.Height), top + 1, rendered.Height);
+        var width = right - left;
+        var height = bottom - top;
+        var crop = new byte[width * height * 4];
+        for (var row = 0; row < height; row++)
+            Buffer.BlockCopy(rendered.Pixels, (top + row) * rendered.Stride + left * 4, crop, row * width * 4, width * 4);
+        return PngEncoder.EncodeOpaque(new RenderedPage(crop, width, height, width * 4), 0);
     }
 
     private static bool ShouldUseOcr(IReadOnlyCollection<ExcelText> words)
