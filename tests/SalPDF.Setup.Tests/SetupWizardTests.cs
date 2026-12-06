@@ -277,6 +277,35 @@ public sealed class SetupWizardTests
         }
     }
 
+    [Fact]
+    public void VelopackSetup_GetsNoAppArguments()
+    {
+        // Velopack 1.2.161 hangs (a panic before logging) when app arguments follow "--" (velopack issue #1039).
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "The real installation only runs on Windows.");
+        if (!OperatingSystem.IsWindows()) return;
+        var arguments = WindowsSetupSystem.InstallArguments(@"C:\Users\me\AppData\Local\SalPDF");
+        Assert.Equal(["--silent", "--installto", @"C:\Users\me\AppData\Local\SalPDF"], arguments);
+        Assert.DoesNotContain("--", arguments);
+        Assert.True(WindowsSetupSystem.StepTimeout >= TimeSpan.FromMinutes(5));
+    }
+
+    [Fact]
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")] // skipped elsewhere (first line)
+    public async Task RunAsync_StopsAProgramThatDoesNotFinish()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "The real installation only runs on Windows.");
+        if (!OperatingSystem.IsWindows()) return;
+        var ct = TestContext.Current.CancellationToken;
+        var cmd = Path.Combine(Environment.SystemDirectory, "cmd.exe");
+        Assert.Equal(3, await WindowsSetupSystem.RunAsync(cmd, ["/d", "/c", "exit 3"], TimeSpan.FromMinutes(1), ct));
+
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var error = await Assert.ThrowsAsync<TimeoutException>(() =>
+            WindowsSetupSystem.RunAsync(cmd, ["/d", "/c", "ping -n 30 127.0.0.1 >nul"], TimeSpan.FromSeconds(1), ct));
+        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(15), $"took {clock.Elapsed}");
+        Assert.Contains("cmd.exe", error.Message, StringComparison.Ordinal);
+    }
+
     private static bool Visible(Window window, string name) =>
         window.GetVisualDescendants().OfType<Control>().FirstOrDefault(c => c.Name == name) is { } control
         && control.IsEffectivelyVisible;

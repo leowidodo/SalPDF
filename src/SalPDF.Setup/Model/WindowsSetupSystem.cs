@@ -27,8 +27,11 @@ public sealed partial class WindowsSetupSystem : ISetupSystem
     /// <summary>Velopack package id (packaging/pack.sh): the name of the uninstall entry and of the launcher.</summary>
     private const string PackId = "SalPDF";
 
-    /// <summary>Argument SalPDF.Desktop understands: the first start after installing exits at once.</summary>
-    private const string InstalledArgument = "--salpdf-installed";
+    /// <summary>
+    /// Longest wait for the Velopack Setup.exe or Update.exe. They normally finish within a minute; a hung one is stopped
+    /// so the wizard reports an error instead of waiting forever.
+    /// </summary>
+    internal static readonly TimeSpan StepTimeout = TimeSpan.FromMinutes(10);
 
     private const string PayloadName = "SalPDF.Setup.Payload";
 
@@ -138,7 +141,7 @@ public sealed partial class WindowsSetupSystem : ISetupSystem
         var updater = Path.Combine(install.Folder, "Update.exe");
         if (!File.Exists(updater)) return;
         Log($"uninstalling SalPDF {install.Version} from {install.Folder}");
-        var exit = await RunAsync(updater, ["--uninstall", "--silent"], cancellationToken).ConfigureAwait(false);
+        var exit = await RunAsync(updater, ["--uninstall", "--silent"], StepTimeout, cancellationToken).ConfigureAwait(false);
         if (exit != 0) throw new InvalidOperationException(string.Format(CultureInfo.CurrentCulture, SetupStrings.OldVersionRemoveFailed, exit));
     }
 
@@ -157,7 +160,7 @@ public sealed partial class WindowsSetupSystem : ISetupSystem
                 await payload.CopyToAsync(file, cancellationToken).ConfigureAwait(false);
             }
             Log($"installing SalPDF {Version} into {folder}");
-            var exit = await RunAsync(setup, ["--silent", "--installto", folder, "--", InstalledArgument], cancellationToken).ConfigureAwait(false);
+            var exit = await RunAsync(setup, InstallArguments(folder), StepTimeout, cancellationToken).ConfigureAwait(false);
             Log($"velopack setup exit {exit}");
             if (exit != 0) throw new InvalidOperationException(string.Format(CultureInfo.CurrentCulture, SetupStrings.InstallFailed, exit, LogPath));
         }
@@ -207,12 +210,34 @@ public sealed partial class WindowsSetupSystem : ISetupSystem
         catch (UnauthorizedAccessException) { }
     }
 
-    private static async Task<int> RunAsync(string program, IEnumerable<string> arguments, CancellationToken cancellationToken)
+    /// <summary>
+    /// Arguments for the Velopack Setup.exe. Nothing after "--": Velopack 1.2.161 panics before it logs anything when
+    /// app arguments follow "--" (velopack issue #1039) and then hangs without a window. A silent Setup.exe does not
+    /// start the app afterwards anyway; the wizard offers "Open SalPDF" itself.
+    /// </summary>
+    internal static string[] InstallArguments(string folder) => ["--silent", "--installto", folder];
+
+    /// <summary>Runs a program and returns its exit code; one still running after <paramref name="timeout"/> is stopped.</summary>
+    internal static async Task<int> RunAsync(string program, IEnumerable<string> arguments, TimeSpan timeout, CancellationToken cancellationToken)
     {
         var start = new ProcessStartInfo(program) { UseShellExecute = false, CreateNoWindow = true };
         foreach (var argument in arguments) start.ArgumentList.Add(argument);
         using var process = Process.Start(start) ?? throw new InvalidOperationException($"Cannot start {program}.");
-        await process.WaitForExitAsync(cancellationToken).ConfigureAwait(false);
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        limit.CancelAfter(timeout);
+        try
+        {
+            await process.WaitForExitAsync(limit.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+            try { process.Kill(entireProcessTree: true); }
+            catch (InvalidOperationException) { } // it has just exited
+            catch (Win32Exception) { }
+            cancellationToken.ThrowIfCancellationRequested();
+            throw new TimeoutException(string.Format(CultureInfo.CurrentCulture, SetupStrings.StepTimedOut,
+                Path.GetFileName(program), (int)timeout.TotalMinutes));
+        }
         return process.ExitCode;
     }
 

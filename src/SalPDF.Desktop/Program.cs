@@ -15,9 +15,6 @@ internal static class Program
     /// <summary>Public repository: source offer (AGPL-3.0) and update feed (GitHub Releases).</summary>
     internal static readonly Uri RepositoryUrl = new("https://github.com/leowidodo/SalPDF");
 
-    /// <summary>Passed by the setup wizard (SalPDF.Setup) to the first start after installing: exit at once.</summary>
-    internal const string SetupInstalledArgument = "--salpdf-installed";
-
     [STAThread]
     public static void Main(string[] args)
     {
@@ -25,8 +22,6 @@ internal static class Program
         var velopack = VelopackApp.Build();
         if (OperatingSystem.IsWindows()) AddWindowsHooks(velopack);
         velopack.Run();
-        // Velopack starts the app after installing; the setup wizard asks it not to and offers "Open SalPDF" itself.
-        if (args.Contains(SetupInstalledArgument, StringComparer.Ordinal)) return;
         // "SalPDF extract-text …": a command for scripts, without the window or the single-instance hand-over.
         if (CommandLine.IsCommand(args))
         {

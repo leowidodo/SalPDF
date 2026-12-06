@@ -45,6 +45,7 @@
   <data name="LegacyElevationRefused" xml:space="preserve"><value>SalPDF 0.28 tidak dihapus karena izin administrator tidak diberikan. Klik Coba lagi lalu izinkan, atau hapus SalPDF 0.28 dulu di Pengaturan &gt; Aplikasi.</value></data>
   <data name="LegacyRemoveFailed" xml:space="preserve"><value>SalPDF 0.28 gagal dihapus (kesalahan Windows Installer {0}). Hapus lewat Pengaturan &gt; Aplikasi, lalu coba lagi.</value></data>
   <data name="OldVersionRemoveFailed" xml:space="preserve"><value>SalPDF versi lama gagal dihapus (kesalahan {0}).</value></data>
+  <data name="StepTimedOut" xml:space="preserve"><value>{0} tidak selesai dalam {1} menit dan dihentikan. Tidak ada yang diubah; silakan coba lagi.</value></data>
   <data name="InstallFailed" xml:space="preserve"><value>Instalasi berhenti dengan kesalahan {0}. Rincian: {1}</value></data>
   <data name="PayloadMissing" xml:space="preserve"><value>File instalasi ini tidak lengkap. Unduh ulang dari halaman rilis SalPDF.</value></data>
   <data name="SlideReadTitle" xml:space="preserve"><value>Baca dengan nyaman</value></data>

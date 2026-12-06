@@ -45,6 +45,7 @@
   <data name="LegacyElevationRefused" xml:space="preserve"><value>SalPDF 0.28 was not removed because administrator permission was not given. Click Try again and allow it, or uninstall SalPDF 0.28 in Settings &gt; Apps first.</value></data>
   <data name="LegacyRemoveFailed" xml:space="preserve"><value>SalPDF 0.28 could not be removed (Windows Installer error {0}). Uninstall it in Settings &gt; Apps, then try again.</value></data>
   <data name="OldVersionRemoveFailed" xml:space="preserve"><value>The older SalPDF could not be removed (error {0}).</value></data>
+  <data name="StepTimedOut" xml:space="preserve"><value>{0} did not finish within {1} minutes and was stopped. Nothing was changed; please try again.</value></data>
   <data name="InstallFailed" xml:space="preserve"><value>Installation stopped with error {0}. Details: {1}</value></data>
   <data name="PayloadMissing" xml:space="preserve"><value>This setup file is incomplete. Download it again from the SalPDF releases page.</value></data>
   <data name="SlideReadTitle" xml:space="preserve"><value>Read comfortably</value></data>
