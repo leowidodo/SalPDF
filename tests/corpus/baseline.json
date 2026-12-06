@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "toolchain": {
-    "conversion": "exact-0.28; openxml 3.5.1; pdfpig 0.1.12; pdfsharp 6.2.4; rules 3",
+    "conversion": "exact-0.28; openxml 3.5.1; pdfpig 0.1.12; pdfsharp 6.2.4; rules 4",
     "engine": "mupdf 1.28.7",
     "runtime": "10.0",
     "scoring": "2",

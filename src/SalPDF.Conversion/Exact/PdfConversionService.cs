@@ -42,7 +42,7 @@ internal sealed partial class PdfConversionService
     }
 
     public void ConvertToWord(IReadOnlyList<PageReference> pages, string destination) =>
-        WriteSafely(destination, path => WithConversionPages(pages, layout => CreateWordDocument(layout, path),
+        WriteSafely(destination, path => WithConversionPages(pages, layout => CreateWordDocument(layout, path, Rules.WordTextFits, Rules.WordReadingOrder),
             true, ConversionTarget.Word));
 
     public void ConvertToPowerPoint(IReadOnlyList<PageReference> pages, string destination) =>
@@ -97,12 +97,22 @@ internal sealed partial class PdfConversionService
                     layouts.Add(slidePage);
                     continue;
                 }
+                var letterOrder = new Dictionary<UglyToad.PdfPig.Content.Letter, int>(ReferenceEqualityComparer.Instance);
+                for (var index = 0; index < page.Letters.Count; index++) letterOrder.TryAdd(page.Letters[index], index);
                 var extractedPdfWords = words
-                    .Select(word => CreateConversionText(word, page.Width, page.Height)).ToList();
+                    // Order: where the PDF writes the word (its first letter in the content stream), the PDF's reading
+                    // order (rule WordReadingOrder). PdfPig returns the words themselves sorted top to bottom.
+                    .Select(word => CreateConversionText(word, page.Width, page.Height) with
+                    {
+                        Order = word.Letters.Select(letter => letterOrder.GetValueOrDefault(letter, int.MaxValue))
+                            .DefaultIfEmpty(int.MaxValue).Min()
+                    }).ToList();
                 // General documents omit very small decorative glyphs, while Word-originated
                 // forms need every label and sequence number (for example 11-20) to remain
                 // editable. Keep the unfiltered collection until form classification below.
-                var pdfWords = extractedPdfWords.Where(IsFlowingText).ToList();
+                // Rule WordBottomText: text in the last strip of the page stays (on a slide that is content, not a footer).
+                var keepBottomText = target == ConversionTarget.Word && Rules.WordBottomText;
+                var pdfWords = extractedPdfWords.Where(word => IsFlowingText(word, keepBottomText)).ToList();
                 var rendered = _renderer.Render(new PageReference(snapshot, pageIndex), 1800);
                 var edits = pageIndex < storedEdits.Count ? storedEdits[pageIndex] : null;
                 var hasHighResolutionPageScan = extractedPdfWords.Count == 0 &&
@@ -291,8 +301,14 @@ internal sealed partial class PdfConversionService
                 var textCarrierImages = target == ConversionTarget.Word
                     ? extractedImages.Where(image => IsTextCarrierImage(image, pdfWords)).ToArray()
                     : [];
+                // Rule WordPageBackdrop: a picture covering the page is a backdrop. It stays in the page background and
+                // does not swallow the pictures painted over it (as a parent crop would), nor the drawings beside them.
+                var backdrops = target == ConversionTarget.Word && Rules.WordPageBackdrop
+                    ? extractedImages.Where(IsPageBackdrop).ToArray()
+                    : [];
                 var sourceImages = RemoveNestedImages(
-                    extractedImages.Where(image => !textCarrierImages.Contains(image))).ToList();
+                    extractedImages.Where(image => !textCarrierImages.Contains(image) && !backdrops.Contains(image)))
+                    .Concat(backdrops).ToList();
                 if (usedOcr)
                 {
                     var rasterImageSource = rasterTables.Count > 0
@@ -323,7 +339,7 @@ internal sealed partial class PdfConversionService
                         target is ConversionTarget.Word or ConversionTarget.PowerPoint)
                     .Where(region => !tables.Any(table => RectanglesOverlap(region.X, region.Y,
                         region.Width, region.Height, table.X, table.Y, table.Width, table.Height)))
-                    .Where(region => !sourceImages.Concat(extractedImages).Any(image => RectanglesOverlap(region.X, region.Y,
+                    .Where(region => !sourceImages.Concat(extractedImages).Except(backdrops).Any(image => RectanglesOverlap(region.X, region.Y,
                         region.Width, region.Height, image.X, image.Y, image.Width, image.Height)))
                     // A PDF path may describe a large white/text knockout area. Promoting
                     // such a region to a foreground Word picture hides the editable text.
@@ -404,6 +420,12 @@ internal sealed partial class PdfConversionService
                             TextBoxCoversRule(ruleLines, backgroundSource, word, page.Width, page.Height)
                         ? word with { KnockoutBackground = false }
                         : word).ToList();
+                // Rule WordInkErase: the glyphs leave the background cleanly, so no text box needs a white fill to hide
+                // them (a white box under white text on a dark banner made that text invisible).
+                var inkErase = target == ConversionTarget.Word && !usedOcr && !isEditableFormPage && Rules.WordInkErase;
+                if (inkErase)
+                    sourceWords = sourceWords.Select(word => word.KnockoutBackground ? word with { KnockoutBackground = false } : word)
+                        .ToList();
                 var extraction = RemoveTextFromBackground(backgroundSource, sourceWords,
                     (isEditableFormPage
                         ? formCleanText
@@ -419,7 +441,7 @@ internal sealed partial class PdfConversionService
                     // editable Word text. Keep the wider PowerPoint margin, and use the same
                     // conservative cleanup margin for native and OCR Word text.
                     isEditableFormPage ? 4 : 28,
-                    target != ConversionTarget.PowerPoint, ruleLines);
+                    target != ConversionTarget.PowerPoint, ruleLines, inkErase);
                 layouts.Add(new ConversionPage(page.Width, page.Height,
                     target is ConversionTarget.Word or ConversionTarget.PowerPoint ? extraction.BackgroundPng : [],
                     target == ConversionTarget.PowerPoint ? extraction.CompositeBackgroundPng : [],
@@ -475,7 +497,7 @@ internal sealed partial class PdfConversionService
         return Math.Max(directCoverage, rotatedCoverage) >= 0.80 && pixelCount >= 8_000_000;
     }
 
-    private static void CreateWordDocument(IReadOnlyList<ConversionPage> pages, string path)
+    private static void CreateWordDocument(IReadOnlyList<ConversionPage> pages, string path, bool fitText, bool readingOrder)
     {
         using var document = WordprocessingDocument.Create(path, WordprocessingDocumentType.Document);
         var mainPart = document.AddMainDocumentPart();
@@ -501,7 +523,7 @@ internal sealed partial class PdfConversionService
                 pageParagraphs[0].Append(new W.Run(CreateWordImage(mainPart.GetIdOfPart(selectablePart),
                     (uint)(10_000 + pageIndex * 1_000 + pageParagraphs[0].ChildElements.Count), pageImage, page)));
             }
-            pageParagraphs.AddRange(CreateWordTextOverlay(page, (pageIndex + 1) * 100_000));
+            pageParagraphs.AddRange(CreateWordTextOverlay(page, (pageIndex + 1) * 100_000, fitText, readingOrder));
             var section = CreateWordSection(page);
             if (pageIndex < pages.Count - 1)
                 pageParagraphs[^1].ParagraphProperties!.Append(section);
@@ -511,14 +533,38 @@ internal sealed partial class PdfConversionService
         mainPart.Document.Save();
     }
 
-    private static IReadOnlyList<W.Paragraph> CreateWordTextOverlay(ConversionPage page, int firstShapeId)
+    private static IReadOnlyList<W.Paragraph> CreateWordTextOverlay(ConversionPage page, int firstShapeId, bool fitText,
+        bool readingOrder = false)
     {
         var paragraph = new W.Paragraph(new W.ParagraphProperties(
             new W.SpacingBetweenLines { Before = "0", After = "0", Line = "1", LineRule = W.LineSpacingRuleValues.Exact }));
-        foreach (var (line, index) in CreateConversionLines(page.Text).Select((line, index) => (line, index)))
-            paragraph.Append(CreateWordTextBox(line, page, firstShapeId + index, page.IsEditableFormLayout));
-        for (var tableIndex = 0; tableIndex < page.Tables.Count; tableIndex++)
-            paragraph.Append(CreateWordTableBox(page.Tables[tableIndex], page, firstShapeId + 50_000 + tableIndex));
+        var lines = CreateConversionLines(page.Text);
+        if (!readingOrder)
+        {
+            foreach (var (line, index) in lines.Select((line, index) => (line, index)))
+                paragraph.Append(CreateWordTextBox(line, page, firstShapeId + index, page.IsEditableFormLayout, fitText));
+            for (var tableIndex = 0; tableIndex < page.Tables.Count; tableIndex++)
+                paragraph.Append(CreateWordTableBox(page.Tables[tableIndex], page, firstShapeId + 50_000 + tableIndex));
+        }
+        else
+        {
+            // Rule WordReadingOrder: text boxes and tables follow the order in which the PDF writes its text, so
+            // selecting all text or a screen reader reads it as the document does instead of strictly top to bottom.
+            // (Splitting lines at wide gaps as well made more boxes than the text has blocks; it is not done.)
+            var items = lines
+                .Select(line => (Order: line.Words.Min(word => word.Order), line.Y, Line: (ConversionLine?)line, Table: (ConversionTable?)null))
+                .Concat(page.Tables.Select(table => (
+                    Order: table.Cells.SelectMany(cell => cell.Text).Select(word => word.Order).DefaultIfEmpty(int.MaxValue).Min(),
+                    table.Y, Line: (ConversionLine?)null, Table: (ConversionTable?)table)))
+                .OrderBy(item => item.Order).ThenBy(item => item.Y)
+                .ToArray();
+            var lineIndex = 0;
+            var tableIndex = 0;
+            foreach (var item in items)
+                paragraph.Append(item.Table is { } table
+                    ? CreateWordTableBox(table, page, firstShapeId + 50_000 + tableIndex++)
+                    : CreateWordTextBox(item.Line!, page, firstShapeId + lineIndex++, page.IsEditableFormLayout, fitText));
+        }
         foreach (var (field, index) in page.FormFields.Select((field, index) => (field, index)))
             paragraph.Append(CreateWordFormField(field, page, firstShapeId + 100_000 + index));
         return [paragraph];
@@ -731,9 +777,16 @@ internal sealed partial class PdfConversionService
     }
 
     private static W.Run CreateWordTextBox(ConversionLine line, ConversionPage page, int shapeId,
-        bool compactVerticalLayout = false)
+        bool compactVerticalLayout = false, bool fitText = false)
     {
         line = NormalizeWordLineFonts(line, page.Width);
+        // Rule WordTextFits: a font name without a letter is a PDF alias ("5"), not an installed font.
+        if (fitText)
+            line = line with
+            {
+                Words = line.Words.Select(word => word.FontFamily.Any(char.IsLetter) ? word : word with { FontFamily = "Arial" })
+                    .ToArray()
+            };
         var left = line.Words.Min(word => word.X) * page.Width;
         var top = line.Y * page.Height;
         var right = line.Words.Max(word => word.X + word.Width) * page.Width;
@@ -757,10 +810,14 @@ internal sealed partial class PdfConversionService
                     Position = PointsToTwips(current.X * page.Width - left) });
         }
         if (tabStops.ChildElements.Count > 0) properties.Append(tabStops);
+        // Word does not show a line of a text box that does not fit in it completely. The exact line height rounded to
+        // whole twips could be a fraction of a point taller than the box, and the whole line then disappeared.
+        // Rule WordTextFits: the line is rounded down, so it never exceeds the box.
+        var lineTwips = fitText ? (int)Math.Floor(lineHeight * 20) : PointsToTwips(lineHeight);
         properties.Append(new W.SpacingBetweenLines
         {
             Before = "0", After = "0",
-            Line = PointsToTwips(lineHeight).ToString(), LineRule = W.LineSpacingRuleValues.Exact
+            Line = lineTwips.ToString(CultureInfo.InvariantCulture), LineRule = W.LineSpacingRuleValues.Exact
         });
         var textParagraph = new W.Paragraph(properties);
         for (var index = 0; index < line.Words.Count; index++)
@@ -1263,9 +1320,13 @@ internal sealed partial class PdfConversionService
         }).OrderBy(line => line.Y).ToArray();
     }
 
-    private static bool IsFlowingText(ConversionText text)
+    private static bool IsFlowingText(ConversionText text) => IsFlowingText(text, false);
+
+    /// <param name="keepBottomText">Keep text in the bottom 5.5 % of the page (rule WordBottomText); 0.28 left it out as
+    /// a footer, which lost the content at the bottom of slides. Text beyond the page edge still goes.</param>
+    private static bool IsFlowingText(ConversionText text, bool keepBottomText)
     {
-        if (text.Y + text.Height > 0.945 || text.FontSize <= 4.1) return false;
+        if (text.Y + text.Height > (keepBottomText ? 1.005 : 0.945) || text.FontSize <= 4.1) return false;
         var leaderSuffix = text.Text.TrimStart('.');
         var isLeaderWithPageNumber = text.Text.StartsWith('.') && leaderSuffix.Length > 0 &&
             leaderSuffix.All(char.IsLetterOrDigit);
@@ -1687,6 +1748,10 @@ internal sealed partial class PdfConversionService
         return (Math.Max(0, left - padding), Math.Max(0, top - padding),
             Math.Min(width, right + padding), Math.Min(height, bottom + padding));
     }
+
+    /// <summary>A picture that covers (nearly) the whole page: a background photo or texture (rule WordPageBackdrop).</summary>
+    private static bool IsPageBackdrop(ConversionImage image) =>
+        image.Width >= 0.9 && image.Height >= 0.9 || image.Width * image.Height >= 0.75;
 
     private static IEnumerable<ConversionImage> RemoveNestedImages(IEnumerable<ConversionImage> images)
     {
@@ -2928,7 +2993,7 @@ internal sealed partial class PdfConversionService
         IEnumerable<ConversionText> regionsToErase, IEnumerable<ConversionImage> imagesToErase,
         IEnumerable<ConversionRegion> graphicRegions, IEnumerable<ConversionRegion> tableRegions,
         IEnumerable<ConversionTable> lineProtectionTables, int textErasePadding, bool combineNearbyTextRegions,
-        bool[]? ruleLines = null)
+        bool[]? ruleLines = null, bool inkErase = false)
     {
         var pixels = rendered.Pixels.ToArray();
         var protectedLines = BuildLineProtectionMask(rendered, lineProtectionTables);
@@ -2962,7 +3027,11 @@ internal sealed partial class PdfConversionService
             if (cluster.Count > 0) regions.Add(CreateEraseRegion(cluster));
         }
         foreach (var text in regions)
+        {
+            // Rule WordInkErase: only the glyphs go, and what was behind them is filled in from around them.
+            if (inkErase && EraseInk(text, textErasePadding)) continue;
             Erase(text.X, text.Y, text.Width, text.Height, textErasePadding, ruleLines);
+        }
         foreach (var table in tableRegions)
             Erase(table.X, table.Y, table.Width, table.Height, 3);
 
@@ -2972,7 +3041,8 @@ internal sealed partial class PdfConversionService
         var compositeBackground = PngEncoder.EncodeOpaque(
             new RenderedPage(pixels.ToArray(), rendered.Width, rendered.Height, rendered.Stride), 0);
         foreach (var image in imagesToErase)
-            Erase(image.X, image.Y, image.Width, image.Height, 2);
+            if (inkErase) Fill(image.X, image.Y, image.Width, image.Height, 2);
+            else Erase(image.X, image.Y, image.Width, image.Height, 2);
 
         var graphics = new List<ConversionImage>();
         var orderedGraphicRegions = graphicRegions
@@ -3009,11 +3079,45 @@ internal sealed partial class PdfConversionService
             }
             graphics.Add(new ConversionImage(PngEncoder.Encode(new RenderedPage(crop, width, height, width * 4), 0),
                 region.X, region.Y, region.Width, region.Height, region.IsForegroundObject));
-            Erase(region.X, region.Y, region.Width, region.Height, 1);
+            if (inkErase) Fill(region.X, region.Y, region.Width, region.Height, 1);
+            else Erase(region.X, region.Y, region.Width, region.Height, 1);
         }
         return new BackgroundExtraction(
             PngEncoder.Encode(new RenderedPage(pixels, rendered.Width, rendered.Height, rendered.Stride), 0),
             compositeBackground, graphics);
+
+        (int Left, int Top, int Right, int Bottom) Pixels(double x, double y, double width, double height, int padding) =>
+            (Math.Clamp((int)Math.Floor(x * rendered.Width) - padding, 0, rendered.Width - 1),
+             Math.Clamp((int)Math.Floor(y * rendered.Height) - padding, 0, rendered.Height - 1),
+             Math.Clamp((int)Math.Ceiling((x + width) * rendered.Width) + padding, 1, rendered.Width),
+             Math.Clamp((int)Math.Ceiling((y + height) * rendered.Height) + padding, 1, rendered.Height));
+
+        void Fill(double x, double y, double width, double height, int padding)
+        {
+            var (left, top, right, bottom) = Pixels(x, y, width, height, padding);
+            BackgroundFill.FillRectangle(pixels, rendered.Width, rendered.Height, rendered.Stride, left, top, right, bottom,
+                protectedLines);
+        }
+
+        bool EraseInk(ConversionText region, int padding)
+        {
+            var (left, top, right, bottom) = Pixels(region.X, region.Y, region.Width, region.Height, padding);
+            var inks = new List<BackgroundFill.Ink>();
+            foreach (var word in words)
+            {
+                if (!RectanglesOverlap(region.X, region.Y, region.Width, region.Height, word.X, word.Y, word.Width, word.Height) ||
+                    word.ColorHex.Length != 6 ||
+                    !int.TryParse(word.ColorHex, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var rgb))
+                    continue;
+                var (l, t, r, b) = Pixels(word.X, word.Y, word.Width, word.Height, 0);
+                // PDF glyph boxes are not exact: accents, descenders and overhangs reach a little beyond them.
+                var margin = Math.Max(3, (int)Math.Round((b - t) * 0.35));
+                inks.Add(new BackgroundFill.Ink(l - margin, t - margin, r + margin, b + margin,
+                    (byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb));
+            }
+            return BackgroundFill.EraseInk(pixels, rendered.Width, rendered.Height, rendered.Stride, left, top, right, bottom,
+                inks, protectedLines, ruleLines);
+        }
 
         void Erase(double x, double y, double width, double height, int erasePadding, bool[]? keep = null)
         {
@@ -3227,5 +3331,9 @@ internal sealed partial class PdfConversionService
         IReadOnlyList<ConversionImage> Graphics);
     private sealed record ConversionText(string Text, double X, double Y, double Width, double Height,
         string FontFamily, double FontSize, bool Bold, bool Italic, string ColorHex,
-        bool KnockoutBackground = false, double? Baseline = null);
+        bool KnockoutBackground = false, double? Baseline = null)
+    {
+        /// <summary>Position of the word in the PDF's content (its reading order); text without one sorts last.</summary>
+        public int Order { get; init; } = int.MaxValue;
+    }
 }

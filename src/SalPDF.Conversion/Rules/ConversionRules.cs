@@ -34,6 +34,26 @@ public sealed record ConversionRules
     /// picture per thing.</summary>
     public bool WordSplitPictures { get; init; }
 
+    /// <summary>Word: every text line fits in its text box (Word hides a line that is taller than its box), and a font name
+    /// without a letter (a PDF alias such as "5") becomes Arial.</summary>
+    public bool WordTextFits { get; init; }
+
+    /// <summary>Word: a picture covering the page (a background photo) stays in the page background without swallowing the
+    /// logos, icons and drawings on top of it, so those still become separate pictures.</summary>
+    public bool WordPageBackdrop { get; init; }
+
+    /// <summary>Word: removing text and pictures from the page background takes only their pixels and fills them in from
+    /// around them, instead of erasing rectangles with one colour (white blocks on banners, arrows and photos).</summary>
+    public bool WordInkErase { get; init; }
+
+    /// <summary>Word: text in the bottom 5.5 % of the page is kept as editable text; 0.28 left it out as a footer, which
+    /// lost the content at the bottom of slides.</summary>
+    public bool WordBottomText { get; init; }
+
+    /// <summary>Word: text boxes and tables follow the PDF's reading order (the order it writes its text) instead of
+    /// strictly top to bottom.</summary>
+    public bool WordReadingOrder { get; init; }
+
     /// <summary>Every rule off: the conversion as ported from 0.28.</summary>
     public static ConversionRules None { get; } = new();
 
@@ -94,6 +114,11 @@ public sealed record ConversionRules
                 nameof(WordFormCleanText) => rules with { WordFormCleanText = on },
                 nameof(WordFormSeparateGraphics) => rules with { WordFormSeparateGraphics = on },
                 nameof(WordSplitPictures) => rules with { WordSplitPictures = on },
+                nameof(WordTextFits) => rules with { WordTextFits = on },
+                nameof(WordPageBackdrop) => rules with { WordPageBackdrop = on },
+                nameof(WordInkErase) => rules with { WordInkErase = on },
+                nameof(WordBottomText) => rules with { WordBottomText = on },
+                nameof(WordReadingOrder) => rules with { WordReadingOrder = on },
                 _ => throw new FormatException($"rules.json: unknown rule '{rule.Name}'."),
             };
         }

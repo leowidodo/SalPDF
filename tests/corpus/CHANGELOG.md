@@ -45,3 +45,11 @@ Contoh (bukan entri):
   skor. Bukti: corpus publik docx sama persis (60 dokumen, tidak ada yang naik atau turun); corpus privat (dokumen nyata
   pengguna, formulir) naik di `rules`, `objects`, `layout` dan komposit, tidak ada yang turun. Pembanding font sekarang
   menilai teks lebih dari 3.000 karakter per blok (sebelumnya gagal); skor dokumen yang lebih pendek tidak berubah.
+- 2026-12-06 — `conversion` mencatat `rules 4`: aturan Word baru `WordTextFits` (baris teks tidak lebih tinggi dari kotaknya;
+  Word menyembunyikan baris yang tidak muat, dan nama font tanpa huruf seperti "5" menjadi Arial), `WordPageBackdrop`
+  (foto selebar halaman tidak lagi menelan logo/ikon di atasnya), `WordInkErase` (teks dan gambar dihapus dari latar per
+  piksel dan diisi dari sekitarnya, tanpa blok putih), `WordBottomText` (teks di 5,5 % bawah halaman tidak dibuang) dan
+  `WordReadingOrder` (kotak teks dan tabel mengikuti urutan teks di PDF), semua aktif di profil `default`. Hanya entri
+  toolchain itu yang diganti, tanpa skor. Bukti benchmark docx (aturan mati → hidup): corpus publik tidak ada dokumen ×
+  metrik yang turun; komposit `invoice` 0,626 → 0,846, `table` 0,787 → 0,856, kategori lain sama. Corpus privat juga
+  tidak ada yang turun (laporan pengguna: teks hilang, gambar tidak bisa dipilih, blok putih).

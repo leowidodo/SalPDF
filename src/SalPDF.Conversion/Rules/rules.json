@@ -1,17 +1,23 @@
 {
-  "version": 3,
+  "version": 4,
   "rules": {
     "WordKeepRuleLines": "Word: thin table borders and rules stay whole in the page background when the text next to them is erased, and white text boxes never cover them.",
     "WordSeparateGraphics": "Word: logos, icons and pictures that do not overlap text become separate, selectable pictures instead of part of the page background.",
     "WordSolidHairlines": "Word: thin lines of the page background become at least two pixels wide and solid, so they do not look faint or broken at 100 % zoom.",
     "WordFormCleanText": "Word forms: text is erased from the background including descenders, keeping the form's lines whole.",
     "WordFormSeparateGraphics": "Word forms: pictures away from the text (a letterhead logo) become separate, selectable pictures.",
-    "WordSplitPictures": "Word: a separate picture with several parts split by a blank gap (a logo beside a name) becomes one picture per part."
+    "WordSplitPictures": "Word: a separate picture with several parts split by a blank gap (a logo beside a name) becomes one picture per part.",
+    "WordTextFits": "Word: every text line fits in its text box (Word hides a line taller than its box), and a font name without a letter (a PDF alias such as \"5\") becomes Arial.",
+    "WordPageBackdrop": "Word: a picture covering the page (a background photo) stays in the background without swallowing the logos, icons and drawings on top of it; those become separate pictures.",
+    "WordInkErase": "Word: text and pictures leave the page background by their own pixels, filled in from around them, instead of as rectangles of one colour (white blocks on banners, arrows and photos).",
+    "WordBottomText": "Word: text in the bottom 5.5 % of the page stays editable text; 0.28 left it out as a footer, which lost the content at the bottom of slides.",
+    "WordReadingOrder": "Word: text boxes and tables follow the PDF's reading order (the order it writes its text) instead of strictly top to bottom."
   },
   "profiles": {
     "default": {
       "WordKeepRuleLines": true, "WordSeparateGraphics": true,
-      "WordSolidHairlines": true, "WordFormCleanText": true, "WordFormSeparateGraphics": true, "WordSplitPictures": true
+      "WordSolidHairlines": true, "WordFormCleanText": true, "WordFormSeparateGraphics": true, "WordSplitPictures": true,
+      "WordTextFits": true, "WordPageBackdrop": true, "WordInkErase": true, "WordBottomText": true, "WordReadingOrder": true
     },
     "invoice": {},
     "letter": {},
