@@ -367,4 +367,38 @@
   <data name="TextFiles" xml:space="preserve"><value>Text files</value></data>
   <data name="StatusExtractingText" xml:space="preserve"><value>Extracting text…</value></data>
   <data name="StatusExtractedText" xml:space="preserve"><value>{0}: {1} page(s), {2} read with OCR, {3} table(s), {4} key–value pair(s)</value></data>
+  <data name="EnhanceScan" xml:space="preserve"><value>Enhance scan</value></data>
+  <data name="EnhanceScanTip" xml:space="preserve"><value>Clean up scanned pages for reading and OCR: white paper, no specks or colour stains, sharper and straighter text</value></data>
+  <data name="EnhanceScanTitle" xml:space="preserve"><value>Enhance scanned pages</value></data>
+  <data name="EnhanceScanAccept" xml:space="preserve"><value>Enhance</value></data>
+  <data name="EnhanceScanSuffix" xml:space="preserve"><value>enhanced</value></data>
+  <data name="EnhancePreviewCaption" xml:space="preserve"><value>Preview of page {0}</value></data>
+  <data name="EnhancePresetLabel" xml:space="preserve"><value>Result</value></data>
+  <data name="EnhancePresetText" xml:space="preserve"><value>Text document (black and white)</value></data>
+  <data name="EnhancePresetTextHint" xml:space="preserve"><value>Clearest text and smallest file; the best for OCR</value></data>
+  <data name="EnhancePresetGray" xml:space="preserve"><value>Grayscale</value></data>
+  <data name="EnhancePresetGrayHint" xml:space="preserve"><value>Keeps photos and shading; removes colour stains</value></data>
+  <data name="EnhancePresetColor" xml:space="preserve"><value>Colour</value></data>
+  <data name="EnhancePresetColorHint" xml:space="preserve"><value>Keeps stamps, logos and signatures in colour</value></data>
+  <data name="EnhancePresetCustom" xml:space="preserve"><value>Custom</value></data>
+  <data name="EnhanceFiltersLabel" xml:space="preserve"><value>Filters</value></data>
+  <data name="EnhanceColorLabel" xml:space="preserve"><value>Colours</value></data>
+  <data name="EnhanceModeBlackWhite" xml:space="preserve"><value>Black and white</value></data>
+  <data name="EnhanceModeGray" xml:space="preserve"><value>Grayscale</value></data>
+  <data name="EnhanceModeColor" xml:space="preserve"><value>Colour</value></data>
+  <data name="EnhanceContrastLabel" xml:space="preserve"><value>Contrast</value></data>
+  <data name="EnhanceContrastOff" xml:space="preserve"><value>Unchanged</value></data>
+  <data name="EnhanceContrastNormal" xml:space="preserve"><value>Normal</value></data>
+  <data name="EnhanceContrastStrong" xml:space="preserve"><value>Strong (faint text)</value></data>
+  <data name="EnhanceCleanBackground" xml:space="preserve"><value>White paper (removes yellowing, shadows and colour noise)</value></data>
+  <data name="EnhanceDespeckle" xml:space="preserve"><value>Remove dust and specks</value></data>
+  <data name="EnhanceSharpen" xml:space="preserve"><value>Sharpen text</value></data>
+  <data name="EnhanceDeskew" xml:space="preserve"><value>Straighten slanted pages</value></data>
+  <data name="EnhanceResolutionLabel" xml:space="preserve"><value>Resolution</value></data>
+  <data name="EnhanceResolutionRecommended" xml:space="preserve"><value>300 dpi (best)</value></data>
+  <data name="EnhanceOpenWhenDone" xml:space="preserve"><value>Open the result when done</value></data>
+  <data name="EnhanceShowOriginal" xml:space="preserve"><value>Original</value></data>
+  <data name="EnhanceOcrHint" xml:space="preserve"><value>The result is saved as a new PDF; the open document does not change. Afterwards, Edit text and Extract text read it with OCR.</value></data>
+  <data name="StatusEnhancingScan" xml:space="preserve"><value>Enhancing scanned pages…</value></data>
+  <data name="StatusEnhancedScan" xml:space="preserve"><value>Enhanced {0} page(s): {1}</value></data>
 </root>

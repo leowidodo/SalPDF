@@ -367,4 +367,38 @@
   <data name="TextFiles" xml:space="preserve"><value>File teks</value></data>
   <data name="StatusExtractingText" xml:space="preserve"><value>Mengekstrak teks…</value></data>
   <data name="StatusExtractedText" xml:space="preserve"><value>{0}: {1} halaman, {2} dibaca dengan OCR, {3} tabel, {4} pasangan kunci–nilai</value></data>
+  <data name="EnhanceScan" xml:space="preserve"><value>Perbaiki scan</value></data>
+  <data name="EnhanceScanTip" xml:space="preserve"><value>Rapikan halaman hasil scan agar mudah dibaca dan di-OCR: kertas putih, tanpa bintik dan noda warna, teks lebih tajam dan lurus</value></data>
+  <data name="EnhanceScanTitle" xml:space="preserve"><value>Perbaiki halaman hasil scan</value></data>
+  <data name="EnhanceScanAccept" xml:space="preserve"><value>Perbaiki</value></data>
+  <data name="EnhanceScanSuffix" xml:space="preserve"><value>diperbaiki</value></data>
+  <data name="EnhancePreviewCaption" xml:space="preserve"><value>Pratinjau halaman {0}</value></data>
+  <data name="EnhancePresetLabel" xml:space="preserve"><value>Hasil</value></data>
+  <data name="EnhancePresetText" xml:space="preserve"><value>Dokumen teks (hitam putih)</value></data>
+  <data name="EnhancePresetTextHint" xml:space="preserve"><value>Teks paling jelas dan file paling kecil; terbaik untuk OCR</value></data>
+  <data name="EnhancePresetGray" xml:space="preserve"><value>Skala abu-abu</value></data>
+  <data name="EnhancePresetGrayHint" xml:space="preserve"><value>Foto dan bayangan tetap ada; noda warna dihilangkan</value></data>
+  <data name="EnhancePresetColor" xml:space="preserve"><value>Berwarna</value></data>
+  <data name="EnhancePresetColorHint" xml:space="preserve"><value>Stempel, logo, dan tanda tangan tetap berwarna</value></data>
+  <data name="EnhancePresetCustom" xml:space="preserve"><value>Kustom</value></data>
+  <data name="EnhanceFiltersLabel" xml:space="preserve"><value>Filter</value></data>
+  <data name="EnhanceColorLabel" xml:space="preserve"><value>Warna</value></data>
+  <data name="EnhanceModeBlackWhite" xml:space="preserve"><value>Hitam putih</value></data>
+  <data name="EnhanceModeGray" xml:space="preserve"><value>Skala abu-abu</value></data>
+  <data name="EnhanceModeColor" xml:space="preserve"><value>Berwarna</value></data>
+  <data name="EnhanceContrastLabel" xml:space="preserve"><value>Kontras</value></data>
+  <data name="EnhanceContrastOff" xml:space="preserve"><value>Tidak diubah</value></data>
+  <data name="EnhanceContrastNormal" xml:space="preserve"><value>Normal</value></data>
+  <data name="EnhanceContrastStrong" xml:space="preserve"><value>Kuat (teks pudar)</value></data>
+  <data name="EnhanceCleanBackground" xml:space="preserve"><value>Kertas putih (hilangkan kuning, bayangan, dan noise warna)</value></data>
+  <data name="EnhanceDespeckle" xml:space="preserve"><value>Hilangkan debu dan bintik</value></data>
+  <data name="EnhanceSharpen" xml:space="preserve"><value>Pertajam teks</value></data>
+  <data name="EnhanceDeskew" xml:space="preserve"><value>Luruskan halaman yang miring</value></data>
+  <data name="EnhanceResolutionLabel" xml:space="preserve"><value>Resolusi</value></data>
+  <data name="EnhanceResolutionRecommended" xml:space="preserve"><value>300 dpi (terbaik)</value></data>
+  <data name="EnhanceOpenWhenDone" xml:space="preserve"><value>Buka hasilnya setelah selesai</value></data>
+  <data name="EnhanceShowOriginal" xml:space="preserve"><value>Asli</value></data>
+  <data name="EnhanceOcrHint" xml:space="preserve"><value>Hasil disimpan sebagai PDF baru; dokumen yang terbuka tidak berubah. Setelah itu, Edit teks dan Ekstrak teks membacanya dengan OCR.</value></data>
+  <data name="StatusEnhancingScan" xml:space="preserve"><value>Memperbaiki halaman hasil scan…</value></data>
+  <data name="StatusEnhancedScan" xml:space="preserve"><value>{0} halaman diperbaiki: {1}</value></data>
 </root>

@@ -10,6 +10,7 @@ using CommunityToolkit.Mvvm.Input;
 using SalPDF.Conversion;
 using SalPDF.Core;
 using SalPDF.Core.Editing;
+using SalPDF.Core.Imaging;
 using SalPDF.Engine;
 using SalPDF.UI.Resources;
 using SalPDF.UI.Services;
@@ -688,4 +689,219 @@ public sealed partial class CompressDialogViewModel : DialogViewModel
         < 1024L * 1024 * 1024 => string.Format(CultureInfo.CurrentCulture, "{0:0.0} MB", bytes / (1024.0 * 1024)),
         _ => string.Format(CultureInfo.CurrentCulture, "{0:0.00} GB", bytes / (1024.0 * 1024 * 1024)),
     };
+}
+
+public enum ScanPreset
+{
+    Text,
+    Gray,
+    Color,
+    Custom,
+}
+
+/// <summary>
+/// Enhance scan: a ready-made preset (black-and-white text for OCR, grey, colour) or custom filters, with a live
+/// preview of one page. Choosing a preset fills in the filters; changing a filter makes it custom.
+/// </summary>
+public sealed partial class EnhanceScanDialogViewModel : DialogViewModel, IDisposable
+{
+    /// <summary>Resolution of the preview: enough to judge the result, quick to filter.</summary>
+    public const double PreviewDpi = 100;
+
+    private readonly Func<CancellationToken, Task<PdfBitmap>>? _renderPage;
+    private PdfBitmap? _original;
+    private CancellationTokenSource? _preview;
+    private bool _loading;
+
+    /// <param name="renderPage">Renders the preview page at <see cref="PreviewDpi"/>; null shows no preview.</param>
+    public EnhanceScanDialogViewModel(int pageCount, int current, IReadOnlyList<int> selected, int previewPage,
+        Func<CancellationToken, Task<PdfBitmap>>? renderPage)
+    {
+        Pages = new PageScopeViewModel(pageCount, current, PageScope.All, selected);
+        Pages.PropertyChanged += (_, _) => Revalidate();
+        _renderPage = renderPage;
+        PreviewCaption = string.Format(CultureInfo.CurrentCulture, Strings.EnhancePreviewCaption, previewPage + 1);
+        Resolution = Resolutions[1];
+        Load(ScanEnhanceOptions.Text);
+    }
+
+    public override string Title => Strings.EnhanceScanTitle;
+
+    public override string AcceptText => Strings.EnhanceScanAccept;
+
+    public PageScopeViewModel Pages { get; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsText), nameof(IsGray), nameof(IsColor), nameof(IsCustom))]
+    public partial ScanPreset Preset { get; set; } = ScanPreset.Text;
+
+    public bool IsText { get => Preset == ScanPreset.Text; set { if (value) Preset = ScanPreset.Text; } }
+    public bool IsGray { get => Preset == ScanPreset.Gray; set { if (value) Preset = ScanPreset.Gray; } }
+    public bool IsColor { get => Preset == ScanPreset.Color; set { if (value) Preset = ScanPreset.Color; } }
+    public bool IsCustom { get => Preset == ScanPreset.Custom; set { if (value) Preset = ScanPreset.Custom; } }
+
+    public IReadOnlyList<Choice<ScanColorMode>> ColorModes { get; } =
+    [
+        new(ScanColorMode.BlackAndWhite, Strings.EnhanceModeBlackWhite),
+        new(ScanColorMode.Grayscale, Strings.EnhanceModeGray),
+        new(ScanColorMode.Color, Strings.EnhanceModeColor),
+    ];
+
+    [ObservableProperty]
+    public partial Choice<ScanColorMode> ColorMode { get; set; }
+
+    public IReadOnlyList<Choice<ScanContrast>> Contrasts { get; } =
+    [
+        new(ScanContrast.Off, Strings.EnhanceContrastOff),
+        new(ScanContrast.Normal, Strings.EnhanceContrastNormal),
+        new(ScanContrast.Strong, Strings.EnhanceContrastStrong),
+    ];
+
+    [ObservableProperty]
+    public partial Choice<ScanContrast> Contrast { get; set; }
+
+    public IReadOnlyList<Choice<int>> Resolutions { get; } =
+    [
+        new(200, "200 dpi"),
+        new(300, Strings.EnhanceResolutionRecommended),
+        new(400, "400 dpi"),
+    ];
+
+    [ObservableProperty]
+    public partial Choice<int> Resolution { get; set; }
+
+    [ObservableProperty]
+    public partial bool Deskew { get; set; }
+
+    [ObservableProperty]
+    public partial bool CleanBackground { get; set; }
+
+    [ObservableProperty]
+    public partial bool Despeckle { get; set; }
+
+    [ObservableProperty]
+    public partial bool Sharpen { get; set; }
+
+    [ObservableProperty]
+    public partial bool OpenWhenDone { get; set; } = true;
+
+    // ------------------------------------------------------------------------------------------------ preview
+
+    public string PreviewCaption { get; }
+
+    public bool HasPreview => _renderPage is not null;
+
+    /// <summary>The preview page after the filters (or as it is, while <see cref="ShowOriginal"/> is on).</summary>
+    [ObservableProperty]
+    public partial Avalonia.Media.Imaging.Bitmap? PreviewImage { get; private set; }
+
+    [ObservableProperty]
+    public partial bool PreviewBusy { get; private set; }
+
+    /// <summary>Shows the page as it was, to compare.</summary>
+    [ObservableProperty]
+    public partial bool ShowOriginal { get; set; }
+
+    partial void OnShowOriginalChanged(bool value) => _ = RefreshPreviewAsync();
+
+    /// <summary>Stops a preview still being computed (the dialog closed).</summary>
+    public void Dispose()
+    {
+        _preview?.Cancel();
+        _preview?.Dispose();
+        _preview = null;
+    }
+
+    /// <summary>The latest preview computation, for tests.</summary>
+    internal Task PreviewTask { get; private set; } = Task.CompletedTask;
+
+    private Task RefreshPreviewAsync()
+    {
+        if (_renderPage is null) return Task.CompletedTask;
+        // A superseded source is only cancelled: its preview may still be using the token.
+        _preview?.Cancel();
+        var cts = _preview = new CancellationTokenSource();
+        return PreviewTask = UpdateAsync(Build(), ShowOriginal, cts.Token);
+    }
+
+    private async Task UpdateAsync(ScanEnhanceOptions options, bool original, CancellationToken token)
+    {
+        PreviewBusy = true;
+        try
+        {
+            // A short pause, so ticking several boxes quickly filters once.
+            await Task.Delay(120, token);
+            _original ??= await _renderPage!(token);
+            var page = _original;
+            var image = await Task.Run(() =>
+            {
+                var shown = original ? page : ScanFilter.Enhance(page, options, PreviewDpi, token).ToBitmap();
+                return Services.BitmapConvert.ToAvalonia(shown);
+            }, token);
+            if (token.IsCancellationRequested) return;
+            PreviewImage = image;
+            PreviewBusy = false;
+        }
+        catch (OperationCanceledException)
+        {
+        }
+#pragma warning disable CA1031 // A failed preview leaves the preview empty; the dialog still works.
+        catch (Exception) when (!token.IsCancellationRequested)
+#pragma warning restore CA1031
+        {
+            PreviewBusy = false;
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------ presets
+
+    partial void OnPresetChanged(ScanPreset value)
+    {
+        var preset = value switch
+        {
+            ScanPreset.Text => ScanEnhanceOptions.Text,
+            ScanPreset.Gray => ScanEnhanceOptions.Gray,
+            ScanPreset.Color => ScanEnhanceOptions.Color,
+            _ => null,
+        };
+        if (preset is not null) Load(preset);
+    }
+
+    partial void OnColorModeChanged(Choice<ScanColorMode> value) => Changed();
+    partial void OnContrastChanged(Choice<ScanContrast> value) => Changed();
+    partial void OnDeskewChanged(bool value) => Changed();
+    partial void OnCleanBackgroundChanged(bool value) => Changed();
+    partial void OnDespeckleChanged(bool value) => Changed();
+    partial void OnSharpenChanged(bool value) => Changed();
+
+    private void Changed()
+    {
+        if (_loading) return;
+        Preset = ScanPreset.Custom;
+        _ = RefreshPreviewAsync();
+    }
+
+    private void Load(ScanEnhanceOptions options)
+    {
+        _loading = true;
+        try
+        {
+            ColorMode = ColorModes.First(c => c.Value == options.ColorMode);
+            Contrast = Contrasts.First(c => c.Value == options.Contrast);
+            Deskew = options.Deskew;
+            CleanBackground = options.CleanBackground;
+            Despeckle = options.Despeckle;
+            Sharpen = options.Sharpen;
+        }
+        finally
+        {
+            _loading = false;
+        }
+        _ = RefreshPreviewAsync();
+    }
+
+    public ScanEnhanceOptions Build() => new(ColorMode.Value, Deskew, CleanBackground, Despeckle, Sharpen, Contrast.Value,
+        Resolution?.Value ?? 300);
+
+    public override string? Problem => Pages.Problem;
 }

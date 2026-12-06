@@ -273,6 +273,75 @@ public sealed class RibbonStartAndDialogTests
     }
 
     [AvaloniaFact]
+    public async Task EnhanceScanDialog_PresetsFillTheFilters_AndThePreviewShowsTheResult()
+    {
+        var renders = 0;
+        using var dialog = new EnhanceScanDialogViewModel(5, 1, [], 1, _ =>
+        {
+            renders++;
+            return Task.FromResult(YellowedPage());
+        });
+        Assert.True(dialog.IsText);
+        Assert.Equal(SalPDF.Core.Imaging.ScanColorMode.BlackAndWhite, dialog.Build().ColorMode);
+        Assert.Equal(300, dialog.Build().Dpi);
+        Assert.True(dialog.HasPreview);
+        dialog.IsColor = true;
+        Assert.Equal(SalPDF.Core.Imaging.ScanColorMode.Color, dialog.ColorMode.Value);
+        Assert.False(dialog.Despeckle);
+        dialog.Sharpen = false;
+        Assert.True(dialog.IsCustom);
+        Assert.False(dialog.Build().Sharpen);
+        dialog.IsText = true;
+        Assert.True(dialog.Build().Sharpen);
+
+        await dialog.PreviewTask;
+        Assert.NotNull(dialog.PreviewImage);
+        Assert.False(dialog.PreviewBusy);
+        Assert.Equal(1, renders); // the page is rendered once and filtered again for every change
+
+        var window = new DialogWindow(dialog);
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        Capture(window, "dialog-enhance-scan");
+        Assert.Same(Icons.EnhanceScan, window.FindControl<IconLabel>("HeaderIcon")!.Icon);
+        Assert.True(window.GetVisualDescendants().OfType<Image>().Single(i => i.Name == "EnhancePreview").Bounds.Height > 300);
+        window.Close();
+
+        using var noPreview = new EnhanceScanDialogViewModel(1, 0, [], 0, null);
+        Assert.False(noPreview.HasPreview);
+    }
+
+    /// <summary>A page as a cheap scanner delivers it: yellowed paper with grey lines of text.</summary>
+    private static SalPDF.Engine.PdfBitmap YellowedPage()
+    {
+        const int w = 400, h = 560;
+        var pixels = new byte[w * h * 4];
+        for (var y = 0; y < h; y++)
+            for (var x = 0; x < w; x++)
+            {
+                var ink = x is > 40 and < 360 && y % 24 < 5 && (x - 40) % 36 < 28;
+                var p = (y * w + x) * 4;
+                (pixels[p], pixels[p + 1], pixels[p + 2], pixels[p + 3]) = ink ? ((byte)70, (byte)80, (byte)90, (byte)255) : ((byte)170, (byte)205, (byte)215, (byte)255);
+            }
+        return new SalPDF.Engine.PdfBitmap(w, h, w * 4, pixels);
+    }
+
+    [AvaloniaFact]
+    public async Task EnhanceScan_AsksForFiltersAndAFile_AndLeavesTheDocumentAlone()
+    {
+        using var temp = new TempFolder();
+        var ui = new FakeInteractions { SaveFile = null };
+        var (window, viewModel) = Show(() => new FakeEngine(2), ui);
+        await viewModel.OpenPathAsync(temp.File("scan.pdf"));
+        Assert.NotNull(window.FindControl<Button>("EnhanceScanButton"));
+        await viewModel.SelectedDocument!.EnhanceScanCommand.ExecuteAsync(null);
+        Assert.IsType<EnhanceScanDialogViewModel>(ui.Dialogs[^1]); // cancelled at the file picker: nothing written
+        Assert.Single(Directory.EnumerateFiles(temp.Path, "*.pdf"));
+        Assert.False(viewModel.SelectedDocument.Session.IsModified);
+        await viewModel.DisposeAsync();
+    }
+
+    [AvaloniaFact]
     public void WatermarkDialog_RepeatsOverThePageAndFlattensByDefault()
     {
         var dialog = new WatermarkDialogViewModel(3, 0);

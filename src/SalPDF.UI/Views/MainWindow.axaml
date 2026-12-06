@@ -363,6 +363,9 @@
               <Button Classes="rb" Command="{Binding CompressCommand}" ToolTip.Tip="{x:Static res:Strings.CompressTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.Compress}" Text="{x:Static res:Strings.CompressPdf}" Orientation="Vertical" />
               </Button>
+              <Button x:Name="EnhanceScanButton" Classes="rb" Command="{Binding EnhanceScanCommand}" ToolTip.Tip="{x:Static res:Strings.EnhanceScanTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.EnhanceScan}" Text="{x:Static res:Strings.EnhanceScan}" Orientation="Vertical" />
+              </Button>
               </StackPanel>
           </Border>
           <Border Classes="rgroup">

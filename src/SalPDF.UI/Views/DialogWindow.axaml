@@ -9,7 +9,7 @@
         x:Class="SalPDF.UI.Views.DialogWindow"
         x:DataType="vm:DialogViewModel"
         Title="{Binding Title}"
-        SizeToContent="WidthAndHeight" MinWidth="440" MaxWidth="660"
+        SizeToContent="WidthAndHeight" MinWidth="440" MaxWidth="720"
         CanResize="False" ShowInTaskbar="False"
         Background="{DynamicResource SurfaceBrush}"
         WindowStartupLocation="CenterOwner">
@@ -363,6 +363,79 @@
         <CheckBox Content="{x:Static res:Strings.OpenWhenDone}" IsChecked="{Binding OpenWhenDone}" />
         <SelectableTextBlock Text="{x:Static res:Strings.ExtractCommandHint}" Classes="note" FontSize="11.5" FontFamily="Cascadia Mono,Consolas,Menlo,monospace" TextWrapping="Wrap" />
       </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="vm:EnhanceScanDialogViewModel">
+      <Grid ColumnDefinitions="365,*" ColumnSpacing="18" Width="650">
+        <StackPanel Classes="form">
+          <StackPanel>
+            <TextBlock Classes="field" Text="{x:Static res:Strings.EnhancePresetLabel}" />
+            <Border Classes="option">
+              <StackPanel Spacing="6">
+                <RadioButton x:Name="EnhanceText" IsChecked="{Binding IsText}" GroupName="preset">
+                  <StackPanel Spacing="1">
+                    <TextBlock Text="{x:Static res:Strings.EnhancePresetText}" />
+                    <TextBlock Text="{x:Static res:Strings.EnhancePresetTextHint}" Classes="note" FontSize="12" />
+                  </StackPanel>
+                </RadioButton>
+                <RadioButton IsChecked="{Binding IsGray}" GroupName="preset">
+                  <StackPanel Spacing="1">
+                    <TextBlock Text="{x:Static res:Strings.EnhancePresetGray}" />
+                    <TextBlock Text="{x:Static res:Strings.EnhancePresetGrayHint}" Classes="note" FontSize="12" />
+                  </StackPanel>
+                </RadioButton>
+                <RadioButton IsChecked="{Binding IsColor}" GroupName="preset">
+                  <StackPanel Spacing="1">
+                    <TextBlock Text="{x:Static res:Strings.EnhancePresetColor}" />
+                    <TextBlock Text="{x:Static res:Strings.EnhancePresetColorHint}" Classes="note" FontSize="12" />
+                  </StackPanel>
+                </RadioButton>
+                <RadioButton IsChecked="{Binding IsCustom}" GroupName="preset" Content="{x:Static res:Strings.EnhancePresetCustom}" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+          <StackPanel>
+            <TextBlock Classes="field" Text="{x:Static res:Strings.EnhanceFiltersLabel}" />
+            <Border Classes="option">
+              <StackPanel Spacing="6">
+                <DockPanel>
+                  <ComboBox DockPanel.Dock="Right" Width="180" ItemsSource="{Binding ColorModes}" SelectedItem="{Binding ColorMode}" MinHeight="30" />
+                  <TextBlock Text="{x:Static res:Strings.EnhanceColorLabel}" VerticalAlignment="Center" />
+                </DockPanel>
+                <DockPanel>
+                  <ComboBox DockPanel.Dock="Right" Width="180" ItemsSource="{Binding Contrasts}" SelectedItem="{Binding Contrast}" MinHeight="30" />
+                  <TextBlock Text="{x:Static res:Strings.EnhanceContrastLabel}" VerticalAlignment="Center" />
+                </DockPanel>
+                <CheckBox IsChecked="{Binding CleanBackground}" Content="{x:Static res:Strings.EnhanceCleanBackground}" />
+                <CheckBox IsChecked="{Binding Despeckle}" Content="{x:Static res:Strings.EnhanceDespeckle}" />
+                <CheckBox IsChecked="{Binding Sharpen}" Content="{x:Static res:Strings.EnhanceSharpen}" />
+                <CheckBox IsChecked="{Binding Deskew}" Content="{x:Static res:Strings.EnhanceDeskew}" />
+                <DockPanel>
+                  <ComboBox DockPanel.Dock="Right" Width="180" ItemsSource="{Binding Resolutions}" SelectedItem="{Binding Resolution}" MinHeight="30" />
+                  <TextBlock Text="{x:Static res:Strings.EnhanceResolutionLabel}" VerticalAlignment="Center" />
+                </DockPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+          <ContentControl Content="{Binding Pages}" />
+          <CheckBox Content="{x:Static res:Strings.EnhanceOpenWhenDone}" IsChecked="{Binding OpenWhenDone}" />
+        </StackPanel>
+        <!-- Live preview of one page; "Original" shows it as it was. -->
+        <DockPanel Grid.Column="1" IsVisible="{Binding HasPreview}">
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+            <ToggleButton DockPanel.Dock="Right" Classes="small" IsChecked="{Binding ShowOriginal}" Content="{x:Static res:Strings.EnhanceShowOriginal}" Padding="8,2" />
+            <TextBlock Classes="field" Text="{Binding PreviewCaption}" VerticalAlignment="Center" Margin="0" />
+          </DockPanel>
+          <TextBlock DockPanel.Dock="Bottom" Classes="note" FontSize="12" Margin="0,8,0,0" Text="{x:Static res:Strings.EnhanceOcrHint}" />
+          <Border CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource HairlineBrush}" Background="{DynamicResource SubtleBrush}"
+                  Padding="8" MinHeight="380" ClipToBounds="True">
+            <Panel>
+              <Image x:Name="EnhancePreview" Source="{Binding PreviewImage}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
+              <ProgressBar IsIndeterminate="True" IsVisible="{Binding PreviewBusy}" VerticalAlignment="Bottom" Height="3" MinWidth="0" />
+            </Panel>
+          </Border>
+        </DockPanel>
+      </Grid>
     </DataTemplate>
 
     <DataTemplate DataType="vm:ExtractDialogViewModel">

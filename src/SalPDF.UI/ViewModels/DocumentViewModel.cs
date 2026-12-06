@@ -10,6 +10,7 @@ using CommunityToolkit.Mvvm.Input;
 using SalPDF.Conversion;
 using SalPDF.Conversion.Text;
 using SalPDF.Core.Editing;
+using SalPDF.Core.Imaging;
 using SalPDF.Core.Viewing;
 using SalPDF.Engine;
 using SalPDF.UI.Resources;
@@ -940,6 +941,42 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
                     CompressDialogViewModel.FormatBytes(before), CompressDialogViewModel.FormatBytes(after), 100.0 * (before - after) / before)
                 : string.Format(CultureInfo.CurrentCulture, Strings.StatusCompressedNoGain, name, CompressDialogViewModel.FormatBytes(after));
         }, window: true);
+    }
+
+    /// <summary>
+    /// Enhance scan: a new PDF with the chosen pages cleaned up (white paper, no specks, sharper and straighter text),
+    /// which reads better and gives OCR much better input. The open document is not changed.
+    /// </summary>
+    [RelayCommand]
+    private async Task EnhanceScanAsync()
+    {
+        if (Ui is not { } ui || IsBusy) return;
+        var previewIndex = CurrentIndex;
+        var previewPage = Session.Pages[previewIndex];
+        using var dialog = new EnhanceScanDialogViewModel(Pages.Count, CurrentIndex, [.. SelectedThumbnails.Select(p => p.Index).Order()],
+            previewIndex, token => Task.Run(() =>
+            {
+                using var document = _engine.Open(previewPage.Source.Path, previewPage.Source.Password);
+                return document.Render(previewPage.SourcePageIndex, EnhanceScanDialogViewModel.PreviewDpi, token);
+            }, token));
+        var accepted = await ui.ShowDialogAsync(dialog);
+        dialog.Dispose();
+        if (!accepted) return;
+        var indices = dialog.Pages.Indices().ToList();
+        var options = dialog.Build();
+        var destination = await ui.PickSaveFileAsync(FileKind.Pdf,
+            Path.GetFileNameWithoutExtension(FilePath) + "-" + Strings.EnhanceScanSuffix + ".pdf");
+        if (destination is null) return;
+        var pages = Session.Pages.ToList();
+        var done = false;
+        await RunAsync(Strings.StatusEnhancingScan, async (progress, token) =>
+        {
+            await ScanEnhancer.EnhanceAsync(_engine, pages, indices, options, destination, progress, token);
+            Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusEnhancedScan, indices.Count, Path.GetFileName(destination));
+            _owner.Log.Info($"Enhanced {indices.Count} scanned page(s) of {FileName} ({options.ColorMode}, {options.Dpi} dpi).");
+            done = true;
+        }, window: true, detail: $"{FileName} → {Path.GetFileName(destination)}");
+        if (done && dialog.OpenWhenDone) await _owner.OpenPathAsync(destination);
     }
 
     // ---------------------------------------------------------------- convert
