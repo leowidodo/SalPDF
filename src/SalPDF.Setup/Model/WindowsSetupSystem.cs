@@ -160,8 +160,10 @@ public sealed partial class WindowsSetupSystem : ISetupSystem
                 await payload.CopyToAsync(file, cancellationToken).ConfigureAwait(false);
             }
             Log($"installing SalPDF {Version} into {folder}");
-            var exit = await RunAsync(setup, InstallArguments(folder), StepTimeout, cancellationToken).ConfigureAwait(false);
+            var velopackLog = Path.Combine(_workDirectory, "velopack-setup.log");
+            var exit = await RunAsync(setup, InstallArguments(folder, velopackLog), StepTimeout, cancellationToken).ConfigureAwait(false);
             Log($"velopack setup exit {exit}");
+            if (exit != 0) LogTail(velopackLog, 25);
             if (exit != 0) throw new InvalidOperationException(string.Format(CultureInfo.CurrentCulture, SetupStrings.InstallFailed, exit, LogPath));
         }
         finally
@@ -214,8 +216,32 @@ public sealed partial class WindowsSetupSystem : ISetupSystem
     /// Arguments for the Velopack Setup.exe. Nothing after "--": Velopack 1.2.161 panics before it logs anything when
     /// app arguments follow "--" (velopack issue #1039) and then hangs without a window. A silent Setup.exe does not
     /// start the app afterwards anyway; the wizard offers "Open SalPDF" itself.
+    /// Its own log (<paramref name="logFile"/>, verbose) makes a failure readable next to setup.log.
     /// </summary>
-    internal static string[] InstallArguments(string folder) => ["--silent", "--installto", folder];
+    internal static string[] InstallArguments(string folder, string logFile) =>
+        ["--silent", "--verbose", "--log", logFile, "--installto", folder];
+
+    /// <summary>Copies the end of another log (Velopack's) into setup.log, so one file explains a failure.</summary>
+    private void LogTail(string file, int lines)
+    {
+        try
+        {
+            if (!File.Exists(file))
+            {
+                Log($"(no log at {file}: another SalPDF installer may still be running)");
+                return;
+            }
+            foreach (var line in File.ReadLines(file).TakeLast(lines)) Log("  velopack: " + line);
+        }
+        catch (IOException ex)
+        {
+            Log($"(cannot read {file}: {ex.Message})");
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            Log($"(cannot read {file}: {ex.Message})");
+        }
+    }
 
     /// <summary>Runs a program and returns its exit code; one still running after <paramref name="timeout"/> is stopped.</summary>
     internal static async Task<int> RunAsync(string program, IEnumerable<string> arguments, TimeSpan timeout, CancellationToken cancellationToken)

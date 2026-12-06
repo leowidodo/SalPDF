@@ -283,8 +283,8 @@ public sealed class SetupWizardTests
         // Velopack 1.2.161 hangs (a panic before logging) when app arguments follow "--" (velopack issue #1039).
         Assert.SkipUnless(OperatingSystem.IsWindows(), "The real installation only runs on Windows.");
         if (!OperatingSystem.IsWindows()) return;
-        var arguments = WindowsSetupSystem.InstallArguments(@"C:\Users\me\AppData\Local\SalPDF");
-        Assert.Equal(["--silent", "--installto", @"C:\Users\me\AppData\Local\SalPDF"], arguments);
+        var arguments = WindowsSetupSystem.InstallArguments(@"C:\Users\me\AppData\Local\SalPDF", @"C:\Logs\velopack-setup.log");
+        Assert.Equal(["--silent", "--verbose", "--log", @"C:\Logs\velopack-setup.log", "--installto", @"C:\Users\me\AppData\Local\SalPDF"], arguments);
         Assert.DoesNotContain("--", arguments);
         Assert.True(WindowsSetupSystem.StepTimeout >= TimeSpan.FromMinutes(5));
     }
