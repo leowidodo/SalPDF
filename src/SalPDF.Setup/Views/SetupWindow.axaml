@@ -8,7 +8,7 @@
         x:Class="SalPDF.Setup.Views.SetupWindow"
         x:DataType="vm:SetupViewModel"
         Title="{x:Static res:SetupStrings.WindowTitle}"
-        Icon="avares://SalPDF.UI/Assets/salpdf.ico"
+        Icon="avares://SalPDF.Setup/Assets/salpdf.ico"
         Width="760" Height="520" CanResize="False"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource SurfaceBrush}">

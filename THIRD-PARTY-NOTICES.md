@@ -7,6 +7,8 @@ It uses the third-party components below. Each stays the property of its copyrig
 ## Distributed with the application
 
 These files are shipped with every installer (`LICENSE`, `THIRD-PARTY-NOTICES.md` next to the executable).
+The Windows setup wizard (`SalPDF-<rid>-Installer.exe`, `src/SalPDF.Setup`) is one file made of the components listed
+below (Avalonia, SkiaSharp, HarfBuzzSharp, ANGLE, Inter, CommunityToolkit.Mvvm, .NET) plus the Velopack Setup.exe it installs.
 
 ### Native PDF engine `salpdf_mupdf` (one library per RID, built from source in CI)
 
@@ -69,4 +71,5 @@ other file). The same files as SalPDF 0.28.
 | Docnet.Core (bundles PDFium, BSD-3-Clause) | 2.6.0 | MIT | `tools/SalPDF.LegacyBaseline`: 0.28 page rendering |
 | Avalonia.BuildServices | 12.0.0 | MIT | Pulled in by Avalonia at build time; sends anonymous build statistics unless `AVALONIA_TELEMETRY_OPTOUT=1` (set in CI). Nothing of it ships in the app |
 | vpk (Velopack CLI, dotnet tool) | 1.2.161 | MIT | Builds the installers in CI |
+| Microsoft.NET.ILLink.Tasks (.NET trimmer) | 10.0.12 | MIT | Trims the Windows setup wizard when it is published |
 | Microsoft.NET.Test.Sdk and Microsoft.Testing.* | 17.14.1 / 1.9.1 | MIT | Test host |

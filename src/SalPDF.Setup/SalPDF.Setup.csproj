@@ -8,6 +8,9 @@
     <AssemblyName>SalPDF.Setup</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>../SalPDF.UI/Assets/salpdf.ico</ApplicationIcon>
+    <!-- Trimmed when published (packaging/pack.sh): compiled bindings only, no reflection. -->
+    <IsTrimmable>true</IsTrimmable>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <!-- LibraryImport (source-generated P/Invoke) for the Windows Installer API (msi.dll). -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -21,8 +24,11 @@
     <PackageReference Include="CommunityToolkit.Mvvm" />
   </ItemGroup>
   <ItemGroup>
-    <!-- The brand (logo, colours) and theme of the application, so the wizard looks like SalPDF. -->
-    <ProjectReference Include="../SalPDF.UI/SalPDF.UI.csproj" />
+    <!-- The brand (logo, colours), theme and icon of the application, so the wizard looks like SalPDF. Linked, not
+         referenced: the wizard does not carry the application (PDF engine, conversion) and stays small and trimmable. -->
+    <AvaloniaXaml Include="../SalPDF.UI/Assets/Brand.axaml" Link="Assets/Brand.axaml" />
+    <AvaloniaXaml Include="../SalPDF.UI/Assets/Theme.axaml" Link="Assets/Theme.axaml" />
+    <AvaloniaResource Include="../SalPDF.UI/Assets/salpdf.ico" Link="Assets/salpdf.ico" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="SalPDF.Setup.Tests" />

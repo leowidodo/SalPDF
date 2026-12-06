@@ -61,7 +61,7 @@ if [[ "$RID" == win-* ]]; then
   WIZARD="artifacts/publish/$RID-installer"
   rm -rf "$WIZARD"
   dotnet publish src/SalPDF.Setup -c Release -r "$RID" --self-contained true \
-    -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true \
+    -p:PublishSingleFile=true -p:PublishTrimmed=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true \
     -p:Version="$VERSION" -p:SalPdfSetupPayload="$ROOT/$setup" -o "$WIZARD"
   [ -f "$WIZARD/SalPDF.Setup.exe" ] || { echo "setup wizard publish lacks SalPDF.Setup.exe" >&2; exit 1; }
   cp "$WIZARD/SalPDF.Setup.exe" "$OUT/$PACK_ID-$RID-Installer.exe"

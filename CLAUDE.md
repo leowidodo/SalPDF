@@ -147,5 +147,8 @@ dotnet run --project tests/SalPDF.Benchmark -c Release -- generate-corpus       
   (`IOfficeToPdfConverter`: Office COM/LibreOffice). Tes OCR butuh `SALPDF_TESSDATA`. Aturan konversi per kategori di
   `src/SalPDF.Conversion/Rules/rules.json` (v3, semua aktif: garis tabel utuh & tegas, teks formulir bersih, logo/gambar
   jadi objek terpisah dan dipisah per bagian); metrik benchmark `rules` (garis tetap terlihat di Word) dan `objects`
-  (gambar = objek terpisah), di luar komposit. Corpus privat lokal: `lab/lab-01` (dokumen nyata pengguna, berizin). Belum: uji Office/LibreOffice sungguhan,
-  kategori scan di benchmark.
+  (gambar = objek terpisah), di luar komposit. Corpus privat lokal: `lab/lab-01` (dokumen nyata pengguna, berizin). Kompres PDF (preset + patch MuPDF
+  `native/patches/0001`). Wizard instalasi Windows `src/SalPDF.Setup` (Avalonia, keputusan pemilik: wizard sendiri) membungkus
+  Setup.exe Velopack: hapus 0.28/versi lama, pilih folder, slide fitur, opsi aplikasi PDF bawaan (asosiasi .pdf didaftarkan hook
+  Velopack di `SalPDF.Desktop`); `pack.sh` membuat `SalPDF-<rid>-Installer.exe`. Belum: uji Office/LibreOffice sungguhan,
+  kategori scan di benchmark, uji instalasi nyata wizard.

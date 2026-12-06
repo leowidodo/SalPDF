@@ -13,6 +13,6 @@
   </Application.Resources>
   <Application.Styles>
     <!-- The SalPDF theme: Fluent with the brand red, the logo and the shared button styles. -->
-    <StyleInclude Source="avares://SalPDF.UI/Assets/Theme.axaml" />
+    <StyleInclude Source="avares://SalPDF.Setup/Assets/Theme.axaml" />
   </Application.Styles>
 </Application>
