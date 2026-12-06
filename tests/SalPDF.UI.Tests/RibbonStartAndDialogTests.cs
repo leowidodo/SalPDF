@@ -186,6 +186,7 @@ public sealed class RibbonStartAndDialogTests
             ("print", new PrintDialogViewModel([new PrinterInfo("Kantor", true)], 5, 0)),
             ("convert", new ConvertDialogViewModel(ConvertTarget.Excel, 5, 0, [])),
             ("split", new SplitDialogViewModel(5)),
+            ("compress", new CompressDialogViewModel(4_404_019)),
         };
         foreach (var (name, dialog) in dialogs)
         {
@@ -218,6 +219,31 @@ public sealed class RibbonStartAndDialogTests
         Assert.Equal(PasswordStrength.VeryStrong, dialog.Strength);
         Assert.True(dialog.Bar4);
         Assert.Contains("AES-256", dialog.Explanation, StringComparison.Ordinal);
+    }
+
+    [AvaloniaFact]
+    public void CompressDialog_LevelsFillTheSettings_AndAChangedSettingIsCustom()
+    {
+        var dialog = new CompressDialogViewModel(4_404_019);
+        Assert.Contains("4", dialog.CurrentSize, StringComparison.Ordinal);
+        Assert.True(dialog.IsBalanced);
+        Assert.Equal(CompressionPresets.Balanced, dialog.Build());
+
+        dialog.IsSmallest = true;
+        Assert.Equal(CompressionPresets.Smallest, dialog.Build());
+        dialog.IsLossless = true;
+        Assert.Equal(CompressionPresets.Lossless, dialog.Build());
+        Assert.False(dialog.ReencodeImages);
+
+        dialog.IsHighQuality = true;
+        dialog.Quality = 60;
+        Assert.True(dialog.IsCustom);
+        Assert.Equal(CompressionPresets.HighQuality with { JpegQuality = 60 }, dialog.Build());
+        // PNG-like images only become JPEG while images are re-encoded.
+        dialog.LosslessToJpeg = true;
+        dialog.ReencodeImages = false;
+        Assert.Equal(new SalPDF.Engine.PdfCompressionOptions { ImageDpi = 300, SubsetFonts = true }, dialog.Build());
+        Assert.Null(new CompressDialogViewModel(0).CurrentSize);
     }
 
     [AvaloniaFact]

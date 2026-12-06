@@ -202,6 +202,83 @@
       </DockPanel>
     </DataTemplate>
 
+    <DataTemplate DataType="vm:CompressDialogViewModel">
+      <StackPanel Classes="form" Width="520">
+        <TextBlock Text="{Binding CurrentSize}" IsVisible="{Binding CurrentSize, Converter={x:Static ObjectConverters.IsNotNull}}" FontWeight="SemiBold" />
+        <StackPanel>
+          <TextBlock Classes="field" Text="{x:Static res:Strings.CompressLevelLabel}" />
+          <Border Classes="option">
+            <StackPanel Spacing="6">
+              <RadioButton IsChecked="{Binding IsLossless}" GroupName="level">
+                <StackPanel Spacing="1">
+                  <TextBlock Text="{x:Static res:Strings.CompressLossless}" />
+                  <TextBlock Text="{x:Static res:Strings.CompressLosslessHint}" Classes="note" FontSize="12" />
+                </StackPanel>
+              </RadioButton>
+              <RadioButton IsChecked="{Binding IsHighQuality}" GroupName="level">
+                <StackPanel Spacing="1">
+                  <TextBlock Text="{x:Static res:Strings.CompressHighQuality}" />
+                  <TextBlock Text="{x:Static res:Strings.CompressHighQualityHint}" Classes="note" FontSize="12" />
+                </StackPanel>
+              </RadioButton>
+              <RadioButton IsChecked="{Binding IsBalanced}" GroupName="level">
+                <StackPanel Spacing="1">
+                  <TextBlock Text="{x:Static res:Strings.CompressBalanced}" />
+                  <TextBlock Text="{x:Static res:Strings.CompressBalancedHint}" Classes="note" FontSize="12" />
+                </StackPanel>
+              </RadioButton>
+              <RadioButton IsChecked="{Binding IsSmallest}" GroupName="level">
+                <StackPanel Spacing="1">
+                  <TextBlock Text="{x:Static res:Strings.CompressSmallest}" />
+                  <TextBlock Text="{x:Static res:Strings.CompressSmallestHint}" Classes="note" FontSize="12" />
+                </StackPanel>
+              </RadioButton>
+              <RadioButton IsChecked="{Binding IsCustom}" GroupName="level">
+                <StackPanel Spacing="1">
+                  <TextBlock Text="{x:Static res:Strings.CompressCustom}" />
+                  <TextBlock Text="{x:Static res:Strings.CompressCustomHint}" Classes="note" FontSize="12" />
+                </StackPanel>
+              </RadioButton>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+        <StackPanel>
+          <TextBlock Classes="field" Text="{x:Static res:Strings.CompressImagesLabel}" />
+          <Border Classes="option">
+            <StackPanel Spacing="8">
+              <DockPanel>
+                <ComboBox DockPanel.Dock="Right" Width="190" ItemsSource="{Binding Resolutions}" SelectedItem="{Binding Resolution}" MinHeight="30" />
+                <TextBlock Text="{x:Static res:Strings.CompressResolution}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,10,0" />
+              </DockPanel>
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding QualityText}" Width="130" TextAlignment="Right" VerticalAlignment="Center" />
+                <CheckBox DockPanel.Dock="Left" IsChecked="{Binding ReencodeImages}" Content="{x:Static res:Strings.CompressReencode}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <Slider Minimum="10" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding Quality}"
+                        IsEnabled="{Binding ReencodeImages}" VerticalAlignment="Center" />
+              </DockPanel>
+              <CheckBox IsChecked="{Binding LosslessToJpeg}" IsEnabled="{Binding ReencodeImages}">
+                <TextBlock Text="{x:Static res:Strings.CompressLosslessToJpeg}" TextWrapping="Wrap" />
+              </CheckBox>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+        <StackPanel>
+          <TextBlock Classes="field" Text="{x:Static res:Strings.CompressOtherLabel}" />
+          <Border Classes="option">
+            <StackPanel Spacing="6">
+              <CheckBox IsChecked="{Binding SubsetFonts}">
+                <TextBlock Text="{x:Static res:Strings.CompressSubsetFonts}" TextWrapping="Wrap" />
+              </CheckBox>
+              <CheckBox IsChecked="{Binding RemoveMetadata}">
+                <TextBlock Text="{x:Static res:Strings.CompressRemoveMetadata}" TextWrapping="Wrap" />
+              </CheckBox>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+        <TextBlock Text="{x:Static res:Strings.CompressNote}" Classes="note" />
+      </StackPanel>
+    </DataTemplate>
+
     <DataTemplate DataType="vm:SplitDialogViewModel">
       <StackPanel Classes="form" Width="440">
         <Border Classes="option">

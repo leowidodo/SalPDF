@@ -34,10 +34,21 @@ function Invoke-Checked([string]$File, [string[]]$Arguments) {
 
 New-Item -ItemType Directory -Force -Path $Root, $Out | Out-Null
 if (-not (Test-Path (Join-Path $Src '.git'))) {
-    Invoke-Checked git @('clone', '-q', '--depth', '1', '--branch', $MupdfTag, '--recurse-submodules',
+    # LF line endings as upstream, so the patches below apply whatever core.autocrlf says.
+    Invoke-Checked git @('-c', 'core.autocrlf=false', 'clone', '-q', '--depth', '1', '--branch', $MupdfTag, '--recurse-submodules',
         '--shallow-submodules', 'https://github.com/ArtifexSoftware/mupdf.git', $Src)
 }
 $Commit = (& git -C $Src rev-parse HEAD).Trim()
+# Fixes to the pinned MuPDF (native\patches, each explains itself), applied once. Keep in sync with build-mupdf.sh.
+$Patches = @(Get-ChildItem -Path (Join-Path $Here 'patches') -Filter '*.patch' -ErrorAction SilentlyContinue | Sort-Object Name)
+foreach ($patch in $Patches) {
+    # Already applied when it can be reversed. The check's message on stderr must not stop the script.
+    $ErrorActionPreference = 'Continue'
+    & git -C $Src apply --reverse --check $patch.FullName 2>$null
+    $applied = $LASTEXITCODE -eq 0
+    $ErrorActionPreference = 'Stop'
+    if (-not $applied) { Invoke-Checked git @('-C', $Src, 'apply', $patch.FullName) }
+}
 
 # Visual Studio: newest install with C++ tools; map its major version to the platform toolset.
 $VsWhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
@@ -99,6 +110,7 @@ $ShimHash = (Get-FileHash -Algorithm SHA256 $Shim).Hash.ToLowerInvariant()
     "mupdf: $MupdfTag ($Commit)",
     "compiler: $Compiler (toolset $Toolset, static CRT)",
     "font flags: $(($FontFlags | ForEach-Object { "-D$_" }) -join ' ')",
+    "patches: $(if ($Patches.Count) { ($Patches | ForEach-Object Name) -join ' ' } else { 'none' })",
     "shim sha256: $ShimHash"
 ) | Set-Content -Encoding UTF8 -Path (Join-Path $Out 'BUILDINFO.txt')
 Get-ChildItem -Path $Out -File | Where-Object Name -ne 'SHA256SUMS' | ForEach-Object {

@@ -87,6 +87,13 @@ public interface IPdfDocument : IDisposable
     /// <summary>Reads a raw entry of a page dictionary (for legacy SalPDF metadata such as <c>/SalPDFTextEdits</c>).</summary>
     string? GetPageDictionaryString(int pageIndex, string key);
 
+    /// <summary>
+    /// Makes the document smaller before it is saved: downsamples and re-encodes images, subsets embedded fonts and
+    /// removes metadata, as <paramref name="options"/> says. An image is only replaced when the new one is smaller.
+    /// Slow on large documents: run it off the UI thread. Save with <see cref="PdfSaveOptions.DeduplicateStreams"/>.
+    /// </summary>
+    void Compress(PdfCompressionOptions options) => throw new NotSupportedException();
+
     void Save(string path, PdfSaveOptions options);
 }
 
@@ -95,6 +102,29 @@ public sealed record PdfSaveOptions
     public bool Compress { get; init; } = true;
     public bool GarbageCollect { get; init; } = true;
     public PdfEncryption? Encryption { get; init; }
+
+    /// <summary>Also merges streams with the same content (slower; used when compressing).</summary>
+    public bool DeduplicateStreams { get; init; }
+}
+
+/// <summary>What <see cref="IPdfDocument.Compress"/> changes.</summary>
+public sealed record PdfCompressionOptions
+{
+    /// <summary>Images above 1.5 times this resolution (pixels per inch on the page) are downsampled to it; 0 keeps every image's resolution.
+    /// Black-and-white images keep at least 300 (twice this value).</summary>
+    public int ImageDpi { get; init; }
+
+    /// <summary>JPEG quality 1-100 for re-encoded images; 0 keeps the encoding of JPEG images.</summary>
+    public int JpegQuality { get; init; }
+
+    /// <summary>Also stores losslessly compressed colour and grey images (screenshots, scans saved as PNG) as JPEG.</summary>
+    public bool LosslessToJpeg { get; init; }
+
+    /// <summary>Embedded fonts keep only the glyphs the document uses.</summary>
+    public bool SubsetFonts { get; init; }
+
+    /// <summary>Removes the document information (title, author, ...), XMP metadata, page thumbnails and private application data.</summary>
+    public bool RemoveMetadata { get; init; }
 }
 
 public sealed record PdfEncryption(string UserPassword, string OwnerPassword, PdfPermissions Permissions);

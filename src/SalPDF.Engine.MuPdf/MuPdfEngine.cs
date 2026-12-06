@@ -485,6 +485,19 @@ internal sealed unsafe class MuPdfDocument(IntPtr handle) : IPdfDocument
         }
     }
 
+    public void Compress(PdfCompressionOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        ArgumentOutOfRangeException.ThrowIfNegative(options.ImageDpi);
+        ArgumentOutOfRangeException.ThrowIfNegative(options.JpegQuality);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(options.JpegQuality, 100);
+        lock (_gate)
+        {
+            Check(Native.Compress(Handle, options.ImageDpi, options.JpegQuality, options.LosslessToJpeg ? 1 : 0,
+                options.SubsetFonts ? 1 : 0, options.RemoveMetadata ? 1 : 0));
+        }
+    }
+
     public void Save(string path, PdfSaveOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
@@ -493,7 +506,8 @@ internal sealed unsafe class MuPdfDocument(IntPtr handle) : IPdfDocument
         lock (_gate)
         {
             var encryption = options.Encryption;
-            Check(Native.Save(Handle, temporary, options.Compress ? 1 : 0, options.GarbageCollect ? 3 : 0,
+            Check(Native.Save(Handle, temporary, options.Compress ? 1 : 0,
+                !options.GarbageCollect ? 0 : options.DeduplicateStreams ? 4 : 3,
                 encryption is null ? 0 : 1, encryption is null ? 0 : ToPdfPermissions(encryption.Permissions),
                 encryption?.UserPassword, encryption?.OwnerPassword));
         }
@@ -672,6 +686,8 @@ internal static unsafe partial class Native
     internal static partial IntPtr Ocr(IntPtr doc, int page, float dpi, string languages, string? dataDirectory,
         out IntPtr data, out nuint length, out float width, out float height);
     [LibraryImport(Lib, EntryPoint = "salpdf_abort")] internal static partial void Abort(IntPtr doc);
+    [LibraryImport(Lib, EntryPoint = "salpdf_compress")]
+    internal static partial int Compress(IntPtr doc, int imageDpi, int jpegQuality, int losslessToJpeg, int subsetFonts, int stripMetadata);
     [LibraryImport(Lib, EntryPoint = "salpdf_save", StringMarshalling = StringMarshalling.Utf8)]
     internal static partial int Save(IntPtr doc, string path, int compress, int garbage, int encrypt, int permissions, string? userPassword, string? ownerPassword);
 

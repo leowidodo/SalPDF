@@ -309,7 +309,39 @@
   <data name="WatermarkSingle" xml:space="preserve"><value>Once, at</value></data>
   <data name="WatermarkFlattenHint" xml:space="preserve"><value>Recommended: it can no longer be removed as an object. The page text can then no longer be selected.</value></data>
   <data name="AboutFeaturesTitle" xml:space="preserve"><value>KEY FEATURES</value></data>
-  <data name="AboutFeatures" xml:space="preserve"><value>Read PDFs: tabs, thumbnails, search, zoom and presentation mode|Edit text, also on scanned pages (OCR in Indonesian and English)|Rotate, delete, move, duplicate and insert pages, with undo and redo|Merge, split and extract PDFs|Convert PDF to Word, PowerPoint, Excel and images|Create PDFs from Word, PowerPoint, Excel and images|Protect with an AES-256 password and a watermark that cannot be removed|Print, and update automatically</value></data>
+  <data name="AboutFeatures" xml:space="preserve"><value>Read PDFs: tabs, thumbnails, search, zoom and presentation mode|Edit text, also on scanned pages (OCR in Indonesian and English)|Rotate, delete, move, duplicate and insert pages, with undo and redo|Merge, split, extract and compress PDFs|Convert PDF to Word, PowerPoint, Excel and images|Create PDFs from Word, PowerPoint, Excel and images|Protect with an AES-256 password and a watermark that cannot be removed|Print, and update automatically</value></data>
   <data name="AboutLicenses" xml:space="preserve"><value>Licenses</value></data>
   <data name="AboutLicensesTip" xml:space="preserve"><value>Licenses of the libraries and fonts SalPDF uses</value></data>
+  <data name="CompressPdf" xml:space="preserve"><value>Compress PDF</value></data>
+  <data name="CompressTip" xml:space="preserve"><value>Make the file smaller: lower image resolution and quality, subset fonts, remove metadata</value></data>
+  <data name="CompressTitle" xml:space="preserve"><value>Compress PDF</value></data>
+  <data name="Compress" xml:space="preserve"><value>Compress</value></data>
+  <data name="CompressCurrentSize" xml:space="preserve"><value>Current file size: {0}</value></data>
+  <data name="CompressLevelLabel" xml:space="preserve"><value>Compression level</value></data>
+  <data name="CompressLossless" xml:space="preserve"><value>Lossless</value></data>
+  <data name="CompressLosslessHint" xml:space="preserve"><value>Nothing visible changes: fonts are subset and duplicate data merged</value></data>
+  <data name="CompressHighQuality" xml:space="preserve"><value>High quality</value></data>
+  <data name="CompressHighQualityHint" xml:space="preserve"><value>For printing: images up to 300 ppi, JPEG quality 90</value></data>
+  <data name="CompressBalanced" xml:space="preserve"><value>Balanced (recommended)</value></data>
+  <data name="CompressBalancedHint" xml:space="preserve"><value>For screens and sharing: images up to 150 ppi, JPEG quality 75</value></data>
+  <data name="CompressSmallest" xml:space="preserve"><value>Smallest file</value></data>
+  <data name="CompressSmallestHint" xml:space="preserve"><value>For e-mail and upload limits: images up to 96 ppi, quality 50, metadata removed</value></data>
+  <data name="CompressCustom" xml:space="preserve"><value>Custom</value></data>
+  <data name="CompressCustomHint" xml:space="preserve"><value>Your own settings below</value></data>
+  <data name="CompressImagesLabel" xml:space="preserve"><value>Images</value></data>
+  <data name="CompressResolution" xml:space="preserve"><value>Downsample images above 1.5× this resolution to</value></data>
+  <data name="CompressKeepResolution" xml:space="preserve"><value>Keep the resolution</value></data>
+  <data name="CompressReencode" xml:space="preserve"><value>Re-encode images as JPEG at</value></data>
+  <data name="CompressQualityHigh" xml:space="preserve"><value>Quality {0:0} (high)</value></data>
+  <data name="CompressQualityMedium" xml:space="preserve"><value>Quality {0:0} (medium)</value></data>
+  <data name="CompressQualityLow" xml:space="preserve"><value>Quality {0:0} (low)</value></data>
+  <data name="CompressLosslessToJpeg" xml:space="preserve"><value>Also convert PNG-like images (screenshots, scans) to JPEG</value></data>
+  <data name="CompressOtherLabel" xml:space="preserve"><value>Fonts and data</value></data>
+  <data name="CompressSubsetFonts" xml:space="preserve"><value>Keep only the characters the document uses in embedded fonts</value></data>
+  <data name="CompressRemoveMetadata" xml:space="preserve"><value>Remove metadata (title, author, XMP), page thumbnails and private application data</value></data>
+  <data name="CompressNote" xml:space="preserve"><value>An image is only replaced when the new one is smaller. The original file is not changed unless you save over it.</value></data>
+  <data name="CompressSuffix" xml:space="preserve"><value>compressed</value></data>
+  <data name="StatusCompressing" xml:space="preserve"><value>Compressing…</value></data>
+  <data name="StatusCompressed" xml:space="preserve"><value>Compressed {0}: {1} → {2} ({3:0} % smaller).</value></data>
+  <data name="StatusCompressedNoGain" xml:space="preserve"><value>Wrote {0} ({1}); the file could not be made smaller with these settings.</value></data>
 </root>

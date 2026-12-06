@@ -107,9 +107,19 @@ public static class Toolchain
             ["runtime"] = $"{Environment.Version.Major}.{Environment.Version.Minor}",
             ["engine"] = $"{engine.Name} {engine.Version}",
             ["shim"] = "sha256:" + HashText(Path.Combine(repositoryRoot, "native", "shim", "salpdf_mupdf.c")),
+            ["patches"] = Patches(repositoryRoot),
             ["scoring"] = ScoringVersion,
             ["conversion"] = SalPDF.Conversion.PdfConverter.Toolchain,
         };
+    }
+
+    /// <summary>The fixes applied to the pinned MuPDF (<c>native/patches</c>): name and the start of its hash, or "none".</summary>
+    private static string Patches(string repositoryRoot)
+    {
+        var directory = Path.Combine(repositoryRoot, "native", "patches");
+        var patches = Directory.Exists(directory) ? Directory.GetFiles(directory, "*.patch").Order(StringComparer.Ordinal).ToArray() : [];
+        return patches.Length == 0 ? "none"
+            : string.Join(" ", patches.Select(patch => $"{Path.GetFileName(patch)}@{HashText(patch)[..12]}"));
     }
 
     /// <summary>SHA-256 of a text file with LF line endings, so a CRLF checkout hashes the same.</summary>

@@ -11,12 +11,13 @@ These files are shipped with every installer (`LICENSE`, `THIRD-PARTY-NOTICES.md
 ### Native PDF engine `salpdf_mupdf` (one library per RID, built from source in CI)
 
 Built by `native/build-mupdf.sh` / `native/build-mupdf-windows.ps1`; `BUILDINFO.txt` next to each build records the
-MuPDF tag and commit, the compiler, the font flags and SHA-256 sums.
+MuPDF tag and commit, the compiler, the font flags, the patches and SHA-256 sums. MuPDF is modified only by the patches in
+`native/patches` (AGPL-3.0, like MuPDF; each file says what it changes and why).
 
 | Component | Version | License | Source | Purpose |
 |---|---|---|---|---|
 | SalPDF C layer `native/shim/salpdf_mupdf.c` | this repository | AGPL-3.0-or-later | this repository | Bridge between .NET and MuPDF |
-| MuPDF | 1.28.7 (`7f219ad862f17bb33eb1f4f716a8c03c1b588d9e`) | AGPL-3.0 | https://github.com/ArtifexSoftware/mupdf | Rendering, text, editing, encryption, redaction |
+| MuPDF | 1.28.7 (`7f219ad862f17bb33eb1f4f716a8c03c1b588d9e`) | AGPL-3.0 | https://github.com/ArtifexSoftware/mupdf | Rendering, text, editing, encryption, redaction, compression (patched: `native/patches`) |
 | FreeType (in MuPDF) | as pinned by MuPDF | FTL (chosen option of FTL / GPL-2.0) | `thirdparty/freetype` | Font rasterising. Portions of this software are copyright © The FreeType Project (https://freetype.org). All rights reserved. |
 | HarfBuzz (in MuPDF) | as pinned by MuPDF | MIT ("Old MIT") | `thirdparty/harfbuzz` | Text shaping |
 | jbig2dec (in MuPDF) | as pinned by MuPDF | AGPL-3.0 | `thirdparty/jbig2dec` | JBIG2 images |

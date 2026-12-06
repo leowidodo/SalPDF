@@ -309,7 +309,39 @@
   <data name="WatermarkSingle" xml:space="preserve"><value>Sekali, di</value></data>
   <data name="WatermarkFlattenHint" xml:space="preserve"><value>Disarankan: watermark tidak bisa lagi dihapus sebagai objek. Teks halaman lalu tidak bisa dipilih.</value></data>
   <data name="AboutFeaturesTitle" xml:space="preserve"><value>FITUR UTAMA</value></data>
-  <data name="AboutFeatures" xml:space="preserve"><value>Membaca PDF: tab, thumbnail, pencarian, zoom dan mode presentasi|Edit teks, juga pada halaman hasil pindai (OCR bahasa Indonesia dan Inggris)|Putar, hapus, pindahkan, gandakan dan sisipkan halaman, dengan undo dan redo|Gabung, pisah dan ekstrak PDF|Ubah PDF ke Word, PowerPoint, Excel dan gambar|Buat PDF dari Word, PowerPoint, Excel dan gambar|Lindungi dengan kata sandi AES-256 dan watermark yang tidak bisa dihapus|Cetak, dan pembaruan otomatis</value></data>
+  <data name="AboutFeatures" xml:space="preserve"><value>Membaca PDF: tab, thumbnail, pencarian, zoom dan mode presentasi|Edit teks, juga pada halaman hasil pindai (OCR bahasa Indonesia dan Inggris)|Putar, hapus, pindahkan, gandakan dan sisipkan halaman, dengan undo dan redo|Gabung, pisah, ekstrak dan kompres PDF|Ubah PDF ke Word, PowerPoint, Excel dan gambar|Buat PDF dari Word, PowerPoint, Excel dan gambar|Lindungi dengan kata sandi AES-256 dan watermark yang tidak bisa dihapus|Cetak, dan pembaruan otomatis</value></data>
   <data name="AboutLicenses" xml:space="preserve"><value>Lisensi</value></data>
   <data name="AboutLicensesTip" xml:space="preserve"><value>Lisensi pustaka dan font yang dipakai SalPDF</value></data>
+  <data name="CompressPdf" xml:space="preserve"><value>Kompres PDF</value></data>
+  <data name="CompressTip" xml:space="preserve"><value>Perkecil ukuran file: turunkan resolusi dan kualitas gambar, pangkas font, hapus metadata</value></data>
+  <data name="CompressTitle" xml:space="preserve"><value>Kompres PDF</value></data>
+  <data name="Compress" xml:space="preserve"><value>Kompres</value></data>
+  <data name="CompressCurrentSize" xml:space="preserve"><value>Ukuran file sekarang: {0}</value></data>
+  <data name="CompressLevelLabel" xml:space="preserve"><value>Tingkat kompresi</value></data>
+  <data name="CompressLossless" xml:space="preserve"><value>Tanpa kehilangan kualitas</value></data>
+  <data name="CompressLosslessHint" xml:space="preserve"><value>Tampilan tidak berubah: font dipangkas dan data ganda digabung</value></data>
+  <data name="CompressHighQuality" xml:space="preserve"><value>Kualitas tinggi</value></data>
+  <data name="CompressHighQualityHint" xml:space="preserve"><value>Untuk dicetak: gambar maksimal 300 ppi, kualitas JPEG 90</value></data>
+  <data name="CompressBalanced" xml:space="preserve"><value>Seimbang (disarankan)</value></data>
+  <data name="CompressBalancedHint" xml:space="preserve"><value>Untuk layar dan berbagi: gambar maksimal 150 ppi, kualitas JPEG 75</value></data>
+  <data name="CompressSmallest" xml:space="preserve"><value>Ukuran terkecil</value></data>
+  <data name="CompressSmallestHint" xml:space="preserve"><value>Untuk e-mail dan batas unggah: gambar maksimal 96 ppi, kualitas 50, metadata dihapus</value></data>
+  <data name="CompressCustom" xml:space="preserve"><value>Kustom</value></data>
+  <data name="CompressCustomHint" xml:space="preserve"><value>Pengaturan Anda sendiri di bawah</value></data>
+  <data name="CompressImagesLabel" xml:space="preserve"><value>Gambar</value></data>
+  <data name="CompressResolution" xml:space="preserve"><value>Turunkan gambar di atas 1,5× resolusi ini menjadi</value></data>
+  <data name="CompressKeepResolution" xml:space="preserve"><value>Pertahankan resolusi</value></data>
+  <data name="CompressReencode" xml:space="preserve"><value>Simpan ulang gambar sebagai JPEG dengan</value></data>
+  <data name="CompressQualityHigh" xml:space="preserve"><value>Kualitas {0:0} (tinggi)</value></data>
+  <data name="CompressQualityMedium" xml:space="preserve"><value>Kualitas {0:0} (sedang)</value></data>
+  <data name="CompressQualityLow" xml:space="preserve"><value>Kualitas {0:0} (rendah)</value></data>
+  <data name="CompressLosslessToJpeg" xml:space="preserve"><value>Ubah juga gambar jenis PNG (tangkapan layar, hasil pindai) menjadi JPEG</value></data>
+  <data name="CompressOtherLabel" xml:space="preserve"><value>Font dan data</value></data>
+  <data name="CompressSubsetFonts" xml:space="preserve"><value>Simpan hanya karakter yang dipakai dokumen pada font tertanam</value></data>
+  <data name="CompressRemoveMetadata" xml:space="preserve"><value>Hapus metadata (judul, penulis, XMP), thumbnail halaman, dan data privat aplikasi</value></data>
+  <data name="CompressNote" xml:space="preserve"><value>Gambar hanya diganti jika hasilnya lebih kecil. File asli tidak berubah kecuali Anda menyimpan di atasnya.</value></data>
+  <data name="CompressSuffix" xml:space="preserve"><value>dikompres</value></data>
+  <data name="StatusCompressing" xml:space="preserve"><value>Mengompres…</value></data>
+  <data name="StatusCompressed" xml:space="preserve"><value>{0} dikompres: {1} → {2} ({3:0} % lebih kecil).</value></data>
+  <data name="StatusCompressedNoGain" xml:space="preserve"><value>{0} ditulis ({1}); file tidak bisa diperkecil dengan pengaturan ini.</value></data>
 </root>

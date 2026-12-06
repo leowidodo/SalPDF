@@ -58,3 +58,8 @@ Contoh (bukan entri):
   latar) dan `ExcelStackedPages` (mode satu worksheet menyusun tata letak tiap halaman bertumpuk, bukan daftar teks), aktif
   di profil `default`. Hanya entri toolchain itu yang diganti, tanpa skor. Bukti benchmark xlsx (aturan mati → hidup):
   corpus publik dan privat sama persis (metrik xlsx hanya teks dan font), tidak ada yang turun.
+- 2026-12-06 — fitur Kompres PDF: lapisan C mendapat `salpdf_compress` (`pdf_rewrite_images`, `pdf_subset_fonts`, hapus
+  metadata) dan MuPDF 1.28.7 sekarang dibangun dengan perbaikan `native/patches/0001-color-filter-keeps-shading-patterns.patch`
+  (filter warna menghilangkan pola gradasi saat gambar ditulis ulang). Hanya entri toolchain yang diganti, tanpa skor:
+  `shim` = hash baru, entri baru `patches` (nama + awal hash tiap patch). Gate lokal: 60 dokumen × `ir` tetap sama persis,
+  tidak ada yang turun (konversi tidak memakai filter warna).

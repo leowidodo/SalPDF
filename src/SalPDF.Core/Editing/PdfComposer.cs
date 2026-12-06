@@ -45,6 +45,30 @@ public static class PdfComposer
         }, cancellationToken);
     }
 
+    /// <summary>
+    /// Writes <paramref name="pages"/> to <paramref name="destination"/> made smaller as <paramref name="options"/> says
+    /// (see <see cref="CompressionPresets"/>): images downsampled and re-encoded, fonts subset, duplicate streams merged.
+    /// Encrypted with AES-256 when <paramref name="openPassword"/> is given.
+    /// </summary>
+    public static Task CompressAsync(IPdfEngine engine, IReadOnlyList<PageReference> pages, string destination,
+        PdfCompressionOptions options, string? openPassword = null, IProgress<double>? progress = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(engine);
+        ArgumentNullException.ThrowIfNull(pages);
+        ArgumentNullException.ThrowIfNull(options);
+        ArgumentException.ThrowIfNullOrWhiteSpace(destination);
+        var snapshot = pages.ToArray();
+        return Task.Run(() =>
+        {
+            using var sources = new SourceCache(engine);
+            // Copying the pages is quick; rewriting the images takes most of the time.
+            Write(engine, sources, snapshot, destination, openPassword,
+                progress is null ? null : done => progress.Report(0.2 * done / snapshot.Length), cancellationToken, options);
+            progress?.Report(1);
+        }, cancellationToken);
+    }
+
     /// <summary>Joins all pages of <paramref name="sources"/>, in order, into one file.</summary>
     public static async Task MergeAsync(IPdfEngine engine, IReadOnlyList<PdfSource> sources, string destination,
         IProgress<double>? progress = null, CancellationToken cancellationToken = default)
@@ -119,7 +143,8 @@ public static class PdfComposer
     }
 
     private static void Write(IPdfEngine engine, SourceCache sources, PageReference[] pages, string destination,
-        string? openPassword, Action<int>? pageWritten, CancellationToken cancellationToken)
+        string? openPassword, Action<int>? pageWritten, CancellationToken cancellationToken,
+        PdfCompressionOptions? compression = null)
     {
         if (pages.Length == 0) throw new InvalidOperationException("A PDF must contain at least one page.");
         var fullDestination = Path.GetFullPath(destination);
@@ -146,8 +171,14 @@ public static class PdfComposer
                     pageWritten?.Invoke(i + 1);
                 }
                 cancellationToken.ThrowIfCancellationRequested();
+                if (compression is not null)
+                {
+                    output.Compress(compression);
+                    cancellationToken.ThrowIfCancellationRequested();
+                }
                 output.Save(temporary, new PdfSaveOptions
                 {
+                    DeduplicateStreams = compression is not null,
                     // AES-256 (PDF 2.0 security handler). The owner password is random: SalPDF only offers an open password.
                     Encryption = string.IsNullOrEmpty(openPassword) ? null
                         : new PdfEncryption(openPassword, RandomNumberGenerator.GetHexString(32), PdfPermissions.All),

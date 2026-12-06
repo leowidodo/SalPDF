@@ -56,3 +56,9 @@ Status: ✅ selesai · 🟡 sebagian · ⬜ belum
 | Edit teks pada scan dengan OCR otomatis | 6 | ✅ | warna kertas & tinta diambil dari scan; halaman di-flatten ±300 DPI saat disimpan |
 | OCR lokal Indonesia + Inggris (Tesseract) | 6 | ✅ | Tesseract di dalam MuPDF; tessdata_fast 4.1.0 (hash SHA-256 sama dengan 0.28) dikemas di installer. Corpus benchmark belum punya kategori scan: OCR baru diuji lewat tes |
 | Baca metadata edit lama `/SalPDFTextEdits` (Q12) | 5/6 | ✅ | dibaca oleh konversi; di viewer edit 0.28 sudah ada di isi halaman dan bisa diedit lagi; metadata tidak ditulis ulang saat simpan (diuji) |
+
+## Baru (tidak ada di 0.28)
+
+| Fitur | Fase | Status | Catatan |
+|---|---|---|---|
+| Kompres PDF: tingkat Tanpa kehilangan / Kualitas tinggi / Seimbang / Terkecil / Kustom | 6 | ✅ | resolusi gambar maksimum (turun hanya di atas 1,5× target), kualitas JPEG, gambar jenis PNG → JPEG, pangkas font, hapus metadata; gambar hanya diganti bila lebih kecil; kata sandi dokumen tetap. `pdf_rewrite_images` MuPDF dengan perbaikan `native/patches/0001` (pola gradasi hilang) |

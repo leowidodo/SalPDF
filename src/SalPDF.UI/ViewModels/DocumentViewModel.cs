@@ -918,6 +918,29 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         });
     }
 
+    [RelayCommand]
+    private async Task CompressAsync()
+    {
+        if (Ui is not { } ui) return;
+        var before = File.Exists(FilePath) ? new FileInfo(FilePath).Length : 0;
+        var dialog = new CompressDialogViewModel(before);
+        if (!await ui.ShowDialogAsync(dialog)) return;
+        var options = dialog.Build();
+        var destination = await ui.PickSaveFileAsync(FileKind.Pdf,
+            Path.GetFileNameWithoutExtension(FilePath) + "-" + Strings.CompressSuffix + ".pdf");
+        if (destination is null) return;
+        await RunAsync(Strings.StatusCompressing, async (progress, token) =>
+        {
+            await Session.SaveCompressedAsync(destination, options, progress, token);
+            var after = new FileInfo(destination).Length;
+            var name = Path.GetFileName(destination);
+            Status = before > 0 && after < before
+                ? string.Format(CultureInfo.CurrentCulture, Strings.StatusCompressed, name,
+                    CompressDialogViewModel.FormatBytes(before), CompressDialogViewModel.FormatBytes(after), 100.0 * (before - after) / before)
+                : string.Format(CultureInfo.CurrentCulture, Strings.StatusCompressedNoGain, name, CompressDialogViewModel.FormatBytes(after));
+        }, window: true);
+    }
+
     // ---------------------------------------------------------------- convert
 
     [RelayCommand]

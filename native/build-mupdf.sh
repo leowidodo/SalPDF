@@ -30,6 +30,13 @@ if [ ! -d "$SRC/.git" ]; then
     https://github.com/ArtifexSoftware/mupdf.git "$SRC"
 fi
 COMMIT="$(git -C "$SRC" rev-parse HEAD)"
+# Fixes to the pinned MuPDF (native/patches, each explains itself), applied once. Keep in sync with build-mupdf-windows.ps1.
+PATCHES=""
+for patch in "$HERE"/patches/*.patch; do
+  [ -e "$patch" ] || continue
+  git -C "$SRC" apply --reverse --check "$patch" 2>/dev/null || git -C "$SRC" apply "$patch"
+  PATCHES="$PATCHES $(basename "$patch")"
+done
 
 # tesseract=yes builds Tesseract + Leptonica (Apache-2.0 / BSD-2) from MuPDF's thirdparty tree for OCR. They are C++, so
 # the shared library links the C++ runtime (libstdc++ statically on Linux, the system libc++ on macOS).
@@ -61,6 +68,7 @@ rm -f "$EXPORTS"
   echo "mupdf: $MUPDF_TAG ($COMMIT)"
   echo "compiler: $("$CC" --version | head -1)"
   echo "font flags: $FONT_FLAGS"
+  echo "patches:${PATCHES:- none}"
   echo "shim sha256: $( (sha256sum "$HERE/shim/salpdf_mupdf.c" 2>/dev/null || shasum -a 256 "$HERE/shim/salpdf_mupdf.c") | cut -d' ' -f1)"
 } > "$OUT/BUILDINFO.txt"
 ( cd "$OUT" && (sha256sum * 2>/dev/null || shasum -a 256 *) > SHA256SUMS )

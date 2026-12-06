@@ -1,0 +1,48 @@
+Fix for MuPDF 1.28.7 (AGPL-3.0, like MuPDF), applied by native/build-mupdf.sh and build-mupdf-windows.ps1.
+
+The colour filter (used by pdf_rewrite_images, "Compress PDF") copies the resource of a shading pattern
+painted with "scn" from the /Shading dictionary, but its name is a /Pattern resource. The rewritten page then
+referred to a pattern that no longer existed ("cannot find Pattern resource") and lost its gradients.
+
+diff --git a/source/pdf/pdf-op-color.c b/source/pdf/pdf-op-color.c
+index f50e719..786b29c 100644
+--- a/source/pdf/pdf-op-color.c
++++ b/source/pdf/pdf-op-color.c
+@@ -750,12 +750,12 @@ pdf_color_SC_shade(fz_context *ctx, pdf_processor *proc, const char *name, fz_sh
+ 
+ 	if (p->options->shade_rewrite == NULL)
+ 	{
+-		/* Must copy shading over to new resources dict. */
+-		pdf_obj *old_obj = pdf_lookup_resource(ctx, proc->rstack, PDF_NAME(Shading), name);
+-		pdf_obj *new_shading_dict = pdf_dict_get(ctx, p->new_rstack->resources, PDF_NAME(Shading));
+-		if (new_shading_dict == NULL)
+-			pdf_dict_put_drop(ctx, p->new_rstack->resources, PDF_NAME(Shading), new_shading_dict = pdf_new_dict(ctx, p->doc, 4));
+-		pdf_dict_puts(ctx, new_shading_dict, name, old_obj);
++		/* Must copy the shading pattern over to new resources dict: the name is a Pattern resource. */
++		pdf_obj *old_obj = pdf_lookup_resource(ctx, proc->rstack, PDF_NAME(Pattern), name);
++		pdf_obj *new_pattern_dict = pdf_dict_get(ctx, p->new_rstack->resources, PDF_NAME(Pattern));
++		if (new_pattern_dict == NULL)
++			pdf_dict_put_drop(ctx, p->new_rstack->resources, PDF_NAME(Pattern), new_pattern_dict = pdf_new_dict(ctx, p->doc, 4));
++		pdf_dict_puts(ctx, new_pattern_dict, name, old_obj);
+ 
+ 		if (p->super.chain->op_SC_shade)
+ 			p->super.chain->op_SC_shade(ctx, p->super.chain, name, shade);
+@@ -826,12 +826,12 @@ pdf_color_sc_shade(fz_context *ctx, pdf_processor *proc, const char *name, fz_sh
+ 
+ 	if (p->options->shade_rewrite == NULL)
+ 	{
+-		/* Must copy shading over to new resources dict. */
+-		pdf_obj *old_obj = pdf_lookup_resource(ctx, proc->rstack, PDF_NAME(Shading), name);
+-		pdf_obj *new_shading_dict = pdf_dict_get(ctx, p->new_rstack->resources, PDF_NAME(Shading));
+-		if (new_shading_dict == NULL)
+-			pdf_dict_put_drop(ctx, p->new_rstack->resources, PDF_NAME(Shading), new_shading_dict = pdf_new_dict(ctx, p->doc, 4));
+-		pdf_dict_puts(ctx, new_shading_dict, name, old_obj);
++		/* Must copy the shading pattern over to new resources dict: the name is a Pattern resource. */
++		pdf_obj *old_obj = pdf_lookup_resource(ctx, proc->rstack, PDF_NAME(Pattern), name);
++		pdf_obj *new_pattern_dict = pdf_dict_get(ctx, p->new_rstack->resources, PDF_NAME(Pattern));
++		if (new_pattern_dict == NULL)
++			pdf_dict_put_drop(ctx, p->new_rstack->resources, PDF_NAME(Pattern), new_pattern_dict = pdf_new_dict(ctx, p->doc, 4));
++		pdf_dict_puts(ctx, new_pattern_dict, name, old_obj);
+ 
+ 		if (p->super.chain->op_sc_shade)
+ 			p->super.chain->op_sc_shade(ctx, p->super.chain, name, shade);

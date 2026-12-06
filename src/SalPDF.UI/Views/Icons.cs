@@ -38,6 +38,7 @@ public static class Icons
     public static Geometry Extract { get; } = P(Doc + "M12,17 V10 M9,13 L12,10 L15,13");
     public static Geometry Split { get; } = P("M4,4 H10 V20 H4 Z M14,4 H20 V20 H14 Z M12,2 V5 M12,8 V11 M12,14 V17 M12,20 V22");
     public static Geometry Combine { get; } = P("M4,3 H10 V10 H4 Z M14,3 H20 V10 H14 Z M7,10 V12 A2,2 0 0 0 9,14 H15 A2,2 0 0 0 17,12 V10 M12,14 V21 M9.5,18.5 L12,21 L14.5,18.5");
+    public static Geometry Compress { get; } = P(Doc + "M12,9.5 V13 M9.8,11 L12,13.2 L14.2,11 M12,18.5 V15 M9.8,17 L12,14.8 L14.2,17");
     public static Geometry Word { get; } = P(Doc + "M8.5,11.5 L10,17 L12,13 L14,17 L15.5,11.5");
     public static Geometry PowerPoint { get; } = P(Doc + "M10,17.5 V11.5 H12.6 A1.9,1.9 0 0 1 12.6,15.3 H10");
     public static Geometry Excel { get; } = P(Doc + "M9.5,11.5 L14.5,17.5 M14.5,11.5 L9.5,17.5");

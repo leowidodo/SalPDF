@@ -187,6 +187,18 @@ public sealed class EditSession
         await LoadAsync(new PdfSource(path, OpenPassword), cancellationToken).ConfigureAwait(true);
     }
 
+    /// <summary>
+    /// Writes the pages made smaller (see <see cref="PdfComposer.CompressAsync"/>) to <paramref name="path"/>, with the
+    /// password the document has. Editing continues on the compressed file only when it replaced the current file.
+    /// </summary>
+    public async Task SaveCompressedAsync(string path, PdfCompressionOptions options, IProgress<double>? progress = null,
+        CancellationToken cancellationToken = default)
+    {
+        await PdfComposer.CompressAsync(_engine, _pages, path, options, OpenPassword, progress, cancellationToken).ConfigureAwait(true);
+        if (FilePath is { } current && string.Equals(Path.GetFullPath(current), Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase))
+            await LoadAsync(new PdfSource(path, OpenPassword), cancellationToken).ConfigureAwait(true);
+    }
+
     private async Task LoadAsync(PdfSource source, CancellationToken cancellationToken)
     {
         var pages = await PdfComposer.ReadPagesAsync(_engine, source, cancellationToken).ConfigureAwait(true);

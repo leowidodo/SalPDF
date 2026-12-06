@@ -1414,6 +1414,92 @@ SAL_API int salpdf_redact(sal_doc *d, int page_number, float x0, float y0, float
 /* ------------------------------------------------------------------------------------------------------------------ */
 /* save                                                                                                               */
 
+/* Image rewriter settings for one kind of image (colour or grey; lossy = JPEG-like source, lossless = Flate-like). */
+static void sal_image_kind(int *subsample_method, int *threshold, int *to, int *method, char **quality,
+	int dpi, int recompress, char *quality_text)
+{
+	*subsample_method = FZ_SUBSAMPLE_BICUBIC;
+	/* Like other PDF tools: only images above 1.5 x the target resolution are downsampled. */
+	*threshold = dpi > 0 ? dpi + dpi / 2 : 0;
+	*to = dpi;
+	*method = recompress;
+	*quality = quality_text;
+}
+
+/*
+ * Makes the document smaller in memory; salpdf_save writes it.
+ *   image_dpi        0 = keep the resolution, else images above 1.5 x image_dpi are downsampled to image_dpi
+ *   jpeg_quality     0 = keep the encoding of JPEG images, else 1-100: JPEG images are re-encoded at that quality
+ *   lossless_to_jpeg 1 = Flate (lossless) colour and grey images are also stored as JPEG
+ *   subset_fonts     1 = embedded fonts keep only the glyphs the pages use
+ *   strip_metadata   1 = the document information, XMP metadata, page thumbnails and private application data go
+ * An image is only replaced when the new one is smaller.
+ */
+SAL_API int salpdf_compress(sal_doc *d, int image_dpi, int jpeg_quality, int lossless_to_jpeg, int subset_fonts,
+	int strip_metadata)
+{
+	int result = SAL_OK;
+	char quality[16];
+	if (!sal_require_pdf(d)) return SAL_NOT_PDF;
+	if (image_dpi < 0 || jpeg_quality < 0 || jpeg_quality > 100)
+	{
+		sal_set_error(d, "invalid compression settings");
+		return SAL_ERROR;
+	}
+	fz_snprintf(quality, sizeof quality, "%d", jpeg_quality > 0 ? jpeg_quality : 75);
+	fz_try(d->ctx)
+	{
+		if (image_dpi > 0 || jpeg_quality > 0 || lossless_to_jpeg)
+		{
+			pdf_image_rewriter_options opts;
+			int lossy = jpeg_quality > 0 ? FZ_RECOMPRESS_JPEG : image_dpi > 0 ? FZ_RECOMPRESS_SAME : FZ_RECOMPRESS_NEVER;
+			int lossless = lossless_to_jpeg ? FZ_RECOMPRESS_JPEG : image_dpi > 0 ? FZ_RECOMPRESS_LOSSLESS : FZ_RECOMPRESS_NEVER;
+			int bitonal_dpi = image_dpi > 0 ? (image_dpi * 2 > 300 ? image_dpi * 2 : 300) : 0;
+			memset(&opts, 0, sizeof opts);
+			sal_image_kind(&opts.color_lossy_image_subsample_method, &opts.color_lossy_image_subsample_threshold,
+				&opts.color_lossy_image_subsample_to, &opts.color_lossy_image_recompress_method,
+				&opts.color_lossy_image_recompress_quality, image_dpi, lossy, quality);
+			sal_image_kind(&opts.color_lossless_image_subsample_method, &opts.color_lossless_image_subsample_threshold,
+				&opts.color_lossless_image_subsample_to, &opts.color_lossless_image_recompress_method,
+				&opts.color_lossless_image_recompress_quality, image_dpi, lossless, quality);
+			sal_image_kind(&opts.gray_lossy_image_subsample_method, &opts.gray_lossy_image_subsample_threshold,
+				&opts.gray_lossy_image_subsample_to, &opts.gray_lossy_image_recompress_method,
+				&opts.gray_lossy_image_recompress_quality, image_dpi, lossy, quality);
+			sal_image_kind(&opts.gray_lossless_image_subsample_method, &opts.gray_lossless_image_subsample_threshold,
+				&opts.gray_lossless_image_subsample_to, &opts.gray_lossless_image_recompress_method,
+				&opts.gray_lossless_image_recompress_quality, image_dpi, lossless, quality);
+			/* Black-and-white scans stay sharp: at least 300 dpi (twice the target), stored as CCITT fax. */
+			sal_image_kind(&opts.bitonal_image_subsample_method, &opts.bitonal_image_subsample_threshold,
+				&opts.bitonal_image_subsample_to, &opts.bitonal_image_recompress_method,
+				&opts.bitonal_image_recompress_quality, bitonal_dpi,
+				bitonal_dpi > 0 ? FZ_RECOMPRESS_FAX : FZ_RECOMPRESS_NEVER, quality);
+			opts.recompress_when = FZ_RECOMPRESS_WHEN_SMALLER;
+			pdf_rewrite_images(d->ctx, d->pdf, &opts);
+		}
+		if (subset_fonts)
+			pdf_subset_fonts(d->ctx, d->pdf, 0, NULL);
+		if (strip_metadata)
+		{
+			int i, count = pdf_count_pages(d->ctx, d->pdf);
+			pdf_obj *trailer = pdf_trailer(d->ctx, d->pdf);
+			pdf_obj *root = pdf_dict_get(d->ctx, trailer, PDF_NAME(Root));
+			pdf_dict_del(d->ctx, trailer, PDF_NAME(Info));
+			pdf_dict_del(d->ctx, root, PDF_NAME(Metadata));
+			pdf_dict_del(d->ctx, root, PDF_NAME(PieceInfo));
+			for (i = 0; i < count; i++)
+			{
+				pdf_obj *page = pdf_lookup_page_obj(d->ctx, d->pdf, i);
+				pdf_dict_del(d->ctx, page, PDF_NAME(Thumb));
+				pdf_dict_del(d->ctx, page, PDF_NAME(PieceInfo));
+				pdf_dict_del(d->ctx, page, PDF_NAME(Metadata));
+			}
+		}
+	}
+	fz_catch(d->ctx)
+		result = sal_fail(d);
+	return result;
+}
+
 /* encrypt: 0 = keep/none, 1 = AES-256 with the given passwords and PDF /P permissions value. */
 SAL_API int salpdf_save(sal_doc *d, const char *path_utf8, int compress, int garbage, int encrypt, int permissions,
 	const char *user_password, const char *owner_password)

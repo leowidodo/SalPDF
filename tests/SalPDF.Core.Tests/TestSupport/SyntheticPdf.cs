@@ -163,12 +163,16 @@ internal sealed class SyntheticPdf
 
         public PageSpec Annotation(double x, double y, double w, double h) { SquareAnnotations.Add(new RectSpec(x, y, w, h, new PdfColor(0, 0, 255))); return this; }
 
-        public PageSpec Image(double x, double y, double w, double h, int pixelWidth, int pixelHeight)
+        public PageSpec Image(double x, double y, double w, double h, int pixelWidth, int pixelHeight) =>
+            Image(x, y, w, h, pixelWidth, pixelHeight, (px, py) => (byte)((px * 7 + py * 13) % 256));
+
+        /// <summary>A grey image whose pixel (<c>px</c>, <c>py</c>) is <paramref name="pixel"/>.</summary>
+        public PageSpec Image(double x, double y, double w, double h, int pixelWidth, int pixelHeight, Func<int, int, byte> pixel)
         {
             var pixels = new byte[pixelWidth * pixelHeight];
             for (var py = 0; py < pixelHeight; py++)
             for (var px = 0; px < pixelWidth; px++)
-                pixels[py * pixelWidth + px] = (byte)((px * 7 + py * 13) % 256);
+                pixels[py * pixelWidth + px] = pixel(px, py);
             Images.Add(new ImageSpec(x, y, w, h, pixelWidth, pixelHeight, pixels));
             return this;
         }

@@ -500,3 +500,145 @@ public sealed partial class PrintDialogViewModel : DialogViewModel
 
     partial void OnPrinterChanged(PrinterInfo? value) => Revalidate();
 }
+
+public enum CompressionLevel
+{
+    Lossless,
+    HighQuality,
+    Balanced,
+    Smallest,
+    Custom,
+}
+
+/// <summary>
+/// Compress PDF: a ready-made level (like other PDF tools: from no visible change to the smallest file) or custom
+/// settings for images, fonts and metadata. Choosing a level fills in the settings; changing a setting makes it custom.
+/// </summary>
+public sealed partial class CompressDialogViewModel : DialogViewModel
+{
+    private bool _loading;
+
+    public CompressDialogViewModel(long currentBytes)
+    {
+        CurrentSize = currentBytes > 0
+            ? string.Format(CultureInfo.CurrentCulture, Strings.CompressCurrentSize, FormatBytes(currentBytes))
+            : null;
+        Load(CompressionPresets.Balanced); // also sets Resolution
+    }
+
+    public override string Title => Strings.CompressTitle;
+
+    public override string AcceptText => Strings.Compress;
+
+    /// <summary>"Current size: 4.2 MB", or <c>null</c> for a document not saved yet.</summary>
+    public string? CurrentSize { get; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsLossless), nameof(IsHighQuality), nameof(IsBalanced), nameof(IsSmallest), nameof(IsCustom))]
+    public partial CompressionLevel Level { get; set; } = CompressionLevel.Balanced;
+
+    public bool IsLossless { get => Level == CompressionLevel.Lossless; set { if (value) Level = CompressionLevel.Lossless; } }
+    public bool IsHighQuality { get => Level == CompressionLevel.HighQuality; set { if (value) Level = CompressionLevel.HighQuality; } }
+    public bool IsBalanced { get => Level == CompressionLevel.Balanced; set { if (value) Level = CompressionLevel.Balanced; } }
+    public bool IsSmallest { get => Level == CompressionLevel.Smallest; set { if (value) Level = CompressionLevel.Smallest; } }
+    public bool IsCustom { get => Level == CompressionLevel.Custom; set { if (value) Level = CompressionLevel.Custom; } }
+
+    /// <summary>Highest image resolution (ppi); 0 keeps every image as it is.</summary>
+    public IReadOnlyList<Choice<int>> Resolutions { get; } =
+    [
+        new(0, Strings.CompressKeepResolution),
+        new(300, "300 ppi"),
+        new(200, "200 ppi"),
+        new(150, "150 ppi"),
+        new(96, "96 ppi"),
+        new(72, "72 ppi"),
+    ];
+
+    [ObservableProperty]
+    public partial Choice<int> Resolution { get; set; }
+
+    /// <summary>Re-encode JPEG images at <see cref="Quality"/>.</summary>
+    [ObservableProperty]
+    public partial bool ReencodeImages { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(QualityText))]
+    public partial double Quality { get; set; } = 75;
+
+    public string QualityText => Quality switch
+    {
+        >= 85 => string.Format(CultureInfo.CurrentCulture, Strings.CompressQualityHigh, Quality),
+        >= 60 => string.Format(CultureInfo.CurrentCulture, Strings.CompressQualityMedium, Quality),
+        _ => string.Format(CultureInfo.CurrentCulture, Strings.CompressQualityLow, Quality),
+    };
+
+    [ObservableProperty]
+    public partial bool LosslessToJpeg { get; set; }
+
+    [ObservableProperty]
+    public partial bool SubsetFonts { get; set; }
+
+    [ObservableProperty]
+    public partial bool RemoveMetadata { get; set; }
+
+    partial void OnLevelChanged(CompressionLevel value)
+    {
+        var preset = value switch
+        {
+            CompressionLevel.Lossless => CompressionPresets.Lossless,
+            CompressionLevel.HighQuality => CompressionPresets.HighQuality,
+            CompressionLevel.Balanced => CompressionPresets.Balanced,
+            CompressionLevel.Smallest => CompressionPresets.Smallest,
+            _ => null,
+        };
+        if (preset is not null) Load(preset);
+    }
+
+    partial void OnResolutionChanged(Choice<int> value) => MakeCustom();
+    partial void OnReencodeImagesChanged(bool value) => MakeCustom();
+    partial void OnQualityChanged(double value) => MakeCustom();
+    partial void OnLosslessToJpegChanged(bool value) => MakeCustom();
+    partial void OnSubsetFontsChanged(bool value) => MakeCustom();
+    partial void OnRemoveMetadataChanged(bool value) => MakeCustom();
+
+    private void MakeCustom()
+    {
+        if (!_loading) Level = CompressionLevel.Custom;
+    }
+
+    private void Load(PdfCompressionOptions options)
+    {
+        _loading = true;
+        try
+        {
+            Resolution = Resolutions.FirstOrDefault(r => r.Value == options.ImageDpi) ?? Resolutions[0];
+            ReencodeImages = options.JpegQuality > 0;
+            if (options.JpegQuality > 0) Quality = options.JpegQuality;
+            LosslessToJpeg = options.LosslessToJpeg;
+            SubsetFonts = options.SubsetFonts;
+            RemoveMetadata = options.RemoveMetadata;
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    public PdfCompressionOptions Build() => new()
+    {
+        ImageDpi = Resolution.Value,
+        JpegQuality = ReencodeImages ? (int)Math.Round(Quality) : 0,
+        LosslessToJpeg = ReencodeImages && LosslessToJpeg,
+        SubsetFonts = SubsetFonts,
+        RemoveMetadata = RemoveMetadata,
+    };
+
+    /// <summary>"820 KB", "4.2 MB" in the user's culture.</summary>
+    public static string FormatBytes(long bytes) => bytes switch
+    {
+        < 1024 => string.Format(CultureInfo.CurrentCulture, "{0} B", bytes),
+        < 1024 * 1024 => string.Format(CultureInfo.CurrentCulture, "{0:0} KB", bytes / 1024.0),
+        < 1024L * 1024 * 1024 => string.Format(CultureInfo.CurrentCulture, "{0:0.0} MB", bytes / (1024.0 * 1024)),
+        _ => string.Format(CultureInfo.CurrentCulture, "{0:0.00} GB", bytes / (1024.0 * 1024 * 1024)),
+    };
+}

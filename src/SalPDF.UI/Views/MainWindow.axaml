@@ -355,6 +355,9 @@
               <Button Classes="rb" Command="{Binding SplitCommand}">
                 <v:IconLabel Icon="{x:Static v:Icons.Split}" Text="{x:Static res:Strings.SplitPdf}" Orientation="Vertical" />
               </Button>
+              <Button Classes="rb" Command="{Binding CompressCommand}" ToolTip.Tip="{x:Static res:Strings.CompressTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.Compress}" Text="{x:Static res:Strings.CompressPdf}" Orientation="Vertical" />
+              </Button>
               </StackPanel>
           </Border>
           <Border Classes="rgroup">

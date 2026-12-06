@@ -43,7 +43,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: native/build/${{ env.RID }}
-          key: salpdf-mupdf-${{ env.RID }}-${{ env.MUPDF_TAG }}-${{ hashFiles('native/shim/**', 'native/build-mupdf.sh', 'native/build-mupdf-windows.ps1') }}
+          key: salpdf-mupdf-${{ env.RID }}-${{ env.MUPDF_TAG }}-${{ hashFiles('native/shim/**', 'native/patches/**', 'native/build-mupdf.sh', 'native/build-mupdf-windows.ps1') }}
       - name: Build native engine
         if: steps.native-cache.outputs.cache-hit != 'true'
         run: SALPDF_BUILD_ROOT="$RUNNER_TEMP/mupdf" bash native/build-mupdf.sh
