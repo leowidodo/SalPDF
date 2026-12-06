@@ -15,6 +15,23 @@ internal static class Program
     /// <summary>Public repository: source offer (AGPL-3.0) and update feed (GitHub Releases).</summary>
     internal static readonly Uri RepositoryUrl = new("https://github.com/leowidodo/SalPDF");
 
+    /// <summary>
+    /// Velopack starts the app with its install folder ("current") as the working directory, and every program SalPDF
+    /// opens (Word for a converted file, Explorer, LibreOffice) inherits it. A program still open there keeps the folder
+    /// in use, so an update or a reinstall cannot replace it ("Access is denied"). The user folder is used instead;
+    /// file paths from the command line are made absolute before this.
+    /// </summary>
+    private static void LeaveInstallFolder()
+    {
+        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        try
+        {
+            if (Directory.Exists(home)) Environment.CurrentDirectory = home;
+        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+    }
+
     [STAThread]
     public static void Main(string[] args)
     {
@@ -30,6 +47,7 @@ internal static class Program
         }
 
         var files = args.Where(File.Exists).Select(Path.GetFullPath).ToList();
+        LeaveInstallFolder();
         using var instance = SingleInstance.TryStart(files);
         if (instance is null) return; // handed to the running SalPDF
 
