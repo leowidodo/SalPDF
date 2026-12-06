@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright (C) 2026 Leo R Widodo
+  SPDX-License-Identifier: AGPL-3.0-or-later
+
+  SignPath artifact configuration for the Windows release (docs/SIGNING.md). Paste it into the SignPath project as the
+  artifact configuration "windows-installers". The workflow uploads one ZIP per RID that holds the two downloads a user
+  runs from the browser: the setup wizard and the Velopack Setup.exe. Update packages (.nupkg) are not touched: their
+  SHA-256 is listed in releases.<channel>.json and must not change after packing.
+-->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <zip-file>
+    <pe-file path="SalPDF-win-*-Installer.exe" product-name="SalPDF">
+      <authenticode-sign />
+    </pe-file>
+    <pe-file path="SalPDF-win-*-Setup.exe">
+      <authenticode-sign />
+    </pe-file>
+  </zip-file>
+</artifact-configuration>

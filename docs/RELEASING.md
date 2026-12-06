@@ -25,7 +25,8 @@ arsitekturnya sendiri.
 
 ## Belum ada (menyusul)
 
-- Tanda tangan kode: SignPath (Windows) dan Apple Developer ID + notarisasi (macOS), keputusan Q7. Tanpa itu Windows
-  SmartScreen menampilkan "unknown publisher" dan macOS Gatekeeper meminta izin manual (klik kanan → Open).
+- Tanda tangan kode: SignPath Foundation (Windows, gratis untuk OSS) sudah disiapkan di `release.yml`. Langkahnya aktif setelah
+  pemilik mendaftar dan mengisi variabel `SIGNPATH_*`, lihat [SIGNING.md](SIGNING.md). Apple Developer ID + notarisasi (macOS) menyusul
+  (Q7). Tanpa itu Windows SmartScreen menampilkan "unknown publisher" dan macOS Gatekeeper meminta izin manual (klik kanan → Open).
 - Ikon dan gambar brand (Q13). Sementara memakai ikon bawaan Velopack.
 - Paket `.deb` (nfpm) untuk Linux.

@@ -6,7 +6,8 @@
 # Every push that touches the app builds them as workflow artifacts (version <Version>-ci.<run>): all 6 RIDs on main,
 # a tag or a manual run; on other branches only the Windows x64 Setup.exe (no portable zip), for quick testing.
 # A tag v<semver> additionally uploads them to a DRAFT GitHub Release; the owner reviews and publishes it by hand.
-# Not signed yet: SignPath (Windows) and Apple Developer ID (macOS) come later (Q7).
+# Windows signing (SignPath Foundation, docs/SIGNING.md) runs only on tags and once the owner set the SIGNPATH_* variables;
+# until then the installers are unsigned. macOS signing (Apple Developer ID) comes later (Q7).
 name: release
 
 on:
@@ -115,6 +116,43 @@ jobs:
         env:
           SALPDF_NO_PORTABLE: ${{ needs.version.outputs.portable == 'false' && '1' || '0' }}
         run: bash native/ci-run-logged.sh "package ${{ matrix.rid }}" bash packaging/pack.sh "${{ matrix.rid }}" "${{ needs.version.outputs.version }}"
+      # Code signing (docs/SIGNING.md): skipped until the SIGNPATH_* variables exist. SignPath Foundation signs only release
+      # builds from GitHub-hosted runners and waits for the owner's approval of each request.
+      - name: Collect the Windows downloads to sign
+        id: to-sign
+        if: startsWith(matrix.rid, 'win-') && startsWith(github.ref, 'refs/tags/v') && vars.SIGNPATH_ORGANIZATION_ID != ''
+        run: |
+          mkdir -p "$RUNNER_TEMP/unsigned"
+          cp artifacts/releases/${{ matrix.rid }}/*-Installer.exe artifacts/releases/${{ matrix.rid }}/*-Setup.exe "$RUNNER_TEMP/unsigned/"
+          ls -la "$RUNNER_TEMP/unsigned"
+      - name: Upload the unsigned downloads
+        id: upload-unsigned
+        if: steps.to-sign.outcome == 'success'
+        uses: actions/upload-artifact@v7
+        with:
+          name: unsigned-${{ matrix.rid }}
+          path: ${{ runner.temp }}/unsigned
+          if-no-files-found: error
+      - name: Sign with SignPath
+        if: steps.to-sign.outcome == 'success'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'SalPDF' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG || 'windows-installers' }}
+          github-artifact-id: ${{ steps.upload-unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: ${{ runner.temp }}/signed
+      - name: Use the signed downloads
+        if: steps.to-sign.outcome == 'success'
+        run: |
+          for f in "$RUNNER_TEMP"/signed/*.exe; do
+            cp -f "$f" "artifacts/releases/${{ matrix.rid }}/$(basename "$f")"
+          done
+          ls -la "artifacts/releases/${{ matrix.rid }}"
       - name: Report
         run: |
           list=$(cd "artifacts/releases/${{ matrix.rid }}" && for f in *; do printf '%s: %s bytes%%0A' "$f" "$(wc -c < "$f" | tr -d ' ')"; done)
