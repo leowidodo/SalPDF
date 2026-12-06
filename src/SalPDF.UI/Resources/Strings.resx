@@ -46,10 +46,10 @@
   <data name="RecentDocuments" xml:space="preserve"><value>Recent documents</value></data>
   <data name="Save" xml:space="preserve"><value>Save</value></data>
   <data name="SaveAs" xml:space="preserve"><value>Save as…</value></data>
-  <data name="SaveTip" xml:space="preserve"><value>Save the document (Ctrl+S)</value></data>
+  <data name="SaveTip" xml:space="preserve"><value>Save the document</value></data>
   <data name="PrintMenu" xml:space="preserve"><value>Print…</value></data>
   <data name="Print" xml:space="preserve"><value>Print</value></data>
-  <data name="PrintTip" xml:space="preserve"><value>Print the document (Ctrl+P)</value></data>
+  <data name="PrintTip" xml:space="preserve"><value>Print the document</value></data>
   <data name="CloseDocument" xml:space="preserve"><value>Close document</value></data>
   <data name="NewWindow" xml:space="preserve"><value>New window</value></data>
   <data name="Exit" xml:space="preserve"><value>Exit</value></data>
@@ -59,11 +59,11 @@
   <data name="TabProtect" xml:space="preserve"><value>Protect</value></data>
   <data name="TabView" xml:space="preserve"><value>View</value></data>
   <data name="OpenPdf" xml:space="preserve"><value>Open</value></data>
-  <data name="OpenTip" xml:space="preserve"><value>Open PDF documents (Ctrl+O)</value></data>
+  <data name="OpenTip" xml:space="preserve"><value>Open PDF documents</value></data>
   <data name="Undo" xml:space="preserve"><value>Undo</value></data>
-  <data name="UndoTip" xml:space="preserve"><value>Undo the last page change (Ctrl+Z)</value></data>
+  <data name="UndoTip" xml:space="preserve"><value>Undo the last page change</value></data>
   <data name="Redo" xml:space="preserve"><value>Redo</value></data>
-  <data name="RedoTip" xml:space="preserve"><value>Redo (Ctrl+Y)</value></data>
+  <data name="RedoTip" xml:space="preserve"><value>Redo</value></data>
   <data name="SelectText" xml:space="preserve"><value>Select text</value></data>
   <data name="Hand" xml:space="preserve"><value>Hand</value></data>
   <data name="HandTip" xml:space="preserve"><value>Drag to scroll the page</value></data>
@@ -72,9 +72,9 @@
   <data name="CopyFailed" xml:space="preserve"><value>The text could not be copied: another program is using the clipboard. Try again.</value></data>
   <data name="SelectAllText" xml:space="preserve"><value>Select all text on the page</value></data>
   <data name="SearchPlaceholder" xml:space="preserve"><value>Search text</value></data>
-  <data name="SearchTip" xml:space="preserve"><value>Search the document (Ctrl+F); Enter finds the next hit</value></data>
-  <data name="FindPrevious" xml:space="preserve"><value>Previous hit (Shift+F3)</value></data>
-  <data name="FindNext" xml:space="preserve"><value>Next hit (F3)</value></data>
+  <data name="SearchTip" xml:space="preserve"><value>Search the document; Enter finds the next hit</value></data>
+  <data name="FindPrevious" xml:space="preserve"><value>Previous hit</value></data>
+  <data name="FindNext" xml:space="preserve"><value>Next hit</value></data>
   <data name="Searching" xml:space="preserve"><value>Searching…</value></data>
   <data name="SearchHitOf" xml:space="preserve"><value>Hit {0} of {1}</value></data>
   <data name="SearchHits" xml:space="preserve"><value>{0} hits on {1} pages</value></data>
@@ -112,7 +112,7 @@
   <data name="SmallerThumbnails" xml:space="preserve"><value>Smaller thumbnails</value></data>
   <data name="LargerThumbnails" xml:space="preserve"><value>Larger thumbnails</value></data>
   <data name="Presentation" xml:space="preserve"><value>Presentation</value></data>
-  <data name="PresentationTip" xml:space="preserve"><value>Show the pages full screen (F5); Esc ends</value></data>
+  <data name="PresentationTip" xml:space="preserve"><value>Show the pages full screen; Esc ends</value></data>
   <data name="GoToPageTip" xml:space="preserve"><value>Type a page number and press Enter</value></data>
   <data name="WelcomeTitle" xml:space="preserve"><value>Welcome to SalPDF</value></data>
   <data name="WelcomeSubtitle" xml:space="preserve"><value>Open a PDF, drop files here, or pick a recent document.</value></data>
@@ -291,8 +291,8 @@
   <data name="UpdateAvailableAsk" xml:space="preserve"><value>SalPDF {0} is available (you have {1}). Download it and restart now?</value></data>
   <data name="UpdateUpToDateVersion" xml:space="preserve"><value>SalPDF {0} is the latest version.</value></data>
   <data name="UpdateCheckFailed" xml:space="preserve"><value>Could not check for updates: {0}&#10;&#10;Check the internet connection and try again.</value></data>
-  <data name="HideRibbonTip" xml:space="preserve"><value>Hide the ribbon (Ctrl+F1)</value></data>
-  <data name="ShowRibbonTip" xml:space="preserve"><value>Show the ribbon (Ctrl+F1)</value></data>
+  <data name="HideRibbonTip" xml:space="preserve"><value>Hide the ribbon</value></data>
+  <data name="ShowRibbonTip" xml:space="preserve"><value>Show the ribbon</value></data>
   <data name="ClearSearchTip" xml:space="preserve"><value>Clear the search (Esc)</value></data>
   <data name="StartSection" xml:space="preserve"><value>GET STARTED</value></data>
   <data name="StartDropHint" xml:space="preserve"><value>Tip: drag PDF files onto this window to open them, or press Ctrl+O.</value></data>
@@ -345,4 +345,5 @@
   <data name="StatusCompressed" xml:space="preserve"><value>Compressed {0}: {1} → {2} ({3:0} % smaller).</value></data>
   <data name="StatusCompressedNoGain" xml:space="preserve"><value>Wrote {0} ({1}); the file could not be made smaller with these settings.</value></data>
   <data name="PdfDocumentType" xml:space="preserve"><value>PDF Document</value></data>
+  <data name="ShortcutLabel" xml:space="preserve"><value>Shortcut</value></data>
 </root>

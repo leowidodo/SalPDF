@@ -17,7 +17,8 @@ namespace SalPDF.UI.Views;
 
 /// <summary>
 /// Full-screen presentation (0.28 Presentation): one page at a time fitted to the screen. Next: →, ↓, Page Down,
-/// Space, click or wheel; previous: ←, ↑, Page Up; Home/End; Ctrl+wheel or Ctrl +/− zooms; Esc ends.
+/// Space, click or wheel; previous: ←, ↑, Page Up; Home/End; Ctrl+wheel or Ctrl +/− zooms; a zoomed-in page is dragged
+/// with the left button like the Hand tool; Esc ends.
 /// </summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1001", Justification = "The render token source is cancelled and disposed when the window closes.")]
 internal sealed class PresentationWindow : Window
@@ -51,12 +52,11 @@ internal sealed class PresentationWindow : Window
             _ = ShowPageAsync();
         };
         SizeChanged += (_, _) => _ = ShowPageAsync();
-        PointerPressed += (_, e) =>
-        {
-            var point = e.GetCurrentPoint(this);
-            if (point.Properties.IsLeftButtonPressed) Go(1);
-            else if (point.Properties.IsRightButtonPressed) Go(-1);
-        };
+        // A click turns the page; on a zoomed-in page the left button drags it (like the Hand tool) to bring another part
+        // into view, and only a click without dragging turns the page.
+        AddHandler(PointerPressedEvent, OnPressed, RoutingStrategies.Tunnel);
+        AddHandler(PointerMovedEvent, OnMoved, RoutingStrategies.Tunnel);
+        AddHandler(PointerReleasedEvent, OnReleased, RoutingStrategies.Tunnel);
         // Tunnel: the window sees keys and the wheel before the scroll viewer, which otherwise used them to scroll (and
         // swallowed them), so arrows, Home/End and Ctrl+wheel did nothing once it had the focus or the page was zoomed.
         AddHandler(KeyDownEvent, OnKey, RoutingStrategies.Tunnel);
@@ -74,6 +74,70 @@ internal sealed class PresentationWindow : Window
     internal int PageIndex => _index;
 
     internal double Zoom => _zoom;
+
+    /// <summary>Where the zoomed-in page is scrolled to; for tests.</summary>
+    internal Vector Offset => _scroller.Offset;
+
+    /// <summary>Movement (device-independent pixels) after which a press is a drag, not a click.</summary>
+    internal const double DragThreshold = 4;
+
+    private Point? _pressAt;
+    private Vector _pressOffset;
+    private bool _dragging;
+
+    private void OnPressed(object? sender, PointerPressedEventArgs e)
+    {
+        var point = e.GetCurrentPoint(this);
+        if (point.Properties.IsRightButtonPressed)
+        {
+            Go(-1);
+            e.Handled = true;
+        }
+        else if (point.Properties.IsLeftButtonPressed)
+        {
+            _pressAt = point.Position;
+            _pressOffset = _scroller.Offset;
+            _dragging = false;
+            e.Pointer.Capture(this);
+            e.Handled = true;
+        }
+    }
+
+    private void OnMoved(object? sender, PointerEventArgs e)
+    {
+        if (_pressAt is not { } start || !CanPan) return;
+        var delta = e.GetPosition(this) - start;
+        if (!_dragging && Math.Abs(delta.X) < DragThreshold && Math.Abs(delta.Y) < DragThreshold) return;
+        _dragging = true;
+        Cursor = new Cursor(StandardCursorType.SizeAll);
+        PanTo(_pressOffset - delta);
+        e.Handled = true;
+    }
+
+    private void OnReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (_pressAt is null) return;
+        var dragged = _dragging;
+        _pressAt = null;
+        _dragging = false;
+        e.Pointer.Capture(null);
+        UpdateCursor();
+        if (!dragged && e.InitialPressMouseButton == MouseButton.Left) Go(1);
+        e.Handled = true;
+    }
+
+    /// <summary>A page larger than the screen can be dragged.</summary>
+    private bool CanPan => _scroller.Extent.Width > _scroller.Viewport.Width + 0.5 || _scroller.Extent.Height > _scroller.Viewport.Height + 0.5;
+
+    /// <summary>Scrolls the zoomed page, kept inside its edges.</summary>
+    internal void PanTo(Vector offset)
+    {
+        var max = new Vector(Math.Max(0, _scroller.Extent.Width - _scroller.Viewport.Width), Math.Max(0, _scroller.Extent.Height - _scroller.Viewport.Height));
+        _scroller.Offset = new Vector(Math.Clamp(offset.X, 0, max.X), Math.Clamp(offset.Y, 0, max.Y));
+    }
+
+    /// <summary>A hand over a page that can be dragged, the arrow otherwise.</summary>
+    private void UpdateCursor() => Cursor = _zoom > 1 ? new Cursor(StandardCursorType.Hand) : Cursor.Default;
 
     private void OnKey(object? sender, KeyEventArgs e)
     {
@@ -108,12 +172,14 @@ internal sealed class PresentationWindow : Window
         if (next == _index) return;
         _index = next;
         _zoom = 1;
+        UpdateCursor();
         _ = ShowPageAsync();
     }
 
     private void SetZoom(double zoom)
     {
         _zoom = Math.Clamp(zoom, 1, ZoomMath.Max);
+        UpdateCursor();
         _ = ShowPageAsync();
     }
 

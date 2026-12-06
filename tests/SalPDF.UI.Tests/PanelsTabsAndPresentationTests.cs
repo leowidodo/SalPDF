@@ -173,6 +173,74 @@ public sealed class PanelsTabsAndPresentationTests
     }
 
     [AvaloniaFact]
+    public async Task Presentation_ZoomedPage_IsDraggedLikeTheHandTool_AndAClickStillTurnsThePage()
+    {
+        using var temp = new TempFolder();
+        var (_, viewModel) = Show(() => new FakeEngine(3));
+        await viewModel.OpenPathAsync(temp.File("slides.pdf"));
+        var document = viewModel.SelectedDocument!;
+        var show = new PresentationWindow(document) { Width = 800, Height = 600 };
+        show.Show();
+        Dispatcher.UIThread.RunJobs();
+        var middle = new Point(400, 300);
+        for (var i = 0; i < 4; i++) show.MouseWheel(middle, new Vector(0, 1), RawInputModifiers.Control);
+        await WaitUntilAsync(() =>
+        {
+            Dispatcher.UIThread.RunJobs();
+            var scroller = show.GetVisualDescendants().OfType<ScrollViewer>().First();
+            return scroller.Extent.Height > scroller.Viewport.Height + 10;
+        }, "the zoomed page is taller than the screen");
+        var before = show.Offset;
+
+        // Drag up and left: the page follows the hand, so the view moves down and right.
+        show.MouseDown(middle, MouseButton.Left);
+        show.MouseMove(new Point(380, 280));
+        show.MouseMove(new Point(300, 200));
+        show.MouseUp(new Point(300, 200), MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(0, show.PageIndex); // a drag does not turn the page
+        Assert.True(show.Offset.Y > before.Y + 50, $"dragged down: {before} -> {show.Offset}");
+
+        // The page never leaves the screen: dragging far beyond the edge stops at the edge.
+        show.PanTo(new Vector(-500, -500));
+        Assert.Equal(new Vector(0, 0), show.Offset);
+
+        // A click without moving still turns the page (and resets the zoom).
+        show.MouseDown(middle, MouseButton.Left);
+        show.MouseUp(middle, MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(1, show.PageIndex);
+        Assert.Equal(1, show.Zoom);
+        show.Close();
+        await viewModel.DisposeAsync();
+    }
+
+    [AvaloniaFact]
+    public async Task IconButtons_ShowTheirNameAndShortcutOnHover()
+    {
+        var (window, viewModel) = Show(() => new FakeEngine(1));
+        Dispatcher.UIThread.RunJobs();
+        // Button covers ToggleButton and DropDownButton.
+        var buttons = window.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("rb") || b.Classes.Contains("small")).ToList();
+        var present = buttons.First(b => b.Classes.Contains("present"));
+        var hint = Hint.Text(present)!;
+        Assert.Contains(Strings.Presentation, hint, StringComparison.Ordinal);
+        Assert.Contains(Strings.PresentationTip, hint, StringComparison.Ordinal);
+        Assert.EndsWith("F5", hint, StringComparison.Ordinal);
+        // Every visible icon button has a hint, on itself or on the icon shown (the ribbon chevron).
+        Assert.All(buttons.Where(b => b.IsEffectivelyVisible), b => Assert.False(string.IsNullOrWhiteSpace(
+            Hint.Text(b) ?? b.GetVisualDescendants().OfType<Control>().Where(c => c.IsEffectivelyVisible).Select(Hint.Text).FirstOrDefault(t => t is not null)),
+            $"{b.Name} {b.Command} has a hint"));
+        var chevron = window.FindControl<Button>("RibbonToggle")!.GetVisualDescendants().OfType<IconLabel>().First(c => c.IsEffectivelyVisible);
+        Assert.EndsWith("Ctrl F1", Hint.Text(chevron)!.Replace("⌃", "Ctrl", StringComparison.Ordinal), StringComparison.Ordinal);
+        var save = buttons.First(b => Hint.GetKeys(b) == "Ctrl+S");
+        Assert.Contains("Ctrl S", Hint.Text(save), StringComparison.Ordinal);
+        Assert.Equal(["Ctrl", "+"], Hint.KeyCaps("Ctrl+OemPlus").Select(k => k.Replace("⌃", "Ctrl", StringComparison.Ordinal)));
+        Assert.Equal(["Ctrl", "0"], Hint.KeyCaps("Ctrl+D0").Select(k => k.Replace("⌃", "Ctrl", StringComparison.Ordinal)));
+        await viewModel.DisposeAsync();
+    }
+
+    [AvaloniaFact]
     public async Task Ribbon_PresentationStandsOut_AndConvertCreatesPdfsWithoutADocument()
     {
         var (window, viewModel) = Show(() => new FakeEngine(1));

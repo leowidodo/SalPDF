@@ -125,6 +125,10 @@
       <Setter Property="Background" Value="#33FFFFFF" />
       <Setter Property="TextElement.Foreground" Value="White" />
     </Style>
+    <!-- Every icon button shows its name, what it does and its keyboard shortcut on hover (v:Hint). -->
+    <Style Selector="Button.rb, ToggleButton.rb, DropDownButton.rb, Button.small, ToggleButton.small, Button.action, Button.clear">
+      <Setter Property="v:Hint.Enabled" Value="True" />
+    </Style>
   </Window.Styles>
 
   <Window.KeyBindings>
@@ -189,12 +193,13 @@
           </MenuItem>
         </Menu>
         <Border DockPanel.Dock="Left" Width="1" Height="18" Margin="6,0,8,0" Background="{DynamicResource HairlineBrush}" VerticalAlignment="Center" />
-        <Button x:Name="RibbonToggle" DockPanel.Dock="Right" Classes="small" Margin="0,0,8,0" Command="{Binding ToggleRibbonCommand}">
+        <!-- The hint is on the two icons (hide or show), not on the button. -->
+        <Button x:Name="RibbonToggle" DockPanel.Dock="Right" Classes="small" Margin="0,0,8,0" v:Hint.Enabled="False" Command="{Binding ToggleRibbonCommand}">
           <Panel>
             <v:IconLabel Icon="{x:Static v:Icons.ChevronUp}" IconSize="16" IsVisible="{Binding IsRibbonExpanded}"
-                         ToolTip.Tip="{x:Static res:Strings.HideRibbonTip}" />
+                         ToolTip.Tip="{x:Static res:Strings.HideRibbonTip}" v:Hint.Keys="Ctrl+F1" />
             <v:IconLabel Icon="{x:Static v:Icons.ChevronDown}" IconSize="16" IsVisible="{Binding !IsRibbonExpanded}"
-                         ToolTip.Tip="{x:Static res:Strings.ShowRibbonTip}" />
+                         ToolTip.Tip="{x:Static res:Strings.ShowRibbonTip}" v:Hint.Keys="Ctrl+F1" />
           </Panel>
         </Button>
         <TabStrip x:Name="RibbonTabs" Classes="ribbon" Classes.collapsed="{Binding !IsRibbonExpanded}" SelectedIndex="0" VerticalAlignment="Stretch">
@@ -218,7 +223,7 @@
       <StackPanel Classes="rpage">
           <Border Classes="rgroup">
               <StackPanel Classes="buttons">
-              <Button Classes="rb" Command="{Binding OpenCommand}" ToolTip.Tip="{x:Static res:Strings.OpenTip}">
+              <Button Classes="rb" Command="{Binding OpenCommand}" v:Hint.Keys="Ctrl+O" ToolTip.Tip="{x:Static res:Strings.OpenTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.Open}" Text="{x:Static res:Strings.OpenPdf}" Orientation="Vertical" />
               </Button>
               <DropDownButton Classes="rb" ToolTip.Tip="{x:Static res:Strings.CreatePdfTip}">
@@ -238,13 +243,13 @@
           <Border Classes="rgroup">
               <StackPanel Classes="buttons" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
                     IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
-              <Button Classes="rb" Command="{Binding SaveCommand}" ToolTip.Tip="{x:Static res:Strings.SaveTip}">
+              <Button Classes="rb" Command="{Binding SaveCommand}" v:Hint.Keys="Ctrl+S" ToolTip.Tip="{x:Static res:Strings.SaveTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.Save}" Text="{x:Static res:Strings.Save}" Orientation="Vertical" />
               </Button>
-              <Button Classes="rb" Command="{Binding SaveAsCommand}">
+              <Button Classes="rb" Command="{Binding SaveAsCommand}" v:Hint.Keys="Ctrl+Shift+S">
                 <v:IconLabel Icon="{x:Static v:Icons.SaveAs}" Text="{x:Static res:Strings.SaveAs}" Orientation="Vertical" />
               </Button>
-              <Button Classes="rb" Command="{Binding PrintCommand}" ToolTip.Tip="{x:Static res:Strings.PrintTip}">
+              <Button Classes="rb" Command="{Binding PrintCommand}" v:Hint.Keys="Ctrl+P" ToolTip.Tip="{x:Static res:Strings.PrintTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.Print}" Text="{x:Static res:Strings.Print}" Orientation="Vertical" />
               </Button>
               </StackPanel>
@@ -252,10 +257,10 @@
           <Border Classes="rgroup">
               <StackPanel Classes="buttons" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
                     IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
-              <Button Classes="rb" Command="{Binding UndoCommand}" ToolTip.Tip="{x:Static res:Strings.UndoTip}">
+              <Button Classes="rb" Command="{Binding UndoCommand}" v:Hint.Keys="Ctrl+Z" ToolTip.Tip="{x:Static res:Strings.UndoTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.Undo}" Text="{x:Static res:Strings.Undo}" Orientation="Vertical" />
               </Button>
-              <Button Classes="rb" Command="{Binding RedoCommand}" ToolTip.Tip="{x:Static res:Strings.RedoTip}">
+              <Button Classes="rb" Command="{Binding RedoCommand}" v:Hint.Keys="Ctrl+Y" ToolTip.Tip="{x:Static res:Strings.RedoTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.Redo}" Text="{x:Static res:Strings.Redo}" Orientation="Vertical" />
               </Button>
               </StackPanel>
@@ -272,7 +277,7 @@
               <ToggleButton Classes="rb" IsChecked="{Binding IsEditTool}" ToolTip.Tip="{x:Static res:Strings.EditTextTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.EditText}" Text="{x:Static res:Strings.EditText}" Orientation="Vertical" />
               </ToggleButton>
-              <Button Classes="rb" Command="{Binding CopyTextCommand}">
+              <Button Classes="rb" Command="{Binding CopyTextCommand}" v:Hint.Keys="Ctrl+C">
                 <v:IconLabel Icon="{x:Static v:Icons.Copy}" Text="{x:Static res:Strings.CopyText}" Orientation="Vertical" />
               </Button>
               </StackPanel>
@@ -280,7 +285,7 @@
           <Border Classes="rgroup">
               <StackPanel Classes="buttons" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
                     IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
-              <Button Classes="rb present" Command="{Binding PresentationCommand}" ToolTip.Tip="{x:Static res:Strings.PresentationTip}">
+              <Button Classes="rb present" Command="{Binding PresentationCommand}" v:Hint.Keys="F5" ToolTip.Tip="{x:Static res:Strings.PresentationTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.Presentation}" Text="{x:Static res:Strings.Presentation}" Orientation="Vertical" />
               </Button>
               </StackPanel>
@@ -290,7 +295,7 @@
                     IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
               <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
                 <TextBox x:Name="SearchBox" Width="220" PlaceholderText="{x:Static res:Strings.SearchPlaceholder}" Text="{Binding SearchText}"
-                         ToolTip.Tip="{x:Static res:Strings.SearchTip}" VerticalAlignment="Center" Margin="0,0,4,0">
+                         ToolTip.Tip="{x:Static res:Strings.SearchTip}" v:Hint.Keys="Ctrl+F" VerticalAlignment="Center" Margin="0,0,4,0">
                   <TextBox.InnerLeftContent>
                     <v:IconLabel Icon="{x:Static v:Icons.Search}" IconSize="15" Margin="9,0,0,0" Opacity="0.6" VerticalAlignment="Center" />
                   </TextBox.InnerLeftContent>
@@ -306,10 +311,10 @@
                     <KeyBinding Gesture="Escape" Command="{Binding ClearSearchTextCommand}" />
                   </TextBox.KeyBindings>
                 </TextBox>
-                <Button Classes="small" Command="{Binding FindPreviousCommand}" ToolTip.Tip="{x:Static res:Strings.FindPrevious}">
+                <Button Classes="small" Command="{Binding FindPreviousCommand}" v:Hint.Keys="Shift+F3" ToolTip.Tip="{x:Static res:Strings.FindPrevious}">
                   <v:IconLabel Icon="{x:Static v:Icons.Up}" IconSize="16" />
                 </Button>
-                <Button Classes="small" Command="{Binding FindNextCommand}" ToolTip.Tip="{x:Static res:Strings.FindNext}">
+                <Button Classes="small" Command="{Binding FindNextCommand}" v:Hint.Keys="F3" ToolTip.Tip="{x:Static res:Strings.FindNext}">
                   <v:IconLabel Icon="{x:Static v:Icons.Down}" IconSize="16" />
                 </Button>
                 <TextBlock Text="{Binding SearchStatus}" VerticalAlignment="Center" Margin="6,0" FontSize="12" Classes="muted" />
@@ -438,22 +443,22 @@
           <Border Classes="rgroup">
               <StackPanel Classes="buttons" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
                     IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
-              <Button Classes="rb" Command="{Binding ZoomOutCommand}">
+              <Button Classes="rb" Command="{Binding ZoomOutCommand}" v:Hint.Keys="Ctrl+OemMinus">
                 <v:IconLabel Icon="{x:Static v:Icons.ZoomOut}" Text="{x:Static res:Strings.ZoomOut}" Orientation="Vertical" />
               </Button>
-              <Button Classes="rb" Command="{Binding ActualSizeCommand}" ToolTip.Tip="{x:Static res:Strings.ActualSize}">
+              <Button Classes="rb" Command="{Binding ActualSizeCommand}" v:Hint.Keys="Ctrl+D0" ToolTip.Tip="{x:Static res:Strings.ActualSize}">
                 <StackPanel Spacing="2">
                   <TextBlock Text="{Binding ZoomLabel, FallbackValue='100 %'}" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center" Height="20" />
                   <TextBlock Text="{x:Static res:Strings.ActualSize}" HorizontalAlignment="Center" />
                 </StackPanel>
               </Button>
-              <Button Classes="rb" Command="{Binding ZoomInCommand}">
+              <Button Classes="rb" Command="{Binding ZoomInCommand}" v:Hint.Keys="Ctrl+OemPlus">
                 <v:IconLabel Icon="{x:Static v:Icons.ZoomIn}" Text="{x:Static res:Strings.ZoomIn}" Orientation="Vertical" />
               </Button>
-              <Button Classes="rb" Command="{Binding FitWidthCommand}">
+              <Button Classes="rb" Command="{Binding FitWidthCommand}" v:Hint.Keys="Ctrl+D2">
                 <v:IconLabel Icon="{x:Static v:Icons.FitWidth}" Text="{x:Static res:Strings.FitWidth}" Orientation="Vertical" />
               </Button>
-              <Button Classes="rb" Command="{Binding FitPageCommand}">
+              <Button Classes="rb" Command="{Binding FitPageCommand}" v:Hint.Keys="Ctrl+D1">
                 <v:IconLabel Icon="{x:Static v:Icons.FitPage}" Text="{x:Static res:Strings.FitPage}" Orientation="Vertical" />
               </Button>
               </StackPanel>
@@ -475,7 +480,7 @@
           <Border Classes="rgroup">
               <StackPanel Classes="buttons" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
                     IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
-              <Button Classes="rb present" Command="{Binding PresentationCommand}" ToolTip.Tip="{x:Static res:Strings.PresentationTip}">
+              <Button Classes="rb present" Command="{Binding PresentationCommand}" v:Hint.Keys="F5" ToolTip.Tip="{x:Static res:Strings.PresentationTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.Presentation}" Text="{x:Static res:Strings.Presentation}" Orientation="Vertical" />
               </Button>
               </StackPanel>
@@ -495,26 +500,26 @@
                     x:DataType="vm:DocumentViewModel" IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
           <ProgressBar Width="120" Minimum="0" Maximum="1" Value="{Binding Progress}" IsVisible="{Binding IsBusy}" VerticalAlignment="Center" />
           <Button Content="{x:Static res:Strings.Cancel}" Command="{Binding CancelOperationCommand}" IsVisible="{Binding IsBusy}" Padding="8,2" />
-          <Button Classes="small" Command="{Binding PreviousPageCommand}" ToolTip.Tip="{x:Static res:Strings.PreviousPage}">
+          <Button Classes="small" Command="{Binding PreviousPageCommand}" v:Hint.Keys="PageUp" ToolTip.Tip="{x:Static res:Strings.PreviousPage}">
             <v:IconLabel Icon="{x:Static v:Icons.Previous}" IconSize="16" />
           </Button>
           <TextBox x:Name="PageBox" Text="{Binding PageLabel, Mode=OneWay}" MinWidth="80" TextAlignment="Center" Padding="4,2" MinHeight="26"
                    VerticalAlignment="Center" ToolTip.Tip="{x:Static res:Strings.GoToPageTip}" />
-          <Button Classes="small" Command="{Binding NextPageCommand}" ToolTip.Tip="{x:Static res:Strings.NextPage}">
+          <Button Classes="small" Command="{Binding NextPageCommand}" v:Hint.Keys="PageDown" ToolTip.Tip="{x:Static res:Strings.NextPage}">
             <v:IconLabel Icon="{x:Static v:Icons.Next}" IconSize="16" />
           </Button>
           <Border Width="1" Height="18" Margin="6,0" Background="{DynamicResource HairlineBrush}" />
-          <Button Classes="small" Command="{Binding ZoomOutCommand}" ToolTip.Tip="{x:Static res:Strings.ZoomOut}">
+          <Button Classes="small" Command="{Binding ZoomOutCommand}" v:Hint.Keys="Ctrl+OemMinus" ToolTip.Tip="{x:Static res:Strings.ZoomOut}">
             <v:IconLabel Icon="{x:Static v:Icons.ZoomOut}" IconSize="16" />
           </Button>
           <TextBlock Text="{Binding ZoomLabel}" VerticalAlignment="Center" MinWidth="44" TextAlignment="Center" />
-          <Button Classes="small" Command="{Binding ZoomInCommand}" ToolTip.Tip="{x:Static res:Strings.ZoomIn}">
+          <Button Classes="small" Command="{Binding ZoomInCommand}" v:Hint.Keys="Ctrl+OemPlus" ToolTip.Tip="{x:Static res:Strings.ZoomIn}">
             <v:IconLabel Icon="{x:Static v:Icons.ZoomIn}" IconSize="16" />
           </Button>
-          <Button Classes="small" Command="{Binding FitWidthCommand}" ToolTip.Tip="{x:Static res:Strings.FitWidth}">
+          <Button Classes="small" Command="{Binding FitWidthCommand}" v:Hint.Keys="Ctrl+D2" ToolTip.Tip="{x:Static res:Strings.FitWidth}">
             <v:IconLabel Icon="{x:Static v:Icons.FitWidth}" IconSize="16" />
           </Button>
-          <Button Classes="small" Command="{Binding FitPageCommand}" ToolTip.Tip="{x:Static res:Strings.FitPage}">
+          <Button Classes="small" Command="{Binding FitPageCommand}" v:Hint.Keys="Ctrl+D1" ToolTip.Tip="{x:Static res:Strings.FitPage}">
             <v:IconLabel Icon="{x:Static v:Icons.FitPage}" IconSize="16" />
           </Button>
         </StackPanel>
@@ -554,7 +559,7 @@
               <v:IconLabel DockPanel.Dock="Left" Icon="{x:Static v:Icons.File}" IconSize="16" IconBrush="{StaticResource BrandRedBrush}"
                            VerticalAlignment="Center" Margin="0,0,6,0" />
               <Button DockPanel.Dock="Right" Classes="small" Padding="3" Margin="4,0,0,0"
-                      Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CloseTabCommand}"
+                      Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CloseTabCommand}" v:Hint.Keys="Ctrl+W"
                       CommandParameter="{Binding}" ToolTip.Tip="{x:Static res:Strings.CloseDocument}">
                 <v:IconLabel Icon="{x:Static v:Icons.Close}" IconSize="12" />
               </Button>
@@ -585,7 +590,7 @@
 
                 <StackPanel Spacing="8">
                   <TextBlock Text="{x:Static res:Strings.StartSection}" Classes="section" />
-                  <Button Classes="action accent" Command="{Binding OpenCommand}" ToolTip.Tip="{x:Static res:Strings.OpenTip}">
+                  <Button Classes="action accent" Command="{Binding OpenCommand}" v:Hint.Keys="Ctrl+O" ToolTip.Tip="{x:Static res:Strings.OpenTip}">
                     <DockPanel>
                       <Border Classes="tile" DockPanel.Dock="Left" Margin="0,0,14,0">
                         <v:IconLabel Icon="{x:Static v:Icons.Open}" IconSize="20" />

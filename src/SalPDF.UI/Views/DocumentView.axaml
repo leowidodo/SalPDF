@@ -57,6 +57,10 @@
       <Setter Property="BorderThickness" Value="0" />
       <Setter Property="CornerRadius" Value="6" />
     </Style>
+    <!-- Every icon button shows its name, what it does and its keyboard shortcut on hover (v:Hint). -->
+    <Style Selector="Button.rail, ToggleButton.rail, Button.quick, Button.small">
+      <Setter Property="v:Hint.Enabled" Value="True" />
+    </Style>
   </UserControl.Styles>
   <Grid x:Name="Layout" ColumnDefinitions="Auto,Auto,Auto,*">
     <!-- Navigation rail (0.28): pages and search; a second click on the open one closes the panel. The quick page
