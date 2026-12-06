@@ -27,6 +27,7 @@ public sealed partial class DocumentView : UserControl
     public DocumentView()
     {
         InitializeComponent();
+        InitializeAssistant();
         // A recycled container may already show another page, and ContainerClearing does not always see the page it
         // showed: remember which page each container holds, so a page that left the screen always frees its bitmap
         // (otherwise every page visited keeps one, and a zoom re-renders all of them).
@@ -86,6 +87,7 @@ public sealed partial class DocumentView : UserControl
             _document.PropertyChanged -= OnDocumentPropertyChanged;
         }
         _document = document;
+        AttachAssistant(document);
         if (document is null) return;
         document.ScrollRequested += OnScrollRequested;
         document.PropertyChanged += OnDocumentPropertyChanged;

@@ -71,6 +71,28 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
 
     public ILog Log { get; }
 
+    private AssistantService? _assistant;
+
+    /// <summary>The AI assistant's configuration and calls (offline until the user sets it up).</summary>
+    public AssistantService Assistant => _assistant ??= new AssistantService(Settings, Services.Secrets, Log, Services.AssistantHttpHandler);
+
+    /// <summary>Shows the AI settings; true when they were saved.</summary>
+    public async Task<bool> OpenAssistantSettingsAsync()
+    {
+        if (Interactions is not { } ui) return false;
+        using var dialog = new AssistantSettingsDialogViewModel(Assistant, ui.OpenLink);
+        if (!await ui.ShowDialogAsync(dialog)) return false;
+        Status = dialog.Save() switch
+        {
+            KeyStorage.SessionOnly => Strings.AiSavedSessionOnly,
+            _ => Assistant.IsActive ? Strings.AiSavedOn : Strings.AiSavedOff,
+        };
+        return true;
+    }
+
+    [RelayCommand]
+    private async Task AssistantSettingsAsync() => await OpenAssistantSettingsAsync();
+
     public IMainWindowInteractions? Interactions { get; set; }
 
     /// <summary>OCR settings when the verified language files are installed (checked once per process).</summary>
@@ -471,6 +493,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
     {
         foreach (var document in Documents.ToList()) await document.DisposeAsync();
         Documents.Clear();
+        _assistant?.Dispose();
     }
 
     /// <summary>Closes the shared engine when the last window of the process is gone.</summary>

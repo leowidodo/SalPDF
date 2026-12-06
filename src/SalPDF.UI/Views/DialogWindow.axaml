@@ -42,6 +42,12 @@
       <Setter Property="BorderBrush" Value="{DynamicResource HairlineBrush}" />
       <Setter Property="Background" Value="{DynamicResource SubtleBrush}" />
     </Style>
+    <Style Selector="TextBlock.failed">
+      <Setter Property="Foreground" Value="#C92A2A" />
+    </Style>
+    <Style Selector="TextBlock.ok">
+      <Setter Property="Foreground" Value="#2B8A3E" />
+    </Style>
     <Style Selector="Border.strength">
       <Setter Property="Height" Value="5" />
       <Setter Property="CornerRadius" Value="3" />
@@ -436,6 +442,51 @@
           </Border>
         </DockPanel>
       </Grid>
+    </DataTemplate>
+
+    <DataTemplate DataType="vm:AssistantSettingsDialogViewModel">
+      <StackPanel Classes="form" Width="520">
+        <StackPanel>
+          <TextBlock Classes="field" Text="{x:Static res:Strings.AiProviderLabel}" />
+          <ComboBox x:Name="AiProvider" ItemsSource="{Binding Providers}" SelectedItem="{Binding Provider}" />
+        </StackPanel>
+        <StackPanel IsVisible="{Binding ShowsBaseUrl}">
+          <TextBlock Classes="field" Text="{x:Static res:Strings.AiBaseUrlLabel}" />
+          <TextBox x:Name="AiBaseUrl" Text="{Binding BaseUrl}" PlaceholderText="http://localhost:11434/v1" />
+          <TextBlock Classes="note" FontSize="12" Margin="0,4,0,0" Text="{x:Static res:Strings.AiBaseUrlHint}" />
+        </StackPanel>
+        <StackPanel>
+          <DockPanel Margin="0,0,0,6">
+            <Button DockPanel.Dock="Right" Classes="link" Padding="0" Background="Transparent" BorderThickness="0" Command="{Binding OpenKeyPageCommand}"
+                    Foreground="{StaticResource BrandRedBrush}" Content="{x:Static res:Strings.AiGetKey}" Cursor="Hand" FontSize="12.5" />
+            <TextBlock Classes="field" Margin="0" Text="{x:Static res:Strings.AiKeyLabel}" />
+          </DockPanel>
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Classes="dlg" Margin="8,0,0,0" Command="{Binding VerifyCommand}" Content="{x:Static res:Strings.AiVerify}" />
+            <TextBox x:Name="FirstInput" PasswordChar="&#x2022;" RevealPassword="False" Text="{Binding ApiKey}" PlaceholderText="{Binding KeyPlaceholder}" />
+          </DockPanel>
+          <DockPanel Margin="0,6,0,0" IsVisible="{Binding VerifyMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <ProgressBar DockPanel.Dock="Left" IsIndeterminate="True" Width="16" MinWidth="0" Height="3" Margin="0,0,8,0" IsVisible="{Binding IsVerifying}" />
+            <TextBlock x:Name="AiVerifyMessage" Text="{Binding VerifyMessage}" TextWrapping="Wrap" FontSize="12.5"
+                       Foreground="{DynamicResource MutedTextBrush}" Classes.failed="{Binding VerifyFailed}" Classes.ok="{Binding Verified}" />
+          </DockPanel>
+          <TextBlock Classes="note" FontSize="12" Margin="0,6,0,0" Text="{Binding KeyHint}" />
+        </StackPanel>
+        <StackPanel>
+          <TextBlock Classes="field" Text="{x:Static res:Strings.AiModelLabel}" />
+          <ComboBox x:Name="AiModel" ItemsSource="{Binding Models}" SelectedItem="{Binding Model}" />
+        </StackPanel>
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Classes="dlg" Content="{x:Static res:Strings.AiForgetKey}" Command="{Binding ForgetKeyCommand}" IsVisible="{Binding CanForget}" />
+          <ToggleSwitch x:Name="AiActive" IsChecked="{Binding Active}" OnContent="{x:Static res:Strings.AiActive}" OffContent="{x:Static res:Strings.AiActive}" />
+        </DockPanel>
+        <Border Classes="option">
+          <DockPanel>
+            <v:IconLabel DockPanel.Dock="Left" Icon="{x:Static v:Icons.Shield}" IconSize="18" Margin="0,0,10,0" VerticalAlignment="Top" />
+            <TextBlock Classes="note" Text="{x:Static res:Strings.AiPrivacy}" />
+          </DockPanel>
+        </Border>
+      </StackPanel>
     </DataTemplate>
 
     <DataTemplate DataType="vm:ExtractDialogViewModel">

@@ -56,6 +56,10 @@ Baca file ini di awal setiap sesi. Rencana lengkap ada di `docs/MIGRATION_PLAN.m
 - Operasi berat: async, `CancellationToken`, `IProgress`, tidak pernah di UI thread, dan streaming per halaman (jangan menahan semua halaman di memori).
 - Offline secara default. Tidak ada telemetri. Jaringan hanya untuk cek update (bisa dimatikan) dan "kirim contoh dokumen"
   yang **hanya aktif dengan persetujuan eksplisit pengguna** (UU PDP No. 27/2022). Tidak boleh ada pengumpulan dokumen diam-diam.
+- Asisten AI (`src/SalPDF.Assistant`): hanya dengan penyedia & API key milik pengguna, langsung ke penyedia (tanpa server SalPDF),
+  dan **persetujuan eksplisit per penyedia** sebelum teks dokumen pertama kali dikirim. Key hanya di penyimpanan rahasia OS
+  (`SalPDF.Desktop/SecretStores.cs`: DPAPI/Keychain/libsecret; tanpa itu hanya di memori), ditampilkan tersamar, tidak pernah di
+  settings/log (log hanya ukuran, bukan isi). Tes tidak boleh memanggil API sungguhan: pakai `HttpMessageHandler` palsu.
 - **Setiap fitur konversi wajib punya test dan masuk benchmark** (`tests/corpus` + `tests/SalPDF.Benchmark`).
 - **Corpus dua tingkat (Q3/Q4):**
   - `tests/corpus/` (**publik**, di repo, dijalankan CI): hanya dokumen buatan sendiri, domain publik, atau dataset publik dengan lisensi
@@ -152,3 +156,9 @@ dotnet run --project tests/SalPDF.Benchmark -c Release -- generate-corpus       
   Setup.exe Velopack: hapus 0.28/versi lama, pilih folder, slide fitur, opsi aplikasi PDF bawaan (asosiasi .pdf didaftarkan hook
   Velopack di `SalPDF.Desktop`); `pack.sh` membuat `SalPDF-<rid>-Installer.exe`. Belum: uji Office/LibreOffice sungguhan,
   kategori scan di benchmark, uji instalasi nyata wizard.
+- **Fase 7 (alat) di branch `feat/phase7-tools`**: petunjuk shortcut di semua ikon, geser halaman di mode presentasi,
+  **Perbaiki scan** (`SalPDF.Core.Imaging`: deskew, latar, bintik, pertajam, kontras, B/W/abu/warna → PDF baru siap OCR),
+  **ekstrak teks** JSON/Markdown/teks + CLI `extract-text` (`docs/TEXT-EXTRACTION.md`), **asisten AI** (tombol mengambang yang bisa
+  digeser, panel tanya-jawab; OpenAI/Anthropic/Gemini/kompatibel OpenAI lewat HTTP langsung; pengaturan key + verifikasi model).
+  Tanda tangan Windows lewat SignPath Foundation disiapkan di `release.yml`, aktif setelah pemilik mendaftar (`docs/SIGNING.md`).
+  Belum: uji libsecret di Linux desktop sungguhan, uji Keychain di macOS.

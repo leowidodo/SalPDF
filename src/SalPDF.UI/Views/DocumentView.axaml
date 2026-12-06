@@ -206,8 +206,9 @@
     <GridSplitter x:Name="PanelSplitter" Grid.Column="2" Width="4" ResizeDirection="Columns" IsVisible="{Binding ThumbnailsVisible}"
                   Background="{DynamicResource HairlineBrush}" />
 
-    <!-- Pages -->
-    <ScrollViewer x:Name="Scroller" Grid.Column="3" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+    <!-- Pages, with the AI assistant floating over them. -->
+    <Panel x:Name="PagesHost" Grid.Column="3">
+    <ScrollViewer x:Name="Scroller" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
                   Background="{DynamicResource ViewerBackgroundBrush}" Focusable="True">
       <ItemsControl x:Name="PageList" ItemsSource="{Binding Pages}" Margin="12,12,12,0">
         <ItemsControl.ItemsPanel>
@@ -274,5 +275,141 @@
         </ItemsControl.ItemTemplate>
       </ItemsControl>
     </ScrollViewer>
+
+    <!-- AI assistant: a round button at the top right that can be dragged anywhere over the pages (remembered), and the
+         chat panel it opens. Without settings, the button opens the AI settings first. -->
+    <Canvas x:Name="AssistantLayer" DataContext="{Binding Assistant}" x:DataType="vm:AssistantViewModel">
+      <Border x:Name="AssistantFab" Width="48" Height="48" CornerRadius="24" Background="{StaticResource BrandRedBrush}"
+              BoxShadow="0 4 14 0 #55000000" Cursor="Hand" IsVisible="{Binding ShowsButton}"
+              ToolTip.Tip="{x:Static res:Strings.AiAssistantTip}" v:Hint.Keys="Ctrl+Shift+A" v:Hint.Enabled="True"
+              AutomationProperties.Name="{x:Static res:Strings.AiAssistant}">
+        <v:IconLabel Icon="{x:Static v:Icons.Assistant}" IconSize="24" IconBrush="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+      </Border>
+    </Canvas>
+    <Border x:Name="AssistantPanel" DataContext="{Binding Assistant}" x:DataType="vm:AssistantViewModel" IsVisible="{Binding IsOpen}"
+            HorizontalAlignment="Right" VerticalAlignment="Stretch" Width="380" Margin="0,12,18,12" CornerRadius="12"
+            Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1"
+            BoxShadow="0 8 28 0 #40000000" ClipToBounds="True">
+      <DockPanel>
+        <!-- Header: title, provider and model, new conversation, settings, close. -->
+        <Border DockPanel.Dock="Top" Padding="14,10,8,10" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource HairlineBrush}">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+              <Button Classes="small" Command="{Binding ClearCommand}" ToolTip.Tip="{x:Static res:Strings.AiClear}">
+                <v:IconLabel Icon="{x:Static v:Icons.Create}" IconSize="15" />
+              </Button>
+              <Button x:Name="AssistantPanelSettings" Classes="small" Command="{Binding SettingsCommand}" ToolTip.Tip="{x:Static res:Strings.AiSettings}">
+                <v:IconLabel Icon="{x:Static v:Icons.Key}" IconSize="15" />
+              </Button>
+              <Button Classes="small" Command="{Binding CloseCommand}" ToolTip.Tip="{x:Static res:Strings.AiClose}">
+                <v:IconLabel Icon="{x:Static v:Icons.Close}" IconSize="13" />
+              </Button>
+            </StackPanel>
+            <Border DockPanel.Dock="Left" Width="32" Height="32" CornerRadius="8" Background="{StaticResource BrandRedSoftBrush}" Margin="0,0,10,0">
+              <v:IconLabel Icon="{x:Static v:Icons.Assistant}" IconSize="18" IconBrush="{StaticResource BrandRedBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="{x:Static res:Strings.AiAssistant}" FontWeight="SemiBold" />
+              <TextBlock Text="{Binding ModelText}" FontSize="11.5" Foreground="{DynamicResource MutedTextBrush}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+          </DockPanel>
+        </Border>
+
+        <!-- Input: Enter sends; while answering, Stop. -->
+        <Border DockPanel.Dock="Bottom" Padding="10" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource HairlineBrush}">
+          <DockPanel>
+            <Panel DockPanel.Dock="Right" Margin="8,0,0,0">
+              <Button x:Name="AssistantSend" Classes="accent" Command="{Binding SendCommand}" IsVisible="{Binding !IsBusy}" Width="38" Height="36" Padding="0"
+                      HorizontalContentAlignment="Center" VerticalContentAlignment="Center" ToolTip.Tip="{x:Static res:Strings.AiSend}">
+                <v:IconLabel Icon="{x:Static v:Icons.Send}" IconSize="17" IconBrush="White" />
+              </Button>
+              <Button Command="{Binding StopCommand}" IsVisible="{Binding IsBusy}" Height="36" Content="{x:Static res:Strings.AiStop}" />
+            </Panel>
+            <TextBox x:Name="AssistantInput" Text="{Binding Input}" PlaceholderText="{x:Static res:Strings.AiInputPlaceholder}" MinHeight="36"
+                     TextWrapping="Wrap" MaxHeight="120" VerticalContentAlignment="Center">
+              <TextBox.KeyBindings>
+                <KeyBinding Gesture="Enter" Command="{Binding SendCommand}" />
+              </TextBox.KeyBindings>
+            </TextBox>
+          </DockPanel>
+        </Border>
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding ContextNote}" IsVisible="{Binding ContextNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                   FontSize="11.5" Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap" Margin="14,0,14,6" />
+        <DockPanel DockPanel.Dock="Bottom" IsVisible="{Binding IsBusy}" Margin="14,0,14,8">
+          <ProgressBar DockPanel.Dock="Bottom" IsIndeterminate="True" Height="3" MinWidth="0" Margin="0,4,0,0" />
+          <TextBlock Text="{Binding BusyText}" FontSize="12" Foreground="{DynamicResource MutedTextBrush}" />
+        </DockPanel>
+        <!-- Consent (UU PDP): asked once per provider before any document text is sent. -->
+        <Border x:Name="AssistantConsent" DockPanel.Dock="Bottom" IsVisible="{Binding NeedsConsent}" Margin="10,0,10,10" Padding="12" CornerRadius="8"
+                Background="{DynamicResource SubtleBrush}" BorderBrush="{StaticResource BrandRedBrush}" BorderThickness="1">
+          <StackPanel Spacing="10">
+            <DockPanel>
+              <v:IconLabel DockPanel.Dock="Left" Icon="{x:Static v:Icons.Shield}" IconSize="18" Margin="0,0,10,0" VerticalAlignment="Top" />
+              <TextBlock Text="{Binding ConsentText}" TextWrapping="Wrap" FontSize="12.5" />
+            </DockPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+              <Button Content="{x:Static res:Strings.AiConsentDecline}" Command="{Binding DeclineConsentCommand}" />
+              <Button x:Name="AssistantConsentAccept" Classes="accent" Content="{x:Static res:Strings.AiConsentAccept}" Command="{Binding AcceptConsentCommand}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <Panel>
+          <!-- Empty: what to ask. -->
+          <StackPanel IsVisible="{Binding IsEmpty}" Margin="18,24,18,12" Spacing="10">
+            <TextBlock Text="{x:Static res:Strings.AiEmptyTitle}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Text="{x:Static res:Strings.AiEmptyHint}" FontSize="12.5" Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap" />
+            <ItemsControl ItemsSource="{Binding Suggestions}" Margin="0,6,0,0">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Spacing="6" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="10,7" CornerRadius="8"
+                          Command="{Binding $parent[ItemsControl].((vm:AssistantViewModel)DataContext).SuggestCommand}" CommandParameter="{Binding}">
+                    <TextBlock Text="{Binding}" TextWrapping="Wrap" FontSize="12.5" />
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+          <ScrollViewer x:Name="AssistantScroll" IsVisible="{Binding !IsEmpty}" HorizontalScrollBarVisibility="Disabled" Padding="12,10">
+            <ItemsControl x:Name="AssistantMessages" ItemsSource="{Binding Messages}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Spacing="10" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ChatMessageViewModel">
+                  <Panel>
+                    <Border IsVisible="{Binding IsUser}" HorizontalAlignment="Right" MaxWidth="290" Padding="10,7" CornerRadius="10,10,2,10"
+                            Background="{StaticResource BrandRedSoftBrush}">
+                      <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="13" />
+                    </Border>
+                    <StackPanel IsVisible="{Binding IsAnswer}" Spacing="2">
+                      <Border HorizontalAlignment="Left" Padding="10,7" CornerRadius="10,10,10,2" Background="{DynamicResource SubtleBrush}"
+                              BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1">
+                        <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="13" />
+                      </Border>
+                      <Button Classes="small" HorizontalAlignment="Left" ToolTip.Tip="{x:Static res:Strings.AiCopy}"
+                              Command="{Binding $parent[ItemsControl].((vm:AssistantViewModel)DataContext).CopyCommand}" CommandParameter="{Binding}">
+                        <v:IconLabel Icon="{x:Static v:Icons.Copy}" IconSize="13" />
+                      </Button>
+                    </StackPanel>
+                    <Border IsVisible="{Binding IsError}" HorizontalAlignment="Left" Padding="10,7" CornerRadius="8" Background="#14C92A2A">
+                      <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="12.5" Foreground="#C92A2A" />
+                    </Border>
+                  </Panel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </Panel>
+      </DockPanel>
+    </Border>
+    </Panel>
   </Grid>
 </UserControl>

@@ -156,6 +156,7 @@
     <KeyBinding Gesture="F3" Command="{Binding SelectedDocument.FindNextCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Shift+F3" Command="{Binding SelectedDocument.FindPreviousCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="F5" Command="{Binding SelectedDocument.PresentationCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Shift+A" Command="{Binding SelectedDocument.ToggleAssistantCommand, FallbackValue={x:Null}}" />
   </Window.KeyBindings>
 
   <DockPanel>
@@ -291,6 +292,17 @@
               </StackPanel>
           </Border>
           <Border Classes="rgroup">
+              <StackPanel Classes="buttons">
+              <Button x:Name="AssistantButton" Classes="rb" Command="{Binding SelectedDocument.ToggleAssistantCommand, FallbackValue={x:Null}}"
+                      IsEnabled="{Binding HasDocument}" v:Hint.Keys="Ctrl+Shift+A" ToolTip.Tip="{x:Static res:Strings.AiAssistantTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.Assistant}" Text="{x:Static res:Strings.AiAssistant}" Orientation="Vertical" />
+              </Button>
+              <Button x:Name="AssistantSettingsButton" Classes="rb" Command="{Binding AssistantSettingsCommand}" ToolTip.Tip="{x:Static res:Strings.AiSettingsTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.Key}" Text="{x:Static res:Strings.AiSettings}" Orientation="Vertical" />
+              </Button>
+              </StackPanel>
+          </Border>
+          <Border Classes="rgroup">
               <StackPanel Classes="buttons" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
                     IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
               <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
@@ -321,6 +333,7 @@
               </StackPanel>
               </StackPanel>
           </Border>
+          <!-- AI Assistant: offline until set up with the user's own key (AssistantService). -->
       </StackPanel>
 
       <!-- TabPages -->

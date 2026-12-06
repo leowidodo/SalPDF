@@ -401,4 +401,60 @@
   <data name="EnhanceOcrHint" xml:space="preserve"><value>Hasil disimpan sebagai PDF baru; dokumen yang terbuka tidak berubah. Setelah itu, Edit teks dan Ekstrak teks membacanya dengan OCR.</value></data>
   <data name="StatusEnhancingScan" xml:space="preserve"><value>Memperbaiki halaman hasil scan…</value></data>
   <data name="StatusEnhancedScan" xml:space="preserve"><value>{0} halaman diperbaiki: {1}</value></data>
+  <data name="AiAssistant" xml:space="preserve"><value>Asisten AI</value></data>
+  <data name="AiAssistantTip" xml:space="preserve"><value>Tanyakan apa saja tentang dokumen ini: ringkasan, nomor invoice, total, poin penting</value></data>
+  <data name="AiSettings" xml:space="preserve"><value>Pengaturan AI</value></data>
+  <data name="AiSettingsTip" xml:space="preserve"><value>Pilih penyedia AI, API key Anda, dan modelnya</value></data>
+  <data name="AiSettingsTitle" xml:space="preserve"><value>Pengaturan Asisten AI</value></data>
+  <data name="AiSave" xml:space="preserve"><value>Simpan</value></data>
+  <data name="AiProviderLabel" xml:space="preserve"><value>Penyedia</value></data>
+  <data name="AiKeyLabel" xml:space="preserve"><value>API key</value></data>
+  <data name="AiKeyPlaceholder" xml:space="preserve"><value>Tempel API key Anda</value></data>
+  <data name="AiKeyOptional" xml:space="preserve"><value>API key (opsional untuk server lokal)</value></data>
+  <data name="AiGetKey" xml:space="preserve"><value>Dapatkan API key</value></data>
+  <data name="AiBaseUrlLabel" xml:space="preserve"><value>Alamat server</value></data>
+  <data name="AiBaseUrlHint" xml:space="preserve"><value>Misalnya http://localhost:11434/v1 (Ollama) atau http://localhost:1234/v1 (LM Studio): dokumen tetap di komputer ini.</value></data>
+  <data name="AiVerify" xml:space="preserve"><value>Verifikasi</value></data>
+  <data name="AiVerifying" xml:space="preserve"><value>Memeriksa key…</value></data>
+  <data name="AiVerified" xml:space="preserve"><value>Key valid: {0} model tersedia.</value></data>
+  <data name="AiVerifyFirst" xml:space="preserve"><value>Verifikasi key lalu pilih model.</value></data>
+  <data name="AiNoModels" xml:space="preserve"><value>Key valid, tetapi tidak ada model chat yang tersedia untuk key ini.</value></data>
+  <data name="AiKeyMissing" xml:space="preserve"><value>Masukkan API key terlebih dahulu.</value></data>
+  <data name="AiModelLabel" xml:space="preserve"><value>Model</value></data>
+  <data name="AiActive" xml:space="preserve"><value>Asisten aktif</value></data>
+  <data name="AiForgetKey" xml:space="preserve"><value>Hapus key tersimpan</value></data>
+  <data name="AiKeyStoredByOs" xml:space="preserve"><value>Key dienkripsi oleh sistem operasi Anda dan hanya ditampilkan tersamar. Key hanya dikirim ke penyedia yang Anda pilih.</value></data>
+  <data name="AiKeySessionOnly" xml:space="preserve"><value>Sistem ini tidak punya penyimpanan kunci aman: key disimpan sampai SalPDF ditutup dan tidak pernah ditulis ke disk.</value></data>
+  <data name="AiPrivacy" xml:space="preserve"><value>Offline secara bawaan. Hanya saat Anda bertanya, pertanyaan dan teks dokumen dikirim ke penyedia yang dipilih dengan key Anda sendiri; SalPDF tidak punya server perantara.</value></data>
+  <data name="AiSavedOn" xml:space="preserve"><value>Asisten AI siap digunakan.</value></data>
+  <data name="AiSavedOff" xml:space="preserve"><value>Pengaturan AI disimpan; asisten nonaktif.</value></data>
+  <data name="AiSavedSessionOnly" xml:space="preserve"><value>Pengaturan AI disimpan; key hanya disimpan untuk sesi ini (tidak ada penyimpanan kunci aman).</value></data>
+  <data name="AiNotConfigured" xml:space="preserve"><value>Asisten AI belum diatur. Buka Pengaturan AI untuk memilih penyedia dan memasukkan API key Anda.</value></data>
+  <data name="AiConsent" xml:space="preserve"><value>Untuk menjawab, SalPDF mengirim pertanyaan Anda dan teks dokumen ini ke {0} ({1}) dengan API key Anda. Ketentuan penyedia berlaku untuk data tersebut. Lanjutkan?</value></data>
+  <data name="AiConsentAccept" xml:space="preserve"><value>Setuju dan kirim</value></data>
+  <data name="AiConsentDecline" xml:space="preserve"><value>Jangan sekarang</value></data>
+  <data name="AiInputPlaceholder" xml:space="preserve"><value>Tanyakan tentang dokumen ini…</value></data>
+  <data name="AiSend" xml:space="preserve"><value>Kirim</value></data>
+  <data name="AiStop" xml:space="preserve"><value>Berhenti</value></data>
+  <data name="AiClear" xml:space="preserve"><value>Percakapan baru</value></data>
+  <data name="AiCopy" xml:space="preserve"><value>Salin</value></data>
+  <data name="AiClose" xml:space="preserve"><value>Tutup</value></data>
+  <data name="AiEmptyTitle" xml:space="preserve"><value>Tanyakan apa saja tentang dokumen ini</value></data>
+  <data name="AiEmptyHint" xml:space="preserve"><value>Jawaban diambil dari teks dokumen, lengkap dengan nomor halaman. Halaman hasil scan dibaca dengan OCR.</value></data>
+  <data name="AiSuggestSummary" xml:space="preserve"><value>Ringkas dokumen ini</value></data>
+  <data name="AiSuggestInvoice" xml:space="preserve"><value>Berapa nomor invoice, tanggal, dan totalnya?</value></data>
+  <data name="AiSuggestKeyPoints" xml:space="preserve"><value>Sebutkan poin penting dan tenggat waktunya</value></data>
+  <data name="AiReadingDocument" xml:space="preserve"><value>Membaca dokumen…</value></data>
+  <data name="AiThinking" xml:space="preserve"><value>Menyusun jawaban…</value></data>
+  <data name="AiStopped" xml:space="preserve"><value>Dihentikan.</value></data>
+  <data name="AiDocumentTruncated" xml:space="preserve"><value>Dokumen panjang: hanya halaman 1–{0} dari {1} yang dikirim ke asisten.</value></data>
+  <data name="AiErrorInvalidKey" xml:space="preserve"><value>{0} menolak API key. Pastikan key benar dan masih aktif (Pengaturan AI).</value></data>
+  <data name="AiErrorQuota" xml:space="preserve"><value>Kuota atau saldo key ini di {0} habis. Periksa tagihan di akun {0} Anda.</value></data>
+  <data name="AiErrorRateLimited" xml:space="preserve"><value>{0} sedang membatasi jumlah permintaan. Tunggu sebentar lalu coba lagi.</value></data>
+  <data name="AiErrorModel" xml:space="preserve"><value>Model tidak tersedia untuk key ini di {0}. Pilih model lain di Pengaturan AI.</value></data>
+  <data name="AiErrorNetwork" xml:space="preserve"><value>Tidak dapat menghubungi {0}. Periksa koneksi internet atau proxy.</value></data>
+  <data name="AiErrorTimeout" xml:space="preserve"><value>{0} tidak menjawab dalam batas waktu. Coba lagi sebentar lagi.</value></data>
+  <data name="AiErrorRefused" xml:space="preserve"><value>{0} menolak menjawab permintaan ini.</value></data>
+  <data name="AiErrorBadRequest" xml:space="preserve"><value>{0} menolak permintaan (dokumen mungkin terlalu panjang untuk model ini).</value></data>
+  <data name="AiErrorProvider" xml:space="preserve"><value>{0} melaporkan kesalahan. Coba lagi sebentar lagi.</value></data>
 </root>

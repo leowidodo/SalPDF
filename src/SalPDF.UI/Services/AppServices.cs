@@ -29,6 +29,12 @@ public sealed record AppServices(Func<IPdfEngine> CreateEngine, IUpdateService U
 
     /// <summary>Folder with the Tesseract language files (<c>ind</c>, <c>eng</c>); <c>null</c> when OCR is not shipped.</summary>
     public string? OcrDataDirectory { get; init; }
+
+    /// <summary>The OS key store for the AI API key (DPAPI, Keychain, Secret Service); memory only when there is none.</summary>
+    public Assistant.ISecretStore Secrets { get; init; } = new Assistant.MemorySecretStore();
+
+    /// <summary>Sends the AI assistant's requests; replaced in tests so no real provider is ever called.</summary>
+    public HttpMessageHandler? AssistantHttpHandler { get; init; }
 }
 
 public interface IUpdateService

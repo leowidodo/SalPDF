@@ -29,6 +29,30 @@ public sealed class AppSettings
 
     /// <summary>Set once the 0.28 settings were imported (or there were none), so the import never repeats.</summary>
     public bool LegacyImported { get; set; }
+
+    /// <summary>The AI assistant: provider, model and the last four characters of the key (the key itself is in the OS key store).</summary>
+    public AssistantSettings Assistant { get; set; } = new();
+}
+
+public sealed class AssistantSettings
+{
+    public string? Provider { get; set; }
+    public string? Model { get; set; }
+
+    /// <summary>Address of an OpenAI-compatible server (local model or gateway).</summary>
+    public string? BaseUrl { get; set; }
+
+    /// <summary>Only for showing the key masked ("••••••••abcd").</summary>
+    public string? KeyLast4 { get; set; }
+
+    public bool Active { get; set; }
+
+    /// <summary>Providers the user agreed to send document text to (UU PDP: explicit consent, asked once per provider).</summary>
+    public List<string> Consented { get; set; } = [];
+
+    /// <summary>Position of the floating assistant button as a share of the page area (0-1); negative: top right.</summary>
+    public double ButtonX { get; set; } = -1;
+    public double ButtonY { get; set; } = -1;
 }
 
 public sealed record RecentFile(string Path, DateTimeOffset LastOpened);

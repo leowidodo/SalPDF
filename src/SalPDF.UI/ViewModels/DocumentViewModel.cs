@@ -88,8 +88,38 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
             _ => ZoomMode.FitWidth,
         };
         session.Changed += (_, _) => OnSessionChanged();
+        Assistant = new AssistantViewModel(owner.Assistant, ReadForAssistantAsync, owner.OpenAssistantSettingsAsync,
+            text => Ui?.SetClipboardTextAsync(text) ?? Task.CompletedTask);
+        session.Changed += (_, _) => Assistant.DocumentChanged();
         SyncPages();
         _ = LoadSizesAsync();
+    }
+
+    /// <summary>The AI assistant of this document (floating button and chat panel).</summary>
+    public AssistantViewModel Assistant { get; }
+
+    [RelayCommand]
+    private Task ToggleAssistantAsync() => Assistant.ToggleCommand.ExecuteAsync(null);
+
+    /// <summary>The document as shown, page by page in Markdown (tables, page markers), OCR for pages without text.</summary>
+    private async Task<SalPDF.Assistant.DocumentContext> ReadForAssistantAsync(CancellationToken cancellationToken)
+    {
+        var pages = Session.Pages.ToList();
+        var options = new TextExtractOptions(OcrMode.Auto, OcrOptions);
+        var extracted = await PdfConverter.ExtractPagesAsync(_engine, pages, options, null, cancellationToken);
+        var markdown = new List<string>(extracted.Count);
+        foreach (var page in extracted)
+        {
+            using var stream = new MemoryStream();
+            using (var writer = TextExtractWriter.Create(TextExtractFormat.Markdown, stream, "SalPDF"))
+            {
+                writer.Begin(new TextExtractSource(FileName, extracted.Count));
+                writer.WritePage(page);
+                writer.End();
+            }
+            markdown.Add(System.Text.Encoding.UTF8.GetString(stream.ToArray()).TrimEnd());
+        }
+        return SalPDF.Assistant.AssistantPrompt.Document(FileName, markdown);
     }
 
     private ZoomMode SetCustom(double factor)
@@ -1220,6 +1250,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         _disposed = true;
         _search?.Cancel();
         _sizes?.Cancel();
+        Assistant.Dispose();
         foreach (var page in Pages) page.ReleaseAll();
         await Renderer.DisposeAsync();
         _measurer?.Dispose();

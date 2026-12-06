@@ -162,6 +162,10 @@ internal sealed class FakeInteractions : IMainWindowInteractions
     public void OpenNewWindow() { }
 
     public void Reveal(string path) { }
+
+    public List<Uri> OpenedLinks { get; } = [];
+
+    public void OpenLink(Uri address) => OpenedLinks.Add(address);
 }
 
 internal sealed class FakeEngine(int pages) : IPdfEngine

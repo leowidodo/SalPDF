@@ -20,6 +20,7 @@
   <ItemGroup>
     <ProjectReference Include="../SalPDF.Core/SalPDF.Core.csproj" />
     <ProjectReference Include="../SalPDF.Conversion/SalPDF.Conversion.csproj" />
+    <ProjectReference Include="../SalPDF.Assistant/SalPDF.Assistant.csproj" />
     <ProjectReference Include="../SalPDF.Engine.Abstractions/SalPDF.Engine.Abstractions.csproj" />
   </ItemGroup>
   <ItemGroup>

@@ -25,7 +25,14 @@ tidak boleh ada dokumen yang skornya memburuk. Lihat [§10 rencana](docs/MIGRATI
 
 ## Privasi
 
-Tidak ada telemetri. Pengiriman contoh dokumen untuk perbaikan engine hanya terjadi atas persetujuan eksplisit pengguna.
+Tidak ada telemetri. Dokumen diproses di komputer Anda. Koneksi jaringan hanya untuk:
+
+- **cek update** ke GitHub (bisa dimatikan di Pengaturan);
+- **asisten AI**, hanya jika Anda mengaturnya sendiri: penyedia (OpenAI, Anthropic, Google Gemini, atau server lokal yang
+  kompatibel OpenAI) dan API key milik Anda. Teks dokumen dan pertanyaan dikirim langsung ke penyedia itu, tanpa server SalPDF di
+  tengah, setelah Anda menyetujuinya untuk penyedia tersebut. API key disimpan terenkripsi oleh sistem operasi (Windows DPAPI,
+  macOS Keychain, Linux Secret Service) dan hanya ditampilkan tersamar;
+- pengiriman contoh dokumen untuk perbaikan engine (direncanakan), hanya atas persetujuan eksplisit pengguna (UU PDP No. 27/2022).
 
 ## Lisensi
 

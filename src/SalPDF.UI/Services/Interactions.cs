@@ -57,4 +57,7 @@ public interface IMainWindowInteractions
 
     /// <summary>Opens a folder or file with the OS (for "show in folder" after a conversion).</summary>
     void Reveal(string path);
+
+    /// <summary>Opens a web page in the default browser (only addresses SalPDF itself defines, such as a provider's key page).</summary>
+    void OpenLink(Uri address);
 }

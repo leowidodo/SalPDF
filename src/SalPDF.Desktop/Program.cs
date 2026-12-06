@@ -39,13 +39,16 @@ internal static class Program
         if (instance is null) return; // handed to the running SalPDF
 
         Func<IPdfEngine> createEngine = () => new MuPdfEngine();
+        var dataDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.Create), "SalPDF");
         App.Services = new AppServices(
             CreateEngine: createEngine,
             Updates: new VelopackUpdateService(RepositoryUrl),
             StartupFiles: files,
             SourceCodeUrl: RepositoryUrl)
         {
-            DataDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.Create), "SalPDF"),
+            DataDirectory = dataDirectory,
+            // The AI API key: DPAPI, Keychain or the Secret Service; memory only without one.
+            Secrets = SecretStores.Create(dataDirectory),
             LegacySettingsFile = OperatingSystem.IsWindows()
                 ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SalPDF", "settings.json")
                 : null,

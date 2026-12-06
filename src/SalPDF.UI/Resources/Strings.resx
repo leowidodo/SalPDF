@@ -401,4 +401,60 @@
   <data name="EnhanceOcrHint" xml:space="preserve"><value>The result is saved as a new PDF; the open document does not change. Afterwards, Edit text and Extract text read it with OCR.</value></data>
   <data name="StatusEnhancingScan" xml:space="preserve"><value>Enhancing scanned pages…</value></data>
   <data name="StatusEnhancedScan" xml:space="preserve"><value>Enhanced {0} page(s): {1}</value></data>
+  <data name="AiAssistant" xml:space="preserve"><value>AI Assistant</value></data>
+  <data name="AiAssistantTip" xml:space="preserve"><value>Ask questions about this document: summaries, invoice numbers, totals, key points</value></data>
+  <data name="AiSettings" xml:space="preserve"><value>AI settings</value></data>
+  <data name="AiSettingsTip" xml:space="preserve"><value>Choose the AI provider, your API key and the model</value></data>
+  <data name="AiSettingsTitle" xml:space="preserve"><value>AI Assistant settings</value></data>
+  <data name="AiSave" xml:space="preserve"><value>Save</value></data>
+  <data name="AiProviderLabel" xml:space="preserve"><value>Provider</value></data>
+  <data name="AiKeyLabel" xml:space="preserve"><value>API key</value></data>
+  <data name="AiKeyPlaceholder" xml:space="preserve"><value>Paste your API key</value></data>
+  <data name="AiKeyOptional" xml:space="preserve"><value>API key (optional for a local server)</value></data>
+  <data name="AiGetKey" xml:space="preserve"><value>Get an API key</value></data>
+  <data name="AiBaseUrlLabel" xml:space="preserve"><value>Server address</value></data>
+  <data name="AiBaseUrlHint" xml:space="preserve"><value>For example http://localhost:11434/v1 (Ollama) or http://localhost:1234/v1 (LM Studio): the document stays on this computer.</value></data>
+  <data name="AiVerify" xml:space="preserve"><value>Verify</value></data>
+  <data name="AiVerifying" xml:space="preserve"><value>Checking the key…</value></data>
+  <data name="AiVerified" xml:space="preserve"><value>Key valid: {0} model(s) available.</value></data>
+  <data name="AiVerifyFirst" xml:space="preserve"><value>Verify the key and choose a model.</value></data>
+  <data name="AiNoModels" xml:space="preserve"><value>The key is valid, but no chat model is available for it.</value></data>
+  <data name="AiKeyMissing" xml:space="preserve"><value>Enter the API key first.</value></data>
+  <data name="AiModelLabel" xml:space="preserve"><value>Model</value></data>
+  <data name="AiActive" xml:space="preserve"><value>Assistant on</value></data>
+  <data name="AiForgetKey" xml:space="preserve"><value>Remove saved key</value></data>
+  <data name="AiKeyStoredByOs" xml:space="preserve"><value>The key is encrypted by your operating system and only shown masked. It is sent only to the provider you choose.</value></data>
+  <data name="AiKeySessionOnly" xml:space="preserve"><value>This system has no secure key store: the key is kept until SalPDF closes and never written to disk.</value></data>
+  <data name="AiPrivacy" xml:space="preserve"><value>Offline by default. Only when you ask a question are your question and the document's text sent to the chosen provider, with your own key; SalPDF has no server in between.</value></data>
+  <data name="AiSavedOn" xml:space="preserve"><value>AI Assistant is ready.</value></data>
+  <data name="AiSavedOff" xml:space="preserve"><value>AI settings saved; the assistant is off.</value></data>
+  <data name="AiSavedSessionOnly" xml:space="preserve"><value>AI settings saved; the key is kept for this session only (no secure key store).</value></data>
+  <data name="AiNotConfigured" xml:space="preserve"><value>The AI Assistant is not set up. Open the AI settings to choose a provider and enter your API key.</value></data>
+  <data name="AiConsent" xml:space="preserve"><value>To answer, SalPDF sends your question and the text of this document to {0} ({1}) with your API key. The provider's terms apply to that data. Continue?</value></data>
+  <data name="AiConsentAccept" xml:space="preserve"><value>Agree and send</value></data>
+  <data name="AiConsentDecline" xml:space="preserve"><value>Not now</value></data>
+  <data name="AiInputPlaceholder" xml:space="preserve"><value>Ask about this document…</value></data>
+  <data name="AiSend" xml:space="preserve"><value>Send</value></data>
+  <data name="AiStop" xml:space="preserve"><value>Stop</value></data>
+  <data name="AiClear" xml:space="preserve"><value>New conversation</value></data>
+  <data name="AiCopy" xml:space="preserve"><value>Copy</value></data>
+  <data name="AiClose" xml:space="preserve"><value>Close</value></data>
+  <data name="AiEmptyTitle" xml:space="preserve"><value>Ask anything about this document</value></data>
+  <data name="AiEmptyHint" xml:space="preserve"><value>Answers come from the document's text, with page numbers. Scanned pages are read with OCR.</value></data>
+  <data name="AiSuggestSummary" xml:space="preserve"><value>Summarise this document</value></data>
+  <data name="AiSuggestInvoice" xml:space="preserve"><value>What are the invoice number, date and total?</value></data>
+  <data name="AiSuggestKeyPoints" xml:space="preserve"><value>List the key points and deadlines</value></data>
+  <data name="AiReadingDocument" xml:space="preserve"><value>Reading the document…</value></data>
+  <data name="AiThinking" xml:space="preserve"><value>Writing the answer…</value></data>
+  <data name="AiStopped" xml:space="preserve"><value>Stopped.</value></data>
+  <data name="AiDocumentTruncated" xml:space="preserve"><value>The document is long: only pages 1–{0} of {1} are sent to the assistant.</value></data>
+  <data name="AiErrorInvalidKey" xml:space="preserve"><value>{0} refused the API key. Check that it is correct and still active (AI settings).</value></data>
+  <data name="AiErrorQuota" xml:space="preserve"><value>The quota or credit of this key at {0} is used up. Check the billing in your {0} account.</value></data>
+  <data name="AiErrorRateLimited" xml:space="preserve"><value>{0} is limiting requests right now. Wait a moment and try again.</value></data>
+  <data name="AiErrorModel" xml:space="preserve"><value>The model is not available for this key at {0}. Choose another model in the AI settings.</value></data>
+  <data name="AiErrorNetwork" xml:space="preserve"><value>Could not reach {0}. Check the internet connection or proxy.</value></data>
+  <data name="AiErrorTimeout" xml:space="preserve"><value>{0} did not answer in time. Try again in a moment.</value></data>
+  <data name="AiErrorRefused" xml:space="preserve"><value>{0} declined to answer this request.</value></data>
+  <data name="AiErrorBadRequest" xml:space="preserve"><value>{0} rejected the request (the document may be too long for this model).</value></data>
+  <data name="AiErrorProvider" xml:space="preserve"><value>{0} reported an error. Try again in a moment.</value></data>
 </root>

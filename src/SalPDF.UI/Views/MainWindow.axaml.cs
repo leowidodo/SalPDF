@@ -289,6 +289,12 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
         if (Directory.Exists(path)) _ = Launcher.LaunchDirectoryInfoAsync(new DirectoryInfo(path));
         else if (File.Exists(path)) _ = Launcher.LaunchFileInfoAsync(new FileInfo(path));
     }
+
+    public void OpenLink(Uri address)
+    {
+        ArgumentNullException.ThrowIfNull(address);
+        if (address.Scheme is "https" or "http") _ = Launcher.LaunchUriAsync(address);
+    }
 }
 
 internal static class FileTypes

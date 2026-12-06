@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- AI assistant: providers over plain HTTPS (no SDKs, no extra packages), document context, secret store contract.
+       No OS-specific APIs (CLAUDE.md §3); the OS key stores are implemented in the entry point. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <SalPdfPortableLayer>true</SalPdfPortableLayer>
+    <RootNamespace>SalPDF.Assistant</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="SalPDF.Assistant.Tests" />
+  </ItemGroup>
+</Project>
