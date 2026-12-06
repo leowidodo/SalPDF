@@ -84,7 +84,9 @@ $Libs = @('libmupdf', 'libthirdparty', 'libresources', 'libpkcs7', 'libextract',
 if (-not ($Libs -and (Split-Path -Leaf $Libs[0]) -eq 'libmupdf.lib')) { throw "libmupdf.lib not found in $LibDir" }
 
 # 2. The shim plus the libraries into one DLL. Only salpdf_* is exported (SAL_API = __declspec(dllexport)).
-$Tmp = Join-Path ([System.IO.Path]::GetTempPath()) "salpdf-link-$PID"
+# In the build folder, not %TEMP%: some organisations block running scripts from there, and Constrained Language
+# mode (AppLocker/WDAC) refuses .NET method calls such as [IO.Path]::GetTempPath().
+$Tmp = Join-Path $Root "salpdf-link-$PID"
 New-Item -ItemType Directory -Force -Path $Tmp | Out-Null
 $VcArch = if ($Arch -eq 'arm64') { 'arm64' } else { 'x64' }
 $Shim = Join-Path $Here 'shim\salpdf_mupdf.c'

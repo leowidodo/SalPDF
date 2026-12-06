@@ -7,6 +7,8 @@
 # in src/SalPDF.UI/Services/OcrData.cs, which refuses any other file at run time); a mismatch fails the build.
 #
 #   bash packaging/fetch-tessdata.sh <directory>
+#   SALPDF_TESSDATA_CACHE=<dir> bash packaging/fetch-tessdata.sh <directory>   copy from a local folder (offline builds);
+#                                                                              the same SHA-256 check applies
 set -euo pipefail
 DEST="${1:?directory}"
 BASE="https://github.com/tesseract-ocr/tessdata_fast/raw/4.1.0"
@@ -23,6 +25,8 @@ sha256() { if command -v sha256sum >/dev/null; then sha256sum < "$1" | cut -c1-6
 mkdir -p "$DEST"
 for lang in ind eng; do
   file="$DEST/$lang.traineddata"
+  cached="${SALPDF_TESSDATA_CACHE:-}/$lang.traineddata"
+  if [ -n "${SALPDF_TESSDATA_CACHE:-}" ] && [ -f "$cached" ] && [ ! -f "$file" ]; then cp "$cached" "$file"; fi
   if [ ! -f "$file" ] || [ "$(sha256 "$file")" != "$(expected "$lang")" ]; then
     curl -fsSL --retry 3 -o "$file.part" "$BASE/$lang.traineddata"
     mv "$file.part" "$file"
