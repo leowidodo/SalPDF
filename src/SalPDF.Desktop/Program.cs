@@ -27,6 +27,12 @@ internal static class Program
         velopack.Run();
         // Velopack starts the app after installing; the setup wizard asks it not to and offers "Open SalPDF" itself.
         if (args.Contains(SetupInstalledArgument, StringComparer.Ordinal)) return;
+        // "SalPDF extract-text …": a command for scripts, without the window or the single-instance hand-over.
+        if (CommandLine.IsCommand(args))
+        {
+            Environment.ExitCode = CommandLine.Run(args);
+            return;
+        }
 
         var files = args.Where(File.Exists).Select(Path.GetFullPath).ToList();
         using var instance = SingleInstance.TryStart(files);
@@ -49,9 +55,7 @@ internal static class Program
                 ? [new OfficeComConverter(), new LibreOfficeConverter()]
                 : [new LibreOfficeConverter()],
             // Installed copies carry tessdata/ (packaging/fetch-tessdata.sh); a development run may point SALPDF_TESSDATA at it.
-            OcrDataDirectory = Directory.Exists(Path.Combine(AppContext.BaseDirectory, "tessdata"))
-                ? Path.Combine(AppContext.BaseDirectory, "tessdata")
-                : Environment.GetEnvironmentVariable("SALPDF_TESSDATA"),
+            OcrDataDirectory = CommandLine.OcrDirectory(),
         };
         instance.Listen(App.OpenFromOtherInstance);
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);

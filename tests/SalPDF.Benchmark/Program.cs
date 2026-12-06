@@ -139,6 +139,7 @@ internal static class Cli
             new OfficeConverter(engine, OfficeFormat.Word),
             new OfficeConverter(engine, OfficeFormat.PowerPoint),
             new OfficeConverter(engine, OfficeFormat.Excel),
+            new TextExtractConverter(engine),
         ];
         var converters = all.Where(c => weights.Formats.Contains(c.Format) && (formats is null || formats.Contains(c.Format))).ToList();
         var documents = CorpusStore.List(corpus);

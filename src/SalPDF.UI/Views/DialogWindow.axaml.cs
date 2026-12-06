@@ -36,6 +36,7 @@ public sealed partial class DialogWindow : Window
         MergeDialogViewModel => Icons.Combine,
         SplitDialogViewModel => Icons.Split,
         CompressDialogViewModel => Icons.Compress,
+        ExtractTextDialogViewModel => Icons.ExtractText,
         InsertDialogViewModel => Icons.Insert,
         ExtractDialogViewModel => Icons.Extract,
         PrintDialogViewModel => Icons.Print,

@@ -304,6 +304,9 @@ internal static class FileTypes
         FileKind.PowerPoint => new(Strings.PowerPointFiles) { Patterns = ["*.pptx"] },
         FileKind.Excel => new(Strings.ExcelFiles) { Patterns = ["*.xlsx"] },
         FileKind.Png => new(Strings.PngFiles) { Patterns = ["*.png"], MimeTypes = ["image/png"] },
+        FileKind.Json => new(Strings.JsonFiles) { Patterns = ["*.json"], MimeTypes = ["application/json"] },
+        FileKind.Markdown => new(Strings.MarkdownFiles) { Patterns = ["*.md"], MimeTypes = ["text/markdown"] },
+        FileKind.Text => new(Strings.TextFiles) { Patterns = ["*.txt"], MimeTypes = ["text/plain"] },
         _ => new(Strings.PdfDocuments) { Patterns = ["*.pdf"], MimeTypes = ["application/pdf"], AppleUniformTypeIdentifiers = ["com.adobe.pdf"] },
     };
 }

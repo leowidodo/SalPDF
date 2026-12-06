@@ -32,7 +32,7 @@ public enum ExcelLayout
 /// calling thread, reports progress from 0 to 1 and can be cancelled between pages. Outputs are written to a temporary
 /// file first and moved into place, so a failed or cancelled conversion leaves no partial file.
 /// </summary>
-public static class PdfConverter
+public static partial class PdfConverter
 {
     /// <summary>
     /// The conversion pipeline and the versions of the libraries it depends on, for the benchmark toolchain record

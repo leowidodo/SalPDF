@@ -38,6 +38,11 @@ public static class Icons
     public static Geometry Extract { get; } = P(Doc + "M12,17 V10 M9,13 L12,10 L15,13");
     public static Geometry Split { get; } = P("M4,4 H10 V20 H4 Z M14,4 H20 V20 H14 Z M12,2 V5 M12,8 V11 M12,14 V17 M12,20 V22");
     public static Geometry Combine { get; } = P("M4,3 H10 V10 H4 Z M14,3 H20 V10 H14 Z M7,10 V12 A2,2 0 0 0 9,14 H15 A2,2 0 0 0 17,12 V10 M12,14 V21 M9.5,18.5 L12,21 L14.5,18.5");
+    public static Geometry ExtractText { get; } = P(Doc + "M10,11.5 C8.8,11.5 8.8,12.3 8.8,13.2 C8.8,14 8.4,14.5 7.6,14.5 C8.4,14.5 8.8,15 8.8,15.8 C8.8,16.7 8.8,17.5 10,17.5 M14,11.5 C15.2,11.5 15.2,12.3 15.2,13.2 C15.2,14 15.6,14.5 16.4,14.5 C15.6,14.5 15.2,15 15.2,15.8 C15.2,16.7 15.2,17.5 14,17.5");
+    public static Geometry EnhanceScan { get; } = P(Doc + "M11.5,10.5 L12.5,13.5 L15.5,14.5 L12.5,15.5 L11.5,18.5 L10.5,15.5 L7.5,14.5 L10.5,13.5 Z");
+    public static Geometry Assistant { get; } = P("M11,3 L12.9,9.1 L19,11 L12.9,12.9 L11,19 L9.1,12.9 L3,11 L9.1,9.1 Z M18.5,15 L19.3,17.2 L21.5,18 L19.3,18.8 L18.5,21 L17.7,18.8 L15.5,18 L17.7,17.2 Z M18,3 L18.5,4.5 L20,5 L18.5,5.5 L18,7 L17.5,5.5 L16,5 L17.5,4.5 Z");
+    public static Geometry Key { get; } = P("M20,8.5 A4.5,4.5 0 1 1 11,8.5 A4.5,4.5 0 1 1 20,8.5 Z M12.4,11.6 L4,20 V21 H7 V19 H9 V17 H11 L13.4,14.6 M17,7 V7.1");
+    public static Geometry Send { get; } = P("M4,12 L20,4 L16,20 L11.5,13.5 Z M11.5,13.5 L20,4");
     public static Geometry Compress { get; } = P(Doc + "M12,9.5 V13 M9.8,11 L12,13.2 L14.2,11 M12,18.5 V15 M9.8,17 L12,14.8 L14.2,17");
     public static Geometry Word { get; } = P(Doc + "M8.5,11.5 L10,17 L12,13 L14,17 L15.5,11.5");
     public static Geometry PowerPoint { get; } = P(Doc + "M10,17.5 V11.5 H12.6 A1.9,1.9 0 0 1 12.6,15.3 H10");

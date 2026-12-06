@@ -346,4 +346,25 @@
   <data name="StatusCompressedNoGain" xml:space="preserve"><value>Wrote {0} ({1}); the file could not be made smaller with these settings.</value></data>
   <data name="PdfDocumentType" xml:space="preserve"><value>PDF Document</value></data>
   <data name="ShortcutLabel" xml:space="preserve"><value>Shortcut</value></data>
+  <data name="ExtractText" xml:space="preserve"><value>Extract text</value></data>
+  <data name="ExtractTextTip" xml:space="preserve"><value>Save all the text with its positions, tables and key–value pairs as JSON, Markdown or plain text, for AI tools and automation</value></data>
+  <data name="ExtractTextAccept" xml:space="preserve"><value>Extract</value></data>
+  <data name="ExtractFormatLabel" xml:space="preserve"><value>Format</value></data>
+  <data name="ExtractFormatJson" xml:space="preserve"><value>JSON (complete)</value></data>
+  <data name="ExtractFormatJsonHint" xml:space="preserve"><value>Pages, paragraphs, words with positions, tables and key–value pairs (invoice number, date, total). For programs and automation.</value></data>
+  <data name="ExtractFormatMarkdown" xml:space="preserve"><value>Markdown (for AI)</value></data>
+  <data name="ExtractFormatMarkdownHint" xml:space="preserve"><value>Text in reading order with tables, the usual input of AI chat tools.</value></data>
+  <data name="ExtractFormatText" xml:space="preserve"><value>Plain text</value></data>
+  <data name="ExtractFormatTextHint" xml:space="preserve"><value>Text only; pages separated by a page break.</value></data>
+  <data name="ExtractOcrLabel" xml:space="preserve"><value>Scanned pages</value></data>
+  <data name="ExtractOcrAuto" xml:space="preserve"><value>Read pages without text with OCR</value></data>
+  <data name="ExtractOcrAlways" xml:space="preserve"><value>Read every page with OCR (when the text layer is wrong)</value></data>
+  <data name="ExtractOcrNever" xml:space="preserve"><value>No OCR</value></data>
+  <data name="ExtractOcrMissing" xml:space="preserve"><value>The OCR language files are not installed: scanned pages stay empty.</value></data>
+  <data name="ExtractCommandHint" xml:space="preserve"><value>Automation: SalPDF extract-text file.pdf --format json --output result.json</value></data>
+  <data name="JsonFiles" xml:space="preserve"><value>JSON files</value></data>
+  <data name="MarkdownFiles" xml:space="preserve"><value>Markdown files</value></data>
+  <data name="TextFiles" xml:space="preserve"><value>Text files</value></data>
+  <data name="StatusExtractingText" xml:space="preserve"><value>Extracting text…</value></data>
+  <data name="StatusExtractedText" xml:space="preserve"><value>{0}: {1} page(s), {2} read with OCR, {3} table(s), {4} key–value pair(s)</value></data>
 </root>

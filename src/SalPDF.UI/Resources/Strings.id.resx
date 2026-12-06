@@ -346,4 +346,25 @@
   <data name="StatusCompressedNoGain" xml:space="preserve"><value>{0} ditulis ({1}); file tidak bisa diperkecil dengan pengaturan ini.</value></data>
   <data name="PdfDocumentType" xml:space="preserve"><value>Dokumen PDF</value></data>
   <data name="ShortcutLabel" xml:space="preserve"><value>Pintasan</value></data>
+  <data name="ExtractText" xml:space="preserve"><value>Ekstrak teks</value></data>
+  <data name="ExtractTextTip" xml:space="preserve"><value>Simpan semua teks beserta posisinya, tabel, dan pasangan kunci–nilai sebagai JSON, Markdown, atau teks biasa, untuk alat AI dan otomasi</value></data>
+  <data name="ExtractTextAccept" xml:space="preserve"><value>Ekstrak</value></data>
+  <data name="ExtractFormatLabel" xml:space="preserve"><value>Format</value></data>
+  <data name="ExtractFormatJson" xml:space="preserve"><value>JSON (lengkap)</value></data>
+  <data name="ExtractFormatJsonHint" xml:space="preserve"><value>Halaman, paragraf, kata beserta posisinya, tabel, dan pasangan kunci–nilai (nomor faktur, tanggal, total). Untuk program dan otomasi.</value></data>
+  <data name="ExtractFormatMarkdown" xml:space="preserve"><value>Markdown (untuk AI)</value></data>
+  <data name="ExtractFormatMarkdownHint" xml:space="preserve"><value>Teks sesuai urutan baca beserta tabel, format yang biasa dipakai alat chat AI.</value></data>
+  <data name="ExtractFormatText" xml:space="preserve"><value>Teks biasa</value></data>
+  <data name="ExtractFormatTextHint" xml:space="preserve"><value>Hanya teks; antarhalaman dipisah dengan pemisah halaman.</value></data>
+  <data name="ExtractOcrLabel" xml:space="preserve"><value>Halaman hasil scan</value></data>
+  <data name="ExtractOcrAuto" xml:space="preserve"><value>Baca halaman tanpa teks dengan OCR</value></data>
+  <data name="ExtractOcrAlways" xml:space="preserve"><value>Baca semua halaman dengan OCR (jika lapisan teksnya salah)</value></data>
+  <data name="ExtractOcrNever" xml:space="preserve"><value>Tanpa OCR</value></data>
+  <data name="ExtractOcrMissing" xml:space="preserve"><value>File bahasa OCR tidak terpasang: halaman hasil scan akan kosong.</value></data>
+  <data name="ExtractCommandHint" xml:space="preserve"><value>Otomasi: SalPDF extract-text file.pdf --format json --output hasil.json</value></data>
+  <data name="JsonFiles" xml:space="preserve"><value>File JSON</value></data>
+  <data name="MarkdownFiles" xml:space="preserve"><value>File Markdown</value></data>
+  <data name="TextFiles" xml:space="preserve"><value>File teks</value></data>
+  <data name="StatusExtractingText" xml:space="preserve"><value>Mengekstrak teks…</value></data>
+  <data name="StatusExtractedText" xml:space="preserve"><value>{0}: {1} halaman, {2} dibaca dengan OCR, {3} tabel, {4} pasangan kunci–nilai</value></data>
 </root>

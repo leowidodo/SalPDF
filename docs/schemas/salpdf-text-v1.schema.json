@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "salpdf-text/1",
+  "title": "SalPDF Extract text (JSON)",
+  "description": "Output of SalPDF 'Extract text' (UI) and 'SalPDF extract-text --format json' (command line). Positions are in points (1/72 inch) with the origin at the top-left corner of the page as displayed; a box is [left, top, right, bottom]. Copyright (C) 2026 Leo R Widodo, SPDX-License-Identifier: AGPL-3.0-or-later.",
+  "type": "object",
+  "required": ["schema", "generator", "source", "units", "origin", "pages", "keyValues"],
+  "properties": {
+    "schema": { "const": "salpdf-text/1" },
+    "generator": { "type": "string", "description": "Application and version, e.g. 'SalPDF 1.2.0'." },
+    "source": {
+      "type": "object",
+      "required": ["fileName", "pageCount"],
+      "properties": {
+        "fileName": { "type": "string" },
+        "pageCount": { "type": "integer", "minimum": 0, "description": "Pages extracted (after a page range)." },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "SHA-256 of the PDF file, to match results to documents." }
+      }
+    },
+    "units": { "const": "pt" },
+    "origin": { "const": "top-left" },
+    "pages": { "type": "array", "items": { "$ref": "#/$defs/page" } },
+    "keyValues": {
+      "type": "array",
+      "description": "Labels and values printed on the pages ('No. Invoice: INV-001', 'Total   Rp 1.250.000', two-cell table rows).",
+      "items": { "$ref": "#/$defs/keyValue" }
+    }
+  },
+  "$defs": {
+    "box": {
+      "type": "array",
+      "items": { "type": "number" },
+      "minItems": 4,
+      "maxItems": 4,
+      "description": "[left, top, right, bottom] in points."
+    },
+    "page": {
+      "type": "object",
+      "required": ["number", "width", "height", "source", "text", "blocks", "images"],
+      "properties": {
+        "number": { "type": "integer", "minimum": 1 },
+        "width": { "type": "number" },
+        "height": { "type": "number" },
+        "source": { "enum": ["text", "ocr", "none"], "description": "text: the PDF's text layer (exact); ocr: recognised from the image (check important values); none: no text." },
+        "text": { "type": "string", "description": "The page in reading order: paragraphs separated by a blank line, table rows as tab-separated lines." },
+        "blocks": { "type": "array", "items": { "oneOf": [{ "$ref": "#/$defs/paragraph" }, { "$ref": "#/$defs/table" }] } },
+        "images": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["box", "pixelWidth", "pixelHeight"],
+            "properties": { "box": { "$ref": "#/$defs/box" }, "pixelWidth": { "type": "integer" }, "pixelHeight": { "type": "integer" } }
+          }
+        }
+      }
+    },
+    "paragraph": {
+      "type": "object",
+      "required": ["type", "box", "text", "lines"],
+      "properties": {
+        "type": { "const": "paragraph" },
+        "box": { "$ref": "#/$defs/box" },
+        "text": { "type": "string", "description": "Lines separated by '\\n'." },
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["text", "box", "words"],
+            "properties": {
+              "text": { "type": "string" },
+              "box": { "$ref": "#/$defs/box" },
+              "words": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["text", "box"],
+                  "properties": { "text": { "type": "string" }, "box": { "$ref": "#/$defs/box" } }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "table": {
+      "type": "object",
+      "required": ["type", "box", "rows", "columns", "cells"],
+      "properties": {
+        "type": { "const": "table" },
+        "box": { "$ref": "#/$defs/box" },
+        "rows": { "type": "integer", "minimum": 1 },
+        "columns": { "type": "integer", "minimum": 1 },
+        "cells": {
+          "type": "array",
+          "description": "Only cells with text; row and column are 0-based.",
+          "items": {
+            "type": "object",
+            "required": ["row", "column", "text", "box"],
+            "properties": {
+              "row": { "type": "integer", "minimum": 0 },
+              "column": { "type": "integer", "minimum": 0 },
+              "rowSpan": { "type": "integer", "minimum": 1, "default": 1 },
+              "columnSpan": { "type": "integer", "minimum": 1, "default": 1 },
+              "text": { "type": "string" },
+              "box": { "$ref": "#/$defs/box" }
+            }
+          }
+        }
+      }
+    },
+    "keyValue": {
+      "type": "object",
+      "required": ["page", "key", "value", "type", "normalized", "box"],
+      "properties": {
+        "page": { "type": "integer", "minimum": 1 },
+        "key": { "type": "string" },
+        "value": { "type": "string", "description": "Exactly as printed." },
+        "type": { "enum": ["text", "number", "date"] },
+        "normalized": { "type": "string", "description": "number: invariant decimal ('1250000.50'); date: ISO 8601 ('2026-03-15', numeric dates read day first); text: the value." },
+        "currency": { "type": "string", "description": "ISO 4217 code when the number had a currency (IDR, USD, EUR, ...)." },
+        "box": { "$ref": "#/$defs/box" }
+      }
+    }
+  }
+}

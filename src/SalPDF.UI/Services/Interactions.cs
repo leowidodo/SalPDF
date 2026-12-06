@@ -14,6 +14,9 @@ public enum FileKind
     PowerPoint,
     Excel,
     Png,
+    Json,
+    Markdown,
+    Text,
 }
 
 public enum SaveChoice

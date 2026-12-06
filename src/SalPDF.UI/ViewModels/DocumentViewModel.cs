@@ -8,6 +8,7 @@ using Avalonia;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SalPDF.Conversion;
+using SalPDF.Conversion.Text;
 using SalPDF.Core.Editing;
 using SalPDF.Core.Viewing;
 using SalPDF.Engine;
@@ -988,6 +989,36 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
             await PdfConverter.ConvertAsync(_engine, pages, format, destination, dialog.ExcelLayout.Value, OcrOptions, progress, cancellationToken: token);
             Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusConverted, Path.GetFileName(destination));
             _owner.Log.Info($"Converted {pages.Count} page(s) of {FileName} to {format}.");
+            if (dialog.OpenWhenDone) ui.Reveal(destination);
+        }, window: true, detail: $"{FileName} → {Path.GetFileName(destination)}");
+    }
+
+    /// <summary>"Extract text" of the chosen pages as they are shown, for AI tools and automation.</summary>
+    [RelayCommand]
+    private async Task ExtractTextAsync()
+    {
+        if (Ui is not { } ui || IsBusy) return;
+        var dialog = new ExtractTextDialogViewModel(Pages.Count, CurrentIndex, [.. SelectedThumbnails.Select(p => p.Index).Order()], OcrOptions is not null);
+        if (!await ui.ShowDialogAsync(dialog)) return;
+        var pages = dialog.Pages.Indices().Select(i => Session.Pages[i]).ToList();
+        var format = dialog.Format;
+        var kind = format switch
+        {
+            TextExtractFormat.Json => FileKind.Json,
+            TextExtractFormat.Markdown => FileKind.Markdown,
+            _ => FileKind.Text,
+        };
+        var destination = await ui.PickSaveFileAsync(kind, Path.GetFileNameWithoutExtension(FilePath) + TextExtractWriter.Extension(format));
+        if (destination is null) return;
+        var options = new TextExtractOptions(dialog.Ocr.Value, OcrOptions);
+        await RunAsync(Strings.StatusExtractingText, async (progress, token) =>
+        {
+            var sha = File.Exists(FilePath) ? await PdfConverter.Sha256Async(FilePath, token) : null;
+            var summary = await PdfConverter.ExtractTextAsync(_engine, pages, destination, format, options,
+                new TextExtractSource(FileName, pages.Count, sha), progress, token);
+            Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusExtractedText, Path.GetFileName(destination),
+                summary.Pages, summary.OcrPages, summary.Tables, summary.KeyValues);
+            _owner.Log.Info($"Extracted the text of {pages.Count} page(s) of {FileName} as {format}.");
             if (dialog.OpenWhenDone) ui.Reveal(destination);
         }, window: true, detail: $"{FileName} → {Path.GetFileName(destination)}");
     }

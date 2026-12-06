@@ -391,6 +391,9 @@
               <Button Classes="rb" Command="{Binding ConvertToImagesCommand}" ToolTip.Tip="{x:Static res:Strings.ConvertToImagesTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.Images}" Text="{x:Static res:Strings.ConvertToImages}" Orientation="Vertical" />
               </Button>
+              <Button x:Name="ExtractTextButton" Classes="rb" Command="{Binding ExtractTextCommand}" ToolTip.Tip="{x:Static res:Strings.ExtractTextTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.ExtractText}" Text="{x:Static res:Strings.ExtractText}" Orientation="Vertical" />
+              </Button>
               </StackPanel>
           </Border>
           <!-- Office documents and images to PDF (0.28): no open document needed. -->

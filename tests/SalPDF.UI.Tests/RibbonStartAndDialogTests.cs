@@ -187,6 +187,7 @@ public sealed class RibbonStartAndDialogTests
             ("convert", new ConvertDialogViewModel(ConvertTarget.Excel, 5, 0, [])),
             ("split", new SplitDialogViewModel(5)),
             ("compress", new CompressDialogViewModel(4_404_019)),
+            ("extract-text", new ExtractTextDialogViewModel(5, 0, [], ocrAvailable: false)),
         };
         foreach (var (name, dialog) in dialogs)
         {
@@ -244,6 +245,31 @@ public sealed class RibbonStartAndDialogTests
         dialog.ReencodeImages = false;
         Assert.Equal(new SalPDF.Engine.PdfCompressionOptions { ImageDpi = 300, SubsetFonts = true }, dialog.Build());
         Assert.Null(new CompressDialogViewModel(0).CurrentSize);
+    }
+
+    [AvaloniaFact]
+    public async Task ExtractText_AsksFormatAndOcr_ThenSavesNextToTheDocument()
+    {
+        var dialog = new ExtractTextDialogViewModel(5, 0, [], ocrAvailable: true);
+        Assert.True(dialog.IsJson);
+        Assert.Equal(SalPDF.Conversion.Text.OcrMode.Auto, dialog.Ocr.Value);
+        dialog.IsMarkdown = true;
+        Assert.Equal(SalPDF.Conversion.Text.TextExtractFormat.Markdown, dialog.Format);
+        Assert.False(dialog.IsJson);
+        // Without the OCR language files the choice is off and explained.
+        var noOcr = new ExtractTextDialogViewModel(5, 0, [], ocrAvailable: false);
+        Assert.Equal(SalPDF.Conversion.Text.OcrMode.Never, noOcr.Ocr.Value);
+        Assert.True(noOcr.OcrMissing);
+
+        using var temp = new TempFolder();
+        var ui = new FakeInteractions { SaveFile = null };
+        var (window, viewModel) = Show(() => new FakeEngine(2), ui);
+        await viewModel.OpenPathAsync(temp.File("faktur.pdf"));
+        Assert.NotNull(window.FindControl<Button>("ExtractTextButton"));
+        await viewModel.SelectedDocument!.ExtractTextCommand.ExecuteAsync(null);
+        Assert.IsType<ExtractTextDialogViewModel>(ui.Dialogs[^1]); // cancelled at the file picker: nothing written
+        Assert.Empty(Directory.EnumerateFiles(temp.Path, "*.json"));
+        await viewModel.DisposeAsync();
     }
 
     [AvaloniaFact]

@@ -468,6 +468,53 @@ public sealed partial class ConvertDialogViewModel : DialogViewModel
     public override string? Problem => Pages.Problem;
 }
 
+/// <summary>"Extract text": pages, file format (JSON, Markdown, text) and how scanned pages are read.</summary>
+public sealed partial class ExtractTextDialogViewModel : DialogViewModel
+{
+    public ExtractTextDialogViewModel(int pageCount, int current, IReadOnlyList<int> selected, bool ocrAvailable)
+    {
+        Pages = new PageScopeViewModel(pageCount, current, PageScope.All, selected);
+        Pages.PropertyChanged += (_, _) => Revalidate();
+        OcrAvailable = ocrAvailable;
+        Ocr = OcrModes[ocrAvailable ? 0 : 2];
+    }
+
+    public override string Title => Strings.ExtractText;
+
+    public override string AcceptText => Strings.ExtractTextAccept;
+
+    public PageScopeViewModel Pages { get; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsJson), nameof(IsMarkdown), nameof(IsPlainText))]
+    public partial Conversion.Text.TextExtractFormat Format { get; set; } = Conversion.Text.TextExtractFormat.Json;
+
+    public bool IsJson { get => Format == Conversion.Text.TextExtractFormat.Json; set { if (value) Format = Conversion.Text.TextExtractFormat.Json; } }
+
+    public bool IsMarkdown { get => Format == Conversion.Text.TextExtractFormat.Markdown; set { if (value) Format = Conversion.Text.TextExtractFormat.Markdown; } }
+
+    public bool IsPlainText { get => Format == Conversion.Text.TextExtractFormat.PlainText; set { if (value) Format = Conversion.Text.TextExtractFormat.PlainText; } }
+
+    public bool OcrAvailable { get; }
+
+    public bool OcrMissing => !OcrAvailable;
+
+    public IReadOnlyList<Choice<Conversion.Text.OcrMode>> OcrModes { get; } =
+    [
+        new(Conversion.Text.OcrMode.Auto, Strings.ExtractOcrAuto),
+        new(Conversion.Text.OcrMode.Always, Strings.ExtractOcrAlways),
+        new(Conversion.Text.OcrMode.Never, Strings.ExtractOcrNever),
+    ];
+
+    [ObservableProperty]
+    public partial Choice<Conversion.Text.OcrMode> Ocr { get; set; }
+
+    [ObservableProperty]
+    public partial bool OpenWhenDone { get; set; } = true;
+
+    public override string? Problem => Pages.Problem;
+}
+
 /// <summary>Printer, copies, pages and scaling (decision Q9: own dialog, OS spooler).</summary>
 public sealed partial class PrintDialogViewModel : DialogViewModel
 {

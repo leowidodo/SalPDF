@@ -327,6 +327,44 @@
       </StackPanel>
     </DataTemplate>
 
+    <DataTemplate DataType="vm:ExtractTextDialogViewModel">
+      <StackPanel Classes="form" Width="500">
+        <ContentControl Content="{Binding Pages}" />
+        <StackPanel>
+          <TextBlock Classes="field" Text="{x:Static res:Strings.ExtractFormatLabel}" />
+          <Border Classes="option">
+            <StackPanel Spacing="6">
+              <RadioButton x:Name="ExtractJson" IsChecked="{Binding IsJson}" GroupName="format">
+                <StackPanel Spacing="1">
+                  <TextBlock Text="{x:Static res:Strings.ExtractFormatJson}" />
+                  <TextBlock Text="{x:Static res:Strings.ExtractFormatJsonHint}" Classes="note" FontSize="12" TextWrapping="Wrap" />
+                </StackPanel>
+              </RadioButton>
+              <RadioButton IsChecked="{Binding IsMarkdown}" GroupName="format">
+                <StackPanel Spacing="1">
+                  <TextBlock Text="{x:Static res:Strings.ExtractFormatMarkdown}" />
+                  <TextBlock Text="{x:Static res:Strings.ExtractFormatMarkdownHint}" Classes="note" FontSize="12" TextWrapping="Wrap" />
+                </StackPanel>
+              </RadioButton>
+              <RadioButton IsChecked="{Binding IsPlainText}" GroupName="format">
+                <StackPanel Spacing="1">
+                  <TextBlock Text="{x:Static res:Strings.ExtractFormatText}" />
+                  <TextBlock Text="{x:Static res:Strings.ExtractFormatTextHint}" Classes="note" FontSize="12" TextWrapping="Wrap" />
+                </StackPanel>
+              </RadioButton>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+        <StackPanel>
+          <TextBlock Classes="field" Text="{x:Static res:Strings.ExtractOcrLabel}" />
+          <ComboBox ItemsSource="{Binding OcrModes}" SelectedItem="{Binding Ocr}" IsEnabled="{Binding OcrAvailable}" HorizontalAlignment="Stretch" />
+          <TextBlock Text="{x:Static res:Strings.ExtractOcrMissing}" Classes="note" FontSize="12" TextWrapping="Wrap" IsVisible="{Binding OcrMissing}" Margin="0,4,0,0" />
+        </StackPanel>
+        <CheckBox Content="{x:Static res:Strings.OpenWhenDone}" IsChecked="{Binding OpenWhenDone}" />
+        <SelectableTextBlock Text="{x:Static res:Strings.ExtractCommandHint}" Classes="note" FontSize="11.5" FontFamily="Cascadia Mono,Consolas,Menlo,monospace" TextWrapping="Wrap" />
+      </StackPanel>
+    </DataTemplate>
+
     <DataTemplate DataType="vm:ExtractDialogViewModel">
       <StackPanel Width="440">
         <ContentControl Content="{Binding Pages}" />
