@@ -24,7 +24,7 @@ internal static partial class PdfFileAssociation
     private const string Classes = @"Software\Classes";
     private const string CapabilitiesKey = @"Software\SalPDF\Capabilities";
 
-    /// <summary>Registers <paramref name="executable"/> (the Velopack launcher in the install folder) for .pdf files.</summary>
+    /// <summary>Registers <paramref name="executable"/> (SalPDF.exe in the "current" folder) for .pdf files.</summary>
     public static void Register(string executable, string description)
     {
         var command = $"\"{executable}\" \"%1\"";
@@ -73,21 +73,12 @@ internal static partial class PdfFileAssociation
     }
 
     /// <summary>
-    /// The program the association starts: the launcher Velopack keeps in the install folder (its path stays the same
-    /// across updates), or this executable when it is not a Velopack install (development).
+    /// The program the association starts: this executable, in Velopack's "current" folder (its path stays the same
+    /// across updates, and the Start menu shortcut Velopack makes points to it too). Not the small launcher Velopack
+    /// puts beside "current": policies on managed computers (AppLocker, Smart App Control) may block that one with
+    /// "This app has been blocked by your administrator" while the program itself runs.
     /// </summary>
-    public static string LauncherPath()
-    {
-        var current = Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, "SalPDF.exe");
-        var directory = Path.GetDirectoryName(current);
-        if (directory is not null && string.Equals(Path.GetFileName(directory), "current", StringComparison.OrdinalIgnoreCase)
-            && Path.GetDirectoryName(directory) is { } root)
-        {
-            var launcher = Path.Combine(root, Path.GetFileName(current));
-            if (File.Exists(launcher)) return launcher;
-        }
-        return current;
-    }
+    public static string ExecutablePath() => Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, "SalPDF.exe");
 
     private static void NotifyShell()
     {

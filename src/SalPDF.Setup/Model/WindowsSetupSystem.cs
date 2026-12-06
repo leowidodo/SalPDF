@@ -242,9 +242,12 @@ public sealed partial class WindowsSetupSystem : ISetupSystem
 
     public void Launch(string folder)
     {
-        var launcher = Path.Combine(folder, "SalPDF.exe");
-        if (!File.Exists(launcher)) launcher = Path.Combine(folder, "current", "SalPDF.exe");
-        using var _ = Process.Start(new ProcessStartInfo(launcher) { UseShellExecute = true, WorkingDirectory = folder });
+        // The program in "current", as the Start menu shortcut does: managed computers may block Velopack's small
+        // launcher beside it ("This app has been blocked by your administrator").
+        var program = Path.Combine(folder, "current", "SalPDF.exe");
+        if (!File.Exists(program)) program = Path.Combine(folder, "SalPDF.exe");
+        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        using var _ = Process.Start(new ProcessStartInfo(program) { UseShellExecute = true, WorkingDirectory = home });
     }
 
     private string LogPath => Path.Combine(_workDirectory, "setup.log");

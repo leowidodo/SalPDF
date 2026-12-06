@@ -82,11 +82,11 @@ internal static class Program
     private static void AddWindowsHooks(VelopackApp velopack) => velopack
         .OnAfterInstallFastCallback(_ => RegisterPdfFiles())
         .OnAfterUpdateFastCallback(_ => RegisterPdfFiles())
-        .OnBeforeUninstallFastCallback(_ => PdfFileAssociation.Unregister(PdfFileAssociation.LauncherPath()));
+        .OnBeforeUninstallFastCallback(_ => PdfFileAssociation.Unregister(PdfFileAssociation.ExecutablePath()));
 
     [System.Runtime.Versioning.SupportedOSPlatform("windows")]
     private static void RegisterPdfFiles() =>
-        PdfFileAssociation.Register(PdfFileAssociation.LauncherPath(), SalPDF.UI.Resources.Strings.PdfDocumentType);
+        PdfFileAssociation.Register(PdfFileAssociation.ExecutablePath(), SalPDF.UI.Resources.Strings.PdfDocumentType);
 
     // Also used by the XAML previewer.
     public static AppBuilder BuildAvaloniaApp() =>
