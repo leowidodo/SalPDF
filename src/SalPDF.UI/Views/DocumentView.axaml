@@ -389,11 +389,9 @@
                             Background="{StaticResource BrandRedSoftBrush}">
                       <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="13" />
                     </Border>
-                    <StackPanel IsVisible="{Binding IsAnswer}" Spacing="2">
-                      <Border HorizontalAlignment="Left" Padding="10,7" CornerRadius="10,10,10,2" Background="{DynamicResource SubtleBrush}"
-                              BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="1">
-                        <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="13" />
-                      </Border>
+                    <!-- The answer as formatted Markdown across the panel, like the chat assistants people know. -->
+                    <StackPanel IsVisible="{Binding IsAnswer}" Spacing="4" Margin="2,2,2,0">
+                      <v:MarkdownView Classes="answer" Markdown="{Binding Text}" />
                       <Button Classes="small" HorizontalAlignment="Left" ToolTip.Tip="{x:Static res:Strings.AiCopy}"
                               Command="{Binding $parent[ItemsControl].((vm:AssistantViewModel)DataContext).CopyCommand}" CommandParameter="{Binding}">
                         <v:IconLabel Icon="{x:Static v:Icons.Copy}" IconSize="13" />

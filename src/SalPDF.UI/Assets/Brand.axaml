@@ -22,6 +22,8 @@
       <SolidColorBrush x:Key="ChromeBrush" Color="#FFFFFF" />
       <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF" />
       <SolidColorBrush x:Key="SubtleBrush" Color="#F7F8FA" />
+      <!-- Behind code and table headers in the AI assistant's answers. -->
+      <SolidColorBrush x:Key="CodeBackgroundBrush" Color="#EEF0F3" />
       <SolidColorBrush x:Key="HairlineBrush" Color="#E1E3E8" />
       <SolidColorBrush x:Key="HoverBrush" Color="#0F1F2937" />
       <SolidColorBrush x:Key="PressedBrush" Color="#1A1F2937" />
@@ -34,6 +36,7 @@
       <SolidColorBrush x:Key="ChromeBrush" Color="#232326" />
       <SolidColorBrush x:Key="SurfaceBrush" Color="#2A2A2E" />
       <SolidColorBrush x:Key="SubtleBrush" Color="#202023" />
+      <SolidColorBrush x:Key="CodeBackgroundBrush" Color="#323237" />
       <SolidColorBrush x:Key="HairlineBrush" Color="#3A3A3F" />
       <SolidColorBrush x:Key="HoverBrush" Color="#1AFFFFFF" />
       <SolidColorBrush x:Key="PressedBrush" Color="#26FFFFFF" />

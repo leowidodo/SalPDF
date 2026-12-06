@@ -43,7 +43,7 @@ public sealed class AssistantTests
                 ? ModelsStatus == HttpStatusCode.OK
                     ? """{"data":[{"id":"gpt-6"},{"id":"gpt-6-mini"}]}"""
                     : """{"error":{"message":"Incorrect API key provided","type":"invalid_request_error"}}"""
-                : """{"choices":[{"message":{"content":"Invoice total is 1.250.000 (page 1)."}}]}""";
+                : """{"choices":[{"message":{"content":"The invoice total is **1.250.000** (page 1).\n\n## Details\n- **Due:** 30 June (page 1)\n- **Status:** not paid"}}]}""";
             var status = request.Method == HttpMethod.Get ? ModelsStatus : HttpStatusCode.OK;
             return new HttpResponseMessage(status) { Content = new StringContent(json, Encoding.UTF8, "application/json") };
         }
@@ -113,6 +113,12 @@ public sealed class AssistantTests
         using var again = new AssistantSettingsDialogViewModel(service);
         Assert.Equal("••••••••WXYZ", again.KeyPlaceholder);
         Assert.Equal("gpt-6", again.Model!.Id);
+        // ...and the saved key lists the provider's models at once, so another one can be chosen and saved.
+        await again.ModelsLoading;
+        Assert.Equal(["gpt-6-mini", "gpt-6"], again.Models.Select(m => m.Id));
+        Assert.Equal("gpt-6", again.Model!.Id);
+        again.Model = again.Models[0];
+        Assert.Null(again.Problem);
         again.Active = false;
         Assert.Null(again.Problem);
         again.ApiKey = "sk-other-key-000000000";
@@ -120,6 +126,27 @@ public sealed class AssistantTests
         again.ForgetKeyCommand.Execute(null);
         Assert.Empty(store.Values);
         Assert.False(service.IsReady);
+    }
+
+    [AvaloniaFact]
+    public async Task Settings_APastedKey_IsCheckedAfterAPause_AndListsTheModels()
+    {
+        using var http = new FakeOpenAi();
+        var settings = new SettingsStore(null, NullLog.Instance);
+        using var service = new AssistantService(settings, new RecordingStore(), NullLog.Instance, http);
+        using var dialog = new AssistantSettingsDialogViewModel(service);
+        Assert.Empty(dialog.Models);
+        dialog.ApiKey = "sk-short"; // not a whole key: nothing sent
+        dialog.ApiKey = Key;
+        Assert.Empty(http.Bodies);
+        for (var i = 0; i < 60 && !dialog.Verified; i++) await Task.Delay(50, TestContext.Current.CancellationToken);
+        Assert.True(dialog.Verified);
+        Assert.Single(http.Bodies); // one check, after the pause
+        Assert.Equal(["gpt-6-mini", "gpt-6"], dialog.Models.Select(m => m.Id));
+        dialog.Model = dialog.Models[1];
+        Assert.Null(dialog.Problem);
+        Assert.Equal(KeyStorage.Saved, dialog.Save());
+        Assert.Equal("gpt-6", service.Model);
     }
 
     [AvaloniaFact]
@@ -228,18 +255,48 @@ public sealed class AssistantTests
         await assistant.AcceptConsentCommand.ExecuteAsync(null);
         await assistant.Running;
         Assert.Equal(2, assistant.Messages.Count);
-        Assert.Equal("Invoice total is 1.250.000 (page 1).", assistant.Messages[1].Text);
+        Assert.StartsWith("The invoice total is **1.250.000** (page 1).", assistant.Messages[1].Text, StringComparison.Ordinal);
         var sent = Assert.Single(http.Bodies, b => b.Length > 0);
         Assert.Contains("Halo dunia / Hello world", sent, StringComparison.Ordinal); // the page text went along
         Assert.Contains("page 1", sent, StringComparison.Ordinal);
         Assert.Contains("What is the invoice total?", sent, StringComparison.Ordinal);
         Dispatcher.UIThread.RunJobs();
         Capture(window, "assistant-chat");
-
         await assistant.SuggestCommand.ExecuteAsync(Strings.AiSuggestSummary); // consent is remembered
         await assistant.Running;
         Assert.Equal(4, assistant.Messages.Count);
         Assert.False(assistant.NeedsConsent);
+        await viewModel.DisposeAsync();
+    }
+
+    [AvaloniaFact]
+    public async Task Answer_IsShownFormatted_AndCopiedAsPlainText()
+    {
+        using var temp = new TempFolder();
+        var ui = new FakeInteractions { Dialog = _ => false };
+        var (window, viewModel) = Show(() => new FakeEngine(1), ui);
+        viewModel.Assistant.Save(viewModel.Assistant.Providers.Find("openai")!, Key, null, "gpt-6", active: true);
+        await viewModel.OpenPathAsync(temp.File("a.pdf"));
+        var view = await ViewOf(window);
+        var assistant = viewModel.SelectedDocument!.Assistant;
+        await viewModel.SelectedDocument.ToggleAssistantCommand.ExecuteAsync(null);
+        assistant.Messages.Add(new ChatMessageViewModel(AiRole.User, "Summarise this document"));
+        assistant.Messages.Add(new ChatMessageViewModel(AiRole.Assistant, MarkdownTests.Answer));
+        Dispatcher.UIThread.RunJobs();
+        Capture(window, "assistant-answer");
+
+        // The answer is shown formatted (no Markdown marks on screen) and copied as plain text.
+        var answer = view.GetVisualDescendants().OfType<MarkdownView>().Single(m => m.Classes.Contains("answer") && m.IsEffectivelyVisible);
+        var shown = string.Join("\n", answer.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Inlines?.Count > 0
+            ? string.Concat(t.Inlines.OfType<Avalonia.Controls.Documents.Run>().Select(r => r.Text)) : t.Text));
+        Assert.Contains("Background & objective", shown, StringComparison.Ordinal);
+        Assert.DoesNotContain("**", shown, StringComparison.Ordinal);
+        Assert.DoesNotContain("##", shown, StringComparison.Ordinal);
+        Assert.Contains(answer.GetVisualDescendants().OfType<Border>(), b => b.Classes.Contains("table"));
+        await assistant.CopyCommand.ExecuteAsync(assistant.Messages[1]);
+        Assert.Equal(SalPDF.UI.Text.Markdown.ToPlainText(MarkdownTests.Answer), ui.Clipboard);
+        Assert.StartsWith("This document is the Poster Competition socialization", ui.Clipboard, StringComparison.Ordinal);
+
         await viewModel.DisposeAsync();
     }
 

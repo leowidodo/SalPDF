@@ -21,6 +21,11 @@ public sealed partial class AssistantSettingsDialogViewModel : DialogViewModel, 
     private readonly AssistantService _service;
     private readonly Action<Uri>? _openLink;
     private CancellationTokenSource? _verify;
+    private CancellationTokenSource? _pendingVerify;
+    private bool _opened; // set once the constructor filled in the saved configuration
+
+    /// <summary>How long after the last keystroke a typed or pasted key is checked (and its models listed).</summary>
+    internal static readonly TimeSpan TypingPause = TimeSpan.FromMilliseconds(900);
 
     public AssistantSettingsDialogViewModel(AssistantService service, Action<Uri>? openLink = null)
     {
@@ -36,7 +41,16 @@ public sealed partial class AssistantSettingsDialogViewModel : DialogViewModel, 
             Models.Add(new AiModelInfo(model, model));
             Model = Models[0];
         }
+        // With a saved key the provider's models are listed at once, so another model can be chosen and saved.
+        _opened = true;
+        if (CanListWithoutTyping) ModelsLoading = VerifyCommand.ExecuteAsync(null);
     }
+
+    /// <summary>The model list being fetched for the saved key when the dialog opened (completed when there is none).</summary>
+    public Task ModelsLoading { get; private set; } = Task.CompletedTask;
+
+    /// <summary>The saved key (or no key at all) is enough to list the models of the chosen provider.</summary>
+    private bool CanListWithoutTyping => ApiKey.Length == 0 && (UsesSavedKey || (_service.Provider == Provider.Value && !Provider.Value.RequiresKey));
 
     public override string Title => Strings.AiSettingsTitle;
 
@@ -88,15 +102,28 @@ public sealed partial class AssistantSettingsDialogViewModel : DialogViewModel, 
 
     public bool CanForget => _service.HasKey;
 
-    partial void OnProviderChanged(Choice<IAiProvider> value) => Reset();
-    partial void OnApiKeyChanged(string value) => Reset();
+    partial void OnProviderChanged(Choice<IAiProvider> value)
+    {
+        Reset();
+        if (_opened && CanListWithoutTyping) ScheduleVerify(TimeSpan.Zero);
+    }
+
+    partial void OnApiKeyChanged(string value)
+    {
+        Reset();
+        // A whole key typed or pasted: checked after a short pause, which also lists its models.
+        if (_opened && value.Trim().Length >= 20) ScheduleVerify(TypingPause);
+    }
+
     partial void OnBaseUrlChanged(string value) => Reset();
     partial void OnModelChanged(AiModelInfo? value) => Revalidate();
     partial void OnActiveChanged(bool value) => Revalidate();
 
     private void Reset()
     {
+        _pendingVerify?.Cancel();
         _verify?.Cancel();
+        IsVerifying = false;
         Verified = false;
         VerifyMessage = null;
         VerifyFailed = false;
@@ -110,9 +137,24 @@ public sealed partial class AssistantSettingsDialogViewModel : DialogViewModel, 
         Revalidate();
     }
 
+    private async void ScheduleVerify(TimeSpan delay)
+    {
+        _pendingVerify?.Cancel();
+        var pending = _pendingVerify = new CancellationTokenSource();
+        try
+        {
+            if (delay > TimeSpan.Zero) await Task.Delay(delay, pending.Token);
+            if (!pending.IsCancellationRequested) await VerifyCommand.ExecuteAsync(null);
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
     [RelayCommand]
     private async Task VerifyAsync()
     {
+        _pendingVerify?.Cancel();
         if (Provider.Value.RequiresKey && ApiKey.Trim().Length == 0 && !UsesSavedKey)
         {
             Fail(Strings.AiKeyMissing);
@@ -195,6 +237,9 @@ public sealed partial class AssistantSettingsDialogViewModel : DialogViewModel, 
 
     public void Dispose()
     {
+        _pendingVerify?.Cancel();
+        _pendingVerify?.Dispose();
+        _pendingVerify = null;
         _verify?.Cancel();
         _verify?.Dispose();
         _verify = null;
@@ -362,7 +407,9 @@ public sealed partial class AssistantViewModel : ObservableObject, IDisposable
     }
 
     [RelayCommand]
-    private Task CopyAsync(ChatMessageViewModel message) => _copy is null || message is null ? Task.CompletedTask : _copy(message.Text);
+    private Task CopyAsync(ChatMessageViewModel message) =>
+        // An answer is copied as plain text (no Markdown marks), ready for an e-mail or a document.
+        _copy is null || message is null ? Task.CompletedTask : _copy(message.IsAnswer ? SalPDF.UI.Text.Markdown.ToPlainText(message.Text) : message.Text);
 
     /// <summary>The latest question's work, for tests.</summary>
     internal Task Running { get; private set; } = Task.CompletedTask;
