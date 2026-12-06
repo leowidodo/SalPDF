@@ -32,7 +32,6 @@
   <data name="FolderIsDrive" xml:space="preserve"><value>Choose a folder, not a whole drive.</value></data>
   <data name="FolderNotEmpty" xml:space="preserve"><value>This folder already contains other files. Choose an empty folder or a SalPDF folder.</value></data>
   <data name="FolderNotWritable" xml:space="preserve"><value>This folder cannot be written without administrator rights. Choose a folder in your user profile.</value></data>
-  <data name="CloseSalPdf" xml:space="preserve"><value>SalPDF is open. Save your work, close SalPDF and click Install again.</value></data>
   <data name="InstallingTitle" xml:space="preserve"><value>Installing SalPDF {0}…</value></data>
   <data name="StepRemoveLegacy" xml:space="preserve"><value>Removing SalPDF {0}</value></data>
   <data name="StepRemoveOld" xml:space="preserve"><value>Removing SalPDF {0} from the old folder</value></data>
@@ -60,4 +59,11 @@
   <data name="SlidePagesText" xml:space="preserve"><value>Merge, split, rotate and reorder pages</value></data>
   <data name="SlideProtectTitle" xml:space="preserve"><value>Protect documents</value></data>
   <data name="SlideProtectText" xml:space="preserve"><value>AES-256 passwords and watermarks</value></data>
+  <data name="BlockedTitle" xml:space="preserve"><value>Close these programs to continue</value></data>
+  <data name="BlockedText" xml:space="preserve"><value>These programs are using the SalPDF folder, so SalPDF cannot be installed while they are open. Save your work, close them, then choose Try again.</value></data>
+  <data name="BlockedStill" xml:space="preserve"><value>Still open. Close them, or choose Force close.</value></data>
+  <data name="BlockedDuringInstall" xml:space="preserve"><value>The installation was stopped because these programs are using the SalPDF folder.</value></data>
+  <data name="ForceClose" xml:space="preserve"><value>Force close</value></data>
+  <data name="ForceCloseWarning" xml:space="preserve"><value>Force close ends these programs at once: work not saved in them is lost.</value></data>
+  <data name="ForceCloseFailed" xml:space="preserve"><value>Could not close: {0}. Close it yourself or restart the computer, then try again.</value></data>
 </root>

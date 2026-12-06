@@ -10,6 +10,12 @@ public sealed record LegacyInstall(string ProductCode, string Version);
 public sealed record VelopackInstall(string Version, string Folder, string? UninstallCommand);
 
 /// <summary>
+/// A program that must be closed before installing: SalPDF itself, or a program that keeps the installation folder in
+/// use (a file of it open, or its working directory there). <paramref name="Started"/> guards against a reused id.
+/// </summary>
+public sealed record BlockingApp(int ProcessId, string Name, string? WindowTitle, DateTime? Started = null);
+
+/// <summary>
 /// Everything the wizard does to the computer, so the wizard can be tested with a fake. The Windows implementation is
 /// <see cref="WindowsSetupSystem"/>.
 /// </summary>
@@ -27,8 +33,17 @@ public interface ISetupSystem
     /// <summary>Finds an installation made by Velopack, or <c>null</c>.</summary>
     VelopackInstall? FindVelopack();
 
-    /// <summary>True while a SalPDF window (any version) is open: it must be closed first.</summary>
-    bool IsSalPdfRunning();
+    /// <summary>
+    /// The programs that must be closed before installing into <paramref name="folder"/>: any open SalPDF (any version)
+    /// and every program using the folder. Empty when nothing is in the way.
+    /// </summary>
+    Task<IReadOnlyList<BlockingApp>> FindBlockingAppsAsync(string folder, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Ends <paramref name="apps"/> at once (the user chose "Force close"; unsaved work in them is lost). Throws
+    /// <see cref="InvalidOperationException"/> naming the programs that could not be ended.
+    /// </summary>
+    Task ForceCloseAsync(IReadOnlyList<BlockingApp> apps, CancellationToken cancellationToken);
 
     /// <summary>
     /// Why SalPDF cannot be installed in <paramref name="folder"/> (it is not writable, or holds other files), or

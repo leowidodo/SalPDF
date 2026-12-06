@@ -54,7 +54,7 @@ public sealed class SetupWizardTests
 
         await wizard.InstallCommand.ExecuteAsync(null);
 
-        Assert.Equal(["RemoveLegacy 0.28.0", $"Install {system.DefaultFolder}", "OpenDefaultApps"], system.Calls);
+        Assert.Equal(["RemoveLegacy 0.28.0", $"Install {system.DefaultFolder}", "OpenDefaultApps"], system.Steps);
         Assert.True(wizard.IsDone);
         Assert.All(wizard.Steps, step => Assert.True(step.IsDone));
         Assert.Contains(system.DefaultFolder, wizard.DoneText, StringComparison.Ordinal);
@@ -67,34 +67,84 @@ public sealed class SetupWizardTests
         var same = new FakeSetupSystem { Velopack = new VelopackInstall("1.0.0", oldFolder, null) };
         var wizard = new SetupViewModel(same) { MakeDefault = false };
         await wizard.InstallCommand.ExecuteAsync(null);
-        Assert.Equal([$"Install {oldFolder}"], same.Calls); // Velopack replaces it in place
+        Assert.Equal([$"Install {oldFolder}"], same.Steps); // Velopack replaces it in place
 
         var moved = new FakeSetupSystem { Velopack = new VelopackInstall("1.0.0", oldFolder, null) };
         var newFolder = Path.Combine(FakeSetupSystem.Home, "New", "SalPDF");
         wizard = new SetupViewModel(moved) { MakeDefault = false, Folder = newFolder };
         await wizard.InstallCommand.ExecuteAsync(null);
-        Assert.Equal([$"RemoveVelopack {oldFolder}", $"Install {newFolder}"], moved.Calls);
+        Assert.Equal([$"RemoveVelopack {oldFolder}", $"Install {newFolder}"], moved.Steps);
     }
 
+    private static readonly BlockingApp Word = new(4242, "Microsoft Word", "Poster.docx - Word");
+    private static readonly BlockingApp OldSalPdf = new(4343, "SalPDF", null);
+
     [AvaloniaFact]
-    public async Task Install_WaitsWhileSalPdfIsOpen_OrTheFolderCannotBeUsed()
+    public async Task Install_StopsForTheFolder_AndListsTheProgramsInTheWay()
     {
-        var system = new FakeSetupSystem { Running = true };
+        var system = new FakeSetupSystem { FolderProblem = SetupStrings.FolderNotEmpty };
         var wizard = new SetupViewModel(system);
         wizard.NextCommand.Execute(null);
-        await wizard.InstallCommand.ExecuteAsync(null);
-        Assert.Equal(SetupStrings.CloseSalPdf, wizard.Problem);
-        Assert.True(wizard.IsOptions);
-        Assert.Empty(system.Calls);
-
-        system.Running = false;
-        system.FolderProblem = SetupStrings.FolderNotEmpty;
         await wizard.InstallCommand.ExecuteAsync(null);
         Assert.Equal(SetupStrings.FolderNotEmpty, wizard.Problem);
         Assert.Empty(system.Calls);
 
         wizard.Folder = "SalPDF"; // not a full path
         Assert.Equal(SetupStrings.FolderNotFull, wizard.Problem);
+
+        system.FolderProblem = null;
+        system.Blockers.AddRange([OldSalPdf, Word]);
+        wizard.Folder = system.DefaultFolder;
+        await wizard.InstallCommand.ExecuteAsync(null);
+        Assert.True(wizard.IsBlocked);
+        Assert.True(wizard.CanCancel);
+        Assert.Equal([OldSalPdf, Word], wizard.BlockingApps);
+        Assert.Null(wizard.BlockedProblem);
+        Assert.Equal(["FindBlocking"], system.Calls); // nothing removed or installed while they are open
+
+        // "Try again" while still open: it says so and stays.
+        await wizard.RecheckCommand.ExecuteAsync(null);
+        Assert.True(wizard.IsBlocked);
+        Assert.Equal(SetupStrings.BlockedStill, wizard.BlockedProblem);
+
+        // Closed by the user: "Try again" installs.
+        system.Blockers.Clear();
+        await wizard.RecheckCommand.ExecuteAsync(null);
+        Assert.True(wizard.IsDone);
+        Assert.Contains($"Install {system.DefaultFolder}", system.Calls);
+    }
+
+    [AvaloniaFact]
+    public async Task ForceClose_EndsTheProgramsListed_ThenInstalls_OrSaysWhatStaysOpen()
+    {
+        var system = new FakeSetupSystem();
+        system.Blockers.AddRange([OldSalPdf, Word]);
+        system.Unkillable.Add(Word.ProcessId);
+        var wizard = new SetupViewModel(system) { MakeDefault = false };
+        await wizard.InstallCommand.ExecuteAsync(null);
+        await wizard.ForceCloseCommand.ExecuteAsync(null);
+        Assert.Contains("ForceClose 4343,4242", system.Calls);
+        Assert.True(wizard.IsBlocked);
+        Assert.Equal([Word], wizard.BlockingApps);
+        Assert.Contains("Microsoft Word", wizard.BlockedProblem, StringComparison.Ordinal);
+        Assert.False(wizard.IsBusy);
+
+        system.Unkillable.Clear();
+        await wizard.ForceCloseCommand.ExecuteAsync(null);
+        Assert.True(wizard.IsDone);
+        Assert.Equal($"Install {system.DefaultFolder}", system.Calls[^1]);
+    }
+
+    [AvaloniaFact]
+    public async Task Install_FailingBecauseOfAProgram_ShowsItWithForceClose()
+    {
+        var system = new FakeSetupSystem { AppearsWhileInstalling = Word };
+        var wizard = new SetupViewModel(system);
+        await wizard.InstallCommand.ExecuteAsync(null);
+        Assert.True(wizard.IsBlocked);
+        Assert.Equal([Word], wizard.BlockingApps);
+        Assert.Equal(SetupStrings.BlockedDuringInstall, wizard.BlockedProblem);
+        Assert.Null(wizard.Error);
     }
 
     [AvaloniaFact]
@@ -109,7 +159,7 @@ public sealed class SetupWizardTests
         await wizard.InstallCommand.ExecuteAsync(null);
         Assert.True(wizard.IsFailed);
         Assert.Equal(SetupStrings.LegacyElevationRefused, wizard.Error);
-        Assert.Equal(["RemoveLegacy 0.28.0"], system.Calls); // nothing installed over 0.28
+        Assert.Equal(["RemoveLegacy 0.28.0"], system.Steps); // nothing installed over 0.28
         Assert.True(wizard.CanCancel);
 
         wizard.RetryCommand.Execute(null);
@@ -235,6 +285,90 @@ public sealed class SetupWizardTests
         window.Close();
     }
 
+    [AvaloniaFact]
+    public async Task Window_BlockedPage_ListsTheProgramsWithForceClose()
+    {
+        var system = new FakeSetupSystem();
+        system.Blockers.AddRange([OldSalPdf, Word, new BlockingApp(77, "Windows Explorer", null)]);
+        var wizard = new SetupViewModel(system);
+        var window = new SetupWindow(wizard);
+        window.Show();
+        await wizard.InstallCommand.ExecuteAsync(null);
+        await wizard.RecheckCommand.ExecuteAsync(null);
+        Capture(window, "setup-6-blocked");
+        Assert.True(Visible(window, "BlockedPage") && Visible(window, "RecheckButton") && Visible(window, "ForceCloseButton")
+            && Visible(window, "CancelButton") && Visible(window, "BlockedProblemText"));
+        Assert.False(Visible(window, "InstallButton"));
+        Assert.Equal(3, window.FindControl<ItemsControl>("BlockingList")!.ItemCount);
+        var text = string.Join("\n", window.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible).Select(t => t.Text));
+        Assert.Contains("Poster.docx - Word", text, StringComparison.Ordinal);
+        Assert.Contains(SetupStrings.ForceCloseWarning, text, StringComparison.Ordinal);
+        window.Close();
+    }
+
+    [Fact]
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")] // skipped elsewhere (first line)
+    public async Task RealWindows_FindsProgramsUsingTheFolder_AndForceClosesThem()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "The real installation only runs on Windows.");
+        var ct = TestContext.Current.CancellationToken;
+        var root = Directory.CreateTempSubdirectory("salpdf-setup-inuse-").FullName;
+        var current = Directory.CreateDirectory(Path.Combine(root, "current")).FullName;
+        var cmd = Path.Combine(Environment.SystemDirectory, "cmd.exe");
+        System.Diagnostics.Process? inFolder = null, fileOpen = null;
+        try
+        {
+            // Like Word opened from SalPDF: its working directory is in the folder (no file open there).
+            inFolder = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(cmd, "/d /c ping -n 60 127.0.0.1 >nul")
+                { WorkingDirectory = current, UseShellExecute = false, CreateNoWindow = true })!;
+            // A program with a file of the folder open (the Restart Manager sees it).
+            fileOpen = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(cmd, $"/d /c ping -n 60 127.0.0.1 > \"{Path.Combine(current, "log.txt")}\"")
+                { WorkingDirectory = Path.GetTempPath(), UseShellExecute = false, CreateNoWindow = true })!;
+            await Task.Delay(700, ct);
+
+            Assert.Equal(current + Path.DirectorySeparatorChar, FolderUsers.WorkingDirectory(inFolder.Id), ignoreCase: true);
+            var system = new WindowsSetupSystem();
+            var apps = await system.FindBlockingAppsAsync(root, ct);
+            Assert.Contains(apps, a => a.ProcessId == inFolder.Id);
+            Assert.Contains(apps, a => a.ProcessId == fileOpen.Id);
+            Assert.DoesNotContain(apps, a => a.ProcessId == Environment.ProcessId);
+            Assert.All(apps, a => Assert.False(string.IsNullOrWhiteSpace(a.Name)));
+
+            var ours = apps.Where(a => a.ProcessId == inFolder.Id || a.ProcessId == fileOpen.Id).ToList();
+            await system.ForceCloseAsync(ours, ct);
+            Assert.True(inFolder.HasExited && fileOpen.HasExited);
+            var after = await system.FindBlockingAppsAsync(root, ct);
+            Assert.DoesNotContain(after, a => a.ProcessId == inFolder.Id || a.ProcessId == fileOpen.Id);
+
+            Assert.Empty(FolderUsers.Find(Path.Combine(root, "missing"), ct));
+        }
+        finally
+        {
+            foreach (var process in new[] { inFolder, fileOpen })
+            {
+                if (process is null) continue;
+                try { if (!process.HasExited) process.Kill(entireProcessTree: true); } catch (InvalidOperationException) { }
+                process.Dispose();
+            }
+            for (var i = 0; i < 20; i++)
+            {
+                try { Directory.Delete(root, recursive: true); break; }
+                catch (IOException) { await Task.Delay(100, ct); }
+            }
+        }
+    }
+
+    [Fact]
+    public void IsInside_MatchesTheFolderAndBelow_Only()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows paths.");
+        if (!OperatingSystem.IsWindows()) return;
+        Assert.True(FolderUsers.IsInside(@"C:\Users\me\AppData\Local\SalPDF\current\", @"C:\Users\me\AppData\Local\SalPDF"));
+        Assert.True(FolderUsers.IsInside(@"c:\users\ME\appdata\local\salpdf", @"C:\Users\me\AppData\Local\SalPDF"));
+        Assert.False(FolderUsers.IsInside(@"C:\Users\me\AppData\Local\SalPDF-Setup\", @"C:\Users\me\AppData\Local\SalPDF"));
+        Assert.False(FolderUsers.IsInside(@"C:\Users\me\AppData\Local\", @"C:\Users\me\AppData\Local\SalPDF"));
+    }
+
     [Fact]
     public void Texts_ExistInEnglishAndIndonesian()
     {
@@ -337,7 +471,9 @@ public sealed class SetupWizardTests
         public string DefaultFolder => Path.Combine(FakeSetupSystem.Home, "SalPDF");
         public LegacyInstall? FindLegacy() => Legacy;
         public VelopackInstall? FindVelopack() => null;
-        public bool IsSalPdfRunning() => false;
+        public Task<IReadOnlyList<BlockingApp>> FindBlockingAppsAsync(string folder, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<BlockingApp>>([]);
+        public Task ForceCloseAsync(IReadOnlyList<BlockingApp> apps, CancellationToken cancellationToken) => Task.CompletedTask;
         public string? CheckFolder(string folder) => null;
         public Task RemoveLegacyAsync(LegacyInstall install, CancellationToken cancellationToken) => Task.CompletedTask;
         public Task RemoveVelopackAsync(VelopackInstall install, CancellationToken cancellationToken) => Task.CompletedTask;

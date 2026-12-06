@@ -70,11 +70,60 @@ public sealed partial class WindowsSetupSystem : ISetupSystem
         return new VelopackInstall(key.GetValue("DisplayVersion") as string ?? "?", folder, key.GetValue("QuietUninstallString") as string);
     }
 
-    public bool IsSalPdfRunning()
+    public Task<IReadOnlyList<BlockingApp>> FindBlockingAppsAsync(string folder, CancellationToken cancellationToken) =>
+        Task.Run<IReadOnlyList<BlockingApp>>(() =>
+        {
+            var ids = new HashSet<int>();
+            foreach (var process in Process.GetProcessesByName("SalPDF"))
+                using (process) ids.Add(process.Id);
+            ids.UnionWith(FolderUsers.Find(folder, cancellationToken));
+            ids.Remove(Environment.ProcessId);
+            var apps = new List<BlockingApp>();
+            foreach (var id in ids)
+                if (Describe(id) is { } app) apps.Add(app);
+            apps.Sort((a, b) => StringComparer.OrdinalIgnoreCase.Compare(a.Name, b.Name));
+            // Names only: window titles can name the user's documents.
+            if (apps.Count > 0) Log($"in use: {string.Join(", ", apps.Select(a => $"{a.Name} ({a.ProcessId})"))}");
+            return apps;
+        }, cancellationToken);
+
+    /// <summary>The name users know (the file description, e.g. "Microsoft Word") and the main window title.</summary>
+    private static BlockingApp? Describe(int id)
     {
-        var processes = Process.GetProcessesByName("SalPDF");
-        foreach (var process in processes) process.Dispose();
-        return processes.Length > 0;
+        try
+        {
+            using var process = Process.GetProcessById(id);
+            string name = process.ProcessName;
+            DateTime? started = null;
+            try
+            {
+                var description = process.MainModule?.FileVersionInfo.FileDescription;
+                if (!string.IsNullOrWhiteSpace(description)) name = description.Trim();
+                started = process.StartTime;
+            }
+            catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or NotSupportedException)
+            {
+                // protected or another user's program: the process name will do
+            }
+            var title = process.MainWindowTitle;
+            return new BlockingApp(id, name, string.IsNullOrWhiteSpace(title) ? null : title.Trim(), started);
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+        {
+            return null; // it has exited
+        }
+    }
+
+    public async Task ForceCloseAsync(IReadOnlyList<BlockingApp> apps, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(apps);
+        Log($"force closing: {string.Join(", ", apps.Select(a => $"{a.Name} ({a.ProcessId})"))}");
+        var failed = await ProcessCloser.KillAsync(apps, cancellationToken).ConfigureAwait(false);
+        if (failed.Count > 0)
+        {
+            Log($"could not close: {string.Join(", ", failed)}");
+            throw new InvalidOperationException(string.Format(CultureInfo.CurrentCulture, SetupStrings.ForceCloseFailed, string.Join(", ", failed)));
+        }
     }
 
     public string? CheckFolder(string folder)

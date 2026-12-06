@@ -14,6 +14,7 @@ public enum SetupPage
 {
     Welcome,
     Options,
+    Blocked,
     Installing,
     Done,
     Failed,
@@ -46,8 +47,8 @@ public sealed partial class SetupStep(string text, Func<CancellationToken, Task>
 public sealed record FeatureSlide(string Art, string Title, string Text);
 
 /// <summary>
-/// The wizard: welcome (what was found on the computer), options (folder, default PDF app), installing (steps and
-/// feature slides), done or failed. All changes to the computer go through <see cref="ISetupSystem"/>.
+/// The wizard: welcome (what was found on the computer), options (folder, default PDF app), blocked (programs to close
+/// first, with "Force close"), installing (steps and feature slides), done or failed. All changes to the computer go through <see cref="ISetupSystem"/>.
 /// </summary>
 public sealed partial class SetupViewModel : ObservableObject
 {
@@ -87,17 +88,18 @@ public sealed partial class SetupViewModel : ObservableObject
     public string InstallingTitle => string.Format(CultureInfo.CurrentCulture, SetupStrings.InstallingTitle, Version);
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsWelcome), nameof(IsOptions), nameof(IsInstalling), nameof(IsDone), nameof(IsFailed), nameof(CanCancel))]
+    [NotifyPropertyChangedFor(nameof(IsWelcome), nameof(IsOptions), nameof(IsBlocked), nameof(IsInstalling), nameof(IsDone), nameof(IsFailed), nameof(CanCancel))]
     public partial SetupPage Page { get; set; } = SetupPage.Welcome;
 
     public bool IsWelcome => Page == SetupPage.Welcome;
     public bool IsOptions => Page == SetupPage.Options;
+    public bool IsBlocked => Page == SetupPage.Blocked;
     public bool IsInstalling => Page == SetupPage.Installing;
     public bool IsDone => Page == SetupPage.Done;
     public bool IsFailed => Page == SetupPage.Failed;
 
     /// <summary>Nothing can be cancelled once the installation runs.</summary>
-    public bool CanCancel => Page is SetupPage.Welcome or SetupPage.Options or SetupPage.Failed;
+    public bool CanCancel => Page is SetupPage.Welcome or SetupPage.Options or SetupPage.Blocked or SetupPage.Failed;
 
     [ObservableProperty]
     public partial string Folder { get; set; }
@@ -115,6 +117,20 @@ public sealed partial class SetupViewModel : ObservableObject
     public partial bool LaunchWhenDone { get; set; } = true;
 
     public ObservableCollection<SetupStep> Steps { get; } = [];
+
+    /// <summary>The programs to close before installing (the blocked page).</summary>
+    public ObservableCollection<BlockingApp> BlockingApps { get; } = [];
+
+    /// <summary>Under the list: still open after "Try again", or what "Force close" could not end.</summary>
+    [ObservableProperty]
+    public partial string? BlockedProblem { get; set; }
+
+    /// <summary>While checking again or force closing: the buttons wait.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(RecheckCommand), nameof(ForceCloseCommand))]
+    public partial bool IsBusy { get; set; }
+
+    private bool CanAct() => !IsBusy;
 
     [ObservableProperty]
     public partial string? Error { get; set; }
@@ -186,15 +202,83 @@ public sealed partial class SetupViewModel : ObservableObject
         var folder = Folder.Trim();
         Problem = InstallFolder.Problem(folder);
         if (Problem is not null) return;
-        if (_system.IsSalPdfRunning())
-        {
-            Problem = SetupStrings.CloseSalPdf;
-            return;
-        }
         Problem = _system.CheckFolder(folder);
         if (Problem is not null) return;
         Folder = folder;
+        // Programs in the way are shown first, so nothing is removed or half-installed while they are open.
+        if (await ShowBlockersAsync(folder, problem: null).ConfigureAwait(true)) return;
+        await RunStepsAsync(folder).ConfigureAwait(true);
+    }
 
+    /// <summary>The blocked page's "Try again": installs when nothing is in the way any more.</summary>
+    [RelayCommand(CanExecute = nameof(CanAct))]
+    private async Task RecheckAsync()
+    {
+        IsBusy = true;
+        try
+        {
+            if (await ShowBlockersAsync(Folder, SetupStrings.BlockedStill).ConfigureAwait(true)) return;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+        await RunStepsAsync(Folder).ConfigureAwait(true);
+    }
+
+    /// <summary>The blocked page's "Force close": ends the programs listed, then installs.</summary>
+    [RelayCommand(CanExecute = nameof(CanAct))]
+    private async Task ForceCloseAsync()
+    {
+        IsBusy = true;
+        string? problem = SetupStrings.BlockedStill;
+        try
+        {
+            await _system.ForceCloseAsync([.. BlockingApps], CancellationToken.None).ConfigureAwait(true);
+        }
+        catch (InvalidOperationException ex)
+        {
+            problem = ex.Message;
+        }
+        try
+        {
+            if (await ShowBlockersAsync(Folder, problem).ConfigureAwait(true)) return;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+        await RunStepsAsync(Folder).ConfigureAwait(true);
+    }
+
+    /// <summary>Shows the blocked page when programs are in the way; false when there are none.</summary>
+    private async Task<bool> ShowBlockersAsync(string folder, string? problem)
+    {
+        IReadOnlyList<BlockingApp> apps;
+        try
+        {
+            apps = await _system.FindBlockingAppsAsync(folder, CancellationToken.None).ConfigureAwait(true);
+        }
+#pragma warning disable CA1031 // The check only helps: when it fails, Velopack's own check still protects the installation.
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+#pragma warning restore CA1031
+        {
+            apps = [];
+        }
+        BlockingApps.Clear();
+        foreach (var app in apps) BlockingApps.Add(app);
+        if (apps.Count == 0)
+        {
+            BlockedProblem = null;
+            return false;
+        }
+        BlockedProblem = problem;
+        Page = SetupPage.Blocked;
+        return true;
+    }
+
+    private async Task RunStepsAsync(string folder)
+    {
         Steps.Clear();
         if (Legacy is { } legacy)
             Steps.Add(new SetupStep(string.Format(CultureInfo.CurrentCulture, SetupStrings.StepRemoveLegacy, legacy.Version),
@@ -220,6 +304,8 @@ public sealed partial class SetupViewModel : ObservableObject
         catch (Exception ex) when (ex is not OutOfMemoryException)
 #pragma warning restore CA1031
         {
+            // A program opened meanwhile (or missed before) is shown with "Force close" instead of a bare error.
+            if (await ShowBlockersAsync(folder, SetupStrings.BlockedDuringInstall).ConfigureAwait(true)) return;
             Error = ex.Message;
             Page = SetupPage.Failed;
             return;

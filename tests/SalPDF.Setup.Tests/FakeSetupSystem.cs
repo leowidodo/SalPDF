@@ -18,7 +18,14 @@ internal sealed class FakeSetupSystem : ISetupSystem
 
     public VelopackInstall? Velopack { get; init; }
 
-    public bool Running { get; set; }
+    /// <summary>Programs in the way, as FindBlockingAppsAsync reports them.</summary>
+    public List<BlockingApp> Blockers { get; } = [];
+
+    /// <summary>Programs "Force close" cannot end (they stay in <see cref="Blockers"/>).</summary>
+    public HashSet<int> Unkillable { get; } = [];
+
+    /// <summary>Added to <see cref="Blockers"/> when the installation step runs (a program opened meanwhile).</summary>
+    public BlockingApp? AppearsWhileInstalling { get; set; }
 
     public string? FolderProblem { get; set; }
 
@@ -27,11 +34,29 @@ internal sealed class FakeSetupSystem : ISetupSystem
 
     public List<string> Calls { get; } = [];
 
+    /// <summary>The calls that change something (the checks for programs in the way left out).</summary>
+    public List<string> Steps => [.. Calls.Where(call => call != "FindBlocking")];
+
     public LegacyInstall? FindLegacy() => Legacy;
 
     public VelopackInstall? FindVelopack() => Velopack;
 
-    public bool IsSalPdfRunning() => Running;
+    public Task<IReadOnlyList<BlockingApp>> FindBlockingAppsAsync(string folder, CancellationToken cancellationToken)
+    {
+        Calls.Add("FindBlocking");
+        return Task.FromResult<IReadOnlyList<BlockingApp>>([.. Blockers]);
+    }
+
+    public Task ForceCloseAsync(IReadOnlyList<BlockingApp> apps, CancellationToken cancellationToken)
+    {
+        Calls.Add($"ForceClose {string.Join(",", apps.Select(a => a.ProcessId))}");
+        Blockers.RemoveAll(a => apps.Any(x => x.ProcessId == a.ProcessId) && !Unkillable.Contains(a.ProcessId));
+        var failed = apps.Where(a => Unkillable.Contains(a.ProcessId)).Select(a => a.Name).ToList();
+        return failed.Count == 0
+            ? Task.CompletedTask
+            : Task.FromException(new InvalidOperationException(string.Format(System.Globalization.CultureInfo.CurrentCulture,
+                Resources.SetupStrings.ForceCloseFailed, string.Join(", ", failed))));
+    }
 
     public string? CheckFolder(string folder) => FolderProblem;
 
@@ -39,7 +64,16 @@ internal sealed class FakeSetupSystem : ISetupSystem
 
     public Task RemoveVelopackAsync(VelopackInstall install, CancellationToken cancellationToken) => Step($"RemoveVelopack {install.Folder}");
 
-    public Task InstallAsync(string folder, CancellationToken cancellationToken) => Step($"Install {folder}");
+    public Task InstallAsync(string folder, CancellationToken cancellationToken)
+    {
+        if (AppearsWhileInstalling is { } app)
+        {
+            Blockers.Add(app);
+            Calls.Add($"Install {folder}");
+            return Task.FromException(new InvalidOperationException("Velopack: Access is denied."));
+        }
+        return Step($"Install {folder}");
+    }
 
     public void OpenDefaultAppsSettings() => Calls.Add("OpenDefaultApps");
 

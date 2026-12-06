@@ -32,7 +32,6 @@
   <data name="FolderIsDrive" xml:space="preserve"><value>Pilih sebuah folder, bukan seluruh drive.</value></data>
   <data name="FolderNotEmpty" xml:space="preserve"><value>Folder ini sudah berisi file lain. Pilih folder kosong atau folder SalPDF.</value></data>
   <data name="FolderNotWritable" xml:space="preserve"><value>Folder ini tidak bisa ditulis tanpa hak administrator. Pilih folder di profil pengguna Anda.</value></data>
-  <data name="CloseSalPdf" xml:space="preserve"><value>SalPDF sedang terbuka. Simpan pekerjaan Anda, tutup SalPDF, lalu klik Pasang lagi.</value></data>
   <data name="InstallingTitle" xml:space="preserve"><value>Memasang SalPDF {0}…</value></data>
   <data name="StepRemoveLegacy" xml:space="preserve"><value>Menghapus SalPDF {0}</value></data>
   <data name="StepRemoveOld" xml:space="preserve"><value>Menghapus SalPDF {0} dari folder lama</value></data>
@@ -60,4 +59,11 @@
   <data name="SlidePagesText" xml:space="preserve"><value>Gabung, pisah, putar, dan urutkan halaman</value></data>
   <data name="SlideProtectTitle" xml:space="preserve"><value>Lindungi dokumen</value></data>
   <data name="SlideProtectText" xml:space="preserve"><value>Kata sandi AES-256 dan watermark</value></data>
+  <data name="BlockedTitle" xml:space="preserve"><value>Tutup program berikut untuk melanjutkan</value></data>
+  <data name="BlockedText" xml:space="preserve"><value>Program berikut sedang memakai folder SalPDF, sehingga SalPDF tidak bisa dipasang selama program itu terbuka. Simpan pekerjaan Anda, tutup programnya, lalu pilih Coba lagi.</value></data>
+  <data name="BlockedStill" xml:space="preserve"><value>Masih terbuka. Tutup programnya, atau pilih Tutup paksa.</value></data>
+  <data name="BlockedDuringInstall" xml:space="preserve"><value>Instalasi dihentikan karena program berikut memakai folder SalPDF.</value></data>
+  <data name="ForceClose" xml:space="preserve"><value>Tutup paksa</value></data>
+  <data name="ForceCloseWarning" xml:space="preserve"><value>Tutup paksa langsung menghentikan program tersebut: pekerjaan yang belum disimpan akan hilang.</value></data>
+  <data name="ForceCloseFailed" xml:space="preserve"><value>Tidak bisa ditutup: {0}. Tutup sendiri atau mulai ulang komputer, lalu coba lagi.</value></data>
 </root>

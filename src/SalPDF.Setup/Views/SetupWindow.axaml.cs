@@ -56,7 +56,9 @@ public sealed partial class SetupWindow : Window
         public string DefaultFolder => @"C:\Users\You\AppData\Local\Programs\SalPDF";
         public Model.LegacyInstall? FindLegacy() => new("{00000000-0000-0000-0000-000000000000}", "0.28.0");
         public Model.VelopackInstall? FindVelopack() => null;
-        public bool IsSalPdfRunning() => false;
+        public Task<IReadOnlyList<Model.BlockingApp>> FindBlockingAppsAsync(string folder, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<Model.BlockingApp>>([]);
+        public Task ForceCloseAsync(IReadOnlyList<Model.BlockingApp> apps, CancellationToken cancellationToken) => Task.CompletedTask;
         public string? CheckFolder(string folder) => null;
         public Task RemoveLegacyAsync(Model.LegacyInstall install, CancellationToken cancellationToken) => Task.CompletedTask;
         public Task RemoveVelopackAsync(Model.VelopackInstall install, CancellationToken cancellationToken) => Task.CompletedTask;
