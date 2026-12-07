@@ -162,6 +162,72 @@ public sealed class MuPdfEditingTests : IDisposable
     }
 
     [Fact]
+    public async Task Restriction_ForbidsCopyAndPrint_UntilThePermissionsPasswordIsGiven()
+    {
+        using var engine = CreateEngine();
+        const string secret = "Owner Secret 2026";
+        var author = await EditSession.OpenAsync(engine, TextPdf("in.pdf", "One", "Two"), cancellationToken: Ct);
+        Assert.Throws<ArgumentException>(() => author.SetRestriction(PdfPermissions.All, secret));
+        author.SetRestriction(PdfPermissions.Modify | PdfPermissions.Annotate, secret);
+        await author.SaveAsync(PathFor("restricted.pdf"), cancellationToken: Ct);
+        Assert.True(author.Allows(PdfPermissions.All)); // whoever set it keeps every right
+        Assert.True(author.IsRestricted);
+
+        // Anyone opens it without a password, but may not copy or print.
+        using (var plain = engine.Open(PathFor("restricted.pdf")))
+        {
+            Assert.True(plain.IsEncrypted);
+            Assert.Equal(PdfPermissions.Modify | PdfPermissions.Annotate, plain.Permissions);
+            Assert.Contains("One", plain.ExtractText(0).GetText(), StringComparison.Ordinal); // the content itself still reads
+        }
+        var reader = await EditSession.OpenAsync(engine, PathFor("restricted.pdf"), cancellationToken: Ct);
+        Assert.False(reader.Allows(PdfPermissions.Copy));
+        Assert.False(reader.Allows(PdfPermissions.Print));
+        Assert.False(reader.HasPasswordSecurity);
+        Assert.Throws<InvalidOperationException>(() => reader.SetRestriction(PdfPermissions.None, "Another One 2026"));
+        Assert.False(reader.RemoveRestriction());
+
+        // Saved again without the password: still restricted.
+        reader.Rotate(0, clockwise: true);
+        await reader.SaveAsync(PathFor("resaved.pdf"), cancellationToken: Ct);
+        using (var resaved = engine.Open(PathFor("resaved.pdf")))
+            Assert.Equal(PdfPermissions.Modify | PdfPermissions.Annotate, resaved.Permissions);
+
+        // A wrong password changes nothing (and the file still reads); the right one lifts it, then it can be removed.
+        Assert.False(await reader.UnlockAsync("wrong password!!", Ct));
+        Assert.False(reader.Allows(PdfPermissions.Copy));
+        Assert.Equal(2, reader.Pages.Count);
+        var again = await EditSession.OpenAsync(engine, PathFor("restricted.pdf"), cancellationToken: Ct);
+        Assert.True(await again.UnlockAsync(secret, Ct));
+        Assert.True(again.Allows(PdfPermissions.All));
+        Assert.True(again.RemoveRestriction());
+        await again.SaveAsync(PathFor("free.pdf"), cancellationToken: Ct);
+        using var free = engine.Open(PathFor("free.pdf"));
+        Assert.False(free.IsEncrypted);
+        Assert.Equal(PdfPermissions.All, free.Permissions);
+    }
+
+    [Fact]
+    public async Task Restriction_WithAnOpenPassword_NeedsItToOpen_AndThePermissionsPasswordOpensItToo()
+    {
+        using var engine = CreateEngine();
+        var session = await EditSession.OpenAsync(engine, TextPdf("in.pdf", "Secret"), cancellationToken: Ct);
+        session.SetPasswordSecurity("Open Sesame 2026");
+        session.SetRestriction(PdfPermissions.None, "Owner Secret 2026");
+        await session.SaveAsync(PathFor("both.pdf"), cancellationToken: Ct);
+        Assert.Throws<PdfPasswordException>(() => engine.Open(PathFor("both.pdf")).Dispose());
+        using (var reader = engine.Open(PathFor("both.pdf"), "Open Sesame 2026"))
+            Assert.Equal(PdfPermissions.None, reader.Permissions);
+        using (var owner = engine.Open(PathFor("both.pdf"), "Owner Secret 2026"))
+            Assert.Equal(PdfPermissions.All, owner.Permissions);
+        // Undo takes the restriction back like any other edit.
+        var undo = await EditSession.OpenAsync(engine, TextPdf("undo.pdf", "U"), cancellationToken: Ct);
+        undo.SetRestriction(PdfPermissions.Print, "Owner Secret 2026");
+        Assert.True(undo.Undo());
+        Assert.False(undo.IsRestricted);
+    }
+
+    [Fact]
     public async Task PagesFromAnEncryptedFile_CanBeInsertedIntoAPlainOne()
     {
         using var engine = CreateEngine();

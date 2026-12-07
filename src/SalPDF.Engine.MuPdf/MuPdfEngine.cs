@@ -107,6 +107,24 @@ internal sealed unsafe class MuPdfDocument(IntPtr handle) : IPdfDocument
         }
     }
 
+    public PdfPermissions Permissions
+    {
+        get
+        {
+            lock (_gate)
+            {
+                var p = Native.Permissions(Handle);
+                if (p < 0) throw Error();
+                var permissions = PdfPermissions.None;
+                if ((p & 1) != 0) permissions |= PdfPermissions.Print;
+                if ((p & 2) != 0) permissions |= PdfPermissions.Copy;
+                if ((p & 4) != 0) permissions |= PdfPermissions.Modify;
+                if ((p & 8) != 0) permissions |= PdfPermissions.Annotate;
+                return permissions;
+            }
+        }
+    }
+
     public PdfSize GetPageSize(int pageIndex)
     {
         lock (_gate)
@@ -633,6 +651,7 @@ internal static unsafe partial class Native
 
     [LibraryImport(Lib, EntryPoint = "salpdf_page_count")] internal static partial int PageCount(IntPtr doc);
     [LibraryImport(Lib, EntryPoint = "salpdf_is_encrypted")] internal static partial int IsEncrypted(IntPtr doc);
+    [LibraryImport(Lib, EntryPoint = "salpdf_permissions")] internal static partial int Permissions(IntPtr doc);
     [LibraryImport(Lib, EntryPoint = "salpdf_page_bounds")]
     internal static partial int PageBounds(IntPtr doc, int page, out float x0, out float y0, out float x1, out float y1);
     [LibraryImport(Lib, EntryPoint = "salpdf_get_metadata", StringMarshalling = StringMarshalling.Utf8)]

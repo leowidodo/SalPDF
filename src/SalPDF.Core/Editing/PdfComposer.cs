@@ -16,22 +16,32 @@ namespace SalPDF.Core.Editing;
 public static class PdfComposer
 {
     /// <summary>Lists the pages of <paramref name="source"/>. Throws <see cref="PdfPasswordException"/> when its password is missing or wrong.</summary>
-    public static Task<IReadOnlyList<PageReference>> ReadPagesAsync(IPdfEngine engine, PdfSource source,
+    public static async Task<IReadOnlyList<PageReference>> ReadPagesAsync(IPdfEngine engine, PdfSource source,
+        CancellationToken cancellationToken = default) =>
+        (await ReadAsync(engine, source, cancellationToken).ConfigureAwait(false)).Pages;
+
+    /// <summary>The pages of <paramref name="source"/> and what the file allows whoever opened it.</summary>
+    public static Task<(IReadOnlyList<PageReference> Pages, PdfPermissions Allowed)> ReadAsync(IPdfEngine engine, PdfSource source,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(engine);
         ArgumentNullException.ThrowIfNull(source);
-        return Task.Run<IReadOnlyList<PageReference>>(() =>
+        return Task.Run<(IReadOnlyList<PageReference>, PdfPermissions)>(() =>
         {
             using var document = engine.Open(source.Path, source.Password);
-            return [.. Enumerable.Range(0, document.PageCount).Select(i => new PageReference(source, i))];
+            return ([.. Enumerable.Range(0, document.PageCount).Select(i => new PageReference(source, i))], document.Permissions);
         }, cancellationToken);
     }
 
     /// <summary>Writes <paramref name="pages"/> to <paramref name="destination"/>, encrypted with AES-256 when
-    /// <paramref name="openPassword"/> is given.</summary>
+    /// <paramref name="openPassword"/> or <paramref name="restriction"/> is given.</summary>
     public static Task WriteAsync(IPdfEngine engine, IReadOnlyList<PageReference> pages, string destination,
-        string? openPassword = null, IProgress<double>? progress = null, CancellationToken cancellationToken = default)
+        string? openPassword = null, IProgress<double>? progress = null, CancellationToken cancellationToken = default) =>
+        WriteAsync(engine, pages, destination, openPassword, null, progress, cancellationToken);
+
+    /// <inheritdoc cref="WriteAsync(IPdfEngine, IReadOnlyList{PageReference}, string, string?, IProgress{double}?, CancellationToken)"/>
+    public static Task WriteAsync(IPdfEngine engine, IReadOnlyList<PageReference> pages, string destination,
+        string? openPassword, PdfRestriction? restriction, IProgress<double>? progress = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(engine);
         ArgumentNullException.ThrowIfNull(pages);
@@ -41,7 +51,7 @@ public static class PdfComposer
         {
             using var sources = new SourceCache(engine);
             Write(engine, sources, snapshot, destination, openPassword,
-                progress is null ? null : done => progress.Report((double)done / snapshot.Length), cancellationToken);
+                progress is null ? null : done => progress.Report((double)done / snapshot.Length), cancellationToken, restriction: restriction);
         }, cancellationToken);
     }
 
@@ -52,6 +62,12 @@ public static class PdfComposer
     /// </summary>
     public static Task CompressAsync(IPdfEngine engine, IReadOnlyList<PageReference> pages, string destination,
         PdfCompressionOptions options, string? openPassword = null, IProgress<double>? progress = null,
+        CancellationToken cancellationToken = default) =>
+        CompressAsync(engine, pages, destination, options, openPassword, null, progress, cancellationToken);
+
+    /// <inheritdoc cref="CompressAsync(IPdfEngine, IReadOnlyList{PageReference}, string, PdfCompressionOptions, string?, IProgress{double}?, CancellationToken)"/>
+    public static Task CompressAsync(IPdfEngine engine, IReadOnlyList<PageReference> pages, string destination,
+        PdfCompressionOptions options, string? openPassword, PdfRestriction? restriction, IProgress<double>? progress = null,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(engine);
@@ -64,7 +80,7 @@ public static class PdfComposer
             using var sources = new SourceCache(engine);
             // Copying the pages is quick; rewriting the images takes most of the time.
             Write(engine, sources, snapshot, destination, openPassword,
-                progress is null ? null : done => progress.Report(0.2 * done / snapshot.Length), cancellationToken, options);
+                progress is null ? null : done => progress.Report(0.2 * done / snapshot.Length), cancellationToken, options, restriction);
             progress?.Report(1);
         }, cancellationToken);
     }
@@ -144,7 +160,7 @@ public static class PdfComposer
 
     private static void Write(IPdfEngine engine, SourceCache sources, PageReference[] pages, string destination,
         string? openPassword, Action<int>? pageWritten, CancellationToken cancellationToken,
-        PdfCompressionOptions? compression = null)
+        PdfCompressionOptions? compression = null, PdfRestriction? restriction = null)
     {
         if (pages.Length == 0) throw new InvalidOperationException("A PDF must contain at least one page.");
         var fullDestination = Path.GetFullPath(destination);
@@ -179,9 +195,11 @@ public static class PdfComposer
                 output.Save(temporary, new PdfSaveOptions
                 {
                     DeduplicateStreams = compression is not null,
-                    // AES-256 (PDF 2.0 security handler). The owner password is random: SalPDF only offers an open password.
-                    Encryption = string.IsNullOrEmpty(openPassword) ? null
-                        : new PdfEncryption(openPassword, RandomNumberGenerator.GetHexString(32), PdfPermissions.All),
+                    // AES-256 (PDF 2.0 security handler). Without a restriction the owner password is random: nothing to lift.
+                    // A restriction without an open password leaves the user password empty: anyone opens the file.
+                    Encryption = string.IsNullOrEmpty(openPassword) && restriction is null ? null
+                        : new PdfEncryption(openPassword ?? "", restriction?.PermissionsPassword ?? RandomNumberGenerator.GetHexString(32),
+                            restriction?.Allowed ?? PdfPermissions.All),
                 });
             }
             // A source that is being replaced is closed first: on Windows an open file cannot be overwritten.

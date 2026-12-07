@@ -146,8 +146,17 @@ SAL_API sal_doc *salpdf_open(const char *path_utf8, const char *password, int *s
 		d = sal_new(ctx);
 		d->doc = fz_open_document(ctx, path_utf8);
 		d->pdf = pdf_specifics(ctx, d->doc);
-		if (fz_needs_password(ctx, d->doc) && (!password || !fz_authenticate_password(ctx, d->doc, password)))
-			result = SAL_PASSWORD;
+		if (fz_needs_password(ctx, d->doc))
+		{
+			if (!password || !fz_authenticate_password(ctx, d->doc, password))
+				result = SAL_PASSWORD;
+		}
+		else if (password && *password && !fz_authenticate_password(ctx, d->doc, password))
+		{
+			/* A file anyone may open, given a password: its permissions (owner) password lifts its restrictions. A wrong
+			   one leaves the keys invalid, so the empty user password is authenticated again. */
+			fz_authenticate_password(ctx, d->doc, "");
+		}
 	}
 	fz_catch(ctx)
 	{
@@ -223,6 +232,26 @@ SAL_API int salpdf_is_encrypted(sal_doc *d)
 		return -1;
 	}
 	return n > 0 && strcmp(buf, "None") != 0 ? 1 : 0;
+}
+
+/* What the document allows the user who opened it (the owner password allows everything): 1 print, 2 copy and extract,
+   4 edit, 8 annotate and fill forms; -1 = error. MuPDF itself ignores these; SalPDF honours them as PDF readers should. */
+SAL_API int salpdf_permissions(sal_doc *d)
+{
+	int p = 0;
+	fz_try(d->ctx)
+	{
+		if (fz_has_permission(d->ctx, d->doc, FZ_PERMISSION_PRINT)) p |= 1;
+		if (fz_has_permission(d->ctx, d->doc, FZ_PERMISSION_COPY)) p |= 2;
+		if (fz_has_permission(d->ctx, d->doc, FZ_PERMISSION_EDIT)) p |= 4;
+		if (fz_has_permission(d->ctx, d->doc, FZ_PERMISSION_ANNOTATE)) p |= 8;
+	}
+	fz_catch(d->ctx)
+	{
+		sal_set_error(d, fz_caught_message(d->ctx));
+		return -1;
+	}
+	return p;
 }
 
 SAL_API int salpdf_page_bounds(sal_doc *d, int page_number, float *x0, float *y0, float *x1, float *y1)

@@ -13,6 +13,12 @@ public interface IPdfDocument : IDisposable
 
     bool IsEncrypted { get; }
 
+    /// <summary>
+    /// What the document allows whoever opened it: everything for an unrestricted file or one opened with its
+    /// permissions (owner) password; less for a file that forbids copying or printing.
+    /// </summary>
+    PdfPermissions Permissions => PdfPermissions.All;
+
     PdfSize GetPageSize(int pageIndex);
 
     /// <summary>Page rotation in degrees (0, 90, 180, 270).</summary>

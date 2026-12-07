@@ -38,6 +38,20 @@ public sealed class EditSession
 
     public bool HasPasswordSecurity => OpenPassword is not null;
 
+    /// <summary>
+    /// What the opened file allows here: everything, unless it forbids copying or printing and was opened without its
+    /// permissions password (see <see cref="UnlockAsync"/>). SalPDF honours it as PDF readers should.
+    /// </summary>
+    public PdfPermissions Allowed { get; private set; } = PdfPermissions.All;
+
+    /// <summary>The copy/print restriction written when saving, or null. A restricted file stays restricted when saved again.</summary>
+    public PdfRestriction? Restriction { get; private set; }
+
+    public bool IsRestricted => Restriction is not null;
+
+    /// <summary>True when <paramref name="permission"/> is allowed here.</summary>
+    public bool Allows(PdfPermissions permission) => (Allowed & permission) == permission;
+
     /// <summary>True when a page has a watermark that the next save will apply.</summary>
     public bool HasWatermark => _pages.Exists(p => p.Watermark is not null);
 
@@ -50,7 +64,7 @@ public sealed class EditSession
     {
         ArgumentNullException.ThrowIfNull(engine);
         var session = new EditSession(engine);
-        await session.LoadAsync(new PdfSource(path, password), cancellationToken).ConfigureAwait(false);
+        await session.LoadAsync(new PdfSource(path, password), password, null, cancellationToken).ConfigureAwait(false);
         return session;
     }
 
@@ -180,12 +194,71 @@ public sealed class EditSession
         return true;
     }
 
+    /// <summary>
+    /// Forbids what <paramref name="allowed"/> leaves out (copying, printing) to whoever opens the saved file without
+    /// <paramref name="permissionsPassword"/>. The file still opens without a password unless it has an open password.
+    /// </summary>
+    public void SetRestriction(PdfPermissions allowed, string permissionsPassword)
+    {
+        PasswordPolicy.Validate(permissionsPassword);
+        if (!Allows(PdfPermissions.All)) throw new InvalidOperationException("Unlock the document with its permissions password first.");
+        if (allowed == PdfPermissions.All) throw new ArgumentException("Choose at least one thing to forbid.", nameof(allowed));
+        Record();
+        Restriction = new PdfRestriction(allowed, permissionsPassword);
+        MarkModified();
+    }
+
+    /// <summary>Saves the next version without the restriction. Returns <c>false</c> when it had none or is still locked.</summary>
+    public bool RemoveRestriction()
+    {
+        if (Restriction is null || !Allows(PdfPermissions.All)) return false;
+        Record();
+        Restriction = null;
+        MarkModified();
+        return true;
+    }
+
+    /// <summary>
+    /// Lifts the file's restriction here when <paramref name="permissionsPassword"/> is its permissions password; the
+    /// restriction itself stays for the next save until <see cref="RemoveRestriction"/>. False when the password is wrong.
+    /// </summary>
+    public async Task<bool> UnlockAsync(string permissionsPassword, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(permissionsPassword);
+        if (Allows(PdfPermissions.All)) return true;
+        if (FilePath is not { } path) return false;
+        var unlocked = await Task.Run(() =>
+        {
+            try
+            {
+                using var document = _engine.Open(path, permissionsPassword);
+                return document.Permissions == PdfPermissions.All;
+            }
+            catch (PdfPasswordException)
+            {
+                return false;
+            }
+        }, cancellationToken).ConfigureAwait(true);
+        if (!unlocked) return false;
+        Allowed = PdfPermissions.All;
+        Restriction = Restriction is { } restriction ? restriction with { PermissionsPassword = permissionsPassword } : null;
+        MarkModified();
+        return true;
+    }
+
     /// <summary>Writes the pages to <paramref name="path"/> (which may be the current file) and continues editing the saved file.</summary>
     public async Task SaveAsync(string path, IProgress<double>? progress = null, CancellationToken cancellationToken = default)
     {
-        await PdfComposer.WriteAsync(_engine, _pages, path, OpenPassword, progress, cancellationToken).ConfigureAwait(true);
-        await LoadAsync(new PdfSource(path, OpenPassword), cancellationToken).ConfigureAwait(true);
+        await PdfComposer.WriteAsync(_engine, _pages, path, OpenPassword, Restriction, progress, cancellationToken).ConfigureAwait(true);
+        await ReloadAsync(path, cancellationToken).ConfigureAwait(true);
     }
+
+    /// <summary>
+    /// Continues on the saved file: read with the permissions password when known (whoever set the restriction keeps
+    /// every right), with the open password otherwise; the open password and the restriction carry over.
+    /// </summary>
+    private Task ReloadAsync(string path, CancellationToken cancellationToken) =>
+        LoadAsync(new PdfSource(path, Restriction?.PermissionsPassword ?? OpenPassword), OpenPassword, Restriction, cancellationToken);
 
     /// <summary>
     /// Writes the pages made smaller (see <see cref="PdfComposer.CompressAsync"/>) to <paramref name="path"/>, with the
@@ -194,16 +267,20 @@ public sealed class EditSession
     public async Task SaveCompressedAsync(string path, PdfCompressionOptions options, IProgress<double>? progress = null,
         CancellationToken cancellationToken = default)
     {
-        await PdfComposer.CompressAsync(_engine, _pages, path, options, OpenPassword, progress, cancellationToken).ConfigureAwait(true);
+        await PdfComposer.CompressAsync(_engine, _pages, path, options, OpenPassword, Restriction, progress, cancellationToken).ConfigureAwait(true);
         if (FilePath is { } current && string.Equals(Path.GetFullPath(current), Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase))
-            await LoadAsync(new PdfSource(path, OpenPassword), cancellationToken).ConfigureAwait(true);
+            await ReloadAsync(path, cancellationToken).ConfigureAwait(true);
     }
 
-    private async Task LoadAsync(PdfSource source, CancellationToken cancellationToken)
+    private async Task LoadAsync(PdfSource source, string? openPassword, PdfRestriction? restriction, CancellationToken cancellationToken)
     {
-        var pages = await PdfComposer.ReadPagesAsync(_engine, source, cancellationToken).ConfigureAwait(true);
+        var (pages, allowed) = await PdfComposer.ReadAsync(_engine, source, cancellationToken).ConfigureAwait(true);
         FilePath = source.Path;
-        OpenPassword = source.Password;
+        OpenPassword = string.IsNullOrEmpty(openPassword) ? null : openPassword;
+        Allowed = allowed;
+        // A file that forbids something keeps forbidding it when saved again (with a new permissions password when the
+        // old one is not known).
+        Restriction = restriction ?? (allowed == PdfPermissions.All ? null : new PdfRestriction(allowed, null));
         _pages.Clear();
         _pages.AddRange(pages);
         // The saved file replaces the sources the history points to, so the history ends here.
@@ -226,6 +303,7 @@ public sealed class EditSession
         _pages.Clear();
         _pages.AddRange(state.Pages);
         OpenPassword = state.Password;
+        Restriction = state.Restriction;
         _version = state.Version;
         Changed?.Invoke(this, EventArgs.Empty);
         return true;
@@ -239,11 +317,11 @@ public sealed class EditSession
         _version = _nextVersion++;
     }
 
-    private State Snapshot() => new([.. _pages], OpenPassword, _version);
+    private State Snapshot() => new([.. _pages], OpenPassword, Restriction, _version);
 
     private void MarkModified() => Changed?.Invoke(this, EventArgs.Empty);
 
-    private sealed record State(PageReference[] Pages, string? Password, int Version);
+    private sealed record State(PageReference[] Pages, string? Password, PdfRestriction? Restriction, int Version);
 
     private void EnsureIndex(int index)
     {

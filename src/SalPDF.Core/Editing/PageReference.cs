@@ -1,12 +1,21 @@
 // Copyright (C) 2026 Leo R Widodo
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using SalPDF.Engine;
+
 namespace SalPDF.Core.Editing;
 
 /// <summary>
 /// A file that pages are taken from, with the password that opened it. Pages keep a reference to their
 /// source until the document is saved, so edits stay cheap and the original file is never touched.
 /// </summary>
+/// <summary>
+/// A file that forbids copying or printing (or other actions) to whoever opens it without the permissions password.
+/// <see cref="Allowed"/> is what it still allows. <see cref="PermissionsPassword"/> lifts the restriction; null when it
+/// is not known (a restricted file opened without it), and a random one is written when saving.
+/// </summary>
+public sealed record PdfRestriction(PdfPermissions Allowed, string? PermissionsPassword);
+
 public sealed class PdfSource
 {
     public PdfSource(string path, string? password = null)
