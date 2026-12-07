@@ -18,6 +18,78 @@ internal static class ExcelLayoutAnalyzer
         return RemoveDuplicates(tables);
     }
 
+    /// <summary>
+    /// The ruled lines of the page (<see cref="ExcelWorksheetMode.DataTables"/>): every straight horizontal or vertical
+    /// edge of each stroked subpath and every thin bar, so a grid drawn as one path keeps its inner lines. Filled areas
+    /// are colours, not lines; white lines are invisible. A page without vector lines (a scan) is read from the
+    /// rendered pixels.
+    /// </summary>
+    public static IReadOnlyList<LineSegment> DetectRulings(Page page, RenderedPage rendered)
+    {
+        var segments = new List<LineSegment>();
+        double width = page.Width, height = page.Height;
+        void Add(bool horizontal, double coordinate, double start, double end)
+        {
+            if (horizontal)
+                segments.Add(new LineSegment(true, Math.Clamp(1 - coordinate / height, 0, 1),
+                    Math.Clamp(Math.Min(start, end) / width, 0, 1), Math.Clamp(Math.Max(start, end) / width, 0, 1)));
+            else
+                segments.Add(new LineSegment(false, Math.Clamp(coordinate / width, 0, 1),
+                    Math.Clamp(1 - Math.Max(start, end) / height, 0, 1), Math.Clamp(1 - Math.Min(start, end) / height, 0, 1)));
+        }
+        foreach (var path in page.Paths.Where(path => !path.IsClipping && (path.IsStroked || path.IsFilled)))
+        {
+            if (path.IsStroked ? IsWhite(path.StrokeColor) : IsWhite(path.FillColor)) continue;
+            foreach (var subpath in path)
+            {
+                if (subpath.GetBoundingRectangle() is not { } box) continue;
+                if (box.Height <= 2.2 && box.Width >= 4) { Add(true, (box.Top + box.Bottom) / 2, box.Left, box.Right); continue; }
+                if (box.Width <= 2.2 && box.Height >= 4) { Add(false, (box.Left + box.Right) / 2, box.Bottom, box.Top); continue; }
+                if (!path.IsStroked) continue;
+                UglyToad.PdfPig.Core.PdfPoint? first = null, last = null;
+                foreach (var command in subpath.Commands)
+                {
+                    switch (command)
+                    {
+                        case UglyToad.PdfPig.Core.PdfSubpath.Move move:
+                            first = last = move.Location;
+                            break;
+                        case UglyToad.PdfPig.Core.PdfSubpath.Line line:
+                            Edge(line.From, line.To);
+                            first ??= line.From;
+                            last = line.To;
+                            break;
+                        case UglyToad.PdfPig.Core.PdfSubpath.Close when first is { } a && last is { } b:
+                            Edge(b, a);
+                            last = first;
+                            break;
+                        case UglyToad.PdfPig.Core.PdfSubpath.BezierCurve curve:
+                            last = curve.EndPoint;
+                            break;
+                    }
+                }
+            }
+        }
+        var merged = MergeSegments(segments, 0.0025);
+        return merged.Count >= 2 ? merged : GetRasterSegments(rendered);
+
+        void Edge(UglyToad.PdfPig.Core.PdfPoint from, UglyToad.PdfPig.Core.PdfPoint to)
+        {
+            if (Math.Abs(from.Y - to.Y) <= 0.5 && Math.Abs(from.X - to.X) >= 4) Add(true, (from.Y + to.Y) / 2, from.X, to.X);
+            else if (Math.Abs(from.X - to.X) <= 0.5 && Math.Abs(from.Y - to.Y) >= 4) Add(false, (from.X + to.X) / 2, from.Y, to.Y);
+        }
+
+        static bool IsWhite(UglyToad.PdfPig.Graphics.Colors.IColor? color)
+        {
+            // A pattern or shading has no single colour; it is drawn, so it counts.
+            if (color is null || color.ColorSpace is UglyToad.PdfPig.Graphics.Colors.ColorSpace.Pattern) return false;
+            double r, g, b;
+            try { (r, g, b) = color.ToRGBValues(); }
+            catch (InvalidOperationException) { return false; }
+            return r >= 0.95 && g >= 0.95 && b >= 0.95;
+        }
+    }
+
     private static IReadOnlyList<LineSegment> GetVectorSegments(Page page)
     {
         var segments = new List<LineSegment>();

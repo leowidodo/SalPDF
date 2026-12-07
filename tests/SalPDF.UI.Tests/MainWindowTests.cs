@@ -267,6 +267,9 @@ public sealed class MainWindowTests
         {
             var convert = Assert.IsType<ConvertDialogViewModel>(dialog);
             Assert.True(convert.IsExcel);
+            // The table layout (one value per cell) comes first; the exact layouts stay available.
+            Assert.Equal(SalPDF.Conversion.ExcelLayout.DataTables, convert.ExcelLayout.Value);
+            Assert.Equal(3, convert.ExcelLayouts.Count);
             convert.ExcelLayout = convert.ExcelLayouts[1];
             return true;
         };

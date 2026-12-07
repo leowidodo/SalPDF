@@ -219,8 +219,8 @@
   <data name="ConvertToImagesTip" xml:space="preserve"><value>Save each page as a PNG image</value></data>
   <data name="Convert" xml:space="preserve"><value>Convert</value></data>
   <data name="ExcelWorksheets" xml:space="preserve"><value>Worksheets</value></data>
-  <data name="ExcelOneWorksheetPerPage" xml:space="preserve"><value>One worksheet per page</value></data>
-  <data name="ExcelSingleWorksheet" xml:space="preserve"><value>All pages on one worksheet</value></data>
+  <data name="ExcelOneWorksheetPerPage" xml:space="preserve"><value>Exact layout, one worksheet per page</value></data>
+  <data name="ExcelSingleWorksheet" xml:space="preserve"><value>Exact layout, all pages on one worksheet</value></data>
   <data name="OpenWhenDone" xml:space="preserve"><value>Open the result when done</value></data>
   <data name="StatusConverting" xml:space="preserve"><value>Converting…</value></data>
   <data name="StatusConverted" xml:space="preserve"><value>Converted to {0}.</value></data>
@@ -491,4 +491,5 @@
   <data name="ReportAgree" xml:space="preserve"><value>I agree to send this report to the SalPDF developer by email.</value></data>
   <data name="ReportSaved" xml:space="preserve"><value>The report is saved as {0}. Attach this file to the email to {1} and send it. If no email program opened, send the file to {1} from your web mail.</value></data>
   <data name="ReportFailed" xml:space="preserve"><value>The report could not be saved: {0}</value></data>
+  <data name="ExcelDataTables" xml:space="preserve"><value>Table: one value per cell, one worksheet per page</value></data>
 </root>

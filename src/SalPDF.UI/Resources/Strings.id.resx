@@ -219,8 +219,8 @@
   <data name="ConvertToImagesTip" xml:space="preserve"><value>Simpan setiap halaman sebagai gambar PNG</value></data>
   <data name="Convert" xml:space="preserve"><value>Konversi</value></data>
   <data name="ExcelWorksheets" xml:space="preserve"><value>Lembar kerja</value></data>
-  <data name="ExcelOneWorksheetPerPage" xml:space="preserve"><value>Satu lembar kerja per halaman</value></data>
-  <data name="ExcelSingleWorksheet" xml:space="preserve"><value>Semua halaman dalam satu lembar kerja</value></data>
+  <data name="ExcelOneWorksheetPerPage" xml:space="preserve"><value>Tata letak persis, satu lembar kerja per halaman</value></data>
+  <data name="ExcelSingleWorksheet" xml:space="preserve"><value>Tata letak persis, semua halaman dalam satu lembar kerja</value></data>
   <data name="OpenWhenDone" xml:space="preserve"><value>Buka hasilnya setelah selesai</value></data>
   <data name="StatusConverting" xml:space="preserve"><value>Mengonversi…</value></data>
   <data name="StatusConverted" xml:space="preserve"><value>Dikonversi ke {0}.</value></data>
@@ -491,4 +491,5 @@
   <data name="ReportAgree" xml:space="preserve"><value>Saya setuju mengirim laporan ini ke pengembang SalPDF lewat email.</value></data>
   <data name="ReportSaved" xml:space="preserve"><value>Laporan disimpan sebagai {0}. Lampirkan file ini ke email untuk {1} lalu kirim. Jika program email tidak terbuka, kirim file itu ke {1} dari email web Anda.</value></data>
   <data name="ReportFailed" xml:space="preserve"><value>Laporan tidak dapat disimpan: {0}</value></data>
+  <data name="ExcelDataTables" xml:space="preserve"><value>Tabel: satu nilai per sel, satu lembar kerja per halaman</value></data>
 </root>

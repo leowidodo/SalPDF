@@ -11,6 +11,9 @@ internal sealed record ExcelPageLayout(double Width, double Height, RenderedPage
 {
     /// <summary>The page's look without its text, in pieces that leave the tables free (rule ExcelPageBackground).</summary>
     public IReadOnlyList<ExcelImage> Background { get; init; } = [];
+
+    /// <summary>The ruled lines of the page, for <see cref="ExcelWorksheetMode.DataTables"/>.</summary>
+    public IReadOnlyList<LineSegment> Rulings { get; init; } = [];
 }
 
 internal sealed record ExcelText(string Text, double X, double Y, double Width, double Height,

@@ -46,8 +46,9 @@ internal sealed class PdfExcelConversionService
             try
             {
                 _files.SavePages(pages, snapshot);
-                var layouts = ExtractLayouts(snapshot);
-                ExcelWorkbookWriter.Write(layouts, path, mode, Rules.ExcelStackedPages);
+                var layouts = ExtractLayouts(snapshot, rulings: mode == ExcelWorksheetMode.DataTables);
+                if (mode == ExcelWorksheetMode.DataTables) ExcelTableWorkbookWriter.Write(layouts, path);
+                else ExcelWorkbookWriter.Write(layouts, path, mode, Rules.ExcelStackedPages);
             }
             finally
             {
@@ -57,7 +58,8 @@ internal sealed class PdfExcelConversionService
         });
     }
 
-    private IReadOnlyList<ExcelPageLayout> ExtractLayouts(string snapshot)
+    /// <param name="rulings">Also find the ruled lines of each page (<see cref="ExcelPageLayout.Rulings"/>).</param>
+    private IReadOnlyList<ExcelPageLayout> ExtractLayouts(string snapshot, bool rulings = false)
     {
         using var document = PdfDocument.Open(snapshot);
         var storedEdits = _files.ReadTextEdits(snapshot);
@@ -118,10 +120,15 @@ internal sealed class PdfExcelConversionService
                     region.Width, region.Height, image.X, image.Y, image.Width, image.Height)))
                 .ToArray();
             var images = sourceImages.Concat(CropGraphics(textFree, graphicRegions)).ToArray();
+            // Data tables: the pictures as the page shows them, found in the rendered page without its text and lines.
+            var pageRulings = rulings ? ExcelLayoutAnalyzer.DetectRulings(page, rendered) : [];
+            if (rulings)
+                images = ExcelPictureFinder.Find(Rules.ExcelPageBackground ? textFree : EraseText(rendered, native), pageRulings).ToArray();
             layouts.Add(new ExcelPageLayout(page.Width, page.Height, rendered,
                 native.OrderBy(word => word.Y).ThenBy(word => word.X).ToArray(), tables, images)
             {
-                Background = Rules.ExcelPageBackground ? CreateBackground(textFree, tables, images) : []
+                Background = Rules.ExcelPageBackground ? CreateBackground(textFree, tables, images) : [],
+                Rulings = pageRulings
             });
         }
         return layouts;

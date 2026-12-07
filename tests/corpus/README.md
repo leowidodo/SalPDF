@@ -37,6 +37,8 @@ dan entri `CHANGELOG.md`.
 
 `weights.json` berisi bobot metrik per format output. Format `ir` adalah tahap ekstraksi yang menjadi dasar semua konversi;
 format lain (`docx`, `xlsx`, …) ditambahkan bersama konverternya di fase 5.
+Format `xlsx-table` adalah Excel dengan tata letak "Tabel" (`ExcelLayout.DataTables`: satu nilai per sel, satu lembar kerja
+per halaman), ditulis sebagai `output-table.xlsx`; tanpa pembanding 0.28 karena 0.28 tidak punya mode ini.
 
 Aturan regression gate ada di `CLAUDE.md` §4 dan `docs/MIGRATION_PLAN.md` §10.
 Penurunan skor yang disengaja dicatat di `CHANGELOG.md`.

@@ -24,6 +24,10 @@ public enum ExcelLayout
 {
     OneWorksheetPerPage,
     SingleWorksheet,
+
+    /// <summary>One worksheet per page as a table: each value of the page in a cell of its own, numbers as numbers, on
+    /// rows and columns fitted to the page (lines of text, ruled lines and where the values start).</summary>
+    DataTables,
 }
 
 /// <summary>
@@ -77,7 +81,12 @@ public static partial class PdfConverter
                     new PdfConversionService(files, renderer, reader) { PageStarted = pageStarted, Rules = rules }.ConvertToPowerPoint(snapshot, destination);
                     break;
                 case OfficeFormat.Excel:
-                    var mode = excelLayout == ExcelLayout.SingleWorksheet ? ExcelWorksheetMode.SingleWorksheet : ExcelWorksheetMode.OneWorksheetPerPage;
+                    var mode = excelLayout switch
+                    {
+                        ExcelLayout.SingleWorksheet => ExcelWorksheetMode.SingleWorksheet,
+                        ExcelLayout.DataTables => ExcelWorksheetMode.DataTables,
+                        _ => ExcelWorksheetMode.OneWorksheetPerPage,
+                    };
                     new PdfExcelConversionService(files, renderer, reader) { PageStarted = pageStarted, Rules = rules }.Convert(snapshot, destination, mode);
                     break;
                 default:

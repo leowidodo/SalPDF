@@ -7,5 +7,8 @@ namespace SalPDF.Conversion.Exact.Excel;
 internal enum ExcelWorksheetMode
 {
     SingleWorksheet,
-    OneWorksheetPerPage
+    OneWorksheetPerPage,
+
+    /// <summary>One worksheet per page, each value of the page in a cell of its own (<see cref="ExcelTableGrid"/>).</summary>
+    DataTables
 }
