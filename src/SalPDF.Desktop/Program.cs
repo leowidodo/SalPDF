@@ -1,6 +1,7 @@
 // Copyright (C) 2026 Leo R Widodo
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using System.Runtime.InteropServices;
 using Avalonia;
 using SalPDF.Engine;
 using SalPDF.Engine.MuPdf;
@@ -35,10 +36,17 @@ internal static class Program
     [STAThread]
     public static void Main(string[] args)
     {
+        App.LaunchTimestamp = System.Diagnostics.Stopwatch.GetTimestamp(); // the log says how long the window took to show
         // Must run first: handles install/update/uninstall hooks and exits early when Velopack invokes the app.
         var velopack = VelopackApp.Build();
         if (OperatingSystem.IsWindows()) AddWindowsHooks(velopack);
         velopack.Run();
+        // "SalPDF register": the setup wizard makes sure the installed SalPDF can be found (Open with, search).
+        if (OperatingSystem.IsWindows() && args is [WindowsRegistration.CommandName])
+        {
+            Environment.ExitCode = RegisterCommand();
+            return;
+        }
         // "SalPDF extract-text …": a command for scripts, without the window or the single-instance hand-over.
         if (CommandLine.IsCommand(args))
         {
@@ -74,6 +82,7 @@ internal static class Program
             OcrDataDirectory = CommandLine.OcrDirectory(),
         };
         instance.Listen(App.OpenFromOtherInstance);
+        if (OperatingSystem.IsWindows()) RepairRegistrationLater();
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
     }
 
@@ -82,11 +91,61 @@ internal static class Program
     private static void AddWindowsHooks(VelopackApp velopack) => velopack
         .OnAfterInstallFastCallback(_ => RegisterPdfFiles())
         .OnAfterUpdateFastCallback(_ => RegisterPdfFiles())
-        .OnBeforeUninstallFastCallback(_ => PdfFileAssociation.Unregister(PdfFileAssociation.ExecutablePath()));
+        .OnBeforeUninstallFastCallback(_ =>
+        {
+            PdfFileAssociation.Unregister(PdfFileAssociation.ExecutablePath());
+            WindowsRegistration.Unregister();
+        });
 
+    /// <summary>The association and the App Paths entry; Velopack makes the Start menu shortcut itself after this hook.</summary>
     [System.Runtime.Versioning.SupportedOSPlatform("windows")]
-    private static void RegisterPdfFiles() =>
-        PdfFileAssociation.Register(PdfFileAssociation.ExecutablePath(), SalPDF.UI.Resources.Strings.PdfDocumentType);
+    private static void RegisterPdfFiles()
+    {
+        var executable = PdfFileAssociation.ExecutablePath();
+        PdfFileAssociation.Register(executable, SalPDF.UI.Resources.Strings.PdfDocumentType);
+        WindowsRegistration.Repair(executable, SalPDF.UI.Resources.Strings.PdfDocumentType, shortcut: WindowsRegistration.StartMenuShortcut(), shortcutToo: false);
+    }
+
+    /// <summary><c>SalPDF register</c>: 0 when everything is in place afterwards, 1 when something could not be put back, 2 for a copy that is not installed.</summary>
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    private static int RegisterCommand()
+    {
+        try
+        {
+            var executable = PdfFileAssociation.ExecutablePath();
+            if (!WindowsRegistration.IsInstalled(executable)) return 2; // a development build is never registered
+            WindowsRegistration.Repair(executable, SalPDF.UI.Resources.Strings.PdfDocumentType, WindowsRegistration.StartMenuShortcut());
+            return WindowsRegistration.Check(executable, WindowsRegistration.StartMenuShortcut()).Count == 0 ? 0 : 1;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException or COMException)
+        {
+            return 1;
+        }
+    }
+
+    /// <summary>
+    /// An installed SalPDF checks, a few seconds after it starts (not to slow the start), that Windows can still find it:
+    /// "Open with", Default apps, search. Whatever is missing is put back and written in the log.
+    /// </summary>
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    private static void RepairRegistrationLater()
+    {
+        var executable = PdfFileAssociation.ExecutablePath();
+        if (!WindowsRegistration.IsInstalled(executable)) return;
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(TimeSpan.FromSeconds(5)).ConfigureAwait(false);
+            try
+            {
+                var repaired = WindowsRegistration.Repair(executable, SalPDF.UI.Resources.Strings.PdfDocumentType, WindowsRegistration.StartMenuShortcut());
+                if (repaired.Count > 0) App.Log.Info($"Windows registration repaired: {string.Join(", ", repaired)}.");
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException or COMException)
+            {
+                App.Log.Fail("Windows registration could not be repaired", ex);
+            }
+        });
+    }
 
     // Also used by the XAML previewer.
     public static AppBuilder BuildAvaloniaApp() =>

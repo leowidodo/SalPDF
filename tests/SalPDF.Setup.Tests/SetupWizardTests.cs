@@ -29,11 +29,14 @@ public sealed class SetupWizardTests
     public void Welcome_SaysWhatWasFound_AndKeepsTheFolderOfAnInstalledVersion()
     {
         var oldFolder = Path.Combine(FakeSetupSystem.Home, "Old", "SalPDF");
-        var both = new SetupViewModel(new FakeSetupSystem { Legacy = Legacy028, Velopack = new VelopackInstall("1.0.0", oldFolder, null) });
+        var both = new SetupViewModel(new FakeSetupSystem { Legacy = Legacy028, Velopack = new VelopackInstall("1.0.0-ci.25", oldFolder, null) });
         Assert.Equal(2, both.Found.Count);
-        Assert.Contains("0.28.0", both.Found[0], StringComparison.Ordinal);
-        Assert.Contains("1.0.0", both.Found[1], StringComparison.Ordinal);
-        Assert.Contains("1.2.0", both.Found[1], StringComparison.Ordinal);
+        // Versions as people read them, continuing 0.28: "SalPDF 0.28", "1.0 (build 25)", "1.2".
+        Assert.Contains("SalPDF 0.28", both.Found[0], StringComparison.Ordinal);
+        Assert.DoesNotContain("0.28.0", both.Found[0], StringComparison.Ordinal);
+        Assert.Contains("SalPDF 1.0 (build 25) ", both.Found[1], StringComparison.Ordinal);
+        Assert.EndsWith(" 1.2.", both.Found[1], StringComparison.Ordinal);
+        Assert.Equal("1.2", both.Version);
         Assert.Equal(oldFolder, both.Folder);
 
         var system = new FakeSetupSystem();
@@ -165,6 +168,32 @@ public sealed class SetupWizardTests
         wizard.RetryCommand.Execute(null);
         Assert.True(wizard.IsOptions);
         Assert.Null(wizard.Error);
+    }
+
+    [AvaloniaFact]
+    public async Task Install_Failure_CanBeReportedByEmail_OnlyWithConsent()
+    {
+        var system = new FakeSetupSystem { Failure = ("Install", new InvalidOperationException("boom")) };
+        var wizard = new SetupViewModel(system);
+        await wizard.InstallCommand.ExecuteAsync(null);
+        Assert.True(wizard.IsFailed);
+
+        wizard.StartReportCommand.Execute(null);
+        Assert.True(wizard.IsReporting);
+        Assert.Contains("Error: boom", wizard.ReportText, StringComparison.Ordinal);
+        Assert.Contains(SalPDF.UI.Services.ErrorReport.Address, wizard.ReportExplanation, StringComparison.Ordinal);
+        Assert.False(wizard.SendReportCommand.CanExecute(null)); // not without consent
+
+        wizard.ReportText += Environment.NewLine + "edited by the user";
+        wizard.ReportAgree = true;
+        wizard.SendReportCommand.Execute(null);
+        var sent = Assert.Single(system.Reports);
+        Assert.StartsWith("What happened (written by the user):", sent, StringComparison.Ordinal);
+        Assert.EndsWith("edited by the user", sent, StringComparison.Ordinal);
+        Assert.Contains("SalPDF-report.zip", wizard.ReportResult, StringComparison.Ordinal);
+
+        wizard.RetryCommand.Execute(null);
+        Assert.False(wizard.IsReporting);
     }
 
     [AvaloniaFact]
@@ -480,5 +509,7 @@ public sealed class SetupWizardTests
         public Task InstallAsync(string folder, CancellationToken cancellationToken) => installing;
         public void OpenDefaultAppsSettings() { }
         public void Launch(string folder) { }
+        public string ComposeReport(string? errorMessage) => "";
+        public string SendReport(string report) => "";
     }
 }

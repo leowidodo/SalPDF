@@ -9,7 +9,7 @@ Status: ✅ selesai · 🟡 sebagian · ⬜ belum
 
 | Fitur 0.28 | Fase | Status | Catatan |
 |---|---|---|---|
-| Buka PDF dari dialog, argumen baris perintah, daftar terakhir, drag-and-drop | 4 | ✅ | |
+| Buka PDF dari dialog, argumen baris perintah, daftar terakhir, drag-and-drop | 4 | ✅ | drag-and-drop di mana saja di jendela (juga di atas kontrol yang menangani seret sendiri), dengan petunjuk "Lepaskan file PDF di sini" |
 | Satu jendela per pengguna; file yang sama memilih tab-nya (single instance) | 4 | ✅ | mutex + named pipe per pengguna |
 | Tab per dokumen, jendela baru | 4 | ✅ | |
 | Kata sandi saat membuka | 2/4 | ✅ | |
@@ -21,7 +21,7 @@ Status: ✅ selesai · 🟡 sebagian · ⬜ belum
 | Presentasi (slideshow) | 4 | ✅ | |
 | Layar sambutan: dokumen terakhir, cari, urut nama | 4 | ✅ | |
 | Prompt simpan saat dokumen berubah | 4 | ✅ | |
-| Pengaturan lokal, log harian, pintasan keyboard | 4 | ✅ | impor satu arah settings 0.28 (Q12); log sendiri, bukan Serilog |
+| Pengaturan lokal, log harian, pintasan keyboard | 4 | ✅ | impor satu arah settings 0.28 (Q12); log sendiri, bukan Serilog. Home/End = halaman pertama/terakhir; setiap fungsi ribbon punya pintasan (tampil di petunjuk ikon) |
 | Cetak (dialog sendiri, Q9) | 4 | 🟡 | Windows spooler + CUPS; belum diuji di printer fisik |
 
 ## Operasi halaman & file
@@ -35,6 +35,7 @@ Status: ✅ selesai · 🟡 sebagian · ⬜ belum
 | Pisah per halaman / rentang `1-3, 4-7` | 2/4 | ✅ | |
 | Simpan / Simpan sebagai (aman, file sementara) | 2/4 | ✅ | |
 | Kata sandi AES-256, hapus kata sandi | 2/4 | ✅ | |
+| Versi tampil sebagai "SalPDF 0.29" (build uji: "SalPDF 0.29 (build 26)") | 7 | ✅ | `SalPDF.Core.ProductVersion`, juga di wizard; versi dasar 0.29.0 di `Directory.Build.props` |
 | Watermark teks (flatten), hapus watermark | 2/4 | ✅ | |
 
 ## Konversi
@@ -70,3 +71,8 @@ Status: ✅ selesai · 🟡 sebagian · ⬜ belum
 | Asisten AI di dalam dokumen: tombol mengambang (kanan atas, bisa digeser, posisi diingat), panel tanya-jawab dengan nomor halaman, saran pertanyaan, jawaban terformat (judul, poin, tabel, kode; renderer Markdown sendiri) dan disalin sebagai teks polos | 7 | ✅ | `src/SalPDF.Assistant` (portabel, HTTP langsung tanpa SDK): OpenAI, Anthropic, Google Gemini, server lokal kompatibel OpenAI (Ollama/LM Studio). Persetujuan eksplisit per penyedia sebelum teks dokumen dikirim (UU PDP); dokumen dibatasi 400.000 karakter per halaman utuh |
 | Pengaturan API key AI: penyedia, key, Verifikasi (ambil daftar model), pilih model, aktif/nonaktif, key tersamar ••••••••1234; tombol AI tanpa konfigurasi membuka pengaturan | 7 | ✅ | key disimpan terenkripsi oleh OS: Windows DPAPI (diuji), macOS Keychain, Linux Secret Service/libsecret (belum diuji: WSL tanpa libsecret → hanya untuk sesi ini); tidak pernah di file settings atau log |
 | Tanda tangan kode Windows (SignPath Foundation, gratis untuk OSS) | 7 | 🟡 | langkah CI disiapkan dan dilewati sampai pemilik mendaftar; lihat `docs/SIGNING.md` |
+| Proteksi Salin & Cetak (menu Protect): larang menyalin teks dan/atau mencetak, dibuka dengan kata sandi izin; bisa digabung dengan kata sandi buka | 7 | ✅ | AES-256 + bit /P; SalPDF sendiri menghormati batasan file lain (salin, ekstrak, konversi, AI, cetak) sampai kata sandi izin dimasukkan. Shim MuPDF `salpdf_permissions` |
+| Penunjuk laser di mode presentasi: klik kanan → Penunjuk laser (Ctrl+L), titik merah bercahaya menggantikan kursor; Panah (Ctrl+A) atau Esc mengembalikan | 7 | ✅ | klik kanan kini membuka menu (halaman berikut/sebelumnya, laser, panah, akhiri) |
+| Laporan error lewat email (aplikasi: Bantuan → Laporkan masalah, dan tawaran otomatis setelah tertutup karena error; wizard: halaman gagal) | 7 | ✅ | hanya dengan persetujuan eksplisit; pengguna melihat & bisa mengedit seluruh isi; nama file/folder/pengguna/komputer disaring, tanpa isi dokumen; zip disimpan lalu program email pengguna dibuka ke alamat pengembang. SalPDF tidak mengirim apa pun sendiri |
+| Registrasi Windows memperbaiki diri: asosiasi PDF ("Open with", Default apps), App Paths, pintasan Start menu (pencarian Windows) | 7 | ✅ | dicek beberapa detik setelah start untuk salinan terpasang; wizard menjalankan `SalPDF.exe register` setelah instalasi |
+| Startup lebih cepat: ReadyToRun saat publish, waktu startup & buka file dicatat di log | 7 | 🟡 | belum diukur di instalasi nyata |

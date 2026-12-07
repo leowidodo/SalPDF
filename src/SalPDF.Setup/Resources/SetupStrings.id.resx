@@ -66,4 +66,9 @@
   <data name="ForceClose" xml:space="preserve"><value>Tutup paksa</value></data>
   <data name="ForceCloseWarning" xml:space="preserve"><value>Tutup paksa langsung menghentikan program tersebut: pekerjaan yang belum disimpan akan hilang.</value></data>
   <data name="ForceCloseFailed" xml:space="preserve"><value>Tidak bisa ditutup: {0}. Tutup sendiri atau mulai ulang komputer, lalu coba lagi.</value></data>
+  <data name="ReportButton" xml:space="preserve"><value>Kirim laporan error…</value></data>
+  <data name="ReportExplanation" xml:space="preserve"><value>Laporan berisi versi, informasi sistem, pesan error, dan log instalasi, tanpa nama pengguna atau folder Anda. Periksa dan hapus apa pun yang tidak ingin Anda bagikan. Laporan disimpan sebagai file zip dan program email Anda membuka pesan ke {0}: lampirkan file itu lalu kirim. Tidak ada yang dikirim tanpa Anda.</value></data>
+  <data name="ReportAgree" xml:space="preserve"><value>Saya setuju mengirim laporan ini ke pengembang SalPDF lewat email.</value></data>
+  <data name="ReportCreate" xml:space="preserve"><value>Buat laporan &amp; email</value></data>
+  <data name="ReportSaved" xml:space="preserve"><value>Laporan disimpan sebagai {0}. Lampirkan file ini ke email untuk {1} lalu kirim. Jika program email tidak terbuka, kirim file itu ke {1} dari email web Anda.</value></data>
 </root>

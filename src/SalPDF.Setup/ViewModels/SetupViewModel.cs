@@ -5,8 +5,10 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using SalPDF.Core;
 using SalPDF.Setup.Model;
 using SalPDF.Setup.Resources;
+using SalPDF.UI.Services;
 
 namespace SalPDF.Setup.ViewModels;
 
@@ -62,8 +64,8 @@ public sealed partial class SetupViewModel : ObservableObject
         Existing = system.FindVelopack();
         Folder = Existing?.Folder ?? system.DefaultFolder;
         var found = new List<string>();
-        if (Legacy is not null) found.Add(string.Format(CultureInfo.CurrentCulture, SetupStrings.FoundLegacy, Legacy.Version));
-        if (Existing is not null) found.Add(string.Format(CultureInfo.CurrentCulture, SetupStrings.FoundUpdate, Existing.Version, Version));
+        if (Legacy is not null) found.Add(string.Format(CultureInfo.CurrentCulture, SetupStrings.FoundLegacy, ProductVersion.Display(Legacy.Version)));
+        if (Existing is not null) found.Add(string.Format(CultureInfo.CurrentCulture, SetupStrings.FoundUpdate, ProductVersion.Display(Existing.Version), Version));
         if (found.Count == 0) found.Add(SetupStrings.FoundNothing);
         Found = found;
     }
@@ -74,7 +76,8 @@ public sealed partial class SetupViewModel : ObservableObject
     /// <summary>Raised when the wizard should close.</summary>
     public event EventHandler? CloseRequested;
 
-    public string Version => _system.Version;
+    /// <summary>The version being installed, as people read it ("0.29", "0.29 (build 26)").</summary>
+    public string Version => ProductVersion.Display(_system.Version);
 
     public LegacyInstall? Legacy { get; }
 
@@ -135,6 +138,50 @@ public sealed partial class SetupViewModel : ObservableObject
     [ObservableProperty]
     public partial string? Error { get; set; }
 
+    // ------------------------------------------------------------------------------------------- error report
+
+    /// <summary>The failed page shows the report to review (after "Send error report").</summary>
+    [ObservableProperty]
+    public partial bool IsReporting { get; set; }
+
+    /// <summary>The report as it will be sent; the user may change it.</summary>
+    [ObservableProperty]
+    public partial string ReportText { get; set; } = "";
+
+    /// <summary>The explicit consent; nothing is saved or sent without it.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SendReportCommand))]
+    public partial bool ReportAgree { get; set; }
+
+    /// <summary>Where the report was saved and what to do with it.</summary>
+    [ObservableProperty]
+    public partial string? ReportResult { get; set; }
+
+    public string ReportExplanation { get; } = string.Format(CultureInfo.CurrentCulture, SetupStrings.ReportExplanation, ErrorReport.Address);
+
+    [RelayCommand]
+    private void StartReport()
+    {
+        ReportText = _system.ComposeReport(Error);
+        ReportAgree = false;
+        ReportResult = null;
+        IsReporting = true;
+    }
+
+    [RelayCommand(CanExecute = nameof(ReportAgree))]
+    private void SendReport()
+    {
+        try
+        {
+            var zip = _system.SendReport(ErrorReport.Final(null, ReportText));
+            ReportResult = string.Format(CultureInfo.CurrentCulture, SetupStrings.ReportSaved, zip, ErrorReport.Address);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            ReportResult = ex.Message;
+        }
+    }
+
     public string DoneText => string.Format(CultureInfo.CurrentCulture, SetupStrings.DoneText, Version, Folder);
 
     // ------------------------------------------------------------------------------------------------- slides
@@ -186,6 +233,7 @@ public sealed partial class SetupViewModel : ObservableObject
     private void Retry()
     {
         Error = null;
+        IsReporting = false;
         Page = SetupPage.Options;
     }
 
@@ -281,11 +329,11 @@ public sealed partial class SetupViewModel : ObservableObject
     {
         Steps.Clear();
         if (Legacy is { } legacy)
-            Steps.Add(new SetupStep(string.Format(CultureInfo.CurrentCulture, SetupStrings.StepRemoveLegacy, legacy.Version),
+            Steps.Add(new SetupStep(string.Format(CultureInfo.CurrentCulture, SetupStrings.StepRemoveLegacy, ProductVersion.Display(legacy.Version)),
                 token => _system.RemoveLegacyAsync(legacy, token)));
         // An installation in the chosen folder is replaced by Velopack itself; one elsewhere is uninstalled first.
         if (Existing is { } existing && !InstallFolder.Same(existing.Folder, folder))
-            Steps.Add(new SetupStep(string.Format(CultureInfo.CurrentCulture, SetupStrings.StepRemoveOld, existing.Version),
+            Steps.Add(new SetupStep(string.Format(CultureInfo.CurrentCulture, SetupStrings.StepRemoveOld, ProductVersion.Display(existing.Version)),
                 token => _system.RemoveVelopackAsync(existing, token)));
         Steps.Add(new SetupStep(string.Format(CultureInfo.CurrentCulture, SetupStrings.StepInstall, Version),
             token => _system.InstallAsync(folder, token)));

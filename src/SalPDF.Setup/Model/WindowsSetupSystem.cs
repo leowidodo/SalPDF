@@ -9,7 +9,9 @@ using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using System.Text;
 using Microsoft.Win32;
+using SalPDF.Core;
 using SalPDF.Setup.Resources;
+using SalPDF.UI.Services;
 
 namespace SalPDF.Setup.Model;
 
@@ -214,12 +216,37 @@ public sealed partial class WindowsSetupSystem : ISetupSystem
             Log($"velopack setup exit {exit}");
             if (exit != 0) LogTail(velopackLog, 25);
             if (exit != 0) throw new InvalidOperationException(string.Format(CultureInfo.CurrentCulture, SetupStrings.InstallFailed, exit, LogPath));
+            await RegisterAsync(folder, cancellationToken).ConfigureAwait(false);
         }
         finally
         {
             try { if (Directory.Exists(work)) Directory.Delete(work, recursive: true); }
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }
+        }
+    }
+
+    /// <summary>
+    /// "SalPDF register" in the installed copy: puts back the PDF association, App Paths and the Start menu shortcut if
+    /// Velopack's install hook left any of them out (SalPDF then seemed not to be installed: missing from "Open with" and
+    /// search). Not being able to does not fail the installation; the app checks again when it starts.
+    /// </summary>
+    private async Task RegisterAsync(string folder, CancellationToken cancellationToken)
+    {
+        var program = Path.Combine(folder, "current", "SalPDF.exe");
+        if (!File.Exists(program))
+        {
+            Log($"register skipped: {program} not found");
+            return;
+        }
+        try
+        {
+            var exit = await RunAsync(program, ["register"], TimeSpan.FromMinutes(1), cancellationToken).ConfigureAwait(false);
+            Log($"register exit {exit}");
+        }
+        catch (Exception ex) when (ex is Win32Exception or TimeoutException or InvalidOperationException)
+        {
+            Log($"register failed: {ex.Message}");
         }
     }
 
@@ -248,6 +275,26 @@ public sealed partial class WindowsSetupSystem : ISetupSystem
         if (!File.Exists(program)) program = Path.Combine(folder, "SalPDF.exe");
         var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         using var _ = Process.Start(new ProcessStartInfo(program) { UseShellExecute = true, WorkingDirectory = home });
+    }
+
+    public string ComposeReport(string? errorMessage) =>
+        ErrorReport.Compose("SalPDF setup error report", ProductVersion.Display(Version),
+            [LogPath, Path.Combine(_workDirectory, "velopack-setup.log")], DateTimeOffset.Now, errorMessage);
+
+    public string SendReport(string report)
+    {
+        var zip = ErrorReport.Save(Path.Combine(_workDirectory, "reports"), report, DateTimeOffset.Now);
+        Log($"error report saved ({new FileInfo(zip).Length} bytes)");
+        try
+        {
+            using (Process.Start(new ProcessStartInfo("explorer.exe") { ArgumentList = { $"/select,{zip}" }, UseShellExecute = false })) { }
+            using (Process.Start(new ProcessStartInfo(ErrorReport.MailTo(ProductVersion.Display(Version), Path.GetFileName(zip), null).OriginalString) { UseShellExecute = true })) { }
+        }
+        catch (Win32Exception ex)
+        {
+            Log($"cannot open the folder or the email program: {ex.Message}");
+        }
+        return zip;
     }
 
     private string LogPath => Path.Combine(_workDirectory, "setup.log");

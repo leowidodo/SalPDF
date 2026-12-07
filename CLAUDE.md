@@ -161,4 +161,8 @@ dotnet run --project tests/SalPDF.Benchmark -c Release -- generate-corpus       
   **ekstrak teks** JSON/Markdown/teks + CLI `extract-text` (`docs/TEXT-EXTRACTION.md`), **asisten AI** (tombol mengambang yang bisa
   digeser, panel tanya-jawab; OpenAI/Anthropic/Gemini/kompatibel OpenAI lewat HTTP langsung; pengaturan key + verifikasi model).
   Tanda tangan Windows lewat SignPath Foundation disiapkan di `release.yml`, aktif setelah pemilik mendaftar (`docs/SIGNING.md`).
+  Versi 0.29 (lanjutan 0.28, tampil "SalPDF 0.29"), proteksi salin & cetak (menu Protect), penunjuk laser presentasi,
+  pintasan semua fungsi + Home/End, registrasi Windows yang memperbaiki diri (`SalPDF register`), ReadyToRun, **laporan error
+  lewat email** (`ErrorReport`: hanya dengan persetujuan, isi bisa ditinjau/diedit, disaring, dikirim dari program email pengguna
+  ke alamat yang disetujui pemilik). Program Files: menunggu keputusan pemilik soal MSI Velopack (fork WiX v7).
   Belum: uji libsecret di Linux desktop sungguhan, uji Keychain di macOS.

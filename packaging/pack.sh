@@ -34,8 +34,9 @@ esac
 [ -f "$NATIVE/$NATIVE_LIB" ] || { echo "missing $NATIVE/$NATIVE_LIB - build the native engine first" >&2; exit 1; }
 
 rm -rf "$PUBLISH" "$OUT"
+# ReadyToRun: the app code is compiled ahead of time, so the window (and a double-clicked PDF) opens much sooner.
 dotnet publish src/SalPDF.Desktop -c Release -r "$RID" --self-contained true \
-  -p:Version="$VERSION" -p:SalPdfMuPdfDir="$ROOT/$NATIVE" -o "$PUBLISH"
+  -p:Version="$VERSION" -p:SalPdfMuPdfDir="$ROOT/$NATIVE" -p:PublishReadyToRun=true -o "$PUBLISH"
 for f in "$EXE" "$NATIVE_LIB" LICENSE.txt THIRD-PARTY-NOTICES.md; do
   [ -f "$PUBLISH/$f" ] || { echo "publish output lacks $f" >&2; exit 1; }
 done

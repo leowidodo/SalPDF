@@ -24,6 +24,12 @@
     <PackageReference Include="CommunityToolkit.Mvvm" />
   </ItemGroup>
   <ItemGroup>
+    <!-- The version as people read it ("SalPDF 0.29"), the same as in the app; the wizard stays small without SalPDF.Core. -->
+    <Compile Include="../SalPDF.Core/ProductVersion.cs" Link="Model/ProductVersion.cs" />
+    <!-- The error report (scrubbing, zip, email), the same as the app's. -->
+    <Compile Include="../SalPDF.UI/Services/ErrorReport.cs" Link="Model/ErrorReport.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <!-- The brand (logo, colours), theme and icon of the application, so the wizard looks like SalPDF. Linked, not
          referenced: the wizard does not carry the application (PDF engine, conversion) and stays small and trimmable. -->
     <AvaloniaXaml Include="../SalPDF.UI/Assets/Brand.axaml" Link="Assets/Brand.axaml" />

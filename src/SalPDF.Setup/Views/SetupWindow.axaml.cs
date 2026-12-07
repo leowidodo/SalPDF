@@ -65,6 +65,8 @@ public sealed partial class SetupWindow : Window
         public Task InstallAsync(string folder, CancellationToken cancellationToken) => Task.CompletedTask;
         public void OpenDefaultAppsSettings() { }
         public void Launch(string folder) { }
+        public string ComposeReport(string? errorMessage) => "";
+        public string SendReport(string report) => "";
     }
 }
 

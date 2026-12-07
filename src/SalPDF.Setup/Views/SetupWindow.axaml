@@ -239,6 +239,24 @@
         </Border>
         <TextBlock Classes="title" Text="{x:Static res:SetupStrings.FailedTitle}" />
         <SelectableTextBlock x:Name="ErrorText" FontSize="14" TextWrapping="Wrap" Text="{Binding Error}" />
+        <!-- The error report: reviewed and agreed to by the user, then sent from their own email program. -->
+        <Button x:Name="ReportButton" Classes="dlg" Content="{x:Static res:SetupStrings.ReportButton}" Command="{Binding StartReportCommand}"
+                IsVisible="{Binding !IsReporting}" HorizontalAlignment="Left" />
+        <StackPanel Spacing="8" IsVisible="{Binding IsReporting}">
+          <TextBlock Text="{Binding ReportExplanation}" Classes="note" TextWrapping="Wrap" />
+          <TextBox x:Name="ReportPreview" Text="{Binding ReportText}" AcceptsReturn="True" TextWrapping="NoWrap" Height="130"
+                   FontFamily="Cascadia Mono, Consolas, monospace" FontSize="11"
+                   ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto" />
+          <DockPanel>
+            <Button x:Name="SendReportButton" DockPanel.Dock="Right" Classes="dlg accent" Content="{x:Static res:SetupStrings.ReportCreate}"
+                    Command="{Binding SendReportCommand}" Margin="10,0,0,0" />
+            <CheckBox x:Name="ReportAgreeCheck" IsChecked="{Binding ReportAgree}">
+              <TextBlock Text="{x:Static res:SetupStrings.ReportAgree}" TextWrapping="Wrap" />
+            </CheckBox>
+          </DockPanel>
+          <SelectableTextBlock x:Name="ReportResultText" Text="{Binding ReportResult}" TextWrapping="Wrap" FontSize="12.5"
+                               IsVisible="{Binding ReportResult, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        </StackPanel>
       </StackPanel>
     </Panel>
   </DockPanel>

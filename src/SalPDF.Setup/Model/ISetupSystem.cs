@@ -65,4 +65,10 @@ public interface ISetupSystem
 
     /// <summary>Starts the installed SalPDF.</summary>
     void Launch(string folder);
+
+    /// <summary>The error report of a failed installation, for the user to review: version, system, error, setup logs.</summary>
+    string ComposeReport(string? errorMessage);
+
+    /// <summary>Saves the reviewed report as a zip, opens its folder and a new email to the developer; returns the zip's path.</summary>
+    string SendReport(string report);
 }

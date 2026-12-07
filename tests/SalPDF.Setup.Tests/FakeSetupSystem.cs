@@ -79,6 +79,17 @@ internal sealed class FakeSetupSystem : ISetupSystem
 
     public void Launch(string folder) => Calls.Add($"Launch {folder}");
 
+    /// <summary>The reports sent (the reviewed text).</summary>
+    public List<string> Reports { get; } = [];
+
+    public string ComposeReport(string? errorMessage) => $"SalPDF setup error report{Environment.NewLine}Error: {errorMessage}";
+
+    public string SendReport(string report)
+    {
+        Reports.Add(report);
+        return Path.Combine(Home, "SalPDF-report.zip");
+    }
+
     private Task Step(string call)
     {
         Calls.Add(call);

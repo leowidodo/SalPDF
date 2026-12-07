@@ -66,4 +66,9 @@
   <data name="ForceClose" xml:space="preserve"><value>Force close</value></data>
   <data name="ForceCloseWarning" xml:space="preserve"><value>Force close ends these programs at once: work not saved in them is lost.</value></data>
   <data name="ForceCloseFailed" xml:space="preserve"><value>Could not close: {0}. Close it yourself or restart the computer, then try again.</value></data>
+  <data name="ReportButton" xml:space="preserve"><value>Send error report…</value></data>
+  <data name="ReportExplanation" xml:space="preserve"><value>The report contains the version, system information, the error and the installation log, without your user name or folders. Check it and remove anything you do not want to share. It is saved as a zip file and your email program opens a message to {0}: attach the file and send it. Nothing is sent without you.</value></data>
+  <data name="ReportAgree" xml:space="preserve"><value>I agree to send this report to the SalPDF developer by email.</value></data>
+  <data name="ReportCreate" xml:space="preserve"><value>Create report and email</value></data>
+  <data name="ReportSaved" xml:space="preserve"><value>The report is saved as {0}. Attach this file to the email to {1} and send it. If no email program opened, send the file to {1} from your web mail.</value></data>
 </root>
