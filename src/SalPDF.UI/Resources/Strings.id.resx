@@ -35,7 +35,7 @@
   <data name="UpdateInstall" xml:space="preserve"><value>Perbarui dan mulai ulang</value></data>
   <data name="UpdateDownloading" xml:space="preserve"><value>Mengunduh pembaruan… {0} %</value></data>
   <data name="UpdateFailed" xml:space="preserve"><value>Pembaruan gagal: {0}</value></data>
-  <data name="AboutVersion" xml:space="preserve"><value>Versi {0}</value></data>
+  <data name="AboutVersion" xml:space="preserve"><value>SalPDF {0}</value></data>
   <data name="AboutLicense" xml:space="preserve"><value>Perangkat lunak bebas dan sumber terbuka di bawah GNU Affero General Public License v3.0 atau yang lebih baru. Diberikan TANPA JAMINAN APA PUN.</value></data>
   <data name="AboutCopyright" xml:space="preserve"><value>Hak cipta (C) 2026 Leo R Widodo</value></data>
   <data name="AboutThirdParty" xml:space="preserve"><value>Memakai MuPDF (AGPL-3.0, Artifex Software), Avalonia UI (MIT), Velopack (MIT), dan font Inter (OFL-1.1). Lihat THIRD-PARTY-NOTICES.md.</value></data>
@@ -457,4 +457,38 @@
   <data name="AiErrorRefused" xml:space="preserve"><value>{0} menolak menjawab permintaan ini.</value></data>
   <data name="AiErrorBadRequest" xml:space="preserve"><value>{0} menolak permintaan (dokumen mungkin terlalu panjang untuk model ini).</value></data>
   <data name="AiErrorProvider" xml:space="preserve"><value>{0} melaporkan kesalahan. Coba lagi sebentar lagi.</value></data>
+  <data name="RestrictCopyPrint" xml:space="preserve"><value>Batasi salin &amp; cetak</value></data>
+  <data name="RestrictCopyPrintTip" xml:space="preserve"><value>Larang menyalin teks dan mencetak; PDF tetap bisa dibuka siapa saja</value></data>
+  <data name="RemoveRestriction" xml:space="preserve"><value>Hapus batasan</value></data>
+  <data name="RestrictTitle" xml:space="preserve"><value>Batasi salin dan cetak</value></data>
+  <data name="RestrictExplanation" xml:space="preserve"><value>PDF ini tetap bisa dibuka siapa saja, tetapi aplikasi PDF (Acrobat, browser, SalPDF) tidak mengizinkan isinya disalin atau dicetak. Hanya kata sandi izin yang bisa mencabutnya, jadi simpan baik-baik. Minimal {0} karakter.</value></data>
+  <data name="ForbidCopy" xml:space="preserve"><value>Larang menyalin teks dan isi</value></data>
+  <data name="ForbidPrint" xml:space="preserve"><value>Larang mencetak</value></data>
+  <data name="PermissionsPassword" xml:space="preserve"><value>Kata sandi izin</value></data>
+  <data name="RestrictChooseOne" xml:space="preserve"><value>Pilih minimal satu larangan.</value></data>
+  <data name="StatusRestrictPending" xml:space="preserve"><value>Larangan salin dan cetak diterapkan saat disimpan.</value></data>
+  <data name="StatusRestrictRemovedPending" xml:space="preserve"><value>Larangan dihapus saat disimpan.</value></data>
+  <data name="StatusUnlocked" xml:space="preserve"><value>Larangan dicabut dengan kata sandi izin.</value></data>
+  <data name="PermissionsPasswordPrompt" xml:space="preserve"><value>Masukkan kata sandi izin PDF ini untuk mencabut larangan salin dan cetak.</value></data>
+  <data name="PermissionsPasswordWrong" xml:space="preserve"><value>Itu bukan kata sandi izin PDF ini. Coba lagi.</value></data>
+  <data name="CopyForbidden" xml:space="preserve"><value>Pemilik PDF ini tidak mengizinkan isinya disalin (salin, konversi, ekstrak, atau kirim ke asisten AI). Protect → Hapus batasan mencabutnya dengan kata sandi izin.</value></data>
+  <data name="PrintForbidden" xml:space="preserve"><value>Pemilik PDF ini tidak mengizinkan PDF ini dicetak. Protect → Hapus batasan mencabutnya dengan kata sandi izin.</value></data>
+  <data name="NoticeNoCopyNoPrint" xml:space="preserve"><value>PDF terlindungi: tidak boleh disalin dan dicetak.</value></data>
+  <data name="NoticeNoCopy" xml:space="preserve"><value>PDF terlindungi: tidak boleh disalin.</value></data>
+  <data name="NoticeNoPrint" xml:space="preserve"><value>PDF terlindungi: tidak boleh dicetak.</value></data>
+  <data name="LaserPointer" xml:space="preserve"><value>Penunjuk laser</value></data>
+  <data name="ArrowPointer" xml:space="preserve"><value>Panah</value></data>
+  <data name="EndShow" xml:space="preserve"><value>Akhiri presentasi</value></data>
+  <data name="DropToOpen" xml:space="preserve"><value>Lepaskan file PDF di sini untuk membukanya</value></data>
+  <data name="ReportProblem" xml:space="preserve"><value>Laporkan masalah…</value></data>
+  <data name="ReportTitle" xml:space="preserve"><value>Kirim laporan error</value></data>
+  <data name="ReportCreate" xml:space="preserve"><value>Buat laporan &amp; email</value></data>
+  <data name="ReportExplanation" xml:space="preserve"><value>Laporan ini membantu memperbaiki masalah. Isinya versi SalPDF, informasi sistem, dan log beberapa hari terakhir, tanpa nama file, folder, atau nama pengguna Anda, dan tidak pernah berisi isi dokumen. Periksa di bawah dan hapus apa pun yang tidak ingin Anda bagikan. SalPDF menyimpannya sebagai file zip dan membuka program email Anda dengan pesan ke {0}: lampirkan file zip itu lalu kirim. Tidak ada yang dikirim tanpa Anda.</value></data>
+  <data name="ReportExplanationCrash" xml:space="preserve"><value>SalPDF tertutup karena error terakhir kali. Anda dapat mengirim laporan untuk membantu memperbaikinya: isinya versi SalPDF, informasi sistem, dan log beberapa hari terakhir, tanpa nama file, folder, atau nama pengguna Anda, dan tidak pernah berisi isi dokumen. Periksa di bawah dan hapus apa pun yang tidak ingin Anda bagikan. SalPDF menyimpannya sebagai file zip dan membuka program email Anda dengan pesan ke {0}: lampirkan file zip itu lalu kirim. Tidak ada yang dikirim tanpa Anda.</value></data>
+  <data name="ReportWhatHappened" xml:space="preserve"><value>Apa yang terjadi? (opsional)</value></data>
+  <data name="ReportWhatHappenedPlaceholder" xml:space="preserve"><value>Misalnya: saya klik Konversi ke Word lalu SalPDF tertutup.</value></data>
+  <data name="ReportPreview" xml:space="preserve"><value>Isi laporan (boleh diubah)</value></data>
+  <data name="ReportAgree" xml:space="preserve"><value>Saya setuju mengirim laporan ini ke pengembang SalPDF lewat email.</value></data>
+  <data name="ReportSaved" xml:space="preserve"><value>Laporan disimpan sebagai {0}. Lampirkan file ini ke email untuk {1} lalu kirim. Jika program email tidak terbuka, kirim file itu ke {1} dari email web Anda.</value></data>
+  <data name="ReportFailed" xml:space="preserve"><value>Laporan tidak dapat disimpan: {0}</value></data>
 </root>

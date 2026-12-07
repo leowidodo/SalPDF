@@ -48,8 +48,12 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
         };
         ScalingChanged += (_, _) => _viewModel.RenderScaling = RenderScaling;
         _viewModel.PropertyChanged += OnViewModelChanged;
-        AddHandler(DragDrop.DragOverEvent, OnDragOver);
-        AddHandler(DragDrop.DropEvent, OnDrop);
+        // handledEventsToo: a control under the pointer that takes drags for itself (a text box, a list) must not stop
+        // files from being opened, wherever in the window they are dropped.
+        AddHandler(DragDrop.DragEnterEvent, OnDragOver, RoutingStrategies.Bubble, handledEventsToo: true);
+        AddHandler(DragDrop.DragOverEvent, OnDragOver, RoutingStrategies.Bubble, handledEventsToo: true);
+        AddHandler(DragDrop.DragLeaveEvent, (_, _) => DropHint.IsVisible = false, RoutingStrategies.Bubble, handledEventsToo: true);
+        AddHandler(DragDrop.DropEvent, OnDrop, RoutingStrategies.Bubble, handledEventsToo: true);
         PageBox.KeyDown += OnPageBoxKeyDown;
         PageBox.LostFocus += (_, _) => _observed?.GoToPageNumber(PageBox.Text?.Split('/')[0].Trim() ?? "");
         RecentList.DoubleTapped += async (_, _) =>
@@ -149,13 +153,22 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
         e.Handled = true;
     }
 
-    private void OnDragOver(object? sender, DragEventArgs e) =>
-        e.DragEffects = e.DataTransfer.Contains(DataFormat.File) ? DragDropEffects.Copy : DragDropEffects.None;
+    private void OnDragOver(object? sender, DragEventArgs e)
+    {
+        var files = e.DataTransfer.Contains(DataFormat.File);
+        e.DragEffects = files ? DragDropEffects.Copy : DragDropEffects.None;
+        DropHint.IsVisible = files;
+        e.Handled = true;
+    }
 
     private async void OnDrop(object? sender, DragEventArgs e)
     {
+        DropHint.IsVisible = false;
+        e.Handled = true;
         var paths = e.DataTransfer.TryGetFiles()?.Select(f => f.TryGetLocalPath()).OfType<string>().ToList() ?? [];
-        if (paths.Count > 0) await _viewModel.OpenPathsAsync(paths);
+        if (paths.Count == 0) return;
+        Activate(); // dropped from Explorer: the window comes to the front with the opened file
+        await _viewModel.OpenPathsAsync(paths);
     }
 
     protected override async void OnClosing(WindowClosingEventArgs e)
@@ -293,7 +306,9 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
     public void OpenLink(Uri address)
     {
         ArgumentNullException.ThrowIfNull(address);
-        if (address.Scheme is "https" or "http") _ = Launcher.LaunchUriAsync(address);
+        // mailto: only for the error report's own address (ErrorReport.MailTo).
+        if (address.Scheme is "https" or "http" || (address.Scheme == "mailto" && address.OriginalString.StartsWith($"mailto:{ErrorReport.Address}?", StringComparison.Ordinal)))
+            _ = Launcher.LaunchUriAsync(address);
     }
 }
 

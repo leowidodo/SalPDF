@@ -3,6 +3,7 @@
 
 using System.Globalization;
 using System.Reflection;
+using SalPDF.Core;
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
 using SalPDF.UI.Resources;
@@ -19,8 +20,7 @@ public sealed partial class AboutWindow : Window
     public AboutWindow(Uri sourceCodeUrl)
     {
         InitializeComponent();
-        var version = typeof(AboutWindow).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "?";
-        VersionText.Text = string.Format(CultureInfo.CurrentCulture, Strings.AboutVersion, version.Split('+')[0]);
+        VersionText.Text = string.Format(CultureInfo.CurrentCulture, Strings.AboutVersion, ProductVersion.Of(typeof(AboutWindow).Assembly));
         Features.ItemsSource = Strings.AboutFeatures.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         SourceButton.Click += async (_, _) => await Launcher.LaunchUriAsync(sourceCodeUrl);
         // The notices of the libraries and fonts SalPDF uses ship next to the program (THIRD-PARTY-NOTICES.md).

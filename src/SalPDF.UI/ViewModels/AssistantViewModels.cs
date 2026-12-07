@@ -460,6 +460,10 @@ public sealed partial class AssistantViewModel : ObservableObject, IDisposable
         {
             Messages.Add(new ChatMessageViewModel(AiRole.Assistant, AssistantText.Error(ex), isError: true));
         }
+        catch (UnauthorizedAccessException ex)
+        {
+            Messages.Add(new ChatMessageViewModel(AiRole.Assistant, ex.Message, isError: true)); // the file forbids copying
+        }
 #pragma warning disable CA1031 // Reading the document can fail in many ways (damaged page, OCR); the panel says so and stays usable.
         catch (Exception ex) when (ex is not OutOfMemoryException)
 #pragma warning restore CA1031

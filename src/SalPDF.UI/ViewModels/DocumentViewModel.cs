@@ -104,6 +104,8 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     /// <summary>The document as shown, page by page in Markdown (tables, page markers), OCR for pages without text.</summary>
     private async Task<SalPDF.Assistant.DocumentContext> ReadForAssistantAsync(CancellationToken cancellationToken)
     {
+        // Sending the text to a provider copies it: not for a file that forbids copying.
+        if (!Session.Allows(PdfPermissions.Copy)) throw new UnauthorizedAccessException(Strings.CopyForbidden);
         var pages = Session.Pages.ToList();
         var options = new TextExtractOptions(OcrMode.Auto, OcrOptions);
         var extracted = await PdfConverter.ExtractPagesAsync(_engine, pages, options, null, cancellationToken);
@@ -269,6 +271,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         RedoCommand.NotifyCanExecuteChanged();
         RemoveWatermarkCommand.NotifyCanExecuteChanged();
         RemovePasswordCommand.NotifyCanExecuteChanged();
+        RemoveRestrictionCommand.NotifyCanExecuteChanged();
         DeleteCommand.NotifyCanExecuteChanged();
         _owner.OnDocumentChanged(this);
         _ = Renderer.RetainAsync(Session.Pages.Select(p => p.Source).Distinct());
@@ -333,7 +336,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     internal void ReportRenderError(PageViewModel page, PdfEngineException ex)
     {
         Status = string.Format(CultureInfo.CurrentCulture, Strings.ErrorRender, ex.Message);
-        _owner.Log.Warn($"Render of page {page.Number} of {FileName} failed: {ex.Message}");
+        _owner.Log.Warn($"Render of page {page.Number} of {ErrorReport.LogName(FileName)} failed: {ex.Message}");
     }
 
     // ---------------------------------------------------------------- viewport, zoom, navigation
@@ -474,6 +477,16 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     [RelayCommand]
     private void ToggleThumbnails() => ThumbnailsVisible = !ThumbnailsVisible;
 
+    // The tools of the Home tab, for their keyboard shortcuts.
+    [RelayCommand]
+    private void UseSelectTool() => Tool = ViewerTool.SelectText;
+
+    [RelayCommand]
+    private void UseHandTool() => Tool = ViewerTool.Hand;
+
+    [RelayCommand]
+    private void UseEditTool() => Tool = ViewerTool.EditText;
+
     /// <summary>A button of the navigation rail: opens its panel, or closes the panel when it already shows.</summary>
     [RelayCommand]
     private void ShowPanel(string? which)
@@ -570,7 +583,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     [RelayCommand(CanExecute = nameof(HasSelection))]
     private async Task CopyTextAsync()
     {
-        if (Ui is not { } ui || SelectedText.Length == 0) return;
+        if (Ui is not { } ui || SelectedText.Length == 0 || !await PermittedAsync(PdfPermissions.Copy)) return;
         var text = SelectedText;
         try
         {
@@ -918,7 +931,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     [RelayCommand]
     private async Task ExtractAsync()
     {
-        if (Ui is not { } ui) return;
+        if (Ui is not { } ui || !await PermittedAsync(PdfPermissions.Copy)) return;
         var dialog = new ExtractDialogViewModel(Pages.Count, CurrentIndex, [.. SelectedThumbnails.Select(p => p.Index).Order()]);
         if (!await ui.ShowDialogAsync(dialog)) return;
         var indices = dialog.Pages.Indices();
@@ -934,7 +947,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     [RelayCommand]
     private async Task SplitAsync()
     {
-        if (Ui is not { } ui) return;
+        if (Ui is not { } ui || !await PermittedAsync(PdfPermissions.Copy)) return;
         var dialog = new SplitDialogViewModel(Pages.Count);
         if (!await ui.ShowDialogAsync(dialog)) return;
         var folder = await ui.PickFolderAsync();
@@ -1003,7 +1016,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         {
             await ScanEnhancer.EnhanceAsync(_engine, pages, indices, options, destination, progress, token);
             Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusEnhancedScan, indices.Count, Path.GetFileName(destination));
-            _owner.Log.Info($"Enhanced {indices.Count} scanned page(s) of {FileName} ({options.ColorMode}, {options.Dpi} dpi).");
+            _owner.Log.Info($"Enhanced {indices.Count} scanned page(s) of {ErrorReport.LogName(FileName)} ({options.ColorMode}, {options.Dpi} dpi).");
             done = true;
         }, window: true, detail: $"{FileName} → {Path.GetFileName(destination)}");
         if (done && dialog.OpenWhenDone) await _owner.OpenPathAsync(destination);
@@ -1026,7 +1039,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     /// <summary>Converts the chosen pages as they are shown (edits included, unsaved or not).</summary>
     private async Task ConvertAsync(ConvertTarget target)
     {
-        if (Ui is not { } ui || IsBusy) return;
+        if (Ui is not { } ui || IsBusy || !await PermittedAsync(PdfPermissions.Copy)) return;
         var dialog = new ConvertDialogViewModel(target, Pages.Count, CurrentIndex, [.. SelectedThumbnails.Select(p => p.Index).Order()]);
         if (!await ui.ShowDialogAsync(dialog)) return;
         var pages = dialog.Pages.Indices().Select(i => Session.Pages[i]).ToList();
@@ -1055,7 +1068,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         {
             await PdfConverter.ConvertAsync(_engine, pages, format, destination, dialog.ExcelLayout.Value, OcrOptions, progress, cancellationToken: token);
             Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusConverted, Path.GetFileName(destination));
-            _owner.Log.Info($"Converted {pages.Count} page(s) of {FileName} to {format}.");
+            _owner.Log.Info($"Converted {pages.Count} page(s) of {ErrorReport.LogName(FileName)} to {format}.");
             if (dialog.OpenWhenDone) ui.Reveal(destination);
         }, window: true, detail: $"{FileName} → {Path.GetFileName(destination)}");
     }
@@ -1064,7 +1077,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     [RelayCommand]
     private async Task ExtractTextAsync()
     {
-        if (Ui is not { } ui || IsBusy) return;
+        if (Ui is not { } ui || IsBusy || !await PermittedAsync(PdfPermissions.Copy)) return;
         var dialog = new ExtractTextDialogViewModel(Pages.Count, CurrentIndex, [.. SelectedThumbnails.Select(p => p.Index).Order()], OcrOptions is not null);
         if (!await ui.ShowDialogAsync(dialog)) return;
         var pages = dialog.Pages.Indices().Select(i => Session.Pages[i]).ToList();
@@ -1085,7 +1098,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
                 new TextExtractSource(FileName, pages.Count, sha), progress, token);
             Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusExtractedText, Path.GetFileName(destination),
                 summary.Pages, summary.OcrPages, summary.Tables, summary.KeyValues);
-            _owner.Log.Info($"Extracted the text of {pages.Count} page(s) of {FileName} as {format}.");
+            _owner.Log.Info($"Extracted the text of {pages.Count} page(s) of {ErrorReport.LogName(FileName)} as {format}.");
             if (dialog.OpenWhenDone) ui.Reveal(destination);
         }, window: true, detail: $"{FileName} → {Path.GetFileName(destination)}");
     }
@@ -1125,6 +1138,63 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         if (Session.RemovePasswordSecurity()) Status = Strings.StatusPasswordRemovedPending;
     }
 
+    /// <summary>Copy &amp; print restriction: what the saved file forbids, lifted only by the permissions password.</summary>
+    [RelayCommand]
+    private async Task RestrictAsync()
+    {
+        if (Ui is not { } ui || !await UnlockedAsync()) return;
+        var dialog = new PasswordSecurityDialogViewModel(restriction: true);
+        if (!await ui.ShowDialogAsync(dialog)) return;
+        Session.SetRestriction(dialog.Allowed, dialog.Password);
+        Status = Strings.StatusRestrictPending;
+    }
+
+    private bool CanRemoveRestriction() => Session.IsRestricted;
+
+    [RelayCommand(CanExecute = nameof(CanRemoveRestriction))]
+    private async Task RemoveRestrictionAsync()
+    {
+        if (!await UnlockedAsync()) return;
+        if (Session.RemoveRestriction()) Status = Strings.StatusRestrictRemovedPending;
+    }
+
+    /// <summary>A file that restricts something here asks for its permissions password first; true once it is lifted.</summary>
+    private async Task<bool> UnlockedAsync()
+    {
+        if (Session.Allows(PdfPermissions.All)) return true;
+        if (Ui is not { } ui) return false;
+        for (var attempt = 0; ; attempt++)
+        {
+            var dialog = new OpenPasswordDialogViewModel(FileName, attempt > 0,
+                attempt > 0 ? Strings.PermissionsPasswordWrong : Strings.PermissionsPasswordPrompt, Strings.RemoveRestriction);
+            if (!await ui.ShowDialogAsync(dialog)) return false;
+            if (await Session.UnlockAsync(dialog.Password))
+            {
+                Status = Strings.StatusUnlocked;
+                return true;
+            }
+        }
+    }
+
+    /// <summary>False, with the reason shown, when the file forbids <paramref name="permission"/> (copying, printing).</summary>
+    private async Task<bool> PermittedAsync(PdfPermissions permission)
+    {
+        if (Session.Allows(permission)) return true;
+        var message = permission == PdfPermissions.Print ? Strings.PrintForbidden : Strings.CopyForbidden;
+        Status = message;
+        if (Ui is { } ui) await ui.ShowMessageAsync(message);
+        return false;
+    }
+
+    /// <summary>What an opened file forbids, for the status bar; null when it allows everything.</summary>
+    public string? RestrictionNotice => (Session.Allows(PdfPermissions.Copy), Session.Allows(PdfPermissions.Print)) switch
+    {
+        (false, false) => Strings.NoticeNoCopyNoPrint,
+        (false, true) => Strings.NoticeNoCopy,
+        (true, false) => Strings.NoticeNoPrint,
+        _ => null,
+    };
+
     // ---------------------------------------------------------------- save, print
 
     private bool NotBusy() => !IsBusy;
@@ -1160,7 +1230,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     [RelayCommand(CanExecute = nameof(NotBusy))]
     private async Task PrintAsync()
     {
-        if (Ui is not { } ui) return;
+        if (Ui is not { } ui || !await PermittedAsync(PdfPermissions.Print)) return;
         var printing = _owner.Services.Printing;
         if (!printing.IsSupported)
         {
@@ -1226,7 +1296,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         catch (Exception ex) when (ex is not OperationCanceledException and not OutOfMemoryException)
 #pragma warning restore CA1031
         {
-            _owner.Log.Fail($"{status} failed for {FileName}", ex);
+            _owner.Log.Fail($"{status} failed for {ErrorReport.LogName(FileName)}", ex);
             Status = string.Format(CultureInfo.CurrentCulture, Strings.OperationFailed, ex.Message);
             if (Ui is { } ui) await ui.ShowMessageAsync(Status);
         }

@@ -68,6 +68,10 @@ public static class Icons
     public static Geometry Info { get; } = P("M12,3.5 A8.5,8.5 0 1 1 11.99,3.5 Z M12,11 V16.5 M12,7.6 V7.7");
     public static Geometry Check { get; } = P("M5,12.5 L10,17.5 L19,7");
     public static Geometry Shield { get; } = P("M12,3 L19,6 V11.5 C19,16 16,19.5 12,21 C8,19.5 5,16 5,11.5 V6 Z M9,12 L11.2,14.2 L15.5,9.8");
+    /// <summary>A shield with a keyhole: copying and printing restricted.</summary>
+    public static Geometry ShieldLock { get; } = P("M12,3 L19,6 V11.5 C19,16 16,19.5 12,21 C8,19.5 5,16 5,11.5 V6 Z M13.6,10.4 A1.6,1.6 0 1 1 10.4,10.4 A1.6,1.6 0 1 1 13.6,10.4 Z M12,12 V15.5");
+    /// <summary>A shield struck through: restrictions removed.</summary>
+    public static Geometry ShieldOff { get; } = P("M12,3 L19,6 V11.5 C19,16 16,19.5 12,21 C8,19.5 5,16 5,11.5 V6 Z M4,4 L20,20");
     public static Geometry Eye { get; } = P("M2.5,12 C5,7.5 8.3,5.5 12,5.5 C15.7,5.5 19,7.5 21.5,12 C19,16.5 15.7,18.5 12,18.5 C8.3,18.5 5,16.5 2.5,12 Z M15,12 A3,3 0 1 1 9,12 A3,3 0 1 1 15,12 Z");
     public static Geometry Previous { get; } = P("M15,6 L9,12 L15,18");
     public static Geometry Next { get; } = P("M9,6 L15,12 L9,18");

@@ -35,7 +35,7 @@
   <data name="UpdateInstall" xml:space="preserve"><value>Update and restart</value></data>
   <data name="UpdateDownloading" xml:space="preserve"><value>Downloading update… {0} %</value></data>
   <data name="UpdateFailed" xml:space="preserve"><value>Update failed: {0}</value></data>
-  <data name="AboutVersion" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="AboutVersion" xml:space="preserve"><value>SalPDF {0}</value></data>
   <data name="AboutLicense" xml:space="preserve"><value>Free and open-source software under the GNU Affero General Public License v3.0 or later. It comes with ABSOLUTELY NO WARRANTY.</value></data>
   <data name="AboutCopyright" xml:space="preserve"><value>Copyright (C) 2026 Leo R Widodo</value></data>
   <data name="AboutThirdParty" xml:space="preserve"><value>Uses MuPDF (AGPL-3.0, Artifex Software), Avalonia UI (MIT), Velopack (MIT) and the Inter font (OFL-1.1). See THIRD-PARTY-NOTICES.md.</value></data>
@@ -457,4 +457,38 @@
   <data name="AiErrorRefused" xml:space="preserve"><value>{0} declined to answer this request.</value></data>
   <data name="AiErrorBadRequest" xml:space="preserve"><value>{0} rejected the request (the document may be too long for this model).</value></data>
   <data name="AiErrorProvider" xml:space="preserve"><value>{0} reported an error. Try again in a moment.</value></data>
+  <data name="RestrictCopyPrint" xml:space="preserve"><value>Restrict copy &amp; print</value></data>
+  <data name="RestrictCopyPrintTip" xml:space="preserve"><value>Forbid copying the text and printing; anyone can still open the PDF</value></data>
+  <data name="RemoveRestriction" xml:space="preserve"><value>Remove restrictions</value></data>
+  <data name="RestrictTitle" xml:space="preserve"><value>Restrict copying and printing</value></data>
+  <data name="RestrictExplanation" xml:space="preserve"><value>Anyone can still open this PDF, but PDF applications (Acrobat, web browsers, SalPDF) will not let them copy its content or print it. Only the permissions password lifts this, so keep it safe. At least {0} characters.</value></data>
+  <data name="ForbidCopy" xml:space="preserve"><value>Forbid copying text and content</value></data>
+  <data name="ForbidPrint" xml:space="preserve"><value>Forbid printing</value></data>
+  <data name="PermissionsPassword" xml:space="preserve"><value>Permissions password</value></data>
+  <data name="RestrictChooseOne" xml:space="preserve"><value>Choose at least one thing to forbid.</value></data>
+  <data name="StatusRestrictPending" xml:space="preserve"><value>The copy and print restrictions are applied when you save.</value></data>
+  <data name="StatusRestrictRemovedPending" xml:space="preserve"><value>The restrictions are removed when you save.</value></data>
+  <data name="StatusUnlocked" xml:space="preserve"><value>Restrictions lifted with the permissions password.</value></data>
+  <data name="PermissionsPasswordPrompt" xml:space="preserve"><value>Enter the permissions password of this PDF to lift its copy and print restrictions.</value></data>
+  <data name="PermissionsPasswordWrong" xml:space="preserve"><value>That is not the permissions password of this PDF. Try again.</value></data>
+  <data name="CopyForbidden" xml:space="preserve"><value>The owner of this PDF does not allow copying its content (copy, convert, extract or send it to the AI assistant). Protect → Remove restrictions lifts this with the permissions password.</value></data>
+  <data name="PrintForbidden" xml:space="preserve"><value>The owner of this PDF does not allow printing it. Protect → Remove restrictions lifts this with the permissions password.</value></data>
+  <data name="NoticeNoCopyNoPrint" xml:space="preserve"><value>Protected PDF: copying and printing are not allowed.</value></data>
+  <data name="NoticeNoCopy" xml:space="preserve"><value>Protected PDF: copying is not allowed.</value></data>
+  <data name="NoticeNoPrint" xml:space="preserve"><value>Protected PDF: printing is not allowed.</value></data>
+  <data name="LaserPointer" xml:space="preserve"><value>Laser pointer</value></data>
+  <data name="ArrowPointer" xml:space="preserve"><value>Arrow</value></data>
+  <data name="EndShow" xml:space="preserve"><value>End show</value></data>
+  <data name="DropToOpen" xml:space="preserve"><value>Drop PDF files here to open them</value></data>
+  <data name="ReportProblem" xml:space="preserve"><value>Report a problem…</value></data>
+  <data name="ReportTitle" xml:space="preserve"><value>Send an error report</value></data>
+  <data name="ReportCreate" xml:space="preserve"><value>Create report and email</value></data>
+  <data name="ReportExplanation" xml:space="preserve"><value>The report helps fix the problem. It contains the SalPDF version, system information and the log of the last days, without file names, folders or your user name, and never any document content. Check it below and remove anything you do not want to share. SalPDF saves it as a zip file and opens your email program with a message to {0}: attach the zip file and send it. Nothing is sent without you.</value></data>
+  <data name="ReportExplanationCrash" xml:space="preserve"><value>SalPDF closed because of an error the last time. You can send a report to help fix it: it contains the SalPDF version, system information and the log of the last days, without file names, folders or your user name, and never any document content. Check it below and remove anything you do not want to share. SalPDF saves it as a zip file and opens your email program with a message to {0}: attach the zip file and send it. Nothing is sent without you.</value></data>
+  <data name="ReportWhatHappened" xml:space="preserve"><value>What happened? (optional)</value></data>
+  <data name="ReportWhatHappenedPlaceholder" xml:space="preserve"><value>For example: I clicked Convert to Word and SalPDF closed.</value></data>
+  <data name="ReportPreview" xml:space="preserve"><value>The report (you may edit it)</value></data>
+  <data name="ReportAgree" xml:space="preserve"><value>I agree to send this report to the SalPDF developer by email.</value></data>
+  <data name="ReportSaved" xml:space="preserve"><value>The report is saved as {0}. Attach this file to the email to {1} and send it. If no email program opened, send the file to {1} from your web mail.</value></data>
+  <data name="ReportFailed" xml:space="preserve"><value>The report could not be saved: {0}</value></data>
 </root>

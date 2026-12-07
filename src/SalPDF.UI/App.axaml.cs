@@ -25,6 +25,13 @@ public sealed partial class App : Application
 
     public static ILog Log => s_log;
 
+    /// <summary>When the process started (<see cref="System.Diagnostics.Stopwatch.GetTimestamp"/>), set by the entry point.</summary>
+    public static long LaunchTimestamp { get; set; }
+
+    /// <summary>Milliseconds since the launch, for the startup times in the log.</summary>
+    internal static long SinceLaunch() =>
+        LaunchTimestamp == 0 ? -1 : (long)System.Diagnostics.Stopwatch.GetElapsedTime(LaunchTimestamp).TotalMilliseconds;
+
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
     public override void OnFrameworkInitializationCompleted()
@@ -39,14 +46,26 @@ public sealed partial class App : Application
             CultureInfo.CurrentUICulture = CultureInfo.DefaultThreadCurrentUICulture = culture;
             Strings.Culture = culture;
         }
-        s_log.Info($"SalPDF started ({typeof(App).Assembly.GetName().Version}, {Environment.OSVersion}, {CultureInfo.CurrentUICulture.Name}).");
-        Dispatcher.UIThread.UnhandledException += (_, e) => s_log.Fail("Unhandled UI exception", e.Exception);
+        s_log.Info($"SalPDF {SalPDF.Core.ProductVersion.Of(typeof(App).Assembly)} started ({Environment.OSVersion}, {CultureInfo.CurrentUICulture.Name}, {SinceLaunch()} ms after launch).");
+        // An error that stops SalPDF is logged and marked: the next start offers to send a report (only if the user agrees).
+        var crashedLastTime = ErrorReport.TakeCrashMark(services.DataDirectory);
+        Dispatcher.UIThread.UnhandledException += (_, e) =>
+        {
+            s_log.Fail("Unhandled UI exception", e.Exception);
+            ErrorReport.MarkCrash(services.DataDirectory);
+        };
+        AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+        {
+            s_log.Fail("Unhandled exception", e.ExceptionObject as Exception);
+            ErrorReport.MarkCrash(services.DataDirectory);
+        };
         TaskScheduler.UnobservedTaskException += (_, e) => s_log.Fail("Unobserved task exception", e.Exception);
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             desktop.ShutdownMode = ShutdownMode.OnLastWindowClose;
             desktop.MainWindow = CreateWindow(services.StartupFiles);
+            if (crashedLastTime) ((MainWindow)desktop.MainWindow).ViewModel.OfferReportAfterCrash = true;
             desktop.Exit += (_, _) =>
             {
                 MainWindowViewModel.ShutdownEngine();
@@ -61,6 +80,7 @@ public sealed partial class App : Application
         var services = (Services ?? throw new InvalidOperationException("App.Services must be set by the entry point.")) with { StartupFiles = files };
         var window = new MainWindow(new MainWindowViewModel(services, s_settings, s_log));
         window.Activated += (_, _) => s_lastActive = window;
+        window.Opened += (_, _) => s_log.Info($"Window shown {SinceLaunch()} ms after launch.");
         window.Closed += (_, _) => { if (s_lastActive == window) s_lastActive = null; };
         s_lastActive ??= window;
         return window;

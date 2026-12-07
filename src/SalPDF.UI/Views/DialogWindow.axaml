@@ -56,6 +56,32 @@
   </Window.Styles>
 
   <Window.DataTemplates>
+    <DataTemplate DataType="vm:ErrorReportDialogViewModel">
+      <StackPanel Classes="form" Width="620">
+        <Border Classes="option">
+          <DockPanel>
+            <v:IconLabel DockPanel.Dock="Left" Icon="{x:Static v:Icons.Shield}" IconSize="20" Margin="0,0,10,0" VerticalAlignment="Top"
+                         IconBrush="#16803C" />
+            <TextBlock Text="{Binding Explanation}" Classes="note" />
+          </DockPanel>
+        </Border>
+        <StackPanel>
+          <TextBlock Classes="field" Text="{x:Static res:Strings.ReportWhatHappened}" />
+          <TextBox x:Name="FirstInput" Text="{Binding Description}" AcceptsReturn="True" TextWrapping="Wrap" Height="70"
+                   PlaceholderText="{x:Static res:Strings.ReportWhatHappenedPlaceholder}" />
+        </StackPanel>
+        <StackPanel>
+          <TextBlock Classes="field" Text="{x:Static res:Strings.ReportPreview}" />
+          <TextBox x:Name="ReportPreview" Text="{Binding Preview}" AcceptsReturn="True" TextWrapping="NoWrap" Height="220"
+                   FontFamily="Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace" FontSize="11.5"
+                   ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto" />
+        </StackPanel>
+        <CheckBox x:Name="ReportAgree" IsChecked="{Binding Agree}">
+          <TextBlock Text="{x:Static res:Strings.ReportAgree}" TextWrapping="Wrap" />
+        </CheckBox>
+      </StackPanel>
+    </DataTemplate>
+
     <DataTemplate DataType="vm:OpenPasswordDialogViewModel">
       <StackPanel Classes="form" Width="400">
         <TextBlock Text="{Binding Prompt}" TextWrapping="Wrap" />
@@ -73,8 +99,13 @@
             <TextBlock Text="{Binding Explanation}" Classes="note" />
           </DockPanel>
         </Border>
+        <!-- Copy & print restriction only: what the saved file forbids. -->
+        <StackPanel IsVisible="{Binding IsRestriction}" Spacing="2">
+          <CheckBox x:Name="ForbidCopyBox" Content="{x:Static res:Strings.ForbidCopy}" IsChecked="{Binding ForbidCopy}" />
+          <CheckBox x:Name="ForbidPrintBox" Content="{x:Static res:Strings.ForbidPrint}" IsChecked="{Binding ForbidPrint}" />
+        </StackPanel>
         <StackPanel>
-          <TextBlock Classes="field" Text="{x:Static res:Strings.NewPassword}" />
+          <TextBlock Classes="field" Text="{Binding PasswordLabel}" />
           <TextBox x:Name="FirstInput" PasswordChar="&#x2022;" Text="{Binding Password}" RevealPassword="{Binding RevealPassword}">
             <TextBox.InnerRightContent>
               <ToggleButton Classes="clear" IsChecked="{Binding RevealPassword}" Width="28" Height="26" CornerRadius="6"

@@ -42,7 +42,7 @@ public sealed class MainWindowTests
         var (window, viewModel) = Show(() => new FakeEngine(1));
         Assert.True(viewModel.ShowStartPage);
         Assert.False(viewModel.HasDocument);
-        Assert.Equal(Strings.AppTitle, viewModel.Title);
+        Assert.Equal($"{Strings.AppTitle} {MainWindowViewModel.AppVersion}", viewModel.Title);
         Capture(window, "start-page");
         await viewModel.DisposeAsync();
     }
@@ -75,7 +75,7 @@ public sealed class MainWindowTests
         var document = Assert.IsType<DocumentViewModel>(viewModel.SelectedDocument);
         Assert.Equal(3, document.Pages.Count);
         Assert.Equal("1 / 3", document.PageLabel);
-        Assert.Equal("sample.pdf - SalPDF", viewModel.Title);
+        Assert.Equal($"sample.pdf - {MainWindowViewModel.ProductName}", viewModel.Title);
         await WaitUntilAsync(() => document.Pages[0].Image is not null, "the first page image");
         Assert.Equal(ZoomMode.FitWidth, document.ZoomMode);
 
@@ -162,7 +162,7 @@ public sealed class MainWindowTests
         Assert.Equal(90, document.Pages[0].Page.Rotation);
         Assert.Equal(842 * 96 / 72.0 * document.Zoom, document.Pages[0].Width, 1);
         Assert.Equal("doc.pdf •", document.Header);
-        Assert.Equal("doc.pdf • - SalPDF", viewModel.Title);
+        Assert.Equal($"doc.pdf • - {MainWindowViewModel.ProductName}", viewModel.Title);
 
         document.UndoCommand.Execute(null);
         Assert.Equal(0, document.Pages[0].Page.Rotation);

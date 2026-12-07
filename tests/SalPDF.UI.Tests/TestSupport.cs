@@ -161,7 +161,9 @@ internal sealed class FakeInteractions : IMainWindowInteractions
 
     public void OpenNewWindow() { }
 
-    public void Reveal(string path) { }
+    public List<string> Revealed { get; } = [];
+
+    public void Reveal(string path) => Revealed.Add(path);
 
     public List<Uri> OpenedLinks { get; } = [];
 
@@ -171,6 +173,11 @@ internal sealed class FakeInteractions : IMainWindowInteractions
 internal sealed class FakeEngine(int pages) : IPdfEngine
 {
     public string? Password { get; init; }
+
+    /// <summary>What the file allows without its permissions password (copy &amp; print restriction).</summary>
+    public PdfPermissions Restricted { get; init; } = PdfPermissions.All;
+
+    public string? PermissionsPassword { get; init; }
     public string Name => "fake";
     public string Version => "1";
     public PdfEngineCapabilities Capabilities => PdfEngineCapabilities.Render | PdfEngineCapabilities.StructuredText;
@@ -178,7 +185,9 @@ internal sealed class FakeEngine(int pages) : IPdfEngine
     public void Dispose() { }
 
     public IPdfDocument Open(string path, string? password = null) =>
-        Password is null || Password == password ? new FakeDocument(pages) : throw new PdfPasswordException();
+        Password is null || Password == password || (PermissionsPassword is not null && PermissionsPassword == password)
+            ? new FakeDocument(pages) { Permissions = PermissionsPassword is not null && password == PermissionsPassword ? PdfPermissions.All : Restricted }
+            : throw new PdfPasswordException();
 }
 
 /// <summary>
@@ -189,6 +198,7 @@ internal sealed class FakeDocument(int pages) : IPdfDocument
 {
     public int PageCount => pages;
     public bool IsEncrypted => false;
+    public PdfPermissions Permissions { get; init; } = PdfPermissions.All;
     public void Dispose() { }
     public PdfSize GetPageSize(int pageIndex) => new(595, 842);
     public int GetPageRotation(int pageIndex) => 0;

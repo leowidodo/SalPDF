@@ -34,8 +34,8 @@
       <DockPanel>
         <Image DockPanel.Dock="Left" Source="{StaticResource Logo}" Width="56" Height="56" Margin="0,0,16,0" />
         <StackPanel VerticalAlignment="Center" Spacing="2">
-          <TextBlock Text="{x:Static res:Strings.AppTitle}" FontSize="24" FontWeight="SemiBold" />
-          <TextBlock x:Name="VersionText" Classes="muted" />
+          <!-- "SalPDF 0.29", like 0.28 ("SalPDF 0.29 (build 26)" for a test build) -->
+          <TextBlock x:Name="VersionText" FontSize="24" FontWeight="SemiBold" />
         </StackPanel>
       </DockPanel>
 

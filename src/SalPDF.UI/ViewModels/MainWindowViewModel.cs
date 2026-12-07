@@ -7,6 +7,7 @@ using System.Reflection;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SalPDF.Conversion;
+using SalPDF.Core;
 using SalPDF.Core.Editing;
 using SalPDF.Engine;
 using SalPDF.UI.Resources;
@@ -112,7 +113,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
 
     public bool ShowStartPage => SelectedDocument is null;
 
-    public string Title => SelectedDocument is { } d ? $"{d.Header} - {Strings.AppTitle}" : Strings.AppTitle;
+    public string Title => SelectedDocument is { } d ? $"{d.Header} - {ProductName}" : ProductName;
 
     [ObservableProperty]
     public partial string Status { get; private set; } = "";
@@ -179,6 +180,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
     public async Task StartAsync()
     {
         foreach (var path in Services.StartupFiles) await OpenPathAsync(path);
+        if (OfferReportAfterCrash)
+        {
+            OfferReportAfterCrash = false;
+            await SendReportAsync(afterCrash: true);
+        }
     }
 
     [RelayCommand]
@@ -226,6 +232,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
             return;
         }
         Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusOpening, Path.GetFileName(path));
+        var started = System.Diagnostics.Stopwatch.GetTimestamp();
         try
         {
             var engine = Engine();
@@ -240,8 +247,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
             SelectedDocument = document;
             Settings.AddRecent(path);
             RefreshRecent();
-            Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusPages, outcome.Result.Pages.Count);
-            Log.Info($"Opened {Path.GetFileName(path)} ({outcome.Result.Pages.Count} pages).");
+            // A file that forbids copying or printing says so at once.
+            Status = document.RestrictionNotice ?? string.Format(CultureInfo.CurrentCulture, Strings.StatusPages, outcome.Result.Pages.Count);
+            Log.Info($"Opened {ErrorReport.LogName(path)} ({outcome.Result.Pages.Count} pages) in {System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds:F0} ms.");
         }
         catch (Exception ex) when (ex is PlatformNotSupportedException or DllNotFoundException or TypeInitializationException)
         {
@@ -251,7 +259,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or PdfEngineException or NotSupportedException or InvalidOperationException)
         {
             Status = string.Format(CultureInfo.CurrentCulture, Strings.ErrorOpen, ex.Message);
-            Log.Warn($"Open {Path.GetFileName(path)} failed: {ex.Message}");
+            Log.Warn($"Open {ErrorReport.LogName(path)} failed: {ex.Message}");
             if (Interactions is { } ui) await ui.ShowMessageAsync(Status);
         }
     }
@@ -423,9 +431,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
     [RelayCommand]
     private void NewWindow() => Interactions?.OpenNewWindow();
 
-    /// <summary>This build's version ("0.1.0-ci.17"), without the commit hash.</summary>
-    public static string AppVersion { get; } =
-        (typeof(MainWindowViewModel).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "?").Split('+')[0];
+    /// <summary>This build's version as people read it: "0.29", or "0.29 (build 26)" for a test build.</summary>
+    public static string AppVersion { get; } = ProductVersion.Of(typeof(MainWindowViewModel).Assembly);
+
+    /// <summary>"SalPDF 0.29": the window title and the About window.</summary>
+    public static string ProductName { get; } = $"{Strings.AppTitle} {AppVersion}";
 
     /// <summary>
     /// Help › Check for updates. The answer comes in a message (the status bar line was hidden behind the open
@@ -450,7 +460,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
             if (result.Status == UpdateCheckStatus.Available)
             {
                 if (Interactions is { } ui &&
-                    await ui.ConfirmAsync(string.Format(CultureInfo.CurrentCulture, Strings.UpdateAvailableAsk, result.Version, AppVersion)))
+                    await ui.ConfirmAsync(string.Format(CultureInfo.CurrentCulture, Strings.UpdateAvailableAsk, ProductVersion.Display(result.Version), AppVersion)))
                     await InstallUpdateAsync();
                 return;
             }
@@ -488,6 +498,41 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
 
     [RelayCommand]
     private Task AboutAsync() => Interactions?.ShowAboutAsync() ?? Task.CompletedTask;
+
+    /// <summary>Help → Report a problem.</summary>
+    [RelayCommand]
+    private Task ReportProblemAsync() => SendReportAsync(afterCrash: false);
+
+    /// <summary>Set for the first window when the last run stopped on an error: it offers to send a report.</summary>
+    public bool OfferReportAfterCrash { get; set; }
+
+    /// <summary>
+    /// The error report, with the user's consent only: they review it, SalPDF saves it as a zip, opens the folder and a
+    /// new email to the developer, to which the user attaches the zip. SalPDF itself sends nothing.
+    /// </summary>
+    internal async Task SendReportAsync(bool afterCrash)
+    {
+        if (Interactions is not { } ui) return;
+        var data = Services.DataDirectory;
+        var preview = ErrorReport.Compose(AppVersion, data is null ? null : Path.Combine(data, "logs"), DateTimeOffset.Now);
+        var dialog = new ErrorReportDialogViewModel(preview, afterCrash);
+        if (!await ui.ShowDialogAsync(dialog) || !dialog.Agree) return;
+        var folder = Path.Combine(data ?? Path.GetTempPath(), "reports");
+        string zip;
+        try
+        {
+            zip = ErrorReport.Save(folder, ErrorReport.Final(dialog.Description, dialog.Preview), DateTimeOffset.Now);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            await ui.ShowMessageAsync(string.Format(CultureInfo.CurrentCulture, Strings.ReportFailed, ex.Message));
+            return;
+        }
+        Log.Info($"Error report saved ({new FileInfo(zip).Length} bytes); the user sends it by email.");
+        ui.Reveal(folder);
+        ui.OpenLink(ErrorReport.MailTo(AppVersion, Path.GetFileName(zip), dialog.Description));
+        await ui.ShowMessageAsync(string.Format(CultureInfo.CurrentCulture, Strings.ReportSaved, zip, ErrorReport.Address));
+    }
 
     public async ValueTask DisposeAsync()
     {

@@ -146,6 +146,9 @@
     <KeyBinding Gesture="PageUp" Command="{Binding SelectedDocument.PreviousPageCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Home" Command="{Binding SelectedDocument.FirstPageCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+End" Command="{Binding SelectedDocument.LastPageCommand, FallbackValue={x:Null}}" />
+    <!-- Home / End alone too (a text box keeps them for its own text). -->
+    <KeyBinding Gesture="Home" Command="{Binding SelectedDocument.FirstPageCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="End" Command="{Binding SelectedDocument.LastPageCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+OemPlus" Command="{Binding SelectedDocument.ZoomInCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Add" Command="{Binding SelectedDocument.ZoomInCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+OemMinus" Command="{Binding SelectedDocument.ZoomOutCommand, FallbackValue={x:Null}}" />
@@ -157,8 +160,45 @@
     <KeyBinding Gesture="Shift+F3" Command="{Binding SelectedDocument.FindPreviousCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="F5" Command="{Binding SelectedDocument.PresentationCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+A" Command="{Binding SelectedDocument.ToggleAssistantCommand, FallbackValue={x:Null}}" />
+    <!-- Every ribbon command has a shortcut (shown in its hover hint). -->
+    <KeyBinding Gesture="Ctrl+Shift+T" Command="{Binding SelectedDocument.UseSelectToolCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Shift+H" Command="{Binding SelectedDocument.UseHandToolCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+E" Command="{Binding SelectedDocument.UseEditToolCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Shift+OemMinus" Command="{Binding SelectedDocument.RotateLeftCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Shift+OemPlus" Command="{Binding SelectedDocument.RotateRightCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Shift+D" Command="{Binding SelectedDocument.DeleteCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Shift+Up" Command="{Binding SelectedDocument.MoveUpCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Shift+Down" Command="{Binding SelectedDocument.MoveDownCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+D" Command="{Binding SelectedDocument.DuplicateCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Shift+I" Command="{Binding SelectedDocument.InsertCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Shift+E" Command="{Binding SelectedDocument.ExtractCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Shift+X" Command="{Binding SelectedDocument.SplitCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Shift+R" Command="{Binding SelectedDocument.CompressCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Shift+N" Command="{Binding SelectedDocument.EnhanceScanCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Shift+D1" Command="{Binding SelectedDocument.ConvertToWordCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Shift+D2" Command="{Binding SelectedDocument.ConvertToPowerPointCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Shift+D3" Command="{Binding SelectedDocument.ConvertToExcelCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Shift+D4" Command="{Binding SelectedDocument.ConvertToImagesCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Shift+D5" Command="{Binding SelectedDocument.ExtractTextCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Shift+P" Command="{Binding SelectedDocument.PasswordSecurityCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Shift+U" Command="{Binding SelectedDocument.RemovePasswordCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Shift+W" Command="{Binding SelectedDocument.WatermarkCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Shift+Q" Command="{Binding SelectedDocument.RemoveWatermarkCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Shift+L" Command="{Binding SelectedDocument.RestrictCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Shift+B" Command="{Binding SelectedDocument.RemoveRestrictionCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="F4" Command="{Binding SelectedDocument.ToggleThumbnailsCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Shift+OemComma" Command="{Binding SelectedDocument.SmallerThumbnailsCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Shift+OemPeriod" Command="{Binding SelectedDocument.LargerThumbnailsCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Shift+M" Command="{Binding MergeCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+K" Command="{Binding AssistantSettingsCommand}" />
+    <KeyBinding Gesture="F1" Command="{Binding AboutCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+D6" Command="{Binding CreatePdfCommand}" CommandParameter="word" />
+    <KeyBinding Gesture="Ctrl+Shift+D7" Command="{Binding CreatePdfCommand}" CommandParameter="powerpoint" />
+    <KeyBinding Gesture="Ctrl+Shift+D8" Command="{Binding CreatePdfCommand}" CommandParameter="excel" />
+    <KeyBinding Gesture="Ctrl+Shift+D9" Command="{Binding CreatePdfCommand}" CommandParameter="images" />
   </Window.KeyBindings>
 
+  <Panel>
   <DockPanel>
     <!-- One row on top: logo, File and Help, the ribbon tabs and the button that hides or shows the ribbon. -->
     <Border DockPanel.Dock="Top" Background="{DynamicResource ChromeBrush}">
@@ -190,7 +230,8 @@
           </MenuItem>
           <MenuItem Header="{x:Static res:Strings.MenuHelp}">
             <MenuItem Header="{x:Static res:Strings.CheckForUpdates}" Command="{Binding CheckForUpdatesCommand}" />
-            <MenuItem Header="{x:Static res:Strings.About}" Command="{Binding AboutCommand}" />
+            <MenuItem Header="{x:Static res:Strings.ReportProblem}" Command="{Binding ReportProblemCommand}" />
+            <MenuItem Header="{x:Static res:Strings.About}" Command="{Binding AboutCommand}" InputGesture="F1" />
           </MenuItem>
         </Menu>
         <Border DockPanel.Dock="Left" Width="1" Height="18" Margin="6,0,8,0" Background="{DynamicResource HairlineBrush}" VerticalAlignment="Center" />
@@ -231,10 +272,10 @@
                 <v:IconLabel Icon="{x:Static v:Icons.Create}" Text="{x:Static res:Strings.CreatePdf}" Orientation="Vertical" />
                 <DropDownButton.Flyout>
                   <MenuFlyout>
-                    <MenuItem Header="{x:Static res:Strings.FromWord}" Command="{Binding CreatePdfCommand}" CommandParameter="word" />
-                    <MenuItem Header="{x:Static res:Strings.FromPowerPoint}" Command="{Binding CreatePdfCommand}" CommandParameter="powerpoint" />
-                    <MenuItem Header="{x:Static res:Strings.FromExcel}" Command="{Binding CreatePdfCommand}" CommandParameter="excel" />
-                    <MenuItem Header="{x:Static res:Strings.FromImages}" Command="{Binding CreatePdfCommand}" CommandParameter="images"
+                    <MenuItem Header="{x:Static res:Strings.FromWord}" Command="{Binding CreatePdfCommand}" CommandParameter="word" InputGesture="Ctrl+Shift+D6" />
+                    <MenuItem Header="{x:Static res:Strings.FromPowerPoint}" Command="{Binding CreatePdfCommand}" CommandParameter="powerpoint" InputGesture="Ctrl+Shift+D7" />
+                    <MenuItem Header="{x:Static res:Strings.FromExcel}" Command="{Binding CreatePdfCommand}" CommandParameter="excel" InputGesture="Ctrl+Shift+D8" />
+                    <MenuItem Header="{x:Static res:Strings.FromImages}" Command="{Binding CreatePdfCommand}" CommandParameter="images" InputGesture="Ctrl+Shift+D9"
                               ToolTip.Tip="{x:Static res:Strings.FromImagesTip}" />
                   </MenuFlyout>
                 </DropDownButton.Flyout>
@@ -269,13 +310,13 @@
           <Border Classes="rgroup">
               <StackPanel Classes="buttons" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
                     IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
-              <ToggleButton Classes="rb" IsChecked="{Binding IsSelectTool}">
+              <ToggleButton Classes="rb" IsChecked="{Binding IsSelectTool}" v:Hint.Keys="Ctrl+Shift+T">
                 <v:IconLabel Icon="{x:Static v:Icons.SelectText}" Text="{x:Static res:Strings.SelectText}" Orientation="Vertical" />
               </ToggleButton>
-              <ToggleButton Classes="rb" IsChecked="{Binding IsHandTool}" ToolTip.Tip="{x:Static res:Strings.HandTip}">
+              <ToggleButton Classes="rb" IsChecked="{Binding IsHandTool}" v:Hint.Keys="Ctrl+Shift+H" ToolTip.Tip="{x:Static res:Strings.HandTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.Hand}" Text="{x:Static res:Strings.Hand}" Orientation="Vertical" />
               </ToggleButton>
-              <ToggleButton Classes="rb" IsChecked="{Binding IsEditTool}" ToolTip.Tip="{x:Static res:Strings.EditTextTip}">
+              <ToggleButton Classes="rb" IsChecked="{Binding IsEditTool}" v:Hint.Keys="Ctrl+E" ToolTip.Tip="{x:Static res:Strings.EditTextTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.EditText}" Text="{x:Static res:Strings.EditText}" Orientation="Vertical" />
               </ToggleButton>
               <Button Classes="rb" Command="{Binding CopyTextCommand}" v:Hint.Keys="Ctrl+C">
@@ -297,7 +338,7 @@
                       IsEnabled="{Binding HasDocument}" v:Hint.Keys="Ctrl+Shift+A" ToolTip.Tip="{x:Static res:Strings.AiAssistantTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.Assistant}" Text="{x:Static res:Strings.AiAssistant}" Orientation="Vertical" />
               </Button>
-              <Button x:Name="AssistantSettingsButton" Classes="rb" Command="{Binding AssistantSettingsCommand}" ToolTip.Tip="{x:Static res:Strings.AiSettingsTip}">
+              <Button x:Name="AssistantSettingsButton" Classes="rb" Command="{Binding AssistantSettingsCommand}" v:Hint.Keys="Ctrl+Shift+K" ToolTip.Tip="{x:Static res:Strings.AiSettingsTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.Key}" Text="{x:Static res:Strings.AiSettings}" Orientation="Vertical" />
               </Button>
               </StackPanel>
@@ -341,22 +382,22 @@
           <Border Classes="rgroup">
               <StackPanel Classes="buttons" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
                     IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
-              <Button Classes="rb" Command="{Binding RotateLeftCommand}" ToolTip.Tip="{x:Static res:Strings.RotateLeftTip}">
+              <Button Classes="rb" Command="{Binding RotateLeftCommand}" v:Hint.Keys="Ctrl+Shift+OemMinus" ToolTip.Tip="{x:Static res:Strings.RotateLeftTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.RotateLeft}" Text="{x:Static res:Strings.RotateLeft}" Orientation="Vertical" />
               </Button>
-              <Button Classes="rb" Command="{Binding RotateRightCommand}" ToolTip.Tip="{x:Static res:Strings.RotateRightTip}">
+              <Button Classes="rb" Command="{Binding RotateRightCommand}" v:Hint.Keys="Ctrl+Shift+OemPlus" ToolTip.Tip="{x:Static res:Strings.RotateRightTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.RotateRight}" Text="{x:Static res:Strings.RotateRight}" Orientation="Vertical" />
               </Button>
-              <Button Classes="rb" Command="{Binding DeleteCommand}">
+              <Button Classes="rb" Command="{Binding DeleteCommand}" v:Hint.Keys="Ctrl+Shift+D">
                 <v:IconLabel Icon="{x:Static v:Icons.Delete}" Text="{x:Static res:Strings.DeletePage}" Orientation="Vertical" />
               </Button>
-              <Button Classes="rb" Command="{Binding MoveUpCommand}">
+              <Button Classes="rb" Command="{Binding MoveUpCommand}" v:Hint.Keys="Ctrl+Shift+Up">
                 <v:IconLabel Icon="{x:Static v:Icons.MoveUp}" Text="{x:Static res:Strings.MoveUp}" Orientation="Vertical" />
               </Button>
-              <Button Classes="rb" Command="{Binding MoveDownCommand}">
+              <Button Classes="rb" Command="{Binding MoveDownCommand}" v:Hint.Keys="Ctrl+Shift+Down">
                 <v:IconLabel Icon="{x:Static v:Icons.MoveDown}" Text="{x:Static res:Strings.MoveDown}" Orientation="Vertical" />
               </Button>
-              <Button Classes="rb" Command="{Binding DuplicateCommand}">
+              <Button Classes="rb" Command="{Binding DuplicateCommand}" v:Hint.Keys="Ctrl+D">
                 <v:IconLabel Icon="{x:Static v:Icons.Duplicate}" Text="{x:Static res:Strings.DuplicatePage}" Orientation="Vertical" />
               </Button>
               </StackPanel>
@@ -364,26 +405,26 @@
           <Border Classes="rgroup">
               <StackPanel Classes="buttons" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
                     IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
-              <Button Classes="rb" Command="{Binding InsertCommand}">
+              <Button Classes="rb" Command="{Binding InsertCommand}" v:Hint.Keys="Ctrl+Shift+I">
                 <v:IconLabel Icon="{x:Static v:Icons.Insert}" Text="{x:Static res:Strings.InsertPdf}" Orientation="Vertical" />
               </Button>
-              <Button Classes="rb" Command="{Binding ExtractCommand}">
+              <Button Classes="rb" Command="{Binding ExtractCommand}" v:Hint.Keys="Ctrl+Shift+E">
                 <v:IconLabel Icon="{x:Static v:Icons.Extract}" Text="{x:Static res:Strings.Extract}" Orientation="Vertical" />
               </Button>
-              <Button Classes="rb" Command="{Binding SplitCommand}">
+              <Button Classes="rb" Command="{Binding SplitCommand}" v:Hint.Keys="Ctrl+Shift+X">
                 <v:IconLabel Icon="{x:Static v:Icons.Split}" Text="{x:Static res:Strings.SplitPdf}" Orientation="Vertical" />
               </Button>
-              <Button Classes="rb" Command="{Binding CompressCommand}" ToolTip.Tip="{x:Static res:Strings.CompressTip}">
+              <Button Classes="rb" Command="{Binding CompressCommand}" v:Hint.Keys="Ctrl+Shift+R" ToolTip.Tip="{x:Static res:Strings.CompressTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.Compress}" Text="{x:Static res:Strings.CompressPdf}" Orientation="Vertical" />
               </Button>
-              <Button x:Name="EnhanceScanButton" Classes="rb" Command="{Binding EnhanceScanCommand}" ToolTip.Tip="{x:Static res:Strings.EnhanceScanTip}">
+              <Button x:Name="EnhanceScanButton" Classes="rb" Command="{Binding EnhanceScanCommand}" v:Hint.Keys="Ctrl+Shift+N" ToolTip.Tip="{x:Static res:Strings.EnhanceScanTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.EnhanceScan}" Text="{x:Static res:Strings.EnhanceScan}" Orientation="Vertical" />
               </Button>
               </StackPanel>
           </Border>
           <Border Classes="rgroup">
               <StackPanel Classes="buttons">
-              <Button Classes="rb" Command="{Binding MergeCommand}" ToolTip.Tip="{x:Static res:Strings.CombineTip}">
+              <Button Classes="rb" Command="{Binding MergeCommand}" v:Hint.Keys="Ctrl+Shift+M" ToolTip.Tip="{x:Static res:Strings.CombineTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.Combine}" Text="{x:Static res:Strings.CombineFiles}" Orientation="Vertical" />
               </Button>
               </StackPanel>
@@ -395,19 +436,19 @@
           <Border Classes="rgroup">
               <StackPanel Classes="buttons" x:Name="ConvertPanel" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
                     IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
-              <Button Classes="rb" Command="{Binding ConvertToWordCommand}" ToolTip.Tip="{x:Static res:Strings.ConvertToWordTip}">
+              <Button Classes="rb" Command="{Binding ConvertToWordCommand}" v:Hint.Keys="Ctrl+Shift+D1" ToolTip.Tip="{x:Static res:Strings.ConvertToWordTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.Word}" Text="{x:Static res:Strings.ConvertToWord}" Orientation="Vertical" IconBrush="#2B579A" />
               </Button>
-              <Button Classes="rb" Command="{Binding ConvertToPowerPointCommand}" ToolTip.Tip="{x:Static res:Strings.ConvertToPowerPointTip}">
+              <Button Classes="rb" Command="{Binding ConvertToPowerPointCommand}" v:Hint.Keys="Ctrl+Shift+D2" ToolTip.Tip="{x:Static res:Strings.ConvertToPowerPointTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.PowerPoint}" Text="{x:Static res:Strings.ConvertToPowerPoint}" Orientation="Vertical" IconBrush="#C43E1C" />
               </Button>
-              <Button Classes="rb" Command="{Binding ConvertToExcelCommand}" ToolTip.Tip="{x:Static res:Strings.ConvertToExcelTip}">
+              <Button Classes="rb" Command="{Binding ConvertToExcelCommand}" v:Hint.Keys="Ctrl+Shift+D3" ToolTip.Tip="{x:Static res:Strings.ConvertToExcelTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.Excel}" Text="{x:Static res:Strings.ConvertToExcel}" Orientation="Vertical" IconBrush="#217346" />
               </Button>
-              <Button Classes="rb" Command="{Binding ConvertToImagesCommand}" ToolTip.Tip="{x:Static res:Strings.ConvertToImagesTip}">
+              <Button Classes="rb" Command="{Binding ConvertToImagesCommand}" v:Hint.Keys="Ctrl+Shift+D4" ToolTip.Tip="{x:Static res:Strings.ConvertToImagesTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.Images}" Text="{x:Static res:Strings.ConvertToImages}" Orientation="Vertical" />
               </Button>
-              <Button x:Name="ExtractTextButton" Classes="rb" Command="{Binding ExtractTextCommand}" ToolTip.Tip="{x:Static res:Strings.ExtractTextTip}">
+              <Button x:Name="ExtractTextButton" Classes="rb" Command="{Binding ExtractTextCommand}" v:Hint.Keys="Ctrl+Shift+D5" ToolTip.Tip="{x:Static res:Strings.ExtractTextTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.ExtractText}" Text="{x:Static res:Strings.ExtractText}" Orientation="Vertical" />
               </Button>
               </StackPanel>
@@ -415,16 +456,16 @@
           <!-- Office documents and images to PDF (0.28): no open document needed. -->
           <Border Classes="rgroup">
               <StackPanel Classes="buttons" x:Name="CreateFromPanel">
-              <Button Classes="rb" Command="{Binding CreatePdfCommand}" CommandParameter="word" ToolTip.Tip="{x:Static res:Strings.WordToPdfTip}">
+              <Button Classes="rb" Command="{Binding CreatePdfCommand}" CommandParameter="word" v:Hint.Keys="Ctrl+Shift+D6" ToolTip.Tip="{x:Static res:Strings.WordToPdfTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.Word}" Text="{x:Static res:Strings.FromWord}" Orientation="Vertical" IconBrush="#2B579A" />
               </Button>
-              <Button Classes="rb" Command="{Binding CreatePdfCommand}" CommandParameter="powerpoint" ToolTip.Tip="{x:Static res:Strings.PowerPointToPdfTip}">
+              <Button Classes="rb" Command="{Binding CreatePdfCommand}" CommandParameter="powerpoint" v:Hint.Keys="Ctrl+Shift+D7" ToolTip.Tip="{x:Static res:Strings.PowerPointToPdfTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.PowerPoint}" Text="{x:Static res:Strings.FromPowerPoint}" Orientation="Vertical" IconBrush="#C43E1C" />
               </Button>
-              <Button Classes="rb" Command="{Binding CreatePdfCommand}" CommandParameter="excel" ToolTip.Tip="{x:Static res:Strings.ExcelToPdfTip}">
+              <Button Classes="rb" Command="{Binding CreatePdfCommand}" CommandParameter="excel" v:Hint.Keys="Ctrl+Shift+D8" ToolTip.Tip="{x:Static res:Strings.ExcelToPdfTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.Excel}" Text="{x:Static res:Strings.FromExcel}" Orientation="Vertical" IconBrush="#217346" />
               </Button>
-              <Button Classes="rb" Command="{Binding CreatePdfCommand}" CommandParameter="images" ToolTip.Tip="{x:Static res:Strings.ImagesToPdfTip}">
+              <Button Classes="rb" Command="{Binding CreatePdfCommand}" CommandParameter="images" v:Hint.Keys="Ctrl+Shift+D9" ToolTip.Tip="{x:Static res:Strings.ImagesToPdfTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.Images}" Text="{x:Static res:Strings.FromImages}" Orientation="Vertical" />
               </Button>
               </StackPanel>
@@ -436,21 +477,33 @@
           <Border Classes="rgroup">
               <StackPanel Classes="buttons" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
                     IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
-              <Button Classes="rb" Command="{Binding PasswordSecurityCommand}" ToolTip.Tip="{x:Static res:Strings.PasswordSecurityTip}">
+              <Button Classes="rb" Command="{Binding PasswordSecurityCommand}" v:Hint.Keys="Ctrl+Shift+P" ToolTip.Tip="{x:Static res:Strings.PasswordSecurityTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.Lock}" Text="{x:Static res:Strings.PasswordSecurity}" Orientation="Vertical" />
               </Button>
-              <Button Classes="rb" Command="{Binding RemovePasswordCommand}">
+              <Button Classes="rb" Command="{Binding RemovePasswordCommand}" v:Hint.Keys="Ctrl+Shift+U">
                 <v:IconLabel Icon="{x:Static v:Icons.Unlock}" Text="{x:Static res:Strings.RemovePassword}" Orientation="Vertical" />
+              </Button>
+              </StackPanel>
+          </Border>
+          <!-- Copy & print restriction: the file opens for anyone, but may not be copied or printed. -->
+          <Border Classes="rgroup">
+              <StackPanel Classes="buttons" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
+                    IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
+              <Button x:Name="RestrictButton" Classes="rb" Command="{Binding RestrictCommand}" v:Hint.Keys="Ctrl+Shift+L" ToolTip.Tip="{x:Static res:Strings.RestrictCopyPrintTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.ShieldLock}" Text="{x:Static res:Strings.RestrictCopyPrint}" Orientation="Vertical" />
+              </Button>
+              <Button x:Name="RemoveRestrictionButton" Classes="rb" Command="{Binding RemoveRestrictionCommand}" v:Hint.Keys="Ctrl+Shift+B">
+                <v:IconLabel Icon="{x:Static v:Icons.ShieldOff}" Text="{x:Static res:Strings.RemoveRestriction}" Orientation="Vertical" />
               </Button>
               </StackPanel>
           </Border>
           <Border Classes="rgroup">
               <StackPanel Classes="buttons" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
                     IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
-              <Button Classes="rb" Command="{Binding WatermarkCommand}" ToolTip.Tip="{x:Static res:Strings.WatermarkTip}">
+              <Button Classes="rb" Command="{Binding WatermarkCommand}" v:Hint.Keys="Ctrl+Shift+W" ToolTip.Tip="{x:Static res:Strings.WatermarkTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.Watermark}" Text="{x:Static res:Strings.AddWatermark}" Orientation="Vertical" />
               </Button>
-              <Button Classes="rb" Command="{Binding RemoveWatermarkCommand}">
+              <Button Classes="rb" Command="{Binding RemoveWatermarkCommand}" v:Hint.Keys="Ctrl+Shift+Q">
                 <v:IconLabel Icon="{x:Static v:Icons.RemoveWatermark}" Text="{x:Static res:Strings.RemoveWatermark}" Orientation="Vertical" />
               </Button>
               </StackPanel>
@@ -485,13 +538,13 @@
           <Border Classes="rgroup">
               <StackPanel Classes="buttons" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
                     IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
-              <ToggleButton Classes="rb" IsChecked="{Binding ThumbnailsVisible}">
+              <ToggleButton Classes="rb" IsChecked="{Binding ThumbnailsVisible}" v:Hint.Keys="F4">
                 <v:IconLabel Icon="{x:Static v:Icons.Thumbnails}" Text="{x:Static res:Strings.Thumbnails}" Orientation="Vertical" />
               </ToggleButton>
-              <Button Classes="rb" Command="{Binding SmallerThumbnailsCommand}">
+              <Button Classes="rb" Command="{Binding SmallerThumbnailsCommand}" v:Hint.Keys="Ctrl+Shift+OemComma">
                 <v:IconLabel Icon="{x:Static v:Icons.Smaller}" Text="{x:Static res:Strings.SmallerThumbnails}" Orientation="Vertical" />
               </Button>
-              <Button Classes="rb" Command="{Binding LargerThumbnailsCommand}">
+              <Button Classes="rb" Command="{Binding LargerThumbnailsCommand}" v:Hint.Keys="Ctrl+Shift+OemPeriod">
                 <v:IconLabel Icon="{x:Static v:Icons.Larger}" Text="{x:Static res:Strings.LargerThumbnails}" Orientation="Vertical" />
               </Button>
               </StackPanel>
@@ -631,7 +684,7 @@
                       </StackPanel>
                     </DockPanel>
                   </Button>
-                  <Button Classes="action" Command="{Binding MergeCommand}" ToolTip.Tip="{x:Static res:Strings.CombineTip}">
+                  <Button Classes="action" Command="{Binding MergeCommand}" v:Hint.Keys="Ctrl+Shift+M" ToolTip.Tip="{x:Static res:Strings.CombineTip}">
                     <DockPanel>
                       <Border Classes="tile" DockPanel.Dock="Left" Margin="0,0,14,0">
                         <v:IconLabel Icon="{x:Static v:Icons.Combine}" IconSize="20" />
@@ -729,4 +782,13 @@
       </Grid>
     </Panel>
   </DockPanel>
+  <!-- Shown while files are dragged over the window: anywhere in it opens them. -->
+  <Border x:Name="DropHint" IsVisible="False" IsHitTestVisible="False" Margin="10" CornerRadius="10"
+          Background="#30C62828" BorderBrush="{StaticResource BrandRedBrush}" BorderThickness="2">
+    <Border HorizontalAlignment="Center" VerticalAlignment="Center" Padding="22,14" CornerRadius="8"
+            Background="{DynamicResource ChromeBrush}" BoxShadow="0 4 18 0 #40000000">
+      <v:IconLabel Icon="{x:Static v:Icons.Open}" Text="{x:Static res:Strings.DropToOpen}" IconSize="22" TextElement.FontSize="15" Spacing="10" Orientation="Horizontal" />
+    </Border>
+  </Border>
+  </Panel>
 </Window>

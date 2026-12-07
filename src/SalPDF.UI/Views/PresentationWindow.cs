@@ -10,6 +10,7 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using SalPDF.Core.Viewing;
 using SalPDF.Engine;
+using SalPDF.UI.Resources;
 using SalPDF.UI.Services;
 using SalPDF.UI.ViewModels;
 
@@ -18,7 +19,8 @@ namespace SalPDF.UI.Views;
 /// <summary>
 /// Full-screen presentation (0.28 Presentation): one page at a time fitted to the screen. Next: →, ↓, Page Down,
 /// Space, click or wheel; previous: ←, ↑, Page Up; Home/End; Ctrl+wheel or Ctrl +/− zooms; a zoomed-in page is dragged
-/// with the left button like the Hand tool; Esc ends.
+/// with the left button like the Hand tool; Esc ends. A right click opens a menu (like PowerPoint's) whose Laser pointer
+/// (Ctrl+L) turns the mouse into a red dot for pointing at the page; Arrow (Ctrl+A) or Esc turns it back.
 /// </summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1001", Justification = "The render token source is cancelled and disposed when the window closes.")]
 internal sealed class PresentationWindow : Window
@@ -26,6 +28,12 @@ internal sealed class PresentationWindow : Window
     private readonly DocumentViewModel _document;
     private readonly Image _image = new() { Stretch = Stretch.Uniform };
     private readonly ScrollViewer _scroller;
+    private readonly Canvas _overlay = new() { IsHitTestVisible = false };
+    private readonly Border _laser;
+    private readonly ContextMenu _menu;
+    private readonly MenuItem _laserItem;
+    private readonly MenuItem _arrowItem;
+    private bool _laserOn;
     private int _index;
     private double _zoom = 1;
     private CancellationTokenSource? _render;
@@ -44,7 +52,34 @@ internal sealed class PresentationWindow : Window
             VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Hidden,
             Content = new Panel { Children = { _image }, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
         };
-        Content = _scroller;
+        // The laser dot: red with a soft glow, drawn above the page and centred on the pointer.
+        _laser = new Border
+        {
+            Width = LaserSize,
+            Height = LaserSize,
+            CornerRadius = new CornerRadius(LaserSize / 2),
+            Background = new RadialGradientBrush
+            {
+                GradientStops = { new GradientStop(Color.FromRgb(255, 140, 140), 0), new GradientStop(Color.FromRgb(240, 20, 20), 0.55), new GradientStop(Color.FromRgb(200, 0, 0), 1) },
+            },
+            BoxShadow = BoxShadows.Parse("0 0 10 3 #B0FF2020"),
+            IsVisible = false,
+        };
+        _overlay.Children.Add(_laser);
+        Content = new Panel { Children = { _scroller, _overlay } };
+        _laserItem = new MenuItem { Header = Strings.LaserPointer, ToggleType = MenuItemToggleType.Radio, GroupName = "pointer", InputGesture = new KeyGesture(Key.L, KeyModifiers.Control) };
+        _laserItem.Click += (_, _) => SetLaser(true);
+        _arrowItem = new MenuItem { Header = Strings.ArrowPointer, ToggleType = MenuItemToggleType.Radio, GroupName = "pointer", IsChecked = true, InputGesture = new KeyGesture(Key.A, KeyModifiers.Control) };
+        _arrowItem.Click += (_, _) => SetLaser(false);
+        var next = new MenuItem { Header = Strings.NextPage, InputGesture = new KeyGesture(Key.Right) };
+        next.Click += (_, _) => Go(1);
+        var previous = new MenuItem { Header = Strings.PreviousPage, InputGesture = new KeyGesture(Key.Left) };
+        previous.Click += (_, _) => Go(-1);
+        var end = new MenuItem { Header = Strings.EndShow, InputGesture = new KeyGesture(Key.Escape) };
+        end.Click += (_, _) => Close();
+        _menu = new ContextMenu { Items = { next, previous, new Separator(), _laserItem, _arrowItem, new Separator(), end } };
+        _menu.Closed += (_, _) => Focus();
+        PointerExited += (_, _) => _laser.IsVisible = false;
         Focusable = true;
         Opened += (_, _) =>
         {
@@ -75,6 +110,33 @@ internal sealed class PresentationWindow : Window
 
     internal double Zoom => _zoom;
 
+    /// <summary>Whether the mouse is the laser pointer, and where its dot is; for tests.</summary>
+    internal bool IsLaser => _laserOn;
+
+    internal Border LaserDot => _laser;
+
+    internal ContextMenu Menu => _menu;
+
+    /// <summary>Diameter of the laser dot (device-independent pixels).</summary>
+    internal const double LaserSize = 18;
+
+    /// <summary>Switches between the laser pointer (the system cursor hidden, a red dot in its place) and the arrow.</summary>
+    internal void SetLaser(bool on)
+    {
+        _laserOn = on;
+        _laserItem.IsChecked = on;
+        _arrowItem.IsChecked = !on;
+        if (!on) _laser.IsVisible = false;
+        UpdateCursor();
+    }
+
+    private void MoveLaser(Point at)
+    {
+        Canvas.SetLeft(_laser, at.X - LaserSize / 2);
+        Canvas.SetTop(_laser, at.Y - LaserSize / 2);
+        _laser.IsVisible = true;
+    }
+
     /// <summary>Where the zoomed-in page is scrolled to; for tests.</summary>
     internal Vector Offset => _scroller.Offset;
 
@@ -90,7 +152,8 @@ internal sealed class PresentationWindow : Window
         var point = e.GetCurrentPoint(this);
         if (point.Properties.IsRightButtonPressed)
         {
-            Go(-1);
+            // Like PowerPoint: the right button opens the menu (pages, laser pointer, end show).
+            _menu.Open(this);
             e.Handled = true;
         }
         else if (point.Properties.IsLeftButtonPressed)
@@ -105,11 +168,12 @@ internal sealed class PresentationWindow : Window
 
     private void OnMoved(object? sender, PointerEventArgs e)
     {
+        if (_laserOn) MoveLaser(e.GetPosition(this));
         if (_pressAt is not { } start || !CanPan) return;
         var delta = e.GetPosition(this) - start;
         if (!_dragging && Math.Abs(delta.X) < DragThreshold && Math.Abs(delta.Y) < DragThreshold) return;
         _dragging = true;
-        Cursor = new Cursor(StandardCursorType.SizeAll);
+        if (!_laserOn) Cursor = new Cursor(StandardCursorType.SizeAll);
         PanTo(_pressOffset - delta);
         e.Handled = true;
     }
@@ -137,14 +201,20 @@ internal sealed class PresentationWindow : Window
     }
 
     /// <summary>A hand over a page that can be dragged, the arrow otherwise.</summary>
-    private void UpdateCursor() => Cursor = _zoom > 1 ? new Cursor(StandardCursorType.Hand) : Cursor.Default;
+    /// <summary>The laser pointer hides it (the red dot takes its place).</summary>
+    private void UpdateCursor() =>
+        Cursor = _laserOn ? new Cursor(StandardCursorType.None) : _zoom > 1 ? new Cursor(StandardCursorType.Hand) : Cursor.Default;
 
     private void OnKey(object? sender, KeyEventArgs e)
     {
         var control = e.KeyModifiers.HasFlag(KeyModifiers.Control);
         switch (e.Key)
         {
+            // Esc first puts the arrow back, as in PowerPoint; then it ends the show.
+            case Key.Escape when _laserOn: SetLaser(false); break;
             case Key.Escape: Close(); break;
+            case Key.L when control: SetLaser(!_laserOn); break;
+            case Key.A when control: SetLaser(false); break;
             case Key.Right or Key.Down or Key.PageDown or Key.Space or Key.Enter: Go(1); break;
             case Key.Left or Key.Up or Key.PageUp or Key.Back: Go(-1); break;
             case Key.Home: Go(-_index); break;

@@ -37,14 +37,14 @@ public abstract partial class DialogViewModel : ObservableObject
     }
 }
 
-/// <summary>Asks for the password of an encrypted file before opening it.</summary>
-public sealed partial class OpenPasswordDialogViewModel(string fileName, bool retry) : DialogViewModel
+/// <summary>Asks for the password of an encrypted file before opening it (or, with <paramref name="prompt"/>, another password of it).</summary>
+public sealed partial class OpenPasswordDialogViewModel(string fileName, bool retry, string? prompt = null, string? title = null) : DialogViewModel
 {
-    public override string Title => Strings.PasswordTitle;
+    public override string Title => title ?? Strings.PasswordTitle;
 
     public override string AcceptText => Strings.Unlock;
 
-    public string Prompt { get; } = string.Format(CultureInfo.CurrentCulture, retry ? Strings.PasswordWrongFile : Strings.PasswordPromptFile, fileName);
+    public string Prompt { get; } = prompt ?? string.Format(CultureInfo.CurrentCulture, retry ? Strings.PasswordWrongFile : Strings.PasswordPromptFile, fileName);
 
     [ObservableProperty]
     public partial string Password { get; set; } = "";
@@ -54,12 +54,35 @@ public sealed partial class OpenPasswordDialogViewModel(string fileName, bool re
     partial void OnPasswordChanged(string value) => Revalidate();
 }
 
-/// <summary>Sets the AES-256 open password applied when saving (0.28 Password Security).</summary>
-public sealed partial class PasswordSecurityDialogViewModel : DialogViewModel
+/// <summary>
+/// Sets the AES-256 open password applied when saving (0.28 Password Security), or, with <c>restriction</c>, what the
+/// saved file forbids (copying, printing) and the permissions password that lifts it.
+/// </summary>
+public sealed partial class PasswordSecurityDialogViewModel(bool restriction = false) : DialogViewModel
 {
-    public override string Title => Strings.PasswordSecurity;
+    public override string Title => IsRestriction ? Strings.RestrictTitle : Strings.PasswordSecurity;
 
-    public string Explanation { get; } = string.Format(CultureInfo.CurrentCulture, Strings.PasswordSecurityExplanation, PasswordPolicy.MinimumLength);
+    public bool IsRestriction { get; } = restriction;
+
+    public string Explanation { get; } = string.Format(CultureInfo.CurrentCulture,
+        restriction ? Strings.RestrictExplanation : Strings.PasswordSecurityExplanation, PasswordPolicy.MinimumLength);
+
+    public string PasswordLabel => IsRestriction ? Strings.PermissionsPassword : Strings.NewPassword;
+
+    [ObservableProperty]
+    public partial bool ForbidCopy { get; set; } = true;
+
+    [ObservableProperty]
+    public partial bool ForbidPrint { get; set; } = true;
+
+    /// <summary>What the saved file still allows: everything the boxes do not forbid.</summary>
+    public PdfPermissions Allowed => PdfPermissions.All
+        & ~(ForbidCopy ? PdfPermissions.Copy : PdfPermissions.None)
+        & ~(ForbidPrint ? PdfPermissions.Print : PdfPermissions.None);
+
+    partial void OnForbidCopyChanged(bool value) => Revalidate();
+
+    partial void OnForbidPrintChanged(bool value) => Revalidate();
 
     [ObservableProperty]
     public partial string Password { get; set; } = "";
@@ -67,7 +90,7 @@ public sealed partial class PasswordSecurityDialogViewModel : DialogViewModel
     [ObservableProperty]
     public partial string Confirmation { get; set; } = "";
 
-    public override string? Problem => PasswordPolicy.Check(Password) switch
+    public override string? Problem => IsRestriction && !ForbidCopy && !ForbidPrint ? Strings.RestrictChooseOne : PasswordPolicy.Check(Password) switch
     {
         PasswordProblem.None when Password != Confirmation => Confirmation.Length == 0 ? "" : Strings.PasswordMismatch,
         PasswordProblem.None => null,
@@ -904,4 +927,35 @@ public sealed partial class EnhanceScanDialogViewModel : DialogViewModel, IDispo
         Resolution?.Value ?? 300);
 
     public override string? Problem => Pages.Problem;
+}
+
+/// <summary>
+/// Sends an error report by email, only with the user's consent: they see the whole report (system, log of the last days
+/// without file names or folders, no document content) and may change it before SalPDF saves it as a zip and opens their
+/// email program (<see cref="ErrorReport"/>).
+/// </summary>
+public sealed partial class ErrorReportDialogViewModel(string preview, bool afterCrash = false) : DialogViewModel
+{
+    public override string Title => Strings.ReportTitle;
+
+    public override string AcceptText => Strings.ReportCreate;
+
+    public string Explanation { get; } = string.Format(CultureInfo.CurrentCulture,
+        afterCrash ? Strings.ReportExplanationCrash : Strings.ReportExplanation, ErrorReport.Address);
+
+    /// <summary>What the user writes about what happened (optional).</summary>
+    [ObservableProperty]
+    public partial string Description { get; set; } = "";
+
+    /// <summary>The report as it will be sent; the user may remove anything from it.</summary>
+    [ObservableProperty]
+    public partial string Preview { get; set; } = preview;
+
+    /// <summary>The explicit consent; nothing is saved or sent without it.</summary>
+    [ObservableProperty]
+    public partial bool Agree { get; set; }
+
+    public override string? Problem => Agree ? null : "";
+
+    partial void OnAgreeChanged(bool value) => Revalidate();
 }

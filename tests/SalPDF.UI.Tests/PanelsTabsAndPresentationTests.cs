@@ -216,6 +216,93 @@ public sealed class PanelsTabsAndPresentationTests
     }
 
     [AvaloniaFact]
+    public async Task Presentation_RightClickMenu_TurnsTheMouseIntoARedLaserDot()
+    {
+        using var temp = new TempFolder();
+        var (_, viewModel) = Show(() => new FakeEngine(3));
+        await viewModel.OpenPathAsync(temp.File("slides.pdf"));
+        var document = viewModel.SelectedDocument!;
+        var show = new PresentationWindow(document) { Width = 800, Height = 600 };
+        show.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        // The right button opens the menu (it no longer turns the page back).
+        show.MouseDown(new Point(400, 300), MouseButton.Right);
+        show.MouseUp(new Point(400, 300), MouseButton.Right);
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(show.Menu.IsOpen, "the right button opens the menu");
+        Assert.Equal(0, show.PageIndex);
+        var laser = show.Menu.Items.OfType<MenuItem>().First(i => Equals(i.Header, Strings.LaserPointer));
+        laser.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
+        show.Menu.Close();
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(show.IsLaser);
+        Assert.True(laser.IsChecked);
+
+        // The dot follows the pointer, centred on it.
+        show.MouseMove(new Point(250, 120));
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(show.LaserDot.IsVisible);
+        Assert.Equal(250 - PresentationWindow.LaserSize / 2, Canvas.GetLeft(show.LaserDot));
+        Assert.Equal(120 - PresentationWindow.LaserSize / 2, Canvas.GetTop(show.LaserDot));
+        Assert.True(show.LaserDot.BoxShadow[0].Color.R > 200, "a red glow");
+
+        // A click still turns the page with the laser on.
+        show.MouseDown(new Point(250, 120), MouseButton.Left);
+        show.MouseUp(new Point(250, 120), MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(1, show.PageIndex);
+
+        // Esc puts the arrow back first, then ends the show; Ctrl+L switches the laser on and off.
+        show.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(show.IsLaser);
+        Assert.False(show.LaserDot.IsVisible);
+        Assert.True(show.IsVisible);
+        show.KeyPressQwerty(PhysicalKey.L, RawInputModifiers.Control);
+        Assert.True(show.IsLaser);
+        show.KeyPressQwerty(PhysicalKey.A, RawInputModifiers.Control);
+        Assert.False(show.IsLaser);
+        show.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(show.IsVisible);
+        await viewModel.DisposeAsync();
+    }
+
+    [AvaloniaFact]
+    public async Task DroppedFiles_OpenAsTabs_FromAnywhereInTheWindow()
+    {
+        using var temp = new TempFolder();
+        var (window, viewModel) = Show(() => new FakeEngine(2));
+        Dispatcher.UIThread.RunJobs();
+        var files = new Avalonia.Input.DataTransfer();
+        files.Add(await DroppedFile(window, temp.File("a.pdf")));
+        files.Add(await DroppedFile(window, temp.File("notes.txt", "x")));
+        // Over the welcome page: the hint shows, and the drop opens the PDF.
+        var at = new Point(500, 400);
+        window.DragDrop(at, Avalonia.Input.Raw.RawDragEventType.DragEnter, files, DragDropEffects.Copy);
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "DropHint").IsVisible, "the drop hint");
+        window.DragDrop(at, Avalonia.Input.Raw.RawDragEventType.Drop, files, DragDropEffects.Copy);
+        await WaitUntilAsync(() => viewModel.Documents.Count == 1, "the dropped PDF to open");
+        Assert.False(window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "DropHint").IsVisible);
+        Assert.Equal(string.Format(CultureInfo.CurrentCulture, Strings.NotAPdf, "notes.txt"), viewModel.Status);
+
+        // Over an open document too.
+        var second = new Avalonia.Input.DataTransfer();
+        second.Add(await DroppedFile(window, temp.File("b.pdf")));
+        window.DragDrop(at, Avalonia.Input.Raw.RawDragEventType.DragEnter, second, DragDropEffects.Copy);
+        window.DragDrop(at, Avalonia.Input.Raw.RawDragEventType.Drop, second, DragDropEffects.Copy);
+        await WaitUntilAsync(() => viewModel.Documents.Count == 2, "the second dropped PDF to open");
+        await viewModel.DisposeAsync();
+    }
+
+    /// <summary>A file on disk as drag-and-drop hands it over.</summary>
+    private static async Task<Avalonia.Input.DataTransferItem> DroppedFile(TopLevel top, string path) =>
+        Avalonia.Input.DataTransferItem.CreateFile(await top.StorageProvider.TryGetFileFromPathAsync(new Uri(path))
+            ?? throw new InvalidOperationException("no storage provider"));
+
+    [AvaloniaFact]
     public async Task IconButtons_ShowTheirNameAndShortcutOnHover()
     {
         var (window, viewModel) = Show(() => new FakeEngine(1));
