@@ -165,5 +165,7 @@ dotnet run --project tests/SalPDF.Benchmark -c Release -- generate-corpus       
   pintasan semua fungsi + Home/End, registrasi Windows yang memperbaiki diri (`SalPDF register`), ReadyToRun, **laporan error
   lewat email** (`ErrorReport`: hanya dengan persetujuan, isi bisa ditinjau/diedit, disaring, dikirim dari program email pengguna
   ke alamat yang disetujui pemilik). **Excel mode Tabel** (`ExcelLayout.DataTables`, `ExcelTableGrid`): satu
-  nilai per sel di grid yang disesuaikan dengan halaman, bawaan di UI; benchmark format `xlsx-table`. Program Files: menunggu keputusan pemilik soal MSI Velopack (fork WiX v7).
+  nilai per sel di grid yang disesuaikan dengan halaman, bawaan di UI; benchmark format `xlsx-table`. **Word mode Paragraf mengalir** (`WordLayout.Flowing`,
+  `Exact/Flow`: XY-cut → urutan baca, paragraf, kolom section, heading, tabel bergaris), bawaan di UI; benchmark `docx-flow`.
+  Build engine Windows lokal terblokir group policy (MSBuild menjalankan `.cmd` dari %TEMP%): installer lewat CI. Program Files: menunggu keputusan pemilik soal MSI Velopack (fork WiX v7).
   Belum: uji libsecret di Linux desktop sungguhan, uji Keychain di macOS.

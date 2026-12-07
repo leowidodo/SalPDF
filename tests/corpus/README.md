@@ -39,6 +39,9 @@ dan entri `CHANGELOG.md`.
 format lain (`docx`, `xlsx`, …) ditambahkan bersama konverternya di fase 5.
 Format `xlsx-table` adalah Excel dengan tata letak "Tabel" (`ExcelLayout.DataTables`: satu nilai per sel, satu lembar kerja
 per halaman), ditulis sebagai `output-table.xlsx`; tanpa pembanding 0.28 karena 0.28 tidak punya mode ini.
+Format `docx-flow` adalah Word dengan tata letak "Paragraf mengalir" (`WordLayout.Flowing`: paragraf sesuai urutan baca,
+kolom sebagai kolom section Word, tabel bergaris sebagai tabel Word), ditulis sebagai `output-flow.docx`; tanpa metrik layout
+(teks sengaja tidak di posisi absolut) dan tanpa pembanding 0.28.
 
 Aturan regression gate ada di `CLAUDE.md` §4 dan `docs/MIGRATION_PLAN.md` §10.
 Penurunan skor yang disengaja dicatat di `CHANGELOG.md`.

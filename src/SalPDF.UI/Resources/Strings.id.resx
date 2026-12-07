@@ -492,4 +492,7 @@
   <data name="ReportSaved" xml:space="preserve"><value>Laporan disimpan sebagai {0}. Lampirkan file ini ke email untuk {1} lalu kirim. Jika program email tidak terbuka, kirim file itu ke {1} dari email web Anda.</value></data>
   <data name="ReportFailed" xml:space="preserve"><value>Laporan tidak dapat disimpan: {0}</value></data>
   <data name="ExcelDataTables" xml:space="preserve"><value>Tabel: satu nilai per sel, satu lembar kerja per halaman</value></data>
+  <data name="WordLayout" xml:space="preserve"><value>Tata letak</value></data>
+  <data name="WordFlowing" xml:space="preserve"><value>Paragraf mengalir sesuai urutan baca, mudah diedit</value></data>
+  <data name="WordExact" xml:space="preserve"><value>Tata letak persis, setiap baris di tempatnya pada halaman</value></data>
 </root>

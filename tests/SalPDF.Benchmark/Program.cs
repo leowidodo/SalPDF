@@ -137,6 +137,7 @@ internal static class Cli
         [
             new ExtractionConverter(engine),
             new OfficeConverter(engine, OfficeFormat.Word),
+            new OfficeConverter(engine, OfficeFormat.Word, wordLayout: WordLayout.Flowing),
             new OfficeConverter(engine, OfficeFormat.PowerPoint),
             new OfficeConverter(engine, OfficeFormat.Excel),
             new OfficeConverter(engine, OfficeFormat.Excel, ExcelLayout.DataTables),

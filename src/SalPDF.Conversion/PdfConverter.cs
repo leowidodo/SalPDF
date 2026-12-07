@@ -30,6 +30,17 @@ public enum ExcelLayout
     DataTables,
 }
 
+/// <summary>How PDF pages are laid out in a Word document.</summary>
+public enum WordLayout
+{
+    /// <summary>Every line in a text box at its place on the page, over a picture of the page's graphics (0.28).</summary>
+    Exact,
+
+    /// <summary>Paragraphs in reading order that reflow when edited: columns as Word columns, ruled grids as tables,
+    /// pictures in line with the text, headings as Heading styles.</summary>
+    Flowing,
+}
+
 /// <summary>
 /// PDF → Word, PowerPoint, Excel and PNG for the pages of an edit (rotations, order and watermarks as shown). The pages are
 /// first written to a temporary snapshot PDF; the conversion itself is the 0.28 "Exact" pipeline. Everything runs off the
@@ -63,9 +74,10 @@ public static partial class PdfConverter
 
     /// <param name="ocr">Tesseract settings to read scanned pages (0.28 behaviour); <c>null</c> converts them as pictures.</param>
     /// <param name="rules">Rule switches (<see cref="ConversionRules"/>); <c>null</c> is the <c>default</c> profile of rules.json.</param>
+    /// <param name="wordLayout">How a Word document is laid out (<see cref="WordLayout.Exact"/> as in 0.28).</param>
     public static Task ConvertAsync(IPdfEngine engine, IReadOnlyList<PageReference> pages, OfficeFormat format, string destination,
         ExcelLayout excelLayout = ExcelLayout.OneWorksheetPerPage, OcrOptions? ocr = null, IProgress<double>? progress = null,
-        ConversionRules? rules = null, CancellationToken cancellationToken = default)
+        ConversionRules? rules = null, WordLayout wordLayout = WordLayout.Exact, CancellationToken cancellationToken = default)
     {
         rules ??= ConversionRules.Default;
         ArgumentException.ThrowIfNullOrWhiteSpace(destination);
@@ -74,6 +86,9 @@ public static partial class PdfConverter
             var reader = ocr is null ? null : new Exact.Support.EngineOcrService(engine, ocr, cancellationToken);
             switch (format)
             {
+                case OfficeFormat.Word when wordLayout == WordLayout.Flowing:
+                    new PdfExcelConversionService(files, renderer, reader) { PageStarted = pageStarted, Rules = rules }.ConvertToFlowingWord(snapshot, destination);
+                    break;
                 case OfficeFormat.Word:
                     new PdfConversionService(files, renderer, reader) { PageStarted = pageStarted, Rules = rules }.ConvertToWord(snapshot, destination);
                     break;

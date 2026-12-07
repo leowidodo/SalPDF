@@ -356,6 +356,10 @@
     <DataTemplate DataType="vm:ConvertDialogViewModel">
       <StackPanel Classes="form" Width="440">
         <ContentControl Content="{Binding Pages}" />
+        <StackPanel IsVisible="{Binding IsWord}">
+          <TextBlock Classes="field" Text="{x:Static res:Strings.WordLayout}" />
+          <ComboBox ItemsSource="{Binding WordLayouts}" SelectedItem="{Binding WordLayout}" />
+        </StackPanel>
         <StackPanel IsVisible="{Binding IsExcel}">
           <TextBlock Classes="field" Text="{x:Static res:Strings.ExcelWorksheets}" />
           <ComboBox ItemsSource="{Binding ExcelLayouts}" SelectedItem="{Binding ExcelLayout}" />

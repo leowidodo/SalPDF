@@ -95,12 +95,18 @@ public static class DocxReader
     {
         using var zip = ZipFile.OpenRead(path);
         var body = OfficeReader.Part(zip, "word/document.xml").Root?.Element(W + "body") ?? throw new FormatException("No w:body.");
-        var sizes = body.Descendants(W + "sectPr").Select(s => s.Element(W + "pgSz"))
+        // A continuous section (Word columns in the middle of a page) starts no page.
+        var sections = body.Descendants(W + "sectPr").ToList();
+        static bool Continuous(XElement section) => (string?)section.Element(W + "type")?.Attribute(W + "val") == "continuous";
+        var sizes = sections.Where((section, index) => index == 0 || !Continuous(section)).Select(s => s.Element(W + "pgSz"))
             .Select(s => (Width: OfficeReader.Number((string?)s?.Attribute(W + "w")) / 20, Height: OfficeReader.Number((string?)s?.Attribute(W + "h")) / 20))
             .Select(s => s.Width > 0 && s.Height > 0 ? s : (595.3, 841.9)).ToList();
         if (sizes.Count == 0) sizes.Add((595.3, 841.9));
 
-        var state = new State(sizes);
+        var state = new State(sizes)
+        {
+            EndsPage = section => sections.IndexOf(section) is var index && (index < 0 || index + 1 >= sections.Count || !Continuous(sections[index + 1])),
+        };
         foreach (var element in body.Elements())
         {
             if (element.Name == W + "p") Paragraph(element, state);
@@ -138,7 +144,7 @@ public static class DocxReader
             state.Spans.AddRange(Spans(runs));
         }
         if (runs.Descendants(W + "br").Any(b => (string?)b.Attribute(W + "type") == "page")) state.NextPage();
-        if (paragraph.Element(W + "pPr")?.Element(W + "sectPr") is not null) state.NextPage();
+        if (paragraph.Element(W + "pPr")?.Element(W + "sectPr") is { } section && state.EndsPage(section)) state.NextPage();
     }
 
     private static bool Primary(XElement element) => !element.Ancestors(MC + "Fallback").Any();
@@ -281,6 +287,9 @@ public static class DocxReader
         public void Block(LayoutBlock block) => Pages[Page].Add(block);
 
         public void NextPage() => Pages.Add([]);
+
+        /// <summary>Whether the section that ends here is followed by one on a new page.</summary>
+        public Func<XElement, bool> EndsPage { get; init; } = _ => true;
     }
 }
 

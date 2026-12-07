@@ -551,7 +551,7 @@ internal sealed partial class ExcelTableGrid
     }
 
     /// <summary>The colour of an area of the rendered page, or <c>null</c> when it is white (0.28 sampling).</summary>
-    private static string? SampleFill(RenderedPage rendered, double left, double top, double right, double bottom)
+    internal static string? SampleFill(RenderedPage rendered, double left, double top, double right, double bottom)
     {
         if (rendered.Width <= 1 || rendered.Height <= 1) return null;
         var colors = new List<(byte R, byte G, byte B)>();

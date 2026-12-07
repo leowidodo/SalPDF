@@ -63,3 +63,10 @@ Contoh (bukan entri):
   (filter warna menghilangkan pola gradasi saat gambar ditulis ulang). Hanya entri toolchain yang diganti, tanpa skor:
   `shim` = hash baru, entri baru `patches` (nama + awal hash tiap patch). Gate lokal: 60 dokumen × `ir` tetap sama persis,
   tidak ada yang turun (konversi tidak memakai filter warna).
+- 2026-12-07 — proteksi salin & cetak: lapisan C mendapat `salpdf_permissions` (izin pemilik, AES-256). Hanya entri
+  toolchain `shim` yang diganti (hash baru), tanpa skor. Gate lokal: 60 dokumen × `ir` tetap sama persis, tidak ada yang turun.
+- 2026-12-07 — format baru `docx-flow`: Word dengan tata letak "Paragraf mengalir" (`WordLayout.Flowing`, `output-flow.docx`),
+  bobot teks 0,5 · tabel 0,3 · font 0,2 (tanpa layout, karena teks sengaja tidak di posisi absolut). Entri baru, tidak ada
+  skor lama yang berubah. Rata-rata corpus publik 0,976 (mode persis `docx` 0,780); tidak ada dokumen di bawah skor `docx`-nya.
+  Pembaca docx benchmark sekarang menganggap section `continuous` tetap di halaman yang sama (sebelumnya selalu halaman baru);
+  skor `docx` dan `legacy` tidak berubah karena keduanya tidak memakai section continuous.

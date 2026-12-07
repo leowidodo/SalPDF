@@ -267,6 +267,7 @@ public sealed class MainWindowTests
         {
             var convert = Assert.IsType<ConvertDialogViewModel>(dialog);
             Assert.True(convert.IsExcel);
+            Assert.False(convert.IsWord);
             // The table layout (one value per cell) comes first; the exact layouts stay available.
             Assert.Equal(SalPDF.Conversion.ExcelLayout.DataTables, convert.ExcelLayout.Value);
             Assert.Equal(3, convert.ExcelLayouts.Count);
@@ -335,6 +336,10 @@ public sealed class MainWindowTests
         Assert.Equal(string.Format(CultureInfo.CurrentCulture, Strings.StatusConverted, "real.docx"), document.Status);
         var convert = Assert.IsType<ConvertDialogViewModel>(ui.Dialogs[^1]);
         Assert.False(convert.IsExcel);
+        // Word: flowing paragraphs in reading order by default, the exact layout still available.
+        Assert.True(convert.IsWord);
+        Assert.Equal(SalPDF.Conversion.WordLayout.Flowing, convert.WordLayout.Value);
+        Assert.Equal(2, convert.WordLayouts.Count);
         ui.Folder = Path.Combine(temp.Path, "png");
         await document.ConvertToImagesCommand.ExecuteAsync(null);
         Assert.Equal(2, Directory.GetFiles(ui.Folder, "*.png").Length);

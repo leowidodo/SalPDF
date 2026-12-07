@@ -1,0 +1,483 @@
+// Copyright (C) 2026 Leo R Widodo
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+using System.Globalization;
+using System.Text;
+using System.Security;
+using DocumentFormat.OpenXml;
+using DocumentFormat.OpenXml.Packaging;
+using DocumentFormat.OpenXml.Wordprocessing;
+using A = DocumentFormat.OpenXml.Drawing;
+using DW = DocumentFormat.OpenXml.Drawing.Wordprocessing;
+using PIC = DocumentFormat.OpenXml.Drawing.Pictures;
+
+namespace SalPDF.Conversion.Exact.Flow;
+
+/// <summary>
+/// Writes flowing Word (<see cref="FlowLayout"/>): each PDF page is a section of its own size whose margins are the
+/// page's content edges; paragraphs, tables and pictures follow each other in reading order with the gaps of the PDF
+/// as space before; text in columns is a continuous section with Word columns. Nothing is positioned absolutely, so
+/// the text reflows when it is edited.
+/// </summary>
+internal static class FlowWordWriter
+{
+    public static void Write(IReadOnlyList<FlowPage> pages, string path)
+    {
+        ArgumentNullException.ThrowIfNull(pages);
+        FlowLayout.MarkHeadings(pages);
+        using var document = WordprocessingDocument.Create(path, WordprocessingDocumentType.Document);
+        var main = document.AddMainDocumentPart();
+        var body = new Body();
+        main.Document = new Document(body);
+        Feed(main.AddNewPart<StyleDefinitionsPart>(), Styles(pages));
+        Feed(main.AddNewPart<DocumentSettingsPart>(), Settings);
+        var state = new State(main);
+        if (pages.Count == 0) body.Append(new Paragraph(), new SectionProperties());
+        for (var index = 0; index < pages.Count; index++)
+        {
+            var page = pages[index];
+            var segments = Segments(page.Blocks);
+            for (var s = 0; s < segments.Count; s++)
+            {
+                var (columns, blocks) = segments[s];
+                var elements = new List<OpenXmlElement>();
+                if (columns is null)
+                    elements.AddRange(Elements(blocks, page.Left, page.Right, state));
+                else
+                    for (var c = 0; c < columns.Columns.Count; c++)
+                    {
+                        var column = columns.Columns[c];
+                        var content = Elements(column.Blocks, column.Left, column.Right, state);
+                        if (c < columns.Columns.Count - 1)
+                        {
+                            if (content.LastOrDefault() is not Paragraph last) content.Add(last = Spacer());
+                            last.Append(new Run(new Break { Type = BreakValues.Column }));
+                        }
+                        elements.AddRange(content);
+                    }
+                var section = Section(page, columns, s == 0 ? SectionMarkValues.NextPage : SectionMarkValues.Continuous);
+                if (index == pages.Count - 1 && s == segments.Count - 1)
+                {
+                    if (elements.Count == 0 || elements[^1] is Table) elements.Add(Spacer());
+                    body.Append(elements);
+                    body.Append(section);
+                }
+                else
+                {
+                    if (elements.LastOrDefault() is not Paragraph last) elements.Add(last = Spacer());
+                    (last.ParagraphProperties ??= new ParagraphProperties()).Append(section);
+                    body.Append(elements);
+                }
+            }
+        }
+        main.Document.Save();
+    }
+
+    /// <summary>The blocks of a page in sections: runs of ordinary blocks, and each set of columns on its own.</summary>
+    private static List<(FlowColumns? Columns, List<FlowBlock> Blocks)> Segments(IReadOnlyList<FlowBlock> blocks)
+    {
+        var segments = new List<(FlowColumns?, List<FlowBlock>)>();
+        foreach (var block in blocks)
+        {
+            if (block is FlowColumns columns) segments.Add((columns, [block]));
+            else if (segments.Count > 0 && segments[^1].Item1 is null) segments[^1].Item2.Add(block);
+            else segments.Add((null, [block]));
+        }
+        if (segments.Count == 0) segments.Add((null, []));
+        return segments;
+    }
+
+    private static SectionProperties Section(FlowPage page, FlowColumns? columns, SectionMarkValues start)
+    {
+        var empty = page.Blocks.Count == 0;
+        var gap = Math.Max(0, page.Height - page.Bottom);
+        // Leave some room below the content, so text that sets a little longer in Word stays on its page.
+        var bottom = empty ? 72 : gap - Math.Min(24, gap / 2);
+        var section = new SectionProperties(
+            new SectionType { Val = start },
+            new PageSize
+            {
+                Width = (UInt32Value)(uint)Twips(page.Width), Height = (UInt32Value)(uint)Twips(page.Height),
+                Orient = page.Width > page.Height ? PageOrientationValues.Landscape : null,
+            },
+            new PageMargin
+            {
+                Top = Twips(empty ? 72 : Math.Max(0, page.Top)), Bottom = Twips(bottom),
+                Left = (UInt32Value)(uint)Twips(empty ? 72 : Math.Max(0, page.Left)),
+                Right = (UInt32Value)(uint)Twips(empty ? 72 : Math.Max(0, page.Width - page.Right)),
+                Header = 0U, Footer = 0U, Gutter = 0U,
+            });
+        if (columns is not null)
+        {
+            var element = new Columns { EqualWidth = false, ColumnCount = (Int16Value)(short)columns.Columns.Count };
+            for (var index = 0; index < columns.Columns.Count; index++)
+            {
+                var column = columns.Columns[index];
+                var space = index + 1 < columns.Columns.Count ? columns.Columns[index + 1].Left - column.Right : 0;
+                element.Append(new Column { Width = Twips(column.Right - column.Left).ToString(CultureInfo.InvariantCulture),
+                    Space = Twips(Math.Max(0, space)).ToString(CultureInfo.InvariantCulture) });
+            }
+            section.Append(element);
+        }
+        return section;
+    }
+
+    /// <param name="left">Left edge of the area the blocks are written in (margin, column or cell text).</param>
+    private static List<OpenXmlElement> Elements(IEnumerable<FlowBlock> blocks, double left, double right, State state)
+    {
+        var elements = new List<OpenXmlElement>();
+        foreach (var block in blocks)
+        {
+            OpenXmlElement element = block switch
+            {
+                FlowParagraph paragraph => WriteParagraph(paragraph, left, right),
+                FlowPicture picture => WritePicture(picture, left, right, state),
+                FlowRule rule => WriteRule(rule, left, right),
+                FlowTable table => WriteTable(table, left, state),
+                _ => throw new ArgumentOutOfRangeException(nameof(blocks)),
+            };
+            // Word joins two tables that touch into one.
+            if (element is Table && elements.LastOrDefault() is Table) elements.Add(Spacer());
+            elements.Add(element);
+        }
+        return elements;
+    }
+
+    private static Paragraph WriteParagraph(FlowParagraph paragraph, double left, double right)
+    {
+        var properties = new ParagraphProperties();
+        if (paragraph.HeadingLevel > 0)
+            properties.Append(new ParagraphStyleId { Val = "Heading" + paragraph.HeadingLevel.ToString(CultureInfo.InvariantCulture) });
+        if (paragraph.Fill is { } fill)
+            properties.Append(new Shading { Val = ShadingPatternValues.Clear, Color = "auto", Fill = fill });
+        var tabs = new Tabs();
+        foreach (var fragment in paragraph.Lines[0].Fragments.Skip(1))
+        {
+            var text = FlowLayout.Join(fragment);
+            var end = Math.Abs(paragraph.ColumnRight - fragment[^1].Right) <= 2 || IsNumber(text);
+            tabs.Append(new TabStop
+            {
+                Val = end ? TabStopValues.Right : TabStopValues.Left,
+                Position = Math.Max(1, Twips((end ? fragment[^1].Right : fragment[0].X) - left)),
+            });
+        }
+        if (tabs.HasChildren) properties.Append(tabs);
+        properties.Append(new SpacingBetweenLines
+        {
+            Before = Twips(paragraph.SpaceBefore).ToString(CultureInfo.InvariantCulture), After = "0",
+            Line = ((int)Math.Round(240 * paragraph.LineSpacing)).ToString(CultureInfo.InvariantCulture), LineRule = LineSpacingRuleValues.Auto,
+        });
+        double indentLeft, firstLine = 0, indentRight;
+        if (paragraph.Alignment is FlowAlignment.Center or FlowAlignment.Right)
+        {
+            indentLeft = Math.Max(0, paragraph.ColumnLeft - left);
+            indentRight = Math.Max(0, right - paragraph.ColumnRight);
+        }
+        else
+        {
+            indentLeft = Math.Max(0, paragraph.BodyLeft - left);
+            firstLine = Math.Max(-indentLeft, paragraph.FirstLeft - paragraph.BodyLeft);
+            // A single line may run to the edge (Word's letters can be a little wider); continued lines wrap where the PDF's did.
+            indentRight = paragraph.Lines.Count > 1 ? Math.Max(0, right - paragraph.ColumnRight) : 0;
+        }
+        var indentation = new Indentation
+        {
+            Left = Twips(indentLeft).ToString(CultureInfo.InvariantCulture),
+            Right = Twips(indentRight).ToString(CultureInfo.InvariantCulture),
+        };
+        if (firstLine >= 0.5) indentation.FirstLine = Twips(firstLine).ToString(CultureInfo.InvariantCulture);
+        else if (firstLine <= -0.5) indentation.Hanging = Twips(-firstLine).ToString(CultureInfo.InvariantCulture);
+        properties.Append(indentation);
+        if (paragraph.Alignment != FlowAlignment.Left)
+            properties.Append(new Justification
+            {
+                Val = paragraph.Alignment switch
+                {
+                    FlowAlignment.Center => JustificationValues.Center,
+                    FlowAlignment.Right => JustificationValues.Right,
+                    _ => JustificationValues.Both,
+                },
+            });
+        // The paragraph mark has the size of the last word, so it does not make the last line taller.
+        properties.Append(new ParagraphMarkRunProperties(Properties(paragraph.Lines[^1].Words.Last(), paragraph.Fill).ChildElements
+            .Select(child => child.CloneNode(true))));
+
+        var result = new Paragraph(properties);
+        var runs = new RunBuilder(result, paragraph.Fill);
+        for (var index = 0; index < paragraph.Lines.Count; index++)
+        {
+            var line = paragraph.Lines[index];
+            if (index > 0)
+            {
+                var previous = paragraph.Lines[index - 1].Words.Last();
+                // A hyphen at the end of a line stays and joins the next line; otherwise the line break was a space.
+                if (!(previous.Text.Length > 1 && previous.Text[^1] is '-' or '‐' && char.IsLetter(previous.Text[^2])))
+                    runs.Append(" ", previous);
+            }
+            for (var f = 0; f < line.Fragments.Count; f++)
+            {
+                var words = line.Fragments[f];
+                if (f > 0) runs.Tab(words[0]);
+                for (var w = 0; w < words.Count; w++)
+                {
+                    if (w > 0)
+                    {
+                        if (index == 0 && f == 0 && w == 1 && paragraph.Marker) runs.Tab(words[w]);
+                        else if (words[w].X - words[w - 1].Right > 0.1 * words[w].FontSize) runs.Append(" ", words[w - 1]);
+                    }
+                    runs.Append(words[w].Text, words[w]);
+                }
+            }
+        }
+        runs.Flush();
+        return result;
+    }
+
+    private static Paragraph WritePicture(FlowPicture picture, double left, double right, State state)
+    {
+        var scale = Math.Min(1, Math.Max(1, right - left) / picture.Width);
+        var (width, height) = (picture.Width * scale, picture.Height * scale);
+        var indent = Math.Clamp(picture.X - left, 0, Math.Max(0, right - left - width));
+        var part = state.Main.AddImagePart(ImagePartType.Png);
+        using (var stream = new MemoryStream(picture.Png)) part.FeedData(stream);
+        var id = state.NextId();
+        long cx = Emu(width), cy = Emu(height);
+        var drawing = new Drawing(new DW.Inline(
+            new DW.Extent { Cx = cx, Cy = cy },
+            new DW.EffectExtent { LeftEdge = 0, TopEdge = 0, RightEdge = 0, BottomEdge = 0 },
+            new DW.DocProperties { Id = id, Name = $"Picture {id}" },
+            new DW.NonVisualGraphicFrameDrawingProperties(new A.GraphicFrameLocks { NoChangeAspect = true }),
+            new A.Graphic(new A.GraphicData(new PIC.Picture(
+                new PIC.NonVisualPictureProperties(
+                    new PIC.NonVisualDrawingProperties { Id = 0U, Name = $"Picture {id}.png" },
+                    new PIC.NonVisualPictureDrawingProperties()),
+                new PIC.BlipFill(new A.Blip { Embed = state.Main.GetIdOfPart(part) }, new A.Stretch(new A.FillRectangle())),
+                new PIC.ShapeProperties(
+                    new A.Transform2D(new A.Offset { X = 0, Y = 0 }, new A.Extents { Cx = cx, Cy = cy }),
+                    new A.PresetGeometry(new A.AdjustValueList()) { Preset = A.ShapeTypeValues.Rectangle })))
+            { Uri = "http://schemas.openxmlformats.org/drawingml/2006/picture" }))
+        {
+            DistanceFromTop = 0U, DistanceFromBottom = 0U, DistanceFromLeft = 0U, DistanceFromRight = 0U,
+        });
+        return new Paragraph(
+            new ParagraphProperties(
+                new SpacingBetweenLines { Before = Twips(picture.SpaceBefore).ToString(CultureInfo.InvariantCulture), After = "0", Line = "240", LineRule = LineSpacingRuleValues.Auto },
+                new Indentation { Left = Twips(indent).ToString(CultureInfo.InvariantCulture), Right = "0" },
+                new ParagraphMarkRunProperties(new FontSize { Val = "2" })),
+            new Run(new RunProperties(new FontSize { Val = "2" }), drawing));
+    }
+
+    private static Paragraph WriteRule(FlowRule rule, double left, double right) => new(new ParagraphProperties(
+        new ParagraphBorders(new BottomBorder { Val = BorderValues.Single, Size = 4U, Space = 0U, Color = "000000" }),
+        new SpacingBetweenLines { Before = Twips(rule.SpaceBefore).ToString(CultureInfo.InvariantCulture), After = "0", Line = "20", LineRule = LineSpacingRuleValues.Exact },
+        new Indentation
+        {
+            Left = Twips(Math.Max(0, rule.Left - left)).ToString(CultureInfo.InvariantCulture),
+            Right = Twips(Math.Max(0, right - rule.Right)).ToString(CultureInfo.InvariantCulture),
+        },
+        new ParagraphMarkRunProperties(new FontSize { Val = "2" })));
+
+    private static Table WriteTable(FlowTable table, double left, State state)
+    {
+        var columns = table.Columns;
+        var result = new Table(
+            new TableProperties(
+                new TableWidth { Type = TableWidthUnitValues.Dxa, Width = Twips(columns[^1] - columns[0]).ToString(CultureInfo.InvariantCulture) },
+                new TableIndentation { Width = Twips(columns[0] - left), Type = TableWidthUnitValues.Dxa },
+                new TableBorders(
+                    new TopBorder { Val = BorderValues.Nil }, new LeftBorder { Val = BorderValues.Nil },
+                    new BottomBorder { Val = BorderValues.Nil }, new RightBorder { Val = BorderValues.Nil },
+                    new InsideHorizontalBorder { Val = BorderValues.Nil }, new InsideVerticalBorder { Val = BorderValues.Nil }),
+                new TableLayout { Type = TableLayoutValues.Fixed },
+                new TableCellMarginDefault(
+                    new TopMargin { Width = "0", Type = TableWidthUnitValues.Dxa },
+                    new TableCellLeftMargin { Width = 0, Type = TableWidthValues.Dxa },
+                    new BottomMargin { Width = "0", Type = TableWidthUnitValues.Dxa },
+                    new TableCellRightMargin { Width = 0, Type = TableWidthValues.Dxa })),
+            new TableGrid(Enumerable.Range(0, columns.Count - 1)
+                .Select(index => new GridColumn { Width = Twips(columns[index + 1] - columns[index]).ToString(CultureInfo.InvariantCulture) })));
+        for (var row = 0; row < table.Rows.Count - 1; row++)
+        {
+            var element = new TableRow(new TableRowProperties(new TableRowHeight
+            {
+                Val = (UInt32Value)(uint)Math.Max(1, Twips(table.Rows[row + 1] - table.Rows[row])), HeightType = HeightRuleValues.AtLeast,
+            }));
+            for (var column = 0; column < columns.Count - 1;)
+            {
+                var cell = table.Cells.First(candidate => candidate.Column == column &&
+                    candidate.Row <= row && row < candidate.Row + candidate.RowSpan);
+                element.Append(WriteCell(table, cell, row, state));
+                column += cell.ColumnSpan;
+            }
+            result.Append(element);
+        }
+        return result;
+    }
+
+    private static TableCell WriteCell(FlowTable table, FlowCell cell, int row, State state)
+    {
+        double left = table.Columns[cell.Column], right = table.Columns[cell.Column + cell.ColumnSpan];
+        bool first = row == cell.Row, last = row == cell.Row + cell.RowSpan - 1;
+        var properties = new TableCellProperties(
+            new TableCellWidth { Type = TableWidthUnitValues.Dxa, Width = Twips(right - left).ToString(CultureInfo.InvariantCulture) });
+        if (cell.ColumnSpan > 1) properties.Append(new GridSpan { Val = cell.ColumnSpan });
+        if (cell.RowSpan > 1) properties.Append(new VerticalMerge { Val = first ? MergedCellValues.Restart : MergedCellValues.Continue });
+        properties.Append(new TableCellBorders(
+            Border<TopBorder>(first && cell.TopBorder), Border<LeftBorder>(cell.LeftBorder),
+            Border<BottomBorder>(last && cell.BottomBorder), Border<RightBorder>(cell.RightBorder)));
+        if (cell.Fill is { } fill) properties.Append(new Shading { Val = ShadingPatternValues.Clear, Color = "auto", Fill = fill });
+        properties.Append(new TableCellMargin(
+            new LeftMargin { Width = Twips(cell.Padding).ToString(CultureInfo.InvariantCulture), Type = TableWidthUnitValues.Dxa },
+            new RightMargin { Width = Twips(cell.Padding).ToString(CultureInfo.InvariantCulture), Type = TableWidthUnitValues.Dxa }));
+        properties.Append(new TableCellVerticalAlignment
+        {
+            Val = cell.VerticalAlignment switch
+            {
+                FlowVerticalAlignment.Center => TableVerticalAlignmentValues.Center,
+                FlowVerticalAlignment.Bottom => TableVerticalAlignmentValues.Bottom,
+                _ => TableVerticalAlignmentValues.Top,
+            },
+        });
+        var result = new TableCell(properties);
+        var content = first ? Elements(cell.Content, left + cell.Padding, right - cell.Padding, state) : [];
+        if (content.Count == 0 || content[^1] is Table) content.Add(Spacer());
+        result.Append(content);
+        return result;
+
+        static T Border<T>(bool drawn) where T : BorderType, new() => drawn
+            ? new T { Val = BorderValues.Single, Size = 4U, Space = 0U, Color = "000000" }
+            : new T { Val = BorderValues.Nil };
+    }
+
+    /// <summary>An empty paragraph of one point, where Word needs a paragraph and the PDF has nothing.</summary>
+    private static Paragraph Spacer() => new(new ParagraphProperties(
+        new SpacingBetweenLines { Before = "0", After = "0", Line = "20", LineRule = LineSpacingRuleValues.Exact },
+        new ParagraphMarkRunProperties(new FontSize { Val = "2" })));
+
+    private static RunProperties Properties(FlowWord word, string? fill)
+    {
+        var properties = new RunProperties(new RunFonts { Ascii = word.FontFamily, HighAnsi = word.FontFamily, ComplexScript = word.FontFamily });
+        if (word.Bold) properties.Append(new Bold());
+        if (word.Italic) properties.Append(new Italic());
+        properties.Append(new Color { Val = Readable(word.ColorHex, fill) });
+        var size = Math.Max(2, (int)Math.Round(word.FontSize * 2)).ToString(CultureInfo.InvariantCulture);
+        properties.Append(new FontSize { Val = size }, new FontSizeComplexScript { Val = size });
+        return properties;
+    }
+
+    /// <summary>Light text stood on a dark area of the PDF; without a fill behind it (a photo stays a picture of its
+    /// own), it would vanish on the white page, so it becomes black.</summary>
+    private static string Readable(string color, string? fill)
+    {
+        if (fill is not null || color.Length != 6 ||
+            !int.TryParse(color, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var rgb)) return color;
+        var luminance = (0.299 * (rgb >> 16 & 255) + 0.587 * (rgb >> 8 & 255) + 0.114 * (rgb & 255)) / 255;
+        return luminance > 0.85 ? "000000" : color;
+    }
+
+    private static bool IsNumber(string text) =>
+        text.Any(char.IsDigit) && text.Count(char.IsLetter) <= 3 && text.All(c => char.IsLetterOrDigit(c) || " .,%+-()/$€£¥".Contains(c));
+
+    /// <summary>Runs of words that share their look.</summary>
+    private sealed class RunBuilder(Paragraph paragraph, string? fill)
+    {
+        private readonly StringBuilder _text = new();
+        private FlowWord? _style;
+
+        public void Append(string text, FlowWord style)
+        {
+            if (_style is not null && !SameLook(_style, style)) Flush();
+            _style ??= style;
+            _text.Append(text);
+        }
+
+        public void Tab(FlowWord style)
+        {
+            Flush();
+            paragraph.Append(new Run(Properties(style, fill), new TabChar()));
+        }
+
+        public void Flush()
+        {
+            if (_style is null || _text.Length == 0)
+            {
+                _style = null;
+                return;
+            }
+            paragraph.Append(new Run(Properties(_style, fill), new DocumentFormat.OpenXml.Wordprocessing.Text(_text.ToString()) { Space = SpaceProcessingModeValues.Preserve }));
+            _text.Clear();
+            _style = null;
+        }
+
+        private static bool SameLook(FlowWord a, FlowWord b) =>
+            a.FontFamily == b.FontFamily && Math.Abs(a.FontSize - b.FontSize) < 0.25 && a.Bold == b.Bold && a.Italic == b.Italic &&
+            string.Equals(a.ColorHex, b.ColorHex, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private sealed class State(MainDocumentPart main)
+    {
+        private uint _id;
+
+        public MainDocumentPart Main { get; } = main;
+
+        public uint NextId() => ++_id;
+    }
+
+    /// <summary>Normal in the most used font and size; Heading 1–3 add only the outline level (runs keep their look).</summary>
+    private static string Styles(IReadOnlyList<FlowPage> pages)
+    {
+        var words = pages.SelectMany(page => Words(page.Blocks)).ToList();
+        var font = words.GroupBy(word => word.FontFamily, StringComparer.Ordinal)
+            .OrderByDescending(group => group.Sum(word => word.Text.Length)).Select(group => group.Key).FirstOrDefault() ?? "Arial";
+        var size = words.GroupBy(word => (int)Math.Round(word.FontSize * 2))
+            .OrderByDescending(group => group.Sum(word => word.Text.Length)).Select(group => group.Key).FirstOrDefault(22);
+        font = SecurityElement.Escape(font);
+        var builder = new StringBuilder();
+        builder.Append(CultureInfo.InvariantCulture, $"""
+            <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+            <w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+              <w:docDefaults>
+                <w:rPrDefault><w:rPr><w:rFonts w:ascii="{font}" w:hAnsi="{font}" w:cs="{font}"/><w:sz w:val="{size}"/><w:szCs w:val="{size}"/></w:rPr></w:rPrDefault>
+                <w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault>
+              </w:docDefaults>
+              <w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>
+            """);
+        for (var level = 1; level <= 3; level++)
+            builder.Append(CultureInfo.InvariantCulture, $"""
+                  <w:style w:type="paragraph" w:styleId="Heading{level}"><w:name w:val="heading {level}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:uiPriority w:val="9"/><w:qFormat/><w:pPr><w:keepNext/><w:keepLines/><w:outlineLvl w:val="{level - 1}"/></w:pPr></w:style>
+                """);
+        builder.Append("""
+              <w:style w:type="character" w:default="1" w:styleId="DefaultParagraphFont"><w:name w:val="Default Paragraph Font"/><w:uiPriority w:val="1"/><w:semiHidden/></w:style>
+              <w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:uiPriority w:val="99"/><w:semiHidden/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style>
+            </w:styles>
+            """);
+        return builder.ToString();
+
+        static IEnumerable<FlowWord> Words(IEnumerable<FlowBlock> blocks) => blocks.SelectMany(block => block switch
+        {
+            FlowParagraph paragraph => paragraph.Lines.SelectMany(line => line.Words),
+            FlowColumns columns => columns.Columns.SelectMany(column => Words(column.Blocks)),
+            FlowTable table => table.Cells.SelectMany(cell => Words(cell.Content)),
+            _ => [],
+        });
+    }
+
+    /// <summary>Word 2013 and later layout (a table's indent is to its border, not to its text).</summary>
+    private const string Settings = """
+        <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+        <w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+          <w:defaultTabStop w:val="720"/>
+          <w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat>
+        </w:settings>
+        """;
+
+    private static void Feed(OpenXmlPart part, string xml)
+    {
+        using var stream = new MemoryStream(Encoding.UTF8.GetBytes(xml));
+        part.FeedData(stream);
+    }
+
+    private static int Twips(double points) => (int)Math.Round(points * 20);
+
+    private static long Emu(double points) => (long)Math.Round(points * 12_700);
+}

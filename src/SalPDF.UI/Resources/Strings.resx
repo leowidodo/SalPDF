@@ -492,4 +492,7 @@
   <data name="ReportSaved" xml:space="preserve"><value>The report is saved as {0}. Attach this file to the email to {1} and send it. If no email program opened, send the file to {1} from your web mail.</value></data>
   <data name="ReportFailed" xml:space="preserve"><value>The report could not be saved: {0}</value></data>
   <data name="ExcelDataTables" xml:space="preserve"><value>Table: one value per cell, one worksheet per page</value></data>
+  <data name="WordLayout" xml:space="preserve"><value>Layout</value></data>
+  <data name="WordFlowing" xml:space="preserve"><value>Flowing paragraphs in reading order, easy to edit</value></data>
+  <data name="WordExact" xml:space="preserve"><value>Exact layout, every line where it is on the page</value></data>
 </root>

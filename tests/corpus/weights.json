@@ -1,6 +1,7 @@
 {
   "ir": { "text": 0.5, "layout": 0.3, "font": 0.2 },
   "docx": { "text": 0.4, "layout": 0.25, "table": 0.2, "font": 0.15 },
+  "docx-flow": { "text": 0.5, "table": 0.3, "font": 0.2 },
   "pptx": { "text": 0.4, "layout": 0.3, "table": 0.1, "font": 0.2 },
   "xlsx": { "text": 0.5, "table": 0.3, "font": 0.2 },
   "xlsx-table": { "text": 0.5, "table": 0.3, "font": 0.2 },

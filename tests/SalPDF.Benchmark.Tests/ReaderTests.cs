@@ -92,6 +92,18 @@ public sealed class ReaderTests : IDisposable
         Assert.Equal([(612.0, 792.0), (792.0, 612.0)], layout.Select(p => (p.Width, p.Height)));
     }
 
+    [Fact]
+    public void DocxContinuousSectionBreaksStayOnThePage()
+    {
+        // Page one ends in a section of two columns; the section after it is continuous, so its text is still on page one.
+        var path = Zip("c.docx", ("word/document.xml",
+            $"<w:document xmlns:w=\"{WNs}\"><w:body><w:p><w:pPr><w:sectPr><w:pgSz w:w=\"12240\" w:h=\"15840\"/></w:sectPr></w:pPr>{Run("title")}</w:p>" +
+            $"<w:p><w:pPr><w:sectPr><w:type w:val=\"continuous\"/><w:pgSz w:w=\"12240\" w:h=\"15840\"/><w:cols w:num=\"2\"/></w:sectPr></w:pPr>{Run("left")}</w:p>" +
+            $"<w:p>{Run("after")}</w:p><w:sectPr><w:type w:val=\"continuous\"/><w:pgSz w:w=\"12240\" w:h=\"15840\"/></w:sectPr></w:body></w:document>"));
+        var layout = DocxReader.Read(path).Layout!;
+        Assert.Equal((612.0, 792.0), (Assert.Single(layout).Width, layout[0].Height));
+    }
+
     [Theory]
     [InlineData("position:absolute;margin-left:1in;margin-top:10pt;width:96px;height:2pt", 72, 10, 72, 2)]
     [InlineData("margin-left:5;margin-top:6;width:7;height:8", 5, 6, 7, 8)]

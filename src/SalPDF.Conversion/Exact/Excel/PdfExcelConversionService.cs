@@ -58,12 +58,41 @@ internal sealed class PdfExcelConversionService
         });
     }
 
+    /// <summary>
+    /// Flowing Word (<see cref="WordLayout.Flowing"/>): the same page analysis as the data tables (text, ruled lines,
+    /// pictures as the page shows them), made into paragraphs in reading order (<see cref="Flow.FlowLayout"/>). Each page
+    /// is reduced to its flow as soon as it is analysed, so its rendering is not kept.
+    /// </summary>
+    public void ConvertToFlowingWord(IReadOnlyList<PageReference> pages, string destination)
+    {
+        ArgumentNullException.ThrowIfNull(pages);
+        if (pages.Count == 0) throw new ArgumentException("At least one page is required.", nameof(pages));
+
+        WriteSafely(destination, path =>
+        {
+            var snapshot = Path.Combine(Path.GetTempPath(), $"SalPDF-word-{Guid.NewGuid():N}.pdf");
+            try
+            {
+                _files.SavePages(pages, snapshot);
+                var flow = EnumerateLayouts(snapshot, rulings: true).Select(Flow.FlowLayout.Build).ToList();
+                Flow.FlowWordWriter.Write(flow, path);
+            }
+            finally
+            {
+                _renderer.Release(snapshot);
+                if (File.Exists(snapshot)) File.Delete(snapshot);
+            }
+        });
+    }
+
     /// <param name="rulings">Also find the ruled lines of each page (<see cref="ExcelPageLayout.Rulings"/>).</param>
-    private IReadOnlyList<ExcelPageLayout> ExtractLayouts(string snapshot, bool rulings = false)
+    private IReadOnlyList<ExcelPageLayout> ExtractLayouts(string snapshot, bool rulings = false) => [.. EnumerateLayouts(snapshot, rulings)];
+
+    /// <summary>The pages analysed one at a time, as they are enumerated.</summary>
+    private IEnumerable<ExcelPageLayout> EnumerateLayouts(string snapshot, bool rulings)
     {
         using var document = PdfDocument.Open(snapshot);
         var storedEdits = _files.ReadTextEdits(snapshot);
-        var layouts = new List<ExcelPageLayout>(document.NumberOfPages);
         for (var index = 0; index < document.NumberOfPages; index++)
         {
             PageStarted?.Invoke(index, document.NumberOfPages);
@@ -124,14 +153,13 @@ internal sealed class PdfExcelConversionService
             var pageRulings = rulings ? ExcelLayoutAnalyzer.DetectRulings(page, rendered) : [];
             if (rulings)
                 images = ExcelPictureFinder.Find(Rules.ExcelPageBackground ? textFree : EraseText(rendered, native), pageRulings).ToArray();
-            layouts.Add(new ExcelPageLayout(page.Width, page.Height, rendered,
+            yield return new ExcelPageLayout(page.Width, page.Height, rendered,
                 native.OrderBy(word => word.Y).ThenBy(word => word.X).ToArray(), tables, images)
             {
                 Background = Rules.ExcelPageBackground ? CreateBackground(textFree, tables, images) : [],
                 Rulings = pageRulings
-            });
+            };
         }
-        return layouts;
     }
 
     /// <summary>Rule ExcelPageBackground: the rendered page without its text; only the glyph pixels go (found by the

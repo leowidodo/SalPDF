@@ -450,7 +450,8 @@ public enum ConvertTarget
     Png,
 }
 
-/// <summary>Pages and options of a conversion (0.28 Convert menu); Excel also picks the worksheet layout.</summary>
+/// <summary>Pages and options of a conversion (0.28 Convert menu); Word also picks flowing or exact layout, Excel the
+/// worksheet layout.</summary>
 public sealed partial class ConvertDialogViewModel : DialogViewModel
 {
     public ConvertDialogViewModel(ConvertTarget target, int pageCount, int current, IReadOnlyList<int> selected)
@@ -459,6 +460,7 @@ public sealed partial class ConvertDialogViewModel : DialogViewModel
         Pages = new PageScopeViewModel(pageCount, current, PageScope.All, selected);
         Pages.PropertyChanged += (_, _) => Revalidate();
         ExcelLayout = ExcelLayouts[0];
+        WordLayout = WordLayouts[0];
     }
 
     public ConvertTarget Target { get; }
@@ -476,6 +478,17 @@ public sealed partial class ConvertDialogViewModel : DialogViewModel
     public PageScopeViewModel Pages { get; }
 
     public bool IsExcel => Target == ConvertTarget.Excel;
+
+    public bool IsWord => Target == ConvertTarget.Word;
+
+    public IReadOnlyList<Choice<WordLayout>> WordLayouts { get; } =
+    [
+        new(Conversion.WordLayout.Flowing, Strings.WordFlowing),
+        new(Conversion.WordLayout.Exact, Strings.WordExact),
+    ];
+
+    [ObservableProperty]
+    public partial Choice<WordLayout> WordLayout { get; set; }
 
     public IReadOnlyList<Choice<ExcelLayout>> ExcelLayouts { get; } =
     [
