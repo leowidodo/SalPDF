@@ -43,4 +43,14 @@ public static class InstallFolder
     public static bool Same(string a, string b) =>
         string.Equals(Path.TrimEndingDirectorySeparator(Path.GetFullPath(a)), Path.TrimEndingDirectorySeparator(Path.GetFullPath(b)),
             StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>True when <paramref name="folder"/> is <paramref name="parent"/> or inside it (Windows: case-insensitive).</summary>
+    public static bool IsInside(string folder, string parent)
+    {
+        if (string.IsNullOrEmpty(parent)) return false;
+        var inner = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
+        var outer = Path.TrimEndingDirectorySeparator(Path.GetFullPath(parent));
+        return string.Equals(inner, outer, StringComparison.OrdinalIgnoreCase)
+            || inner.StartsWith(outer + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+    }
 }

@@ -6,8 +6,18 @@ namespace SalPDF.Setup.Model;
 /// <summary>SalPDF 0.28, installed for all users by its Windows Installer package (MSI).</summary>
 public sealed record LegacyInstall(string ProductCode, string Version);
 
-/// <summary>A SalPDF installed by Velopack (this wizard or the plain Setup.exe), for the current user.</summary>
-public sealed record VelopackInstall(string Version, string Folder, string? UninstallCommand);
+/// <summary>Who SalPDF is installed for.</summary>
+public enum InstallScope
+{
+    /// <summary>The current user only (Velopack's own way, no administrator rights): %LocalAppData%\Programs\SalPDF.</summary>
+    CurrentUser,
+
+    /// <summary>Everyone on the computer: Program Files, registered for the computer; needs administrator rights, also for updates.</summary>
+    AllUsers,
+}
+
+/// <summary>A SalPDF installed by Velopack (this wizard or the plain Setup.exe), for the current user or for all users.</summary>
+public sealed record VelopackInstall(string Version, string Folder, string? UninstallCommand, InstallScope Scope = InstallScope.CurrentUser);
 
 /// <summary>
 /// A program that must be closed before installing: SalPDF itself, or a program that keeps the installation folder in
@@ -25,7 +35,7 @@ public interface ISetupSystem
     string Version { get; }
 
     /// <summary>Where a new installation goes unless the user chooses otherwise.</summary>
-    string DefaultFolder { get; }
+    string DefaultFolder(InstallScope scope);
 
     /// <summary>Finds SalPDF 0.28 (MSI), or <c>null</c>.</summary>
     LegacyInstall? FindLegacy();
@@ -47,21 +57,28 @@ public interface ISetupSystem
 
     /// <summary>
     /// Why SalPDF cannot be installed in <paramref name="folder"/> (it is not writable, or holds other files), or
-    /// <c>null</c> when it can. May create the folder to find out.
+    /// <c>null</c> when it can. May create the folder to find out. For all users the folder is written as administrator
+    /// later; it must not be in the user's own profile, where the others cannot reach it.
     /// </summary>
-    string? CheckFolder(string folder);
+    string? CheckFolder(string folder, InstallScope scope);
 
     /// <summary>Uninstalls SalPDF 0.28. Windows asks for administrator rights; refusing throws <see cref="OperationCanceledException"/>.</summary>
     Task RemoveLegacyAsync(LegacyInstall install, CancellationToken cancellationToken);
 
-    /// <summary>Uninstalls a Velopack installation that is in another folder than the new one.</summary>
+    /// <summary>
+    /// Uninstalls a Velopack installation that is in another folder than the new one, or installed for other users. One
+    /// for all users needs administrator rights; refusing throws <see cref="OperationCanceledException"/>.
+    /// </summary>
     Task RemoveVelopackAsync(VelopackInstall install, CancellationToken cancellationToken);
 
-    /// <summary>Installs this version into <paramref name="folder"/> (an installation already there is replaced).</summary>
-    Task InstallAsync(string folder, CancellationToken cancellationToken);
+    /// <summary>
+    /// Installs this version into <paramref name="folder"/> (an installation already there is replaced). For all users,
+    /// Windows asks for administrator rights; refusing throws <see cref="OperationCanceledException"/>.
+    /// </summary>
+    Task InstallAsync(string folder, InstallScope scope, CancellationToken cancellationToken);
 
     /// <summary>Opens Settings > Default apps at SalPDF, where the user makes it the app for PDF files.</summary>
-    void OpenDefaultAppsSettings();
+    void OpenDefaultAppsSettings(InstallScope scope);
 
     /// <summary>Starts the installed SalPDF.</summary>
     void Launch(string folder);

@@ -8,8 +8,9 @@ using Microsoft.Win32;
 namespace SalPDF.Desktop;
 
 /// <summary>
-/// Registers SalPDF for the current user as an application that opens PDF files: a ProgID, an "Open with" entry and
-/// the capabilities Windows lists under Settings > Apps > Default apps. Windows 10 and 11 do not let an application
+/// Registers SalPDF as an application that opens PDF files, for the current user (HKCU) or, for an installation for all
+/// users, for the computer (HKLM, administrator rights needed): a ProgID, an "Open with" entry and the capabilities
+/// Windows lists under Settings > Apps > Default apps. Windows 10 and 11 do not let an application
 /// make itself the default; the setup wizard opens that settings page so the user confirms it there. Run from the
 /// Velopack install and update hooks, and removed again before uninstall.
 /// </summary>
@@ -25,10 +26,10 @@ internal static partial class PdfFileAssociation
     private const string CapabilitiesKey = @"Software\SalPDF\Capabilities";
 
     /// <summary>Registers <paramref name="executable"/> (SalPDF.exe in the "current" folder) for .pdf files.</summary>
-    public static void Register(string executable, string description)
+    public static void Register(string executable, string description, bool allUsers = false)
     {
         var command = $"\"{executable}\" \"%1\"";
-        using var root = Registry.CurrentUser;
+        using var root = WindowsRegistration.Hive(allUsers);
         using (var progId = root.CreateSubKey($@"{Classes}\{ProgId}"))
         {
             progId.SetValue("", description);
@@ -59,9 +60,9 @@ internal static partial class PdfFileAssociation
     }
 
     /// <summary>Removes everything <see cref="Register"/> wrote; a missing entry is not an error.</summary>
-    public static void Unregister(string executable)
+    public static void Unregister(string executable, bool allUsers = false)
     {
-        using var root = Registry.CurrentUser;
+        using var root = WindowsRegistration.Hive(allUsers);
         root.DeleteSubKeyTree($@"{Classes}\{ProgId}", throwOnMissingSubKey: false);
         using (var openWith = root.OpenSubKey($@"{Classes}\.pdf\OpenWithProgids", writable: true))
             openWith?.DeleteValue(ProgId, throwOnMissingValue: false);

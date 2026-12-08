@@ -22,9 +22,8 @@
   <data name="Retry" xml:space="preserve"><value>Coba lagi</value></data>
   <data name="Close" xml:space="preserve"><value>Tutup</value></data>
   <data name="Browse" xml:space="preserve"><value>Telusuri…</value></data>
-  <data name="OptionsTitle" xml:space="preserve"><value>Di mana SalPDF dipasang?</value></data>
+  <data name="OptionsTitle" xml:space="preserve"><value>Bagaimana SalPDF dipasang?</value></data>
   <data name="FolderLabel" xml:space="preserve"><value>Folder instalasi</value></data>
-  <data name="FolderHint" xml:space="preserve"><value>Dipasang untuk akun Anda saja, tanpa hak administrator. Pembaruan datang otomatis.</value></data>
   <data name="MakeDefault" xml:space="preserve"><value>Jadikan SalPDF aplikasi bawaan untuk file PDF</value></data>
   <data name="MakeDefaultHint" xml:space="preserve"><value>Setelah terpasang, Windows membuka Aplikasi bawaan: pilih SalPDF di sana untuk mengonfirmasi.</value></data>
   <data name="FolderRequired" xml:space="preserve"><value>Pilih folder.</value></data>
@@ -72,4 +71,12 @@
   <data name="ReportAgree" xml:space="preserve"><value>Saya setuju mengirim laporan ini ke pengembang SalPDF lewat email.</value></data>
   <data name="ReportCreate" xml:space="preserve"><value>Buat laporan &amp; email</value></data>
   <data name="ReportSaved" xml:space="preserve"><value>Laporan disimpan sebagai {0}. Lampirkan file ini ke email untuk {1} lalu kirim. Jika program email tidak terbuka, kirim file itu ke {1} dari email web Anda.</value></data>
+  <data name="ScopeMe" xml:space="preserve"><value>Hanya untuk saya</value></data>
+  <data name="ScopeMeHint" xml:space="preserve"><value>Untuk akun Anda saja, tanpa hak administrator. Pembaruan terpasang otomatis.</value></data>
+  <data name="ScopeAll" xml:space="preserve"><value>Untuk semua pengguna komputer ini</value></data>
+  <data name="ScopeAllHint" xml:space="preserve"><value>Dipasang di Program Files. Butuh izin administrator, sekarang dan setiap kali update.</value></data>
+  <data name="FolderInProfile" xml:space="preserve"><value>Pengguna lain tidak bisa membuka folder di profil pengguna Anda. Pilih folder di luar profil, misalnya Program Files.</value></data>
+  <data name="AllUsersElevationRefused" xml:space="preserve"><value>SalPDF tidak dipasang untuk semua pengguna karena izin administrator tidak diberikan. Klik Coba lagi lalu izinkan, atau kembali dan pilih Hanya untuk saya.</value></data>
+  <data name="AllUsersRemoveRefused" xml:space="preserve"><value>SalPDF yang terpasang untuk semua pengguna tidak dihapus karena izin administrator tidak diberikan. Klik Coba lagi lalu izinkan.</value></data>
+  <data name="AllUsersRegisterFailed" xml:space="preserve"><value>SalPDF sudah terpasang, tetapi gagal didaftarkan untuk semua pengguna (Buka dengan, Pengaturan › Aplikasi). Klik Coba lagi. Rincian: {0}</value></data>
 </root>

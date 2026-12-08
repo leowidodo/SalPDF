@@ -14,18 +14,47 @@ namespace SalPDF.Desktop;
 /// hook writes them, but a hook that was cut short, a cleanup tool or a profile copied from another computer can leave them
 /// missing or pointing at an old folder; SalPDF then looked as if it were not installed. <see cref="Repair"/> puts back what
 /// is missing; the setup wizard runs it after installing (<c>SalPDF register</c>) and the app checks it at every start.
+/// <para>
+/// An installation for all users (setup wizard, "All users": Velopack's Setup.exe run as administrator into Program Files)
+/// is registered for the computer instead (HKLM, the common Start menu and desktop) by <see cref="RegisterForAllUsers"/>
+/// (<c>SalPDF register --all-users</c>, as administrator). Its entry in Settings › Apps is SalPDF's own: Velopack only
+/// writes one for the account that ran its Setup.exe, and its Update.exe cannot remove a folder in Program Files without
+/// administrator rights. That entry runs <c>SalPDF uninstall</c>, which starts Update.exe as administrator.
+/// </para>
 /// </summary>
 [SupportedOSPlatform("windows")]
 internal static class WindowsRegistration
 {
-    /// <summary>The command: <c>SalPDF register</c>.</summary>
+    /// <summary>The command: <c>SalPDF register</c> (and <c>SalPDF register --all-users</c>).</summary>
     public const string CommandName = "register";
+
+    /// <summary>Option of <see cref="CommandName"/>: register an installation for all users (administrator rights needed).</summary>
+    public const string AllUsersOption = "--all-users";
+
+    /// <summary>The command in Settings › Apps for an installation for all users: <c>SalPDF uninstall</c>.</summary>
+    public const string UninstallCommandName = "uninstall";
 
     private const string AppPathsKey = @"Software\Microsoft\Windows\CurrentVersion\App Paths\SalPDF.exe";
 
-    /// <summary>The Start menu shortcut, where Velopack makes it (StartMenuRoot): Start menu\Programs\SalPDF.lnk.</summary>
-    public static string StartMenuShortcut() =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "SalPDF.lnk");
+    /// <summary>
+    /// The entry in Settings › Apps, named after the package id: Velopack's for an installation for the current user (HKCU),
+    /// SalPDF's own for an installation for all users (HKLM).
+    /// </summary>
+    private const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\SalPDF";
+
+    private const string Publisher = "Leo R Widodo";
+
+    /// <summary>Where a registration goes: the current user (HKCU) or the computer (HKLM, for all users).</summary>
+    internal static RegistryKey Hive(bool allUsers) => allUsers ? Registry.LocalMachine : Registry.CurrentUser;
+
+    /// <summary>The Start menu shortcut, where Velopack makes it (StartMenuRoot): Start menu\Programs\SalPDF.lnk; for all
+    /// users, the common Start menu.</summary>
+    public static string StartMenuShortcut(bool allUsers = false) => Path.Combine(
+        Environment.GetFolderPath(allUsers ? Environment.SpecialFolder.CommonPrograms : Environment.SpecialFolder.Programs), "SalPDF.lnk");
+
+    /// <summary>The desktop shortcut: the user's desktop, or the public desktop for all users.</summary>
+    public static string DesktopShortcut(bool allUsers = false) => Path.Combine(
+        Environment.GetFolderPath(allUsers ? Environment.SpecialFolder.CommonDesktopDirectory : Environment.SpecialFolder.DesktopDirectory), "SalPDF.lnk");
 
     /// <summary>
     /// Whether <paramref name="executable"/> is an installed copy: Velopack's "current" folder, with Update.exe beside it.
@@ -33,18 +62,32 @@ internal static class WindowsRegistration
     /// </summary>
     public static bool IsInstalled(string executable)
     {
-        var folder = Path.GetDirectoryName(executable);
-        if (folder is null || !string.Equals(Path.GetFileName(folder), "current", StringComparison.OrdinalIgnoreCase)) return false;
-        var root = Path.GetDirectoryName(folder);
+        var root = InstallRoot(executable);
         return root is not null && File.Exists(Path.Combine(root, "Update.exe"));
     }
 
+    /// <summary>The installation folder (the parent of "current"), or <c>null</c> for a copy that is not in "current".</summary>
+    private static string? InstallRoot(string executable)
+    {
+        var folder = Path.GetDirectoryName(executable);
+        if (folder is null || !string.Equals(Path.GetFileName(folder), "current", StringComparison.OrdinalIgnoreCase)) return null;
+        return Path.GetDirectoryName(folder);
+    }
+
+    /// <summary>Whether <paramref name="executable"/> is the installation for all users: SalPDF's HKLM entry names its folder.</summary>
+    public static bool IsForAllUsers(string executable)
+    {
+        if (InstallRoot(executable) is not { } root) return false;
+        using var key = Registry.LocalMachine.OpenSubKey(UninstallKey);
+        return key?.GetValue("InstallLocation") is string location && SamePath(location, root);
+    }
+
     /// <summary>What is missing or points elsewhere (empty when everything is in place); for the log.</summary>
-    public static IReadOnlyList<string> Check(string executable, string shortcut)
+    public static IReadOnlyList<string> Check(string executable, string shortcut, bool allUsers = false)
     {
         var missing = new List<string>();
         var command = $"\"{executable}\" \"%1\"";
-        using var root = Registry.CurrentUser;
+        using var root = Hive(allUsers);
         if (!Same(Read(root, $@"Software\Classes\{PdfFileAssociation.ProgId}\shell\open\command"), command)) missing.Add("association");
         if (!Same(Read(root, $@"Software\Classes\Applications\{Path.GetFileName(executable)}\shell\open\command"), command)) missing.Add("open-with");
         using (var registered = root.OpenSubKey(@"Software\RegisteredApplications"))
@@ -55,42 +98,132 @@ internal static class WindowsRegistration
     }
 
     /// <summary>Puts back what <see cref="Check"/> found missing; returns what it repaired.</summary>
-    public static IReadOnlyList<string> Repair(string executable, string description, string shortcut, bool shortcutToo = true)
+    public static IReadOnlyList<string> Repair(string executable, string description, string shortcut, bool shortcutToo = true, bool allUsers = false)
     {
-        var missing = Check(executable, shortcut).Where(m => shortcutToo || m != "start-menu").ToList();
+        var missing = Check(executable, shortcut, allUsers).Where(m => shortcutToo || m != "start-menu").ToList();
         if (missing.Count == 0) return missing;
         if (missing.Any(m => m is "association" or "open-with" or "default-apps"))
-            PdfFileAssociation.Register(executable, description);
-        if (missing.Contains("app-paths")) RegisterAppPath(executable);
+            PdfFileAssociation.Register(executable, description, allUsers);
+        if (missing.Contains("app-paths")) RegisterAppPath(executable, allUsers);
         if (missing.Contains("start-menu")) CreateShortcut(shortcut, executable, description);
         return missing;
     }
 
-    /// <summary>Velopack's entry in Settings › Apps (HKCU, named after the package id).</summary>
-    private const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\SalPDF";
-
     /// <summary>
     /// Settings › Apps shows the version as people read it ("0.29"), not the package version Velopack writes
-    /// ("0.29.0-ci.28"). Velopack only writes DisplayVersion, it never reads it. Returns whether it changed it.
+    /// ("0.29.0-ci.28"). Velopack only writes DisplayVersion, it never reads it. Returns whether it changed it; the entry of
+    /// an installation for all users can only be changed with administrator rights.
     /// </summary>
-    public static bool ShowVersion(string version)
+    public static bool ShowVersion(string version, bool allUsers = false)
     {
-        using var key = Registry.CurrentUser.OpenSubKey(UninstallKey, writable: true);
-        if (key is null || key.GetValue("DisplayVersion") as string == version) return false;
-        key.SetValue("DisplayVersion", version);
-        return true;
+        try
+        {
+            using var key = Hive(allUsers).OpenSubKey(UninstallKey, writable: true);
+            if (key is null || key.GetValue("DisplayVersion") as string == version) return false;
+            key.SetValue("DisplayVersion", version);
+            return true;
+        }
+        catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException)
+        {
+            return false;
+        }
     }
 
     /// <summary>Removes the App Paths entry (the uninstall hook; Velopack removes its own shortcuts).</summary>
-    public static void Unregister()
+    public static void Unregister(bool allUsers = false)
     {
-        using var root = Registry.CurrentUser;
+        using var root = Hive(allUsers);
         root.DeleteSubKeyTree(AppPathsKey, throwOnMissingSubKey: false);
     }
 
-    private static void RegisterAppPath(string executable)
+    /// <summary>
+    /// Registers the installation for all users of <paramref name="executable"/> (administrator rights needed): SalPDF's
+    /// entry in Settings › Apps, the PDF association and App Paths for the computer, the common Start menu and desktop
+    /// shortcuts. What Velopack's Setup.exe made for the administrator's own account (its entry in Settings › Apps,
+    /// shortcuts, the association) is removed, so SalPDF is listed once. Returns what is still missing (empty: all done).
+    /// </summary>
+    public static IReadOnlyList<string> RegisterForAllUsers(string executable, string description, string version)
     {
-        using var key = Registry.CurrentUser.CreateSubKey(AppPathsKey);
+        var root = InstallRoot(executable) ?? throw new InvalidOperationException($"{executable} is not an installed SalPDF.");
+        WriteUninstallEntry(executable, root, version);
+        Repair(executable, description, StartMenuShortcut(allUsers: true), shortcutToo: true, allUsers: true);
+        if (!File.Exists(DesktopShortcut(allUsers: true))) CreateShortcut(DesktopShortcut(allUsers: true), executable, description);
+        PdfFileAssociation.Unregister(executable);
+        Unregister();
+        RemoveUserCopies(executable);
+        return Check(executable, StartMenuShortcut(allUsers: true), allUsers: true);
+    }
+
+    /// <summary>
+    /// Removes what Velopack makes for one account from an installation for all users: its entry in Settings › Apps (an
+    /// update writes it again for the account that confirmed it) and the user's shortcuts beside the common ones. Returns
+    /// what it removed; for the log.
+    /// </summary>
+    public static IReadOnlyList<string> RemoveUserCopies(string executable)
+    {
+        var removed = new List<string>();
+        if (InstallRoot(executable) is not { } root) return removed;
+        bool velopackEntry;
+        using (var key = Registry.CurrentUser.OpenSubKey(UninstallKey))
+            velopackEntry = key?.GetValue("InstallLocation") is string location && SamePath(location, root);
+        if (velopackEntry)
+        {
+            Registry.CurrentUser.DeleteSubKeyTree(UninstallKey, throwOnMissingSubKey: false);
+            removed.Add("user-apps-entry");
+        }
+        foreach (var (mine, common, name) in new[]
+                 {
+                     (StartMenuShortcut(), StartMenuShortcut(allUsers: true), "user-start-menu"),
+                     (DesktopShortcut(), DesktopShortcut(allUsers: true), "user-desktop"),
+                 })
+        {
+            if (!File.Exists(mine) || !File.Exists(common) || !PointsInto(mine, root)) continue;
+            File.Delete(mine);
+            removed.Add(name);
+        }
+        return removed;
+    }
+
+    /// <summary>Removes what <see cref="RegisterForAllUsers"/> wrote (the uninstall hook, as administrator).</summary>
+    public static void UnregisterForAllUsers(string executable)
+    {
+        PdfFileAssociation.Unregister(executable, allUsers: true);
+        Unregister(allUsers: true);
+        if (InstallRoot(executable) is { } root)
+            foreach (var shortcut in new[] { StartMenuShortcut(allUsers: true), DesktopShortcut(allUsers: true) })
+                if (File.Exists(shortcut) && PointsInto(shortcut, root)) File.Delete(shortcut);
+        Registry.LocalMachine.DeleteSubKeyTree(UninstallKey, throwOnMissingSubKey: false);
+    }
+
+    /// <summary>SalPDF's entry in Settings › Apps for all users; "Uninstall" runs <c>SalPDF uninstall</c>.</summary>
+    private static void WriteUninstallEntry(string executable, string root, string version)
+    {
+        using var key = Registry.LocalMachine.CreateSubKey(UninstallKey);
+        key.SetValue("DisplayName", "SalPDF");
+        key.SetValue("DisplayVersion", version);
+        key.SetValue("Publisher", Publisher);
+        key.SetValue("DisplayIcon", $"\"{executable}\",0");
+        key.SetValue("InstallLocation", root);
+        key.SetValue("UninstallString", $"\"{executable}\" {UninstallCommandName}");
+        key.SetValue("QuietUninstallString", $"\"{executable}\" {UninstallCommandName} --silent");
+        key.SetValue("NoModify", 1, RegistryValueKind.DWord);
+        key.SetValue("NoRepair", 1, RegistryValueKind.DWord);
+        key.SetValue("InstallDate", DateTime.Now.ToString("yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture));
+        try
+        {
+            var bytes = new DirectoryInfo(root).EnumerateFiles("*", SearchOption.AllDirectories).Sum(f => f.Length);
+            key.SetValue("EstimatedSize", (int)Math.Min(int.MaxValue, bytes / 1024), RegistryValueKind.DWord);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // the size is only shown in Settings
+        }
+    }
+
+    private static void RegisterAppPath(string executable, bool allUsers)
+    {
+        using var root = Hive(allUsers);
+        using var key = root.CreateSubKey(AppPathsKey);
         key.SetValue("", executable);
         key.SetValue("Path", Path.GetDirectoryName(executable) ?? "");
     }
@@ -113,6 +246,43 @@ internal static class WindowsRegistration
         finally
         {
             Marshal.FinalReleaseComObject(link);
+        }
+    }
+
+    /// <summary>Whether the shortcut starts a program in <paramref name="root"/> (Velopack's launcher or "current").</summary>
+    private static bool PointsInto(string shortcut, string root)
+    {
+        var type = Type.GetTypeFromCLSID(new Guid("00021401-0000-0000-C000-000000000046"), throwOnError: true)!;
+        var link = (IShellLinkW)Activator.CreateInstance(type)!;
+        try
+        {
+            ((IPersistFile)link).Load(shortcut, 0); // STGM_READ
+            var target = new System.Text.StringBuilder(1024);
+            link.GetPath(target, target.Capacity, IntPtr.Zero, 0);
+            var path = target.ToString();
+            var prefix = Path.TrimEndingDirectorySeparator(root) + Path.DirectorySeparatorChar;
+            return path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase);
+        }
+        catch (COMException)
+        {
+            return false;
+        }
+        finally
+        {
+            Marshal.FinalReleaseComObject(link);
+        }
+    }
+
+    private static bool SamePath(string a, string b)
+    {
+        try
+        {
+            return string.Equals(Path.TrimEndingDirectorySeparator(Path.GetFullPath(a)), Path.TrimEndingDirectorySeparator(Path.GetFullPath(b)),
+                StringComparison.OrdinalIgnoreCase);
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+        {
+            return false;
         }
     }
 

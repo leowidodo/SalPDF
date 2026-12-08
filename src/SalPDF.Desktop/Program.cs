@@ -41,10 +41,17 @@ internal static class Program
         var velopack = VelopackApp.Build();
         if (OperatingSystem.IsWindows()) AddWindowsHooks(velopack);
         velopack.Run();
-        // "SalPDF register": the setup wizard makes sure the installed SalPDF can be found (Open with, search).
-        if (OperatingSystem.IsWindows() && args is [WindowsRegistration.CommandName])
+        // "SalPDF register": the setup wizard makes sure the installed SalPDF can be found (Open with, search);
+        // "SalPDF register --all-users" (as administrator) registers an installation for all users.
+        if (OperatingSystem.IsWindows() && args is [WindowsRegistration.CommandName] or [WindowsRegistration.CommandName, WindowsRegistration.AllUsersOption])
         {
-            Environment.ExitCode = RegisterCommand();
+            Environment.ExitCode = RegisterCommand(allUsers: args.Length == 2);
+            return;
+        }
+        // "SalPDF uninstall": Settings › Apps removes an installation for all users.
+        if (OperatingSystem.IsWindows() && args is [WindowsRegistration.UninstallCommandName] or [WindowsRegistration.UninstallCommandName, "--silent"])
+        {
+            Environment.ExitCode = UninstallCommand(silent: args.Length == 2);
             return;
         }
         // "SalPDF extract-text …": a command for scripts, without the window or the single-instance hand-over.
@@ -93,7 +100,10 @@ internal static class Program
         .OnAfterUpdateFastCallback(_ => RegisterPdfFiles())
         .OnBeforeUninstallFastCallback(_ =>
         {
-            PdfFileAssociation.Unregister(PdfFileAssociation.ExecutablePath());
+            var executable = PdfFileAssociation.ExecutablePath();
+            // Update.exe runs as administrator for an installation for all users (SalPDF uninstall): the computer's entries go too.
+            if (WindowsRegistration.IsForAllUsers(executable)) TryForAllUsers(() => WindowsRegistration.UnregisterForAllUsers(executable));
+            PdfFileAssociation.Unregister(executable);
             WindowsRegistration.Unregister();
         });
 
@@ -102,24 +112,80 @@ internal static class Program
     private static void RegisterPdfFiles()
     {
         var executable = PdfFileAssociation.ExecutablePath();
-        PdfFileAssociation.Register(executable, SalPDF.UI.Resources.Strings.PdfDocumentType);
-        WindowsRegistration.Repair(executable, SalPDF.UI.Resources.Strings.PdfDocumentType, shortcut: WindowsRegistration.StartMenuShortcut(), shortcutToo: false);
+        var description = SalPDF.UI.Resources.Strings.PdfDocumentType;
+        // An update of an installation for all users runs as administrator (the folder is in Program Files).
+        if (WindowsRegistration.IsForAllUsers(executable)
+            && TryForAllUsers(() => WindowsRegistration.RegisterForAllUsers(executable, description, SalPDF.UI.ViewModels.MainWindowViewModel.AppVersion)))
+            return;
+        PdfFileAssociation.Register(executable, description);
+        WindowsRegistration.Repair(executable, description, shortcut: WindowsRegistration.StartMenuShortcut(), shortcutToo: false);
     }
 
-    /// <summary><c>SalPDF register</c>: 0 when everything is in place afterwards, 1 when something could not be put back, 2 for a copy that is not installed.</summary>
+    /// <summary>Runs a change to the computer's registration; <c>false</c> without administrator rights.</summary>
+    private static bool TryForAllUsers(Action change)
+    {
+        try
+        {
+            change();
+            return true;
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException or COMException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// <c>SalPDF register</c>: 0 when everything is in place afterwards, 1 when something could not be put back, 2 for a copy
+    /// that is not installed. With <c>--all-users</c> (the setup wizard, as administrator): the installation for all users.
+    /// </summary>
     [System.Runtime.Versioning.SupportedOSPlatform("windows")]
-    private static int RegisterCommand()
+    private static int RegisterCommand(bool allUsers)
     {
         try
         {
             var executable = PdfFileAssociation.ExecutablePath();
             if (!WindowsRegistration.IsInstalled(executable)) return 2; // a development build is never registered
-            WindowsRegistration.Repair(executable, SalPDF.UI.Resources.Strings.PdfDocumentType, WindowsRegistration.StartMenuShortcut());
+            var description = SalPDF.UI.Resources.Strings.PdfDocumentType;
+            if (allUsers)
+                return WindowsRegistration.RegisterForAllUsers(executable, description, SalPDF.UI.ViewModels.MainWindowViewModel.AppVersion).Count == 0 ? 0 : 1;
+            WindowsRegistration.Repair(executable, description, WindowsRegistration.StartMenuShortcut());
             return WindowsRegistration.Check(executable, WindowsRegistration.StartMenuShortcut()).Count == 0 ? 0 : 1;
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException or COMException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException or COMException or InvalidOperationException)
         {
             return 1;
+        }
+    }
+
+    /// <summary>
+    /// <c>SalPDF uninstall</c> (Settings › Apps, installation for all users): starts Velopack's Update.exe as administrator,
+    /// since the folder is in Program Files; it closes SalPDF, runs the uninstall hook and removes the folder. 0 when it
+    /// started, 1 when administrator permission was refused, 2 for a copy that is not installed.
+    /// </summary>
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    private static int UninstallCommand(bool silent)
+    {
+        var executable = PdfFileAssociation.ExecutablePath();
+        if (!WindowsRegistration.IsInstalled(executable)) return 2;
+        var root = Path.GetDirectoryName(Path.GetDirectoryName(executable))!;
+        var start = new System.Diagnostics.ProcessStartInfo(Path.Combine(root, "Update.exe"))
+        {
+            UseShellExecute = true,
+            Verb = "runas",
+            // Not in the folder being removed.
+            WorkingDirectory = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+        };
+        start.ArgumentList.Add("--uninstall");
+        if (silent) start.ArgumentList.Add("--silent");
+        try
+        {
+            using var _ = System.Diagnostics.Process.Start(start);
+            return 0;
+        }
+        catch (System.ComponentModel.Win32Exception)
+        {
+            return 1; // refused (ERROR_CANCELLED) or Update.exe is missing
         }
     }
 
@@ -137,17 +203,42 @@ internal static class Program
             await Task.Delay(TimeSpan.FromSeconds(5)).ConfigureAwait(false);
             try
             {
-                var repaired = WindowsRegistration.Repair(executable, SalPDF.UI.Resources.Strings.PdfDocumentType, WindowsRegistration.StartMenuShortcut());
-                if (repaired.Count > 0) App.Log.Info($"Windows registration repaired: {string.Join(", ", repaired)}.");
-                // After an install or update Velopack has written its package version ("0.29.0-ci.28") in Settings › Apps.
-                if (WindowsRegistration.ShowVersion(SalPDF.UI.ViewModels.MainWindowViewModel.AppVersion))
-                    App.Log.Info($"Settings > Apps shows version {SalPDF.UI.ViewModels.MainWindowViewModel.AppVersion}.");
+                if (WindowsRegistration.IsForAllUsers(executable)) RepairForAllUsers(executable);
+                else RepairForCurrentUser(executable);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException or COMException)
             {
                 App.Log.Fail("Windows registration could not be repaired", ex);
             }
         });
+    }
+
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    private static void RepairForCurrentUser(string executable)
+    {
+        var repaired = WindowsRegistration.Repair(executable, SalPDF.UI.Resources.Strings.PdfDocumentType, WindowsRegistration.StartMenuShortcut());
+        if (repaired.Count > 0) App.Log.Info($"Windows registration repaired: {string.Join(", ", repaired)}.");
+        // After an install or update Velopack has written its package version ("0.29.0-ci.28") in Settings › Apps.
+        if (WindowsRegistration.ShowVersion(SalPDF.UI.ViewModels.MainWindowViewModel.AppVersion))
+            App.Log.Info($"Settings > Apps shows version {SalPDF.UI.ViewModels.MainWindowViewModel.AppVersion}.");
+    }
+
+    /// <summary>
+    /// An installation for all users: its registration for the computer cannot be repaired without administrator rights,
+    /// so what is missing there is registered for this user instead. What Velopack made for this account after an update
+    /// (a second entry in Settings › Apps, shortcuts beside the common ones) is removed.
+    /// </summary>
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    private static void RepairForAllUsers(string executable)
+    {
+        var missing = WindowsRegistration.Check(executable, WindowsRegistration.StartMenuShortcut(allUsers: true), allUsers: true);
+        if (missing.Any(m => m is "association" or "open-with" or "default-apps" or "app-paths"))
+        {
+            var repaired = WindowsRegistration.Repair(executable, SalPDF.UI.Resources.Strings.PdfDocumentType, WindowsRegistration.StartMenuShortcut(), shortcutToo: false);
+            App.Log.Info($"Registration for all users incomplete ({string.Join(", ", missing)}); registered for this user: {string.Join(", ", repaired)}.");
+        }
+        var removed = WindowsRegistration.RemoveUserCopies(executable);
+        if (removed.Count > 0) App.Log.Info($"Removed per-user copies of the installation for all users: {string.Join(", ", removed)}.");
     }
 
     // Also used by the XAML previewer.

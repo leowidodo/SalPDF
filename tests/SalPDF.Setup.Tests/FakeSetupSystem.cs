@@ -12,7 +12,13 @@ internal sealed class FakeSetupSystem : ISetupSystem
 
     public string Version { get; init; } = "1.2.0";
 
-    public string DefaultFolder { get; init; } = Path.Combine(Home, "Programs", "SalPDF");
+    /// <summary>The usual folder for the current user (%LocalAppData%\Programs\SalPDF).</summary>
+    public string UserFolder { get; init; } = Path.Combine(Home, "Programs", "SalPDF");
+
+    /// <summary>The usual folder for all users (Program Files\SalPDF).</summary>
+    public string AllUsersFolder { get; init; } = Path.Combine(Home, "Program Files", "SalPDF");
+
+    public string DefaultFolder(InstallScope scope) => scope == InstallScope.AllUsers ? AllUsersFolder : UserFolder;
 
     public LegacyInstall? Legacy { get; init; }
 
@@ -58,14 +64,24 @@ internal sealed class FakeSetupSystem : ISetupSystem
                 Resources.SetupStrings.ForceCloseFailed, string.Join(", ", failed))));
     }
 
-    public string? CheckFolder(string folder) => FolderProblem;
+    /// <summary>The scope of the last folder check.</summary>
+    public InstallScope? CheckedScope { get; private set; }
+
+    public string? CheckFolder(string folder, InstallScope scope)
+    {
+        CheckedScope = scope;
+        return FolderProblem;
+    }
 
     public Task RemoveLegacyAsync(LegacyInstall install, CancellationToken cancellationToken) => Step($"RemoveLegacy {install.Version}");
 
-    public Task RemoveVelopackAsync(VelopackInstall install, CancellationToken cancellationToken) => Step($"RemoveVelopack {install.Folder}");
+    public Task RemoveVelopackAsync(VelopackInstall install, CancellationToken cancellationToken) =>
+        Step(install.Scope == InstallScope.AllUsers ? $"RemoveVelopackAllUsers {install.Folder}" : $"RemoveVelopack {install.Folder}");
 
-    public Task InstallAsync(string folder, CancellationToken cancellationToken)
+    /// <summary>"Install &lt;folder&gt;" for the current user, "InstallAllUsers &lt;folder&gt;" for all users.</summary>
+    public Task InstallAsync(string folder, InstallScope scope, CancellationToken cancellationToken)
     {
+        if (scope == InstallScope.AllUsers) return Step($"InstallAllUsers {folder}");
         if (AppearsWhileInstalling is { } app)
         {
             Blockers.Add(app);
@@ -75,7 +91,8 @@ internal sealed class FakeSetupSystem : ISetupSystem
         return Step($"Install {folder}");
     }
 
-    public void OpenDefaultAppsSettings() => Calls.Add("OpenDefaultApps");
+    public void OpenDefaultAppsSettings(InstallScope scope) =>
+        Calls.Add(scope == InstallScope.AllUsers ? "OpenDefaultApps AllUsers" : "OpenDefaultApps");
 
     public void Launch(string folder) => Calls.Add($"Launch {folder}");
 

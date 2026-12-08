@@ -49,7 +49,7 @@ public sealed partial class SetupStep(string text, Func<CancellationToken, Task>
 public sealed record FeatureSlide(string Art, string Title, string Text);
 
 /// <summary>
-/// The wizard: welcome (what was found on the computer), options (folder, default PDF app), blocked (programs to close
+/// The wizard: welcome (what was found on the computer), options (only for me or all users, folder, default PDF app), blocked (programs to close
 /// first, with "Force close"), installing (steps and feature slides), done or failed. All changes to the computer go through <see cref="ISetupSystem"/>.
 /// </summary>
 public sealed partial class SetupViewModel : ObservableObject
@@ -62,7 +62,11 @@ public sealed partial class SetupViewModel : ObservableObject
         _system = system;
         Legacy = system.FindLegacy();
         Existing = system.FindVelopack();
-        Folder = Existing?.Folder ?? system.DefaultFolder;
+        // An existing installation keeps its scope and folder; the other scope starts at its usual folder.
+        _forAllUsers = Existing?.Scope == InstallScope.AllUsers;
+        _folders = [system.DefaultFolder(InstallScope.CurrentUser), system.DefaultFolder(InstallScope.AllUsers)];
+        if (Existing is { } existing) _folders[(int)existing.Scope] = existing.Folder;
+        Folder = _folders[(int)Scope];
         var found = new List<string>();
         if (Legacy is not null) found.Add(string.Format(CultureInfo.CurrentCulture, SetupStrings.FoundLegacy, ProductVersion.Display(Legacy.Version)));
         // "SalPDF 0.29 is installed. It will be replaced by version 0.29" reads like nothing changes: same number, no number.
@@ -110,6 +114,36 @@ public sealed partial class SetupViewModel : ObservableObject
 
     [ObservableProperty]
     public partial string Folder { get; set; }
+
+    /// <summary>The folder chosen for each scope, so switching back and forth keeps what the user typed.</summary>
+    private readonly string[] _folders;
+
+    private bool _forAllUsers;
+
+    /// <summary>"For all users of this computer": Program Files, administrator permission now and at every update.</summary>
+    public bool ForAllUsers
+    {
+        get => _forAllUsers;
+        set
+        {
+            if (_forAllUsers == value) return;
+            _folders[(int)Scope] = Folder;
+            _forAllUsers = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(ForMe));
+            OnPropertyChanged(nameof(Scope));
+            Folder = _folders[(int)Scope];
+        }
+    }
+
+    /// <summary>"Only for me" (the usual choice): the other radio button of <see cref="ForAllUsers"/>.</summary>
+    public bool ForMe
+    {
+        get => !ForAllUsers;
+        set => ForAllUsers = !value;
+    }
+
+    public InstallScope Scope => ForAllUsers ? InstallScope.AllUsers : InstallScope.CurrentUser;
 
     /// <summary>Why the wizard cannot install yet (the folder, or SalPDF is open), shown under the folder.</summary>
     [ObservableProperty]
@@ -254,7 +288,7 @@ public sealed partial class SetupViewModel : ObservableObject
         var folder = Folder.Trim();
         Problem = InstallFolder.Problem(folder);
         if (Problem is not null) return;
-        Problem = _system.CheckFolder(folder);
+        Problem = _system.CheckFolder(folder, Scope);
         if (Problem is not null) return;
         Folder = folder;
         // Programs in the way are shown first, so nothing is removed or half-installed while they are open.
@@ -331,16 +365,18 @@ public sealed partial class SetupViewModel : ObservableObject
 
     private async Task RunStepsAsync(string folder)
     {
+        var scope = Scope;
         Steps.Clear();
         if (Legacy is { } legacy)
             Steps.Add(new SetupStep(string.Format(CultureInfo.CurrentCulture, SetupStrings.StepRemoveLegacy, ProductVersion.Display(legacy.Version)),
                 token => _system.RemoveLegacyAsync(legacy, token)));
-        // An installation in the chosen folder is replaced by Velopack itself; one elsewhere is uninstalled first.
-        if (Existing is { } existing && !InstallFolder.Same(existing.Folder, folder))
+        // An installation in the chosen folder is replaced by Velopack itself; one elsewhere, or for the other scope
+        // (its registration and Settings entry belong to that scope), is uninstalled first.
+        if (Existing is { } existing && (!InstallFolder.Same(existing.Folder, folder) || existing.Scope != scope))
             Steps.Add(new SetupStep(string.Format(CultureInfo.CurrentCulture, SetupStrings.StepRemoveOld, ProductVersion.Display(existing.Version)),
                 token => _system.RemoveVelopackAsync(existing, token)));
         Steps.Add(new SetupStep(string.Format(CultureInfo.CurrentCulture, SetupStrings.StepInstall, Version),
-            token => _system.InstallAsync(folder, token)));
+            token => _system.InstallAsync(folder, scope, token)));
 
         Page = SetupPage.Installing;
         try
@@ -364,6 +400,6 @@ public sealed partial class SetupViewModel : ObservableObject
         }
         OnPropertyChanged(nameof(DoneText));
         Page = SetupPage.Done;
-        if (MakeDefault) _system.OpenDefaultAppsSettings();
+        if (MakeDefault) _system.OpenDefaultAppsSettings(scope);
     }
 }

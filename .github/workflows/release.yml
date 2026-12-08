@@ -119,6 +119,67 @@ jobs:
         env:
           SALPDF_NO_PORTABLE: ${{ needs.version.outputs.portable == 'false' && '1' || '0' }}
         run: bash native/ci-run-logged.sh "package ${{ matrix.rid }}" bash packaging/pack.sh "${{ matrix.rid }}" "${{ needs.version.outputs.version }}"
+      # A real installation for all users (the wizard's "For all users of this computer"), as the copy started as
+      # administrator runs it: Program Files, registration for the computer, one entry in Settings › Apps; then removed
+      # once with "SalPDF uninstall" (Settings › Apps) and once by the wizard. Hosted runners run as administrator.
+      - name: Try the installation for all users
+        if: startsWith(matrix.rid, 'win-')
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $wizard = (Resolve-Path "artifacts/releases/${{ matrix.rid }}/SalPDF-${{ matrix.rid }}-Installer.exe").Path
+          $work = Join-Path $env:RUNNER_TEMP 'salpdf-setup'
+          $folder = Join-Path $env:ProgramFiles 'SalPDF'
+          $exe = Join-Path $folder 'current\SalPDF.exe'
+          $entry = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\SalPDF'
+          New-Item -ItemType Directory -Force $work | Out-Null
+          function Show-Logs { Get-ChildItem $work -Filter *.log | ForEach-Object { "--- $($_.Name)"; Get-Content $_.FullName -Tail 60 } }
+          function Invoke-Wizard([string]$action) {
+            $p = Start-Process -FilePath $wizard -ArgumentList '--elevated', $action, "`"$work`"", "`"$folder`"" -Wait -PassThru
+            if ($p.ExitCode -ne 0) { Show-Logs; throw "wizard --elevated $action exited with $($p.ExitCode)" }
+          }
+          function Assert-That([bool]$ok, [string]$what) { if (-not $ok) { Show-Logs; throw "not as expected: $what" } }
+          function Assert-Installed {
+            Assert-That (Test-Path $exe) 'SalPDF.exe in Program Files'
+            $arp = Get-ItemProperty "HKLM:\$entry"
+            Assert-That ($arp.DisplayName -eq 'SalPDF' -and $arp.DisplayVersion -and $arp.DisplayVersion -notmatch '-') "Settings entry for all users ($($arp.DisplayVersion))"
+            Assert-That ($arp.UninstallString -eq "`"$exe`" uninstall") "uninstall command ($($arp.UninstallString))"
+            $open = (Get-ItemProperty 'HKLM:\Software\Classes\SalPDF.Document\shell\open\command').'(default)'
+            Assert-That ($open -eq "`"$exe`" `"%1`"") "PDF association for the computer ($open)"
+            Assert-That ((Get-ItemProperty 'HKLM:\Software\RegisteredApplications').SalPDF -eq 'Software\SalPDF\Capabilities') 'Default apps entry'
+            Assert-That ((Get-ItemProperty 'HKLM:\Software\Microsoft\Windows\CurrentVersion\App Paths\SalPDF.exe').'(default)' -eq $exe) 'App Paths'
+            Assert-That (Test-Path (Join-Path ([Environment]::GetFolderPath('CommonPrograms')) 'SalPDF.lnk')) 'common Start menu shortcut'
+            Assert-That (Test-Path (Join-Path ([Environment]::GetFolderPath('CommonDesktopDirectory')) 'SalPDF.lnk')) 'public desktop shortcut'
+            Assert-That (-not (Test-Path "HKCU:\$entry")) 'no second Settings entry for the administrator'
+            Assert-That (-not (Test-Path 'HKCU:\Software\Classes\SalPDF.Document')) 'no per-user association'
+            Assert-That (-not (Test-Path (Join-Path ([Environment]::GetFolderPath('Programs')) 'SalPDF.lnk'))) 'no per-user Start menu shortcut'
+            $again = Start-Process -FilePath $exe -ArgumentList 'register', '--all-users' -Wait -PassThru
+            Assert-That ($again.ExitCode -eq 0) "register --all-users again ($($again.ExitCode))"
+          }
+          function Assert-Removed {
+            # Update.exe removes the folder itself a few seconds after it ends (rmdir in a delayed cmd.exe).
+            for ($i = 0; $i -lt 90 -and ((Test-Path "HKLM:\$entry") -or (Test-Path $folder)); $i++) { Start-Sleep -Seconds 2 }
+            Assert-That (-not (Test-Path $folder)) 'installation folder removed'
+            Assert-That (-not (Test-Path "HKLM:\$entry")) 'Settings entry removed'
+            Assert-That (-not (Test-Path $exe)) 'program removed'
+            Assert-That (-not (Test-Path 'HKLM:\Software\Classes\SalPDF.Document')) 'association removed'
+            Assert-That (-not (Test-Path 'HKLM:\Software\Microsoft\Windows\CurrentVersion\App Paths\SalPDF.exe')) 'App Paths removed'
+            Assert-That (-not (Test-Path (Join-Path ([Environment]::GetFolderPath('CommonPrograms')) 'SalPDF.lnk'))) 'Start menu shortcut removed'
+            Assert-That (-not (Test-Path (Join-Path ([Environment]::GetFolderPath('CommonDesktopDirectory')) 'SalPDF.lnk'))) 'desktop shortcut removed'
+          }
+
+          Invoke-Wizard install
+          Assert-Installed
+          # Settings › Apps › Uninstall: SalPDF starts Update.exe as administrator and returns at once.
+          $u = Start-Process -FilePath $exe -ArgumentList 'uninstall', '--silent' -Wait -PassThru
+          Assert-That ($u.ExitCode -eq 0) "SalPDF uninstall ($($u.ExitCode))"
+          Assert-Removed
+
+          Invoke-Wizard install
+          Assert-Installed
+          Invoke-Wizard remove
+          Assert-Removed
+          Show-Logs
       # Code signing (docs/SIGNING.md): skipped until the SIGNPATH_* variables exist. SignPath Foundation signs only release
       # builds from GitHub-hosted runners and waits for the owner's approval of each request.
       - name: Collect the Windows downloads to sign

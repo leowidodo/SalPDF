@@ -22,9 +22,8 @@
   <data name="Retry" xml:space="preserve"><value>Try again</value></data>
   <data name="Close" xml:space="preserve"><value>Close</value></data>
   <data name="Browse" xml:space="preserve"><value>Browse…</value></data>
-  <data name="OptionsTitle" xml:space="preserve"><value>Where should SalPDF be installed?</value></data>
+  <data name="OptionsTitle" xml:space="preserve"><value>How should SalPDF be installed?</value></data>
   <data name="FolderLabel" xml:space="preserve"><value>Installation folder</value></data>
-  <data name="FolderHint" xml:space="preserve"><value>Installed for your user account only, without administrator rights. Updates arrive automatically.</value></data>
   <data name="MakeDefault" xml:space="preserve"><value>Make SalPDF the default app for PDF files</value></data>
   <data name="MakeDefaultHint" xml:space="preserve"><value>After installing, Windows opens Default apps: choose SalPDF there to confirm.</value></data>
   <data name="FolderRequired" xml:space="preserve"><value>Choose a folder.</value></data>
@@ -72,4 +71,12 @@
   <data name="ReportAgree" xml:space="preserve"><value>I agree to send this report to the SalPDF developer by email.</value></data>
   <data name="ReportCreate" xml:space="preserve"><value>Create report and email</value></data>
   <data name="ReportSaved" xml:space="preserve"><value>The report is saved as {0}. Attach this file to the email to {1} and send it. If no email program opened, send the file to {1} from your web mail.</value></data>
+  <data name="ScopeMe" xml:space="preserve"><value>Only for me</value></data>
+  <data name="ScopeMeHint" xml:space="preserve"><value>For your account only, without administrator rights. Updates install by themselves.</value></data>
+  <data name="ScopeAll" xml:space="preserve"><value>For all users of this computer</value></data>
+  <data name="ScopeAllHint" xml:space="preserve"><value>Installed in Program Files. Needs administrator permission, now and at every update.</value></data>
+  <data name="FolderInProfile" xml:space="preserve"><value>Other users cannot open a folder in your user profile. Choose a folder outside it, such as Program Files.</value></data>
+  <data name="AllUsersElevationRefused" xml:space="preserve"><value>SalPDF was not installed for all users because administrator permission was not given. Click Try again and allow it, or go back and choose Only for me.</value></data>
+  <data name="AllUsersRemoveRefused" xml:space="preserve"><value>The SalPDF installed for all users was not removed because administrator permission was not given. Click Try again and allow it.</value></data>
+  <data name="AllUsersRegisterFailed" xml:space="preserve"><value>SalPDF was installed, but could not be registered for all users (Open with, Settings › Apps). Click Try again. Details: {0}</value></data>
 </root>

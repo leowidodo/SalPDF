@@ -8,7 +8,16 @@ namespace SalPDF.Setup;
 internal static class Program
 {
     [STAThread]
-    public static void Main(string[] args) => BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+    public static void Main(string[] args)
+    {
+        // Started again as administrator for an installation for all users: no window, the wizard waits for the exit code.
+        if (OperatingSystem.IsWindows() && args is [Model.WindowsSetupSystem.ElevatedOption, var action, var work, var folder])
+        {
+            Environment.ExitCode = Model.WindowsSetupSystem.RunElevated(action, work, folder);
+            return;
+        }
+        BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+    }
 
     // Also used by the XAML previewer.
     public static AppBuilder BuildAvaloniaApp() =>

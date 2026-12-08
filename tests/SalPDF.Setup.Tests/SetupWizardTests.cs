@@ -47,7 +47,7 @@ public sealed class SetupWizardTests
         var system = new FakeSetupSystem();
         var none = new SetupViewModel(system);
         Assert.Equal([SetupStrings.FoundNothing], none.Found);
-        Assert.Equal(system.DefaultFolder, none.Folder);
+        Assert.Equal(system.UserFolder, none.Folder);
         Assert.True(none.MakeDefault); // the default-app option starts selected
         Assert.True(none.IsWelcome);
     }
@@ -62,10 +62,10 @@ public sealed class SetupWizardTests
 
         await wizard.InstallCommand.ExecuteAsync(null);
 
-        Assert.Equal(["RemoveLegacy 0.28.0", $"Install {system.DefaultFolder}", "OpenDefaultApps"], system.Steps);
+        Assert.Equal(["RemoveLegacy 0.28.0", $"Install {system.UserFolder}", "OpenDefaultApps"], system.Steps);
         Assert.True(wizard.IsDone);
         Assert.All(wizard.Steps, step => Assert.True(step.IsDone));
-        Assert.Contains(system.DefaultFolder, wizard.DoneText, StringComparison.Ordinal);
+        Assert.Contains(system.UserFolder, wizard.DoneText, StringComparison.Ordinal);
     }
 
     [AvaloniaFact]
@@ -82,6 +82,92 @@ public sealed class SetupWizardTests
         wizard = new SetupViewModel(moved) { MakeDefault = false, Folder = newFolder };
         await wizard.InstallCommand.ExecuteAsync(null);
         Assert.Equal([$"RemoveVelopack {oldFolder}", $"Install {newFolder}"], moved.Steps);
+    }
+
+    [AvaloniaFact]
+    public void Scope_StartsOnlyForMe_AndEachChoiceKeepsItsFolder()
+    {
+        var system = new FakeSetupSystem();
+        var wizard = new SetupViewModel(system);
+        Assert.True(wizard.ForMe);
+        Assert.Equal(InstallScope.CurrentUser, wizard.Scope);
+        Assert.Equal(system.UserFolder, wizard.Folder);
+
+        wizard.ForAllUsers = true;
+        Assert.False(wizard.ForMe);
+        Assert.Equal(InstallScope.AllUsers, wizard.Scope);
+        Assert.Equal(system.AllUsersFolder, wizard.Folder);
+
+        var custom = Path.Combine(FakeSetupSystem.Home, "Apps", "SalPDF");
+        wizard.Folder = custom;
+        wizard.ForMe = true;
+        Assert.Equal(system.UserFolder, wizard.Folder);
+        wizard.ForAllUsers = true;
+        Assert.Equal(custom, wizard.Folder); // what the user typed for all users is kept
+
+        // An installation for all users is found: the wizard starts there.
+        var allUsersFolder = Path.Combine(FakeSetupSystem.Home, "Shared", "SalPDF");
+        var installed = new SetupViewModel(new FakeSetupSystem { Velopack = new VelopackInstall("1.0.0", allUsersFolder, null, InstallScope.AllUsers) });
+        Assert.True(installed.ForAllUsers);
+        Assert.Equal(allUsersFolder, installed.Folder);
+        installed.ForMe = true;
+        Assert.Equal(system.UserFolder, installed.Folder);
+    }
+
+    [AvaloniaFact]
+    public async Task Install_ForAllUsers_InstallsForTheComputer_AndOpensItsDefaultApps()
+    {
+        var system = new FakeSetupSystem { Legacy = Legacy028 };
+        var wizard = new SetupViewModel(system) { ForAllUsers = true };
+        wizard.NextCommand.Execute(null);
+
+        await wizard.InstallCommand.ExecuteAsync(null);
+
+        Assert.Equal(InstallScope.AllUsers, system.CheckedScope);
+        Assert.Equal(["RemoveLegacy 0.28.0", $"InstallAllUsers {system.AllUsersFolder}", "OpenDefaultApps AllUsers"], system.Steps);
+        Assert.True(wizard.IsDone);
+        Assert.Contains(system.AllUsersFolder, wizard.DoneText, StringComparison.Ordinal);
+    }
+
+    [AvaloniaFact]
+    public async Task Install_InTheOtherScope_RemovesTheInstallationOfTheFirst()
+    {
+        var mine = new FakeSetupSystem();
+        var forMe = new VelopackInstall("1.0.0", mine.UserFolder, null);
+        mine = new FakeSetupSystem { Velopack = forMe };
+        var wizard = new SetupViewModel(mine) { MakeDefault = false, ForAllUsers = true };
+        await wizard.InstallCommand.ExecuteAsync(null);
+        Assert.Equal([$"RemoveVelopack {mine.UserFolder}", $"InstallAllUsers {mine.AllUsersFolder}"], mine.Steps);
+
+        var shared = new FakeSetupSystem();
+        shared = new FakeSetupSystem { Velopack = new VelopackInstall("1.0.0", shared.AllUsersFolder, null, InstallScope.AllUsers) };
+        wizard = new SetupViewModel(shared) { MakeDefault = false };
+        await wizard.InstallCommand.ExecuteAsync(null);
+        Assert.Equal([$"InstallAllUsers {shared.AllUsersFolder}"], shared.Steps); // replaced in place, still for all users
+
+        shared.Calls.Clear();
+        wizard = new SetupViewModel(shared) { MakeDefault = false, ForMe = true };
+        await wizard.InstallCommand.ExecuteAsync(null);
+        Assert.Equal([$"RemoveVelopackAllUsers {shared.AllUsersFolder}", $"Install {shared.UserFolder}"], shared.Steps);
+    }
+
+    [AvaloniaFact]
+    public async Task Install_ForAllUsers_WithoutAdministratorPermission_FailsAndCanBeTriedAgain()
+    {
+        var system = new FakeSetupSystem { Failure = ("InstallAllUsers", new OperationCanceledException(SetupStrings.AllUsersElevationRefused)) };
+        var wizard = new SetupViewModel(system) { ForAllUsers = true };
+        await wizard.InstallCommand.ExecuteAsync(null);
+        Assert.True(wizard.IsFailed);
+        Assert.Equal(SetupStrings.AllUsersElevationRefused, wizard.Error);
+
+        wizard.RetryCommand.Execute(null);
+        Assert.True(wizard.IsOptions);
+        Assert.True(wizard.ForAllUsers);
+        wizard.ForMe = true; // or installs for the user only
+        system.Failure = null;
+        await wizard.InstallCommand.ExecuteAsync(null);
+        Assert.True(wizard.IsDone);
+        Assert.Equal($"Install {system.UserFolder}", system.Steps[^2]);
     }
 
     private static readonly BlockingApp Word = new(4242, "Microsoft Word", "Poster.docx - Word");
@@ -102,7 +188,7 @@ public sealed class SetupWizardTests
 
         system.FolderProblem = null;
         system.Blockers.AddRange([OldSalPdf, Word]);
-        wizard.Folder = system.DefaultFolder;
+        wizard.Folder = system.UserFolder;
         await wizard.InstallCommand.ExecuteAsync(null);
         Assert.True(wizard.IsBlocked);
         Assert.True(wizard.CanCancel);
@@ -119,7 +205,7 @@ public sealed class SetupWizardTests
         system.Blockers.Clear();
         await wizard.RecheckCommand.ExecuteAsync(null);
         Assert.True(wizard.IsDone);
-        Assert.Contains($"Install {system.DefaultFolder}", system.Calls);
+        Assert.Contains($"Install {system.UserFolder}", system.Calls);
     }
 
     [AvaloniaFact]
@@ -140,7 +226,7 @@ public sealed class SetupWizardTests
         system.Unkillable.Clear();
         await wizard.ForceCloseCommand.ExecuteAsync(null);
         Assert.True(wizard.IsDone);
-        Assert.Equal($"Install {system.DefaultFolder}", system.Calls[^1]);
+        Assert.Equal($"Install {system.UserFolder}", system.Calls[^1]);
     }
 
     [AvaloniaFact]
@@ -211,7 +297,7 @@ public sealed class SetupWizardTests
         await wizard.InstallCommand.ExecuteAsync(null);
         Assert.DoesNotContain("OpenDefaultApps", system.Calls);
         wizard.FinishCommand.Execute(null);
-        Assert.Contains($"Launch {system.DefaultFolder}", system.Calls);
+        Assert.Contains($"Launch {system.UserFolder}", system.Calls);
         Assert.Equal(1, closed);
 
         var quiet = new FakeSetupSystem();
@@ -283,6 +369,18 @@ public sealed class SetupWizardTests
         Capture(window, "setup-2-options");
         Assert.True(Visible(window, "OptionsPage") && Visible(window, "InstallButton") && Visible(window, "BrowseButton"));
         Assert.True(window.FindControl<CheckBox>("DefaultCheck")!.IsChecked);
+        // "Only for me" is the usual choice; "All users" switches the folder shown.
+        Assert.True(window.FindControl<RadioButton>("ForMeRadio")!.IsChecked);
+        window.FindControl<RadioButton>("ForAllUsersRadio")!.IsChecked = true;
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(wizard.ForAllUsers);
+        Assert.False(window.FindControl<RadioButton>("ForMeRadio")!.IsChecked);
+        Assert.Equal(system.DefaultFolder(InstallScope.AllUsers), window.FindControl<TextBox>("FolderBox")!.Text);
+        Capture(window, "setup-2b-options-all-users");
+        window.FindControl<RadioButton>("ForMeRadio")!.IsChecked = true;
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(wizard.ForAllUsers);
+        Assert.Equal(system.DefaultFolder(InstallScope.CurrentUser), window.FindControl<TextBox>("FolderBox")!.Text);
 
         var install = wizard.InstallCommand.ExecuteAsync(null);
         Dispatcher.UIThread.RunJobs();
@@ -426,23 +524,42 @@ public sealed class SetupWizardTests
         {
             var system = new WindowsSetupSystem();
             var fresh = Path.Combine(root, "New", "SalPDF");
-            Assert.Null(system.CheckFolder(fresh));
+            Assert.Null(system.CheckFolder(fresh, InstallScope.CurrentUser));
             Assert.False(Directory.Exists(fresh)); // the check leaves nothing behind
 
             var documents = Path.Combine(root, "Documents");
             Directory.CreateDirectory(documents);
             File.WriteAllText(Path.Combine(documents, "letter.txt"), "x");
-            Assert.Equal(SetupStrings.FolderNotEmpty, system.CheckFolder(documents));
+            Assert.Equal(SetupStrings.FolderNotEmpty, system.CheckFolder(documents, InstallScope.CurrentUser));
 
             var installed = Path.Combine(root, "SalPDF");
             Directory.CreateDirectory(Path.Combine(installed, "current"));
             File.WriteAllText(Path.Combine(installed, "Update.exe"), "");
-            Assert.Null(system.CheckFolder(installed));
+            Assert.Null(system.CheckFolder(installed, InstallScope.CurrentUser));
         }
         finally
         {
             Directory.Delete(root, recursive: true);
         }
+    }
+
+    [Fact]
+    public void CheckFolder_ForAllUsers_RefusesTheUserProfile_AndCreatesNothing()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "The real installation only runs on Windows.");
+        if (!OperatingSystem.IsWindows()) return;
+        var system = new WindowsSetupSystem();
+        var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        Assert.Equal(SetupStrings.FolderInProfile, system.CheckFolder(Path.Combine(profile, "Apps", "SalPDF"), InstallScope.AllUsers));
+        var programFiles = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), $"SalPDF-test-{Guid.NewGuid():N}");
+        Assert.Null(system.CheckFolder(programFiles, InstallScope.AllUsers)); // written later, as administrator
+        Assert.False(Directory.Exists(programFiles));
+        Assert.EndsWith(Path.Combine("Program Files", "SalPDF"), system.DefaultFolder(InstallScope.AllUsers), StringComparison.OrdinalIgnoreCase);
+
+        Assert.True(InstallFolder.IsInside(@"C:\Users\me\Apps\SalPDF", @"C:\Users\me"));
+        Assert.True(InstallFolder.IsInside(@"c:\users\ME\", @"C:\Users\me"));
+        Assert.False(InstallFolder.IsInside(@"C:\Users\meg\SalPDF", @"C:\Users\me"));
+        Assert.False(InstallFolder.IsInside(@"C:\Program Files\SalPDF", @"C:\Users\me"));
     }
 
     [Fact]
@@ -502,17 +619,17 @@ public sealed class SetupWizardTests
     {
         public LegacyInstall? Legacy { get; init; }
         public string Version => "1.2.0";
-        public string DefaultFolder => Path.Combine(FakeSetupSystem.Home, "SalPDF");
+        public string DefaultFolder(InstallScope scope) => Path.Combine(FakeSetupSystem.Home, scope.ToString(), "SalPDF");
         public LegacyInstall? FindLegacy() => Legacy;
         public VelopackInstall? FindVelopack() => null;
         public Task<IReadOnlyList<BlockingApp>> FindBlockingAppsAsync(string folder, CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<BlockingApp>>([]);
         public Task ForceCloseAsync(IReadOnlyList<BlockingApp> apps, CancellationToken cancellationToken) => Task.CompletedTask;
-        public string? CheckFolder(string folder) => null;
+        public string? CheckFolder(string folder, InstallScope scope) => null;
         public Task RemoveLegacyAsync(LegacyInstall install, CancellationToken cancellationToken) => Task.CompletedTask;
         public Task RemoveVelopackAsync(VelopackInstall install, CancellationToken cancellationToken) => Task.CompletedTask;
-        public Task InstallAsync(string folder, CancellationToken cancellationToken) => installing;
-        public void OpenDefaultAppsSettings() { }
+        public Task InstallAsync(string folder, InstallScope scope, CancellationToken cancellationToken) => installing;
+        public void OpenDefaultAppsSettings(InstallScope scope) { }
         public void Launch(string folder) { }
         public string ComposeReport(string? errorMessage) => "";
         public string SendReport(string report) => "";

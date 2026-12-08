@@ -53,17 +53,18 @@ public sealed partial class SetupWindow : Window
     private sealed class PreviewSystem : Model.ISetupSystem
     {
         public string Version => "1.0.0";
-        public string DefaultFolder => @"C:\Users\You\AppData\Local\Programs\SalPDF";
+        public string DefaultFolder(Model.InstallScope scope) =>
+            scope == Model.InstallScope.AllUsers ? @"C:\Program Files\SalPDF" : @"C:\Users\You\AppData\Local\Programs\SalPDF";
         public Model.LegacyInstall? FindLegacy() => new("{00000000-0000-0000-0000-000000000000}", "0.28.0");
         public Model.VelopackInstall? FindVelopack() => null;
         public Task<IReadOnlyList<Model.BlockingApp>> FindBlockingAppsAsync(string folder, CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<Model.BlockingApp>>([]);
         public Task ForceCloseAsync(IReadOnlyList<Model.BlockingApp> apps, CancellationToken cancellationToken) => Task.CompletedTask;
-        public string? CheckFolder(string folder) => null;
+        public string? CheckFolder(string folder, Model.InstallScope scope) => null;
         public Task RemoveLegacyAsync(Model.LegacyInstall install, CancellationToken cancellationToken) => Task.CompletedTask;
         public Task RemoveVelopackAsync(Model.VelopackInstall install, CancellationToken cancellationToken) => Task.CompletedTask;
-        public Task InstallAsync(string folder, CancellationToken cancellationToken) => Task.CompletedTask;
-        public void OpenDefaultAppsSettings() { }
+        public Task InstallAsync(string folder, Model.InstallScope scope, CancellationToken cancellationToken) => Task.CompletedTask;
+        public void OpenDefaultAppsSettings(Model.InstallScope scope) { }
         public void Launch(string folder) { }
         public string ComposeReport(string? errorMessage) => "";
         public string SendReport(string report) => "";

@@ -114,9 +114,25 @@
         <Image Grid.Column="1" Source="{StaticResource Logo}" Width="190" Height="190" VerticalAlignment="Center" />
       </Grid>
 
-      <!-- Options: folder and default PDF app. -->
-      <StackPanel x:Name="OptionsPage" Spacing="16" IsVisible="{Binding IsOptions}" VerticalAlignment="Center">
+      <!-- Options: for whom, folder and default PDF app. -->
+      <StackPanel x:Name="OptionsPage" Spacing="12" IsVisible="{Binding IsOptions}" VerticalAlignment="Center">
         <TextBlock Classes="title" Text="{x:Static res:SetupStrings.OptionsTitle}" />
+        <Border Classes="option">
+          <StackPanel Spacing="8">
+            <RadioButton x:Name="ForMeRadio" GroupName="Scope" IsChecked="{Binding ForMe}">
+              <StackPanel Spacing="1">
+                <TextBlock Classes="body" Text="{x:Static res:SetupStrings.ScopeMe}" />
+                <TextBlock Classes="note" Text="{x:Static res:SetupStrings.ScopeMeHint}" />
+              </StackPanel>
+            </RadioButton>
+            <RadioButton x:Name="ForAllUsersRadio" GroupName="Scope" IsChecked="{Binding ForAllUsers}">
+              <StackPanel Spacing="1">
+                <TextBlock Classes="body" Text="{x:Static res:SetupStrings.ScopeAll}" />
+                <TextBlock Classes="note" Text="{x:Static res:SetupStrings.ScopeAllHint}" />
+              </StackPanel>
+            </RadioButton>
+          </StackPanel>
+        </Border>
         <StackPanel Spacing="6">
           <TextBlock Text="{x:Static res:SetupStrings.FolderLabel}" FontWeight="SemiBold" FontSize="12.5" />
           <DockPanel>
@@ -126,7 +142,6 @@
           </DockPanel>
           <TextBlock x:Name="ProblemText" Classes="problem" Text="{Binding Problem}"
                      IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
-          <TextBlock Classes="note" Text="{x:Static res:SetupStrings.FolderHint}" />
         </StackPanel>
         <Border Classes="option">
           <CheckBox x:Name="DefaultCheck" IsChecked="{Binding MakeDefault}">

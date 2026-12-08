@@ -16,8 +16,14 @@ using SalPDF.UI.Services;
 namespace SalPDF.Setup.Model;
 
 /// <summary>
-/// The real installation on Windows. SalPDF is installed per user by the Velopack Setup.exe embedded in this wizard
+/// The real installation on Windows. SalPDF is installed by the Velopack Setup.exe embedded in this wizard
 /// (<c>--silent --installto</c>), so automatic updates keep working; SalPDF 0.28 is removed with <c>msiexec /x</c>.
+/// <para>
+/// For all users the wizard starts itself again as administrator (<see cref="ElevatedOption"/>, one UAC prompt): that copy
+/// runs the Setup.exe into Program Files and <c>SalPDF register --all-users</c>, which registers SalPDF for the computer
+/// (PDF association, common shortcuts, its own entry in Settings › Apps). No Windows Installer package (MSI) is used:
+/// Velopack's MSI contains WiX UI dialogs under the MS-RL licence, which SalPDF does not ship (CLAUDE.md §2).
+/// </para>
 /// Steps are logged to %LocalAppData%\SalPDF-Setup\setup.log (no document data, nothing leaves the computer).
 /// </summary>
 [SupportedOSPlatform("windows")]
@@ -37,13 +43,35 @@ public sealed partial class WindowsSetupSystem : ISetupSystem
 
     private const string PayloadName = "SalPDF.Setup.Payload";
 
-    private readonly string _workDirectory = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create), "SalPDF-Setup");
+    /// <summary>SalPDF's entry in Settings › Apps: Velopack's (HKCU) or, for all users, SalPDF's own (HKLM).</summary>
+    private const string UninstallKey = $@"Software\Microsoft\Windows\CurrentVersion\Uninstall\{PackId}";
+
+    /// <summary>
+    /// First argument of the wizard started again as administrator: <c>--elevated install|remove &lt;work folder&gt; &lt;folder&gt;</c>.
+    /// </summary>
+    public const string ElevatedOption = "--elevated";
+
+    /// <summary>Exit code of the elevated copy when SalPDF was installed but could not be registered for all users.</summary>
+    internal const int RegistrationFailedExit = 90;
+
+    /// <summary>Exit code of the elevated copy after an unexpected error (its message is in setup.log).</summary>
+    internal const int ElevatedErrorExit = 91;
+
+    private readonly string _workDirectory;
+
+    public WindowsSetupSystem()
+        : this(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create), "SalPDF-Setup"))
+    {
+    }
+
+    /// <summary>With the work folder (logs, the extracted Setup.exe) of the wizard that started this copy as administrator.</summary>
+    private WindowsSetupSystem(string workDirectory) => _workDirectory = workDirectory;
 
     public string Version { get; } = ReadVersion();
 
-    public string DefaultFolder => FindVelopack()?.Folder ?? Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", InstallFolder.AppFolderName);
+    public string DefaultFolder(InstallScope scope) => scope == InstallScope.AllUsers
+        ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), InstallFolder.AppFolderName)
+        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", InstallFolder.AppFolderName);
 
     public LegacyInstall? FindLegacy()
     {
@@ -65,11 +93,16 @@ public sealed partial class WindowsSetupSystem : ISetupSystem
         return new LegacyInstall(code, versionText);
     }
 
-    public VelopackInstall? FindVelopack()
+    /// <summary>The installation for all users first: Velopack may also have left its own entry for the administrator's account.</summary>
+    public VelopackInstall? FindVelopack() =>
+        Find(Registry.LocalMachine, InstallScope.AllUsers) ?? Find(Registry.CurrentUser, InstallScope.CurrentUser);
+
+    private static VelopackInstall? Find(RegistryKey hive, InstallScope scope)
     {
-        using var key = Registry.CurrentUser.OpenSubKey($@"Software\Microsoft\Windows\CurrentVersion\Uninstall\{PackId}");
+        using var key = hive.OpenSubKey(UninstallKey);
         if (key?.GetValue("InstallLocation") is not string folder || !Directory.Exists(folder)) return null;
-        return new VelopackInstall(key.GetValue("DisplayVersion") as string ?? "?", folder, key.GetValue("QuietUninstallString") as string);
+        return new VelopackInstall(key.GetValue("DisplayVersion") as string ?? "?", Path.TrimEndingDirectorySeparator(folder),
+            key.GetValue("QuietUninstallString") as string, scope);
     }
 
     public Task<IReadOnlyList<BlockingApp>> FindBlockingAppsAsync(string folder, CancellationToken cancellationToken) =>
@@ -128,11 +161,15 @@ public sealed partial class WindowsSetupSystem : ISetupSystem
         }
     }
 
-    public string? CheckFolder(string folder)
+    public string? CheckFolder(string folder, InstallScope scope)
     {
+        if (scope == InstallScope.AllUsers && InstallFolder.IsInside(folder, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)))
+            return SetupStrings.FolderInProfile;
         var existed = Directory.Exists(folder);
         if (existed && Directory.EnumerateFileSystemEntries(folder).Any() && !IsSalPdfFolder(folder))
             return SetupStrings.FolderNotEmpty;
+        // For all users the folder is written as administrator; without those rights it usually cannot be now.
+        if (scope == InstallScope.AllUsers) return null;
         try
         {
             Directory.CreateDirectory(folder);
@@ -189,6 +226,14 @@ public sealed partial class WindowsSetupSystem : ISetupSystem
     public async Task RemoveVelopackAsync(VelopackInstall install, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(install);
+        if (install.Scope == InstallScope.AllUsers)
+        {
+            Log($"uninstalling SalPDF {install.Version} for all users from {install.Folder}");
+            var code = await RunElevatedAsync("remove", install.Folder, SetupStrings.AllUsersRemoveRefused, cancellationToken).ConfigureAwait(false);
+            Log($"elevated remove exit {code}");
+            if (code != 0) throw new InvalidOperationException(string.Format(CultureInfo.CurrentCulture, SetupStrings.OldVersionRemoveFailed, code));
+            return;
+        }
         var updater = Path.Combine(install.Folder, "Update.exe");
         if (!File.Exists(updater)) return;
         Log($"uninstalling SalPDF {install.Version} from {install.Folder}");
@@ -196,34 +241,168 @@ public sealed partial class WindowsSetupSystem : ISetupSystem
         if (exit != 0) throw new InvalidOperationException(string.Format(CultureInfo.CurrentCulture, SetupStrings.OldVersionRemoveFailed, exit));
     }
 
-    public async Task InstallAsync(string folder, CancellationToken cancellationToken)
+    public async Task InstallAsync(string folder, InstallScope scope, CancellationToken cancellationToken)
     {
+        if (scope == InstallScope.AllUsers)
+        {
+            Log($"installing SalPDF {Version} for all users into {folder}");
+            var code = await RunElevatedAsync("install", folder, SetupStrings.AllUsersElevationRefused, cancellationToken).ConfigureAwait(false);
+            Log($"elevated install exit {code}");
+            if (code == RegistrationFailedExit)
+                throw new InvalidOperationException(string.Format(CultureInfo.CurrentCulture, SetupStrings.AllUsersRegisterFailed, LogPath));
+            if (code != 0) throw new InvalidOperationException(string.Format(CultureInfo.CurrentCulture, SetupStrings.InstallFailed, code, LogPath));
+            return;
+        }
         // Not under %TEMP%: some organisations block programs started from there.
         var work = Path.Combine(_workDirectory, Guid.NewGuid().ToString("N"));
-        var setup = Path.Combine(work, "SalPDF-Velopack-Setup.exe");
         try
         {
-            await using (var payload = typeof(WindowsSetupSystem).Assembly.GetManifestResourceStream(PayloadName))
-            {
-                if (payload is null) throw new InvalidOperationException(SetupStrings.PayloadMissing);
-                Directory.CreateDirectory(work);
-                await using var file = File.Create(setup);
-                await payload.CopyToAsync(file, cancellationToken).ConfigureAwait(false);
-            }
             Log($"installing SalPDF {Version} into {folder}");
-            var velopackLog = Path.Combine(_workDirectory, "velopack-setup.log");
-            var exit = await RunAsync(setup, InstallArguments(folder, velopackLog), StepTimeout, cancellationToken).ConfigureAwait(false);
-            Log($"velopack setup exit {exit}");
-            if (exit != 0) LogTail(velopackLog, 25);
+            var exit = await RunSetupAsync(work, folder, cancellationToken).ConfigureAwait(false);
             if (exit != 0) throw new InvalidOperationException(string.Format(CultureInfo.CurrentCulture, SetupStrings.InstallFailed, exit, LogPath));
             await RegisterAsync(folder, cancellationToken).ConfigureAwait(false);
         }
         finally
         {
-            try { if (Directory.Exists(work)) Directory.Delete(work, recursive: true); }
-            catch (IOException) { }
+            DeleteQuietly(work);
+        }
+    }
+
+    /// <summary>Writes the embedded Velopack Setup.exe into <paramref name="work"/> and runs it; returns its exit code.</summary>
+    private async Task<int> RunSetupAsync(string work, string folder, CancellationToken cancellationToken)
+    {
+        var setup = Path.Combine(work, "SalPDF-Velopack-Setup.exe");
+        await using (var payload = typeof(WindowsSetupSystem).Assembly.GetManifestResourceStream(PayloadName))
+        {
+            if (payload is null) throw new InvalidOperationException(SetupStrings.PayloadMissing);
+            Directory.CreateDirectory(work);
+            await using var file = File.Create(setup);
+            await payload.CopyToAsync(file, cancellationToken).ConfigureAwait(false);
+        }
+        var velopackLog = Path.Combine(_workDirectory, "velopack-setup.log");
+        var exit = await RunAsync(setup, InstallArguments(folder, velopackLog), StepTimeout, cancellationToken).ConfigureAwait(false);
+        Log($"velopack setup exit {exit}");
+        if (exit != 0) LogTail(velopackLog, 25);
+        return exit;
+    }
+
+    private static void DeleteQuietly(string folder)
+    {
+        try { if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true); }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+    }
+
+    // ------------------------------------------------------------------------------------------------ all users
+
+    /// <summary>
+    /// Starts this wizard again as administrator for <paramref name="action"/> and waits for it; returns its exit code.
+    /// Refusing the UAC prompt throws <see cref="OperationCanceledException"/> with <paramref name="refused"/>.
+    /// </summary>
+    private async Task<int> RunElevatedAsync(string action, string folder, string refused, CancellationToken cancellationToken)
+    {
+        var self = Environment.ProcessPath ?? throw new InvalidOperationException(SetupStrings.PayloadMissing);
+        var start = new ProcessStartInfo(self) { UseShellExecute = true, Verb = "runas" };
+        foreach (var argument in new[] { ElevatedOption, action, _workDirectory, folder }) start.ArgumentList.Add(argument);
+        Process? process;
+        try
+        {
+            process = Process.Start(start);
+        }
+        catch (Win32Exception ex) when (ex.NativeErrorCode == 1223) // ERROR_CANCELLED: the UAC prompt was refused
+        {
+            Log("administrator permission refused");
+            throw new OperationCanceledException(refused, ex);
+        }
+        if (process is null) throw new InvalidOperationException(string.Format(CultureInfo.CurrentCulture, SetupStrings.InstallFailed, -1, LogPath));
+        using (process)
+        {
+            // The copy stops its own steps after StepTimeout; a process running as administrator cannot be ended from here.
+            using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            limit.CancelAfter(StepTimeout * 2 + TimeSpan.FromMinutes(1));
+            try
+            {
+                await process.WaitForExitAsync(limit.Token).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                throw new TimeoutException(string.Format(CultureInfo.CurrentCulture, SetupStrings.StepTimedOut,
+                    Path.GetFileName(self), (int)(StepTimeout * 2).TotalMinutes));
+            }
+            return process.ExitCode;
+        }
+    }
+
+    /// <summary>
+    /// The wizard started again as administrator (<c>--elevated install|remove &lt;work folder&gt; &lt;folder&gt;</c>):
+    /// installs SalPDF for all users into <paramref name="folder"/> or removes that installation. Writes to the setup.log
+    /// of the wizard that started it; returns the exit code that wizard reads.
+    /// </summary>
+    public static int RunElevated(string action, string workDirectory, string folder)
+    {
+        var system = new WindowsSetupSystem(workDirectory);
+        try
+        {
+            return action switch
+            {
+                "install" => system.InstallForAllUsersAsync(folder).GetAwaiter().GetResult(),
+                "remove" => system.RemoveForAllUsersAsync(folder).GetAwaiter().GetResult(),
+                _ => ElevatedErrorExit,
+            };
+        }
+#pragma warning disable CA1031 // The wizard that started this copy reports the failure; it reads the message in setup.log.
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+#pragma warning restore CA1031
+        {
+            system.Log($"as administrator: {ex.GetType().Name}: {ex.Message}");
+            return ElevatedErrorExit;
+        }
+    }
+
+    private async Task<int> InstallForAllUsersAsync(string folder)
+    {
+        Log($"as administrator: installing SalPDF {Version} into {folder}");
+        // The Setup.exe is written where only administrators can change it, not in the user's folder: this copy runs it
+        // with administrator rights. Program Files, as programs started from elsewhere may be blocked on managed computers.
+        var work = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "SalPDF-Setup", Guid.NewGuid().ToString("N"));
+        try
+        {
+            var exit = await RunSetupAsync(work, folder, CancellationToken.None).ConfigureAwait(false);
+            if (exit != 0) return exit;
+        }
+        finally
+        {
+            DeleteQuietly(work);
+            try { Directory.Delete(Path.GetDirectoryName(work)!); }
+            catch (IOException) { } // not empty: another installation is running
             catch (UnauthorizedAccessException) { }
         }
+        var program = Path.Combine(folder, "current", "SalPDF.exe");
+        if (!File.Exists(program))
+        {
+            Log($"register skipped: {program} not found");
+            return RegistrationFailedExit;
+        }
+        var registered = await RunAsync(program, ["register", "--all-users"], TimeSpan.FromMinutes(1), CancellationToken.None).ConfigureAwait(false);
+        Log($"register --all-users exit {registered}");
+        return registered == 0 ? 0 : RegistrationFailedExit;
+    }
+
+    private async Task<int> RemoveForAllUsersAsync(string folder)
+    {
+        var updater = Path.Combine(folder, "Update.exe");
+        Log($"as administrator: uninstalling SalPDF from {folder}");
+        var exit = File.Exists(updater)
+            ? await RunAsync(updater, ["--uninstall", "--silent"], StepTimeout, CancellationToken.None).ConfigureAwait(false)
+            : 0;
+        Log($"velopack uninstall exit {exit}");
+        // SalPDF's uninstall hook removes the entry in Settings › Apps; if it could not run, the entry would point nowhere.
+        using (var key = Registry.LocalMachine.OpenSubKey(UninstallKey))
+        {
+            if (key?.GetValue("InstallLocation") is not string location || !InstallFolder.Same(location, folder)) return exit;
+        }
+        Registry.LocalMachine.DeleteSubKeyTree(UninstallKey, throwOnMissingSubKey: false);
+        return exit;
     }
 
     /// <summary>
@@ -250,10 +429,12 @@ public sealed partial class WindowsSetupSystem : ISetupSystem
         }
     }
 
-    public void OpenDefaultAppsSettings()
+    public void OpenDefaultAppsSettings(InstallScope scope)
     {
-        // Windows 11 opens SalPDF's own page; Windows 10 ignores the parameter and shows Default apps.
-        foreach (var uri in new[] { "ms-settings:defaultapps?registeredAppUser=SalPDF", "ms-settings:defaultapps" })
+        // Windows 11 opens SalPDF's own page (registered for the user or, for all users, the computer); Windows 10 ignores
+        // the parameter and shows Default apps.
+        var page = scope == InstallScope.AllUsers ? "ms-settings:defaultapps?registeredAppMachine=SalPDF" : "ms-settings:defaultapps?registeredAppUser=SalPDF";
+        foreach (var uri in new[] { page, "ms-settings:defaultapps" })
         {
             try
             {
