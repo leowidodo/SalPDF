@@ -4,7 +4,7 @@
 # Installers for 6 RIDs with Velopack (packaging/pack.sh):
 #   win-x64/arm64: Installer.exe (setup wizard) + Setup.exe   linux-x64/arm64: AppImage   osx-x64/arm64: .dmg + .pkg   (+ portable zips, update packages)
 # Every push that touches the app builds them as workflow artifacts (version <Version>-ci.<run>): all 6 RIDs on main,
-# a tag or a manual run; on other branches only the Windows x64 Setup.exe (no portable zip), for quick testing.
+# a tag or a manual run; on other branches the x64 installers of Windows, Linux and macOS (no portable zip), for quick testing.
 # Every build is then published as a GitHub Release, so installed copies find it with "Check for updates" (owner's
 # decision 2026-12-08): a tag v<semver> as a release (a pre-release when the version has a '-'), any other build as the
 # pre-release v<Version>-ci.<run>. Installed test builds (-ci.) follow the pre-releases, releases only the releases.
@@ -70,7 +70,7 @@ jobs:
             echo "matrix=$(echo "$all" | jq -c .)" >> "$GITHUB_OUTPUT"
             echo "portable=true" >> "$GITHUB_OUTPUT"
           else
-            echo "matrix=$(echo "$all" | jq -c '[.[] | select(.rid == "win-x64")]')" >> "$GITHUB_OUTPUT"
+            echo "matrix=$(echo "$all" | jq -c '[.[] | select(.rid == "win-x64" or .rid == "linux-x64" or .rid == "osx-x64")]')" >> "$GITHUB_OUTPUT"
             echo "portable=false" >> "$GITHUB_OUTPUT"
           fi
 
