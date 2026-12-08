@@ -366,6 +366,34 @@ internal sealed unsafe class MuPdfDocument(IntPtr handle) : IPdfDocument
 
     public void RemoveText(int pageIndex, PdfRect area) => RedactMode(pageIndex, area, 1);
 
+    public void RemoveContent(int pageIndex, PdfRect area) => RedactMode(pageIndex, area, 2);
+
+    public void AddImage(int pageIndex, PdfRect area, PdfBitmap image)
+    {
+        ArgumentNullException.ThrowIfNull(image);
+        // BGRA rows (any stride) to tightly packed RGB.
+        var rgb = GC.AllocateUninitializedArray<byte>(image.Width * image.Height * 3);
+        for (var y = 0; y < image.Height; y++)
+        {
+            var s = y * image.Stride;
+            var t = y * image.Width * 3;
+            for (var x = 0; x < image.Width; x++, s += 4, t += 3)
+            {
+                rgb[t] = image.Pixels[s + 2];
+                rgb[t + 1] = image.Pixels[s + 1];
+                rgb[t + 2] = image.Pixels[s];
+            }
+        }
+        lock (_gate)
+        {
+            CheckPage(pageIndex);
+            fixed (byte* data = rgb)
+                Check(Native.AddImage(Handle, pageIndex, (float)area.X, (float)area.Y, (float)area.Right, (float)area.Bottom,
+                    data, image.Width, image.Height));
+            Changed();
+        }
+    }
+
     private void RedactMode(int pageIndex, PdfRect area, int mode)
     {
         lock (_gate)
@@ -682,6 +710,8 @@ internal static unsafe partial class Native
     internal static partial int TextWidth(IntPtr doc, string text, float size, int style, out float width);
     [LibraryImport(Lib, EntryPoint = "salpdf_flatten_page")]
     internal static partial int FlattenPage(IntPtr doc, int page, float dpi);
+    [LibraryImport(Lib, EntryPoint = "salpdf_add_image")]
+    internal static partial int AddImage(IntPtr doc, int page, float x0, float y0, float x1, float y1, byte* rgb, int width, int height);
     [LibraryImport(Lib, EntryPoint = "salpdf_redact_mode")]
     internal static partial int RedactMode(IntPtr doc, int page, float x0, float y0, float x1, float y1, int mode);
     internal const int NoFont = 4;

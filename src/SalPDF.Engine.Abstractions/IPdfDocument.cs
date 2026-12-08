@@ -80,6 +80,16 @@ public interface IPdfDocument : IDisposable
     /// <summary>Removes the text under the rectangle only (images, lines and backgrounds stay), so it can be replaced.</summary>
     void RemoveText(int pageIndex, PdfRect area) => throw new NotSupportedException();
 
+    /// <summary>
+    /// Removes what an area edit replaces: the text touching the rectangle, the image pixels it covers (left black) and
+    /// line art lying wholly inside it. Nothing is drawn: the caller paints the area again with <see cref="AddImage"/>.
+    /// </summary>
+    void RemoveContent(int pageIndex, PdfRect area) => throw new NotSupportedException();
+
+    /// <summary>Draws <paramref name="image"/> (opaque, as <see cref="Render"/> returns it) stretched over the rectangle (points, page as
+    /// displayed), on top of the content and upright on screen whatever the page's rotation.</summary>
+    void AddImage(int pageIndex, PdfRect area, PdfBitmap image) => throw new NotSupportedException();
+
     /// <summary>Recognises the text of a page from its rendered image (OCR). Positions are in points, like
     /// <see cref="ExtractText"/>. Slow: run it off the UI thread.</summary>
     StructuredTextPage RecognizeText(int pageIndex, OcrOptions options, CancellationToken cancellationToken = default) =>

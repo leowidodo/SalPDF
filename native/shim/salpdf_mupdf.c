@@ -995,6 +995,63 @@ SAL_API int salpdf_add_rect(sal_doc *d, int page_number, float x0, float y0, flo
 	return result;
 }
 
+/* Draws an RGB picture (rgb: width x height x 3 bytes, rows top to bottom) over the page, filling the rectangle
+   (points, page as displayed, top-left origin) on top of the content. The picture keeps the orientation it has on
+   screen whatever the page's /Rotate. Used by area edits (erase, paste, move). */
+SAL_API int salpdf_add_image(sal_doc *d, int page_number, float x0, float y0, float x1, float y1,
+	const unsigned char *rgb, int width, int height)
+{
+	fz_context *ctx = d->ctx;
+	pdf_page *page = NULL;
+	fz_pixmap *pix = NULL;
+	fz_image *image = NULL;
+	pdf_obj *image_ref = NULL;
+	fz_buffer *ops = NULL;
+	int result = SAL_OK;
+	if (!sal_require_pdf(d)) return SAL_NOT_PDF;
+	if (!rgb || width <= 0 || height <= 0 || x1 <= x0 || y1 <= y0)
+	{
+		sal_set_error(d, "empty image or rectangle");
+		return SAL_ERROR;
+	}
+	fz_var(page); fz_var(pix); fz_var(image); fz_var(image_ref); fz_var(ops);
+	fz_try(ctx)
+	{
+		fz_rect mediabox;
+		fz_matrix ctm, m;
+		pdf_obj *page_obj, *xobjects;
+		char name[32];
+		int y;
+		page = pdf_load_page(ctx, d->pdf, page_number);
+		pdf_page_transform(ctx, page, &mediabox, &ctm);
+		pix = fz_new_pixmap(ctx, fz_device_rgb(ctx), width, height, NULL, 0);
+		for (y = 0; y < height; y++)
+			memcpy(pix->samples + (size_t)y * pix->stride, rgb + (size_t)y * width * 3, (size_t)width * 3);
+		image = fz_new_image_from_pixmap(ctx, pix, NULL);
+		image_ref = pdf_add_image(ctx, d->pdf, image);
+		page_obj = pdf_lookup_page_obj(ctx, d->pdf, page_number);
+		xobjects = sub_dict(ctx, page_resources(ctx, page_obj), PDF_NAME(XObject));
+		unique_name(ctx, xobjects, "SalArea", name, sizeof name);
+		pdf_dict_puts(ctx, xobjects, name, image_ref);
+		/* The unit square of the image, its first row on top, onto the rectangle on screen, then into PDF space. */
+		m = fz_concat(fz_make_matrix(x1 - x0, 0, 0, -(y1 - y0), x0, y1), fz_invert_matrix(ctm));
+		ops = fz_new_buffer(ctx, 96);
+		fz_append_printf(ctx, ops, "%g %g %g %g %g %g cm /%s Do", m.a, m.b, m.c, m.d, m.e, m.f, name);
+		append_content(ctx, d->pdf, page_obj, ops);
+	}
+	fz_always(ctx)
+	{
+		fz_drop_buffer(ctx, ops);
+		pdf_drop_obj(ctx, image_ref);
+		fz_drop_image(ctx, image);
+		fz_drop_pixmap(ctx, pix);
+		fz_drop_page(ctx, (fz_page *)page);
+	}
+	fz_catch(ctx)
+		result = sal_fail(d);
+	return result;
+}
+
 /* Width in points of text_utf8 set in the standard face (family, style) at `size`, measured exactly as
    salpdf_add_text_styled writes it. */
 SAL_API int salpdf_text_width_styled(sal_doc *d, const char *text_utf8, float size, int family, int style, float *width)
@@ -1403,7 +1460,9 @@ SAL_API int salpdf_flatten_page(sal_doc *d, int page_number, float dpi)
 }
 
 /* True redaction. mode 0: removes text under the area, pixelates covered image parts and draws a black box.
-   mode 1: removes only the text (images, line art and the background stay; no box), to replace it with new text. */
+   mode 1: removes only the text (images, line art and the background stay; no box), to replace it with new text.
+   mode 2: removes what an area edit covers (text, the covered image pixels, line art lying wholly inside), no box:
+           the caller then draws the area's new picture over it (salpdf_add_image). */
 SAL_API int salpdf_redact_mode(sal_doc *d, int page_number, float x0, float y0, float x1, float y1, int mode)
 {
 	fz_context *ctx = d->ctx;
@@ -1420,8 +1479,8 @@ SAL_API int salpdf_redact_mode(sal_doc *d, int page_number, float x0, float y0, 
 		annot = pdf_create_annot(ctx, page, PDF_ANNOT_REDACT);
 		pdf_set_annot_rect(ctx, annot, fz_make_rect(x0, y0, x1, y1));
 		options.black_boxes = mode == 0;
-		options.image_method = mode == 0 ? PDF_REDACT_IMAGE_PIXELS : PDF_REDACT_IMAGE_NONE;
-		options.line_art = PDF_REDACT_LINE_ART_NONE;
+		options.image_method = mode == 1 ? PDF_REDACT_IMAGE_NONE : PDF_REDACT_IMAGE_PIXELS;
+		options.line_art = mode == 2 ? PDF_REDACT_LINE_ART_REMOVE_IF_COVERED : PDF_REDACT_LINE_ART_NONE;
 		options.text = PDF_REDACT_TEXT_REMOVE;
 		pdf_redact_page(ctx, d->pdf, page, &options);
 	}
