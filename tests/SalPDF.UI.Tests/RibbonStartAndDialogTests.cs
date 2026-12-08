@@ -364,6 +364,10 @@ public sealed class RibbonStartAndDialogTests
         var text = string.Join("\n", window.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text));
         Assert.DoesNotContain("Avalonia", text, StringComparison.Ordinal);
         Assert.Contains(Strings.AboutLicense, text, StringComparison.Ordinal); // the AGPL notice and "no warranty" stay
+        // "SalPDF 0.29" in large; the exact build only in small, for a test build.
+        Assert.Equal($"{Strings.AppTitle} {MainWindowViewModel.AppVersion}", window.FindControl<TextBlock>("VersionText")!.Text);
+        var build = window.FindControl<TextBlock>("BuildText")!;
+        Assert.Equal(SalPDF.Core.ProductVersion.IsPrerelease(MainWindowViewModel.AppFullVersion), build.IsVisible);
         Assert.NotNull(window.FindControl<Button>("LicensesButton"));
         Assert.NotNull(window.FindControl<Button>("SourceButton"));
         window.Close();

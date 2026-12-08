@@ -290,6 +290,9 @@
   <data name="FileCount" xml:space="preserve"><value>{0} files</value></data>
   <data name="UpdateAvailableAsk" xml:space="preserve"><value>SalPDF {0} is available (you have {1}). Download it and restart now?</value></data>
   <data name="UpdateUpToDateVersion" xml:space="preserve"><value>SalPDF {0} is the latest version.</value></data>
+  <data name="UpdateAvailableNew" xml:space="preserve"><value>A new version of SalPDF is available.</value></data>
+  <data name="UpdateAvailableNewAsk" xml:space="preserve"><value>A new version of SalPDF is available. Download it and restart now?</value></data>
+  <data name="AboutFullVersion" xml:space="preserve"><value>Build {0}</value></data>
   <data name="UpdateCheckFailed" xml:space="preserve"><value>Could not check for updates: {0}&#10;&#10;Check the internet connection and try again.</value></data>
   <data name="HideRibbonTip" xml:space="preserve"><value>Hide the ribbon</value></data>
   <data name="ShowRibbonTip" xml:space="preserve"><value>Show the ribbon</value></data>

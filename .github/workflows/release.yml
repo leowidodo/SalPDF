@@ -189,6 +189,9 @@ jobs:
           version="${{ needs.version.outputs.version }}"
           tag="v$version"
           pre=(); [[ "$version" == *-* ]] && pre=(--pre)
+          # The name people read, as the app shows it (ProductVersion.Display): "SalPDF 0.29" for 0.29.0 and its test
+          # builds; the tag keeps the exact build.
+          shown="${version%%[-+]*}"; [[ "$shown" =~ ^[0-9]+\.[0-9]+\.0$ ]] && shown="${shown%.0}"
           # Uploaded as a draft first and published once every RID is in it, so no installed copy sees a release that
           # lacks its channel. The tag is made on the built commit (for a tag push it exists already).
           # Each RID's folder is found by its Velopack feed (releases.<rid>.json): one artifact is extracted straight into
@@ -200,7 +203,7 @@ jobs:
             rid=$(basename "$feed" .json); rid="${rid#releases.}"
             echo "upload $rid from $dir"
             dotnet vpk upload github --outputDir "$dir" --channel "$rid" --repoUrl "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
-              --token "$GH_TOKEN" --tag "$tag" --targetCommitish "$GITHUB_SHA" --releaseName "SalPDF $version" --merge "${pre[@]}"
+              --token "$GH_TOKEN" --tag "$tag" --targetCommitish "$GITHUB_SHA" --releaseName "SalPDF $shown" --merge "${pre[@]}"
             # The setup wizard (Windows) is not a Velopack asset: upload it next to them.
             for wizard in "$dir"/*-Installer.exe; do
               if [ -f "$wizard" ]; then gh release upload "$tag" "$wizard" --clobber --repo "$GITHUB_REPOSITORY"; fi

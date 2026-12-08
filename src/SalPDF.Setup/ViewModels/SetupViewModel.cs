@@ -65,7 +65,11 @@ public sealed partial class SetupViewModel : ObservableObject
         Folder = Existing?.Folder ?? system.DefaultFolder;
         var found = new List<string>();
         if (Legacy is not null) found.Add(string.Format(CultureInfo.CurrentCulture, SetupStrings.FoundLegacy, ProductVersion.Display(Legacy.Version)));
-        if (Existing is not null) found.Add(string.Format(CultureInfo.CurrentCulture, SetupStrings.FoundUpdate, ProductVersion.Display(Existing.Version), Version));
+        // "SalPDF 0.29 is installed. It will be replaced by version 0.29" reads like nothing changes: same number, no number.
+        if (Existing is not null)
+            found.Add(ProductVersion.Display(Existing.Version) == Version
+                ? string.Format(CultureInfo.CurrentCulture, SetupStrings.FoundUpdateSame, Version)
+                : string.Format(CultureInfo.CurrentCulture, SetupStrings.FoundUpdate, ProductVersion.Display(Existing.Version), Version));
         if (found.Count == 0) found.Add(SetupStrings.FoundNothing);
         Found = found;
     }
@@ -76,7 +80,7 @@ public sealed partial class SetupViewModel : ObservableObject
     /// <summary>Raised when the wizard should close.</summary>
     public event EventHandler? CloseRequested;
 
-    /// <summary>The version being installed, as people read it ("0.29", "0.29 (build 26)").</summary>
+    /// <summary>The version being installed, as people read it ("0.29", test builds of 0.29 included).</summary>
     public string Version => ProductVersion.Display(_system.Version);
 
     public LegacyInstall? Legacy { get; }

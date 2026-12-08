@@ -278,7 +278,7 @@ public sealed partial class WindowsSetupSystem : ISetupSystem
     }
 
     public string ComposeReport(string? errorMessage) =>
-        ErrorReport.Compose("SalPDF setup error report", ProductVersion.Display(Version),
+        ErrorReport.Compose("SalPDF setup error report", Version, // the exact build (0.29.0-ci.28)
             [LogPath, Path.Combine(_workDirectory, "velopack-setup.log")], DateTimeOffset.Now, errorMessage);
 
     public string SendReport(string report)
@@ -288,7 +288,7 @@ public sealed partial class WindowsSetupSystem : ISetupSystem
         try
         {
             using (Process.Start(new ProcessStartInfo("explorer.exe") { ArgumentList = { $"/select,{zip}" }, UseShellExecute = false })) { }
-            using (Process.Start(new ProcessStartInfo(ErrorReport.MailTo(ProductVersion.Display(Version), Path.GetFileName(zip), null).OriginalString) { UseShellExecute = true })) { }
+            using (Process.Start(new ProcessStartInfo(ErrorReport.MailTo(Version, Path.GetFileName(zip), null).OriginalString) { UseShellExecute = true })) { }
         }
         catch (Win32Exception ex)
         {

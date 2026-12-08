@@ -46,7 +46,7 @@ public sealed partial class App : Application
             CultureInfo.CurrentUICulture = CultureInfo.DefaultThreadCurrentUICulture = culture;
             Strings.Culture = culture;
         }
-        s_log.Info($"SalPDF {SalPDF.Core.ProductVersion.Of(typeof(App).Assembly)} started ({Environment.OSVersion}, {CultureInfo.CurrentUICulture.Name}, {SinceLaunch()} ms after launch).");
+        s_log.Info($"SalPDF {SalPDF.Core.ProductVersion.FullOf(typeof(App).Assembly)} started ({Environment.OSVersion}, {CultureInfo.CurrentUICulture.Name}, {SinceLaunch()} ms after launch).");
         // An error that stops SalPDF is logged and marked: the next start offers to send a report (only if the user agrees).
         var crashedLastTime = ErrorReport.TakeCrashMark(services.DataDirectory);
         Dispatcher.UIThread.UnhandledException += (_, e) =>

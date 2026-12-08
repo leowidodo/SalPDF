@@ -431,8 +431,25 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
     [RelayCommand]
     private void NewWindow() => Interactions?.OpenNewWindow();
 
-    /// <summary>This build's version as people read it: "0.29", or "0.29 (build 26)" for a test build.</summary>
+    /// <summary>This build's version as people read it: "0.29", test builds of 0.29 included.</summary>
     public static string AppVersion { get; } = ProductVersion.Of(typeof(MainWindowViewModel).Assembly);
+
+    /// <summary>The full version ("0.29.0-ci.28"): error reports and the log, where the exact build matters.</summary>
+    public static string AppFullVersion { get; } = ProductVersion.FullOf(typeof(MainWindowViewModel).Assembly);
+
+    /// <summary>
+    /// "SalPDF 0.30 is available (you have 0.29)"; when both read the same (a newer test build of 0.29) the message
+    /// names no number, as "0.29 is available (you have 0.29)" would read like nothing changed.
+    /// </summary>
+    internal static string UpdateMessage(string? available, bool ask)
+    {
+        var shown = ProductVersion.Display(available);
+        return shown == AppVersion || shown == "?"
+            ? (ask ? Strings.UpdateAvailableNewAsk : Strings.UpdateAvailableNew)
+            : ask
+                ? string.Format(CultureInfo.CurrentCulture, Strings.UpdateAvailableAsk, shown, AppVersion)
+                : string.Format(CultureInfo.CurrentCulture, Strings.UpdateAvailable, shown);
+    }
 
     /// <summary>"SalPDF 0.29": the window title and the About window.</summary>
     public static string ProductName { get; } = $"{Strings.AppTitle} {AppVersion}";
@@ -452,7 +469,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
             IsUpdateAvailable = result.Status == UpdateCheckStatus.Available;
             Status = result.Status switch
             {
-                UpdateCheckStatus.Available => string.Format(CultureInfo.CurrentCulture, Strings.UpdateAvailable, result.Version),
+                UpdateCheckStatus.Available => UpdateMessage(result.Version, ask: false),
                 UpdateCheckStatus.UpToDate => Strings.UpdateUpToDate,
                 _ => Strings.UpdateNotInstalled,
             };
@@ -460,7 +477,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
             if (result.Status == UpdateCheckStatus.Available)
             {
                 if (Interactions is { } ui &&
-                    await ui.ConfirmAsync(string.Format(CultureInfo.CurrentCulture, Strings.UpdateAvailableAsk, ProductVersion.Display(result.Version), AppVersion)))
+                    await ui.ConfirmAsync(UpdateMessage(result.Version, ask: true)))
                     await InstallUpdateAsync();
                 return;
             }
@@ -514,7 +531,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
     {
         if (Interactions is not { } ui) return;
         var data = Services.DataDirectory;
-        var preview = ErrorReport.Compose(AppVersion, data is null ? null : Path.Combine(data, "logs"), DateTimeOffset.Now);
+        var preview = ErrorReport.Compose(AppFullVersion, data is null ? null : Path.Combine(data, "logs"), DateTimeOffset.Now);
         var dialog = new ErrorReportDialogViewModel(preview, afterCrash);
         if (!await ui.ShowDialogAsync(dialog) || !dialog.Agree) return;
         var folder = Path.Combine(data ?? Path.GetTempPath(), "reports");
@@ -530,7 +547,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
         }
         Log.Info($"Error report saved ({new FileInfo(zip).Length} bytes); the user sends it by email.");
         ui.Reveal(folder);
-        ui.OpenLink(ErrorReport.MailTo(AppVersion, Path.GetFileName(zip), dialog.Description));
+        ui.OpenLink(ErrorReport.MailTo(AppFullVersion, Path.GetFileName(zip), dialog.Description));
         await ui.ShowMessageAsync(string.Format(CultureInfo.CurrentCulture, Strings.ReportSaved, zip, ErrorReport.Address));
     }
 

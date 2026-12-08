@@ -21,6 +21,12 @@ public sealed partial class AboutWindow : Window
     {
         InitializeComponent();
         VersionText.Text = string.Format(CultureInfo.CurrentCulture, Strings.AboutVersion, ProductVersion.Of(typeof(AboutWindow).Assembly));
+        var full = ProductVersion.FullOf(typeof(AboutWindow).Assembly);
+        if (ProductVersion.IsPrerelease(full))
+        {
+            BuildText.Text = string.Format(CultureInfo.CurrentCulture, Strings.AboutFullVersion, full);
+            BuildText.IsVisible = true;
+        }
         Features.ItemsSource = Strings.AboutFeatures.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         SourceButton.Click += async (_, _) => await Launcher.LaunchUriAsync(sourceCodeUrl);
         // The notices of the libraries and fonts SalPDF uses ship next to the program (THIRD-PARTY-NOTICES.md).

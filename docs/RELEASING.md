@@ -29,7 +29,12 @@ Setiap build **langsung dipublikasikan** sebagai GitHub Release agar aplikasi ya
 3. Aplikasi hanya memeriksa pembaruan saat pengguna menekan "Periksa pembaruan" (offline secara default):
    - instalasi rilis resmi hanya menerima rilis resmi (bukan pre-release);
    - instalasi build uji (`-ci.`, `-beta.`) juga menerima pre-release, jadi selalu mendapat build terbaru.
-4. Setelah rilis resmi `X.Y.Z`, langsung naikkan `<Version>`. Jika tidak, build uji berikutnya (`X.Y.Z-ci.N`) lebih rendah
+4. Versi yang dilihat orang (`ProductVersion.Display`, keputusan pemilik 2026-12-08) hanya nomor rilisnya: "SalPDF 0.29"
+   untuk `0.29.0` maupun build uji `0.29.0-ci.28`. Ini berlaku di judul jendela, jendela Tentang, pesan update, wizard
+   instalasi, Settings › Apps, dan nama Release di GitHub. Jika versi yang tersedia terbaca sama dengan versi terpasang,
+   pesan update tidak menyebut nomor ("Versi baru SalPDF tersedia"). Nomor lengkap tetap dipakai di tag, laporan error,
+   log, field `generator` pada JSON hasil ekstrak teks, dan baris kecil "Build …" di jendela Tentang (hanya pada build uji).
+5. Setelah rilis resmi `X.Y.Z`, langsung naikkan `<Version>`. Jika tidak, build uji berikutnya (`X.Y.Z-ci.N`) lebih rendah
    daripada `X.Y.Z` dalam semver, sehingga tidak ditawarkan ke instalasi yang sudah memakai `X.Y.Z`.
 
 ## Belum ada (menyusul)

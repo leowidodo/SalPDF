@@ -91,7 +91,7 @@ public sealed class ErrorReportTests
         Assert.Contains("Klik Konversi lalu tertutup", text, StringComparison.Ordinal);
         Assert.Contains("[removed by the user]", text, StringComparison.Ordinal);
         Assert.DoesNotContain("boom", text, StringComparison.Ordinal);
-        Assert.Contains($"SalPDF {MainWindowViewModel.AppVersion}", text, StringComparison.Ordinal);
+        Assert.Contains($"SalPDF {MainWindowViewModel.AppFullVersion}", text, StringComparison.Ordinal); // the exact build
 
         var mail = Assert.Single(ui.OpenedLinks);
         Assert.StartsWith($"mailto:{ErrorReport.Address}?subject=", mail.OriginalString, StringComparison.Ordinal);

@@ -11,6 +11,7 @@
   <data name="WelcomeText" xml:space="preserve"><value>Aplikasi gratis untuk membaca, mengedit, mengonversi, dan melindungi file PDF.</value></data>
   <data name="FoundLegacy" xml:space="preserve"><value>Ditemukan SalPDF {0}. Versi ini akan dihapus otomatis; Windows meminta izin administrator sekali.</value></data>
   <data name="FoundUpdate" xml:space="preserve"><value>SalPDF {0} sudah terpasang dan akan diganti dengan versi {1}.</value></data>
+  <data name="FoundUpdateSame" xml:space="preserve"><value>SalPDF {0} sudah terpasang dan akan diperbarui ke build terbaru.</value></data>
   <data name="FoundNothing" xml:space="preserve"><value>SalPDF belum terpasang di komputer ini.</value></data>
   <data name="LicenseNote" xml:space="preserve"><value>SalPDF adalah perangkat lunak bebas berlisensi GNU AGPL 3.0. Bekerja offline dan tidak mengumpulkan data.</value></data>
   <data name="Next" xml:space="preserve"><value>Lanjut</value></data>

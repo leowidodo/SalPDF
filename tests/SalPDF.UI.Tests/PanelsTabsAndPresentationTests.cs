@@ -417,6 +417,18 @@ public sealed class PanelsTabsAndPresentationTests
     }
 
     [AvaloniaFact]
+    public void UpdateMessage_NamesNoNumber_WhenBothReadTheSame()
+    {
+        // A newer test build of this release reads the same ("0.29"), so the message only says a new version is there.
+        var sameRelease = MainWindowViewModel.AppFullVersion.Split('-')[0] + "-ci.99999";
+        Assert.Equal(Strings.UpdateAvailableNewAsk, MainWindowViewModel.UpdateMessage(sameRelease, ask: true));
+        Assert.Equal(Strings.UpdateAvailableNew, MainWindowViewModel.UpdateMessage(sameRelease, ask: false));
+        Assert.Equal(string.Format(CultureInfo.CurrentCulture, Strings.UpdateAvailableAsk, "9.9", MainWindowViewModel.AppVersion),
+            MainWindowViewModel.UpdateMessage("9.9.0-ci.3", ask: true));
+        Assert.Equal(string.Format(CultureInfo.CurrentCulture, Strings.UpdateAvailable, "9.9"), MainWindowViewModel.UpdateMessage("9.9.0", ask: false));
+    }
+
+    [AvaloniaFact]
     public async Task UpdateCheck_FailureIsExplained()
     {
         var ui = new FakeInteractions();

@@ -66,6 +66,21 @@ internal static class WindowsRegistration
         return missing;
     }
 
+    /// <summary>Velopack's entry in Settings › Apps (HKCU, named after the package id).</summary>
+    private const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\SalPDF";
+
+    /// <summary>
+    /// Settings › Apps shows the version as people read it ("0.29"), not the package version Velopack writes
+    /// ("0.29.0-ci.28"). Velopack only writes DisplayVersion, it never reads it. Returns whether it changed it.
+    /// </summary>
+    public static bool ShowVersion(string version)
+    {
+        using var key = Registry.CurrentUser.OpenSubKey(UninstallKey, writable: true);
+        if (key is null || key.GetValue("DisplayVersion") as string == version) return false;
+        key.SetValue("DisplayVersion", version);
+        return true;
+    }
+
     /// <summary>Removes the App Paths entry (the uninstall hook; Velopack removes its own shortcuts).</summary>
     public static void Unregister()
     {

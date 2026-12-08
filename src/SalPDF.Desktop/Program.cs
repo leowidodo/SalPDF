@@ -139,6 +139,9 @@ internal static class Program
             {
                 var repaired = WindowsRegistration.Repair(executable, SalPDF.UI.Resources.Strings.PdfDocumentType, WindowsRegistration.StartMenuShortcut());
                 if (repaired.Count > 0) App.Log.Info($"Windows registration repaired: {string.Join(", ", repaired)}.");
+                // After an install or update Velopack has written its package version ("0.29.0-ci.28") in Settings › Apps.
+                if (WindowsRegistration.ShowVersion(SalPDF.UI.ViewModels.MainWindowViewModel.AppVersion))
+                    App.Log.Info($"Settings > Apps shows version {SalPDF.UI.ViewModels.MainWindowViewModel.AppVersion}.");
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException or COMException)
             {

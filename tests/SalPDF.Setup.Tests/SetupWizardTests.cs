@@ -31,12 +31,17 @@ public sealed class SetupWizardTests
         var oldFolder = Path.Combine(FakeSetupSystem.Home, "Old", "SalPDF");
         var both = new SetupViewModel(new FakeSetupSystem { Legacy = Legacy028, Velopack = new VelopackInstall("1.0.0-ci.25", oldFolder, null) });
         Assert.Equal(2, both.Found.Count);
-        // Versions as people read them, continuing 0.28: "SalPDF 0.28", "1.0 (build 25)", "1.2".
+        // Versions as people read them, continuing 0.28: "SalPDF 0.28", "1.0" (a test build of 1.0), "1.2".
         Assert.Contains("SalPDF 0.28", both.Found[0], StringComparison.Ordinal);
         Assert.DoesNotContain("0.28.0", both.Found[0], StringComparison.Ordinal);
-        Assert.Contains("SalPDF 1.0 (build 25) ", both.Found[1], StringComparison.Ordinal);
+        Assert.Contains("SalPDF 1.0 ", both.Found[1], StringComparison.Ordinal);
+        Assert.DoesNotContain("ci", both.Found[1], StringComparison.Ordinal);
         Assert.EndsWith(" 1.2.", both.Found[1], StringComparison.Ordinal);
         Assert.Equal("1.2", both.Version);
+
+        // A newer build of the same release names its number once, not "1.2 will be replaced by 1.2".
+        var same = new SetupViewModel(new FakeSetupSystem { Velopack = new VelopackInstall("1.2.0-ci.25", oldFolder, null) });
+        Assert.Equal(string.Format(CultureInfo.CurrentCulture, SetupStrings.FoundUpdateSame, "1.2"), Assert.Single(same.Found));
         Assert.Equal(oldFolder, both.Folder);
 
         var system = new FakeSetupSystem();

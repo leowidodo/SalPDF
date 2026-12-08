@@ -11,6 +11,7 @@
   <data name="WelcomeText" xml:space="preserve"><value>A free app to read, edit, convert and protect PDF files.</value></data>
   <data name="FoundLegacy" xml:space="preserve"><value>SalPDF {0} was found. It will be removed automatically; Windows asks for administrator permission once.</value></data>
   <data name="FoundUpdate" xml:space="preserve"><value>SalPDF {0} is installed. It will be replaced by version {1}.</value></data>
+  <data name="FoundUpdateSame" xml:space="preserve"><value>SalPDF {0} is installed. It will be updated to the newest build.</value></data>
   <data name="FoundNothing" xml:space="preserve"><value>SalPDF is not installed on this computer yet.</value></data>
   <data name="LicenseNote" xml:space="preserve"><value>SalPDF is free software under the GNU AGPL 3.0. It works offline and collects no data.</value></data>
   <data name="Next" xml:space="preserve"><value>Next</value></data>

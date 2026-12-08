@@ -290,6 +290,9 @@
   <data name="FileCount" xml:space="preserve"><value>{0} file</value></data>
   <data name="UpdateAvailableAsk" xml:space="preserve"><value>SalPDF {0} sudah tersedia (versi Anda {1}). Unduh dan mulai ulang sekarang?</value></data>
   <data name="UpdateUpToDateVersion" xml:space="preserve"><value>SalPDF {0} sudah versi terbaru.</value></data>
+  <data name="UpdateAvailableNew" xml:space="preserve"><value>Versi baru SalPDF tersedia.</value></data>
+  <data name="UpdateAvailableNewAsk" xml:space="preserve"><value>Versi baru SalPDF tersedia. Unduh dan mulai ulang sekarang?</value></data>
+  <data name="AboutFullVersion" xml:space="preserve"><value>Build {0}</value></data>
   <data name="UpdateCheckFailed" xml:space="preserve"><value>Tidak dapat memeriksa pembaruan: {0}&#10;&#10;Periksa koneksi internet lalu coba lagi.</value></data>
   <data name="HideRibbonTip" xml:space="preserve"><value>Sembunyikan ribbon</value></data>
   <data name="ShowRibbonTip" xml:space="preserve"><value>Tampilkan ribbon</value></data>
