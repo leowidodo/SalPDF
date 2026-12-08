@@ -255,6 +255,8 @@ jobs:
           shown="${version%%[-+]*}"; [[ "$shown" =~ ^[0-9]+\.[0-9]+\.0$ ]] && shown="${shown%.0}"
           # Uploaded as a draft first and published once every RID is in it, so no installed copy sees a release that
           # lacks its channel. The tag is made on the built commit (for a tag push it exists already).
+          # vpk finds the release to merge into by its name and refuses one with another tag, and every test build of
+          # 0.29 reads "SalPDF 0.29": it uploads under the exact build ("SalPDF 0.29.0-ci.30"), renamed when published.
           # Each RID's folder is found by its Velopack feed (releases.<rid>.json): one artifact is extracted straight into
           # artifacts/releases, several each into a folder of their own.
           feeds=$(find artifacts/releases -name 'releases.*.json' | sort)
@@ -264,13 +266,13 @@ jobs:
             rid=$(basename "$feed" .json); rid="${rid#releases.}"
             echo "upload $rid from $dir"
             dotnet vpk upload github --outputDir "$dir" --channel "$rid" --repoUrl "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
-              --token "$GH_TOKEN" --tag "$tag" --targetCommitish "$GITHUB_SHA" --releaseName "SalPDF $shown" --merge "${pre[@]}"
+              --token "$GH_TOKEN" --tag "$tag" --targetCommitish "$GITHUB_SHA" --releaseName "SalPDF $version" --merge "${pre[@]}"
             # The setup wizard (Windows) is not a Velopack asset: upload it next to them.
             for wizard in "$dir"/*-Installer.exe; do
               if [ -f "$wizard" ]; then gh release upload "$tag" "$wizard" --clobber --repo "$GITHUB_REPOSITORY"; fi
             done
           done
-          gh release edit "$tag" --draft=false --repo "$GITHUB_REPOSITORY"
+          gh release edit "$tag" --draft=false --title "SalPDF $shown" --repo "$GITHUB_REPOSITORY"
           echo "::notice title=published::$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$tag"
       - name: Keep the 10 newest test builds
         if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
