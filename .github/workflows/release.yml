@@ -22,6 +22,7 @@ on:
       - "src/**"
       - "native/**"
       - "packaging/**"
+      - "tests/SalPDF.UI.Tests/**"   # run by the package job
       - "Directory.*.props"
       - "global.json"
       - "dotnet-tools.json"
