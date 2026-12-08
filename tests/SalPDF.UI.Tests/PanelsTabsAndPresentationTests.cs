@@ -321,7 +321,7 @@ public sealed class PanelsTabsAndPresentationTests
         var chevron = window.FindControl<Button>("RibbonToggle")!.GetVisualDescendants().OfType<IconLabel>().First(c => c.IsEffectivelyVisible);
         Assert.EndsWith("Ctrl F1", Hint.Text(chevron)!.Replace("⌃", "Ctrl", StringComparison.Ordinal), StringComparison.Ordinal);
         var save = buttons.First(b => Hint.GetKeys(b) == "Ctrl+S");
-        Assert.Contains("Ctrl S", Hint.Text(save), StringComparison.Ordinal);
+        Assert.Contains("Ctrl S", Hint.Text(save)!.Replace("⌃", "Ctrl", StringComparison.Ordinal), StringComparison.Ordinal);
         Assert.Equal(["Ctrl", "+"], Hint.KeyCaps("Ctrl+OemPlus").Select(k => k.Replace("⌃", "Ctrl", StringComparison.Ordinal)));
         Assert.Equal(["Ctrl", "0"], Hint.KeyCaps("Ctrl+D0").Select(k => k.Replace("⌃", "Ctrl", StringComparison.Ordinal)));
         await viewModel.DisposeAsync();
