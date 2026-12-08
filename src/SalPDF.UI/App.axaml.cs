@@ -40,12 +40,8 @@ public sealed partial class App : Application
         s_log = services.DataDirectory is { } data ? new FileLog(Path.Combine(data, "logs")) : NullLog.Instance;
         s_settings = new SettingsStore(services.DataDirectory, s_log);
         s_settings.Load(services.LegacySettingsFile);
-        if (s_settings.Current.Language is { Length: > 0 } language)
-        {
-            var culture = CultureInfo.GetCultureInfo(language);
-            CultureInfo.CurrentUICulture = CultureInfo.DefaultThreadCurrentUICulture = culture;
-            Strings.Culture = culture;
-        }
+        // The menus are in English unless another language was chosen (top right of the window).
+        MainWindowViewModel.UseLanguage(MainWindowViewModel.CurrentLanguageCode(s_settings.Current.Language));
         s_log.Info($"SalPDF {SalPDF.Core.ProductVersion.FullOf(typeof(App).Assembly)} started ({Environment.OSVersion}, {CultureInfo.CurrentUICulture.Name}, {SinceLaunch()} ms after launch).");
         // An error that stops SalPDF is logged and marked: the next start offers to send a report (only if the user agrees).
         var crashedLastTime = ErrorReport.TakeCrashMark(services.DataDirectory);
@@ -79,11 +75,25 @@ public sealed partial class App : Application
     {
         var services = (Services ?? throw new InvalidOperationException("App.Services must be set by the entry point.")) with { StartupFiles = files };
         var window = new MainWindow(new MainWindowViewModel(services, s_settings, s_log));
-        window.Activated += (_, _) => s_lastActive = window;
         window.Opened += (_, _) => s_log.Info($"Window shown {SinceLaunch()} ms after launch.");
-        window.Closed += (_, _) => { if (s_lastActive == window) s_lastActive = null; };
+        Track(window);
         s_lastActive ??= window;
         return window;
+    }
+
+    private static void Track(MainWindow window)
+    {
+        window.Activated += (_, _) => s_lastActive = window;
+        window.Closed += (_, _) => { if (s_lastActive == window) s_lastActive = null; };
+    }
+
+    /// <summary>A window built again in another language takes the place of <paramref name="previous"/>.</summary>
+    internal static void Adopt(MainWindow next, MainWindow previous)
+    {
+        if (Current is not App || Current.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime desktop) return;
+        Track(next);
+        if (ReferenceEquals(desktop.MainWindow, previous)) desktop.MainWindow = next;
+        if (ReferenceEquals(s_lastActive, previous)) s_lastActive = next;
     }
 
     /// <summary>Opens another main window (File → New Window).</summary>

@@ -498,4 +498,6 @@
   <data name="WordLayout" xml:space="preserve"><value>Layout</value></data>
   <data name="WordFlowing" xml:space="preserve"><value>Flowing paragraphs in reading order, easy to edit</value></data>
   <data name="WordExact" xml:space="preserve"><value>Exact layout, every line where it is on the page</value></data>
+  <data name="RibbonToggle" xml:space="preserve"><value>Show/Hide</value></data>
+  <data name="LanguageTip" xml:space="preserve"><value>Language of the menus</value></data>
 </root>

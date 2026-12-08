@@ -51,6 +51,18 @@
       <Setter Property="BorderThickness" Value="0" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
+    <!-- Language and Show/Hide in the top row: rounded, with a hairline that turns red on hover. -->
+    <Style Selector="Button.pill">
+      <Setter Property="Padding" Value="10,4" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="{DynamicResource HairlineBrush}" />
+      <Setter Property="FontSize" Value="12.5" />
+    </Style>
+    <Style Selector="Button.pill:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="BorderBrush" Value="{StaticResource BrandRedBrush}" />
+      <Setter Property="Background" Value="#14D32F2F" />
+    </Style>
     <Style Selector="StackPanel.rpage">
       <Setter Property="Orientation" Value="Horizontal" />
     </Style>
@@ -235,14 +247,45 @@
           </MenuItem>
         </Menu>
         <Border DockPanel.Dock="Left" Width="1" Height="18" Margin="6,0,8,0" Background="{DynamicResource HairlineBrush}" VerticalAlignment="Center" />
-        <!-- The hint is on the two icons (hide or show), not on the button. -->
-        <Button x:Name="RibbonToggle" DockPanel.Dock="Right" Classes="small" Margin="0,0,8,0" v:Hint.Enabled="False" Command="{Binding ToggleRibbonCommand}">
+        <!-- The hint is on the two labels (hide or show), not on the button. -->
+        <Button x:Name="RibbonToggle" DockPanel.Dock="Right" Classes="small pill" Margin="0,0,10,0" v:Hint.Enabled="False" Command="{Binding ToggleRibbonCommand}">
           <Panel>
-            <v:IconLabel Icon="{x:Static v:Icons.ChevronUp}" IconSize="16" IsVisible="{Binding IsRibbonExpanded}"
-                         ToolTip.Tip="{x:Static res:Strings.HideRibbonTip}" v:Hint.Keys="Ctrl+F1" />
-            <v:IconLabel Icon="{x:Static v:Icons.ChevronDown}" IconSize="16" IsVisible="{Binding !IsRibbonExpanded}"
-                         ToolTip.Tip="{x:Static res:Strings.ShowRibbonTip}" v:Hint.Keys="Ctrl+F1" />
+            <v:IconLabel Icon="{x:Static v:Icons.RibbonHide}" Text="{x:Static res:Strings.RibbonToggle}" Orientation="Horizontal" IconSize="16"
+                         IsVisible="{Binding IsRibbonExpanded}" ToolTip.Tip="{x:Static res:Strings.HideRibbonTip}" v:Hint.Keys="Ctrl+F1" />
+            <v:IconLabel Icon="{x:Static v:Icons.RibbonShow}" Text="{x:Static res:Strings.RibbonToggle}" Orientation="Horizontal" IconSize="16"
+                         IsVisible="{Binding !IsRibbonExpanded}" ToolTip.Tip="{x:Static res:Strings.ShowRibbonTip}" v:Hint.Keys="Ctrl+F1" />
           </Panel>
+        </Button>
+        <!-- Language of the menus: the flag and the language's own name, a list of the nine languages on a click. -->
+        <Button x:Name="LanguageButton" DockPanel.Dock="Right" Classes="small pill" Margin="0,0,6,0" ToolTip.Tip="{x:Static res:Strings.LanguageTip}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <v:Flag Code="{Binding Language.Code}" Width="20" Height="14" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding Language.Name}" VerticalAlignment="Center" />
+            <v:IconLabel Icon="{x:Static v:Icons.ChevronDown}" IconSize="12" VerticalAlignment="Center" />
+          </StackPanel>
+          <Button.Flyout>
+            <MenuFlyout Placement="BottomEdgeAlignedRight" ItemsSource="{Binding Languages}">
+              <MenuFlyout.ItemContainerTheme>
+                <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="vm:LanguageChoice">
+                  <Setter Property="Command" Value="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).SetLanguageCommand}" />
+                  <Setter Property="CommandParameter" Value="{Binding}" />
+                  <Setter Property="Header">
+                    <Template>
+                      <StackPanel Orientation="Horizontal" Spacing="10" MinWidth="170">
+                        <v:Flag Code="{Binding Code}" Width="22" Height="15" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Template>
+                  </Setter>
+                  <Setter Property="Icon">
+                    <Template>
+                      <v:IconLabel Icon="{x:Static v:Icons.Check}" IconSize="14" IsVisible="{Binding IsCurrent}" />
+                    </Template>
+                  </Setter>
+                </ControlTheme>
+              </MenuFlyout.ItemContainerTheme>
+            </MenuFlyout>
+          </Button.Flyout>
         </Button>
         <TabStrip x:Name="RibbonTabs" Classes="ribbon" Classes.collapsed="{Binding !IsRibbonExpanded}" SelectedIndex="0" VerticalAlignment="Stretch">
           <TabStripItem Content="{x:Static res:Strings.TabHome}" />

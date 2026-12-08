@@ -61,6 +61,14 @@ public static class Icons
     public static Geometry Smaller { get; } = P("M6,6 H10.5 V10.5 H6 Z M13.5,6 H18 V10.5 H13.5 Z M6,13.5 H10.5 V18 H6 Z M13.5,13.5 H18 V18 H13.5 Z");
     public static Geometry Larger { get; } = P("M4,4 H20 V20 H4 Z M9,12 H15 M12,9 V15");
     public static Geometry Presentation { get; } = P("M3,4 H21 V16 H3 Z M12,16 V20 M8,20 H16 M10,7.5 V12.5 L14.5,10 Z");
+    /// <summary>A window whose top band (the ribbon) folds away, and one where it comes back.</summary>
+    public static Geometry RibbonHide { get; } = P("M3,6 A2,2 0 0 1 5,4 H19 A2,2 0 0 1 21,6 V18 A2,2 0 0 1 19,20 H5 A2,2 0 0 1 3,18 Z M3,9 H21 M8.5,16 L12,12.5 L15.5,16");
+    public static Geometry RibbonShow { get; } = P("M3,6 A2,2 0 0 1 5,4 H19 A2,2 0 0 1 21,6 V18 A2,2 0 0 1 19,20 H5 A2,2 0 0 1 3,18 Z M3,9 H21 M8.5,12.5 L12,16 L15.5,12.5");
+    /// <summary>A dashed selection frame (the area tool).</summary>
+    public static Geometry SelectArea { get; } = P("M4,7 V4 H7 M10,4 H14 M17,4 H20 V7 M20,10 V14 M20,17 V20 H17 M14,20 H10 M7,20 H4 V17 M4,14 V10 M13,13 L19,19 M13,13 V18 M13,13 H18");
+    public static Geometry Cut { get; } = P("M9.5,6.5 A2.5,2.5 0 1 1 4.5,6.5 A2.5,2.5 0 1 1 9.5,6.5 Z M9.5,17.5 A2.5,2.5 0 1 1 4.5,17.5 A2.5,2.5 0 1 1 9.5,17.5 Z M8.8,8.2 L20,17 M8.8,15.8 L20,7");
+    public static Geometry Paste { get; } = P("M9,4 H15 V7 H9 Z M9,5.5 H6 A1,1 0 0 0 5,6.5 V20 A1,1 0 0 0 6,21 H18 A1,1 0 0 0 19,20 V6.5 A1,1 0 0 0 18,5.5 H15 M9,12 H15 M9,16 H13");
+    public static Geometry Erase { get; } = P("M8,20 H20 M5.5,14.5 L13.5,6.5 A1.5,1.5 0 0 1 15.6,6.5 L19.5,10.4 A1.5,1.5 0 0 1 19.5,12.5 L12,20 H8.5 L5.5,17 A1.8,1.8 0 0 1 5.5,14.5 Z M9.5,10.5 L15.5,16.5");
     public static Geometry ChevronUp { get; } = P("M6,15 L12,9 L18,15");
     public static Geometry ChevronDown { get; } = P("M6,9 L12,15 L18,9");
     public static Geometry Clock { get; } = P("M12,3.5 A8.5,8.5 0 1 1 11.99,3.5 Z M12,7.5 V12 L15,14");

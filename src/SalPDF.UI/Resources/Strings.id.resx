@@ -498,4 +498,6 @@
   <data name="WordLayout" xml:space="preserve"><value>Tata letak</value></data>
   <data name="WordFlowing" xml:space="preserve"><value>Paragraf mengalir sesuai urutan baca, mudah diedit</value></data>
   <data name="WordExact" xml:space="preserve"><value>Tata letak persis, setiap baris di tempatnya pada halaman</value></data>
+  <data name="RibbonToggle" xml:space="preserve"><value>Tampil/Sembunyi</value></data>
+  <data name="LanguageTip" xml:space="preserve"><value>Bahasa menu</value></data>
 </root>

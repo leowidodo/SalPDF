@@ -21,6 +21,7 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
     private readonly MainWindowViewModel _viewModel;
     private DocumentViewModel? _observed;
     private bool _closeConfirmed;
+    private bool _replaced;
     private DateTime _ribbonShownAt;
 
     // Required by the XAML designer/loader.
@@ -48,6 +49,8 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
         };
         ScalingChanged += (_, _) => _viewModel.RenderScaling = RenderScaling;
         _viewModel.PropertyChanged += OnViewModelChanged;
+        // Built again for another language: follow the document already open.
+        if (_viewModel.SelectedDocument is not null) OnViewModelChanged(this, new PropertyChangedEventArgs(nameof(MainWindowViewModel.SelectedDocument)));
         // handledEventsToo: a control under the pointer that takes drags for itself (a text box, a list) must not stop
         // files from being opened, wherever in the window they are dropped.
         AddHandler(DragDrop.DragEnterEvent, OnDragOver, RoutingStrategies.Bubble, handledEventsToo: true);
@@ -171,11 +174,41 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
         await _viewModel.OpenPathsAsync(paths);
     }
 
+    /// <summary>The window built again in the language just chosen; this one then closes without asking anything.</summary>
+    public MainWindow? Replacement { get; private set; }
+
+    /// <summary>
+    /// After a change of language: a new window in it takes over this window's view model (documents, tabs, unsaved
+    /// changes), size and place; this one closes quietly and leaves the view model alive.
+    /// </summary>
+    public void Relocalize()
+    {
+        if (_replaced) return;
+        var next = new MainWindow(_viewModel)
+        {
+            WindowStartupLocation = WindowStartupLocation.Manual,
+            Position = Position,
+            Width = Width,
+            Height = Height,
+            WindowState = WindowState,
+        };
+        next.RibbonTabs.SelectedIndex = RibbonTabs.SelectedIndex;
+        _replaced = true;
+        Replacement = next;
+        _viewModel.PropertyChanged -= OnViewModelChanged;
+        if (_observed is not null) _observed.PropertyChanged -= OnDocumentChanged;
+        _observed = null;
+        DataContext = null; // the document views let go of their pages before the new window shows them
+        App.Adopt(next, this);
+        next.Show();
+        Close();
+    }
+
     protected override async void OnClosing(WindowClosingEventArgs e)
     {
         ArgumentNullException.ThrowIfNull(e);
         base.OnClosing(e);
-        if (_closeConfirmed) return;
+        if (_closeConfirmed || _replaced) return;
         if (_viewModel.Documents.Any(d => d.Session.IsModified))
         {
             e.Cancel = true;
@@ -199,6 +232,7 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
     protected override async void OnClosed(EventArgs e)
     {
         base.OnClosed(e);
+        if (_replaced) return;
         await _viewModel.DisposeAsync();
     }
 

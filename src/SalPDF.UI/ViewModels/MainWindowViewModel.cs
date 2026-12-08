@@ -23,6 +23,9 @@ public sealed record RecentItemViewModel(string Path, DateTimeOffset LastOpened)
     public string When => LastOpened.ToLocalTime().ToString("g", CultureInfo.CurrentCulture);
 }
 
+/// <summary>A language of the menus: its culture name, its own name and whether it is the one in use.</summary>
+public sealed record LanguageChoice(string Code, string Name, bool IsCurrent);
+
 /// <summary>Result of an action that may need a file's password.</summary>
 public readonly record struct PasswordOutcome<T>(bool Cancelled, T Result, string? Password);
 
@@ -65,6 +68,66 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
 
     [RelayCommand]
     private void ToggleRibbon() => IsRibbonExpanded = !IsRibbonExpanded;
+
+    /// <summary>
+    /// The languages of the menus (owner's decision 2026-12-09: English by default, nine to choose from), each named in
+    /// itself so it can be found by someone who does not read the current one.
+    /// </summary>
+    public static IReadOnlyList<(string Code, string Name)> UiLanguages { get; } =
+    [
+        ("en", "English"),
+        ("id", "Bahasa Indonesia"),
+        ("zh-Hans", "中文 (简体)"),
+        ("ja", "日本語"),
+        ("es", "Español"),
+        ("ru", "Русский"),
+        ("ar", "العربية"),
+        ("hi", "हिन्दी"),
+        ("th", "ไทย"),
+    ];
+
+    /// <summary>The code of the language in use: the saved choice, otherwise English.</summary>
+    public static string CurrentLanguageCode(string? saved) =>
+        UiLanguages.Any(l => l.Code == saved) ? saved! : "en";
+
+    /// <summary>Makes <paramref name="code"/> the language of the menus and of everything formatted from now on.</summary>
+    public static void UseLanguage(string code)
+    {
+        var culture = CultureInfo.GetCultureInfo(CurrentLanguageCode(code));
+        CultureInfo.CurrentUICulture = CultureInfo.DefaultThreadCurrentUICulture = culture;
+        Strings.Culture = culture;
+    }
+
+    public LanguageChoice Language
+    {
+        get
+        {
+            var code = CurrentLanguageCode(Settings.Current.Language);
+            return new LanguageChoice(code, UiLanguages.First(l => l.Code == code).Name, true);
+        }
+    }
+
+    public IReadOnlyList<LanguageChoice> Languages =>
+        [.. UiLanguages.Select(l => new LanguageChoice(l.Code, l.Name, l.Code == Language.Code))];
+
+    /// <summary>
+    /// Switches the language at once: saved for the next start, then the window is built again in it (the open
+    /// documents, their pages and unsaved changes stay as they are).
+    /// </summary>
+    [RelayCommand]
+    private void SetLanguage(LanguageChoice? choice)
+    {
+        if (choice is null || choice.Code == Language.Code) return;
+        Settings.Current.Language = choice.Code;
+        Settings.Save();
+        UseLanguage(choice.Code);
+        Log.Info($"Language changed to {choice.Code}.");
+        Status = "";
+        RefreshRecent();
+        OnPropertyChanged(nameof(Language));
+        OnPropertyChanged(nameof(Languages));
+        Interactions?.Relocalize();
+    }
 
     public AppServices Services { get; }
 
@@ -177,8 +240,13 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
     }
 
     /// <summary>Opens the files given on the command line.</summary>
+    private bool _started;
+
     public async Task StartAsync()
     {
+        // A window built again for another language shows the same view model: start only once.
+        if (_started) return;
+        _started = true;
         foreach (var path in Services.StartupFiles) await OpenPathAsync(path);
         if (OfferReportAfterCrash)
         {
