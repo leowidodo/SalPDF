@@ -191,8 +191,14 @@ jobs:
           pre=(); [[ "$version" == *-* ]] && pre=(--pre)
           # Uploaded as a draft first and published once every RID is in it, so no installed copy sees a release that
           # lacks its channel. The tag is made on the built commit (for a tag push it exists already).
-          for dir in artifacts/releases/SalPDF-*; do
-            rid="${dir##*-${version}-}"
+          # Each RID's folder is found by its Velopack feed (releases.<rid>.json): one artifact is extracted straight into
+          # artifacts/releases, several each into a folder of their own.
+          feeds=$(find artifacts/releases -name 'releases.*.json' | sort)
+          [ -n "$feeds" ] || { echo "no Velopack feed (releases.<rid>.json) in the artifacts" >&2; exit 1; }
+          for feed in $feeds; do
+            dir=$(dirname "$feed")
+            rid=$(basename "$feed" .json); rid="${rid#releases.}"
+            echo "upload $rid from $dir"
             dotnet vpk upload github --outputDir "$dir" --channel "$rid" --repoUrl "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
               --token "$GH_TOKEN" --tag "$tag" --targetCommitish "$GITHUB_SHA" --releaseName "SalPDF $version" --merge "${pre[@]}"
             # The setup wizard (Windows) is not a Velopack asset: upload it next to them.
