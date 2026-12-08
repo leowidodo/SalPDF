@@ -152,7 +152,10 @@
     <KeyBinding Gesture="Ctrl+P" Command="{Binding SelectedDocument.PrintCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Z" Command="{Binding SelectedDocument.UndoCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Y" Command="{Binding SelectedDocument.RedoCommand, FallbackValue={x:Null}}" />
-    <KeyBinding Gesture="Ctrl+C" Command="{Binding SelectedDocument.CopyTextCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+C" Command="{Binding SelectedDocument.CopyCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+X" Command="{Binding SelectedDocument.CutAreaCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+V" Command="{Binding SelectedDocument.PasteAreaCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Delete" Command="{Binding SelectedDocument.EraseAreaCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+A" Command="{Binding SelectedDocument.SelectAllCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="PageDown" Command="{Binding SelectedDocument.NextPageCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="PageUp" Command="{Binding SelectedDocument.PreviousPageCommand, FallbackValue={x:Null}}" />
@@ -176,6 +179,7 @@
     <KeyBinding Gesture="Ctrl+Shift+T" Command="{Binding SelectedDocument.UseSelectToolCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+H" Command="{Binding SelectedDocument.UseHandToolCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+E" Command="{Binding SelectedDocument.UseEditToolCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Shift+M" Command="{Binding SelectedDocument.UseAreaToolCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+OemMinus" Command="{Binding SelectedDocument.RotateLeftCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+OemPlus" Command="{Binding SelectedDocument.RotateRightCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+D" Command="{Binding SelectedDocument.DeleteCommand, FallbackValue={x:Null}}" />
@@ -361,6 +365,9 @@
               </ToggleButton>
               <ToggleButton Classes="rb" IsChecked="{Binding IsEditTool}" v:Hint.Keys="Ctrl+E" ToolTip.Tip="{x:Static res:Strings.EditTextTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.EditText}" Text="{x:Static res:Strings.EditText}" Orientation="Vertical" />
+              </ToggleButton>
+              <ToggleButton Classes="rb" IsChecked="{Binding IsAreaTool}" v:Hint.Keys="Ctrl+Shift+M" ToolTip.Tip="{x:Static res:Strings.AreaToolTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.SelectArea}" Text="{x:Static res:Strings.AreaTool}" Orientation="Vertical" />
               </ToggleButton>
               <Button Classes="rb" Command="{Binding CopyTextCommand}" v:Hint.Keys="Ctrl+C">
                 <v:IconLabel Icon="{x:Static v:Icons.Copy}" Text="{x:Static res:Strings.CopyText}" Orientation="Vertical" />

@@ -500,4 +500,22 @@
   <data name="WordExact" xml:space="preserve"><value>Tata letak persis, setiap baris di tempatnya pada halaman</value></data>
   <data name="RibbonToggle" xml:space="preserve"><value>Tampil/Sembunyi</value></data>
   <data name="LanguageTip" xml:space="preserve"><value>Bahasa menu</value></data>
+  <data name="AreaTool" xml:space="preserve"><value>Pilih area</value></data>
+  <data name="AreaToolTip" xml:space="preserve"><value>Pilih bagian halaman untuk disalin, dipotong, dihapus, atau dipindahkan, seperti di editor foto</value></data>
+  <data name="AreaHint" xml:space="preserve"><value>Seret di atas halaman untuk memilih area.</value></data>
+  <data name="AreaSelectedHint" xml:space="preserve"><value>Ctrl+C menyalin, Ctrl+X memotong, Delete menghapus, Ctrl+V menempel ke area; seret di dalamnya untuk memindahkan isinya.</value></data>
+  <data name="AreaPlaceHint" xml:space="preserve"><value>Seret potongan ke tempatnya dan sudutnya untuk mengubah ukuran. Enter menerapkan, Esc membatalkan.</value></data>
+  <data name="AreaCopyTip" xml:space="preserve"><value>Salin area (Ctrl+C)</value></data>
+  <data name="AreaCutTip" xml:space="preserve"><value>Potong area: salin lalu hapus (Ctrl+X)</value></data>
+  <data name="AreaEraseTip" xml:space="preserve"><value>Hapus area dengan warna di sekitarnya (Delete)</value></data>
+  <data name="AreaPasteTip" xml:space="preserve"><value>Tempel potongan yang disalin ke area (Ctrl+V)</value></data>
+  <data name="AreaApply" xml:space="preserve"><value>Terapkan</value></data>
+  <data name="AreaApplyTip" xml:space="preserve"><value>Letakkan potongan di halaman (Enter)</value></data>
+  <data name="AreaCancelTip" xml:space="preserve"><value>Batal (Esc)</value></data>
+  <data name="AreaNothingToPaste" xml:space="preserve"><value>Salin area dulu: Pilih area, seret di atas halaman, Ctrl+C.</value></data>
+  <data name="AreaRotatedPage" xml:space="preserve"><value>Kembalikan halaman ke arah semula untuk mengedit areanya.</value></data>
+  <data name="StatusAreaCopied" xml:space="preserve"><value>Area disalin. Tempel dengan Ctrl+V.</value></data>
+  <data name="StatusAreaErased" xml:space="preserve"><value>Area dihapus.</value></data>
+  <data name="StatusAreaPasted" xml:space="preserve"><value>Potongan ditempel.</value></data>
+  <data name="StatusAreaMoved" xml:space="preserve"><value>Potongan dipindahkan.</value></data>
 </root>

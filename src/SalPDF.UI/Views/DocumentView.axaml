@@ -8,6 +8,17 @@
              x:Class="SalPDF.UI.Views.DocumentView"
              x:DataType="vm:DocumentViewModel">
   <UserControl.Styles>
+    <!-- Area tool: the marquee is tinted; over a floating piece it is only an outline. -->
+    <Style Selector="Rectangle.marquee">
+      <Setter Property="Fill" Value="#141e6fd9" />
+    </Style>
+    <Style Selector="Rectangle.marquee.floating">
+      <Setter Property="Fill" Value="Transparent" />
+    </Style>
+    <Style Selector="Border#AreaToolbar Button">
+      <Setter Property="Padding" Value="7,5" />
+      <Setter Property="MinHeight" Value="0" />
+    </Style>
     <Style Selector="Border.thumb">
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="BorderBrush" Value="#55000000" />
@@ -263,6 +274,50 @@
                             <Button Content="{x:Static res:Strings.EditorFinish}" Command="{Binding FinishCommand}" Classes="accent"
                                     ToolTip.Tip="{x:Static res:Strings.EditorFinishTip}" />
                             <Button Content="✕" Command="{Binding CancelCommand}" ToolTip.Tip="{x:Static res:Strings.EditorCancelTip}" />
+                          </StackPanel>
+                        </Border>
+                      </Canvas>
+                    </DataTemplate>
+                  </ContentControl.ContentTemplate>
+                </ContentControl>
+                <!-- Area tool: the selection or the floating piece, its size handle, and its tool bar. -->
+                <ContentControl Content="{Binding AreaSelection}">
+                  <ContentControl.ContentTemplate>
+                    <DataTemplate x:DataType="vm:AreaSelectionViewModel">
+                      <Canvas Name="AreaLayer">
+                        <Rectangle IsVisible="{Binding HasHole}" Fill="{Binding HoleBrush}" IsHitTestVisible="False"
+                                   Canvas.Left="{Binding HoleLeft}" Canvas.Top="{Binding HoleTop}" Width="{Binding HoleWidth}" Height="{Binding HoleHeight}" />
+                        <Image Source="{Binding PieceImage}" Stretch="Fill" IsVisible="{Binding IsFloating}" IsHitTestVisible="False"
+                               Canvas.Left="{Binding Left}" Canvas.Top="{Binding Top}" Width="{Binding Width}" Height="{Binding Height}" />
+                        <Rectangle Classes="marquee" Classes.floating="{Binding IsFloating}" Stroke="#1e6fd9" StrokeThickness="1.5"
+                                   StrokeDashArray="4,3" Cursor="SizeAll"
+                                   Canvas.Left="{Binding Left}" Canvas.Top="{Binding Top}" Width="{Binding Width}" Height="{Binding Height}" />
+                        <Border Name="AreaHandle" IsVisible="{Binding IsFloating}" Width="{x:Static vm:AreaSelectionViewModel.HandleSize}"
+                                Height="{x:Static vm:AreaSelectionViewModel.HandleSize}" Background="White" BorderBrush="#1e6fd9"
+                                BorderThickness="1.5" Cursor="BottomRightCorner" Canvas.Left="{Binding HandleLeft}" Canvas.Top="{Binding HandleTop}" />
+                        <Border Name="AreaToolbar" Canvas.Left="{Binding ToolbarLeft}" Canvas.Top="{Binding ToolbarTop}" Cursor="Arrow"
+                                Padding="4" CornerRadius="6" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}"
+                                BoxShadow="0 2 6 0 #44000000">
+                          <StackPanel Orientation="Horizontal" Spacing="3">
+                            <Button Command="{Binding CopyCommand}" IsVisible="{Binding IsPlain}" ToolTip.Tip="{x:Static res:Strings.AreaCopyTip}">
+                              <v:IconLabel Icon="{x:Static v:Icons.Copy}" IconSize="16" />
+                            </Button>
+                            <Button Command="{Binding CutCommand}" IsVisible="{Binding IsPlain}" ToolTip.Tip="{x:Static res:Strings.AreaCutTip}">
+                              <v:IconLabel Icon="{x:Static v:Icons.Cut}" IconSize="16" />
+                            </Button>
+                            <Button Command="{Binding EraseCommand}" IsVisible="{Binding IsPlain}" ToolTip.Tip="{x:Static res:Strings.AreaEraseTip}">
+                              <v:IconLabel Icon="{x:Static v:Icons.Erase}" IconSize="16" />
+                            </Button>
+                            <Button Command="{Binding PasteCommand}" IsVisible="{Binding IsPlain}" ToolTip.Tip="{x:Static res:Strings.AreaPasteTip}">
+                              <v:IconLabel Icon="{x:Static v:Icons.Paste}" IconSize="16" />
+                            </Button>
+                            <Button Command="{Binding ApplyCommand}" IsVisible="{Binding IsFloating}" Classes="accent"
+                                    ToolTip.Tip="{x:Static res:Strings.AreaApplyTip}">
+                              <v:IconLabel Icon="{x:Static v:Icons.Check}" IconSize="16" Text="{x:Static res:Strings.AreaApply}" Orientation="Horizontal" />
+                            </Button>
+                            <Button Command="{Binding CancelCommand}" ToolTip.Tip="{x:Static res:Strings.AreaCancelTip}">
+                              <v:IconLabel Icon="{x:Static v:Icons.Close}" IconSize="14" />
+                            </Button>
                           </StackPanel>
                         </Border>
                       </Canvas>

@@ -85,6 +85,10 @@ public sealed partial class PageViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial TextEditorViewModel? Editor { get; internal set; }
 
+    /// <summary>The area tool's selection or floating piece when it is on this page.</summary>
+    [ObservableProperty]
+    public partial AreaSelectionViewModel? AreaSelection { get; internal set; }
+
     /// <summary>The page's characters once read (for selection and search).</summary>
     internal PageText? Text { get; set; }
 
@@ -109,6 +113,7 @@ public sealed partial class PageViewModel : ObservableObject, IDisposable
         Watermark = Page.Watermark is { } w ? WatermarkPreview.Create(w, Size, PointsToDip, _owner.MeasureWatermark) : null;
         RefreshOverlays();
         Editor?.Relayout();
+        AreaSelection?.Relayout();
         if (_realized && Math.Abs(_imageZoom - _owner.Zoom) > 1e-9) Realize();
     }
 

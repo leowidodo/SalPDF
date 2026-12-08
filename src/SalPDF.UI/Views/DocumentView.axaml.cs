@@ -23,6 +23,7 @@ public sealed partial class DocumentView : UserControl
     private bool _syncingThumbnails;
     private (Point Start, Vector Offset)? _pan;
     private PageViewModel? _selectingPage;
+    private PageViewModel? _areaPage;
 
     public DocumentView()
     {
@@ -41,6 +42,7 @@ public sealed partial class DocumentView : UserControl
         PageList.AddHandler(PointerMovedEvent, OnPointerMoved, RoutingStrategies.Tunnel);
         PageList.AddHandler(PointerReleasedEvent, OnPointerReleased, RoutingStrategies.Tunnel);
         PageList.AddHandler(KeyDownEvent, OnEditorKeyDown, RoutingStrategies.Tunnel);
+        Scroller.AddHandler(KeyDownEvent, OnAreaKeyDown, RoutingStrategies.Tunnel);
         // Dragging the panel's edge sizes the thumbnails (rendered again once, when the drag ends).
         // Dragged narrower than the smallest thumbnails, the panel closes (the rail's buttons open it again).
         PanelSplitter.DragCompleted += (_, _) =>
@@ -168,7 +170,7 @@ public sealed partial class DocumentView : UserControl
     private void UpdateCursor() => PageList.Cursor = new Cursor(_document?.Tool switch
     {
         ViewerTool.Hand => StandardCursorType.Hand,
-        ViewerTool.EditText => StandardCursorType.Cross,
+        ViewerTool.EditText or ViewerTool.Area => StandardCursorType.Cross,
         _ => StandardCursorType.Ibeam,
     });
 
@@ -204,6 +206,32 @@ public sealed partial class DocumentView : UserControl
 
     private static bool InEditor(PointerEventArgs e) =>
         (e.Source as Visual)?.GetSelfAndVisualAncestors().Any(v => v is Canvas { Name: "EditorLayer" }) == true;
+
+    private static bool On(PointerEventArgs e, string name) =>
+        (e.Source as Visual)?.GetSelfAndVisualAncestors().Any(v => v is Control c && c.Name == name) == true;
+
+    /// <summary>With the area tool: Enter puts a floating piece down, Esc drops the selection, the arrows move the piece.</summary>
+    private void OnAreaKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (_document is not { Tool: ViewerTool.Area, AreaSelection: not null } d || e.Source is TextBox) return;
+        var step = e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? 10 : 1;
+        e.Handled = e.Key switch
+        {
+            Key.Escape => Do(d.CancelArea),
+            Key.Enter => Do(d.ApplyArea),
+            Key.Left => d.NudgeArea(-step, 0),
+            Key.Right => d.NudgeArea(step, 0),
+            Key.Up => d.NudgeArea(0, -step),
+            Key.Down => d.NudgeArea(0, step),
+            _ => false,
+        };
+
+        static bool Do(Action action)
+        {
+            action();
+            return true;
+        }
+    }
 
     private void ReportScroll() => _document?.OnScrolled(Scroller.Offset.Y, Scroller.Viewport);
 
@@ -260,6 +288,23 @@ public sealed partial class DocumentView : UserControl
             e.Handled = true;
             return;
         }
+        if (d.Tool == ViewerTool.Area)
+        {
+            if (On(e, "AreaToolbar")) return; // its buttons take the click
+            e.Handled = true;
+            if (PageAt(e) is { } spot)
+            {
+                _areaPage = spot.Page;
+                e.Pointer.Capture(PageList);
+                d.AreaPressed(spot.Page, e.GetPosition(spot.Surface), On(e, "AreaHandle"));
+            }
+            else
+            {
+                d.ApplyArea();
+                d.CancelArea();
+            }
+            return;
+        }
         if (d.Tool == ViewerTool.EditText)
         {
             // A click elsewhere keeps what was typed (Finish), then opens the editor at the new spot.
@@ -287,6 +332,11 @@ public sealed partial class DocumentView : UserControl
             Scroller.Offset = new Vector(Math.Max(0, pan.Offset.X - delta.X), Math.Max(0, pan.Offset.Y - delta.Y));
             return;
         }
+        if (_areaPage is { } areaPage)
+        {
+            if (SurfaceOf(areaPage) is { } areaSurface) d.AreaMoved(e.GetPosition(areaSurface));
+            return;
+        }
         if (_selectingPage is not { } page) return;
         var surface = PageList.GetVisualDescendants().OfType<Border>().FirstOrDefault(b => b.Name == "PageSurface" && b.DataContext == page);
         if (surface is not null) d.ExtendSelection(page, e.GetPosition(surface));
@@ -297,11 +347,19 @@ public sealed partial class DocumentView : UserControl
     /// before the control under the pointer, and taking the capture from a button in the editor's format bar made it
     /// drop its click, so Finish and ✕ did nothing.
     /// </summary>
+    private Border? SurfaceOf(PageViewModel page) =>
+        PageList.GetVisualDescendants().OfType<Border>().FirstOrDefault(b => b.Name == "PageSurface" && b.DataContext == page);
+
     private void OnPointerReleased(object? sender, PointerReleasedEventArgs e)
     {
-        if (_pan is null && _selectingPage is null) return;
+        if (_pan is null && _selectingPage is null && _areaPage is null) return;
         _pan = null;
         _selectingPage = null;
+        if (_areaPage is not null)
+        {
+            _areaPage = null;
+            _document?.AreaReleased();
+        }
         if (ReferenceEquals(e.Pointer.Captured, PageList)) e.Pointer.Capture(null);
     }
 }

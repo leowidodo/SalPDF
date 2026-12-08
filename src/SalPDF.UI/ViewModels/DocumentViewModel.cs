@@ -30,6 +30,9 @@ public enum ViewerTool
     SelectText,
     Hand,
     EditText,
+
+    /// <summary>Select an area to copy, cut, erase or move, as in a photo editor.</summary>
+    Area,
 }
 
 /// <summary>What the side panel beside the pages shows (0.28 navigation rail).</summary>
@@ -201,7 +204,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     public ObservableCollection<SearchResultItem> SearchResults { get; } = [];
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsSelectTool), nameof(IsHandTool), nameof(IsEditTool))]
+    [NotifyPropertyChangedFor(nameof(IsSelectTool), nameof(IsHandTool), nameof(IsEditTool), nameof(IsAreaTool))]
     public partial ViewerTool Tool { get; set; } = ViewerTool.Hand; // a document opens with the hand tool, like 0.28
 
     public bool IsSelectTool { get => Tool == ViewerTool.SelectText; set { if (value) Tool = ViewerTool.SelectText; } }
@@ -218,6 +221,17 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
             Status = Strings.EditHint;
         }
         else CancelTextEdit();
+        if (value == ViewerTool.Area)
+        {
+            ClearSelection();
+            Status = Strings.AreaHint;
+        }
+        else
+        {
+            // A piece still floating is put down, as a click elsewhere would.
+            ApplyArea();
+            SetArea(null);
+        }
     }
 
     /// <summary>The inline text editor while one is open (edit tool).</summary>
@@ -264,6 +278,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     {
         CancelTextEdit(); // the page it was editing may have been replaced (undo, delete, ...)
         SyncPages();
+        if (AreaSelection is { } area && !Pages.Contains(area.Page)) SetArea(null);
         OnPropertyChanged(nameof(Header));
         OnPropertyChanged(nameof(FilePath));
         OnPropertyChanged(nameof(FileName));

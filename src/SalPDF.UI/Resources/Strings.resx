@@ -500,4 +500,22 @@
   <data name="WordExact" xml:space="preserve"><value>Exact layout, every line where it is on the page</value></data>
   <data name="RibbonToggle" xml:space="preserve"><value>Show/Hide</value></data>
   <data name="LanguageTip" xml:space="preserve"><value>Language of the menus</value></data>
+  <data name="AreaTool" xml:space="preserve"><value>Select area</value></data>
+  <data name="AreaToolTip" xml:space="preserve"><value>Select part of a page to copy, cut, erase or move it, as in a photo editor</value></data>
+  <data name="AreaHint" xml:space="preserve"><value>Drag over the page to select an area.</value></data>
+  <data name="AreaSelectedHint" xml:space="preserve"><value>Ctrl+C copies, Ctrl+X cuts, Delete erases, Ctrl+V pastes into the area; drag inside it to move what it holds.</value></data>
+  <data name="AreaPlaceHint" xml:space="preserve"><value>Drag the piece into place and its corner to size it. Enter applies, Esc cancels.</value></data>
+  <data name="AreaCopyTip" xml:space="preserve"><value>Copy the area (Ctrl+C)</value></data>
+  <data name="AreaCutTip" xml:space="preserve"><value>Cut the area: copy it and erase it (Ctrl+X)</value></data>
+  <data name="AreaEraseTip" xml:space="preserve"><value>Erase the area with the colour around it (Delete)</value></data>
+  <data name="AreaPasteTip" xml:space="preserve"><value>Paste the copied piece into the area (Ctrl+V)</value></data>
+  <data name="AreaApply" xml:space="preserve"><value>Apply</value></data>
+  <data name="AreaApplyTip" xml:space="preserve"><value>Put the piece on the page (Enter)</value></data>
+  <data name="AreaCancelTip" xml:space="preserve"><value>Cancel (Esc)</value></data>
+  <data name="AreaNothingToPaste" xml:space="preserve"><value>Copy an area first: Select area, drag over the page, Ctrl+C.</value></data>
+  <data name="AreaRotatedPage" xml:space="preserve"><value>Turn the page back to its original orientation to edit an area of it.</value></data>
+  <data name="StatusAreaCopied" xml:space="preserve"><value>Area copied. Paste it with Ctrl+V.</value></data>
+  <data name="StatusAreaErased" xml:space="preserve"><value>Area erased.</value></data>
+  <data name="StatusAreaPasted" xml:space="preserve"><value>Piece pasted.</value></data>
+  <data name="StatusAreaMoved" xml:space="preserve"><value>Piece moved.</value></data>
 </root>

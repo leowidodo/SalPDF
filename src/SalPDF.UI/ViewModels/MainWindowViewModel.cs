@@ -239,15 +239,17 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
         }
     }
 
-    /// <summary>Opens the files given on the command line.</summary>
     private bool _started;
 
+    /// <summary>Opens the files given on the command line (once: a window built again for another language shows the
+    /// same view model), and offers the error report after a crash.</summary>
     public async Task StartAsync()
     {
-        // A window built again for another language shows the same view model: start only once.
-        if (_started) return;
-        _started = true;
-        foreach (var path in Services.StartupFiles) await OpenPathAsync(path);
+        if (!_started)
+        {
+            _started = true;
+            foreach (var path in Services.StartupFiles) await OpenPathAsync(path);
+        }
         if (OfferReportAfterCrash)
         {
             OfferReportAfterCrash = false;
