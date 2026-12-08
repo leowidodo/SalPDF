@@ -181,6 +181,8 @@ public static class PdfComposer
                     output.InsertPageFrom(source, page.SourcePageIndex, i);
                     // Edit positions belong to the source page, so they are applied before the edit's rotation.
                     TextEditor.Apply(output, i, page.TextEdits, flatten: true);
+                    if (page.AreaEdits.Count > 0)
+                        AreaEditor.Apply(output, i, page.AreaEdits, AreaEditor.SaveDpi(output.GetPageSize(i)), cancellationToken);
                     if (page.Rotation != 0)
                         output.SetPageRotation(i, PageReference.Normalize(output.GetPageRotation(i) + page.Rotation));
                     if (page.Watermark is { } watermark) AddWatermark(output, i, watermark);

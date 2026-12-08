@@ -35,7 +35,7 @@ public sealed class PdfSource
 
 /// <summary>
 /// One page of an edited document: which source page it shows, the rotation added on top of the page's own
-/// <c>/Rotate</c>, and the watermark and text edits to apply when saving. <see cref="Id"/> identifies the page across moves and
+/// <c>/Rotate</c>, and the watermark, text edits and area edits to apply when saving. <see cref="Id"/> identifies the page across moves and
 /// rotations; only <see cref="Duplicate"/> creates a new one.
 /// </summary>
 public sealed record PageReference(PdfSource Source, int SourcePageIndex, int Rotation = 0, TextWatermark? Watermark = null)
@@ -44,6 +44,13 @@ public sealed record PageReference(PdfSource Source, int SourcePageIndex, int Ro
 
     /// <summary>Text replaced on this page, applied in order when saving (a new list for every change).</summary>
     public IReadOnlyList<TextEdit> TextEdits { get; init; } = [];
+
+    /// <summary>Areas painted anew on this page (erased, pasted), applied in order after the text edits when saving
+    /// (a new list for every change).</summary>
+    public IReadOnlyList<AreaEdit> AreaEdits { get; init; } = [];
+
+    /// <summary>True when the page has text or area edits: it is no longer shown as its source page.</summary>
+    public bool HasEdits => TextEdits.Count > 0 || AreaEdits.Count > 0;
 
     public PageReference RotateClockwise() => this with { Rotation = Normalize(Rotation + 90) };
 

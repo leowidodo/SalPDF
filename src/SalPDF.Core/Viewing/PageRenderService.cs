@@ -18,7 +18,7 @@ public sealed class PageRenderService : IAsyncDisposable
     private readonly IPdfEngine _engine;
     private readonly object _lock = new();
     private readonly Dictionary<PdfSource, Source> _sources = [];
-    private readonly BitmapCache<(PdfSource Source, int Page, double Dpi, IReadOnlyList<TextEdit>? Edits)> _cache;
+    private readonly BitmapCache<(PdfSource Source, int Page, double Dpi, (IReadOnlyList<TextEdit>, IReadOnlyList<AreaEdit>)? Edits)> _cache;
     private bool _disposed;
 
     public PageRenderService(IPdfEngine engine, long cacheBytes = DocumentSession.DefaultRenderCacheBytes)
@@ -48,7 +48,7 @@ public sealed class PageRenderService : IAsyncDisposable
     {
         ArgumentNullException.ThrowIfNull(page);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(dpi);
-        var key = (page.Source, page.SourcePageIndex, Math.Round(dpi, 3), page.TextEdits.Count == 0 ? null : page.TextEdits);
+        var key = (page.Source, page.SourcePageIndex, Math.Round(dpi, 3), page.HasEdits ? ((IReadOnlyList<TextEdit>, IReadOnlyList<AreaEdit>)?)(page.TextEdits, page.AreaEdits) : null);
         if (!_cache.TryGet(key, out var bitmap))
         {
             bitmap = await UseAsync(page.Source, (document, source, token) =>
@@ -67,7 +67,7 @@ public sealed class PageRenderService : IAsyncDisposable
         ArgumentNullException.ThrowIfNull(page);
         var text = await UseAsync(page.Source, (document, source, _) =>
         {
-            if (page.TextEdits.Count > 0)
+            if (page.HasEdits)
             {
                 var edited = Edited(document, source, page);
                 return edited.Text ??= edited.Document.ExtractText(0);
@@ -164,13 +164,14 @@ public sealed class PageRenderService : IAsyncDisposable
     }
 
     /// <summary>The document and page index that show <paramref name="page"/>: the source itself, or a one-page copy
-    /// with the page's text edits applied (as vector text; saving flattens scan edits).</summary>
+    /// with the page's text and area edits applied (as vector text; saving flattens scan edits).</summary>
     private (IPdfDocument Document, int Index) Target(IPdfDocument document, Source source, PageReference page) =>
-        page.TextEdits.Count == 0 ? (document, page.SourcePageIndex) : (Edited(document, source, page).Document, 0);
+        page.HasEdits ? (Edited(document, source, page).Document, 0) : (document, page.SourcePageIndex);
 
     private EditedPage Edited(IPdfDocument document, Source source, PageReference page)
     {
-        if (source.Edited.TryGetValue(page.SourcePageIndex, out var edited) && ReferenceEquals(edited.Edits, page.TextEdits))
+        if (source.Edited.TryGetValue(page.SourcePageIndex, out var edited) && ReferenceEquals(edited.Edits, page.TextEdits) &&
+            ReferenceEquals(edited.Areas, page.AreaEdits))
             return edited;
         edited?.Document.Dispose();
         var copy = _engine.CreateEmpty();
@@ -178,6 +179,7 @@ public sealed class PageRenderService : IAsyncDisposable
         {
             copy.InsertPageFrom(document, page.SourcePageIndex, 0);
             TextEditor.Apply(copy, 0, page.TextEdits, flatten: false);
+            AreaEditor.Apply(copy, 0, page.AreaEdits, AreaEditor.PreviewDpi);
         }
         catch
         {
@@ -185,7 +187,7 @@ public sealed class PageRenderService : IAsyncDisposable
             source.Edited.Remove(page.SourcePageIndex);
             throw;
         }
-        return source.Edited[page.SourcePageIndex] = new EditedPage(page.TextEdits, copy);
+        return source.Edited[page.SourcePageIndex] = new EditedPage(page.TextEdits, page.AreaEdits, copy);
     }
 
     private Task<PdfSize> GetSourceSizeAsync(PageReference page, CancellationToken cancellationToken) =>
@@ -258,9 +260,10 @@ public sealed class PageRenderService : IAsyncDisposable
 }
 
 /// <summary>A one-page copy of a source page with text edits applied, and its text once read.</summary>
-internal sealed class EditedPage(IReadOnlyList<TextEdit> edits, IPdfDocument document)
+internal sealed class EditedPage(IReadOnlyList<TextEdit> edits, IReadOnlyList<AreaEdit> areas, IPdfDocument document)
 {
     public IReadOnlyList<TextEdit> Edits { get; } = edits;
+    public IReadOnlyList<AreaEdit> Areas { get; } = areas;
     public IPdfDocument Document { get; } = document;
     public StructuredTextPage? Text { get; set; }
 }

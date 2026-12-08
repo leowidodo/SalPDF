@@ -174,6 +174,26 @@ public sealed class EditSession
         MarkModified();
     }
 
+    /// <summary>True when a page has area edits that the next save will apply.</summary>
+    public bool HasAreaEdits => _pages.Exists(p => p.AreaEdits.Count > 0);
+
+    /// <summary>
+    /// Paints areas of a page anew (<see cref="AreaEdit"/>), as one step to undo: moving a piece is erasing it and
+    /// pasting it elsewhere. Positions are those of the source page, so pages turned in this edit cannot be edited.
+    /// </summary>
+    public void ApplyAreaEdits(int index, IEnumerable<AreaEdit> edits)
+    {
+        EnsureIndex(index);
+        ArgumentNullException.ThrowIfNull(edits);
+        var added = edits.ToArray();
+        if (added.Length == 0) return;
+        var page = _pages[index];
+        if (page.Rotation != 0) throw new InvalidOperationException("Turn the page back before editing it.");
+        Record();
+        _pages[index] = page with { AreaEdits = [.. page.AreaEdits, .. added] };
+        MarkModified();
+    }
+
     /// <summary>Encrypts the file with AES-256 on the next save. See <see cref="PasswordPolicy"/>.</summary>
     public void SetPasswordSecurity(string openPassword)
     {
