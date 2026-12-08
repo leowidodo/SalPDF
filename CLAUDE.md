@@ -31,7 +31,8 @@ Baca file ini di awal setiap sesi. Rencana lengkap ada di `docs/MIGRATION_PLAN.m
   `docs/spikes/SPIKE-001-pdf-engine.md`. Urutannya: MuPDF.NET resmi → binding sendiri (SWIG resmi dari MuPDF C, AGPL) → fallback PDFium.
   ⚠️ **MuPDF.NET ≥ 3.2.6 (s.d. 4.1.2) berlisensi Artifex Community License (non-komersial), sehingga DILARANG dipakai.**
   Engine final ditetapkan di `docs/adr/0001-pdf-engine.md` setelah spike. Sebelum itu, jangan menambah engine ke project produksi.
-- UI lintas platform: **Avalonia UI**. Bahasa UI: Indonesia + Inggris sejak awal (`.resx`, tanpa teks hard-coded), mengikuti OS (Q11).
+- UI lintas platform: **Avalonia UI**. Bahasa UI (`.resx`, tanpa teks hard-coded): 9 bahasa (Inggris, Indonesia, Mandarin, Jepang, Spanyol, Rusia, Arab, Hindi,
+  Thai) lewat pilihan bendera di kanan atas, **bawaan Inggris** (keputusan pemilik 2026-12-09, menggantikan "mengikuti OS" Q11).
 - Office → PDF lewat `IOfficeToPdfConverter`: Office COM jika ada (hanya modul Windows), LibreOffice headless jika ada. Tidak dibundel (Q5).
 - Installer: Windows Setup.exe Velopack (MSI ditunda, tanpa WixUI), Linux AppImage + .deb (nfpm), macOS dua .dmg terpisah
   arm64 & x64 (Q6, Q10). Tanda tangan: Apple Developer ID, SignPath untuk Windows, organisasi GitHub (Q7).
@@ -170,4 +171,6 @@ dotnet run --project tests/SalPDF.Benchmark -c Release -- generate-corpus       
   Build engine Windows lokal terblokir group policy (MSBuild menjalankan `.cmd` dari %TEMP%): installer lewat CI. Wizard punya pilihan **Hanya untuk saya** (bawaan) / **Untuk semua pengguna** (Program Files, tanpa MSI karena MSI
   Velopack memuat dialog WiX MS-RL; wizard jalan ulang sebagai admin, registrasi HKLM lewat `SalPDF register --all-users`,
   uninstall lewat `SalPDF uninstall`), diuji pasang/hapus di CI.
+  Pilihan bahasa (9 bahasa, bendera, ganti langsung) dan alat **Pilih area** seperti editor foto (`AreaEdit`/`AreaEditor`:
+  salin/potong/hapus/tempel/pindah bagian halaman; shim `salpdf_add_image` + redaksi mode 2).
   Belum: uji libsecret di Linux desktop sungguhan, uji Keychain di macOS.
