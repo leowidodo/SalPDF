@@ -1,0 +1,523 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 Leo R Widodo
+     SPDX-License-Identifier: AGPL-3.0-or-later -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppTitle" xml:space="preserve"><value>SalPDF</value></data>
+  <data name="Open" xml:space="preserve"><value>打开…</value></data>
+  <data name="OpenDialogTitle" xml:space="preserve"><value>打开 PDF 文档</value></data>
+  <data name="PdfDocuments" xml:space="preserve"><value>PDF 文档</value></data>
+  <data name="PreviousPage" xml:space="preserve"><value>上一页</value></data>
+  <data name="NextPage" xml:space="preserve"><value>下一页</value></data>
+  <data name="ZoomIn" xml:space="preserve"><value>放大</value></data>
+  <data name="ZoomOut" xml:space="preserve"><value>缩小</value></data>
+  <data name="ActualSize" xml:space="preserve"><value>实际大小 (100 %)</value></data>
+  <data name="PageOf" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="CheckForUpdates" xml:space="preserve"><value>检查更新</value></data>
+  <data name="About" xml:space="preserve"><value>关于</value></data>
+  <data name="Close" xml:space="preserve"><value>关闭</value></data>
+  <data name="EmptyHint" xml:space="preserve"><value>打开一个 PDF 开始使用 (Ctrl+O)。</value></data>
+  <data name="Unlock" xml:space="preserve"><value>打开</value></data>
+  <data name="Cancelling" xml:space="preserve"><value>正在取消…</value></data>
+  <data name="Cancel" xml:space="preserve"><value>取消</value></data>
+  <data name="StatusOpening" xml:space="preserve"><value>正在打开 {0}…</value></data>
+  <data name="StatusPages" xml:space="preserve"><value>{0} 页</value></data>
+  <data name="ErrorOpen" xml:space="preserve"><value>无法打开文件：{0}</value></data>
+  <data name="ErrorRender" xml:space="preserve"><value>无法显示页面：{0}</value></data>
+  <data name="EngineMissing" xml:space="preserve"><value>此版本中没有 PDF 引擎 (salpdf_mupdf)。</value></data>
+  <data name="UpdateChecking" xml:space="preserve"><value>正在检查更新…</value></data>
+  <data name="UpdateNotInstalled" xml:space="preserve"><value>只有已安装的应用才能更新。</value></data>
+  <data name="UpdateUpToDate" xml:space="preserve"><value>SalPDF 已是最新版本。</value></data>
+  <data name="UpdateAvailable" xml:space="preserve"><value>版本 {0} 可用。</value></data>
+  <data name="UpdateInstall" xml:space="preserve"><value>更新并重启</value></data>
+  <data name="UpdateDownloading" xml:space="preserve"><value>正在下载更新… {0} %</value></data>
+  <data name="UpdateFailed" xml:space="preserve"><value>更新失败：{0}</value></data>
+  <data name="AboutVersion" xml:space="preserve"><value>SalPDF {0}</value></data>
+  <data name="AboutLicense" xml:space="preserve"><value>依据 GNU Affero 通用公共许可证 v3.0 或更高版本发布的免费开源软件。不提供任何担保。</value></data>
+  <data name="AboutCopyright" xml:space="preserve"><value>Copyright (C) 2026 Leo R Widodo</value></data>
+  <data name="AboutThirdParty" xml:space="preserve"><value>使用了 MuPDF (AGPL-3.0, Artifex Software)、Avalonia UI (MIT)、Velopack (MIT) 和 Inter 字体 (OFL-1.1)。详见 THIRD-PARTY-NOTICES.md。</value></data>
+  <data name="AboutSource" xml:space="preserve"><value>源代码</value></data>
+  <data name="AboutPrivacy" xml:space="preserve"><value>SalPDF 离线工作，不向任何地方发送任何内容；只有检查更新时才会使用网络。</value></data>
+  <data name="MenuFile" xml:space="preserve"><value>文件(_F)</value></data>
+  <data name="MenuHelp" xml:space="preserve"><value>帮助(_H)</value></data>
+  <data name="RecentDocuments" xml:space="preserve"><value>最近的文档</value></data>
+  <data name="Save" xml:space="preserve"><value>保存</value></data>
+  <data name="SaveAs" xml:space="preserve"><value>另存为…</value></data>
+  <data name="SaveTip" xml:space="preserve"><value>保存文档</value></data>
+  <data name="PrintMenu" xml:space="preserve"><value>打印…</value></data>
+  <data name="Print" xml:space="preserve"><value>打印</value></data>
+  <data name="PrintTip" xml:space="preserve"><value>打印文档</value></data>
+  <data name="CloseDocument" xml:space="preserve"><value>关闭文档</value></data>
+  <data name="NewWindow" xml:space="preserve"><value>新窗口</value></data>
+  <data name="Exit" xml:space="preserve"><value>退出</value></data>
+  <data name="TabHome" xml:space="preserve"><value>开始</value></data>
+  <data name="TabPages" xml:space="preserve"><value>页面</value></data>
+  <data name="TabConvert" xml:space="preserve"><value>转换</value></data>
+  <data name="TabProtect" xml:space="preserve"><value>保护</value></data>
+  <data name="TabView" xml:space="preserve"><value>视图</value></data>
+  <data name="OpenPdf" xml:space="preserve"><value>打开</value></data>
+  <data name="OpenTip" xml:space="preserve"><value>打开 PDF 文档</value></data>
+  <data name="Undo" xml:space="preserve"><value>撤销</value></data>
+  <data name="UndoTip" xml:space="preserve"><value>撤销上一次页面更改</value></data>
+  <data name="Redo" xml:space="preserve"><value>重做</value></data>
+  <data name="RedoTip" xml:space="preserve"><value>重做</value></data>
+  <data name="SelectText" xml:space="preserve"><value>选择文本</value></data>
+  <data name="Hand" xml:space="preserve"><value>手形</value></data>
+  <data name="HandTip" xml:space="preserve"><value>拖动以滚动页面</value></data>
+  <data name="CopyText" xml:space="preserve"><value>复制文本</value></data>
+  <data name="StatusTextCopied" xml:space="preserve"><value>已复制 {0} 个字符。</value></data>
+  <data name="CopyFailed" xml:space="preserve"><value>无法复制文本：另一个程序正在使用剪贴板。请重试。</value></data>
+  <data name="SelectAllText" xml:space="preserve"><value>选择页面上的所有文本</value></data>
+  <data name="SearchPlaceholder" xml:space="preserve"><value>搜索文本</value></data>
+  <data name="SearchTip" xml:space="preserve"><value>在文档中搜索；按 Enter 查找下一处</value></data>
+  <data name="FindPrevious" xml:space="preserve"><value>上一处</value></data>
+  <data name="FindNext" xml:space="preserve"><value>下一处</value></data>
+  <data name="Searching" xml:space="preserve"><value>正在搜索…</value></data>
+  <data name="SearchHitOf" xml:space="preserve"><value>第 {0} 处，共 {1} 处</value></data>
+  <data name="SearchHits" xml:space="preserve"><value>在 {1} 页中找到 {0} 处</value></data>
+  <data name="SearchResultPage" xml:space="preserve"><value>第 {0} 页</value></data>
+  <data name="SearchResultCount" xml:space="preserve"><value>{0} ×</value></data>
+  <data name="PanelPages" xml:space="preserve"><value>页面</value></data>
+  <data name="PanelSearch" xml:space="preserve"><value>搜索</value></data>
+  <data name="ClosePanel" xml:space="preserve"><value>关闭面板</value></data>
+  <data name="SearchButton" xml:space="preserve"><value>搜索</value></data>
+  <data name="InsertPdfTip" xml:space="preserve"><value>从另一个 PDF 插入页面</value></data>
+  <data name="SearchNoHits" xml:space="preserve"><value>未找到文本。</value></data>
+  <data name="RotateLeft" xml:space="preserve"><value>向左旋转</value></data>
+  <data name="RotateLeftTip" xml:space="preserve"><value>将所选页面逆时针旋转 90°</value></data>
+  <data name="RotateRight" xml:space="preserve"><value>向右旋转</value></data>
+  <data name="RotateRightTip" xml:space="preserve"><value>将所选页面顺时针旋转 90°</value></data>
+  <data name="DeletePage" xml:space="preserve"><value>删除页面</value></data>
+  <data name="MoveUp" xml:space="preserve"><value>上移</value></data>
+  <data name="MoveDown" xml:space="preserve"><value>下移</value></data>
+  <data name="DuplicatePage" xml:space="preserve"><value>复制页面</value></data>
+  <data name="InsertPdf" xml:space="preserve"><value>插入 PDF</value></data>
+  <data name="SplitPdf" xml:space="preserve"><value>拆分 PDF</value></data>
+  <data name="Extract" xml:space="preserve"><value>提取</value></data>
+  <data name="CombineFiles" xml:space="preserve"><value>合并文件</value></data>
+  <data name="CombineTip" xml:space="preserve"><value>将多个 PDF 文件合并为一个</value></data>
+  <data name="PasswordSecurity" xml:space="preserve"><value>密码保护</value></data>
+  <data name="PasswordSecurityTip" xml:space="preserve"><value>用密码保护文档 (AES-256)</value></data>
+  <data name="PasswordSecurityExplanation" xml:space="preserve"><value>文档将使用 AES-256 加密 (PDF 2.0，最强的 PDF 标准)。打开它的人都需要此密码。请至少使用 {0} 个字符；一句长句子既好记又难猜。忘记密码后将无法恢复。</value></data>
+  <data name="RemovePassword" xml:space="preserve"><value>移除密码</value></data>
+  <data name="AddWatermark" xml:space="preserve"><value>添加水印</value></data>
+  <data name="WatermarkTip" xml:space="preserve"><value>为页面添加文字水印</value></data>
+  <data name="RemoveWatermark" xml:space="preserve"><value>移除水印</value></data>
+  <data name="FitWidth" xml:space="preserve"><value>适合宽度</value></data>
+  <data name="FitPage" xml:space="preserve"><value>适合页面</value></data>
+  <data name="Thumbnails" xml:space="preserve"><value>缩略图</value></data>
+  <data name="SmallerThumbnails" xml:space="preserve"><value>缩小缩略图</value></data>
+  <data name="LargerThumbnails" xml:space="preserve"><value>放大缩略图</value></data>
+  <data name="Presentation" xml:space="preserve"><value>演示</value></data>
+  <data name="PresentationTip" xml:space="preserve"><value>全屏显示页面；按 Esc 结束</value></data>
+  <data name="GoToPageTip" xml:space="preserve"><value>输入页码并按 Enter</value></data>
+  <data name="WelcomeTitle" xml:space="preserve"><value>欢迎使用 SalPDF</value></data>
+  <data name="WelcomeSubtitle" xml:space="preserve"><value>打开 PDF、将文件拖放到此处，或选择最近的文档。</value></data>
+  <data name="SortByName" xml:space="preserve"><value>按名称排序</value></data>
+  <data name="SearchRecent" xml:space="preserve"><value>搜索最近的文档</value></data>
+  <data name="RemoveFromList" xml:space="preserve"><value>从列表中移除</value></data>
+  <data name="Ok" xml:space="preserve"><value>确定</value></data>
+  <data name="DontSave" xml:space="preserve"><value>不保存</value></data>
+  <data name="AskSaveChanges" xml:space="preserve"><value>是否保存对“{0}”的更改？</value></data>
+  <data name="ChooseFiles" xml:space="preserve"><value>选择文件</value></data>
+  <data name="ChooseFolder" xml:space="preserve"><value>选择文件夹</value></data>
+  <data name="ImageFiles" xml:space="preserve"><value>图像</value></data>
+  <data name="WordFiles" xml:space="preserve"><value>Word 文档</value></data>
+  <data name="PowerPointFiles" xml:space="preserve"><value>PowerPoint 演示文稿</value></data>
+  <data name="ExcelFiles" xml:space="preserve"><value>Excel 工作簿</value></data>
+  <data name="PngFiles" xml:space="preserve"><value>PNG 图像</value></data>
+  <data name="OperationFailed" xml:space="preserve"><value>操作失败：{0}</value></data>
+  <data name="NotAPdf" xml:space="preserve"><value>“{0}”不是 PDF 文件。</value></data>
+  <data name="FileNotFound" xml:space="preserve"><value>找不到文件：{0}</value></data>
+  <data name="PasswordTitle" xml:space="preserve"><value>密码</value></data>
+  <data name="PasswordPromptFile" xml:space="preserve"><value>“{0}”受保护。请输入其密码：</value></data>
+  <data name="PasswordWrongFile" xml:space="preserve"><value>“{0}”的密码错误。请重试：</value></data>
+  <data name="NewPassword" xml:space="preserve"><value>新密码</value></data>
+  <data name="ConfirmPassword" xml:space="preserve"><value>确认密码</value></data>
+  <data name="PasswordMismatch" xml:space="preserve"><value>两次输入的密码不一致。</value></data>
+  <data name="PasswordTooShort" xml:space="preserve"><value>密码至少需要 {0} 个字符。</value></data>
+  <data name="PasswordTooLong" xml:space="preserve"><value>密码太长。</value></data>
+  <data name="PasswordInvalid" xml:space="preserve"><value>密码包含不能使用的字符。</value></data>
+  <data name="Pages" xml:space="preserve"><value>页面</value></data>
+  <data name="AllPages" xml:space="preserve"><value>所有页面</value></data>
+  <data name="CurrentPage" xml:space="preserve"><value>当前页</value></data>
+  <data name="PageRange" xml:space="preserve"><value>页面 (例如 1-3, 5)：</value></data>
+  <data name="RangeInvalid" xml:space="preserve"><value>请输入页码或范围，例如 1-3, 5。</value></data>
+  <data name="WatermarkText" xml:space="preserve"><value>文本</value></data>
+  <data name="WatermarkDefaultText" xml:space="preserve"><value>机密</value></data>
+  <data name="WatermarkTextRequired" xml:space="preserve"><value>请输入水印文本。</value></data>
+  <data name="WatermarkFlatten" xml:space="preserve"><value>将水印合并到页面图像中</value></data>
+  <data name="FontSize" xml:space="preserve"><value>字号</value></data>
+  <data name="Color" xml:space="preserve"><value>颜色</value></data>
+  <data name="ColorGrey" xml:space="preserve"><value>灰色</value></data>
+  <data name="ColorRed" xml:space="preserve"><value>红色</value></data>
+  <data name="ColorBlue" xml:space="preserve"><value>蓝色</value></data>
+  <data name="ColorBlack" xml:space="preserve"><value>黑色</value></data>
+  <data name="Opacity" xml:space="preserve"><value>不透明度 (%)</value></data>
+  <data name="RotationDegrees" xml:space="preserve"><value>旋转 (度)</value></data>
+  <data name="Position" xml:space="preserve"><value>位置</value></data>
+  <data name="PositionCenter" xml:space="preserve"><value>居中</value></data>
+  <data name="PositionTopLeft" xml:space="preserve"><value>左上</value></data>
+  <data name="PositionTopRight" xml:space="preserve"><value>右上</value></data>
+  <data name="PositionBottomLeft" xml:space="preserve"><value>左下</value></data>
+  <data name="PositionBottomRight" xml:space="preserve"><value>右下</value></data>
+  <data name="MergeTitle" xml:space="preserve"><value>合并文件</value></data>
+  <data name="Merge" xml:space="preserve"><value>合并</value></data>
+  <data name="MergeExplanation" xml:space="preserve"><value>文件按此顺序合并。</value></data>
+  <data name="MergeNeedsTwo" xml:space="preserve"><value>请至少添加两个文件。</value></data>
+  <data name="MergedFileName" xml:space="preserve"><value>已合并</value></data>
+  <data name="AddFiles" xml:space="preserve"><value>添加文件…</value></data>
+  <data name="Remove" xml:space="preserve"><value>移除</value></data>
+  <data name="SplitTitle" xml:space="preserve"><value>拆分 PDF</value></data>
+  <data name="Split" xml:space="preserve"><value>拆分</value></data>
+  <data name="SplitEveryPage" xml:space="preserve"><value>每页一个文件</value></data>
+  <data name="SplitByRanges" xml:space="preserve"><value>按页面范围</value></data>
+  <data name="SplitExplanation" xml:space="preserve"><value>每个范围成为一个文件。用逗号分隔范围，例如 1-3, 4-6, 7</value></data>
+  <data name="InsertTitle" xml:space="preserve"><value>插入 PDF</value></data>
+  <data name="Insert" xml:space="preserve"><value>插入</value></data>
+  <data name="InsertChooseFile" xml:space="preserve"><value>选择要插入的 PDF 文件。</value></data>
+  <data name="InsertWhere" xml:space="preserve"><value>插入位置</value></data>
+  <data name="InsertBefore" xml:space="preserve"><value>当前页之前</value></data>
+  <data name="InsertAfter" xml:space="preserve"><value>当前页之后</value></data>
+  <data name="InsertAtEnd" xml:space="preserve"><value>末尾</value></data>
+  <data name="Browse" xml:space="preserve"><value>浏览…</value></data>
+  <data name="ExtractTitle" xml:space="preserve"><value>提取页面</value></data>
+  <data name="ExtractSuffix" xml:space="preserve"><value>页面</value></data>
+  <data name="Printer" xml:space="preserve"><value>打印机</value></data>
+  <data name="Copies" xml:space="preserve"><value>份数</value></data>
+  <data name="FitToPaper" xml:space="preserve"><value>适合纸张</value></data>
+  <data name="PrintNoPrinter" xml:space="preserve"><value>未安装打印机。</value></data>
+  <data name="PrintNotSupported" xml:space="preserve"><value>此系统无法打印。</value></data>
+  <data name="PrintFailed" xml:space="preserve"><value>打印失败：{0}</value></data>
+  <data name="CannotDeleteAll" xml:space="preserve"><value>文档至少需要一页。</value></data>
+  <data name="ConfirmDeletePages" xml:space="preserve"><value>删除 {0} 页？</value></data>
+  <data name="StatusInserting" xml:space="preserve"><value>正在插入页面…</value></data>
+  <data name="StatusInserted" xml:space="preserve"><value>已从 {1} 插入 {0} 页。</value></data>
+  <data name="StatusExtracting" xml:space="preserve"><value>正在提取页面…</value></data>
+  <data name="StatusExtracted" xml:space="preserve"><value>已将 {0} 页提取到 {1}。</value></data>
+  <data name="StatusSplitting" xml:space="preserve"><value>正在拆分…</value></data>
+  <data name="StatusSplit" xml:space="preserve"><value>已将 {0} 个文件写入 {1}。</value></data>
+  <data name="StatusMerging" xml:space="preserve"><value>正在合并文件…</value></data>
+  <data name="StatusMerged" xml:space="preserve"><value>已将 {0} 个文件合并为 {1}。</value></data>
+  <data name="StatusWatermarkPending" xml:space="preserve"><value>已添加水印。保存后生效。</value></data>
+  <data name="StatusPasswordPending" xml:space="preserve"><value>已设置密码。保存后生效。</value></data>
+  <data name="StatusPasswordRemovedPending" xml:space="preserve"><value>已移除密码。保存后生效。</value></data>
+  <data name="StatusSaving" xml:space="preserve"><value>正在保存…</value></data>
+  <data name="StatusSaved" xml:space="preserve"><value>已保存 {0}。</value></data>
+  <data name="StatusPrinting" xml:space="preserve"><value>正在打印…</value></data>
+  <data name="StatusPrinted" xml:space="preserve"><value>已将 {0} 页发送到 {1}。</value></data>
+  <data name="ConvertToWord" xml:space="preserve"><value>转为 Word</value></data>
+  <data name="ConvertToWordTip" xml:space="preserve"><value>将页面转换为可编辑的 Word 文档 (.docx)</value></data>
+  <data name="ConvertToPowerPoint" xml:space="preserve"><value>转为 PowerPoint</value></data>
+  <data name="ConvertToPowerPointTip" xml:space="preserve"><value>将页面转换为 PowerPoint 幻灯片 (.pptx)</value></data>
+  <data name="ConvertToExcel" xml:space="preserve"><value>转为 Excel</value></data>
+  <data name="ConvertToExcelTip" xml:space="preserve"><value>将文本和表格转换为 Excel 工作簿 (.xlsx)</value></data>
+  <data name="ConvertToImages" xml:space="preserve"><value>转为图像 (PNG)</value></data>
+  <data name="ConvertToImagesTip" xml:space="preserve"><value>将每页保存为 PNG 图像</value></data>
+  <data name="Convert" xml:space="preserve"><value>转换</value></data>
+  <data name="ExcelWorksheets" xml:space="preserve"><value>工作表</value></data>
+  <data name="ExcelOneWorksheetPerPage" xml:space="preserve"><value>精确版式，每页一个工作表</value></data>
+  <data name="ExcelSingleWorksheet" xml:space="preserve"><value>精确版式，所有页面在一个工作表中</value></data>
+  <data name="OpenWhenDone" xml:space="preserve"><value>完成后打开结果</value></data>
+  <data name="StatusConverting" xml:space="preserve"><value>正在转换…</value></data>
+  <data name="StatusConverted" xml:space="preserve"><value>已转换为 {0}。</value></data>
+  <data name="StatusConvertedImages" xml:space="preserve"><value>已将 {0} 张图像写入 {1}。</value></data>
+  <data name="StatusCancelled" xml:space="preserve"><value>已取消。</value></data>
+  <data name="CreatePdf" xml:space="preserve"><value>创建 PDF</value></data>
+  <data name="CreatePdfTip" xml:space="preserve"><value>从 Office 文件或图像创建 PDF</value></data>
+  <data name="FromWord" xml:space="preserve"><value>从 Word</value></data>
+  <data name="FromPowerPoint" xml:space="preserve"><value>从 PowerPoint</value></data>
+  <data name="FromExcel" xml:space="preserve"><value>从 Excel</value></data>
+  <data name="FromImages" xml:space="preserve"><value>从图像</value></data>
+  <data name="FromImagesTip" xml:space="preserve"><value>每张图像一页 (PNG, JPEG, BMP, TIFF, GIF)</value></data>
+  <data name="OfficeOrImages" xml:space="preserve"><value>Office 文档或图像</value></data>
+  <data name="StatusCreatingPdf" xml:space="preserve"><value>正在创建 PDF…</value></data>
+  <data name="StatusCreatedPdf" xml:space="preserve"><value>已创建 {0}。</value></data>
+  <data name="OfficeConverterMissing" xml:space="preserve"><value>没有已安装的应用可以转换 {0} 文件。请安装 Microsoft Office 或 LibreOffice。</value></data>
+  <data name="CreatePdfMixed" xml:space="preserve"><value>请选择一个 Office 文档，或者一张或多张图像。</value></data>
+  <data name="EditText" xml:space="preserve"><value>编辑文本</value></data>
+  <data name="EditTextTip" xml:space="preserve"><value>单击页面上的文本进行修改；扫描页面通过 OCR 识别</value></data>
+  <data name="EditHint" xml:space="preserve"><value>单击要修改的文本。</value></data>
+  <data name="EditRotatedPage" xml:space="preserve"><value>请将页面转回原始方向后再编辑其文本。</value></data>
+  <data name="EditNoText" xml:space="preserve"><value>此处没有可编辑的文本。请单击一行文本。</value></data>
+  <data name="EditReadingScan" xml:space="preserve"><value>正在用 OCR 识别扫描件…</value></data>
+  <data name="EditOcrUnavailable" xml:space="preserve"><value>缺少 OCR 语言文件，因此无法编辑扫描的文本。请重新安装 SalPDF。</value></data>
+  <data name="EditReviewOcr" xml:space="preserve"><value>请检查识别出的文本，然后输入替换内容。</value></data>
+  <data name="StatusTextEdited" xml:space="preserve"><value>文本已修改。保存后生效。</value></data>
+  <data name="StatusScanEdited" xml:space="preserve"><value>扫描件编辑已就绪。保存时页面会变成一张新图像。</value></data>
+  <data name="EditorFinish" xml:space="preserve"><value>完成</value></data>
+  <data name="EditorFinishTip" xml:space="preserve"><value>应用更改 (Ctrl+Enter)</value></data>
+  <data name="EditorCancelTip" xml:space="preserve"><value>取消 (Esc)</value></data>
+  <data name="Bold" xml:space="preserve"><value>粗体</value></data>
+  <data name="Italic" xml:space="preserve"><value>斜体</value></data>
+  <data name="FontSans" xml:space="preserve"><value>无衬线</value></data>
+  <data name="FontSerif" xml:space="preserve"><value>衬线</value></data>
+  <data name="FontOriginal" xml:space="preserve"><value>原字体 ({0})</value></data>
+  <data name="FontMono" xml:space="preserve"><value>等宽</value></data>
+  <data name="AlignLeft" xml:space="preserve"><value>左对齐</value></data>
+  <data name="AlignCenter" xml:space="preserve"><value>居中</value></data>
+  <data name="AlignRight" xml:space="preserve"><value>右对齐</value></data>
+  <data name="MoveLeft" xml:space="preserve"><value>左移</value></data>
+  <data name="MoveRight" xml:space="preserve"><value>右移</value></data>
+  <data name="MoveUpText" xml:space="preserve"><value>上移</value></data>
+  <data name="MoveDownText" xml:space="preserve"><value>下移</value></data>
+  <data name="ScanToText" xml:space="preserve"><value>扫描页面通过 OCR 识别 (印尼语和英语)。</value></data>
+  <data name="GroupFile" xml:space="preserve"><value>文件</value></data>
+  <data name="GroupHistory" xml:space="preserve"><value>历史</value></data>
+  <data name="GroupTools" xml:space="preserve"><value>工具</value></data>
+  <data name="GroupFind" xml:space="preserve"><value>查找</value></data>
+  <data name="GroupPage" xml:space="preserve"><value>页面</value></data>
+  <data name="GroupDocument" xml:space="preserve"><value>文档</value></data>
+  <data name="GroupConvertTo" xml:space="preserve"><value>将 PDF 转换为</value></data>
+  <data name="GroupSecurity" xml:space="preserve"><value>安全</value></data>
+  <data name="GroupWatermark" xml:space="preserve"><value>水印</value></data>
+  <data name="GroupZoom" xml:space="preserve"><value>缩放</value></data>
+  <data name="GroupPanels" xml:space="preserve"><value>面板</value></data>
+  <data name="GroupShow" xml:space="preserve"><value>放映</value></data>
+  <data name="StartOpenHint" xml:space="preserve"><value>从电脑打开 PDF</value></data>
+  <data name="StartCreateHint" xml:space="preserve"><value>从 Word、PowerPoint、Excel 或图像</value></data>
+  <data name="StartCombineHint" xml:space="preserve"><value>将多个 PDF 合而为一</value></data>
+  <data name="NoRecent" xml:space="preserve"><value>您打开的文档会显示在这里。</value></data>
+  <data name="AppTagline" xml:space="preserve"><value>免费的 PDF 编辑和转换工具</value></data>
+  <data name="GroupCreateFrom" xml:space="preserve"><value>创建 PDF 来源</value></data>
+  <data name="WordToPdfTip" xml:space="preserve"><value>使用 Microsoft Office 或 LibreOffice 将 Word 文档 (.docx) 转换为 PDF</value></data>
+  <data name="PowerPointToPdfTip" xml:space="preserve"><value>使用 Microsoft Office 或 LibreOffice 将 PowerPoint 演示文稿 (.pptx) 转换为 PDF</value></data>
+  <data name="ExcelToPdfTip" xml:space="preserve"><value>使用 Microsoft Office 或 LibreOffice 将 Excel 工作簿 (.xlsx) 转换为 PDF</value></data>
+  <data name="ImagesToPdfTip" xml:space="preserve"><value>将图像 (JPG, PNG, ...) 放入一个 PDF，每张一页</value></data>
+  <data name="FileCount" xml:space="preserve"><value>{0} 个文件</value></data>
+  <data name="UpdateAvailableAsk" xml:space="preserve"><value>SalPDF {0} 可用 (您的版本为 {1})。现在下载并重启吗？</value></data>
+  <data name="UpdateUpToDateVersion" xml:space="preserve"><value>SalPDF {0} 是最新版本。</value></data>
+  <data name="UpdateAvailableNew" xml:space="preserve"><value>SalPDF 有新版本可用。</value></data>
+  <data name="UpdateAvailableNewAsk" xml:space="preserve"><value>SalPDF 有新版本可用。现在下载并重启吗？</value></data>
+  <data name="AboutFullVersion" xml:space="preserve"><value>构建 {0}</value></data>
+  <data name="UpdateCheckFailed" xml:space="preserve"><value>无法检查更新：{0}
+
+请检查网络连接后重试。</value></data>
+  <data name="HideRibbonTip" xml:space="preserve"><value>隐藏功能区</value></data>
+  <data name="ShowRibbonTip" xml:space="preserve"><value>显示功能区</value></data>
+  <data name="ClearSearchTip" xml:space="preserve"><value>清除搜索 (Esc)</value></data>
+  <data name="StartSection" xml:space="preserve"><value>开始使用</value></data>
+  <data name="StartDropHint" xml:space="preserve"><value>提示：将 PDF 文件拖到此窗口即可打开，或按 Ctrl+O。</value></data>
+  <data name="NoRecentMatch" xml:space="preserve"><value>没有与搜索匹配的最近文档。</value></data>
+  <data name="PasswordPlaceholder" xml:space="preserve"><value>密码</value></data>
+  <data name="ShowPasswordTip" xml:space="preserve"><value>显示或隐藏密码</value></data>
+  <data name="StrengthWeak" xml:space="preserve"><value>弱</value></data>
+  <data name="StrengthFair" xml:space="preserve"><value>一般</value></data>
+  <data name="StrengthStrong" xml:space="preserve"><value>强</value></data>
+  <data name="StrengthVeryStrong" xml:space="preserve"><value>非常强</value></data>
+  <data name="WatermarkLayoutLabel" xml:space="preserve"><value>布局</value></data>
+  <data name="WatermarkTiled" xml:space="preserve"><value>铺满整页</value></data>
+  <data name="WatermarkTiledHint" xml:space="preserve"><value>最安全：无法通过裁剪或遮盖某一区域来去除它。</value></data>
+  <data name="WatermarkSingle" xml:space="preserve"><value>仅一处，位于</value></data>
+  <data name="WatermarkFlattenHint" xml:space="preserve"><value>推荐：它将无法再作为对象被移除。之后页面文本将无法再选择。</value></data>
+  <data name="AboutFeaturesTitle" xml:space="preserve"><value>主要功能</value></data>
+  <data name="AboutFeatures" xml:space="preserve"><value>阅读 PDF：标签页、缩略图、搜索、缩放和演示模式|编辑文本，扫描页面也可以 (印尼语和英语 OCR)|旋转、删除、移动、复制和插入页面，支持撤销和重做|合并、拆分、提取和压缩 PDF|将 PDF 转换为 Word、PowerPoint、Excel 和图像|从 Word、PowerPoint、Excel 和图像创建 PDF|用 AES-256 密码和无法移除的水印进行保护|打印，并自动更新</value></data>
+  <data name="AboutLicenses" xml:space="preserve"><value>许可证</value></data>
+  <data name="AboutLicensesTip" xml:space="preserve"><value>SalPDF 使用的库和字体的许可证</value></data>
+  <data name="CompressPdf" xml:space="preserve"><value>压缩 PDF</value></data>
+  <data name="CompressTip" xml:space="preserve"><value>减小文件：降低图像分辨率和质量、字体子集化、移除元数据</value></data>
+  <data name="CompressTitle" xml:space="preserve"><value>压缩 PDF</value></data>
+  <data name="Compress" xml:space="preserve"><value>压缩</value></data>
+  <data name="CompressCurrentSize" xml:space="preserve"><value>当前文件大小：{0}</value></data>
+  <data name="CompressLevelLabel" xml:space="preserve"><value>压缩级别</value></data>
+  <data name="CompressLossless" xml:space="preserve"><value>无损</value></data>
+  <data name="CompressLosslessHint" xml:space="preserve"><value>外观不变：字体子集化并合并重复数据</value></data>
+  <data name="CompressHighQuality" xml:space="preserve"><value>高质量</value></data>
+  <data name="CompressHighQualityHint" xml:space="preserve"><value>用于打印：图像最高 300 ppi，JPEG 质量 90</value></data>
+  <data name="CompressBalanced" xml:space="preserve"><value>均衡 (推荐)</value></data>
+  <data name="CompressBalancedHint" xml:space="preserve"><value>用于屏幕和分享：图像最高 150 ppi，JPEG 质量 75</value></data>
+  <data name="CompressSmallest" xml:space="preserve"><value>最小文件</value></data>
+  <data name="CompressSmallestHint" xml:space="preserve"><value>用于邮件和上传限制：图像最高 96 ppi，质量 50，移除元数据</value></data>
+  <data name="CompressCustom" xml:space="preserve"><value>自定义</value></data>
+  <data name="CompressCustomHint" xml:space="preserve"><value>使用下方的自定义设置</value></data>
+  <data name="CompressImagesLabel" xml:space="preserve"><value>图像</value></data>
+  <data name="CompressResolution" xml:space="preserve"><value>将超过此分辨率 1.5 倍的图像降采样至</value></data>
+  <data name="CompressKeepResolution" xml:space="preserve"><value>保持分辨率</value></data>
+  <data name="CompressReencode" xml:space="preserve"><value>将图像重新编码为 JPEG，质量</value></data>
+  <data name="CompressQualityHigh" xml:space="preserve"><value>质量 {0:0} (高)</value></data>
+  <data name="CompressQualityMedium" xml:space="preserve"><value>质量 {0:0} (中)</value></data>
+  <data name="CompressQualityLow" xml:space="preserve"><value>质量 {0:0} (低)</value></data>
+  <data name="CompressLosslessToJpeg" xml:space="preserve"><value>同时将 PNG 类图像 (截图、扫描件) 转为 JPEG</value></data>
+  <data name="CompressOtherLabel" xml:space="preserve"><value>字体和数据</value></data>
+  <data name="CompressSubsetFonts" xml:space="preserve"><value>嵌入字体中只保留文档使用的字符</value></data>
+  <data name="CompressRemoveMetadata" xml:space="preserve"><value>移除元数据 (标题、作者、XMP)、页面缩略图和应用私有数据</value></data>
+  <data name="CompressNote" xml:space="preserve"><value>只有新图像更小时才会替换。除非覆盖保存，否则原文件不会改变。</value></data>
+  <data name="CompressSuffix" xml:space="preserve"><value>已压缩</value></data>
+  <data name="StatusCompressing" xml:space="preserve"><value>正在压缩…</value></data>
+  <data name="StatusCompressed" xml:space="preserve"><value>已压缩 {0}：{1} → {2} (减小 {3:0} %)。</value></data>
+  <data name="StatusCompressedNoGain" xml:space="preserve"><value>已写入 {0} ({1})；使用这些设置无法再减小文件。</value></data>
+  <data name="PdfDocumentType" xml:space="preserve"><value>PDF 文档</value></data>
+  <data name="ShortcutLabel" xml:space="preserve"><value>快捷键</value></data>
+  <data name="ExtractText" xml:space="preserve"><value>提取文本</value></data>
+  <data name="ExtractTextTip" xml:space="preserve"><value>将全部文本连同位置、表格和键值对保存为 JSON、Markdown 或纯文本，供 AI 工具和自动化使用</value></data>
+  <data name="ExtractTextAccept" xml:space="preserve"><value>提取</value></data>
+  <data name="ExtractFormatLabel" xml:space="preserve"><value>格式</value></data>
+  <data name="ExtractFormatJson" xml:space="preserve"><value>JSON (完整)</value></data>
+  <data name="ExtractFormatJsonHint" xml:space="preserve"><value>页面、段落、带位置的词、表格和键值对 (发票号、日期、总额)。用于程序和自动化。</value></data>
+  <data name="ExtractFormatMarkdown" xml:space="preserve"><value>Markdown (用于 AI)</value></data>
+  <data name="ExtractFormatMarkdownHint" xml:space="preserve"><value>按阅读顺序排列、含表格的文本，是 AI 聊天工具的常用输入。</value></data>
+  <data name="ExtractFormatText" xml:space="preserve"><value>纯文本</value></data>
+  <data name="ExtractFormatTextHint" xml:space="preserve"><value>仅文本；页面之间以分页符分隔。</value></data>
+  <data name="ExtractOcrLabel" xml:space="preserve"><value>扫描页面</value></data>
+  <data name="ExtractOcrAuto" xml:space="preserve"><value>用 OCR 识别没有文本的页面</value></data>
+  <data name="ExtractOcrAlways" xml:space="preserve"><value>用 OCR 识别所有页面 (当文本层有误时)</value></data>
+  <data name="ExtractOcrNever" xml:space="preserve"><value>不使用 OCR</value></data>
+  <data name="ExtractOcrMissing" xml:space="preserve"><value>未安装 OCR 语言文件：扫描页面将为空。</value></data>
+  <data name="ExtractCommandHint" xml:space="preserve"><value>自动化：SalPDF extract-text file.pdf --format json --output result.json</value></data>
+  <data name="JsonFiles" xml:space="preserve"><value>JSON 文件</value></data>
+  <data name="MarkdownFiles" xml:space="preserve"><value>Markdown 文件</value></data>
+  <data name="TextFiles" xml:space="preserve"><value>文本文件</value></data>
+  <data name="StatusExtractingText" xml:space="preserve"><value>正在提取文本…</value></data>
+  <data name="StatusExtractedText" xml:space="preserve"><value>{0}：{1} 页，{2} 页经 OCR 识别，{3} 个表格，{4} 个键值对</value></data>
+  <data name="EnhanceScan" xml:space="preserve"><value>优化扫描件</value></data>
+  <data name="EnhanceScanTip" xml:space="preserve"><value>清理扫描页面以便阅读和 OCR：纸面洁白、无斑点和色斑、文字更清晰更端正</value></data>
+  <data name="EnhanceScanTitle" xml:space="preserve"><value>优化扫描页面</value></data>
+  <data name="EnhanceScanAccept" xml:space="preserve"><value>优化</value></data>
+  <data name="EnhanceScanSuffix" xml:space="preserve"><value>已优化</value></data>
+  <data name="EnhancePreviewCaption" xml:space="preserve"><value>第 {0} 页预览</value></data>
+  <data name="EnhancePresetLabel" xml:space="preserve"><value>效果</value></data>
+  <data name="EnhancePresetText" xml:space="preserve"><value>文本文档 (黑白)</value></data>
+  <data name="EnhancePresetTextHint" xml:space="preserve"><value>文字最清晰、文件最小；最适合 OCR</value></data>
+  <data name="EnhancePresetGray" xml:space="preserve"><value>灰度</value></data>
+  <data name="EnhancePresetGrayHint" xml:space="preserve"><value>保留照片和阴影；去除色斑</value></data>
+  <data name="EnhancePresetColor" xml:space="preserve"><value>彩色</value></data>
+  <data name="EnhancePresetColorHint" xml:space="preserve"><value>保留印章、标志和签名的颜色</value></data>
+  <data name="EnhancePresetCustom" xml:space="preserve"><value>自定义</value></data>
+  <data name="EnhanceFiltersLabel" xml:space="preserve"><value>滤镜</value></data>
+  <data name="EnhanceColorLabel" xml:space="preserve"><value>颜色</value></data>
+  <data name="EnhanceModeBlackWhite" xml:space="preserve"><value>黑白</value></data>
+  <data name="EnhanceModeGray" xml:space="preserve"><value>灰度</value></data>
+  <data name="EnhanceModeColor" xml:space="preserve"><value>彩色</value></data>
+  <data name="EnhanceContrastLabel" xml:space="preserve"><value>对比度</value></data>
+  <data name="EnhanceContrastOff" xml:space="preserve"><value>不变</value></data>
+  <data name="EnhanceContrastNormal" xml:space="preserve"><value>标准</value></data>
+  <data name="EnhanceContrastStrong" xml:space="preserve"><value>强 (文字较淡时)</value></data>
+  <data name="EnhanceCleanBackground" xml:space="preserve"><value>白色纸面 (去除泛黄、阴影和彩色噪点)</value></data>
+  <data name="EnhanceDespeckle" xml:space="preserve"><value>去除灰尘和斑点</value></data>
+  <data name="EnhanceSharpen" xml:space="preserve"><value>锐化文字</value></data>
+  <data name="EnhanceDeskew" xml:space="preserve"><value>校正倾斜的页面</value></data>
+  <data name="EnhanceResolutionLabel" xml:space="preserve"><value>分辨率</value></data>
+  <data name="EnhanceResolutionRecommended" xml:space="preserve"><value>300 dpi (最佳)</value></data>
+  <data name="EnhanceOpenWhenDone" xml:space="preserve"><value>完成后打开结果</value></data>
+  <data name="EnhanceShowOriginal" xml:space="preserve"><value>原图</value></data>
+  <data name="EnhanceOcrHint" xml:space="preserve"><value>结果另存为新的 PDF；已打开的文档不变。之后，“编辑文本”和“提取文本”会用 OCR 识别它。</value></data>
+  <data name="StatusEnhancingScan" xml:space="preserve"><value>正在优化扫描页面…</value></data>
+  <data name="StatusEnhancedScan" xml:space="preserve"><value>已优化 {0} 页：{1}</value></data>
+  <data name="AiAssistant" xml:space="preserve"><value>AI 助手</value></data>
+  <data name="AiAssistantTip" xml:space="preserve"><value>就此文档提问：摘要、发票号、总额、要点</value></data>
+  <data name="AiSettings" xml:space="preserve"><value>AI 设置</value></data>
+  <data name="AiSettingsTip" xml:space="preserve"><value>选择 AI 服务商、您的 API 密钥和模型</value></data>
+  <data name="AiSettingsTitle" xml:space="preserve"><value>AI 助手设置</value></data>
+  <data name="AiSave" xml:space="preserve"><value>保存</value></data>
+  <data name="AiProviderLabel" xml:space="preserve"><value>服务商</value></data>
+  <data name="AiKeyLabel" xml:space="preserve"><value>API 密钥</value></data>
+  <data name="AiKeyPlaceholder" xml:space="preserve"><value>粘贴您的 API 密钥</value></data>
+  <data name="AiKeyOptional" xml:space="preserve"><value>API 密钥 (本地服务器可不填)</value></data>
+  <data name="AiGetKey" xml:space="preserve"><value>获取 API 密钥</value></data>
+  <data name="AiBaseUrlLabel" xml:space="preserve"><value>服务器地址</value></data>
+  <data name="AiBaseUrlHint" xml:space="preserve"><value>例如 http://localhost:11434/v1 (Ollama) 或 http://localhost:1234/v1 (LM Studio)：文档留在本机。</value></data>
+  <data name="AiVerify" xml:space="preserve"><value>验证</value></data>
+  <data name="AiVerifying" xml:space="preserve"><value>正在检查密钥…</value></data>
+  <data name="AiVerified" xml:space="preserve"><value>密钥有效：有 {0} 个模型可用。</value></data>
+  <data name="AiVerifyFirst" xml:space="preserve"><value>请验证密钥并选择模型。</value></data>
+  <data name="AiNoModels" xml:space="preserve"><value>密钥有效，但没有可用的聊天模型。</value></data>
+  <data name="AiKeyMissing" xml:space="preserve"><value>请先输入 API 密钥。</value></data>
+  <data name="AiModelLabel" xml:space="preserve"><value>模型</value></data>
+  <data name="AiActive" xml:space="preserve"><value>启用助手</value></data>
+  <data name="AiForgetKey" xml:space="preserve"><value>删除已保存的密钥</value></data>
+  <data name="AiKeyStoredByOs" xml:space="preserve"><value>密钥由操作系统加密，只以掩码形式显示。它只会发送给您选择的服务商。</value></data>
+  <data name="AiKeySessionOnly" xml:space="preserve"><value>此系统没有安全的密钥存储：密钥只保留到 SalPDF 关闭，绝不写入磁盘。</value></data>
+  <data name="AiPrivacy" xml:space="preserve"><value>默认离线。只有在您提问时，您的问题和文档文本才会用您自己的密钥发送给所选服务商；中间没有 SalPDF 的服务器。</value></data>
+  <data name="AiSavedOn" xml:space="preserve"><value>AI 助手已就绪。</value></data>
+  <data name="AiSavedOff" xml:space="preserve"><value>AI 设置已保存；助手已关闭。</value></data>
+  <data name="AiSavedSessionOnly" xml:space="preserve"><value>AI 设置已保存；密钥仅在本次会话中保留 (没有安全的密钥存储)。</value></data>
+  <data name="AiNotConfigured" xml:space="preserve"><value>AI 助手尚未设置。请打开 AI 设置，选择服务商并输入您的 API 密钥。</value></data>
+  <data name="AiConsent" xml:space="preserve"><value>为了回答，SalPDF 会使用您的 API 密钥将您的问题和此文档的文本发送到 {0} ({1})。这些数据适用该服务商的条款。是否继续？</value></data>
+  <data name="AiConsentAccept" xml:space="preserve"><value>同意并发送</value></data>
+  <data name="AiConsentDecline" xml:space="preserve"><value>暂不</value></data>
+  <data name="AiInputPlaceholder" xml:space="preserve"><value>就此文档提问…</value></data>
+  <data name="AiSend" xml:space="preserve"><value>发送</value></data>
+  <data name="AiStop" xml:space="preserve"><value>停止</value></data>
+  <data name="AiClear" xml:space="preserve"><value>新对话</value></data>
+  <data name="AiCopy" xml:space="preserve"><value>复制</value></data>
+  <data name="AiClose" xml:space="preserve"><value>关闭</value></data>
+  <data name="AiEmptyTitle" xml:space="preserve"><value>关于此文档，尽管问</value></data>
+  <data name="AiEmptyHint" xml:space="preserve"><value>回答来自文档文本，并附页码。扫描页面通过 OCR 识别。</value></data>
+  <data name="AiSuggestSummary" xml:space="preserve"><value>总结这份文档</value></data>
+  <data name="AiSuggestInvoice" xml:space="preserve"><value>发票号、日期和总额是多少？</value></data>
+  <data name="AiSuggestKeyPoints" xml:space="preserve"><value>列出要点和截止日期</value></data>
+  <data name="AiReadingDocument" xml:space="preserve"><value>正在读取文档…</value></data>
+  <data name="AiThinking" xml:space="preserve"><value>正在撰写回答…</value></data>
+  <data name="AiStopped" xml:space="preserve"><value>已停止。</value></data>
+  <data name="AiDocumentTruncated" xml:space="preserve"><value>文档较长：只将第 1–{0} 页 (共 {1} 页) 发送给助手。</value></data>
+  <data name="AiErrorInvalidKey" xml:space="preserve"><value>{0} 拒绝了该 API 密钥。请检查它是否正确且仍然有效 (AI 设置)。</value></data>
+  <data name="AiErrorQuota" xml:space="preserve"><value>此密钥在 {0} 的配额或额度已用完。请在您的 {0} 账户中查看账单。</value></data>
+  <data name="AiErrorRateLimited" xml:space="preserve"><value>{0} 目前正在限制请求。请稍候再试。</value></data>
+  <data name="AiErrorModel" xml:space="preserve"><value>在 {0}，此密钥无法使用该模型。请在 AI 设置中选择其他模型。</value></data>
+  <data name="AiErrorNetwork" xml:space="preserve"><value>无法连接 {0}。请检查网络连接或代理。</value></data>
+  <data name="AiErrorTimeout" xml:space="preserve"><value>{0} 未及时响应。请稍后重试。</value></data>
+  <data name="AiErrorRefused" xml:space="preserve"><value>{0} 拒绝回答此请求。</value></data>
+  <data name="AiErrorBadRequest" xml:space="preserve"><value>{0} 拒绝了请求 (文档可能超出此模型的长度限制)。</value></data>
+  <data name="AiErrorProvider" xml:space="preserve"><value>{0} 报告了错误。请稍后重试。</value></data>
+  <data name="RestrictCopyPrint" xml:space="preserve"><value>限制复制和打印</value></data>
+  <data name="RestrictCopyPrintTip" xml:space="preserve"><value>禁止复制文本和打印；任何人仍可打开该 PDF</value></data>
+  <data name="RemoveRestriction" xml:space="preserve"><value>解除限制</value></data>
+  <data name="RestrictTitle" xml:space="preserve"><value>限制复制和打印</value></data>
+  <data name="RestrictExplanation" xml:space="preserve"><value>任何人仍可打开此 PDF，但 PDF 应用 (Acrobat、网页浏览器、SalPDF) 将不允许复制其内容或打印。只有权限密码能解除，请妥善保管。至少 {0} 个字符。</value></data>
+  <data name="ForbidCopy" xml:space="preserve"><value>禁止复制文本和内容</value></data>
+  <data name="ForbidPrint" xml:space="preserve"><value>禁止打印</value></data>
+  <data name="PermissionsPassword" xml:space="preserve"><value>权限密码</value></data>
+  <data name="RestrictChooseOne" xml:space="preserve"><value>请至少选择一项要禁止的内容。</value></data>
+  <data name="StatusRestrictPending" xml:space="preserve"><value>复制和打印限制将在保存时应用。</value></data>
+  <data name="StatusRestrictRemovedPending" xml:space="preserve"><value>限制将在保存时解除。</value></data>
+  <data name="StatusUnlocked" xml:space="preserve"><value>已用权限密码解除限制。</value></data>
+  <data name="PermissionsPasswordPrompt" xml:space="preserve"><value>输入此 PDF 的权限密码以解除复制和打印限制。</value></data>
+  <data name="PermissionsPasswordWrong" xml:space="preserve"><value>这不是此 PDF 的权限密码。请重试。</value></data>
+  <data name="CopyForbidden" xml:space="preserve"><value>此 PDF 的所有者不允许复制其内容 (复制、转换、提取或发送给 AI 助手)。保护 → 解除限制 可用权限密码解除。</value></data>
+  <data name="PrintForbidden" xml:space="preserve"><value>此 PDF 的所有者不允许打印。保护 → 解除限制 可用权限密码解除。</value></data>
+  <data name="NoticeNoCopyNoPrint" xml:space="preserve"><value>受保护的 PDF：不允许复制和打印。</value></data>
+  <data name="NoticeNoCopy" xml:space="preserve"><value>受保护的 PDF：不允许复制。</value></data>
+  <data name="NoticeNoPrint" xml:space="preserve"><value>受保护的 PDF：不允许打印。</value></data>
+  <data name="LaserPointer" xml:space="preserve"><value>激光笔</value></data>
+  <data name="ArrowPointer" xml:space="preserve"><value>箭头</value></data>
+  <data name="EndShow" xml:space="preserve"><value>结束放映</value></data>
+  <data name="DropToOpen" xml:space="preserve"><value>将 PDF 文件拖放到此处打开</value></data>
+  <data name="ReportProblem" xml:space="preserve"><value>报告问题…</value></data>
+  <data name="ReportTitle" xml:space="preserve"><value>发送错误报告</value></data>
+  <data name="ReportCreate" xml:space="preserve"><value>创建报告和邮件</value></data>
+  <data name="ReportExplanation" xml:space="preserve"><value>报告有助于修复问题。它包含 SalPDF 版本、系统信息和最近几天的日志，不含文件名、文件夹或您的用户名，也绝不包含任何文档内容。请在下方检查，并删除您不想分享的内容。SalPDF 会将其保存为 zip 文件，并打开您的邮件程序，新建一封发给 {0} 的邮件：附上 zip 文件后发送。未经您的操作不会发送任何内容。</value></data>
+  <data name="ReportExplanationCrash" xml:space="preserve"><value>SalPDF 上次因错误而关闭。您可以发送报告帮助修复：它包含 SalPDF 版本、系统信息和最近几天的日志，不含文件名、文件夹或您的用户名，也绝不包含任何文档内容。请在下方检查，并删除您不想分享的内容。SalPDF 会将其保存为 zip 文件，并打开您的邮件程序，新建一封发给 {0} 的邮件：附上 zip 文件后发送。未经您的操作不会发送任何内容。</value></data>
+  <data name="ReportWhatHappened" xml:space="preserve"><value>发生了什么？(可选)</value></data>
+  <data name="ReportWhatHappenedPlaceholder" xml:space="preserve"><value>例如：我点击了“转为 Word”，然后 SalPDF 关闭了。</value></data>
+  <data name="ReportPreview" xml:space="preserve"><value>报告 (可编辑)</value></data>
+  <data name="ReportAgree" xml:space="preserve"><value>我同意通过电子邮件将此报告发送给 SalPDF 开发者。</value></data>
+  <data name="ReportSaved" xml:space="preserve"><value>报告已保存为 {0}。请将此文件附加到发给 {1} 的邮件中并发送。如果没有打开邮件程序，请通过网页邮箱将文件发送到 {1}。</value></data>
+  <data name="ReportFailed" xml:space="preserve"><value>无法保存报告：{0}</value></data>
+  <data name="ExcelDataTables" xml:space="preserve"><value>表格：每个单元格一个值，每页一个工作表</value></data>
+  <data name="WordLayout" xml:space="preserve"><value>版式</value></data>
+  <data name="WordFlowing" xml:space="preserve"><value>按阅读顺序排列的连续段落，便于编辑</value></data>
+  <data name="WordExact" xml:space="preserve"><value>精确版式，每行都在页面上的原位置</value></data>
+  <data name="RibbonToggle" xml:space="preserve"><value>显示/隐藏</value></data>
+  <data name="LanguageTip" xml:space="preserve"><value>菜单语言</value></data>
+  <data name="AreaTool" xml:space="preserve"><value>选择区域</value></data>
+  <data name="AreaToolTip" xml:space="preserve"><value>选择页面的一部分进行复制、剪切、擦除或移动，就像在图片编辑器中一样</value></data>
+  <data name="AreaHint" xml:space="preserve"><value>在页面上拖动以选择区域。</value></data>
+  <data name="AreaSelectedHint" xml:space="preserve"><value>Ctrl+C 复制，Ctrl+X 剪切，Delete 擦除，Ctrl+V 粘贴到区域中；在区域内拖动可移动其中的内容。</value></data>
+  <data name="AreaPlaceHint" xml:space="preserve"><value>拖动片段放到合适位置，拖动其角调整大小。Enter 应用，Esc 取消。</value></data>
+  <data name="AreaCopyTip" xml:space="preserve"><value>复制区域 (Ctrl+C)</value></data>
+  <data name="AreaCutTip" xml:space="preserve"><value>剪切区域：复制后擦除 (Ctrl+X)</value></data>
+  <data name="AreaEraseTip" xml:space="preserve"><value>用周围的颜色擦除区域 (Delete)</value></data>
+  <data name="AreaPasteTip" xml:space="preserve"><value>将复制的片段粘贴到区域中 (Ctrl+V)</value></data>
+  <data name="AreaApply" xml:space="preserve"><value>应用</value></data>
+  <data name="AreaApplyTip" xml:space="preserve"><value>将片段放到页面上 (Enter)</value></data>
+  <data name="AreaCancelTip" xml:space="preserve"><value>取消 (Esc)</value></data>
+  <data name="AreaNothingToPaste" xml:space="preserve"><value>请先复制一个区域：选择区域，在页面上拖动，Ctrl+C。</value></data>
+  <data name="AreaRotatedPage" xml:space="preserve"><value>请将页面转回原始方向后再编辑其区域。</value></data>
+  <data name="StatusAreaCopied" xml:space="preserve"><value>区域已复制。按 Ctrl+V 粘贴。</value></data>
+  <data name="StatusAreaErased" xml:space="preserve"><value>区域已擦除。</value></data>
+  <data name="StatusAreaPasted" xml:space="preserve"><value>片段已粘贴。</value></data>
+  <data name="StatusAreaMoved" xml:space="preserve"><value>片段已移动。</value></data>
+</root>

@@ -1,0 +1,523 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 Leo R Widodo
+     SPDX-License-Identifier: AGPL-3.0-or-later -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppTitle" xml:space="preserve"><value>SalPDF</value></data>
+  <data name="Open" xml:space="preserve"><value>فتح…</value></data>
+  <data name="OpenDialogTitle" xml:space="preserve"><value>فتح مستند PDF</value></data>
+  <data name="PdfDocuments" xml:space="preserve"><value>مستندات PDF</value></data>
+  <data name="PreviousPage" xml:space="preserve"><value>الصفحة السابقة</value></data>
+  <data name="NextPage" xml:space="preserve"><value>الصفحة التالية</value></data>
+  <data name="ZoomIn" xml:space="preserve"><value>تكبير</value></data>
+  <data name="ZoomOut" xml:space="preserve"><value>تصغير</value></data>
+  <data name="ActualSize" xml:space="preserve"><value>الحجم الفعلي (100 %)</value></data>
+  <data name="PageOf" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="CheckForUpdates" xml:space="preserve"><value>التحقق من التحديثات</value></data>
+  <data name="About" xml:space="preserve"><value>حول</value></data>
+  <data name="Close" xml:space="preserve"><value>إغلاق</value></data>
+  <data name="EmptyHint" xml:space="preserve"><value>افتح ملف PDF للبدء (Ctrl+O).</value></data>
+  <data name="Unlock" xml:space="preserve"><value>فتح</value></data>
+  <data name="Cancelling" xml:space="preserve"><value>جارٍ الإلغاء…</value></data>
+  <data name="Cancel" xml:space="preserve"><value>إلغاء</value></data>
+  <data name="StatusOpening" xml:space="preserve"><value>جارٍ فتح {0}…</value></data>
+  <data name="StatusPages" xml:space="preserve"><value>{0} صفحة</value></data>
+  <data name="ErrorOpen" xml:space="preserve"><value>تعذّر فتح الملف: {0}</value></data>
+  <data name="ErrorRender" xml:space="preserve"><value>تعذّر عرض الصفحة: {0}</value></data>
+  <data name="EngineMissing" xml:space="preserve"><value>محرك PDF (salpdf_mupdf) غير متوفر في هذا الإصدار.</value></data>
+  <data name="UpdateChecking" xml:space="preserve"><value>جارٍ التحقق من التحديثات…</value></data>
+  <data name="UpdateNotInstalled" xml:space="preserve"><value>التحديثات تعمل فقط في التطبيق المثبّت.</value></data>
+  <data name="UpdateUpToDate" xml:space="preserve"><value>SalPDF محدَّث.</value></data>
+  <data name="UpdateAvailable" xml:space="preserve"><value>الإصدار {0} متوفر.</value></data>
+  <data name="UpdateInstall" xml:space="preserve"><value>التحديث وإعادة التشغيل</value></data>
+  <data name="UpdateDownloading" xml:space="preserve"><value>جارٍ تنزيل التحديث… {0} %</value></data>
+  <data name="UpdateFailed" xml:space="preserve"><value>فشل التحديث: {0}</value></data>
+  <data name="AboutVersion" xml:space="preserve"><value>SalPDF {0}</value></data>
+  <data name="AboutLicense" xml:space="preserve"><value>برنامج حر ومفتوح المصدر بموجب رخصة GNU Affero العمومية الإصدار 3.0 أو أحدث. يُقدَّم دون أي ضمان على الإطلاق.</value></data>
+  <data name="AboutCopyright" xml:space="preserve"><value>Copyright (C) 2026 Leo R Widodo</value></data>
+  <data name="AboutThirdParty" xml:space="preserve"><value>يستخدم MuPDF (AGPL-3.0، Artifex Software) وAvalonia UI (MIT) وVelopack (MIT) وخط Inter (OFL-1.1). راجع THIRD-PARTY-NOTICES.md.</value></data>
+  <data name="AboutSource" xml:space="preserve"><value>الشيفرة المصدرية</value></data>
+  <data name="AboutPrivacy" xml:space="preserve"><value>يعمل SalPDF دون اتصال. لا يرسل أي شيء إلى أي مكان؛ ولا تُستخدم الشبكة إلا عند التحقق من التحديثات.</value></data>
+  <data name="MenuFile" xml:space="preserve"><value>_ملف</value></data>
+  <data name="MenuHelp" xml:space="preserve"><value>_مساعدة</value></data>
+  <data name="RecentDocuments" xml:space="preserve"><value>المستندات الأخيرة</value></data>
+  <data name="Save" xml:space="preserve"><value>حفظ</value></data>
+  <data name="SaveAs" xml:space="preserve"><value>حفظ باسم…</value></data>
+  <data name="SaveTip" xml:space="preserve"><value>حفظ المستند</value></data>
+  <data name="PrintMenu" xml:space="preserve"><value>طباعة…</value></data>
+  <data name="Print" xml:space="preserve"><value>طباعة</value></data>
+  <data name="PrintTip" xml:space="preserve"><value>طباعة المستند</value></data>
+  <data name="CloseDocument" xml:space="preserve"><value>إغلاق المستند</value></data>
+  <data name="NewWindow" xml:space="preserve"><value>نافذة جديدة</value></data>
+  <data name="Exit" xml:space="preserve"><value>خروج</value></data>
+  <data name="TabHome" xml:space="preserve"><value>الرئيسية</value></data>
+  <data name="TabPages" xml:space="preserve"><value>الصفحات</value></data>
+  <data name="TabConvert" xml:space="preserve"><value>تحويل</value></data>
+  <data name="TabProtect" xml:space="preserve"><value>حماية</value></data>
+  <data name="TabView" xml:space="preserve"><value>عرض</value></data>
+  <data name="OpenPdf" xml:space="preserve"><value>فتح</value></data>
+  <data name="OpenTip" xml:space="preserve"><value>فتح مستندات PDF</value></data>
+  <data name="Undo" xml:space="preserve"><value>تراجع</value></data>
+  <data name="UndoTip" xml:space="preserve"><value>التراجع عن آخر تغيير في الصفحات</value></data>
+  <data name="Redo" xml:space="preserve"><value>إعادة</value></data>
+  <data name="RedoTip" xml:space="preserve"><value>إعادة</value></data>
+  <data name="SelectText" xml:space="preserve"><value>تحديد النص</value></data>
+  <data name="Hand" xml:space="preserve"><value>اليد</value></data>
+  <data name="HandTip" xml:space="preserve"><value>اسحب لتمرير الصفحة</value></data>
+  <data name="CopyText" xml:space="preserve"><value>نسخ النص</value></data>
+  <data name="StatusTextCopied" xml:space="preserve"><value>تم نسخ {0} حرفًا.</value></data>
+  <data name="CopyFailed" xml:space="preserve"><value>تعذّر نسخ النص: برنامج آخر يستخدم الحافظة. حاول مرة أخرى.</value></data>
+  <data name="SelectAllText" xml:space="preserve"><value>تحديد كل النص في الصفحة</value></data>
+  <data name="SearchPlaceholder" xml:space="preserve"><value>البحث عن نص</value></data>
+  <data name="SearchTip" xml:space="preserve"><value>البحث في المستند؛ يعثر Enter على النتيجة التالية</value></data>
+  <data name="FindPrevious" xml:space="preserve"><value>النتيجة السابقة</value></data>
+  <data name="FindNext" xml:space="preserve"><value>النتيجة التالية</value></data>
+  <data name="Searching" xml:space="preserve"><value>جارٍ البحث…</value></data>
+  <data name="SearchHitOf" xml:space="preserve"><value>النتيجة {0} من {1}</value></data>
+  <data name="SearchHits" xml:space="preserve"><value>{0} نتيجة في {1} صفحة</value></data>
+  <data name="SearchResultPage" xml:space="preserve"><value>الصفحة {0}</value></data>
+  <data name="SearchResultCount" xml:space="preserve"><value>{0} ×</value></data>
+  <data name="PanelPages" xml:space="preserve"><value>الصفحات</value></data>
+  <data name="PanelSearch" xml:space="preserve"><value>بحث</value></data>
+  <data name="ClosePanel" xml:space="preserve"><value>إغلاق اللوحة</value></data>
+  <data name="SearchButton" xml:space="preserve"><value>بحث</value></data>
+  <data name="InsertPdfTip" xml:space="preserve"><value>إدراج صفحات من ملف PDF آخر</value></data>
+  <data name="SearchNoHits" xml:space="preserve"><value>لم يُعثر على النص.</value></data>
+  <data name="RotateLeft" xml:space="preserve"><value>تدوير لليسار</value></data>
+  <data name="RotateLeftTip" xml:space="preserve"><value>تدوير الصفحات المحددة 90° عكس اتجاه عقارب الساعة</value></data>
+  <data name="RotateRight" xml:space="preserve"><value>تدوير لليمين</value></data>
+  <data name="RotateRightTip" xml:space="preserve"><value>تدوير الصفحات المحددة 90° باتجاه عقارب الساعة</value></data>
+  <data name="DeletePage" xml:space="preserve"><value>حذف الصفحة</value></data>
+  <data name="MoveUp" xml:space="preserve"><value>نقل لأعلى</value></data>
+  <data name="MoveDown" xml:space="preserve"><value>نقل لأسفل</value></data>
+  <data name="DuplicatePage" xml:space="preserve"><value>تكرار الصفحة</value></data>
+  <data name="InsertPdf" xml:space="preserve"><value>إدراج PDF</value></data>
+  <data name="SplitPdf" xml:space="preserve"><value>تقسيم PDF</value></data>
+  <data name="Extract" xml:space="preserve"><value>استخراج</value></data>
+  <data name="CombineFiles" xml:space="preserve"><value>دمج الملفات</value></data>
+  <data name="CombineTip" xml:space="preserve"><value>دمج عدة ملفات PDF في ملف واحد</value></data>
+  <data name="PasswordSecurity" xml:space="preserve"><value>الحماية بكلمة مرور</value></data>
+  <data name="PasswordSecurityTip" xml:space="preserve"><value>حماية المستند بكلمة مرور (AES-256)</value></data>
+  <data name="PasswordSecurityExplanation" xml:space="preserve"><value>يُشفَّر المستند بـ AES-256 (PDF 2.0، أقوى معيار PDF). يحتاج كل من يفتحه إلى كلمة المرور هذه. استخدم {0} أحرف على الأقل؛ الجملة الطويلة سهلة التذكر وصعبة التخمين. لا يمكن استعادة كلمة المرور إذا نسيتها.</value></data>
+  <data name="RemovePassword" xml:space="preserve"><value>إزالة كلمة المرور</value></data>
+  <data name="AddWatermark" xml:space="preserve"><value>إضافة علامة مائية</value></data>
+  <data name="WatermarkTip" xml:space="preserve"><value>إضافة علامة مائية نصية إلى الصفحات</value></data>
+  <data name="RemoveWatermark" xml:space="preserve"><value>إزالة العلامة المائية</value></data>
+  <data name="FitWidth" xml:space="preserve"><value>ملاءمة العرض</value></data>
+  <data name="FitPage" xml:space="preserve"><value>ملاءمة الصفحة</value></data>
+  <data name="Thumbnails" xml:space="preserve"><value>الصور المصغّرة</value></data>
+  <data name="SmallerThumbnails" xml:space="preserve"><value>صور مصغّرة أصغر</value></data>
+  <data name="LargerThumbnails" xml:space="preserve"><value>صور مصغّرة أكبر</value></data>
+  <data name="Presentation" xml:space="preserve"><value>عرض تقديمي</value></data>
+  <data name="PresentationTip" xml:space="preserve"><value>عرض الصفحات بملء الشاشة؛ Esc للإنهاء</value></data>
+  <data name="GoToPageTip" xml:space="preserve"><value>اكتب رقم صفحة واضغط Enter</value></data>
+  <data name="WelcomeTitle" xml:space="preserve"><value>مرحبًا بك في SalPDF</value></data>
+  <data name="WelcomeSubtitle" xml:space="preserve"><value>افتح ملف PDF، أو أفلت الملفات هنا، أو اختر مستندًا حديثًا.</value></data>
+  <data name="SortByName" xml:space="preserve"><value>الترتيب حسب الاسم</value></data>
+  <data name="SearchRecent" xml:space="preserve"><value>البحث في المستندات الأخيرة</value></data>
+  <data name="RemoveFromList" xml:space="preserve"><value>إزالة من القائمة</value></data>
+  <data name="Ok" xml:space="preserve"><value>موافق</value></data>
+  <data name="DontSave" xml:space="preserve"><value>عدم الحفظ</value></data>
+  <data name="AskSaveChanges" xml:space="preserve"><value>هل تريد حفظ التغييرات في «{0}»؟</value></data>
+  <data name="ChooseFiles" xml:space="preserve"><value>اختيار ملفات</value></data>
+  <data name="ChooseFolder" xml:space="preserve"><value>اختيار مجلد</value></data>
+  <data name="ImageFiles" xml:space="preserve"><value>صور</value></data>
+  <data name="WordFiles" xml:space="preserve"><value>مستندات Word</value></data>
+  <data name="PowerPointFiles" xml:space="preserve"><value>عروض PowerPoint التقديمية</value></data>
+  <data name="ExcelFiles" xml:space="preserve"><value>مصنفات Excel</value></data>
+  <data name="PngFiles" xml:space="preserve"><value>صور PNG</value></data>
+  <data name="OperationFailed" xml:space="preserve"><value>فشلت العملية: {0}</value></data>
+  <data name="NotAPdf" xml:space="preserve"><value>«{0}» ليس ملف PDF.</value></data>
+  <data name="FileNotFound" xml:space="preserve"><value>الملف غير موجود: {0}</value></data>
+  <data name="PasswordTitle" xml:space="preserve"><value>كلمة المرور</value></data>
+  <data name="PasswordPromptFile" xml:space="preserve"><value>«{0}» محمي. أدخل كلمة المرور:</value></data>
+  <data name="PasswordWrongFile" xml:space="preserve"><value>كلمة مرور «{0}» غير صحيحة. حاول مرة أخرى:</value></data>
+  <data name="NewPassword" xml:space="preserve"><value>كلمة المرور الجديدة</value></data>
+  <data name="ConfirmPassword" xml:space="preserve"><value>تأكيد كلمة المرور</value></data>
+  <data name="PasswordMismatch" xml:space="preserve"><value>كلمتا المرور غير متطابقتين.</value></data>
+  <data name="PasswordTooShort" xml:space="preserve"><value>يجب أن تتكون كلمة المرور من {0} أحرف على الأقل.</value></data>
+  <data name="PasswordTooLong" xml:space="preserve"><value>كلمة المرور طويلة جدًا.</value></data>
+  <data name="PasswordInvalid" xml:space="preserve"><value>تحتوي كلمة المرور على أحرف لا يمكن استخدامها.</value></data>
+  <data name="Pages" xml:space="preserve"><value>الصفحات</value></data>
+  <data name="AllPages" xml:space="preserve"><value>كل الصفحات</value></data>
+  <data name="CurrentPage" xml:space="preserve"><value>الصفحة الحالية</value></data>
+  <data name="PageRange" xml:space="preserve"><value>الصفحات (مثلًا 1-3, 5):</value></data>
+  <data name="RangeInvalid" xml:space="preserve"><value>أدخل أرقام صفحات أو نطاقات مثل 1-3, 5.</value></data>
+  <data name="WatermarkText" xml:space="preserve"><value>النص</value></data>
+  <data name="WatermarkDefaultText" xml:space="preserve"><value>سري</value></data>
+  <data name="WatermarkTextRequired" xml:space="preserve"><value>أدخل نص العلامة المائية.</value></data>
+  <data name="WatermarkFlatten" xml:space="preserve"><value>دمج العلامة المائية في صورة الصفحة</value></data>
+  <data name="FontSize" xml:space="preserve"><value>حجم الخط</value></data>
+  <data name="Color" xml:space="preserve"><value>اللون</value></data>
+  <data name="ColorGrey" xml:space="preserve"><value>رمادي</value></data>
+  <data name="ColorRed" xml:space="preserve"><value>أحمر</value></data>
+  <data name="ColorBlue" xml:space="preserve"><value>أزرق</value></data>
+  <data name="ColorBlack" xml:space="preserve"><value>أسود</value></data>
+  <data name="Opacity" xml:space="preserve"><value>العتامة (%)</value></data>
+  <data name="RotationDegrees" xml:space="preserve"><value>التدوير (بالدرجات)</value></data>
+  <data name="Position" xml:space="preserve"><value>الموضع</value></data>
+  <data name="PositionCenter" xml:space="preserve"><value>الوسط</value></data>
+  <data name="PositionTopLeft" xml:space="preserve"><value>أعلى اليسار</value></data>
+  <data name="PositionTopRight" xml:space="preserve"><value>أعلى اليمين</value></data>
+  <data name="PositionBottomLeft" xml:space="preserve"><value>أسفل اليسار</value></data>
+  <data name="PositionBottomRight" xml:space="preserve"><value>أسفل اليمين</value></data>
+  <data name="MergeTitle" xml:space="preserve"><value>دمج الملفات</value></data>
+  <data name="Merge" xml:space="preserve"><value>دمج</value></data>
+  <data name="MergeExplanation" xml:space="preserve"><value>تُدمج الملفات بهذا الترتيب.</value></data>
+  <data name="MergeNeedsTwo" xml:space="preserve"><value>أضف ملفين على الأقل.</value></data>
+  <data name="MergedFileName" xml:space="preserve"><value>مدمج</value></data>
+  <data name="AddFiles" xml:space="preserve"><value>إضافة ملفات…</value></data>
+  <data name="Remove" xml:space="preserve"><value>إزالة</value></data>
+  <data name="SplitTitle" xml:space="preserve"><value>تقسيم PDF</value></data>
+  <data name="Split" xml:space="preserve"><value>تقسيم</value></data>
+  <data name="SplitEveryPage" xml:space="preserve"><value>ملف لكل صفحة</value></data>
+  <data name="SplitByRanges" xml:space="preserve"><value>حسب نطاقات الصفحات</value></data>
+  <data name="SplitExplanation" xml:space="preserve"><value>يصبح كل نطاق ملفًا واحدًا. افصل النطاقات بفواصل، مثلًا 1-3, 4-6, 7</value></data>
+  <data name="InsertTitle" xml:space="preserve"><value>إدراج PDF</value></data>
+  <data name="Insert" xml:space="preserve"><value>إدراج</value></data>
+  <data name="InsertChooseFile" xml:space="preserve"><value>اختر ملف PDF المراد إدراجه.</value></data>
+  <data name="InsertWhere" xml:space="preserve"><value>إدراج</value></data>
+  <data name="InsertBefore" xml:space="preserve"><value>قبل الصفحة الحالية</value></data>
+  <data name="InsertAfter" xml:space="preserve"><value>بعد الصفحة الحالية</value></data>
+  <data name="InsertAtEnd" xml:space="preserve"><value>في النهاية</value></data>
+  <data name="Browse" xml:space="preserve"><value>استعراض…</value></data>
+  <data name="ExtractTitle" xml:space="preserve"><value>استخراج الصفحات</value></data>
+  <data name="ExtractSuffix" xml:space="preserve"><value>صفحات</value></data>
+  <data name="Printer" xml:space="preserve"><value>الطابعة</value></data>
+  <data name="Copies" xml:space="preserve"><value>النسخ</value></data>
+  <data name="FitToPaper" xml:space="preserve"><value>ملاءمة الورق</value></data>
+  <data name="PrintNoPrinter" xml:space="preserve"><value>لا توجد طابعة مثبّتة.</value></data>
+  <data name="PrintNotSupported" xml:space="preserve"><value>الطباعة غير متاحة على هذا النظام.</value></data>
+  <data name="PrintFailed" xml:space="preserve"><value>فشلت الطباعة: {0}</value></data>
+  <data name="CannotDeleteAll" xml:space="preserve"><value>يحتاج المستند إلى صفحة واحدة على الأقل.</value></data>
+  <data name="ConfirmDeletePages" xml:space="preserve"><value>هل تريد حذف {0} صفحة؟</value></data>
+  <data name="StatusInserting" xml:space="preserve"><value>جارٍ إدراج الصفحات…</value></data>
+  <data name="StatusInserted" xml:space="preserve"><value>تم إدراج {0} صفحة من {1}.</value></data>
+  <data name="StatusExtracting" xml:space="preserve"><value>جارٍ استخراج الصفحات…</value></data>
+  <data name="StatusExtracted" xml:space="preserve"><value>تم استخراج {0} صفحة إلى {1}.</value></data>
+  <data name="StatusSplitting" xml:space="preserve"><value>جارٍ التقسيم…</value></data>
+  <data name="StatusSplit" xml:space="preserve"><value>تمت كتابة {0} ملفًا في {1}.</value></data>
+  <data name="StatusMerging" xml:space="preserve"><value>جارٍ دمج الملفات…</value></data>
+  <data name="StatusMerged" xml:space="preserve"><value>تم دمج {0} ملفًا في {1}.</value></data>
+  <data name="StatusWatermarkPending" xml:space="preserve"><value>أضيفت العلامة المائية. احفظ للاحتفاظ بها.</value></data>
+  <data name="StatusPasswordPending" xml:space="preserve"><value>تم تعيين كلمة المرور. احفظ لتطبيقها.</value></data>
+  <data name="StatusPasswordRemovedPending" xml:space="preserve"><value>أزيلت كلمة المرور. احفظ لتطبيق ذلك.</value></data>
+  <data name="StatusSaving" xml:space="preserve"><value>جارٍ الحفظ…</value></data>
+  <data name="StatusSaved" xml:space="preserve"><value>تم حفظ {0}.</value></data>
+  <data name="StatusPrinting" xml:space="preserve"><value>جارٍ الطباعة…</value></data>
+  <data name="StatusPrinted" xml:space="preserve"><value>أُرسلت {0} صفحة إلى {1}.</value></data>
+  <data name="ConvertToWord" xml:space="preserve"><value>إلى Word</value></data>
+  <data name="ConvertToWordTip" xml:space="preserve"><value>تحويل الصفحات إلى مستند Word قابل للتحرير (.docx)</value></data>
+  <data name="ConvertToPowerPoint" xml:space="preserve"><value>إلى PowerPoint</value></data>
+  <data name="ConvertToPowerPointTip" xml:space="preserve"><value>تحويل الصفحات إلى شرائح PowerPoint (.pptx)</value></data>
+  <data name="ConvertToExcel" xml:space="preserve"><value>إلى Excel</value></data>
+  <data name="ConvertToExcelTip" xml:space="preserve"><value>تحويل النصوص والجداول إلى مصنف Excel (.xlsx)</value></data>
+  <data name="ConvertToImages" xml:space="preserve"><value>إلى صور (PNG)</value></data>
+  <data name="ConvertToImagesTip" xml:space="preserve"><value>حفظ كل صفحة كصورة PNG</value></data>
+  <data name="Convert" xml:space="preserve"><value>تحويل</value></data>
+  <data name="ExcelWorksheets" xml:space="preserve"><value>أوراق العمل</value></data>
+  <data name="ExcelOneWorksheetPerPage" xml:space="preserve"><value>تخطيط مطابق، ورقة عمل لكل صفحة</value></data>
+  <data name="ExcelSingleWorksheet" xml:space="preserve"><value>تخطيط مطابق، كل الصفحات في ورقة عمل واحدة</value></data>
+  <data name="OpenWhenDone" xml:space="preserve"><value>فتح النتيجة عند الانتهاء</value></data>
+  <data name="StatusConverting" xml:space="preserve"><value>جارٍ التحويل…</value></data>
+  <data name="StatusConverted" xml:space="preserve"><value>تم التحويل إلى {0}.</value></data>
+  <data name="StatusConvertedImages" xml:space="preserve"><value>تمت كتابة {0} صورة في {1}.</value></data>
+  <data name="StatusCancelled" xml:space="preserve"><value>تم الإلغاء.</value></data>
+  <data name="CreatePdf" xml:space="preserve"><value>إنشاء PDF</value></data>
+  <data name="CreatePdfTip" xml:space="preserve"><value>إنشاء PDF من ملفات Office أو الصور</value></data>
+  <data name="FromWord" xml:space="preserve"><value>من Word</value></data>
+  <data name="FromPowerPoint" xml:space="preserve"><value>من PowerPoint</value></data>
+  <data name="FromExcel" xml:space="preserve"><value>من Excel</value></data>
+  <data name="FromImages" xml:space="preserve"><value>من الصور</value></data>
+  <data name="FromImagesTip" xml:space="preserve"><value>صفحة لكل صورة (PNG, JPEG, BMP, TIFF, GIF)</value></data>
+  <data name="OfficeOrImages" xml:space="preserve"><value>مستندات Office أو صور</value></data>
+  <data name="StatusCreatingPdf" xml:space="preserve"><value>جارٍ إنشاء PDF…</value></data>
+  <data name="StatusCreatedPdf" xml:space="preserve"><value>تم إنشاء {0}.</value></data>
+  <data name="OfficeConverterMissing" xml:space="preserve"><value>لا يوجد تطبيق مثبّت يمكنه تحويل ملفات {0}. ثبّت Microsoft Office أو LibreOffice.</value></data>
+  <data name="CreatePdfMixed" xml:space="preserve"><value>اختر إما مستند Office واحدًا أو صورة واحدة أو أكثر.</value></data>
+  <data name="EditText" xml:space="preserve"><value>تحرير النص</value></data>
+  <data name="EditTextTip" xml:space="preserve"><value>انقر على نص في الصفحة لتغييره؛ تُقرأ الصفحات الممسوحة ضوئيًا بالتعرّف الضوئي (OCR)</value></data>
+  <data name="EditHint" xml:space="preserve"><value>انقر على النص الذي تريد تغييره.</value></data>
+  <data name="EditRotatedPage" xml:space="preserve"><value>أعد الصفحة إلى اتجاهها الأصلي لتحرير نصها.</value></data>
+  <data name="EditNoText" xml:space="preserve"><value>لا يوجد نص لتحريره هنا. انقر على سطر نصي.</value></data>
+  <data name="EditReadingScan" xml:space="preserve"><value>جارٍ قراءة المسح الضوئي بـ OCR…</value></data>
+  <data name="EditOcrUnavailable" xml:space="preserve"><value>ملفات لغة OCR مفقودة، لذا لا يمكن تحرير النص الممسوح ضوئيًا. أعد تثبيت SalPDF.</value></data>
+  <data name="EditReviewOcr" xml:space="preserve"><value>راجع النص الذي تم التعرّف عليه، ثم اكتب البديل.</value></data>
+  <data name="StatusTextEdited" xml:space="preserve"><value>تم تغيير النص. احفظ للاحتفاظ بالتغيير.</value></data>
+  <data name="StatusScanEdited" xml:space="preserve"><value>تعديل المسح الضوئي جاهز. عند الحفظ تصبح الصفحة صورة جديدة.</value></data>
+  <data name="EditorFinish" xml:space="preserve"><value>إنهاء</value></data>
+  <data name="EditorFinishTip" xml:space="preserve"><value>تطبيق التغيير (Ctrl+Enter)</value></data>
+  <data name="EditorCancelTip" xml:space="preserve"><value>إلغاء (Esc)</value></data>
+  <data name="Bold" xml:space="preserve"><value>غامق</value></data>
+  <data name="Italic" xml:space="preserve"><value>مائل</value></data>
+  <data name="FontSans" xml:space="preserve"><value>بلا تذييل</value></data>
+  <data name="FontSerif" xml:space="preserve"><value>بتذييل</value></data>
+  <data name="FontOriginal" xml:space="preserve"><value>الأصلي ({0})</value></data>
+  <data name="FontMono" xml:space="preserve"><value>ثابت العرض</value></data>
+  <data name="AlignLeft" xml:space="preserve"><value>يسار</value></data>
+  <data name="AlignCenter" xml:space="preserve"><value>وسط</value></data>
+  <data name="AlignRight" xml:space="preserve"><value>يمين</value></data>
+  <data name="MoveLeft" xml:space="preserve"><value>نقل لليسار</value></data>
+  <data name="MoveRight" xml:space="preserve"><value>نقل لليمين</value></data>
+  <data name="MoveUpText" xml:space="preserve"><value>نقل لأعلى</value></data>
+  <data name="MoveDownText" xml:space="preserve"><value>نقل لأسفل</value></data>
+  <data name="ScanToText" xml:space="preserve"><value>تُقرأ الصفحات الممسوحة ضوئيًا بـ OCR (الإندونيسية والإنجليزية).</value></data>
+  <data name="GroupFile" xml:space="preserve"><value>ملف</value></data>
+  <data name="GroupHistory" xml:space="preserve"><value>السجل</value></data>
+  <data name="GroupTools" xml:space="preserve"><value>الأدوات</value></data>
+  <data name="GroupFind" xml:space="preserve"><value>بحث</value></data>
+  <data name="GroupPage" xml:space="preserve"><value>الصفحة</value></data>
+  <data name="GroupDocument" xml:space="preserve"><value>المستند</value></data>
+  <data name="GroupConvertTo" xml:space="preserve"><value>تحويل PDF إلى</value></data>
+  <data name="GroupSecurity" xml:space="preserve"><value>الأمان</value></data>
+  <data name="GroupWatermark" xml:space="preserve"><value>العلامة المائية</value></data>
+  <data name="GroupZoom" xml:space="preserve"><value>التكبير</value></data>
+  <data name="GroupPanels" xml:space="preserve"><value>اللوحات</value></data>
+  <data name="GroupShow" xml:space="preserve"><value>العرض</value></data>
+  <data name="StartOpenHint" xml:space="preserve"><value>فتح ملف PDF من جهازك</value></data>
+  <data name="StartCreateHint" xml:space="preserve"><value>من Word أو PowerPoint أو Excel أو الصور</value></data>
+  <data name="StartCombineHint" xml:space="preserve"><value>ضم عدة ملفات PDF في ملف واحد</value></data>
+  <data name="NoRecent" xml:space="preserve"><value>تظهر هنا المستندات التي تفتحها.</value></data>
+  <data name="AppTagline" xml:space="preserve"><value>محرر ومحوّل PDF مجاني</value></data>
+  <data name="GroupCreateFrom" xml:space="preserve"><value>إنشاء PDF من</value></data>
+  <data name="WordToPdfTip" xml:space="preserve"><value>تحويل مستند Word (.docx) إلى PDF باستخدام Microsoft Office أو LibreOffice</value></data>
+  <data name="PowerPointToPdfTip" xml:space="preserve"><value>تحويل عرض PowerPoint تقديمي (.pptx) إلى PDF باستخدام Microsoft Office أو LibreOffice</value></data>
+  <data name="ExcelToPdfTip" xml:space="preserve"><value>تحويل مصنف Excel (.xlsx) إلى PDF باستخدام Microsoft Office أو LibreOffice</value></data>
+  <data name="ImagesToPdfTip" xml:space="preserve"><value>وضع الصور (JPG, PNG, ...) في ملف PDF واحد، صفحة لكل صورة</value></data>
+  <data name="FileCount" xml:space="preserve"><value>{0} ملفات</value></data>
+  <data name="UpdateAvailableAsk" xml:space="preserve"><value>يتوفر SalPDF {0} (لديك {1}). هل تريد التنزيل وإعادة التشغيل الآن؟</value></data>
+  <data name="UpdateUpToDateVersion" xml:space="preserve"><value>SalPDF {0} هو أحدث إصدار.</value></data>
+  <data name="UpdateAvailableNew" xml:space="preserve"><value>يتوفر إصدار جديد من SalPDF.</value></data>
+  <data name="UpdateAvailableNewAsk" xml:space="preserve"><value>يتوفر إصدار جديد من SalPDF. هل تريد التنزيل وإعادة التشغيل الآن؟</value></data>
+  <data name="AboutFullVersion" xml:space="preserve"><value>البنية {0}</value></data>
+  <data name="UpdateCheckFailed" xml:space="preserve"><value>تعذّر التحقق من التحديثات: {0}
+
+تحقق من الاتصال بالإنترنت وحاول مرة أخرى.</value></data>
+  <data name="HideRibbonTip" xml:space="preserve"><value>إخفاء الشريط</value></data>
+  <data name="ShowRibbonTip" xml:space="preserve"><value>إظهار الشريط</value></data>
+  <data name="ClearSearchTip" xml:space="preserve"><value>مسح البحث (Esc)</value></data>
+  <data name="StartSection" xml:space="preserve"><value>ابدأ</value></data>
+  <data name="StartDropHint" xml:space="preserve"><value>تلميح: اسحب ملفات PDF إلى هذه النافذة لفتحها، أو اضغط Ctrl+O.</value></data>
+  <data name="NoRecentMatch" xml:space="preserve"><value>لا يوجد مستند حديث يطابق البحث.</value></data>
+  <data name="PasswordPlaceholder" xml:space="preserve"><value>كلمة المرور</value></data>
+  <data name="ShowPasswordTip" xml:space="preserve"><value>إظهار كلمة المرور أو إخفاؤها</value></data>
+  <data name="StrengthWeak" xml:space="preserve"><value>ضعيفة</value></data>
+  <data name="StrengthFair" xml:space="preserve"><value>مقبولة</value></data>
+  <data name="StrengthStrong" xml:space="preserve"><value>قوية</value></data>
+  <data name="StrengthVeryStrong" xml:space="preserve"><value>قوية جدًا</value></data>
+  <data name="WatermarkLayoutLabel" xml:space="preserve"><value>التخطيط</value></data>
+  <data name="WatermarkTiled" xml:space="preserve"><value>التكرار على الصفحة كلها</value></data>
+  <data name="WatermarkTiledHint" xml:space="preserve"><value>الأكثر أمانًا: لا يمكن قص أي جزء أو تغطيته لإزالتها.</value></data>
+  <data name="WatermarkSingle" xml:space="preserve"><value>مرة واحدة، في</value></data>
+  <data name="WatermarkFlattenHint" xml:space="preserve"><value>موصى به: لا يمكن إزالتها بعد ذلك ككائن. ولن يعود بالإمكان تحديد نص الصفحة.</value></data>
+  <data name="AboutFeaturesTitle" xml:space="preserve"><value>الميزات الرئيسية</value></data>
+  <data name="AboutFeatures" xml:space="preserve"><value>قراءة ملفات PDF: علامات تبويب وصور مصغّرة وبحث وتكبير ووضع العرض التقديمي|تحرير النص، حتى في الصفحات الممسوحة ضوئيًا (OCR بالإندونيسية والإنجليزية)|تدوير الصفحات وحذفها ونقلها وتكرارها وإدراجها، مع التراجع والإعادة|دمج ملفات PDF وتقسيمها واستخراجها وضغطها|تحويل PDF إلى Word وPowerPoint وExcel وصور|إنشاء PDF من Word وPowerPoint وExcel والصور|الحماية بكلمة مرور AES-256 وعلامة مائية لا يمكن إزالتها|الطباعة والتحديث التلقائي</value></data>
+  <data name="AboutLicenses" xml:space="preserve"><value>التراخيص</value></data>
+  <data name="AboutLicensesTip" xml:space="preserve"><value>تراخيص المكتبات والخطوط التي يستخدمها SalPDF</value></data>
+  <data name="CompressPdf" xml:space="preserve"><value>ضغط PDF</value></data>
+  <data name="CompressTip" xml:space="preserve"><value>تصغير الملف: خفض دقة الصور وجودتها، وتقليص الخطوط، وإزالة البيانات الوصفية</value></data>
+  <data name="CompressTitle" xml:space="preserve"><value>ضغط PDF</value></data>
+  <data name="Compress" xml:space="preserve"><value>ضغط</value></data>
+  <data name="CompressCurrentSize" xml:space="preserve"><value>حجم الملف الحالي: {0}</value></data>
+  <data name="CompressLevelLabel" xml:space="preserve"><value>مستوى الضغط</value></data>
+  <data name="CompressLossless" xml:space="preserve"><value>بلا فقدان</value></data>
+  <data name="CompressLosslessHint" xml:space="preserve"><value>لا يتغير أي شيء مرئي: تُقلَّص الخطوط وتُدمج البيانات المكررة</value></data>
+  <data name="CompressHighQuality" xml:space="preserve"><value>جودة عالية</value></data>
+  <data name="CompressHighQualityHint" xml:space="preserve"><value>للطباعة: صور حتى 300 ppi، جودة JPEG 90</value></data>
+  <data name="CompressBalanced" xml:space="preserve"><value>متوازن (موصى به)</value></data>
+  <data name="CompressBalancedHint" xml:space="preserve"><value>للشاشات والمشاركة: صور حتى 150 ppi، جودة JPEG 75</value></data>
+  <data name="CompressSmallest" xml:space="preserve"><value>أصغر ملف</value></data>
+  <data name="CompressSmallestHint" xml:space="preserve"><value>للبريد الإلكتروني وحدود الرفع: صور حتى 96 ppi، جودة 50، إزالة البيانات الوصفية</value></data>
+  <data name="CompressCustom" xml:space="preserve"><value>مخصص</value></data>
+  <data name="CompressCustomHint" xml:space="preserve"><value>إعداداتك الخاصة أدناه</value></data>
+  <data name="CompressImagesLabel" xml:space="preserve"><value>الصور</value></data>
+  <data name="CompressResolution" xml:space="preserve"><value>تصغير الصور التي تتجاوز 1.5× هذه الدقة إلى</value></data>
+  <data name="CompressKeepResolution" xml:space="preserve"><value>الإبقاء على الدقة</value></data>
+  <data name="CompressReencode" xml:space="preserve"><value>إعادة ترميز الصور بصيغة JPEG بجودة</value></data>
+  <data name="CompressQualityHigh" xml:space="preserve"><value>الجودة {0:0} (عالية)</value></data>
+  <data name="CompressQualityMedium" xml:space="preserve"><value>الجودة {0:0} (متوسطة)</value></data>
+  <data name="CompressQualityLow" xml:space="preserve"><value>الجودة {0:0} (منخفضة)</value></data>
+  <data name="CompressLosslessToJpeg" xml:space="preserve"><value>تحويل الصور الشبيهة بـ PNG (لقطات الشاشة، المسح الضوئي) إلى JPEG أيضًا</value></data>
+  <data name="CompressOtherLabel" xml:space="preserve"><value>الخطوط والبيانات</value></data>
+  <data name="CompressSubsetFonts" xml:space="preserve"><value>الإبقاء في الخطوط المضمّنة على الأحرف التي يستخدمها المستند فقط</value></data>
+  <data name="CompressRemoveMetadata" xml:space="preserve"><value>إزالة البيانات الوصفية (العنوان، المؤلف، XMP) والصور المصغّرة للصفحات وبيانات التطبيقات الخاصة</value></data>
+  <data name="CompressNote" xml:space="preserve"><value>لا تُستبدل الصورة إلا إذا كانت الجديدة أصغر. لا يتغير الملف الأصلي ما لم تحفظ فوقه.</value></data>
+  <data name="CompressSuffix" xml:space="preserve"><value>مضغوط</value></data>
+  <data name="StatusCompressing" xml:space="preserve"><value>جارٍ الضغط…</value></data>
+  <data name="StatusCompressed" xml:space="preserve"><value>تم ضغط {0}: {1} → {2} (أصغر بنسبة {3:0} %).</value></data>
+  <data name="StatusCompressedNoGain" xml:space="preserve"><value>تمت كتابة {0} ({1})؛ تعذّر تصغير الملف بهذه الإعدادات.</value></data>
+  <data name="PdfDocumentType" xml:space="preserve"><value>مستند PDF</value></data>
+  <data name="ShortcutLabel" xml:space="preserve"><value>اختصار</value></data>
+  <data name="ExtractText" xml:space="preserve"><value>استخراج النص</value></data>
+  <data name="ExtractTextTip" xml:space="preserve"><value>حفظ النص كله مع مواضعه وجداوله وأزواج المفتاح–القيمة بصيغة JSON أو Markdown أو نص عادي، لأدوات الذكاء الاصطناعي والأتمتة</value></data>
+  <data name="ExtractTextAccept" xml:space="preserve"><value>استخراج</value></data>
+  <data name="ExtractFormatLabel" xml:space="preserve"><value>الصيغة</value></data>
+  <data name="ExtractFormatJson" xml:space="preserve"><value>JSON (كامل)</value></data>
+  <data name="ExtractFormatJsonHint" xml:space="preserve"><value>الصفحات والفقرات والكلمات مع مواضعها والجداول وأزواج المفتاح–القيمة (رقم الفاتورة، التاريخ، الإجمالي). للبرامج والأتمتة.</value></data>
+  <data name="ExtractFormatMarkdown" xml:space="preserve"><value>Markdown (للذكاء الاصطناعي)</value></data>
+  <data name="ExtractFormatMarkdownHint" xml:space="preserve"><value>نص بترتيب القراءة مع الجداول، وهو المُدخل المعتاد لأدوات الدردشة بالذكاء الاصطناعي.</value></data>
+  <data name="ExtractFormatText" xml:space="preserve"><value>نص عادي</value></data>
+  <data name="ExtractFormatTextHint" xml:space="preserve"><value>النص فقط؛ تُفصل الصفحات بفاصل صفحات.</value></data>
+  <data name="ExtractOcrLabel" xml:space="preserve"><value>الصفحات الممسوحة ضوئيًا</value></data>
+  <data name="ExtractOcrAuto" xml:space="preserve"><value>قراءة الصفحات التي بلا نص بـ OCR</value></data>
+  <data name="ExtractOcrAlways" xml:space="preserve"><value>قراءة كل الصفحات بـ OCR (عندما تكون طبقة النص خاطئة)</value></data>
+  <data name="ExtractOcrNever" xml:space="preserve"><value>بدون OCR</value></data>
+  <data name="ExtractOcrMissing" xml:space="preserve"><value>ملفات لغة OCR غير مثبّتة: ستبقى الصفحات الممسوحة ضوئيًا فارغة.</value></data>
+  <data name="ExtractCommandHint" xml:space="preserve"><value>الأتمتة: SalPDF extract-text file.pdf --format json --output result.json</value></data>
+  <data name="JsonFiles" xml:space="preserve"><value>ملفات JSON</value></data>
+  <data name="MarkdownFiles" xml:space="preserve"><value>ملفات Markdown</value></data>
+  <data name="TextFiles" xml:space="preserve"><value>ملفات نصية</value></data>
+  <data name="StatusExtractingText" xml:space="preserve"><value>جارٍ استخراج النص…</value></data>
+  <data name="StatusExtractedText" xml:space="preserve"><value>{0}: {1} صفحة، {2} قُرئت بـ OCR، {3} جدول، {4} زوج مفتاح–قيمة</value></data>
+  <data name="EnhanceScan" xml:space="preserve"><value>تحسين المسح الضوئي</value></data>
+  <data name="EnhanceScanTip" xml:space="preserve"><value>تنظيف الصفحات الممسوحة ضوئيًا للقراءة وOCR: ورق أبيض، بلا نقاط أو بقع لونية، ونص أوضح وأكثر استقامة</value></data>
+  <data name="EnhanceScanTitle" xml:space="preserve"><value>تحسين الصفحات الممسوحة ضوئيًا</value></data>
+  <data name="EnhanceScanAccept" xml:space="preserve"><value>تحسين</value></data>
+  <data name="EnhanceScanSuffix" xml:space="preserve"><value>محسّن</value></data>
+  <data name="EnhancePreviewCaption" xml:space="preserve"><value>معاينة الصفحة {0}</value></data>
+  <data name="EnhancePresetLabel" xml:space="preserve"><value>النتيجة</value></data>
+  <data name="EnhancePresetText" xml:space="preserve"><value>مستند نصي (أبيض وأسود)</value></data>
+  <data name="EnhancePresetTextHint" xml:space="preserve"><value>أوضح نص وأصغر ملف؛ الأفضل لـ OCR</value></data>
+  <data name="EnhancePresetGray" xml:space="preserve"><value>تدرج رمادي</value></data>
+  <data name="EnhancePresetGrayHint" xml:space="preserve"><value>يحافظ على الصور والتظليل؛ ويزيل البقع اللونية</value></data>
+  <data name="EnhancePresetColor" xml:space="preserve"><value>ملوّن</value></data>
+  <data name="EnhancePresetColorHint" xml:space="preserve"><value>يحافظ على الأختام والشعارات والتوقيعات بالألوان</value></data>
+  <data name="EnhancePresetCustom" xml:space="preserve"><value>مخصص</value></data>
+  <data name="EnhanceFiltersLabel" xml:space="preserve"><value>المرشحات</value></data>
+  <data name="EnhanceColorLabel" xml:space="preserve"><value>الألوان</value></data>
+  <data name="EnhanceModeBlackWhite" xml:space="preserve"><value>أبيض وأسود</value></data>
+  <data name="EnhanceModeGray" xml:space="preserve"><value>تدرج رمادي</value></data>
+  <data name="EnhanceModeColor" xml:space="preserve"><value>ملوّن</value></data>
+  <data name="EnhanceContrastLabel" xml:space="preserve"><value>التباين</value></data>
+  <data name="EnhanceContrastOff" xml:space="preserve"><value>دون تغيير</value></data>
+  <data name="EnhanceContrastNormal" xml:space="preserve"><value>عادي</value></data>
+  <data name="EnhanceContrastStrong" xml:space="preserve"><value>قوي (للنص الباهت)</value></data>
+  <data name="EnhanceCleanBackground" xml:space="preserve"><value>ورق أبيض (يزيل الاصفرار والظلال والتشويش اللوني)</value></data>
+  <data name="EnhanceDespeckle" xml:space="preserve"><value>إزالة الغبار والنقاط</value></data>
+  <data name="EnhanceSharpen" xml:space="preserve"><value>زيادة حدة النص</value></data>
+  <data name="EnhanceDeskew" xml:space="preserve"><value>تقويم الصفحات المائلة</value></data>
+  <data name="EnhanceResolutionLabel" xml:space="preserve"><value>الدقة</value></data>
+  <data name="EnhanceResolutionRecommended" xml:space="preserve"><value>300 dpi (الأفضل)</value></data>
+  <data name="EnhanceOpenWhenDone" xml:space="preserve"><value>فتح النتيجة عند الانتهاء</value></data>
+  <data name="EnhanceShowOriginal" xml:space="preserve"><value>الأصل</value></data>
+  <data name="EnhanceOcrHint" xml:space="preserve"><value>تُحفظ النتيجة كملف PDF جديد؛ ولا يتغير المستند المفتوح. بعد ذلك يقرؤها «تحرير النص» و«استخراج النص» بـ OCR.</value></data>
+  <data name="StatusEnhancingScan" xml:space="preserve"><value>جارٍ تحسين الصفحات الممسوحة ضوئيًا…</value></data>
+  <data name="StatusEnhancedScan" xml:space="preserve"><value>تم تحسين {0} صفحة: {1}</value></data>
+  <data name="AiAssistant" xml:space="preserve"><value>مساعد الذكاء الاصطناعي</value></data>
+  <data name="AiAssistantTip" xml:space="preserve"><value>اطرح أسئلة عن هذا المستند: ملخصات، أرقام الفواتير، الإجماليات، النقاط الرئيسية</value></data>
+  <data name="AiSettings" xml:space="preserve"><value>إعدادات الذكاء الاصطناعي</value></data>
+  <data name="AiSettingsTip" xml:space="preserve"><value>اختر مزوّد الذكاء الاصطناعي ومفتاح API الخاص بك والنموذج</value></data>
+  <data name="AiSettingsTitle" xml:space="preserve"><value>إعدادات مساعد الذكاء الاصطناعي</value></data>
+  <data name="AiSave" xml:space="preserve"><value>حفظ</value></data>
+  <data name="AiProviderLabel" xml:space="preserve"><value>المزوّد</value></data>
+  <data name="AiKeyLabel" xml:space="preserve"><value>مفتاح API</value></data>
+  <data name="AiKeyPlaceholder" xml:space="preserve"><value>الصق مفتاح API الخاص بك</value></data>
+  <data name="AiKeyOptional" xml:space="preserve"><value>مفتاح API (اختياري للخادم المحلي)</value></data>
+  <data name="AiGetKey" xml:space="preserve"><value>الحصول على مفتاح API</value></data>
+  <data name="AiBaseUrlLabel" xml:space="preserve"><value>عنوان الخادم</value></data>
+  <data name="AiBaseUrlHint" xml:space="preserve"><value>مثلًا http://localhost:11434/v1 (Ollama) أو http://localhost:1234/v1 (LM Studio): يبقى المستند على هذا الجهاز.</value></data>
+  <data name="AiVerify" xml:space="preserve"><value>تحقق</value></data>
+  <data name="AiVerifying" xml:space="preserve"><value>جارٍ التحقق من المفتاح…</value></data>
+  <data name="AiVerified" xml:space="preserve"><value>المفتاح صالح: {0} نموذج متاح.</value></data>
+  <data name="AiVerifyFirst" xml:space="preserve"><value>تحقق من المفتاح واختر نموذجًا.</value></data>
+  <data name="AiNoModels" xml:space="preserve"><value>المفتاح صالح، لكن لا يوجد نموذج دردشة متاح له.</value></data>
+  <data name="AiKeyMissing" xml:space="preserve"><value>أدخل مفتاح API أولًا.</value></data>
+  <data name="AiModelLabel" xml:space="preserve"><value>النموذج</value></data>
+  <data name="AiActive" xml:space="preserve"><value>تشغيل المساعد</value></data>
+  <data name="AiForgetKey" xml:space="preserve"><value>إزالة المفتاح المحفوظ</value></data>
+  <data name="AiKeyStoredByOs" xml:space="preserve"><value>يشفّر نظام التشغيل المفتاح ولا يُعرض إلا مخفيًا. ولا يُرسل إلا إلى المزوّد الذي تختاره.</value></data>
+  <data name="AiKeySessionOnly" xml:space="preserve"><value>لا يحتوي هذا النظام على مخزن آمن للمفاتيح: يُحتفظ بالمفتاح حتى يُغلق SalPDF ولا يُكتب على القرص أبدًا.</value></data>
+  <data name="AiPrivacy" xml:space="preserve"><value>دون اتصال افتراضيًا. فقط عندما تطرح سؤالًا يُرسل سؤالك ونص المستند إلى المزوّد المختار بمفتاحك الخاص؛ ولا يوجد خادم لـ SalPDF في المنتصف.</value></data>
+  <data name="AiSavedOn" xml:space="preserve"><value>مساعد الذكاء الاصطناعي جاهز.</value></data>
+  <data name="AiSavedOff" xml:space="preserve"><value>حُفظت إعدادات الذكاء الاصطناعي؛ المساعد متوقف.</value></data>
+  <data name="AiSavedSessionOnly" xml:space="preserve"><value>حُفظت إعدادات الذكاء الاصطناعي؛ يُحتفظ بالمفتاح لهذه الجلسة فقط (لا يوجد مخزن آمن للمفاتيح).</value></data>
+  <data name="AiNotConfigured" xml:space="preserve"><value>مساعد الذكاء الاصطناعي غير مُعدّ. افتح إعدادات الذكاء الاصطناعي لاختيار مزوّد وإدخال مفتاح API.</value></data>
+  <data name="AiConsent" xml:space="preserve"><value>للإجابة، يرسل SalPDF سؤالك ونص هذا المستند إلى {0} ({1}) باستخدام مفتاح API الخاص بك. تنطبق شروط المزوّد على هذه البيانات. هل تريد المتابعة؟</value></data>
+  <data name="AiConsentAccept" xml:space="preserve"><value>موافق وإرسال</value></data>
+  <data name="AiConsentDecline" xml:space="preserve"><value>ليس الآن</value></data>
+  <data name="AiInputPlaceholder" xml:space="preserve"><value>اسأل عن هذا المستند…</value></data>
+  <data name="AiSend" xml:space="preserve"><value>إرسال</value></data>
+  <data name="AiStop" xml:space="preserve"><value>إيقاف</value></data>
+  <data name="AiClear" xml:space="preserve"><value>محادثة جديدة</value></data>
+  <data name="AiCopy" xml:space="preserve"><value>نسخ</value></data>
+  <data name="AiClose" xml:space="preserve"><value>إغلاق</value></data>
+  <data name="AiEmptyTitle" xml:space="preserve"><value>اسأل أي شيء عن هذا المستند</value></data>
+  <data name="AiEmptyHint" xml:space="preserve"><value>تأتي الإجابات من نص المستند مع أرقام الصفحات. تُقرأ الصفحات الممسوحة ضوئيًا بـ OCR.</value></data>
+  <data name="AiSuggestSummary" xml:space="preserve"><value>لخّص هذا المستند</value></data>
+  <data name="AiSuggestInvoice" xml:space="preserve"><value>ما رقم الفاتورة وتاريخها وإجماليها؟</value></data>
+  <data name="AiSuggestKeyPoints" xml:space="preserve"><value>اذكر النقاط الرئيسية والمواعيد النهائية</value></data>
+  <data name="AiReadingDocument" xml:space="preserve"><value>جارٍ قراءة المستند…</value></data>
+  <data name="AiThinking" xml:space="preserve"><value>جارٍ كتابة الإجابة…</value></data>
+  <data name="AiStopped" xml:space="preserve"><value>تم الإيقاف.</value></data>
+  <data name="AiDocumentTruncated" xml:space="preserve"><value>المستند طويل: تُرسل إلى المساعد الصفحات 1–{0} فقط من أصل {1}.</value></data>
+  <data name="AiErrorInvalidKey" xml:space="preserve"><value>رفض {0} مفتاح API. تحقق من أنه صحيح وما زال فعّالًا (إعدادات الذكاء الاصطناعي).</value></data>
+  <data name="AiErrorQuota" xml:space="preserve"><value>نفدت الحصة أو الرصيد لهذا المفتاح لدى {0}. راجع الفوترة في حسابك على {0}.</value></data>
+  <data name="AiErrorRateLimited" xml:space="preserve"><value>يحدّ {0} من الطلبات حاليًا. انتظر قليلًا ثم حاول مرة أخرى.</value></data>
+  <data name="AiErrorModel" xml:space="preserve"><value>النموذج غير متاح لهذا المفتاح لدى {0}. اختر نموذجًا آخر في إعدادات الذكاء الاصطناعي.</value></data>
+  <data name="AiErrorNetwork" xml:space="preserve"><value>تعذّر الوصول إلى {0}. تحقق من الاتصال بالإنترنت أو الوكيل.</value></data>
+  <data name="AiErrorTimeout" xml:space="preserve"><value>لم يُجب {0} في الوقت المحدد. حاول مرة أخرى بعد قليل.</value></data>
+  <data name="AiErrorRefused" xml:space="preserve"><value>رفض {0} الإجابة عن هذا الطلب.</value></data>
+  <data name="AiErrorBadRequest" xml:space="preserve"><value>رفض {0} الطلب (قد يكون المستند أطول من اللازم لهذا النموذج).</value></data>
+  <data name="AiErrorProvider" xml:space="preserve"><value>أبلغ {0} عن خطأ. حاول مرة أخرى بعد قليل.</value></data>
+  <data name="RestrictCopyPrint" xml:space="preserve"><value>تقييد النسخ والطباعة</value></data>
+  <data name="RestrictCopyPrintTip" xml:space="preserve"><value>منع نسخ النص والطباعة؛ ويظل بإمكان أي شخص فتح ملف PDF</value></data>
+  <data name="RemoveRestriction" xml:space="preserve"><value>إزالة القيود</value></data>
+  <data name="RestrictTitle" xml:space="preserve"><value>تقييد النسخ والطباعة</value></data>
+  <data name="RestrictExplanation" xml:space="preserve"><value>يظل بإمكان أي شخص فتح ملف PDF هذا، لكن تطبيقات PDF (Acrobat ومتصفحات الويب وSalPDF) لن تسمح بنسخ محتواه أو طباعته. لا يرفع ذلك إلا كلمة مرور الأذونات، فاحفظها جيدًا. {0} أحرف على الأقل.</value></data>
+  <data name="ForbidCopy" xml:space="preserve"><value>منع نسخ النص والمحتوى</value></data>
+  <data name="ForbidPrint" xml:space="preserve"><value>منع الطباعة</value></data>
+  <data name="PermissionsPassword" xml:space="preserve"><value>كلمة مرور الأذونات</value></data>
+  <data name="RestrictChooseOne" xml:space="preserve"><value>اختر شيئًا واحدًا على الأقل لمنعه.</value></data>
+  <data name="StatusRestrictPending" xml:space="preserve"><value>تُطبَّق قيود النسخ والطباعة عند الحفظ.</value></data>
+  <data name="StatusRestrictRemovedPending" xml:space="preserve"><value>تُزال القيود عند الحفظ.</value></data>
+  <data name="StatusUnlocked" xml:space="preserve"><value>رُفعت القيود بكلمة مرور الأذونات.</value></data>
+  <data name="PermissionsPasswordPrompt" xml:space="preserve"><value>أدخل كلمة مرور الأذونات لملف PDF هذا لرفع قيود النسخ والطباعة.</value></data>
+  <data name="PermissionsPasswordWrong" xml:space="preserve"><value>هذه ليست كلمة مرور الأذونات لملف PDF هذا. حاول مرة أخرى.</value></data>
+  <data name="CopyForbidden" xml:space="preserve"><value>لا يسمح مالك ملف PDF هذا بنسخ محتواه (النسخ أو التحويل أو الاستخراج أو الإرسال إلى مساعد الذكاء الاصطناعي). حماية ← إزالة القيود يرفع ذلك بكلمة مرور الأذونات.</value></data>
+  <data name="PrintForbidden" xml:space="preserve"><value>لا يسمح مالك ملف PDF هذا بطباعته. حماية ← إزالة القيود يرفع ذلك بكلمة مرور الأذونات.</value></data>
+  <data name="NoticeNoCopyNoPrint" xml:space="preserve"><value>ملف PDF محمي: النسخ والطباعة غير مسموحين.</value></data>
+  <data name="NoticeNoCopy" xml:space="preserve"><value>ملف PDF محمي: النسخ غير مسموح.</value></data>
+  <data name="NoticeNoPrint" xml:space="preserve"><value>ملف PDF محمي: الطباعة غير مسموحة.</value></data>
+  <data name="LaserPointer" xml:space="preserve"><value>مؤشر ليزر</value></data>
+  <data name="ArrowPointer" xml:space="preserve"><value>سهم</value></data>
+  <data name="EndShow" xml:space="preserve"><value>إنهاء العرض</value></data>
+  <data name="DropToOpen" xml:space="preserve"><value>أفلت ملفات PDF هنا لفتحها</value></data>
+  <data name="ReportProblem" xml:space="preserve"><value>الإبلاغ عن مشكلة…</value></data>
+  <data name="ReportTitle" xml:space="preserve"><value>إرسال تقرير خطأ</value></data>
+  <data name="ReportCreate" xml:space="preserve"><value>إنشاء التقرير والبريد</value></data>
+  <data name="ReportExplanation" xml:space="preserve"><value>يساعد التقرير في إصلاح المشكلة. يحتوي على إصدار SalPDF ومعلومات النظام وسجل الأيام الأخيرة، دون أسماء ملفات أو مجلدات أو اسم المستخدم، ودون أي محتوى من المستندات إطلاقًا. راجعه أدناه وأزل ما لا تريد مشاركته. يحفظه SalPDF كملف zip ويفتح برنامج البريد برسالة إلى {0}: أرفق ملف zip وأرسله. لا يُرسل شيء دون تدخلك.</value></data>
+  <data name="ReportExplanationCrash" xml:space="preserve"><value>أُغلق SalPDF في المرة السابقة بسبب خطأ. يمكنك إرسال تقرير للمساعدة في إصلاحه: يحتوي على إصدار SalPDF ومعلومات النظام وسجل الأيام الأخيرة، دون أسماء ملفات أو مجلدات أو اسم المستخدم، ودون أي محتوى من المستندات إطلاقًا. راجعه أدناه وأزل ما لا تريد مشاركته. يحفظه SalPDF كملف zip ويفتح برنامج البريد برسالة إلى {0}: أرفق ملف zip وأرسله. لا يُرسل شيء دون تدخلك.</value></data>
+  <data name="ReportWhatHappened" xml:space="preserve"><value>ماذا حدث؟ (اختياري)</value></data>
+  <data name="ReportWhatHappenedPlaceholder" xml:space="preserve"><value>مثلًا: نقرت على «إلى Word» فأُغلق SalPDF.</value></data>
+  <data name="ReportPreview" xml:space="preserve"><value>التقرير (يمكنك تعديله)</value></data>
+  <data name="ReportAgree" xml:space="preserve"><value>أوافق على إرسال هذا التقرير إلى مطوّر SalPDF عبر البريد الإلكتروني.</value></data>
+  <data name="ReportSaved" xml:space="preserve"><value>حُفظ التقرير باسم {0}. أرفق هذا الملف بالبريد إلى {1} وأرسله. إذا لم يُفتح أي برنامج بريد، فأرسل الملف إلى {1} من بريدك على الويب.</value></data>
+  <data name="ReportFailed" xml:space="preserve"><value>تعذّر حفظ التقرير: {0}</value></data>
+  <data name="ExcelDataTables" xml:space="preserve"><value>جدول: قيمة واحدة لكل خلية، ورقة عمل لكل صفحة</value></data>
+  <data name="WordLayout" xml:space="preserve"><value>التخطيط</value></data>
+  <data name="WordFlowing" xml:space="preserve"><value>فقرات متدفقة بترتيب القراءة، سهلة التحرير</value></data>
+  <data name="WordExact" xml:space="preserve"><value>تخطيط مطابق، كل سطر في مكانه على الصفحة</value></data>
+  <data name="RibbonToggle" xml:space="preserve"><value>إظهار/إخفاء</value></data>
+  <data name="LanguageTip" xml:space="preserve"><value>لغة القوائم</value></data>
+  <data name="AreaTool" xml:space="preserve"><value>تحديد منطقة</value></data>
+  <data name="AreaToolTip" xml:space="preserve"><value>حدّد جزءًا من صفحة لنسخه أو قصه أو مسحه أو نقله، كما في محرر الصور</value></data>
+  <data name="AreaHint" xml:space="preserve"><value>اسحب فوق الصفحة لتحديد منطقة.</value></data>
+  <data name="AreaSelectedHint" xml:space="preserve"><value>Ctrl+C للنسخ، Ctrl+X للقص، Delete للمسح، Ctrl+V للصق داخل المنطقة؛ اسحب داخلها لنقل محتواها.</value></data>
+  <data name="AreaPlaceHint" xml:space="preserve"><value>اسحب القطعة إلى مكانها واسحب زاويتها لتغيير حجمها. Enter للتطبيق، Esc للإلغاء.</value></data>
+  <data name="AreaCopyTip" xml:space="preserve"><value>نسخ المنطقة (Ctrl+C)</value></data>
+  <data name="AreaCutTip" xml:space="preserve"><value>قص المنطقة: نسخها ثم مسحها (Ctrl+X)</value></data>
+  <data name="AreaEraseTip" xml:space="preserve"><value>مسح المنطقة باللون المحيط بها (Delete)</value></data>
+  <data name="AreaPasteTip" xml:space="preserve"><value>لصق القطعة المنسوخة داخل المنطقة (Ctrl+V)</value></data>
+  <data name="AreaApply" xml:space="preserve"><value>تطبيق</value></data>
+  <data name="AreaApplyTip" xml:space="preserve"><value>وضع القطعة على الصفحة (Enter)</value></data>
+  <data name="AreaCancelTip" xml:space="preserve"><value>إلغاء (Esc)</value></data>
+  <data name="AreaNothingToPaste" xml:space="preserve"><value>انسخ منطقة أولًا: تحديد منطقة، ثم اسحب فوق الصفحة، ثم Ctrl+C.</value></data>
+  <data name="AreaRotatedPage" xml:space="preserve"><value>أعد الصفحة إلى اتجاهها الأصلي لتحرير منطقة منها.</value></data>
+  <data name="StatusAreaCopied" xml:space="preserve"><value>نُسخت المنطقة. الصقها بـ Ctrl+V.</value></data>
+  <data name="StatusAreaErased" xml:space="preserve"><value>مُسحت المنطقة.</value></data>
+  <data name="StatusAreaPasted" xml:space="preserve"><value>لُصقت القطعة.</value></data>
+  <data name="StatusAreaMoved" xml:space="preserve"><value>نُقلت القطعة.</value></data>
+</root>

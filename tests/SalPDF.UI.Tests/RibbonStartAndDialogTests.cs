@@ -211,6 +211,13 @@ public sealed class RibbonStartAndDialogTests
     [AvaloniaTheory]
     [InlineData("en")]
     [InlineData("id")]
+    [InlineData("zh-Hans")]
+    [InlineData("ja")]
+    [InlineData("es")]
+    [InlineData("ru")]
+    [InlineData("ar")]
+    [InlineData("hi")]
+    [InlineData("th")]
     public void DialogButtons_ShowTheirWholeLabel_InEachLanguage(string language)
     {
         var before = Strings.Culture;

@@ -1,0 +1,523 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 Leo R Widodo
+     SPDX-License-Identifier: AGPL-3.0-or-later -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppTitle" xml:space="preserve"><value>SalPDF</value></data>
+  <data name="Open" xml:space="preserve"><value>Открыть…</value></data>
+  <data name="OpenDialogTitle" xml:space="preserve"><value>Открыть документ PDF</value></data>
+  <data name="PdfDocuments" xml:space="preserve"><value>Документы PDF</value></data>
+  <data name="PreviousPage" xml:space="preserve"><value>Предыдущая страница</value></data>
+  <data name="NextPage" xml:space="preserve"><value>Следующая страница</value></data>
+  <data name="ZoomIn" xml:space="preserve"><value>Увеличить</value></data>
+  <data name="ZoomOut" xml:space="preserve"><value>Уменьшить</value></data>
+  <data name="ActualSize" xml:space="preserve"><value>Реальный размер (100 %)</value></data>
+  <data name="PageOf" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="CheckForUpdates" xml:space="preserve"><value>Проверить обновления</value></data>
+  <data name="About" xml:space="preserve"><value>О программе</value></data>
+  <data name="Close" xml:space="preserve"><value>Закрыть</value></data>
+  <data name="EmptyHint" xml:space="preserve"><value>Откройте PDF, чтобы начать (Ctrl+O).</value></data>
+  <data name="Unlock" xml:space="preserve"><value>Открыть</value></data>
+  <data name="Cancelling" xml:space="preserve"><value>Отмена…</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Отмена</value></data>
+  <data name="StatusOpening" xml:space="preserve"><value>Открытие {0}…</value></data>
+  <data name="StatusPages" xml:space="preserve"><value>Страниц: {0}</value></data>
+  <data name="ErrorOpen" xml:space="preserve"><value>Не удаётся открыть файл: {0}</value></data>
+  <data name="ErrorRender" xml:space="preserve"><value>Не удаётся показать страницу: {0}</value></data>
+  <data name="EngineMissing" xml:space="preserve"><value>PDF-движок (salpdf_mupdf) недоступен в этой сборке.</value></data>
+  <data name="UpdateChecking" xml:space="preserve"><value>Проверка обновлений…</value></data>
+  <data name="UpdateNotInstalled" xml:space="preserve"><value>Обновления работают только в установленном приложении.</value></data>
+  <data name="UpdateUpToDate" xml:space="preserve"><value>У вас последняя версия SalPDF.</value></data>
+  <data name="UpdateAvailable" xml:space="preserve"><value>Доступна версия {0}.</value></data>
+  <data name="UpdateInstall" xml:space="preserve"><value>Обновить и перезапустить</value></data>
+  <data name="UpdateDownloading" xml:space="preserve"><value>Загрузка обновления… {0} %</value></data>
+  <data name="UpdateFailed" xml:space="preserve"><value>Не удалось обновить: {0}</value></data>
+  <data name="AboutVersion" xml:space="preserve"><value>SalPDF {0}</value></data>
+  <data name="AboutLicense" xml:space="preserve"><value>Свободное программное обеспечение с открытым исходным кодом по лицензии GNU Affero General Public License v3.0 или более поздней. Предоставляется БЕЗ КАКИХ-ЛИБО ГАРАНТИЙ.</value></data>
+  <data name="AboutCopyright" xml:space="preserve"><value>Copyright (C) 2026 Leo R Widodo</value></data>
+  <data name="AboutThirdParty" xml:space="preserve"><value>Использует MuPDF (AGPL-3.0, Artifex Software), Avalonia UI (MIT), Velopack (MIT) и шрифт Inter (OFL-1.1). См. THIRD-PARTY-NOTICES.md.</value></data>
+  <data name="AboutSource" xml:space="preserve"><value>Исходный код</value></data>
+  <data name="AboutPrivacy" xml:space="preserve"><value>SalPDF работает без интернета. Он никуда ничего не отправляет; сеть используется только при проверке обновлений.</value></data>
+  <data name="MenuFile" xml:space="preserve"><value>_Файл</value></data>
+  <data name="MenuHelp" xml:space="preserve"><value>_Справка</value></data>
+  <data name="RecentDocuments" xml:space="preserve"><value>Недавние документы</value></data>
+  <data name="Save" xml:space="preserve"><value>Сохранить</value></data>
+  <data name="SaveAs" xml:space="preserve"><value>Сохранить как…</value></data>
+  <data name="SaveTip" xml:space="preserve"><value>Сохранить документ</value></data>
+  <data name="PrintMenu" xml:space="preserve"><value>Печать…</value></data>
+  <data name="Print" xml:space="preserve"><value>Печать</value></data>
+  <data name="PrintTip" xml:space="preserve"><value>Напечатать документ</value></data>
+  <data name="CloseDocument" xml:space="preserve"><value>Закрыть документ</value></data>
+  <data name="NewWindow" xml:space="preserve"><value>Новое окно</value></data>
+  <data name="Exit" xml:space="preserve"><value>Выход</value></data>
+  <data name="TabHome" xml:space="preserve"><value>Главная</value></data>
+  <data name="TabPages" xml:space="preserve"><value>Страницы</value></data>
+  <data name="TabConvert" xml:space="preserve"><value>Преобразовать</value></data>
+  <data name="TabProtect" xml:space="preserve"><value>Защита</value></data>
+  <data name="TabView" xml:space="preserve"><value>Вид</value></data>
+  <data name="OpenPdf" xml:space="preserve"><value>Открыть</value></data>
+  <data name="OpenTip" xml:space="preserve"><value>Открыть документы PDF</value></data>
+  <data name="Undo" xml:space="preserve"><value>Отменить</value></data>
+  <data name="UndoTip" xml:space="preserve"><value>Отменить последнее изменение страниц</value></data>
+  <data name="Redo" xml:space="preserve"><value>Повторить</value></data>
+  <data name="RedoTip" xml:space="preserve"><value>Повторить</value></data>
+  <data name="SelectText" xml:space="preserve"><value>Выделить текст</value></data>
+  <data name="Hand" xml:space="preserve"><value>Рука</value></data>
+  <data name="HandTip" xml:space="preserve"><value>Перетаскивайте, чтобы прокручивать страницу</value></data>
+  <data name="CopyText" xml:space="preserve"><value>Копировать текст</value></data>
+  <data name="StatusTextCopied" xml:space="preserve"><value>Скопировано символов: {0}.</value></data>
+  <data name="CopyFailed" xml:space="preserve"><value>Не удалось скопировать текст: буфер обмена занят другой программой. Попробуйте ещё раз.</value></data>
+  <data name="SelectAllText" xml:space="preserve"><value>Выделить весь текст на странице</value></data>
+  <data name="SearchPlaceholder" xml:space="preserve"><value>Поиск текста</value></data>
+  <data name="SearchTip" xml:space="preserve"><value>Поиск в документе; Enter — следующее совпадение</value></data>
+  <data name="FindPrevious" xml:space="preserve"><value>Предыдущее совпадение</value></data>
+  <data name="FindNext" xml:space="preserve"><value>Следующее совпадение</value></data>
+  <data name="Searching" xml:space="preserve"><value>Поиск…</value></data>
+  <data name="SearchHitOf" xml:space="preserve"><value>Совпадение {0} из {1}</value></data>
+  <data name="SearchHits" xml:space="preserve"><value>Совпадений: {0} на {1} стр.</value></data>
+  <data name="SearchResultPage" xml:space="preserve"><value>Страница {0}</value></data>
+  <data name="SearchResultCount" xml:space="preserve"><value>{0} ×</value></data>
+  <data name="PanelPages" xml:space="preserve"><value>Страницы</value></data>
+  <data name="PanelSearch" xml:space="preserve"><value>Поиск</value></data>
+  <data name="ClosePanel" xml:space="preserve"><value>Закрыть панель</value></data>
+  <data name="SearchButton" xml:space="preserve"><value>Найти</value></data>
+  <data name="InsertPdfTip" xml:space="preserve"><value>Вставить страницы из другого PDF</value></data>
+  <data name="SearchNoHits" xml:space="preserve"><value>Текст не найден.</value></data>
+  <data name="RotateLeft" xml:space="preserve"><value>Повернуть влево</value></data>
+  <data name="RotateLeftTip" xml:space="preserve"><value>Повернуть выбранные страницы на 90° против часовой стрелки</value></data>
+  <data name="RotateRight" xml:space="preserve"><value>Повернуть вправо</value></data>
+  <data name="RotateRightTip" xml:space="preserve"><value>Повернуть выбранные страницы на 90° по часовой стрелке</value></data>
+  <data name="DeletePage" xml:space="preserve"><value>Удалить страницу</value></data>
+  <data name="MoveUp" xml:space="preserve"><value>Вверх</value></data>
+  <data name="MoveDown" xml:space="preserve"><value>Вниз</value></data>
+  <data name="DuplicatePage" xml:space="preserve"><value>Дублировать страницу</value></data>
+  <data name="InsertPdf" xml:space="preserve"><value>Вставить PDF</value></data>
+  <data name="SplitPdf" xml:space="preserve"><value>Разделить PDF</value></data>
+  <data name="Extract" xml:space="preserve"><value>Извлечь</value></data>
+  <data name="CombineFiles" xml:space="preserve"><value>Объединить файлы</value></data>
+  <data name="CombineTip" xml:space="preserve"><value>Объединить несколько PDF-файлов в один</value></data>
+  <data name="PasswordSecurity" xml:space="preserve"><value>Защита паролем</value></data>
+  <data name="PasswordSecurityTip" xml:space="preserve"><value>Защитить документ паролем (AES-256)</value></data>
+  <data name="PasswordSecurityExplanation" xml:space="preserve"><value>Документ шифруется по AES-256 (PDF 2.0, самый надёжный стандарт PDF). Чтобы открыть его, понадобится этот пароль. Используйте не менее {0} символов; длинную фразу легко запомнить и трудно угадать. Забытый пароль восстановить невозможно.</value></data>
+  <data name="RemovePassword" xml:space="preserve"><value>Снять пароль</value></data>
+  <data name="AddWatermark" xml:space="preserve"><value>Добавить водяной знак</value></data>
+  <data name="WatermarkTip" xml:space="preserve"><value>Добавить на страницы текстовый водяной знак</value></data>
+  <data name="RemoveWatermark" xml:space="preserve"><value>Удалить водяной знак</value></data>
+  <data name="FitWidth" xml:space="preserve"><value>По ширине</value></data>
+  <data name="FitPage" xml:space="preserve"><value>Страница целиком</value></data>
+  <data name="Thumbnails" xml:space="preserve"><value>Миниатюры</value></data>
+  <data name="SmallerThumbnails" xml:space="preserve"><value>Миниатюры меньше</value></data>
+  <data name="LargerThumbnails" xml:space="preserve"><value>Миниатюры больше</value></data>
+  <data name="Presentation" xml:space="preserve"><value>Презентация</value></data>
+  <data name="PresentationTip" xml:space="preserve"><value>Показать страницы на весь экран; Esc — выход</value></data>
+  <data name="GoToPageTip" xml:space="preserve"><value>Введите номер страницы и нажмите Enter</value></data>
+  <data name="WelcomeTitle" xml:space="preserve"><value>Добро пожаловать в SalPDF</value></data>
+  <data name="WelcomeSubtitle" xml:space="preserve"><value>Откройте PDF, перетащите файлы сюда или выберите недавний документ.</value></data>
+  <data name="SortByName" xml:space="preserve"><value>Сортировать по имени</value></data>
+  <data name="SearchRecent" xml:space="preserve"><value>Поиск в недавних документах</value></data>
+  <data name="RemoveFromList" xml:space="preserve"><value>Убрать из списка</value></data>
+  <data name="Ok" xml:space="preserve"><value>ОК</value></data>
+  <data name="DontSave" xml:space="preserve"><value>Не сохранять</value></data>
+  <data name="AskSaveChanges" xml:space="preserve"><value>Сохранить изменения в «{0}»?</value></data>
+  <data name="ChooseFiles" xml:space="preserve"><value>Выберите файлы</value></data>
+  <data name="ChooseFolder" xml:space="preserve"><value>Выберите папку</value></data>
+  <data name="ImageFiles" xml:space="preserve"><value>Изображения</value></data>
+  <data name="WordFiles" xml:space="preserve"><value>Документы Word</value></data>
+  <data name="PowerPointFiles" xml:space="preserve"><value>Презентации PowerPoint</value></data>
+  <data name="ExcelFiles" xml:space="preserve"><value>Книги Excel</value></data>
+  <data name="PngFiles" xml:space="preserve"><value>Изображения PNG</value></data>
+  <data name="OperationFailed" xml:space="preserve"><value>Операция не выполнена: {0}</value></data>
+  <data name="NotAPdf" xml:space="preserve"><value>«{0}» не является файлом PDF.</value></data>
+  <data name="FileNotFound" xml:space="preserve"><value>Файл не найден: {0}</value></data>
+  <data name="PasswordTitle" xml:space="preserve"><value>Пароль</value></data>
+  <data name="PasswordPromptFile" xml:space="preserve"><value>«{0}» защищён. Введите пароль:</value></data>
+  <data name="PasswordWrongFile" xml:space="preserve"><value>Неверный пароль для «{0}». Попробуйте ещё раз:</value></data>
+  <data name="NewPassword" xml:space="preserve"><value>Новый пароль</value></data>
+  <data name="ConfirmPassword" xml:space="preserve"><value>Подтвердите пароль</value></data>
+  <data name="PasswordMismatch" xml:space="preserve"><value>Пароли не совпадают.</value></data>
+  <data name="PasswordTooShort" xml:space="preserve"><value>Пароль должен содержать не менее {0} символов.</value></data>
+  <data name="PasswordTooLong" xml:space="preserve"><value>Пароль слишком длинный.</value></data>
+  <data name="PasswordInvalid" xml:space="preserve"><value>Пароль содержит недопустимые символы.</value></data>
+  <data name="Pages" xml:space="preserve"><value>Страницы</value></data>
+  <data name="AllPages" xml:space="preserve"><value>Все страницы</value></data>
+  <data name="CurrentPage" xml:space="preserve"><value>Текущая страница</value></data>
+  <data name="PageRange" xml:space="preserve"><value>Страницы (например, 1-3, 5):</value></data>
+  <data name="RangeInvalid" xml:space="preserve"><value>Введите номера или диапазоны страниц, например 1-3, 5.</value></data>
+  <data name="WatermarkText" xml:space="preserve"><value>Текст</value></data>
+  <data name="WatermarkDefaultText" xml:space="preserve"><value>КОНФИДЕНЦИАЛЬНО</value></data>
+  <data name="WatermarkTextRequired" xml:space="preserve"><value>Введите текст водяного знака.</value></data>
+  <data name="WatermarkFlatten" xml:space="preserve"><value>Впечатать водяной знак в изображение страницы</value></data>
+  <data name="FontSize" xml:space="preserve"><value>Размер шрифта</value></data>
+  <data name="Color" xml:space="preserve"><value>Цвет</value></data>
+  <data name="ColorGrey" xml:space="preserve"><value>Серый</value></data>
+  <data name="ColorRed" xml:space="preserve"><value>Красный</value></data>
+  <data name="ColorBlue" xml:space="preserve"><value>Синий</value></data>
+  <data name="ColorBlack" xml:space="preserve"><value>Чёрный</value></data>
+  <data name="Opacity" xml:space="preserve"><value>Непрозрачность (%)</value></data>
+  <data name="RotationDegrees" xml:space="preserve"><value>Поворот (градусы)</value></data>
+  <data name="Position" xml:space="preserve"><value>Положение</value></data>
+  <data name="PositionCenter" xml:space="preserve"><value>По центру</value></data>
+  <data name="PositionTopLeft" xml:space="preserve"><value>Вверху слева</value></data>
+  <data name="PositionTopRight" xml:space="preserve"><value>Вверху справа</value></data>
+  <data name="PositionBottomLeft" xml:space="preserve"><value>Внизу слева</value></data>
+  <data name="PositionBottomRight" xml:space="preserve"><value>Внизу справа</value></data>
+  <data name="MergeTitle" xml:space="preserve"><value>Объединить файлы</value></data>
+  <data name="Merge" xml:space="preserve"><value>Объединить</value></data>
+  <data name="MergeExplanation" xml:space="preserve"><value>Файлы объединяются в этом порядке.</value></data>
+  <data name="MergeNeedsTwo" xml:space="preserve"><value>Добавьте не менее двух файлов.</value></data>
+  <data name="MergedFileName" xml:space="preserve"><value>Объединённый</value></data>
+  <data name="AddFiles" xml:space="preserve"><value>Добавить файлы…</value></data>
+  <data name="Remove" xml:space="preserve"><value>Убрать</value></data>
+  <data name="SplitTitle" xml:space="preserve"><value>Разделить PDF</value></data>
+  <data name="Split" xml:space="preserve"><value>Разделить</value></data>
+  <data name="SplitEveryPage" xml:space="preserve"><value>Один файл на страницу</value></data>
+  <data name="SplitByRanges" xml:space="preserve"><value>По диапазонам страниц</value></data>
+  <data name="SplitExplanation" xml:space="preserve"><value>Каждый диапазон становится отдельным файлом. Разделяйте диапазоны запятыми, например 1-3, 4-6, 7</value></data>
+  <data name="InsertTitle" xml:space="preserve"><value>Вставить PDF</value></data>
+  <data name="Insert" xml:space="preserve"><value>Вставить</value></data>
+  <data name="InsertChooseFile" xml:space="preserve"><value>Выберите PDF-файл для вставки.</value></data>
+  <data name="InsertWhere" xml:space="preserve"><value>Вставить</value></data>
+  <data name="InsertBefore" xml:space="preserve"><value>Перед текущей страницей</value></data>
+  <data name="InsertAfter" xml:space="preserve"><value>После текущей страницы</value></data>
+  <data name="InsertAtEnd" xml:space="preserve"><value>В конец</value></data>
+  <data name="Browse" xml:space="preserve"><value>Обзор…</value></data>
+  <data name="ExtractTitle" xml:space="preserve"><value>Извлечь страницы</value></data>
+  <data name="ExtractSuffix" xml:space="preserve"><value>страницы</value></data>
+  <data name="Printer" xml:space="preserve"><value>Принтер</value></data>
+  <data name="Copies" xml:space="preserve"><value>Копии</value></data>
+  <data name="FitToPaper" xml:space="preserve"><value>По размеру бумаги</value></data>
+  <data name="PrintNoPrinter" xml:space="preserve"><value>Не установлено ни одного принтера.</value></data>
+  <data name="PrintNotSupported" xml:space="preserve"><value>Печать в этой системе недоступна.</value></data>
+  <data name="PrintFailed" xml:space="preserve"><value>Не удалось напечатать: {0}</value></data>
+  <data name="CannotDeleteAll" xml:space="preserve"><value>В документе должна остаться хотя бы одна страница.</value></data>
+  <data name="ConfirmDeletePages" xml:space="preserve"><value>Удалить страниц: {0}?</value></data>
+  <data name="StatusInserting" xml:space="preserve"><value>Вставка страниц…</value></data>
+  <data name="StatusInserted" xml:space="preserve"><value>Вставлено страниц: {0} из {1}.</value></data>
+  <data name="StatusExtracting" xml:space="preserve"><value>Извлечение страниц…</value></data>
+  <data name="StatusExtracted" xml:space="preserve"><value>Извлечено страниц: {0} в {1}.</value></data>
+  <data name="StatusSplitting" xml:space="preserve"><value>Разделение…</value></data>
+  <data name="StatusSplit" xml:space="preserve"><value>Записано файлов: {0} в {1}.</value></data>
+  <data name="StatusMerging" xml:space="preserve"><value>Объединение файлов…</value></data>
+  <data name="StatusMerged" xml:space="preserve"><value>Объединено файлов: {0} в {1}.</value></data>
+  <data name="StatusWatermarkPending" xml:space="preserve"><value>Водяной знак добавлен. Сохраните, чтобы он остался.</value></data>
+  <data name="StatusPasswordPending" xml:space="preserve"><value>Пароль задан. Сохраните, чтобы применить его.</value></data>
+  <data name="StatusPasswordRemovedPending" xml:space="preserve"><value>Пароль снят. Сохраните, чтобы применить изменение.</value></data>
+  <data name="StatusSaving" xml:space="preserve"><value>Сохранение…</value></data>
+  <data name="StatusSaved" xml:space="preserve"><value>Сохранено: {0}.</value></data>
+  <data name="StatusPrinting" xml:space="preserve"><value>Печать…</value></data>
+  <data name="StatusPrinted" xml:space="preserve"><value>Отправлено страниц: {0} на {1}.</value></data>
+  <data name="ConvertToWord" xml:space="preserve"><value>В Word</value></data>
+  <data name="ConvertToWordTip" xml:space="preserve"><value>Преобразовать страницы в редактируемый документ Word (.docx)</value></data>
+  <data name="ConvertToPowerPoint" xml:space="preserve"><value>В PowerPoint</value></data>
+  <data name="ConvertToPowerPointTip" xml:space="preserve"><value>Преобразовать страницы в слайды PowerPoint (.pptx)</value></data>
+  <data name="ConvertToExcel" xml:space="preserve"><value>В Excel</value></data>
+  <data name="ConvertToExcelTip" xml:space="preserve"><value>Преобразовать текст и таблицы в книгу Excel (.xlsx)</value></data>
+  <data name="ConvertToImages" xml:space="preserve"><value>В изображения (PNG)</value></data>
+  <data name="ConvertToImagesTip" xml:space="preserve"><value>Сохранить каждую страницу как изображение PNG</value></data>
+  <data name="Convert" xml:space="preserve"><value>Преобразовать</value></data>
+  <data name="ExcelWorksheets" xml:space="preserve"><value>Листы</value></data>
+  <data name="ExcelOneWorksheetPerPage" xml:space="preserve"><value>Точная вёрстка, один лист на страницу</value></data>
+  <data name="ExcelSingleWorksheet" xml:space="preserve"><value>Точная вёрстка, все страницы на одном листе</value></data>
+  <data name="OpenWhenDone" xml:space="preserve"><value>Открыть результат по завершении</value></data>
+  <data name="StatusConverting" xml:space="preserve"><value>Преобразование…</value></data>
+  <data name="StatusConverted" xml:space="preserve"><value>Преобразовано в {0}.</value></data>
+  <data name="StatusConvertedImages" xml:space="preserve"><value>Записано изображений: {0} в {1}.</value></data>
+  <data name="StatusCancelled" xml:space="preserve"><value>Отменено.</value></data>
+  <data name="CreatePdf" xml:space="preserve"><value>Создать PDF</value></data>
+  <data name="CreatePdfTip" xml:space="preserve"><value>Создать PDF из файлов Office или изображений</value></data>
+  <data name="FromWord" xml:space="preserve"><value>Из Word</value></data>
+  <data name="FromPowerPoint" xml:space="preserve"><value>Из PowerPoint</value></data>
+  <data name="FromExcel" xml:space="preserve"><value>Из Excel</value></data>
+  <data name="FromImages" xml:space="preserve"><value>Из изображений</value></data>
+  <data name="FromImagesTip" xml:space="preserve"><value>Одна страница на изображение (PNG, JPEG, BMP, TIFF, GIF)</value></data>
+  <data name="OfficeOrImages" xml:space="preserve"><value>Документы Office или изображения</value></data>
+  <data name="StatusCreatingPdf" xml:space="preserve"><value>Создание PDF…</value></data>
+  <data name="StatusCreatedPdf" xml:space="preserve"><value>Создан {0}.</value></data>
+  <data name="OfficeConverterMissing" xml:space="preserve"><value>Нет установленного приложения, которое может преобразовать файлы {0}. Установите Microsoft Office или LibreOffice.</value></data>
+  <data name="CreatePdfMixed" xml:space="preserve"><value>Выберите либо один документ Office, либо одно или несколько изображений.</value></data>
+  <data name="EditText" xml:space="preserve"><value>Изменить текст</value></data>
+  <data name="EditTextTip" xml:space="preserve"><value>Щёлкните текст на странице, чтобы изменить его; отсканированные страницы читаются с помощью OCR</value></data>
+  <data name="EditHint" xml:space="preserve"><value>Щёлкните текст, который хотите изменить.</value></data>
+  <data name="EditRotatedPage" xml:space="preserve"><value>Верните странице исходную ориентацию, чтобы изменить её текст.</value></data>
+  <data name="EditNoText" xml:space="preserve"><value>Здесь нет текста для изменения. Щёлкните строку текста.</value></data>
+  <data name="EditReadingScan" xml:space="preserve"><value>Чтение скана с помощью OCR…</value></data>
+  <data name="EditOcrUnavailable" xml:space="preserve"><value>Отсутствуют языковые файлы OCR, поэтому отсканированный текст изменить нельзя. Переустановите SalPDF.</value></data>
+  <data name="EditReviewOcr" xml:space="preserve"><value>Проверьте распознанный текст, затем введите замену.</value></data>
+  <data name="StatusTextEdited" xml:space="preserve"><value>Текст изменён. Сохраните, чтобы изменение осталось.</value></data>
+  <data name="StatusScanEdited" xml:space="preserve"><value>Правка скана готова. При сохранении страница станет новым изображением.</value></data>
+  <data name="EditorFinish" xml:space="preserve"><value>Готово</value></data>
+  <data name="EditorFinishTip" xml:space="preserve"><value>Применить изменение (Ctrl+Enter)</value></data>
+  <data name="EditorCancelTip" xml:space="preserve"><value>Отмена (Esc)</value></data>
+  <data name="Bold" xml:space="preserve"><value>Жирный</value></data>
+  <data name="Italic" xml:space="preserve"><value>Курсив</value></data>
+  <data name="FontSans" xml:space="preserve"><value>Без засечек</value></data>
+  <data name="FontSerif" xml:space="preserve"><value>С засечками</value></data>
+  <data name="FontOriginal" xml:space="preserve"><value>Исходный ({0})</value></data>
+  <data name="FontMono" xml:space="preserve"><value>Моноширинный</value></data>
+  <data name="AlignLeft" xml:space="preserve"><value>Слева</value></data>
+  <data name="AlignCenter" xml:space="preserve"><value>По центру</value></data>
+  <data name="AlignRight" xml:space="preserve"><value>Справа</value></data>
+  <data name="MoveLeft" xml:space="preserve"><value>Сдвинуть влево</value></data>
+  <data name="MoveRight" xml:space="preserve"><value>Сдвинуть вправо</value></data>
+  <data name="MoveUpText" xml:space="preserve"><value>Сдвинуть вверх</value></data>
+  <data name="MoveDownText" xml:space="preserve"><value>Сдвинуть вниз</value></data>
+  <data name="ScanToText" xml:space="preserve"><value>Отсканированные страницы читаются с помощью OCR (индонезийский и английский).</value></data>
+  <data name="GroupFile" xml:space="preserve"><value>Файл</value></data>
+  <data name="GroupHistory" xml:space="preserve"><value>История</value></data>
+  <data name="GroupTools" xml:space="preserve"><value>Инструменты</value></data>
+  <data name="GroupFind" xml:space="preserve"><value>Поиск</value></data>
+  <data name="GroupPage" xml:space="preserve"><value>Страница</value></data>
+  <data name="GroupDocument" xml:space="preserve"><value>Документ</value></data>
+  <data name="GroupConvertTo" xml:space="preserve"><value>Преобразовать PDF в</value></data>
+  <data name="GroupSecurity" xml:space="preserve"><value>Безопасность</value></data>
+  <data name="GroupWatermark" xml:space="preserve"><value>Водяной знак</value></data>
+  <data name="GroupZoom" xml:space="preserve"><value>Масштаб</value></data>
+  <data name="GroupPanels" xml:space="preserve"><value>Панели</value></data>
+  <data name="GroupShow" xml:space="preserve"><value>Показ</value></data>
+  <data name="StartOpenHint" xml:space="preserve"><value>Открыть PDF с компьютера</value></data>
+  <data name="StartCreateHint" xml:space="preserve"><value>Из Word, PowerPoint, Excel или изображений</value></data>
+  <data name="StartCombineHint" xml:space="preserve"><value>Объединить несколько PDF в один</value></data>
+  <data name="NoRecent" xml:space="preserve"><value>Здесь появятся открытые вами документы.</value></data>
+  <data name="AppTagline" xml:space="preserve"><value>Бесплатный редактор и конвертер PDF</value></data>
+  <data name="GroupCreateFrom" xml:space="preserve"><value>Создать PDF из</value></data>
+  <data name="WordToPdfTip" xml:space="preserve"><value>Преобразовать документ Word (.docx) в PDF с помощью Microsoft Office или LibreOffice</value></data>
+  <data name="PowerPointToPdfTip" xml:space="preserve"><value>Преобразовать презентацию PowerPoint (.pptx) в PDF с помощью Microsoft Office или LibreOffice</value></data>
+  <data name="ExcelToPdfTip" xml:space="preserve"><value>Преобразовать книгу Excel (.xlsx) в PDF с помощью Microsoft Office или LibreOffice</value></data>
+  <data name="ImagesToPdfTip" xml:space="preserve"><value>Поместить изображения (JPG, PNG, ...) в один PDF, по одному на страницу</value></data>
+  <data name="FileCount" xml:space="preserve"><value>Файлов: {0}</value></data>
+  <data name="UpdateAvailableAsk" xml:space="preserve"><value>Доступна SalPDF {0} (у вас {1}). Загрузить и перезапустить сейчас?</value></data>
+  <data name="UpdateUpToDateVersion" xml:space="preserve"><value>SalPDF {0} — последняя версия.</value></data>
+  <data name="UpdateAvailableNew" xml:space="preserve"><value>Доступна новая версия SalPDF.</value></data>
+  <data name="UpdateAvailableNewAsk" xml:space="preserve"><value>Доступна новая версия SalPDF. Загрузить и перезапустить сейчас?</value></data>
+  <data name="AboutFullVersion" xml:space="preserve"><value>Сборка {0}</value></data>
+  <data name="UpdateCheckFailed" xml:space="preserve"><value>Не удалось проверить обновления: {0}
+
+Проверьте подключение к интернету и попробуйте ещё раз.</value></data>
+  <data name="HideRibbonTip" xml:space="preserve"><value>Скрыть ленту</value></data>
+  <data name="ShowRibbonTip" xml:space="preserve"><value>Показать ленту</value></data>
+  <data name="ClearSearchTip" xml:space="preserve"><value>Очистить поиск (Esc)</value></data>
+  <data name="StartSection" xml:space="preserve"><value>НАЧАЛО РАБОТЫ</value></data>
+  <data name="StartDropHint" xml:space="preserve"><value>Совет: перетащите PDF-файлы в это окно, чтобы открыть их, или нажмите Ctrl+O.</value></data>
+  <data name="NoRecentMatch" xml:space="preserve"><value>Нет недавних документов, подходящих под поиск.</value></data>
+  <data name="PasswordPlaceholder" xml:space="preserve"><value>Пароль</value></data>
+  <data name="ShowPasswordTip" xml:space="preserve"><value>Показать или скрыть пароль</value></data>
+  <data name="StrengthWeak" xml:space="preserve"><value>Слабый</value></data>
+  <data name="StrengthFair" xml:space="preserve"><value>Средний</value></data>
+  <data name="StrengthStrong" xml:space="preserve"><value>Надёжный</value></data>
+  <data name="StrengthVeryStrong" xml:space="preserve"><value>Очень надёжный</value></data>
+  <data name="WatermarkLayoutLabel" xml:space="preserve"><value>Размещение</value></data>
+  <data name="WatermarkTiled" xml:space="preserve"><value>Повторять по всей странице</value></data>
+  <data name="WatermarkTiledHint" xml:space="preserve"><value>Надёжнее всего: ни одну область нельзя обрезать или закрыть, чтобы убрать его.</value></data>
+  <data name="WatermarkSingle" xml:space="preserve"><value>Один раз,</value></data>
+  <data name="WatermarkFlattenHint" xml:space="preserve"><value>Рекомендуется: его больше нельзя удалить как объект. Текст страницы после этого выделить нельзя.</value></data>
+  <data name="AboutFeaturesTitle" xml:space="preserve"><value>ОСНОВНЫЕ ВОЗМОЖНОСТИ</value></data>
+  <data name="AboutFeatures" xml:space="preserve"><value>Чтение PDF: вкладки, миниатюры, поиск, масштаб и режим презентации|Изменение текста, в том числе на отсканированных страницах (OCR на индонезийском и английском)|Поворот, удаление, перемещение, дублирование и вставка страниц с отменой и повтором|Объединение, разделение, извлечение и сжатие PDF|Преобразование PDF в Word, PowerPoint, Excel и изображения|Создание PDF из Word, PowerPoint, Excel и изображений|Защита паролем AES-256 и водяным знаком, который нельзя удалить|Печать и автоматическое обновление</value></data>
+  <data name="AboutLicenses" xml:space="preserve"><value>Лицензии</value></data>
+  <data name="AboutLicensesTip" xml:space="preserve"><value>Лицензии библиотек и шрифтов, которые использует SalPDF</value></data>
+  <data name="CompressPdf" xml:space="preserve"><value>Сжать PDF</value></data>
+  <data name="CompressTip" xml:space="preserve"><value>Уменьшить файл: ниже разрешение и качество изображений, подмножества шрифтов, без метаданных</value></data>
+  <data name="CompressTitle" xml:space="preserve"><value>Сжать PDF</value></data>
+  <data name="Compress" xml:space="preserve"><value>Сжать</value></data>
+  <data name="CompressCurrentSize" xml:space="preserve"><value>Текущий размер файла: {0}</value></data>
+  <data name="CompressLevelLabel" xml:space="preserve"><value>Степень сжатия</value></data>
+  <data name="CompressLossless" xml:space="preserve"><value>Без потерь</value></data>
+  <data name="CompressLosslessHint" xml:space="preserve"><value>Ничего видимого не меняется: шрифты урезаются, повторяющиеся данные объединяются</value></data>
+  <data name="CompressHighQuality" xml:space="preserve"><value>Высокое качество</value></data>
+  <data name="CompressHighQualityHint" xml:space="preserve"><value>Для печати: изображения до 300 ppi, качество JPEG 90</value></data>
+  <data name="CompressBalanced" xml:space="preserve"><value>Сбалансированное (рекомендуется)</value></data>
+  <data name="CompressBalancedHint" xml:space="preserve"><value>Для экрана и обмена: изображения до 150 ppi, качество JPEG 75</value></data>
+  <data name="CompressSmallest" xml:space="preserve"><value>Наименьший файл</value></data>
+  <data name="CompressSmallestHint" xml:space="preserve"><value>Для почты и ограничений загрузки: изображения до 96 ppi, качество 50, без метаданных</value></data>
+  <data name="CompressCustom" xml:space="preserve"><value>Настраиваемое</value></data>
+  <data name="CompressCustomHint" xml:space="preserve"><value>Ваши настройки ниже</value></data>
+  <data name="CompressImagesLabel" xml:space="preserve"><value>Изображения</value></data>
+  <data name="CompressResolution" xml:space="preserve"><value>Уменьшать изображения с разрешением выше 1,5× этого до</value></data>
+  <data name="CompressKeepResolution" xml:space="preserve"><value>Сохранять разрешение</value></data>
+  <data name="CompressReencode" xml:space="preserve"><value>Перекодировать изображения в JPEG с</value></data>
+  <data name="CompressQualityHigh" xml:space="preserve"><value>Качество {0:0} (высокое)</value></data>
+  <data name="CompressQualityMedium" xml:space="preserve"><value>Качество {0:0} (среднее)</value></data>
+  <data name="CompressQualityLow" xml:space="preserve"><value>Качество {0:0} (низкое)</value></data>
+  <data name="CompressLosslessToJpeg" xml:space="preserve"><value>Также преобразовывать в JPEG изображения типа PNG (снимки экрана, сканы)</value></data>
+  <data name="CompressOtherLabel" xml:space="preserve"><value>Шрифты и данные</value></data>
+  <data name="CompressSubsetFonts" xml:space="preserve"><value>Оставлять во встроенных шрифтах только используемые символы</value></data>
+  <data name="CompressRemoveMetadata" xml:space="preserve"><value>Удалить метаданные (название, автор, XMP), миниатюры страниц и частные данные приложений</value></data>
+  <data name="CompressNote" xml:space="preserve"><value>Изображение заменяется, только если новое меньше. Исходный файл не меняется, если вы не сохраните поверх него.</value></data>
+  <data name="CompressSuffix" xml:space="preserve"><value>сжатый</value></data>
+  <data name="StatusCompressing" xml:space="preserve"><value>Сжатие…</value></data>
+  <data name="StatusCompressed" xml:space="preserve"><value>Сжат {0}: {1} → {2} (меньше на {3:0} %).</value></data>
+  <data name="StatusCompressedNoGain" xml:space="preserve"><value>Записан {0} ({1}); с этими настройками файл уменьшить не удалось.</value></data>
+  <data name="PdfDocumentType" xml:space="preserve"><value>Документ PDF</value></data>
+  <data name="ShortcutLabel" xml:space="preserve"><value>Сочетание клавиш</value></data>
+  <data name="ExtractText" xml:space="preserve"><value>Извлечь текст</value></data>
+  <data name="ExtractTextTip" xml:space="preserve"><value>Сохранить весь текст с позициями, таблицами и парами «ключ–значение» в JSON, Markdown или обычный текст — для ИИ-инструментов и автоматизации</value></data>
+  <data name="ExtractTextAccept" xml:space="preserve"><value>Извлечь</value></data>
+  <data name="ExtractFormatLabel" xml:space="preserve"><value>Формат</value></data>
+  <data name="ExtractFormatJson" xml:space="preserve"><value>JSON (полный)</value></data>
+  <data name="ExtractFormatJsonHint" xml:space="preserve"><value>Страницы, абзацы, слова с позициями, таблицы и пары «ключ–значение» (номер счёта, дата, сумма). Для программ и автоматизации.</value></data>
+  <data name="ExtractFormatMarkdown" xml:space="preserve"><value>Markdown (для ИИ)</value></data>
+  <data name="ExtractFormatMarkdownHint" xml:space="preserve"><value>Текст в порядке чтения с таблицами — обычный ввод для ИИ-чатов.</value></data>
+  <data name="ExtractFormatText" xml:space="preserve"><value>Обычный текст</value></data>
+  <data name="ExtractFormatTextHint" xml:space="preserve"><value>Только текст; страницы разделены разрывом страницы.</value></data>
+  <data name="ExtractOcrLabel" xml:space="preserve"><value>Отсканированные страницы</value></data>
+  <data name="ExtractOcrAuto" xml:space="preserve"><value>Читать страницы без текста с помощью OCR</value></data>
+  <data name="ExtractOcrAlways" xml:space="preserve"><value>Читать все страницы с помощью OCR (если текстовый слой неверен)</value></data>
+  <data name="ExtractOcrNever" xml:space="preserve"><value>Без OCR</value></data>
+  <data name="ExtractOcrMissing" xml:space="preserve"><value>Языковые файлы OCR не установлены: отсканированные страницы останутся пустыми.</value></data>
+  <data name="ExtractCommandHint" xml:space="preserve"><value>Автоматизация: SalPDF extract-text file.pdf --format json --output result.json</value></data>
+  <data name="JsonFiles" xml:space="preserve"><value>Файлы JSON</value></data>
+  <data name="MarkdownFiles" xml:space="preserve"><value>Файлы Markdown</value></data>
+  <data name="TextFiles" xml:space="preserve"><value>Текстовые файлы</value></data>
+  <data name="StatusExtractingText" xml:space="preserve"><value>Извлечение текста…</value></data>
+  <data name="StatusExtractedText" xml:space="preserve"><value>{0}: страниц {1}, через OCR {2}, таблиц {3}, пар «ключ–значение» {4}</value></data>
+  <data name="EnhanceScan" xml:space="preserve"><value>Улучшить скан</value></data>
+  <data name="EnhanceScanTip" xml:space="preserve"><value>Очистить отсканированные страницы для чтения и OCR: белая бумага, без точек и цветных пятен, текст чётче и ровнее</value></data>
+  <data name="EnhanceScanTitle" xml:space="preserve"><value>Улучшить отсканированные страницы</value></data>
+  <data name="EnhanceScanAccept" xml:space="preserve"><value>Улучшить</value></data>
+  <data name="EnhanceScanSuffix" xml:space="preserve"><value>улучшенный</value></data>
+  <data name="EnhancePreviewCaption" xml:space="preserve"><value>Предпросмотр страницы {0}</value></data>
+  <data name="EnhancePresetLabel" xml:space="preserve"><value>Результат</value></data>
+  <data name="EnhancePresetText" xml:space="preserve"><value>Текстовый документ (чёрно-белый)</value></data>
+  <data name="EnhancePresetTextHint" xml:space="preserve"><value>Самый чёткий текст и самый маленький файл; лучше всего для OCR</value></data>
+  <data name="EnhancePresetGray" xml:space="preserve"><value>Оттенки серого</value></data>
+  <data name="EnhancePresetGrayHint" xml:space="preserve"><value>Сохраняет фотографии и заливку; убирает цветные пятна</value></data>
+  <data name="EnhancePresetColor" xml:space="preserve"><value>Цвет</value></data>
+  <data name="EnhancePresetColorHint" xml:space="preserve"><value>Сохраняет печати, логотипы и подписи в цвете</value></data>
+  <data name="EnhancePresetCustom" xml:space="preserve"><value>Настраиваемый</value></data>
+  <data name="EnhanceFiltersLabel" xml:space="preserve"><value>Фильтры</value></data>
+  <data name="EnhanceColorLabel" xml:space="preserve"><value>Цвета</value></data>
+  <data name="EnhanceModeBlackWhite" xml:space="preserve"><value>Чёрно-белый</value></data>
+  <data name="EnhanceModeGray" xml:space="preserve"><value>Оттенки серого</value></data>
+  <data name="EnhanceModeColor" xml:space="preserve"><value>Цвет</value></data>
+  <data name="EnhanceContrastLabel" xml:space="preserve"><value>Контраст</value></data>
+  <data name="EnhanceContrastOff" xml:space="preserve"><value>Без изменений</value></data>
+  <data name="EnhanceContrastNormal" xml:space="preserve"><value>Обычный</value></data>
+  <data name="EnhanceContrastStrong" xml:space="preserve"><value>Сильный (бледный текст)</value></data>
+  <data name="EnhanceCleanBackground" xml:space="preserve"><value>Белая бумага (убирает желтизну, тени и цветовой шум)</value></data>
+  <data name="EnhanceDespeckle" xml:space="preserve"><value>Убрать пыль и точки</value></data>
+  <data name="EnhanceSharpen" xml:space="preserve"><value>Сделать текст чётче</value></data>
+  <data name="EnhanceDeskew" xml:space="preserve"><value>Выровнять наклонённые страницы</value></data>
+  <data name="EnhanceResolutionLabel" xml:space="preserve"><value>Разрешение</value></data>
+  <data name="EnhanceResolutionRecommended" xml:space="preserve"><value>300 dpi (лучшее)</value></data>
+  <data name="EnhanceOpenWhenDone" xml:space="preserve"><value>Открыть результат по завершении</value></data>
+  <data name="EnhanceShowOriginal" xml:space="preserve"><value>Оригинал</value></data>
+  <data name="EnhanceOcrHint" xml:space="preserve"><value>Результат сохраняется как новый PDF; открытый документ не меняется. Затем «Изменить текст» и «Извлечь текст» прочитают его с помощью OCR.</value></data>
+  <data name="StatusEnhancingScan" xml:space="preserve"><value>Улучшение отсканированных страниц…</value></data>
+  <data name="StatusEnhancedScan" xml:space="preserve"><value>Улучшено страниц: {0} — {1}</value></data>
+  <data name="AiAssistant" xml:space="preserve"><value>ИИ-помощник</value></data>
+  <data name="AiAssistantTip" xml:space="preserve"><value>Задавайте вопросы об этом документе: краткое содержание, номера счетов, суммы, главное</value></data>
+  <data name="AiSettings" xml:space="preserve"><value>Настройки ИИ</value></data>
+  <data name="AiSettingsTip" xml:space="preserve"><value>Выберите поставщика ИИ, ваш API-ключ и модель</value></data>
+  <data name="AiSettingsTitle" xml:space="preserve"><value>Настройки ИИ-помощника</value></data>
+  <data name="AiSave" xml:space="preserve"><value>Сохранить</value></data>
+  <data name="AiProviderLabel" xml:space="preserve"><value>Поставщик</value></data>
+  <data name="AiKeyLabel" xml:space="preserve"><value>API-ключ</value></data>
+  <data name="AiKeyPlaceholder" xml:space="preserve"><value>Вставьте ваш API-ключ</value></data>
+  <data name="AiKeyOptional" xml:space="preserve"><value>API-ключ (необязателен для локального сервера)</value></data>
+  <data name="AiGetKey" xml:space="preserve"><value>Получить API-ключ</value></data>
+  <data name="AiBaseUrlLabel" xml:space="preserve"><value>Адрес сервера</value></data>
+  <data name="AiBaseUrlHint" xml:space="preserve"><value>Например, http://localhost:11434/v1 (Ollama) или http://localhost:1234/v1 (LM Studio): документ остаётся на этом компьютере.</value></data>
+  <data name="AiVerify" xml:space="preserve"><value>Проверить</value></data>
+  <data name="AiVerifying" xml:space="preserve"><value>Проверка ключа…</value></data>
+  <data name="AiVerified" xml:space="preserve"><value>Ключ действителен: доступно моделей: {0}.</value></data>
+  <data name="AiVerifyFirst" xml:space="preserve"><value>Проверьте ключ и выберите модель.</value></data>
+  <data name="AiNoModels" xml:space="preserve"><value>Ключ действителен, но для него нет доступных чат-моделей.</value></data>
+  <data name="AiKeyMissing" xml:space="preserve"><value>Сначала введите API-ключ.</value></data>
+  <data name="AiModelLabel" xml:space="preserve"><value>Модель</value></data>
+  <data name="AiActive" xml:space="preserve"><value>Помощник включён</value></data>
+  <data name="AiForgetKey" xml:space="preserve"><value>Удалить сохранённый ключ</value></data>
+  <data name="AiKeyStoredByOs" xml:space="preserve"><value>Ключ шифруется операционной системой и показывается только скрытым. Он отправляется только выбранному вами поставщику.</value></data>
+  <data name="AiKeySessionOnly" xml:space="preserve"><value>В этой системе нет защищённого хранилища ключей: ключ хранится до закрытия SalPDF и никогда не записывается на диск.</value></data>
+  <data name="AiPrivacy" xml:space="preserve"><value>По умолчанию без сети. Только когда вы задаёте вопрос, ваш вопрос и текст документа отправляются выбранному поставщику с вашим ключом; у SalPDF нет промежуточного сервера.</value></data>
+  <data name="AiSavedOn" xml:space="preserve"><value>ИИ-помощник готов.</value></data>
+  <data name="AiSavedOff" xml:space="preserve"><value>Настройки ИИ сохранены; помощник выключен.</value></data>
+  <data name="AiSavedSessionOnly" xml:space="preserve"><value>Настройки ИИ сохранены; ключ хранится только в этом сеансе (нет защищённого хранилища ключей).</value></data>
+  <data name="AiNotConfigured" xml:space="preserve"><value>ИИ-помощник не настроен. Откройте настройки ИИ, чтобы выбрать поставщика и ввести API-ключ.</value></data>
+  <data name="AiConsent" xml:space="preserve"><value>Чтобы ответить, SalPDF отправит ваш вопрос и текст этого документа в {0} ({1}) с вашим API-ключом. К этим данным применяются условия поставщика. Продолжить?</value></data>
+  <data name="AiConsentAccept" xml:space="preserve"><value>Согласиться и отправить</value></data>
+  <data name="AiConsentDecline" xml:space="preserve"><value>Не сейчас</value></data>
+  <data name="AiInputPlaceholder" xml:space="preserve"><value>Спросите об этом документе…</value></data>
+  <data name="AiSend" xml:space="preserve"><value>Отправить</value></data>
+  <data name="AiStop" xml:space="preserve"><value>Стоп</value></data>
+  <data name="AiClear" xml:space="preserve"><value>Новый разговор</value></data>
+  <data name="AiCopy" xml:space="preserve"><value>Копировать</value></data>
+  <data name="AiClose" xml:space="preserve"><value>Закрыть</value></data>
+  <data name="AiEmptyTitle" xml:space="preserve"><value>Спросите что угодно об этом документе</value></data>
+  <data name="AiEmptyHint" xml:space="preserve"><value>Ответы берутся из текста документа, с номерами страниц. Отсканированные страницы читаются с помощью OCR.</value></data>
+  <data name="AiSuggestSummary" xml:space="preserve"><value>Кратко перескажи этот документ</value></data>
+  <data name="AiSuggestInvoice" xml:space="preserve"><value>Какие номер счёта, дата и сумма?</value></data>
+  <data name="AiSuggestKeyPoints" xml:space="preserve"><value>Перечисли главные пункты и сроки</value></data>
+  <data name="AiReadingDocument" xml:space="preserve"><value>Чтение документа…</value></data>
+  <data name="AiThinking" xml:space="preserve"><value>Пишу ответ…</value></data>
+  <data name="AiStopped" xml:space="preserve"><value>Остановлено.</value></data>
+  <data name="AiDocumentTruncated" xml:space="preserve"><value>Документ длинный: помощнику отправляются только страницы 1–{0} из {1}.</value></data>
+  <data name="AiErrorInvalidKey" xml:space="preserve"><value>{0} отклонил API-ключ. Проверьте, что он верный и всё ещё действует (настройки ИИ).</value></data>
+  <data name="AiErrorQuota" xml:space="preserve"><value>Квота или кредит этого ключа в {0} исчерпаны. Проверьте оплату в вашей учётной записи {0}.</value></data>
+  <data name="AiErrorRateLimited" xml:space="preserve"><value>{0} сейчас ограничивает запросы. Подождите немного и попробуйте снова.</value></data>
+  <data name="AiErrorModel" xml:space="preserve"><value>Модель недоступна для этого ключа в {0}. Выберите другую модель в настройках ИИ.</value></data>
+  <data name="AiErrorNetwork" xml:space="preserve"><value>Не удалось связаться с {0}. Проверьте подключение к интернету или прокси.</value></data>
+  <data name="AiErrorTimeout" xml:space="preserve"><value>{0} не ответил вовремя. Попробуйте ещё раз чуть позже.</value></data>
+  <data name="AiErrorRefused" xml:space="preserve"><value>{0} отказался отвечать на этот запрос.</value></data>
+  <data name="AiErrorBadRequest" xml:space="preserve"><value>{0} отклонил запрос (возможно, документ слишком длинный для этой модели).</value></data>
+  <data name="AiErrorProvider" xml:space="preserve"><value>{0} сообщил об ошибке. Попробуйте ещё раз чуть позже.</value></data>
+  <data name="RestrictCopyPrint" xml:space="preserve"><value>Запретить копирование и печать</value></data>
+  <data name="RestrictCopyPrintTip" xml:space="preserve"><value>Запретить копирование текста и печать; открыть PDF по-прежнему сможет любой</value></data>
+  <data name="RemoveRestriction" xml:space="preserve"><value>Снять ограничения</value></data>
+  <data name="RestrictTitle" xml:space="preserve"><value>Ограничить копирование и печать</value></data>
+  <data name="RestrictExplanation" xml:space="preserve"><value>Этот PDF по-прежнему сможет открыть любой, но PDF-приложения (Acrobat, веб-браузеры, SalPDF) не позволят копировать его содержимое или печатать его. Снять запрет можно только паролем разрешений, поэтому храните его надёжно. Не менее {0} символов.</value></data>
+  <data name="ForbidCopy" xml:space="preserve"><value>Запретить копирование текста и содержимого</value></data>
+  <data name="ForbidPrint" xml:space="preserve"><value>Запретить печать</value></data>
+  <data name="PermissionsPassword" xml:space="preserve"><value>Пароль разрешений</value></data>
+  <data name="RestrictChooseOne" xml:space="preserve"><value>Выберите хотя бы один запрет.</value></data>
+  <data name="StatusRestrictPending" xml:space="preserve"><value>Запреты копирования и печати применятся при сохранении.</value></data>
+  <data name="StatusRestrictRemovedPending" xml:space="preserve"><value>Ограничения будут сняты при сохранении.</value></data>
+  <data name="StatusUnlocked" xml:space="preserve"><value>Ограничения сняты паролем разрешений.</value></data>
+  <data name="PermissionsPasswordPrompt" xml:space="preserve"><value>Введите пароль разрешений этого PDF, чтобы снять запреты копирования и печати.</value></data>
+  <data name="PermissionsPasswordWrong" xml:space="preserve"><value>Это не пароль разрешений этого PDF. Попробуйте ещё раз.</value></data>
+  <data name="CopyForbidden" xml:space="preserve"><value>Владелец этого PDF не разрешает копировать его содержимое (копировать, преобразовывать, извлекать или отправлять ИИ-помощнику). Защита → Снять ограничения снимает запрет паролем разрешений.</value></data>
+  <data name="PrintForbidden" xml:space="preserve"><value>Владелец этого PDF не разрешает его печатать. Защита → Снять ограничения снимает запрет паролем разрешений.</value></data>
+  <data name="NoticeNoCopyNoPrint" xml:space="preserve"><value>Защищённый PDF: копирование и печать запрещены.</value></data>
+  <data name="NoticeNoCopy" xml:space="preserve"><value>Защищённый PDF: копирование запрещено.</value></data>
+  <data name="NoticeNoPrint" xml:space="preserve"><value>Защищённый PDF: печать запрещена.</value></data>
+  <data name="LaserPointer" xml:space="preserve"><value>Лазерная указка</value></data>
+  <data name="ArrowPointer" xml:space="preserve"><value>Стрелка</value></data>
+  <data name="EndShow" xml:space="preserve"><value>Завершить показ</value></data>
+  <data name="DropToOpen" xml:space="preserve"><value>Перетащите сюда PDF-файлы, чтобы открыть их</value></data>
+  <data name="ReportProblem" xml:space="preserve"><value>Сообщить о проблеме…</value></data>
+  <data name="ReportTitle" xml:space="preserve"><value>Отправить отчёт об ошибке</value></data>
+  <data name="ReportCreate" xml:space="preserve"><value>Создать отчёт и письмо</value></data>
+  <data name="ReportExplanation" xml:space="preserve"><value>Отчёт помогает исправить проблему. Он содержит версию SalPDF, сведения о системе и журнал за последние дни — без имён файлов, папок и вашего имени пользователя и никогда без содержимого документов. Проверьте его ниже и удалите всё, чем не хотите делиться. SalPDF сохранит его как zip-файл и откроет почтовую программу с письмом на {0}: приложите zip-файл и отправьте. Без вас ничего не отправляется.</value></data>
+  <data name="ReportExplanationCrash" xml:space="preserve"><value>В прошлый раз SalPDF закрылся из-за ошибки. Вы можете отправить отчёт, чтобы помочь её исправить: он содержит версию SalPDF, сведения о системе и журнал за последние дни — без имён файлов, папок и вашего имени пользователя и никогда без содержимого документов. Проверьте его ниже и удалите всё, чем не хотите делиться. SalPDF сохранит его как zip-файл и откроет почтовую программу с письмом на {0}: приложите zip-файл и отправьте. Без вас ничего не отправляется.</value></data>
+  <data name="ReportWhatHappened" xml:space="preserve"><value>Что произошло? (необязательно)</value></data>
+  <data name="ReportWhatHappenedPlaceholder" xml:space="preserve"><value>Например: я нажал «В Word», и SalPDF закрылся.</value></data>
+  <data name="ReportPreview" xml:space="preserve"><value>Отчёт (его можно изменить)</value></data>
+  <data name="ReportAgree" xml:space="preserve"><value>Я согласен отправить этот отчёт разработчику SalPDF по электронной почте.</value></data>
+  <data name="ReportSaved" xml:space="preserve"><value>Отчёт сохранён как {0}. Приложите этот файл к письму на {1} и отправьте. Если почтовая программа не открылась, отправьте файл на {1} через веб-почту.</value></data>
+  <data name="ReportFailed" xml:space="preserve"><value>Не удалось сохранить отчёт: {0}</value></data>
+  <data name="ExcelDataTables" xml:space="preserve"><value>Таблица: одно значение в ячейке, один лист на страницу</value></data>
+  <data name="WordLayout" xml:space="preserve"><value>Вёрстка</value></data>
+  <data name="WordFlowing" xml:space="preserve"><value>Сплошные абзацы в порядке чтения, удобно редактировать</value></data>
+  <data name="WordExact" xml:space="preserve"><value>Точная вёрстка, каждая строка там же, где на странице</value></data>
+  <data name="RibbonToggle" xml:space="preserve"><value>Показать/Скрыть</value></data>
+  <data name="LanguageTip" xml:space="preserve"><value>Язык меню</value></data>
+  <data name="AreaTool" xml:space="preserve"><value>Выделить область</value></data>
+  <data name="AreaToolTip" xml:space="preserve"><value>Выделите часть страницы, чтобы скопировать, вырезать, стереть или переместить её, как в фоторедакторе</value></data>
+  <data name="AreaHint" xml:space="preserve"><value>Проведите по странице, чтобы выделить область.</value></data>
+  <data name="AreaSelectedHint" xml:space="preserve"><value>Ctrl+C — копировать, Ctrl+X — вырезать, Delete — стереть, Ctrl+V — вставить в область; перетащите внутри неё, чтобы переместить содержимое.</value></data>
+  <data name="AreaPlaceHint" xml:space="preserve"><value>Перетащите фрагмент на место, а его угол — чтобы изменить размер. Enter — применить, Esc — отмена.</value></data>
+  <data name="AreaCopyTip" xml:space="preserve"><value>Копировать область (Ctrl+C)</value></data>
+  <data name="AreaCutTip" xml:space="preserve"><value>Вырезать область: скопировать и стереть (Ctrl+X)</value></data>
+  <data name="AreaEraseTip" xml:space="preserve"><value>Стереть область цветом вокруг неё (Delete)</value></data>
+  <data name="AreaPasteTip" xml:space="preserve"><value>Вставить скопированный фрагмент в область (Ctrl+V)</value></data>
+  <data name="AreaApply" xml:space="preserve"><value>Применить</value></data>
+  <data name="AreaApplyTip" xml:space="preserve"><value>Поместить фрагмент на страницу (Enter)</value></data>
+  <data name="AreaCancelTip" xml:space="preserve"><value>Отмена (Esc)</value></data>
+  <data name="AreaNothingToPaste" xml:space="preserve"><value>Сначала скопируйте область: «Выделить область», проведите по странице, Ctrl+C.</value></data>
+  <data name="AreaRotatedPage" xml:space="preserve"><value>Верните странице исходную ориентацию, чтобы изменить её область.</value></data>
+  <data name="StatusAreaCopied" xml:space="preserve"><value>Область скопирована. Вставьте её через Ctrl+V.</value></data>
+  <data name="StatusAreaErased" xml:space="preserve"><value>Область стёрта.</value></data>
+  <data name="StatusAreaPasted" xml:space="preserve"><value>Фрагмент вставлен.</value></data>
+  <data name="StatusAreaMoved" xml:space="preserve"><value>Фрагмент перемещён.</value></data>
+</root>

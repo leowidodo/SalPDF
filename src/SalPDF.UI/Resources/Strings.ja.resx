@@ -1,0 +1,523 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 Leo R Widodo
+     SPDX-License-Identifier: AGPL-3.0-or-later -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppTitle" xml:space="preserve"><value>SalPDF</value></data>
+  <data name="Open" xml:space="preserve"><value>開く…</value></data>
+  <data name="OpenDialogTitle" xml:space="preserve"><value>PDF ドキュメントを開く</value></data>
+  <data name="PdfDocuments" xml:space="preserve"><value>PDF ドキュメント</value></data>
+  <data name="PreviousPage" xml:space="preserve"><value>前のページ</value></data>
+  <data name="NextPage" xml:space="preserve"><value>次のページ</value></data>
+  <data name="ZoomIn" xml:space="preserve"><value>拡大</value></data>
+  <data name="ZoomOut" xml:space="preserve"><value>縮小</value></data>
+  <data name="ActualSize" xml:space="preserve"><value>実際のサイズ (100 %)</value></data>
+  <data name="PageOf" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="CheckForUpdates" xml:space="preserve"><value>更新を確認</value></data>
+  <data name="About" xml:space="preserve"><value>バージョン情報</value></data>
+  <data name="Close" xml:space="preserve"><value>閉じる</value></data>
+  <data name="EmptyHint" xml:space="preserve"><value>PDF を開いて始めましょう (Ctrl+O)。</value></data>
+  <data name="Unlock" xml:space="preserve"><value>開く</value></data>
+  <data name="Cancelling" xml:space="preserve"><value>キャンセル中…</value></data>
+  <data name="Cancel" xml:space="preserve"><value>キャンセル</value></data>
+  <data name="StatusOpening" xml:space="preserve"><value>{0} を開いています…</value></data>
+  <data name="StatusPages" xml:space="preserve"><value>{0} ページ</value></data>
+  <data name="ErrorOpen" xml:space="preserve"><value>ファイルを開けません: {0}</value></data>
+  <data name="ErrorRender" xml:space="preserve"><value>ページを表示できません: {0}</value></data>
+  <data name="EngineMissing" xml:space="preserve"><value>このビルドでは PDF エンジン (salpdf_mupdf) を利用できません。</value></data>
+  <data name="UpdateChecking" xml:space="preserve"><value>更新を確認しています…</value></data>
+  <data name="UpdateNotInstalled" xml:space="preserve"><value>更新はインストールされたアプリでのみ利用できます。</value></data>
+  <data name="UpdateUpToDate" xml:space="preserve"><value>SalPDF は最新です。</value></data>
+  <data name="UpdateAvailable" xml:space="preserve"><value>バージョン {0} が利用できます。</value></data>
+  <data name="UpdateInstall" xml:space="preserve"><value>更新して再起動</value></data>
+  <data name="UpdateDownloading" xml:space="preserve"><value>更新をダウンロードしています… {0} %</value></data>
+  <data name="UpdateFailed" xml:space="preserve"><value>更新に失敗しました: {0}</value></data>
+  <data name="AboutVersion" xml:space="preserve"><value>SalPDF {0}</value></data>
+  <data name="AboutLicense" xml:space="preserve"><value>GNU Affero General Public License v3.0 以降に基づく無料のオープンソース ソフトウェアです。一切の保証はありません。</value></data>
+  <data name="AboutCopyright" xml:space="preserve"><value>Copyright (C) 2026 Leo R Widodo</value></data>
+  <data name="AboutThirdParty" xml:space="preserve"><value>MuPDF (AGPL-3.0, Artifex Software)、Avalonia UI (MIT)、Velopack (MIT)、Inter フォント (OFL-1.1) を使用しています。THIRD-PARTY-NOTICES.md を参照してください。</value></data>
+  <data name="AboutSource" xml:space="preserve"><value>ソースコード</value></data>
+  <data name="AboutPrivacy" xml:space="preserve"><value>SalPDF はオフラインで動作し、どこにも何も送信しません。ネットワークを使うのは更新を確認するときだけです。</value></data>
+  <data name="MenuFile" xml:space="preserve"><value>ファイル(_F)</value></data>
+  <data name="MenuHelp" xml:space="preserve"><value>ヘルプ(_H)</value></data>
+  <data name="RecentDocuments" xml:space="preserve"><value>最近使ったドキュメント</value></data>
+  <data name="Save" xml:space="preserve"><value>保存</value></data>
+  <data name="SaveAs" xml:space="preserve"><value>名前を付けて保存…</value></data>
+  <data name="SaveTip" xml:space="preserve"><value>ドキュメントを保存</value></data>
+  <data name="PrintMenu" xml:space="preserve"><value>印刷…</value></data>
+  <data name="Print" xml:space="preserve"><value>印刷</value></data>
+  <data name="PrintTip" xml:space="preserve"><value>ドキュメントを印刷</value></data>
+  <data name="CloseDocument" xml:space="preserve"><value>ドキュメントを閉じる</value></data>
+  <data name="NewWindow" xml:space="preserve"><value>新しいウィンドウ</value></data>
+  <data name="Exit" xml:space="preserve"><value>終了</value></data>
+  <data name="TabHome" xml:space="preserve"><value>ホーム</value></data>
+  <data name="TabPages" xml:space="preserve"><value>ページ</value></data>
+  <data name="TabConvert" xml:space="preserve"><value>変換</value></data>
+  <data name="TabProtect" xml:space="preserve"><value>保護</value></data>
+  <data name="TabView" xml:space="preserve"><value>表示</value></data>
+  <data name="OpenPdf" xml:space="preserve"><value>開く</value></data>
+  <data name="OpenTip" xml:space="preserve"><value>PDF ドキュメントを開く</value></data>
+  <data name="Undo" xml:space="preserve"><value>元に戻す</value></data>
+  <data name="UndoTip" xml:space="preserve"><value>最後のページ変更を元に戻す</value></data>
+  <data name="Redo" xml:space="preserve"><value>やり直し</value></data>
+  <data name="RedoTip" xml:space="preserve"><value>やり直し</value></data>
+  <data name="SelectText" xml:space="preserve"><value>テキスト選択</value></data>
+  <data name="Hand" xml:space="preserve"><value>手のひら</value></data>
+  <data name="HandTip" xml:space="preserve"><value>ドラッグしてページをスクロール</value></data>
+  <data name="CopyText" xml:space="preserve"><value>テキストをコピー</value></data>
+  <data name="StatusTextCopied" xml:space="preserve"><value>{0} 文字をコピーしました。</value></data>
+  <data name="CopyFailed" xml:space="preserve"><value>テキストをコピーできませんでした。別のプログラムがクリップボードを使用しています。もう一度お試しください。</value></data>
+  <data name="SelectAllText" xml:space="preserve"><value>ページのテキストをすべて選択</value></data>
+  <data name="SearchPlaceholder" xml:space="preserve"><value>テキストを検索</value></data>
+  <data name="SearchTip" xml:space="preserve"><value>ドキュメント内を検索します。Enter で次の一致へ</value></data>
+  <data name="FindPrevious" xml:space="preserve"><value>前の一致</value></data>
+  <data name="FindNext" xml:space="preserve"><value>次の一致</value></data>
+  <data name="Searching" xml:space="preserve"><value>検索しています…</value></data>
+  <data name="SearchHitOf" xml:space="preserve"><value>{1} 件中 {0} 件目</value></data>
+  <data name="SearchHits" xml:space="preserve"><value>{1} ページで {0} 件見つかりました</value></data>
+  <data name="SearchResultPage" xml:space="preserve"><value>{0} ページ</value></data>
+  <data name="SearchResultCount" xml:space="preserve"><value>{0} ×</value></data>
+  <data name="PanelPages" xml:space="preserve"><value>ページ</value></data>
+  <data name="PanelSearch" xml:space="preserve"><value>検索</value></data>
+  <data name="ClosePanel" xml:space="preserve"><value>パネルを閉じる</value></data>
+  <data name="SearchButton" xml:space="preserve"><value>検索</value></data>
+  <data name="InsertPdfTip" xml:space="preserve"><value>別の PDF からページを挿入</value></data>
+  <data name="SearchNoHits" xml:space="preserve"><value>テキストが見つかりません。</value></data>
+  <data name="RotateLeft" xml:space="preserve"><value>左に回転</value></data>
+  <data name="RotateLeftTip" xml:space="preserve"><value>選択したページを反時計回りに 90° 回転</value></data>
+  <data name="RotateRight" xml:space="preserve"><value>右に回転</value></data>
+  <data name="RotateRightTip" xml:space="preserve"><value>選択したページを時計回りに 90° 回転</value></data>
+  <data name="DeletePage" xml:space="preserve"><value>ページを削除</value></data>
+  <data name="MoveUp" xml:space="preserve"><value>上へ移動</value></data>
+  <data name="MoveDown" xml:space="preserve"><value>下へ移動</value></data>
+  <data name="DuplicatePage" xml:space="preserve"><value>ページを複製</value></data>
+  <data name="InsertPdf" xml:space="preserve"><value>PDF を挿入</value></data>
+  <data name="SplitPdf" xml:space="preserve"><value>PDF を分割</value></data>
+  <data name="Extract" xml:space="preserve"><value>抽出</value></data>
+  <data name="CombineFiles" xml:space="preserve"><value>ファイルを結合</value></data>
+  <data name="CombineTip" xml:space="preserve"><value>複数の PDF ファイルを 1 つに結合</value></data>
+  <data name="PasswordSecurity" xml:space="preserve"><value>パスワード保護</value></data>
+  <data name="PasswordSecurityTip" xml:space="preserve"><value>ドキュメントをパスワードで保護 (AES-256)</value></data>
+  <data name="PasswordSecurityExplanation" xml:space="preserve"><value>ドキュメントは AES-256 (PDF 2.0、最も強力な PDF 規格) で暗号化されます。開くにはこのパスワードが必要です。{0} 文字以上を使用してください。長い文は覚えやすく、推測されにくくなります。パスワードを忘れると復元できません。</value></data>
+  <data name="RemovePassword" xml:space="preserve"><value>パスワードを解除</value></data>
+  <data name="AddWatermark" xml:space="preserve"><value>透かしを追加</value></data>
+  <data name="WatermarkTip" xml:space="preserve"><value>ページにテキストの透かしを追加</value></data>
+  <data name="RemoveWatermark" xml:space="preserve"><value>透かしを削除</value></data>
+  <data name="FitWidth" xml:space="preserve"><value>幅に合わせる</value></data>
+  <data name="FitPage" xml:space="preserve"><value>ページに合わせる</value></data>
+  <data name="Thumbnails" xml:space="preserve"><value>サムネイル</value></data>
+  <data name="SmallerThumbnails" xml:space="preserve"><value>サムネイルを小さく</value></data>
+  <data name="LargerThumbnails" xml:space="preserve"><value>サムネイルを大きく</value></data>
+  <data name="Presentation" xml:space="preserve"><value>プレゼンテーション</value></data>
+  <data name="PresentationTip" xml:space="preserve"><value>ページを全画面で表示します。Esc で終了</value></data>
+  <data name="GoToPageTip" xml:space="preserve"><value>ページ番号を入力して Enter を押します</value></data>
+  <data name="WelcomeTitle" xml:space="preserve"><value>SalPDF へようこそ</value></data>
+  <data name="WelcomeSubtitle" xml:space="preserve"><value>PDF を開くか、ここにファイルをドロップするか、最近のドキュメントを選んでください。</value></data>
+  <data name="SortByName" xml:space="preserve"><value>名前で並べ替え</value></data>
+  <data name="SearchRecent" xml:space="preserve"><value>最近のドキュメントを検索</value></data>
+  <data name="RemoveFromList" xml:space="preserve"><value>一覧から削除</value></data>
+  <data name="Ok" xml:space="preserve"><value>OK</value></data>
+  <data name="DontSave" xml:space="preserve"><value>保存しない</value></data>
+  <data name="AskSaveChanges" xml:space="preserve"><value>「{0}」への変更を保存しますか?</value></data>
+  <data name="ChooseFiles" xml:space="preserve"><value>ファイルを選択</value></data>
+  <data name="ChooseFolder" xml:space="preserve"><value>フォルダーを選択</value></data>
+  <data name="ImageFiles" xml:space="preserve"><value>画像</value></data>
+  <data name="WordFiles" xml:space="preserve"><value>Word 文書</value></data>
+  <data name="PowerPointFiles" xml:space="preserve"><value>PowerPoint プレゼンテーション</value></data>
+  <data name="ExcelFiles" xml:space="preserve"><value>Excel ブック</value></data>
+  <data name="PngFiles" xml:space="preserve"><value>PNG 画像</value></data>
+  <data name="OperationFailed" xml:space="preserve"><value>操作に失敗しました: {0}</value></data>
+  <data name="NotAPdf" xml:space="preserve"><value>「{0}」は PDF ファイルではありません。</value></data>
+  <data name="FileNotFound" xml:space="preserve"><value>ファイルが見つかりません: {0}</value></data>
+  <data name="PasswordTitle" xml:space="preserve"><value>パスワード</value></data>
+  <data name="PasswordPromptFile" xml:space="preserve"><value>「{0}」は保護されています。パスワードを入力してください:</value></data>
+  <data name="PasswordWrongFile" xml:space="preserve"><value>「{0}」のパスワードが違います。もう一度入力してください:</value></data>
+  <data name="NewPassword" xml:space="preserve"><value>新しいパスワード</value></data>
+  <data name="ConfirmPassword" xml:space="preserve"><value>パスワードの確認</value></data>
+  <data name="PasswordMismatch" xml:space="preserve"><value>パスワードが一致しません。</value></data>
+  <data name="PasswordTooShort" xml:space="preserve"><value>パスワードは {0} 文字以上必要です。</value></data>
+  <data name="PasswordTooLong" xml:space="preserve"><value>パスワードが長すぎます。</value></data>
+  <data name="PasswordInvalid" xml:space="preserve"><value>パスワードに使用できない文字が含まれています。</value></data>
+  <data name="Pages" xml:space="preserve"><value>ページ</value></data>
+  <data name="AllPages" xml:space="preserve"><value>すべてのページ</value></data>
+  <data name="CurrentPage" xml:space="preserve"><value>現在のページ</value></data>
+  <data name="PageRange" xml:space="preserve"><value>ページ (例: 1-3, 5):</value></data>
+  <data name="RangeInvalid" xml:space="preserve"><value>1-3, 5 のようにページ番号または範囲を入力してください。</value></data>
+  <data name="WatermarkText" xml:space="preserve"><value>テキスト</value></data>
+  <data name="WatermarkDefaultText" xml:space="preserve"><value>社外秘</value></data>
+  <data name="WatermarkTextRequired" xml:space="preserve"><value>透かしのテキストを入力してください。</value></data>
+  <data name="WatermarkFlatten" xml:space="preserve"><value>透かしをページの画像に統合する</value></data>
+  <data name="FontSize" xml:space="preserve"><value>フォント サイズ</value></data>
+  <data name="Color" xml:space="preserve"><value>色</value></data>
+  <data name="ColorGrey" xml:space="preserve"><value>灰色</value></data>
+  <data name="ColorRed" xml:space="preserve"><value>赤</value></data>
+  <data name="ColorBlue" xml:space="preserve"><value>青</value></data>
+  <data name="ColorBlack" xml:space="preserve"><value>黒</value></data>
+  <data name="Opacity" xml:space="preserve"><value>不透明度 (%)</value></data>
+  <data name="RotationDegrees" xml:space="preserve"><value>回転 (度)</value></data>
+  <data name="Position" xml:space="preserve"><value>位置</value></data>
+  <data name="PositionCenter" xml:space="preserve"><value>中央</value></data>
+  <data name="PositionTopLeft" xml:space="preserve"><value>左上</value></data>
+  <data name="PositionTopRight" xml:space="preserve"><value>右上</value></data>
+  <data name="PositionBottomLeft" xml:space="preserve"><value>左下</value></data>
+  <data name="PositionBottomRight" xml:space="preserve"><value>右下</value></data>
+  <data name="MergeTitle" xml:space="preserve"><value>ファイルを結合</value></data>
+  <data name="Merge" xml:space="preserve"><value>結合</value></data>
+  <data name="MergeExplanation" xml:space="preserve"><value>ファイルはこの順序で結合されます。</value></data>
+  <data name="MergeNeedsTwo" xml:space="preserve"><value>ファイルを 2 つ以上追加してください。</value></data>
+  <data name="MergedFileName" xml:space="preserve"><value>結合済み</value></data>
+  <data name="AddFiles" xml:space="preserve"><value>ファイルを追加…</value></data>
+  <data name="Remove" xml:space="preserve"><value>削除</value></data>
+  <data name="SplitTitle" xml:space="preserve"><value>PDF を分割</value></data>
+  <data name="Split" xml:space="preserve"><value>分割</value></data>
+  <data name="SplitEveryPage" xml:space="preserve"><value>1 ページごとに 1 ファイル</value></data>
+  <data name="SplitByRanges" xml:space="preserve"><value>ページ範囲ごと</value></data>
+  <data name="SplitExplanation" xml:space="preserve"><value>範囲ごとに 1 つのファイルになります。範囲はカンマで区切ります (例: 1-3, 4-6, 7)</value></data>
+  <data name="InsertTitle" xml:space="preserve"><value>PDF を挿入</value></data>
+  <data name="Insert" xml:space="preserve"><value>挿入</value></data>
+  <data name="InsertChooseFile" xml:space="preserve"><value>挿入する PDF ファイルを選択してください。</value></data>
+  <data name="InsertWhere" xml:space="preserve"><value>挿入位置</value></data>
+  <data name="InsertBefore" xml:space="preserve"><value>現在のページの前</value></data>
+  <data name="InsertAfter" xml:space="preserve"><value>現在のページの後</value></data>
+  <data name="InsertAtEnd" xml:space="preserve"><value>末尾</value></data>
+  <data name="Browse" xml:space="preserve"><value>参照…</value></data>
+  <data name="ExtractTitle" xml:space="preserve"><value>ページを抽出</value></data>
+  <data name="ExtractSuffix" xml:space="preserve"><value>ページ</value></data>
+  <data name="Printer" xml:space="preserve"><value>プリンター</value></data>
+  <data name="Copies" xml:space="preserve"><value>部数</value></data>
+  <data name="FitToPaper" xml:space="preserve"><value>用紙に合わせる</value></data>
+  <data name="PrintNoPrinter" xml:space="preserve"><value>プリンターがインストールされていません。</value></data>
+  <data name="PrintNotSupported" xml:space="preserve"><value>このシステムでは印刷を利用できません。</value></data>
+  <data name="PrintFailed" xml:space="preserve"><value>印刷に失敗しました: {0}</value></data>
+  <data name="CannotDeleteAll" xml:space="preserve"><value>ドキュメントには少なくとも 1 ページが必要です。</value></data>
+  <data name="ConfirmDeletePages" xml:space="preserve"><value>{0} ページを削除しますか?</value></data>
+  <data name="StatusInserting" xml:space="preserve"><value>ページを挿入しています…</value></data>
+  <data name="StatusInserted" xml:space="preserve"><value>{1} から {0} ページを挿入しました。</value></data>
+  <data name="StatusExtracting" xml:space="preserve"><value>ページを抽出しています…</value></data>
+  <data name="StatusExtracted" xml:space="preserve"><value>{0} ページを {1} に抽出しました。</value></data>
+  <data name="StatusSplitting" xml:space="preserve"><value>分割しています…</value></data>
+  <data name="StatusSplit" xml:space="preserve"><value>{0} 個のファイルを {1} に書き出しました。</value></data>
+  <data name="StatusMerging" xml:space="preserve"><value>ファイルを結合しています…</value></data>
+  <data name="StatusMerged" xml:space="preserve"><value>{0} 個のファイルを {1} に結合しました。</value></data>
+  <data name="StatusWatermarkPending" xml:space="preserve"><value>透かしを追加しました。保存すると反映されます。</value></data>
+  <data name="StatusPasswordPending" xml:space="preserve"><value>パスワードを設定しました。保存すると適用されます。</value></data>
+  <data name="StatusPasswordRemovedPending" xml:space="preserve"><value>パスワードを解除しました。保存すると適用されます。</value></data>
+  <data name="StatusSaving" xml:space="preserve"><value>保存しています…</value></data>
+  <data name="StatusSaved" xml:space="preserve"><value>{0} を保存しました。</value></data>
+  <data name="StatusPrinting" xml:space="preserve"><value>印刷しています…</value></data>
+  <data name="StatusPrinted" xml:space="preserve"><value>{0} ページを {1} に送信しました。</value></data>
+  <data name="ConvertToWord" xml:space="preserve"><value>Word へ</value></data>
+  <data name="ConvertToWordTip" xml:space="preserve"><value>ページを編集可能な Word 文書 (.docx) に変換</value></data>
+  <data name="ConvertToPowerPoint" xml:space="preserve"><value>PowerPoint へ</value></data>
+  <data name="ConvertToPowerPointTip" xml:space="preserve"><value>ページを PowerPoint のスライド (.pptx) に変換</value></data>
+  <data name="ConvertToExcel" xml:space="preserve"><value>Excel へ</value></data>
+  <data name="ConvertToExcelTip" xml:space="preserve"><value>テキストと表を Excel ブック (.xlsx) に変換</value></data>
+  <data name="ConvertToImages" xml:space="preserve"><value>画像へ (PNG)</value></data>
+  <data name="ConvertToImagesTip" xml:space="preserve"><value>各ページを PNG 画像として保存</value></data>
+  <data name="Convert" xml:space="preserve"><value>変換</value></data>
+  <data name="ExcelWorksheets" xml:space="preserve"><value>ワークシート</value></data>
+  <data name="ExcelOneWorksheetPerPage" xml:space="preserve"><value>正確なレイアウト、1 ページにつき 1 シート</value></data>
+  <data name="ExcelSingleWorksheet" xml:space="preserve"><value>正確なレイアウト、全ページを 1 シートに</value></data>
+  <data name="OpenWhenDone" xml:space="preserve"><value>完了したら結果を開く</value></data>
+  <data name="StatusConverting" xml:space="preserve"><value>変換しています…</value></data>
+  <data name="StatusConverted" xml:space="preserve"><value>{0} に変換しました。</value></data>
+  <data name="StatusConvertedImages" xml:space="preserve"><value>{0} 枚の画像を {1} に書き出しました。</value></data>
+  <data name="StatusCancelled" xml:space="preserve"><value>キャンセルしました。</value></data>
+  <data name="CreatePdf" xml:space="preserve"><value>PDF を作成</value></data>
+  <data name="CreatePdfTip" xml:space="preserve"><value>Office ファイルや画像から PDF を作成</value></data>
+  <data name="FromWord" xml:space="preserve"><value>Word から</value></data>
+  <data name="FromPowerPoint" xml:space="preserve"><value>PowerPoint から</value></data>
+  <data name="FromExcel" xml:space="preserve"><value>Excel から</value></data>
+  <data name="FromImages" xml:space="preserve"><value>画像から</value></data>
+  <data name="FromImagesTip" xml:space="preserve"><value>画像 1 枚につき 1 ページ (PNG, JPEG, BMP, TIFF, GIF)</value></data>
+  <data name="OfficeOrImages" xml:space="preserve"><value>Office 文書または画像</value></data>
+  <data name="StatusCreatingPdf" xml:space="preserve"><value>PDF を作成しています…</value></data>
+  <data name="StatusCreatedPdf" xml:space="preserve"><value>{0} を作成しました。</value></data>
+  <data name="OfficeConverterMissing" xml:space="preserve"><value>{0} ファイルを変換できるアプリがインストールされていません。Microsoft Office または LibreOffice をインストールしてください。</value></data>
+  <data name="CreatePdfMixed" xml:space="preserve"><value>Office 文書を 1 つ、または画像を 1 枚以上選択してください。</value></data>
+  <data name="EditText" xml:space="preserve"><value>テキスト編集</value></data>
+  <data name="EditTextTip" xml:space="preserve"><value>ページ上のテキストをクリックして変更します。スキャンしたページは OCR で読み取ります</value></data>
+  <data name="EditHint" xml:space="preserve"><value>変更したいテキストをクリックしてください。</value></data>
+  <data name="EditRotatedPage" xml:space="preserve"><value>テキストを編集するには、ページを元の向きに戻してください。</value></data>
+  <data name="EditNoText" xml:space="preserve"><value>ここには編集できるテキストがありません。テキストの行をクリックしてください。</value></data>
+  <data name="EditReadingScan" xml:space="preserve"><value>スキャンを OCR で読み取っています…</value></data>
+  <data name="EditOcrUnavailable" xml:space="preserve"><value>OCR の言語ファイルがないため、スキャンしたテキストは編集できません。SalPDF を再インストールしてください。</value></data>
+  <data name="EditReviewOcr" xml:space="preserve"><value>認識されたテキストを確認し、置き換えるテキストを入力してください。</value></data>
+  <data name="StatusTextEdited" xml:space="preserve"><value>テキストを変更しました。保存すると反映されます。</value></data>
+  <data name="StatusScanEdited" xml:space="preserve"><value>スキャンの編集の準備ができました。保存するとページは新しい画像になります。</value></data>
+  <data name="EditorFinish" xml:space="preserve"><value>完了</value></data>
+  <data name="EditorFinishTip" xml:space="preserve"><value>変更を適用 (Ctrl+Enter)</value></data>
+  <data name="EditorCancelTip" xml:space="preserve"><value>キャンセル (Esc)</value></data>
+  <data name="Bold" xml:space="preserve"><value>太字</value></data>
+  <data name="Italic" xml:space="preserve"><value>斜体</value></data>
+  <data name="FontSans" xml:space="preserve"><value>ゴシック体</value></data>
+  <data name="FontSerif" xml:space="preserve"><value>明朝体</value></data>
+  <data name="FontOriginal" xml:space="preserve"><value>元のフォント ({0})</value></data>
+  <data name="FontMono" xml:space="preserve"><value>等幅</value></data>
+  <data name="AlignLeft" xml:space="preserve"><value>左揃え</value></data>
+  <data name="AlignCenter" xml:space="preserve"><value>中央揃え</value></data>
+  <data name="AlignRight" xml:space="preserve"><value>右揃え</value></data>
+  <data name="MoveLeft" xml:space="preserve"><value>左へ移動</value></data>
+  <data name="MoveRight" xml:space="preserve"><value>右へ移動</value></data>
+  <data name="MoveUpText" xml:space="preserve"><value>上へ移動</value></data>
+  <data name="MoveDownText" xml:space="preserve"><value>下へ移動</value></data>
+  <data name="ScanToText" xml:space="preserve"><value>スキャンしたページは OCR (インドネシア語と英語) で読み取ります。</value></data>
+  <data name="GroupFile" xml:space="preserve"><value>ファイル</value></data>
+  <data name="GroupHistory" xml:space="preserve"><value>履歴</value></data>
+  <data name="GroupTools" xml:space="preserve"><value>ツール</value></data>
+  <data name="GroupFind" xml:space="preserve"><value>検索</value></data>
+  <data name="GroupPage" xml:space="preserve"><value>ページ</value></data>
+  <data name="GroupDocument" xml:space="preserve"><value>ドキュメント</value></data>
+  <data name="GroupConvertTo" xml:space="preserve"><value>PDF の変換先</value></data>
+  <data name="GroupSecurity" xml:space="preserve"><value>セキュリティ</value></data>
+  <data name="GroupWatermark" xml:space="preserve"><value>透かし</value></data>
+  <data name="GroupZoom" xml:space="preserve"><value>ズーム</value></data>
+  <data name="GroupPanels" xml:space="preserve"><value>パネル</value></data>
+  <data name="GroupShow" xml:space="preserve"><value>表示</value></data>
+  <data name="StartOpenHint" xml:space="preserve"><value>コンピューターから PDF を開く</value></data>
+  <data name="StartCreateHint" xml:space="preserve"><value>Word、PowerPoint、Excel、画像から</value></data>
+  <data name="StartCombineHint" xml:space="preserve"><value>複数の PDF を 1 つにまとめる</value></data>
+  <data name="NoRecent" xml:space="preserve"><value>開いたドキュメントがここに表示されます。</value></data>
+  <data name="AppTagline" xml:space="preserve"><value>無料の PDF エディター &amp; コンバーター</value></data>
+  <data name="GroupCreateFrom" xml:space="preserve"><value>PDF の作成元</value></data>
+  <data name="WordToPdfTip" xml:space="preserve"><value>Microsoft Office または LibreOffice で Word 文書 (.docx) を PDF に変換</value></data>
+  <data name="PowerPointToPdfTip" xml:space="preserve"><value>Microsoft Office または LibreOffice で PowerPoint プレゼンテーション (.pptx) を PDF に変換</value></data>
+  <data name="ExcelToPdfTip" xml:space="preserve"><value>Microsoft Office または LibreOffice で Excel ブック (.xlsx) を PDF に変換</value></data>
+  <data name="ImagesToPdfTip" xml:space="preserve"><value>画像 (JPG, PNG, ...) を 1 枚ずつ 1 ページにして 1 つの PDF にまとめる</value></data>
+  <data name="FileCount" xml:space="preserve"><value>{0} 個のファイル</value></data>
+  <data name="UpdateAvailableAsk" xml:space="preserve"><value>SalPDF {0} が利用できます (現在は {1})。今すぐダウンロードして再起動しますか?</value></data>
+  <data name="UpdateUpToDateVersion" xml:space="preserve"><value>SalPDF {0} は最新バージョンです。</value></data>
+  <data name="UpdateAvailableNew" xml:space="preserve"><value>SalPDF の新しいバージョンが利用できます。</value></data>
+  <data name="UpdateAvailableNewAsk" xml:space="preserve"><value>SalPDF の新しいバージョンが利用できます。今すぐダウンロードして再起動しますか?</value></data>
+  <data name="AboutFullVersion" xml:space="preserve"><value>ビルド {0}</value></data>
+  <data name="UpdateCheckFailed" xml:space="preserve"><value>更新を確認できませんでした: {0}
+
+インターネット接続を確認して、もう一度お試しください。</value></data>
+  <data name="HideRibbonTip" xml:space="preserve"><value>リボンを隠す</value></data>
+  <data name="ShowRibbonTip" xml:space="preserve"><value>リボンを表示</value></data>
+  <data name="ClearSearchTip" xml:space="preserve"><value>検索をクリア (Esc)</value></data>
+  <data name="StartSection" xml:space="preserve"><value>はじめに</value></data>
+  <data name="StartDropHint" xml:space="preserve"><value>ヒント: PDF ファイルをこのウィンドウにドラッグすると開けます。Ctrl+O でも開けます。</value></data>
+  <data name="NoRecentMatch" xml:space="preserve"><value>検索に一致する最近のドキュメントはありません。</value></data>
+  <data name="PasswordPlaceholder" xml:space="preserve"><value>パスワード</value></data>
+  <data name="ShowPasswordTip" xml:space="preserve"><value>パスワードを表示または非表示</value></data>
+  <data name="StrengthWeak" xml:space="preserve"><value>弱い</value></data>
+  <data name="StrengthFair" xml:space="preserve"><value>普通</value></data>
+  <data name="StrengthStrong" xml:space="preserve"><value>強い</value></data>
+  <data name="StrengthVeryStrong" xml:space="preserve"><value>非常に強い</value></data>
+  <data name="WatermarkLayoutLabel" xml:space="preserve"><value>配置</value></data>
+  <data name="WatermarkTiled" xml:space="preserve"><value>ページ全体に繰り返す</value></data>
+  <data name="WatermarkTiledHint" xml:space="preserve"><value>最も安全: 一部を切り取ったり隠したりして消すことができません。</value></data>
+  <data name="WatermarkSingle" xml:space="preserve"><value>1 か所のみ:</value></data>
+  <data name="WatermarkFlattenHint" xml:space="preserve"><value>推奨: オブジェクトとして削除できなくなります。その後、ページのテキストは選択できなくなります。</value></data>
+  <data name="AboutFeaturesTitle" xml:space="preserve"><value>主な機能</value></data>
+  <data name="AboutFeatures" xml:space="preserve"><value>PDF の閲覧: タブ、サムネイル、検索、ズーム、プレゼンテーション モード|テキスト編集 (スキャンしたページも OCR で: インドネシア語と英語)|ページの回転・削除・移動・複製・挿入、元に戻す/やり直し|PDF の結合・分割・抽出・圧縮|PDF を Word、PowerPoint、Excel、画像に変換|Word、PowerPoint、Excel、画像から PDF を作成|AES-256 パスワードと削除できない透かしで保護|印刷と自動更新</value></data>
+  <data name="AboutLicenses" xml:space="preserve"><value>ライセンス</value></data>
+  <data name="AboutLicensesTip" xml:space="preserve"><value>SalPDF が使用するライブラリとフォントのライセンス</value></data>
+  <data name="CompressPdf" xml:space="preserve"><value>PDF を圧縮</value></data>
+  <data name="CompressTip" xml:space="preserve"><value>ファイルを小さくします: 画像の解像度と画質を下げ、フォントをサブセット化し、メタデータを削除</value></data>
+  <data name="CompressTitle" xml:space="preserve"><value>PDF を圧縮</value></data>
+  <data name="Compress" xml:space="preserve"><value>圧縮</value></data>
+  <data name="CompressCurrentSize" xml:space="preserve"><value>現在のファイル サイズ: {0}</value></data>
+  <data name="CompressLevelLabel" xml:space="preserve"><value>圧縮レベル</value></data>
+  <data name="CompressLossless" xml:space="preserve"><value>可逆</value></data>
+  <data name="CompressLosslessHint" xml:space="preserve"><value>見た目は何も変わりません: フォントをサブセット化し、重複データを統合</value></data>
+  <data name="CompressHighQuality" xml:space="preserve"><value>高画質</value></data>
+  <data name="CompressHighQualityHint" xml:space="preserve"><value>印刷用: 画像は最大 300 ppi、JPEG 品質 90</value></data>
+  <data name="CompressBalanced" xml:space="preserve"><value>バランス (推奨)</value></data>
+  <data name="CompressBalancedHint" xml:space="preserve"><value>画面表示と共有用: 画像は最大 150 ppi、JPEG 品質 75</value></data>
+  <data name="CompressSmallest" xml:space="preserve"><value>最小ファイル</value></data>
+  <data name="CompressSmallestHint" xml:space="preserve"><value>メールやアップロード制限向け: 画像は最大 96 ppi、品質 50、メタデータを削除</value></data>
+  <data name="CompressCustom" xml:space="preserve"><value>カスタム</value></data>
+  <data name="CompressCustomHint" xml:space="preserve"><value>以下の独自設定</value></data>
+  <data name="CompressImagesLabel" xml:space="preserve"><value>画像</value></data>
+  <data name="CompressResolution" xml:space="preserve"><value>この解像度の 1.5 倍を超える画像を次に縮小:</value></data>
+  <data name="CompressKeepResolution" xml:space="preserve"><value>解像度を維持</value></data>
+  <data name="CompressReencode" xml:space="preserve"><value>画像を JPEG で再エンコード:</value></data>
+  <data name="CompressQualityHigh" xml:space="preserve"><value>品質 {0:0} (高)</value></data>
+  <data name="CompressQualityMedium" xml:space="preserve"><value>品質 {0:0} (中)</value></data>
+  <data name="CompressQualityLow" xml:space="preserve"><value>品質 {0:0} (低)</value></data>
+  <data name="CompressLosslessToJpeg" xml:space="preserve"><value>PNG 形式の画像 (スクリーンショット、スキャン) も JPEG に変換</value></data>
+  <data name="CompressOtherLabel" xml:space="preserve"><value>フォントとデータ</value></data>
+  <data name="CompressSubsetFonts" xml:space="preserve"><value>埋め込みフォントには文書で使う文字だけを残す</value></data>
+  <data name="CompressRemoveMetadata" xml:space="preserve"><value>メタデータ (タイトル、作成者、XMP)、ページのサムネイル、アプリ固有のデータを削除</value></data>
+  <data name="CompressNote" xml:space="preserve"><value>画像は新しい方が小さい場合にのみ置き換えます。上書き保存しない限り、元のファイルは変更されません。</value></data>
+  <data name="CompressSuffix" xml:space="preserve"><value>圧縮済み</value></data>
+  <data name="StatusCompressing" xml:space="preserve"><value>圧縮しています…</value></data>
+  <data name="StatusCompressed" xml:space="preserve"><value>{0} を圧縮しました: {1} → {2} ({3:0} % 削減)。</value></data>
+  <data name="StatusCompressedNoGain" xml:space="preserve"><value>{0} ({1}) を書き出しました。この設定ではファイルを小さくできませんでした。</value></data>
+  <data name="PdfDocumentType" xml:space="preserve"><value>PDF ドキュメント</value></data>
+  <data name="ShortcutLabel" xml:space="preserve"><value>ショートカット</value></data>
+  <data name="ExtractText" xml:space="preserve"><value>テキストを抽出</value></data>
+  <data name="ExtractTextTip" xml:space="preserve"><value>すべてのテキストを位置、表、キーと値のペアとともに JSON、Markdown、プレーン テキストで保存します (AI ツールや自動化向け)</value></data>
+  <data name="ExtractTextAccept" xml:space="preserve"><value>抽出</value></data>
+  <data name="ExtractFormatLabel" xml:space="preserve"><value>形式</value></data>
+  <data name="ExtractFormatJson" xml:space="preserve"><value>JSON (完全)</value></data>
+  <data name="ExtractFormatJsonHint" xml:space="preserve"><value>ページ、段落、位置付きの単語、表、キーと値のペア (請求書番号、日付、合計)。プログラムや自動化向け。</value></data>
+  <data name="ExtractFormatMarkdown" xml:space="preserve"><value>Markdown (AI 向け)</value></data>
+  <data name="ExtractFormatMarkdownHint" xml:space="preserve"><value>表を含む読み順のテキスト。AI チャット ツールの一般的な入力です。</value></data>
+  <data name="ExtractFormatText" xml:space="preserve"><value>プレーン テキスト</value></data>
+  <data name="ExtractFormatTextHint" xml:space="preserve"><value>テキストのみ。ページは改ページで区切られます。</value></data>
+  <data name="ExtractOcrLabel" xml:space="preserve"><value>スキャンしたページ</value></data>
+  <data name="ExtractOcrAuto" xml:space="preserve"><value>テキストのないページを OCR で読み取る</value></data>
+  <data name="ExtractOcrAlways" xml:space="preserve"><value>すべてのページを OCR で読み取る (テキスト層が正しくない場合)</value></data>
+  <data name="ExtractOcrNever" xml:space="preserve"><value>OCR を使わない</value></data>
+  <data name="ExtractOcrMissing" xml:space="preserve"><value>OCR の言語ファイルがインストールされていません。スキャンしたページは空になります。</value></data>
+  <data name="ExtractCommandHint" xml:space="preserve"><value>自動化: SalPDF extract-text file.pdf --format json --output result.json</value></data>
+  <data name="JsonFiles" xml:space="preserve"><value>JSON ファイル</value></data>
+  <data name="MarkdownFiles" xml:space="preserve"><value>Markdown ファイル</value></data>
+  <data name="TextFiles" xml:space="preserve"><value>テキスト ファイル</value></data>
+  <data name="StatusExtractingText" xml:space="preserve"><value>テキストを抽出しています…</value></data>
+  <data name="StatusExtractedText" xml:space="preserve"><value>{0}: {1} ページ、OCR で読み取り {2}、表 {3}、キーと値のペア {4}</value></data>
+  <data name="EnhanceScan" xml:space="preserve"><value>スキャンを補正</value></data>
+  <data name="EnhanceScanTip" xml:space="preserve"><value>スキャンしたページを読みやすく OCR しやすく整えます: 白い紙、点や色むらなし、よりくっきり真っすぐな文字</value></data>
+  <data name="EnhanceScanTitle" xml:space="preserve"><value>スキャンしたページを補正</value></data>
+  <data name="EnhanceScanAccept" xml:space="preserve"><value>補正</value></data>
+  <data name="EnhanceScanSuffix" xml:space="preserve"><value>補正済み</value></data>
+  <data name="EnhancePreviewCaption" xml:space="preserve"><value>{0} ページのプレビュー</value></data>
+  <data name="EnhancePresetLabel" xml:space="preserve"><value>仕上がり</value></data>
+  <data name="EnhancePresetText" xml:space="preserve"><value>テキスト文書 (白黒)</value></data>
+  <data name="EnhancePresetTextHint" xml:space="preserve"><value>最も鮮明な文字と最小のファイル。OCR に最適</value></data>
+  <data name="EnhancePresetGray" xml:space="preserve"><value>グレースケール</value></data>
+  <data name="EnhancePresetGrayHint" xml:space="preserve"><value>写真や陰影を残し、色むらを除去</value></data>
+  <data name="EnhancePresetColor" xml:space="preserve"><value>カラー</value></data>
+  <data name="EnhancePresetColorHint" xml:space="preserve"><value>印鑑、ロゴ、署名をカラーのまま残す</value></data>
+  <data name="EnhancePresetCustom" xml:space="preserve"><value>カスタム</value></data>
+  <data name="EnhanceFiltersLabel" xml:space="preserve"><value>フィルター</value></data>
+  <data name="EnhanceColorLabel" xml:space="preserve"><value>色</value></data>
+  <data name="EnhanceModeBlackWhite" xml:space="preserve"><value>白黒</value></data>
+  <data name="EnhanceModeGray" xml:space="preserve"><value>グレースケール</value></data>
+  <data name="EnhanceModeColor" xml:space="preserve"><value>カラー</value></data>
+  <data name="EnhanceContrastLabel" xml:space="preserve"><value>コントラスト</value></data>
+  <data name="EnhanceContrastOff" xml:space="preserve"><value>変更なし</value></data>
+  <data name="EnhanceContrastNormal" xml:space="preserve"><value>標準</value></data>
+  <data name="EnhanceContrastStrong" xml:space="preserve"><value>強 (薄い文字)</value></data>
+  <data name="EnhanceCleanBackground" xml:space="preserve"><value>白い紙 (黄ばみ、影、色ノイズを除去)</value></data>
+  <data name="EnhanceDespeckle" xml:space="preserve"><value>ほこりや点を除去</value></data>
+  <data name="EnhanceSharpen" xml:space="preserve"><value>文字をくっきりさせる</value></data>
+  <data name="EnhanceDeskew" xml:space="preserve"><value>傾いたページをまっすぐにする</value></data>
+  <data name="EnhanceResolutionLabel" xml:space="preserve"><value>解像度</value></data>
+  <data name="EnhanceResolutionRecommended" xml:space="preserve"><value>300 dpi (最適)</value></data>
+  <data name="EnhanceOpenWhenDone" xml:space="preserve"><value>完了したら結果を開く</value></data>
+  <data name="EnhanceShowOriginal" xml:space="preserve"><value>元の画像</value></data>
+  <data name="EnhanceOcrHint" xml:space="preserve"><value>結果は新しい PDF として保存され、開いているドキュメントは変更されません。その後、「テキスト編集」と「テキストを抽出」で OCR により読み取れます。</value></data>
+  <data name="StatusEnhancingScan" xml:space="preserve"><value>スキャンしたページを補正しています…</value></data>
+  <data name="StatusEnhancedScan" xml:space="preserve"><value>{0} ページを補正しました: {1}</value></data>
+  <data name="AiAssistant" xml:space="preserve"><value>AI アシスタント</value></data>
+  <data name="AiAssistantTip" xml:space="preserve"><value>このドキュメントについて質問できます: 要約、請求書番号、合計、要点</value></data>
+  <data name="AiSettings" xml:space="preserve"><value>AI 設定</value></data>
+  <data name="AiSettingsTip" xml:space="preserve"><value>AI プロバイダー、API キー、モデルを選択</value></data>
+  <data name="AiSettingsTitle" xml:space="preserve"><value>AI アシスタントの設定</value></data>
+  <data name="AiSave" xml:space="preserve"><value>保存</value></data>
+  <data name="AiProviderLabel" xml:space="preserve"><value>プロバイダー</value></data>
+  <data name="AiKeyLabel" xml:space="preserve"><value>API キー</value></data>
+  <data name="AiKeyPlaceholder" xml:space="preserve"><value>API キーを貼り付けてください</value></data>
+  <data name="AiKeyOptional" xml:space="preserve"><value>API キー (ローカル サーバーでは省略可)</value></data>
+  <data name="AiGetKey" xml:space="preserve"><value>API キーを取得</value></data>
+  <data name="AiBaseUrlLabel" xml:space="preserve"><value>サーバー アドレス</value></data>
+  <data name="AiBaseUrlHint" xml:space="preserve"><value>例: http://localhost:11434/v1 (Ollama) または http://localhost:1234/v1 (LM Studio)。ドキュメントはこのコンピューターから出ません。</value></data>
+  <data name="AiVerify" xml:space="preserve"><value>確認</value></data>
+  <data name="AiVerifying" xml:space="preserve"><value>キーを確認しています…</value></data>
+  <data name="AiVerified" xml:space="preserve"><value>有効なキーです: {0} 個のモデルが利用できます。</value></data>
+  <data name="AiVerifyFirst" xml:space="preserve"><value>キーを確認してモデルを選択してください。</value></data>
+  <data name="AiNoModels" xml:space="preserve"><value>キーは有効ですが、利用できるチャット モデルがありません。</value></data>
+  <data name="AiKeyMissing" xml:space="preserve"><value>先に API キーを入力してください。</value></data>
+  <data name="AiModelLabel" xml:space="preserve"><value>モデル</value></data>
+  <data name="AiActive" xml:space="preserve"><value>アシスタントを有効にする</value></data>
+  <data name="AiForgetKey" xml:space="preserve"><value>保存したキーを削除</value></data>
+  <data name="AiKeyStoredByOs" xml:space="preserve"><value>キーはオペレーティング システムによって暗号化され、伏せ字でのみ表示されます。選択したプロバイダーにのみ送信されます。</value></data>
+  <data name="AiKeySessionOnly" xml:space="preserve"><value>このシステムには安全なキー保存場所がありません。キーは SalPDF を閉じるまで保持され、ディスクには書き込まれません。</value></data>
+  <data name="AiPrivacy" xml:space="preserve"><value>既定ではオフラインです。質問したときにだけ、質問とドキュメントのテキストがあなたのキーで選択したプロバイダーに送信されます。SalPDF のサーバーは間に入りません。</value></data>
+  <data name="AiSavedOn" xml:space="preserve"><value>AI アシスタントの準備ができました。</value></data>
+  <data name="AiSavedOff" xml:space="preserve"><value>AI 設定を保存しました。アシスタントはオフです。</value></data>
+  <data name="AiSavedSessionOnly" xml:space="preserve"><value>AI 設定を保存しました。キーはこのセッションの間だけ保持されます (安全なキー保存場所がありません)。</value></data>
+  <data name="AiNotConfigured" xml:space="preserve"><value>AI アシスタントが設定されていません。AI 設定を開いてプロバイダーを選び、API キーを入力してください。</value></data>
+  <data name="AiConsent" xml:space="preserve"><value>回答するために、SalPDF はあなたの質問とこのドキュメントのテキストを、あなたの API キーで {0} ({1}) に送信します。そのデータにはプロバイダーの規約が適用されます。続行しますか?</value></data>
+  <data name="AiConsentAccept" xml:space="preserve"><value>同意して送信</value></data>
+  <data name="AiConsentDecline" xml:space="preserve"><value>今はしない</value></data>
+  <data name="AiInputPlaceholder" xml:space="preserve"><value>このドキュメントについて質問…</value></data>
+  <data name="AiSend" xml:space="preserve"><value>送信</value></data>
+  <data name="AiStop" xml:space="preserve"><value>停止</value></data>
+  <data name="AiClear" xml:space="preserve"><value>新しい会話</value></data>
+  <data name="AiCopy" xml:space="preserve"><value>コピー</value></data>
+  <data name="AiClose" xml:space="preserve"><value>閉じる</value></data>
+  <data name="AiEmptyTitle" xml:space="preserve"><value>このドキュメントについて何でも質問できます</value></data>
+  <data name="AiEmptyHint" xml:space="preserve"><value>回答はドキュメントのテキストからページ番号付きで作られます。スキャンしたページは OCR で読み取ります。</value></data>
+  <data name="AiSuggestSummary" xml:space="preserve"><value>このドキュメントを要約して</value></data>
+  <data name="AiSuggestInvoice" xml:space="preserve"><value>請求書番号、日付、合計は?</value></data>
+  <data name="AiSuggestKeyPoints" xml:space="preserve"><value>要点と期限を挙げて</value></data>
+  <data name="AiReadingDocument" xml:space="preserve"><value>ドキュメントを読んでいます…</value></data>
+  <data name="AiThinking" xml:space="preserve"><value>回答を書いています…</value></data>
+  <data name="AiStopped" xml:space="preserve"><value>停止しました。</value></data>
+  <data name="AiDocumentTruncated" xml:space="preserve"><value>ドキュメントが長いため、{1} ページ中 1–{0} ページだけをアシスタントに送信します。</value></data>
+  <data name="AiErrorInvalidKey" xml:space="preserve"><value>{0} が API キーを拒否しました。キーが正しく、まだ有効か確認してください (AI 設定)。</value></data>
+  <data name="AiErrorQuota" xml:space="preserve"><value>{0} でのこのキーのクォータまたはクレジットを使い切りました。{0} アカウントの請求情報を確認してください。</value></data>
+  <data name="AiErrorRateLimited" xml:space="preserve"><value>{0} が現在リクエストを制限しています。しばらく待ってからもう一度お試しください。</value></data>
+  <data name="AiErrorModel" xml:space="preserve"><value>{0} ではこのキーでそのモデルを利用できません。AI 設定で別のモデルを選択してください。</value></data>
+  <data name="AiErrorNetwork" xml:space="preserve"><value>{0} に接続できませんでした。インターネット接続またはプロキシを確認してください。</value></data>
+  <data name="AiErrorTimeout" xml:space="preserve"><value>{0} が時間内に応答しませんでした。少ししてからもう一度お試しください。</value></data>
+  <data name="AiErrorRefused" xml:space="preserve"><value>{0} はこのリクエストへの回答を拒否しました。</value></data>
+  <data name="AiErrorBadRequest" xml:space="preserve"><value>{0} がリクエストを拒否しました (ドキュメントがこのモデルには長すぎる可能性があります)。</value></data>
+  <data name="AiErrorProvider" xml:space="preserve"><value>{0} でエラーが発生しました。少ししてからもう一度お試しください。</value></data>
+  <data name="RestrictCopyPrint" xml:space="preserve"><value>コピーと印刷を制限</value></data>
+  <data name="RestrictCopyPrintTip" xml:space="preserve"><value>テキストのコピーと印刷を禁止します。PDF は誰でも開けます</value></data>
+  <data name="RemoveRestriction" xml:space="preserve"><value>制限を解除</value></data>
+  <data name="RestrictTitle" xml:space="preserve"><value>コピーと印刷を制限</value></data>
+  <data name="RestrictExplanation" xml:space="preserve"><value>この PDF は誰でも開けますが、PDF アプリ (Acrobat、Web ブラウザー、SalPDF) では内容のコピーや印刷ができなくなります。解除できるのは権限パスワードだけなので、大切に保管してください。{0} 文字以上。</value></data>
+  <data name="ForbidCopy" xml:space="preserve"><value>テキストと内容のコピーを禁止</value></data>
+  <data name="ForbidPrint" xml:space="preserve"><value>印刷を禁止</value></data>
+  <data name="PermissionsPassword" xml:space="preserve"><value>権限パスワード</value></data>
+  <data name="RestrictChooseOne" xml:space="preserve"><value>禁止する項目を 1 つ以上選択してください。</value></data>
+  <data name="StatusRestrictPending" xml:space="preserve"><value>コピーと印刷の制限は保存時に適用されます。</value></data>
+  <data name="StatusRestrictRemovedPending" xml:space="preserve"><value>制限は保存時に解除されます。</value></data>
+  <data name="StatusUnlocked" xml:space="preserve"><value>権限パスワードで制限を解除しました。</value></data>
+  <data name="PermissionsPasswordPrompt" xml:space="preserve"><value>コピーと印刷の制限を解除するには、この PDF の権限パスワードを入力してください。</value></data>
+  <data name="PermissionsPasswordWrong" xml:space="preserve"><value>この PDF の権限パスワードではありません。もう一度お試しください。</value></data>
+  <data name="CopyForbidden" xml:space="preserve"><value>この PDF の所有者は内容のコピー (コピー、変換、抽出、AI アシスタントへの送信) を許可していません。保護 → 制限を解除 で、権限パスワードを使って解除できます。</value></data>
+  <data name="PrintForbidden" xml:space="preserve"><value>この PDF の所有者は印刷を許可していません。保護 → 制限を解除 で、権限パスワードを使って解除できます。</value></data>
+  <data name="NoticeNoCopyNoPrint" xml:space="preserve"><value>保護された PDF: コピーと印刷はできません。</value></data>
+  <data name="NoticeNoCopy" xml:space="preserve"><value>保護された PDF: コピーはできません。</value></data>
+  <data name="NoticeNoPrint" xml:space="preserve"><value>保護された PDF: 印刷はできません。</value></data>
+  <data name="LaserPointer" xml:space="preserve"><value>レーザー ポインター</value></data>
+  <data name="ArrowPointer" xml:space="preserve"><value>矢印</value></data>
+  <data name="EndShow" xml:space="preserve"><value>スライドショーを終了</value></data>
+  <data name="DropToOpen" xml:space="preserve"><value>PDF ファイルをここにドロップして開く</value></data>
+  <data name="ReportProblem" xml:space="preserve"><value>問題を報告…</value></data>
+  <data name="ReportTitle" xml:space="preserve"><value>エラー レポートを送信</value></data>
+  <data name="ReportCreate" xml:space="preserve"><value>レポートとメールを作成</value></data>
+  <data name="ReportExplanation" xml:space="preserve"><value>レポートは問題の修正に役立ちます。SalPDF のバージョン、システム情報、最近数日間のログが含まれ、ファイル名、フォルダー、ユーザー名は含まれず、ドキュメントの内容も一切含まれません。以下で確認し、共有したくないものは削除してください。SalPDF はレポートを zip ファイルとして保存し、{0} 宛てのメッセージでメール プログラムを開きます。zip ファイルを添付して送信してください。あなたの操作なしに送信されることはありません。</value></data>
+  <data name="ReportExplanationCrash" xml:space="preserve"><value>前回 SalPDF はエラーのため終了しました。修正に役立つレポートを送信できます: SalPDF のバージョン、システム情報、最近数日間のログが含まれ、ファイル名、フォルダー、ユーザー名は含まれず、ドキュメントの内容も一切含まれません。以下で確認し、共有したくないものは削除してください。SalPDF はレポートを zip ファイルとして保存し、{0} 宛てのメッセージでメール プログラムを開きます。zip ファイルを添付して送信してください。あなたの操作なしに送信されることはありません。</value></data>
+  <data name="ReportWhatHappened" xml:space="preserve"><value>何が起きましたか? (任意)</value></data>
+  <data name="ReportWhatHappenedPlaceholder" xml:space="preserve"><value>例: 「Word へ」をクリックしたら SalPDF が終了した。</value></data>
+  <data name="ReportPreview" xml:space="preserve"><value>レポート (編集できます)</value></data>
+  <data name="ReportAgree" xml:space="preserve"><value>このレポートを SalPDF の開発者にメールで送信することに同意します。</value></data>
+  <data name="ReportSaved" xml:space="preserve"><value>レポートを {0} として保存しました。このファイルを {1} 宛てのメールに添付して送信してください。メール プログラムが開かなかった場合は、Web メールから {1} にファイルを送信してください。</value></data>
+  <data name="ReportFailed" xml:space="preserve"><value>レポートを保存できませんでした: {0}</value></data>
+  <data name="ExcelDataTables" xml:space="preserve"><value>表: 1 セルに 1 つの値、1 ページにつき 1 シート</value></data>
+  <data name="WordLayout" xml:space="preserve"><value>レイアウト</value></data>
+  <data name="WordFlowing" xml:space="preserve"><value>読み順に流れる段落 (編集しやすい)</value></data>
+  <data name="WordExact" xml:space="preserve"><value>正確なレイアウト (各行をページ上の位置どおりに)</value></data>
+  <data name="RibbonToggle" xml:space="preserve"><value>表示/非表示</value></data>
+  <data name="LanguageTip" xml:space="preserve"><value>メニューの言語</value></data>
+  <data name="AreaTool" xml:space="preserve"><value>範囲選択</value></data>
+  <data name="AreaToolTip" xml:space="preserve"><value>ページの一部を選択して、写真編集ソフトのようにコピー、切り取り、消去、移動します</value></data>
+  <data name="AreaHint" xml:space="preserve"><value>ページ上をドラッグして範囲を選択します。</value></data>
+  <data name="AreaSelectedHint" xml:space="preserve"><value>Ctrl+C でコピー、Ctrl+X で切り取り、Delete で消去、Ctrl+V で範囲に貼り付け。範囲内をドラッグすると中身を移動します。</value></data>
+  <data name="AreaPlaceHint" xml:space="preserve"><value>切り抜きをドラッグして配置し、角をドラッグしてサイズを変更します。Enter で適用、Esc でキャンセル。</value></data>
+  <data name="AreaCopyTip" xml:space="preserve"><value>範囲をコピー (Ctrl+C)</value></data>
+  <data name="AreaCutTip" xml:space="preserve"><value>範囲を切り取り: コピーして消去 (Ctrl+X)</value></data>
+  <data name="AreaEraseTip" xml:space="preserve"><value>範囲を周囲の色で消去 (Delete)</value></data>
+  <data name="AreaPasteTip" xml:space="preserve"><value>コピーした切り抜きを範囲に貼り付け (Ctrl+V)</value></data>
+  <data name="AreaApply" xml:space="preserve"><value>適用</value></data>
+  <data name="AreaApplyTip" xml:space="preserve"><value>切り抜きをページに配置 (Enter)</value></data>
+  <data name="AreaCancelTip" xml:space="preserve"><value>キャンセル (Esc)</value></data>
+  <data name="AreaNothingToPaste" xml:space="preserve"><value>先に範囲をコピーしてください: 範囲選択、ページ上をドラッグ、Ctrl+C。</value></data>
+  <data name="AreaRotatedPage" xml:space="preserve"><value>範囲を編集するには、ページを元の向きに戻してください。</value></data>
+  <data name="StatusAreaCopied" xml:space="preserve"><value>範囲をコピーしました。Ctrl+V で貼り付けます。</value></data>
+  <data name="StatusAreaErased" xml:space="preserve"><value>範囲を消去しました。</value></data>
+  <data name="StatusAreaPasted" xml:space="preserve"><value>切り抜きを貼り付けました。</value></data>
+  <data name="StatusAreaMoved" xml:space="preserve"><value>切り抜きを移動しました。</value></data>
+</root>

@@ -1,0 +1,523 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 Leo R Widodo
+     SPDX-License-Identifier: AGPL-3.0-or-later -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppTitle" xml:space="preserve"><value>SalPDF</value></data>
+  <data name="Open" xml:space="preserve"><value>खोलें…</value></data>
+  <data name="OpenDialogTitle" xml:space="preserve"><value>PDF दस्तावेज़ खोलें</value></data>
+  <data name="PdfDocuments" xml:space="preserve"><value>PDF दस्तावेज़</value></data>
+  <data name="PreviousPage" xml:space="preserve"><value>पिछला पेज</value></data>
+  <data name="NextPage" xml:space="preserve"><value>अगला पेज</value></data>
+  <data name="ZoomIn" xml:space="preserve"><value>ज़ूम इन</value></data>
+  <data name="ZoomOut" xml:space="preserve"><value>ज़ूम आउट</value></data>
+  <data name="ActualSize" xml:space="preserve"><value>वास्तविक आकार (100 %)</value></data>
+  <data name="PageOf" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="CheckForUpdates" xml:space="preserve"><value>अपडेट जाँचें</value></data>
+  <data name="About" xml:space="preserve"><value>परिचय</value></data>
+  <data name="Close" xml:space="preserve"><value>बंद करें</value></data>
+  <data name="EmptyHint" xml:space="preserve"><value>शुरू करने के लिए एक PDF खोलें (Ctrl+O)।</value></data>
+  <data name="Unlock" xml:space="preserve"><value>खोलें</value></data>
+  <data name="Cancelling" xml:space="preserve"><value>रद्द किया जा रहा है…</value></data>
+  <data name="Cancel" xml:space="preserve"><value>रद्द करें</value></data>
+  <data name="StatusOpening" xml:space="preserve"><value>{0} खोला जा रहा है…</value></data>
+  <data name="StatusPages" xml:space="preserve"><value>{0} पेज</value></data>
+  <data name="ErrorOpen" xml:space="preserve"><value>फ़ाइल नहीं खुल सकी: {0}</value></data>
+  <data name="ErrorRender" xml:space="preserve"><value>पेज नहीं दिखाया जा सका: {0}</value></data>
+  <data name="EngineMissing" xml:space="preserve"><value>इस बिल्ड में PDF इंजन (salpdf_mupdf) उपलब्ध नहीं है।</value></data>
+  <data name="UpdateChecking" xml:space="preserve"><value>अपडेट जाँचे जा रहे हैं…</value></data>
+  <data name="UpdateNotInstalled" xml:space="preserve"><value>अपडेट केवल इंस्टॉल किए गए ऐप में काम करते हैं।</value></data>
+  <data name="UpdateUpToDate" xml:space="preserve"><value>SalPDF नवीनतम है।</value></data>
+  <data name="UpdateAvailable" xml:space="preserve"><value>संस्करण {0} उपलब्ध है।</value></data>
+  <data name="UpdateInstall" xml:space="preserve"><value>अपडेट करें और फिर से शुरू करें</value></data>
+  <data name="UpdateDownloading" xml:space="preserve"><value>अपडेट डाउनलोड हो रहा है… {0} %</value></data>
+  <data name="UpdateFailed" xml:space="preserve"><value>अपडेट विफल: {0}</value></data>
+  <data name="AboutVersion" xml:space="preserve"><value>SalPDF {0}</value></data>
+  <data name="AboutLicense" xml:space="preserve"><value>GNU Affero General Public License v3.0 या बाद के संस्करण के तहत मुफ़्त और ओपन-सोर्स सॉफ़्टवेयर। इसके साथ कोई भी वारंटी नहीं है।</value></data>
+  <data name="AboutCopyright" xml:space="preserve"><value>Copyright (C) 2026 Leo R Widodo</value></data>
+  <data name="AboutThirdParty" xml:space="preserve"><value>MuPDF (AGPL-3.0, Artifex Software), Avalonia UI (MIT), Velopack (MIT) और Inter फ़ॉन्ट (OFL-1.1) का उपयोग करता है। THIRD-PARTY-NOTICES.md देखें।</value></data>
+  <data name="AboutSource" xml:space="preserve"><value>सोर्स कोड</value></data>
+  <data name="AboutPrivacy" xml:space="preserve"><value>SalPDF ऑफ़लाइन काम करता है। यह कहीं कुछ नहीं भेजता; नेटवर्क का उपयोग केवल अपडेट जाँचते समय होता है।</value></data>
+  <data name="MenuFile" xml:space="preserve"><value>_फ़ाइल</value></data>
+  <data name="MenuHelp" xml:space="preserve"><value>_सहायता</value></data>
+  <data name="RecentDocuments" xml:space="preserve"><value>हाल के दस्तावेज़</value></data>
+  <data name="Save" xml:space="preserve"><value>सहेजें</value></data>
+  <data name="SaveAs" xml:space="preserve"><value>इस रूप में सहेजें…</value></data>
+  <data name="SaveTip" xml:space="preserve"><value>दस्तावेज़ सहेजें</value></data>
+  <data name="PrintMenu" xml:space="preserve"><value>प्रिंट करें…</value></data>
+  <data name="Print" xml:space="preserve"><value>प्रिंट</value></data>
+  <data name="PrintTip" xml:space="preserve"><value>दस्तावेज़ प्रिंट करें</value></data>
+  <data name="CloseDocument" xml:space="preserve"><value>दस्तावेज़ बंद करें</value></data>
+  <data name="NewWindow" xml:space="preserve"><value>नई विंडो</value></data>
+  <data name="Exit" xml:space="preserve"><value>बाहर निकलें</value></data>
+  <data name="TabHome" xml:space="preserve"><value>होम</value></data>
+  <data name="TabPages" xml:space="preserve"><value>पेज</value></data>
+  <data name="TabConvert" xml:space="preserve"><value>बदलें</value></data>
+  <data name="TabProtect" xml:space="preserve"><value>सुरक्षा</value></data>
+  <data name="TabView" xml:space="preserve"><value>दृश्य</value></data>
+  <data name="OpenPdf" xml:space="preserve"><value>खोलें</value></data>
+  <data name="OpenTip" xml:space="preserve"><value>PDF दस्तावेज़ खोलें</value></data>
+  <data name="Undo" xml:space="preserve"><value>पूर्ववत करें</value></data>
+  <data name="UndoTip" xml:space="preserve"><value>पेज का पिछला बदलाव पूर्ववत करें</value></data>
+  <data name="Redo" xml:space="preserve"><value>फिर से करें</value></data>
+  <data name="RedoTip" xml:space="preserve"><value>फिर से करें</value></data>
+  <data name="SelectText" xml:space="preserve"><value>टेक्स्ट चुनें</value></data>
+  <data name="Hand" xml:space="preserve"><value>हाथ</value></data>
+  <data name="HandTip" xml:space="preserve"><value>पेज स्क्रॉल करने के लिए खींचें</value></data>
+  <data name="CopyText" xml:space="preserve"><value>टेक्स्ट कॉपी करें</value></data>
+  <data name="StatusTextCopied" xml:space="preserve"><value>{0} अक्षर कॉपी किए गए।</value></data>
+  <data name="CopyFailed" xml:space="preserve"><value>टेक्स्ट कॉपी नहीं हो सका: कोई दूसरा प्रोग्राम क्लिपबोर्ड का उपयोग कर रहा है। फिर से कोशिश करें।</value></data>
+  <data name="SelectAllText" xml:space="preserve"><value>पेज का सारा टेक्स्ट चुनें</value></data>
+  <data name="SearchPlaceholder" xml:space="preserve"><value>टेक्स्ट खोजें</value></data>
+  <data name="SearchTip" xml:space="preserve"><value>दस्तावेज़ में खोजें; Enter अगला परिणाम ढूँढता है</value></data>
+  <data name="FindPrevious" xml:space="preserve"><value>पिछला परिणाम</value></data>
+  <data name="FindNext" xml:space="preserve"><value>अगला परिणाम</value></data>
+  <data name="Searching" xml:space="preserve"><value>खोजा जा रहा है…</value></data>
+  <data name="SearchHitOf" xml:space="preserve"><value>{1} में से परिणाम {0}</value></data>
+  <data name="SearchHits" xml:space="preserve"><value>{1} पेजों पर {0} परिणाम</value></data>
+  <data name="SearchResultPage" xml:space="preserve"><value>पेज {0}</value></data>
+  <data name="SearchResultCount" xml:space="preserve"><value>{0} ×</value></data>
+  <data name="PanelPages" xml:space="preserve"><value>पेज</value></data>
+  <data name="PanelSearch" xml:space="preserve"><value>खोज</value></data>
+  <data name="ClosePanel" xml:space="preserve"><value>पैनल बंद करें</value></data>
+  <data name="SearchButton" xml:space="preserve"><value>खोजें</value></data>
+  <data name="InsertPdfTip" xml:space="preserve"><value>किसी दूसरे PDF से पेज डालें</value></data>
+  <data name="SearchNoHits" xml:space="preserve"><value>टेक्स्ट नहीं मिला।</value></data>
+  <data name="RotateLeft" xml:space="preserve"><value>बाएँ घुमाएँ</value></data>
+  <data name="RotateLeftTip" xml:space="preserve"><value>चुने गए पेजों को 90° वामावर्त घुमाएँ</value></data>
+  <data name="RotateRight" xml:space="preserve"><value>दाएँ घुमाएँ</value></data>
+  <data name="RotateRightTip" xml:space="preserve"><value>चुने गए पेजों को 90° दक्षिणावर्त घुमाएँ</value></data>
+  <data name="DeletePage" xml:space="preserve"><value>पेज हटाएँ</value></data>
+  <data name="MoveUp" xml:space="preserve"><value>ऊपर ले जाएँ</value></data>
+  <data name="MoveDown" xml:space="preserve"><value>नीचे ले जाएँ</value></data>
+  <data name="DuplicatePage" xml:space="preserve"><value>पेज की प्रति बनाएँ</value></data>
+  <data name="InsertPdf" xml:space="preserve"><value>PDF डालें</value></data>
+  <data name="SplitPdf" xml:space="preserve"><value>PDF विभाजित करें</value></data>
+  <data name="Extract" xml:space="preserve"><value>निकालें</value></data>
+  <data name="CombineFiles" xml:space="preserve"><value>फ़ाइलें जोड़ें</value></data>
+  <data name="CombineTip" xml:space="preserve"><value>कई PDF फ़ाइलों को एक में जोड़ें</value></data>
+  <data name="PasswordSecurity" xml:space="preserve"><value>पासवर्ड सुरक्षा</value></data>
+  <data name="PasswordSecurityTip" xml:space="preserve"><value>दस्तावेज़ को पासवर्ड से सुरक्षित करें (AES-256)</value></data>
+  <data name="PasswordSecurityExplanation" xml:space="preserve"><value>दस्तावेज़ AES-256 (PDF 2.0, सबसे मज़बूत PDF मानक) से एन्क्रिप्ट किया जाता है। इसे खोलने वाले हर व्यक्ति को यह पासवर्ड चाहिए होगा। कम से कम {0} अक्षर रखें; एक लंबा वाक्य याद रखने में आसान और अनुमान लगाने में कठिन होता है। पासवर्ड भूल जाने पर उसे वापस नहीं पाया जा सकता।</value></data>
+  <data name="RemovePassword" xml:space="preserve"><value>पासवर्ड हटाएँ</value></data>
+  <data name="AddWatermark" xml:space="preserve"><value>वॉटरमार्क जोड़ें</value></data>
+  <data name="WatermarkTip" xml:space="preserve"><value>पेजों पर टेक्स्ट वॉटरमार्क जोड़ें</value></data>
+  <data name="RemoveWatermark" xml:space="preserve"><value>वॉटरमार्क हटाएँ</value></data>
+  <data name="FitWidth" xml:space="preserve"><value>चौड़ाई में फ़िट</value></data>
+  <data name="FitPage" xml:space="preserve"><value>पेज में फ़िट</value></data>
+  <data name="Thumbnails" xml:space="preserve"><value>थंबनेल</value></data>
+  <data name="SmallerThumbnails" xml:space="preserve"><value>छोटे थंबनेल</value></data>
+  <data name="LargerThumbnails" xml:space="preserve"><value>बड़े थंबनेल</value></data>
+  <data name="Presentation" xml:space="preserve"><value>प्रस्तुति</value></data>
+  <data name="PresentationTip" xml:space="preserve"><value>पेजों को पूर्ण स्क्रीन पर दिखाएँ; Esc से समाप्त करें</value></data>
+  <data name="GoToPageTip" xml:space="preserve"><value>पेज संख्या लिखें और Enter दबाएँ</value></data>
+  <data name="WelcomeTitle" xml:space="preserve"><value>SalPDF में आपका स्वागत है</value></data>
+  <data name="WelcomeSubtitle" xml:space="preserve"><value>एक PDF खोलें, फ़ाइलें यहाँ छोड़ें, या कोई हाल का दस्तावेज़ चुनें।</value></data>
+  <data name="SortByName" xml:space="preserve"><value>नाम से क्रमबद्ध करें</value></data>
+  <data name="SearchRecent" xml:space="preserve"><value>हाल के दस्तावेज़ खोजें</value></data>
+  <data name="RemoveFromList" xml:space="preserve"><value>सूची से हटाएँ</value></data>
+  <data name="Ok" xml:space="preserve"><value>ठीक है</value></data>
+  <data name="DontSave" xml:space="preserve"><value>न सहेजें</value></data>
+  <data name="AskSaveChanges" xml:space="preserve"><value>“{0}” में किए गए बदलाव सहेजें?</value></data>
+  <data name="ChooseFiles" xml:space="preserve"><value>फ़ाइलें चुनें</value></data>
+  <data name="ChooseFolder" xml:space="preserve"><value>फ़ोल्डर चुनें</value></data>
+  <data name="ImageFiles" xml:space="preserve"><value>चित्र</value></data>
+  <data name="WordFiles" xml:space="preserve"><value>Word दस्तावेज़</value></data>
+  <data name="PowerPointFiles" xml:space="preserve"><value>PowerPoint प्रस्तुतियाँ</value></data>
+  <data name="ExcelFiles" xml:space="preserve"><value>Excel वर्कबुक</value></data>
+  <data name="PngFiles" xml:space="preserve"><value>PNG चित्र</value></data>
+  <data name="OperationFailed" xml:space="preserve"><value>कार्रवाई विफल: {0}</value></data>
+  <data name="NotAPdf" xml:space="preserve"><value>“{0}” PDF फ़ाइल नहीं है।</value></data>
+  <data name="FileNotFound" xml:space="preserve"><value>फ़ाइल नहीं मिली: {0}</value></data>
+  <data name="PasswordTitle" xml:space="preserve"><value>पासवर्ड</value></data>
+  <data name="PasswordPromptFile" xml:space="preserve"><value>“{0}” सुरक्षित है। इसका पासवर्ड दर्ज करें:</value></data>
+  <data name="PasswordWrongFile" xml:space="preserve"><value>“{0}” का पासवर्ड गलत है। फिर से कोशिश करें:</value></data>
+  <data name="NewPassword" xml:space="preserve"><value>नया पासवर्ड</value></data>
+  <data name="ConfirmPassword" xml:space="preserve"><value>पासवर्ड की पुष्टि करें</value></data>
+  <data name="PasswordMismatch" xml:space="preserve"><value>पासवर्ड मेल नहीं खाते।</value></data>
+  <data name="PasswordTooShort" xml:space="preserve"><value>पासवर्ड में कम से कम {0} अक्षर होने चाहिए।</value></data>
+  <data name="PasswordTooLong" xml:space="preserve"><value>पासवर्ड बहुत लंबा है।</value></data>
+  <data name="PasswordInvalid" xml:space="preserve"><value>पासवर्ड में ऐसे अक्षर हैं जिनका उपयोग नहीं किया जा सकता।</value></data>
+  <data name="Pages" xml:space="preserve"><value>पेज</value></data>
+  <data name="AllPages" xml:space="preserve"><value>सभी पेज</value></data>
+  <data name="CurrentPage" xml:space="preserve"><value>वर्तमान पेज</value></data>
+  <data name="PageRange" xml:space="preserve"><value>पेज (जैसे 1-3, 5):</value></data>
+  <data name="RangeInvalid" xml:space="preserve"><value>पेज संख्याएँ या श्रेणियाँ दर्ज करें, जैसे 1-3, 5।</value></data>
+  <data name="WatermarkText" xml:space="preserve"><value>टेक्स्ट</value></data>
+  <data name="WatermarkDefaultText" xml:space="preserve"><value>गोपनीय</value></data>
+  <data name="WatermarkTextRequired" xml:space="preserve"><value>वॉटरमार्क का टेक्स्ट दर्ज करें।</value></data>
+  <data name="WatermarkFlatten" xml:space="preserve"><value>वॉटरमार्क को पेज की छवि में मिला दें</value></data>
+  <data name="FontSize" xml:space="preserve"><value>फ़ॉन्ट आकार</value></data>
+  <data name="Color" xml:space="preserve"><value>रंग</value></data>
+  <data name="ColorGrey" xml:space="preserve"><value>धूसर</value></data>
+  <data name="ColorRed" xml:space="preserve"><value>लाल</value></data>
+  <data name="ColorBlue" xml:space="preserve"><value>नीला</value></data>
+  <data name="ColorBlack" xml:space="preserve"><value>काला</value></data>
+  <data name="Opacity" xml:space="preserve"><value>अपारदर्शिता (%)</value></data>
+  <data name="RotationDegrees" xml:space="preserve"><value>घुमाव (डिग्री)</value></data>
+  <data name="Position" xml:space="preserve"><value>स्थिति</value></data>
+  <data name="PositionCenter" xml:space="preserve"><value>बीच में</value></data>
+  <data name="PositionTopLeft" xml:space="preserve"><value>ऊपर बाएँ</value></data>
+  <data name="PositionTopRight" xml:space="preserve"><value>ऊपर दाएँ</value></data>
+  <data name="PositionBottomLeft" xml:space="preserve"><value>नीचे बाएँ</value></data>
+  <data name="PositionBottomRight" xml:space="preserve"><value>नीचे दाएँ</value></data>
+  <data name="MergeTitle" xml:space="preserve"><value>फ़ाइलें जोड़ें</value></data>
+  <data name="Merge" xml:space="preserve"><value>जोड़ें</value></data>
+  <data name="MergeExplanation" xml:space="preserve"><value>फ़ाइलें इसी क्रम में जोड़ी जाती हैं।</value></data>
+  <data name="MergeNeedsTwo" xml:space="preserve"><value>कम से कम दो फ़ाइलें जोड़ें।</value></data>
+  <data name="MergedFileName" xml:space="preserve"><value>जोड़ा गया</value></data>
+  <data name="AddFiles" xml:space="preserve"><value>फ़ाइलें जोड़ें…</value></data>
+  <data name="Remove" xml:space="preserve"><value>हटाएँ</value></data>
+  <data name="SplitTitle" xml:space="preserve"><value>PDF विभाजित करें</value></data>
+  <data name="Split" xml:space="preserve"><value>विभाजित करें</value></data>
+  <data name="SplitEveryPage" xml:space="preserve"><value>हर पेज की एक फ़ाइल</value></data>
+  <data name="SplitByRanges" xml:space="preserve"><value>पेज श्रेणियों के अनुसार</value></data>
+  <data name="SplitExplanation" xml:space="preserve"><value>हर श्रेणी एक फ़ाइल बनती है। श्रेणियों को अल्पविराम से अलग करें, जैसे 1-3, 4-6, 7</value></data>
+  <data name="InsertTitle" xml:space="preserve"><value>PDF डालें</value></data>
+  <data name="Insert" xml:space="preserve"><value>डालें</value></data>
+  <data name="InsertChooseFile" xml:space="preserve"><value>डालने के लिए PDF फ़ाइल चुनें।</value></data>
+  <data name="InsertWhere" xml:space="preserve"><value>डालें</value></data>
+  <data name="InsertBefore" xml:space="preserve"><value>वर्तमान पेज से पहले</value></data>
+  <data name="InsertAfter" xml:space="preserve"><value>वर्तमान पेज के बाद</value></data>
+  <data name="InsertAtEnd" xml:space="preserve"><value>अंत में</value></data>
+  <data name="Browse" xml:space="preserve"><value>ब्राउज़ करें…</value></data>
+  <data name="ExtractTitle" xml:space="preserve"><value>पेज निकालें</value></data>
+  <data name="ExtractSuffix" xml:space="preserve"><value>पेज</value></data>
+  <data name="Printer" xml:space="preserve"><value>प्रिंटर</value></data>
+  <data name="Copies" xml:space="preserve"><value>प्रतियाँ</value></data>
+  <data name="FitToPaper" xml:space="preserve"><value>काग़ज़ में फ़िट करें</value></data>
+  <data name="PrintNoPrinter" xml:space="preserve"><value>कोई प्रिंटर इंस्टॉल नहीं है।</value></data>
+  <data name="PrintNotSupported" xml:space="preserve"><value>इस सिस्टम पर प्रिंटिंग उपलब्ध नहीं है।</value></data>
+  <data name="PrintFailed" xml:space="preserve"><value>प्रिंट विफल: {0}</value></data>
+  <data name="CannotDeleteAll" xml:space="preserve"><value>दस्तावेज़ में कम से कम एक पेज होना चाहिए।</value></data>
+  <data name="ConfirmDeletePages" xml:space="preserve"><value>{0} पेज हटाएँ?</value></data>
+  <data name="StatusInserting" xml:space="preserve"><value>पेज डाले जा रहे हैं…</value></data>
+  <data name="StatusInserted" xml:space="preserve"><value>{1} से {0} पेज डाले गए।</value></data>
+  <data name="StatusExtracting" xml:space="preserve"><value>पेज निकाले जा रहे हैं…</value></data>
+  <data name="StatusExtracted" xml:space="preserve"><value>{0} पेज {1} में निकाले गए।</value></data>
+  <data name="StatusSplitting" xml:space="preserve"><value>विभाजित किया जा रहा है…</value></data>
+  <data name="StatusSplit" xml:space="preserve"><value>{0} फ़ाइलें {1} में लिखी गईं।</value></data>
+  <data name="StatusMerging" xml:space="preserve"><value>फ़ाइलें जोड़ी जा रही हैं…</value></data>
+  <data name="StatusMerged" xml:space="preserve"><value>{0} फ़ाइलें {1} में जोड़ी गईं।</value></data>
+  <data name="StatusWatermarkPending" xml:space="preserve"><value>वॉटरमार्क जोड़ा गया। इसे रखने के लिए सहेजें।</value></data>
+  <data name="StatusPasswordPending" xml:space="preserve"><value>पासवर्ड सेट किया गया। लागू करने के लिए सहेजें।</value></data>
+  <data name="StatusPasswordRemovedPending" xml:space="preserve"><value>पासवर्ड हटाया गया। लागू करने के लिए सहेजें।</value></data>
+  <data name="StatusSaving" xml:space="preserve"><value>सहेजा जा रहा है…</value></data>
+  <data name="StatusSaved" xml:space="preserve"><value>{0} सहेजा गया।</value></data>
+  <data name="StatusPrinting" xml:space="preserve"><value>प्रिंट हो रहा है…</value></data>
+  <data name="StatusPrinted" xml:space="preserve"><value>{0} पेज {1} पर भेजे गए।</value></data>
+  <data name="ConvertToWord" xml:space="preserve"><value>Word में</value></data>
+  <data name="ConvertToWordTip" xml:space="preserve"><value>पेजों को संपादन-योग्य Word दस्तावेज़ (.docx) में बदलें</value></data>
+  <data name="ConvertToPowerPoint" xml:space="preserve"><value>PowerPoint में</value></data>
+  <data name="ConvertToPowerPointTip" xml:space="preserve"><value>पेजों को PowerPoint स्लाइडों (.pptx) में बदलें</value></data>
+  <data name="ConvertToExcel" xml:space="preserve"><value>Excel में</value></data>
+  <data name="ConvertToExcelTip" xml:space="preserve"><value>टेक्स्ट और तालिकाओं को Excel वर्कबुक (.xlsx) में बदलें</value></data>
+  <data name="ConvertToImages" xml:space="preserve"><value>चित्रों में (PNG)</value></data>
+  <data name="ConvertToImagesTip" xml:space="preserve"><value>हर पेज को PNG चित्र के रूप में सहेजें</value></data>
+  <data name="Convert" xml:space="preserve"><value>बदलें</value></data>
+  <data name="ExcelWorksheets" xml:space="preserve"><value>वर्कशीट</value></data>
+  <data name="ExcelOneWorksheetPerPage" xml:space="preserve"><value>सटीक लेआउट, हर पेज की एक वर्कशीट</value></data>
+  <data name="ExcelSingleWorksheet" xml:space="preserve"><value>सटीक लेआउट, सभी पेज एक वर्कशीट पर</value></data>
+  <data name="OpenWhenDone" xml:space="preserve"><value>पूरा होने पर परिणाम खोलें</value></data>
+  <data name="StatusConverting" xml:space="preserve"><value>बदला जा रहा है…</value></data>
+  <data name="StatusConverted" xml:space="preserve"><value>{0} में बदला गया।</value></data>
+  <data name="StatusConvertedImages" xml:space="preserve"><value>{0} चित्र {1} में लिखे गए।</value></data>
+  <data name="StatusCancelled" xml:space="preserve"><value>रद्द किया गया।</value></data>
+  <data name="CreatePdf" xml:space="preserve"><value>PDF बनाएँ</value></data>
+  <data name="CreatePdfTip" xml:space="preserve"><value>Office फ़ाइलों या चित्रों से PDF बनाएँ</value></data>
+  <data name="FromWord" xml:space="preserve"><value>Word से</value></data>
+  <data name="FromPowerPoint" xml:space="preserve"><value>PowerPoint से</value></data>
+  <data name="FromExcel" xml:space="preserve"><value>Excel से</value></data>
+  <data name="FromImages" xml:space="preserve"><value>चित्रों से</value></data>
+  <data name="FromImagesTip" xml:space="preserve"><value>हर चित्र का एक पेज (PNG, JPEG, BMP, TIFF, GIF)</value></data>
+  <data name="OfficeOrImages" xml:space="preserve"><value>Office दस्तावेज़ या चित्र</value></data>
+  <data name="StatusCreatingPdf" xml:space="preserve"><value>PDF बनाया जा रहा है…</value></data>
+  <data name="StatusCreatedPdf" xml:space="preserve"><value>{0} बनाया गया।</value></data>
+  <data name="OfficeConverterMissing" xml:space="preserve"><value>कोई भी इंस्टॉल किया गया ऐप {0} फ़ाइलों को नहीं बदल सकता। Microsoft Office या LibreOffice इंस्टॉल करें।</value></data>
+  <data name="CreatePdfMixed" xml:space="preserve"><value>या तो एक Office दस्तावेज़ चुनें या एक अथवा अधिक चित्र।</value></data>
+  <data name="EditText" xml:space="preserve"><value>टेक्स्ट संपादित करें</value></data>
+  <data name="EditTextTip" xml:space="preserve"><value>पेज पर किसी टेक्स्ट को बदलने के लिए उस पर क्लिक करें; स्कैन किए गए पेज OCR से पढ़े जाते हैं</value></data>
+  <data name="EditHint" xml:space="preserve"><value>जिस टेक्स्ट को बदलना है उस पर क्लिक करें।</value></data>
+  <data name="EditRotatedPage" xml:space="preserve"><value>टेक्स्ट संपादित करने के लिए पेज को उसकी मूल दिशा में वापस घुमाएँ।</value></data>
+  <data name="EditNoText" xml:space="preserve"><value>यहाँ संपादित करने के लिए कोई टेक्स्ट नहीं है। टेक्स्ट की किसी पंक्ति पर क्लिक करें।</value></data>
+  <data name="EditReadingScan" xml:space="preserve"><value>स्कैन को OCR से पढ़ा जा रहा है…</value></data>
+  <data name="EditOcrUnavailable" xml:space="preserve"><value>OCR भाषा फ़ाइलें मौजूद नहीं हैं, इसलिए स्कैन किया गया टेक्स्ट संपादित नहीं हो सकता। SalPDF फिर से इंस्टॉल करें।</value></data>
+  <data name="EditReviewOcr" xml:space="preserve"><value>पहचाने गए टेक्स्ट की जाँच करें, फिर नया टेक्स्ट लिखें।</value></data>
+  <data name="StatusTextEdited" xml:space="preserve"><value>टेक्स्ट बदला गया। बदलाव रखने के लिए सहेजें।</value></data>
+  <data name="StatusScanEdited" xml:space="preserve"><value>स्कैन का संपादन तैयार है। सहेजने पर पेज एक नई छवि बन जाता है।</value></data>
+  <data name="EditorFinish" xml:space="preserve"><value>पूरा करें</value></data>
+  <data name="EditorFinishTip" xml:space="preserve"><value>बदलाव लागू करें (Ctrl+Enter)</value></data>
+  <data name="EditorCancelTip" xml:space="preserve"><value>रद्द करें (Esc)</value></data>
+  <data name="Bold" xml:space="preserve"><value>बोल्ड</value></data>
+  <data name="Italic" xml:space="preserve"><value>इटैलिक</value></data>
+  <data name="FontSans" xml:space="preserve"><value>सैंस-सेरिफ़</value></data>
+  <data name="FontSerif" xml:space="preserve"><value>सेरिफ़</value></data>
+  <data name="FontOriginal" xml:space="preserve"><value>मूल ({0})</value></data>
+  <data name="FontMono" xml:space="preserve"><value>मोनोस्पेस</value></data>
+  <data name="AlignLeft" xml:space="preserve"><value>बाएँ</value></data>
+  <data name="AlignCenter" xml:space="preserve"><value>बीच में</value></data>
+  <data name="AlignRight" xml:space="preserve"><value>दाएँ</value></data>
+  <data name="MoveLeft" xml:space="preserve"><value>बाएँ खिसकाएँ</value></data>
+  <data name="MoveRight" xml:space="preserve"><value>दाएँ खिसकाएँ</value></data>
+  <data name="MoveUpText" xml:space="preserve"><value>ऊपर खिसकाएँ</value></data>
+  <data name="MoveDownText" xml:space="preserve"><value>नीचे खिसकाएँ</value></data>
+  <data name="ScanToText" xml:space="preserve"><value>स्कैन किए गए पेज OCR (इंडोनेशियाई और अंग्रेज़ी) से पढ़े जाते हैं।</value></data>
+  <data name="GroupFile" xml:space="preserve"><value>फ़ाइल</value></data>
+  <data name="GroupHistory" xml:space="preserve"><value>इतिहास</value></data>
+  <data name="GroupTools" xml:space="preserve"><value>उपकरण</value></data>
+  <data name="GroupFind" xml:space="preserve"><value>खोज</value></data>
+  <data name="GroupPage" xml:space="preserve"><value>पेज</value></data>
+  <data name="GroupDocument" xml:space="preserve"><value>दस्तावेज़</value></data>
+  <data name="GroupConvertTo" xml:space="preserve"><value>PDF को बदलें</value></data>
+  <data name="GroupSecurity" xml:space="preserve"><value>सुरक्षा</value></data>
+  <data name="GroupWatermark" xml:space="preserve"><value>वॉटरमार्क</value></data>
+  <data name="GroupZoom" xml:space="preserve"><value>ज़ूम</value></data>
+  <data name="GroupPanels" xml:space="preserve"><value>पैनल</value></data>
+  <data name="GroupShow" xml:space="preserve"><value>प्रस्तुति</value></data>
+  <data name="StartOpenHint" xml:space="preserve"><value>अपने कंप्यूटर से PDF खोलें</value></data>
+  <data name="StartCreateHint" xml:space="preserve"><value>Word, PowerPoint, Excel या चित्रों से</value></data>
+  <data name="StartCombineHint" xml:space="preserve"><value>कई PDF को एक में जोड़ें</value></data>
+  <data name="NoRecent" xml:space="preserve"><value>आपके खोले गए दस्तावेज़ यहाँ दिखेंगे।</value></data>
+  <data name="AppTagline" xml:space="preserve"><value>मुफ़्त PDF एडिटर और कनवर्टर</value></data>
+  <data name="GroupCreateFrom" xml:space="preserve"><value>PDF बनाएँ इससे</value></data>
+  <data name="WordToPdfTip" xml:space="preserve"><value>Microsoft Office या LibreOffice से Word दस्तावेज़ (.docx) को PDF में बदलें</value></data>
+  <data name="PowerPointToPdfTip" xml:space="preserve"><value>Microsoft Office या LibreOffice से PowerPoint प्रस्तुति (.pptx) को PDF में बदलें</value></data>
+  <data name="ExcelToPdfTip" xml:space="preserve"><value>Microsoft Office या LibreOffice से Excel वर्कबुक (.xlsx) को PDF में बदलें</value></data>
+  <data name="ImagesToPdfTip" xml:space="preserve"><value>चित्रों (JPG, PNG, ...) को एक PDF में रखें, हर चित्र का एक पेज</value></data>
+  <data name="FileCount" xml:space="preserve"><value>{0} फ़ाइलें</value></data>
+  <data name="UpdateAvailableAsk" xml:space="preserve"><value>SalPDF {0} उपलब्ध है (आपके पास {1} है)। अभी डाउनलोड करके फिर से शुरू करें?</value></data>
+  <data name="UpdateUpToDateVersion" xml:space="preserve"><value>SalPDF {0} नवीनतम संस्करण है।</value></data>
+  <data name="UpdateAvailableNew" xml:space="preserve"><value>SalPDF का नया संस्करण उपलब्ध है।</value></data>
+  <data name="UpdateAvailableNewAsk" xml:space="preserve"><value>SalPDF का नया संस्करण उपलब्ध है। अभी डाउनलोड करके फिर से शुरू करें?</value></data>
+  <data name="AboutFullVersion" xml:space="preserve"><value>बिल्ड {0}</value></data>
+  <data name="UpdateCheckFailed" xml:space="preserve"><value>अपडेट नहीं जाँचे जा सके: {0}
+
+इंटरनेट कनेक्शन जाँचें और फिर से कोशिश करें।</value></data>
+  <data name="HideRibbonTip" xml:space="preserve"><value>रिबन छिपाएँ</value></data>
+  <data name="ShowRibbonTip" xml:space="preserve"><value>रिबन दिखाएँ</value></data>
+  <data name="ClearSearchTip" xml:space="preserve"><value>खोज साफ़ करें (Esc)</value></data>
+  <data name="StartSection" xml:space="preserve"><value>शुरू करें</value></data>
+  <data name="StartDropHint" xml:space="preserve"><value>सुझाव: PDF फ़ाइलें खोलने के लिए उन्हें इस विंडो पर खींचें, या Ctrl+O दबाएँ।</value></data>
+  <data name="NoRecentMatch" xml:space="preserve"><value>खोज से मेल खाता कोई हाल का दस्तावेज़ नहीं है।</value></data>
+  <data name="PasswordPlaceholder" xml:space="preserve"><value>पासवर्ड</value></data>
+  <data name="ShowPasswordTip" xml:space="preserve"><value>पासवर्ड दिखाएँ या छिपाएँ</value></data>
+  <data name="StrengthWeak" xml:space="preserve"><value>कमज़ोर</value></data>
+  <data name="StrengthFair" xml:space="preserve"><value>ठीक-ठाक</value></data>
+  <data name="StrengthStrong" xml:space="preserve"><value>मज़बूत</value></data>
+  <data name="StrengthVeryStrong" xml:space="preserve"><value>बहुत मज़बूत</value></data>
+  <data name="WatermarkLayoutLabel" xml:space="preserve"><value>लेआउट</value></data>
+  <data name="WatermarkTiled" xml:space="preserve"><value>पूरे पेज पर दोहराएँ</value></data>
+  <data name="WatermarkTiledHint" xml:space="preserve"><value>सबसे सुरक्षित: इसे हटाने के लिए कोई भी हिस्सा काटा या ढका नहीं जा सकता।</value></data>
+  <data name="WatermarkSingle" xml:space="preserve"><value>एक बार, यहाँ:</value></data>
+  <data name="WatermarkFlattenHint" xml:space="preserve"><value>अनुशंसित: इसे अब ऑब्जेक्ट के रूप में हटाया नहीं जा सकता। इसके बाद पेज का टेक्स्ट चुना नहीं जा सकेगा।</value></data>
+  <data name="AboutFeaturesTitle" xml:space="preserve"><value>मुख्य सुविधाएँ</value></data>
+  <data name="AboutFeatures" xml:space="preserve"><value>PDF पढ़ें: टैब, थंबनेल, खोज, ज़ूम और प्रस्तुति मोड|टेक्स्ट संपादित करें, स्कैन किए गए पेजों पर भी (इंडोनेशियाई और अंग्रेज़ी में OCR)|पेज घुमाएँ, हटाएँ, खिसकाएँ, प्रति बनाएँ और डालें, पूर्ववत और फिर से करें के साथ|PDF जोड़ें, विभाजित करें, निकालें और संपीड़ित करें|PDF को Word, PowerPoint, Excel और चित्रों में बदलें|Word, PowerPoint, Excel और चित्रों से PDF बनाएँ|AES-256 पासवर्ड और न हटने वाले वॉटरमार्क से सुरक्षित करें|प्रिंट करें, और अपने आप अपडेट हों</value></data>
+  <data name="AboutLicenses" xml:space="preserve"><value>लाइसेंस</value></data>
+  <data name="AboutLicensesTip" xml:space="preserve"><value>SalPDF द्वारा उपयोग की जाने वाली लाइब्रेरी और फ़ॉन्ट के लाइसेंस</value></data>
+  <data name="CompressPdf" xml:space="preserve"><value>PDF संपीड़ित करें</value></data>
+  <data name="CompressTip" xml:space="preserve"><value>फ़ाइल छोटी करें: चित्रों का रिज़ॉल्यूशन और गुणवत्ता कम करें, फ़ॉन्ट का उपसमूह बनाएँ, मेटाडेटा हटाएँ</value></data>
+  <data name="CompressTitle" xml:space="preserve"><value>PDF संपीड़ित करें</value></data>
+  <data name="Compress" xml:space="preserve"><value>संपीड़ित करें</value></data>
+  <data name="CompressCurrentSize" xml:space="preserve"><value>फ़ाइल का वर्तमान आकार: {0}</value></data>
+  <data name="CompressLevelLabel" xml:space="preserve"><value>संपीड़न स्तर</value></data>
+  <data name="CompressLossless" xml:space="preserve"><value>बिना नुकसान</value></data>
+  <data name="CompressLosslessHint" xml:space="preserve"><value>दिखने में कुछ नहीं बदलता: फ़ॉन्ट का उपसमूह बनता है और दोहराया गया डेटा मिलाया जाता है</value></data>
+  <data name="CompressHighQuality" xml:space="preserve"><value>उच्च गुणवत्ता</value></data>
+  <data name="CompressHighQualityHint" xml:space="preserve"><value>प्रिंट के लिए: चित्र 300 ppi तक, JPEG गुणवत्ता 90</value></data>
+  <data name="CompressBalanced" xml:space="preserve"><value>संतुलित (अनुशंसित)</value></data>
+  <data name="CompressBalancedHint" xml:space="preserve"><value>स्क्रीन और साझा करने के लिए: चित्र 150 ppi तक, JPEG गुणवत्ता 75</value></data>
+  <data name="CompressSmallest" xml:space="preserve"><value>सबसे छोटी फ़ाइल</value></data>
+  <data name="CompressSmallestHint" xml:space="preserve"><value>ईमेल और अपलोड सीमा के लिए: चित्र 96 ppi तक, गुणवत्ता 50, मेटाडेटा हटाया गया</value></data>
+  <data name="CompressCustom" xml:space="preserve"><value>कस्टम</value></data>
+  <data name="CompressCustomHint" xml:space="preserve"><value>नीचे आपकी अपनी सेटिंग</value></data>
+  <data name="CompressImagesLabel" xml:space="preserve"><value>चित्र</value></data>
+  <data name="CompressResolution" xml:space="preserve"><value>इस रिज़ॉल्यूशन के 1.5× से अधिक वाले चित्रों को घटाकर करें</value></data>
+  <data name="CompressKeepResolution" xml:space="preserve"><value>रिज़ॉल्यूशन बनाए रखें</value></data>
+  <data name="CompressReencode" xml:space="preserve"><value>चित्रों को JPEG में फिर से एन्कोड करें, गुणवत्ता</value></data>
+  <data name="CompressQualityHigh" xml:space="preserve"><value>गुणवत्ता {0:0} (उच्च)</value></data>
+  <data name="CompressQualityMedium" xml:space="preserve"><value>गुणवत्ता {0:0} (मध्यम)</value></data>
+  <data name="CompressQualityLow" xml:space="preserve"><value>गुणवत्ता {0:0} (निम्न)</value></data>
+  <data name="CompressLosslessToJpeg" xml:space="preserve"><value>PNG जैसे चित्रों (स्क्रीनशॉट, स्कैन) को भी JPEG में बदलें</value></data>
+  <data name="CompressOtherLabel" xml:space="preserve"><value>फ़ॉन्ट और डेटा</value></data>
+  <data name="CompressSubsetFonts" xml:space="preserve"><value>एम्बेड किए गए फ़ॉन्ट में केवल वे अक्षर रखें जिनका दस्तावेज़ उपयोग करता है</value></data>
+  <data name="CompressRemoveMetadata" xml:space="preserve"><value>मेटाडेटा (शीर्षक, लेखक, XMP), पेज थंबनेल और ऐप्स का निजी डेटा हटाएँ</value></data>
+  <data name="CompressNote" xml:space="preserve"><value>कोई चित्र तभी बदला जाता है जब नया चित्र छोटा हो। मूल फ़ाइल तब तक नहीं बदलती जब तक आप उसके ऊपर न सहेजें।</value></data>
+  <data name="CompressSuffix" xml:space="preserve"><value>संपीड़ित</value></data>
+  <data name="StatusCompressing" xml:space="preserve"><value>संपीड़ित किया जा रहा है…</value></data>
+  <data name="StatusCompressed" xml:space="preserve"><value>{0} संपीड़ित किया गया: {1} → {2} ({3:0} % छोटा)।</value></data>
+  <data name="StatusCompressedNoGain" xml:space="preserve"><value>{0} ({1}) लिखा गया; इन सेटिंग से फ़ाइल को छोटा नहीं किया जा सका।</value></data>
+  <data name="PdfDocumentType" xml:space="preserve"><value>PDF दस्तावेज़</value></data>
+  <data name="ShortcutLabel" xml:space="preserve"><value>शॉर्टकट</value></data>
+  <data name="ExtractText" xml:space="preserve"><value>टेक्स्ट निकालें</value></data>
+  <data name="ExtractTextTip" xml:space="preserve"><value>पूरे टेक्स्ट को उसकी स्थितियों, तालिकाओं और कुंजी–मान जोड़ों के साथ JSON, Markdown या सादे टेक्स्ट के रूप में सहेजें, AI टूल और स्वचालन के लिए</value></data>
+  <data name="ExtractTextAccept" xml:space="preserve"><value>निकालें</value></data>
+  <data name="ExtractFormatLabel" xml:space="preserve"><value>फ़ॉर्मेट</value></data>
+  <data name="ExtractFormatJson" xml:space="preserve"><value>JSON (पूर्ण)</value></data>
+  <data name="ExtractFormatJsonHint" xml:space="preserve"><value>पेज, अनुच्छेद, स्थिति सहित शब्द, तालिकाएँ और कुंजी–मान जोड़े (इनवॉइस नंबर, तारीख, कुल)। प्रोग्राम और स्वचालन के लिए।</value></data>
+  <data name="ExtractFormatMarkdown" xml:space="preserve"><value>Markdown (AI के लिए)</value></data>
+  <data name="ExtractFormatMarkdownHint" xml:space="preserve"><value>तालिकाओं सहित पढ़ने के क्रम में टेक्स्ट, AI चैट टूल का सामान्य इनपुट।</value></data>
+  <data name="ExtractFormatText" xml:space="preserve"><value>सादा टेक्स्ट</value></data>
+  <data name="ExtractFormatTextHint" xml:space="preserve"><value>केवल टेक्स्ट; पेज, पेज ब्रेक से अलग।</value></data>
+  <data name="ExtractOcrLabel" xml:space="preserve"><value>स्कैन किए गए पेज</value></data>
+  <data name="ExtractOcrAuto" xml:space="preserve"><value>बिना टेक्स्ट वाले पेज OCR से पढ़ें</value></data>
+  <data name="ExtractOcrAlways" xml:space="preserve"><value>हर पेज OCR से पढ़ें (जब टेक्स्ट परत गलत हो)</value></data>
+  <data name="ExtractOcrNever" xml:space="preserve"><value>OCR नहीं</value></data>
+  <data name="ExtractOcrMissing" xml:space="preserve"><value>OCR भाषा फ़ाइलें इंस्टॉल नहीं हैं: स्कैन किए गए पेज खाली रहेंगे।</value></data>
+  <data name="ExtractCommandHint" xml:space="preserve"><value>स्वचालन: SalPDF extract-text file.pdf --format json --output result.json</value></data>
+  <data name="JsonFiles" xml:space="preserve"><value>JSON फ़ाइलें</value></data>
+  <data name="MarkdownFiles" xml:space="preserve"><value>Markdown फ़ाइलें</value></data>
+  <data name="TextFiles" xml:space="preserve"><value>टेक्स्ट फ़ाइलें</value></data>
+  <data name="StatusExtractingText" xml:space="preserve"><value>टेक्स्ट निकाला जा रहा है…</value></data>
+  <data name="StatusExtractedText" xml:space="preserve"><value>{0}: {1} पेज, {2} OCR से पढ़े गए, {3} तालिकाएँ, {4} कुंजी–मान जोड़े</value></data>
+  <data name="EnhanceScan" xml:space="preserve"><value>स्कैन सुधारें</value></data>
+  <data name="EnhanceScanTip" xml:space="preserve"><value>स्कैन किए गए पेजों को पढ़ने और OCR के लिए साफ़ करें: सफ़ेद काग़ज़, बिना धब्बों या रंग के दाग़, ज़्यादा साफ़ और सीधा टेक्स्ट</value></data>
+  <data name="EnhanceScanTitle" xml:space="preserve"><value>स्कैन किए गए पेज सुधारें</value></data>
+  <data name="EnhanceScanAccept" xml:space="preserve"><value>सुधारें</value></data>
+  <data name="EnhanceScanSuffix" xml:space="preserve"><value>सुधारा गया</value></data>
+  <data name="EnhancePreviewCaption" xml:space="preserve"><value>पेज {0} का पूर्वावलोकन</value></data>
+  <data name="EnhancePresetLabel" xml:space="preserve"><value>परिणाम</value></data>
+  <data name="EnhancePresetText" xml:space="preserve"><value>टेक्स्ट दस्तावेज़ (श्वेत-श्याम)</value></data>
+  <data name="EnhancePresetTextHint" xml:space="preserve"><value>सबसे साफ़ टेक्स्ट और सबसे छोटी फ़ाइल; OCR के लिए सबसे अच्छा</value></data>
+  <data name="EnhancePresetGray" xml:space="preserve"><value>ग्रेस्केल</value></data>
+  <data name="EnhancePresetGrayHint" xml:space="preserve"><value>फ़ोटो और छायांकन बनाए रखता है; रंग के दाग़ हटाता है</value></data>
+  <data name="EnhancePresetColor" xml:space="preserve"><value>रंगीन</value></data>
+  <data name="EnhancePresetColorHint" xml:space="preserve"><value>मुहर, लोगो और हस्ताक्षर रंगीन रखता है</value></data>
+  <data name="EnhancePresetCustom" xml:space="preserve"><value>कस्टम</value></data>
+  <data name="EnhanceFiltersLabel" xml:space="preserve"><value>फ़िल्टर</value></data>
+  <data name="EnhanceColorLabel" xml:space="preserve"><value>रंग</value></data>
+  <data name="EnhanceModeBlackWhite" xml:space="preserve"><value>श्वेत-श्याम</value></data>
+  <data name="EnhanceModeGray" xml:space="preserve"><value>ग्रेस्केल</value></data>
+  <data name="EnhanceModeColor" xml:space="preserve"><value>रंगीन</value></data>
+  <data name="EnhanceContrastLabel" xml:space="preserve"><value>कंट्रास्ट</value></data>
+  <data name="EnhanceContrastOff" xml:space="preserve"><value>अपरिवर्तित</value></data>
+  <data name="EnhanceContrastNormal" xml:space="preserve"><value>सामान्य</value></data>
+  <data name="EnhanceContrastStrong" xml:space="preserve"><value>तेज़ (हल्का टेक्स्ट)</value></data>
+  <data name="EnhanceCleanBackground" xml:space="preserve"><value>सफ़ेद काग़ज़ (पीलापन, छाया और रंग का शोर हटाता है)</value></data>
+  <data name="EnhanceDespeckle" xml:space="preserve"><value>धूल और धब्बे हटाएँ</value></data>
+  <data name="EnhanceSharpen" xml:space="preserve"><value>टेक्स्ट को तीखा करें</value></data>
+  <data name="EnhanceDeskew" xml:space="preserve"><value>तिरछे पेज सीधे करें</value></data>
+  <data name="EnhanceResolutionLabel" xml:space="preserve"><value>रिज़ॉल्यूशन</value></data>
+  <data name="EnhanceResolutionRecommended" xml:space="preserve"><value>300 dpi (सबसे अच्छा)</value></data>
+  <data name="EnhanceOpenWhenDone" xml:space="preserve"><value>पूरा होने पर परिणाम खोलें</value></data>
+  <data name="EnhanceShowOriginal" xml:space="preserve"><value>मूल</value></data>
+  <data name="EnhanceOcrHint" xml:space="preserve"><value>परिणाम एक नए PDF के रूप में सहेजा जाता है; खुला दस्तावेज़ नहीं बदलता। इसके बाद “टेक्स्ट संपादित करें” और “टेक्स्ट निकालें” उसे OCR से पढ़ते हैं।</value></data>
+  <data name="StatusEnhancingScan" xml:space="preserve"><value>स्कैन किए गए पेज सुधारे जा रहे हैं…</value></data>
+  <data name="StatusEnhancedScan" xml:space="preserve"><value>{0} पेज सुधारे गए: {1}</value></data>
+  <data name="AiAssistant" xml:space="preserve"><value>AI सहायक</value></data>
+  <data name="AiAssistantTip" xml:space="preserve"><value>इस दस्तावेज़ के बारे में प्रश्न पूछें: सारांश, इनवॉइस नंबर, कुल राशि, मुख्य बिंदु</value></data>
+  <data name="AiSettings" xml:space="preserve"><value>AI सेटिंग</value></data>
+  <data name="AiSettingsTip" xml:space="preserve"><value>AI प्रदाता, अपनी API कुंजी और मॉडल चुनें</value></data>
+  <data name="AiSettingsTitle" xml:space="preserve"><value>AI सहायक की सेटिंग</value></data>
+  <data name="AiSave" xml:space="preserve"><value>सहेजें</value></data>
+  <data name="AiProviderLabel" xml:space="preserve"><value>प्रदाता</value></data>
+  <data name="AiKeyLabel" xml:space="preserve"><value>API कुंजी</value></data>
+  <data name="AiKeyPlaceholder" xml:space="preserve"><value>अपनी API कुंजी चिपकाएँ</value></data>
+  <data name="AiKeyOptional" xml:space="preserve"><value>API कुंजी (स्थानीय सर्वर के लिए वैकल्पिक)</value></data>
+  <data name="AiGetKey" xml:space="preserve"><value>API कुंजी पाएँ</value></data>
+  <data name="AiBaseUrlLabel" xml:space="preserve"><value>सर्वर पता</value></data>
+  <data name="AiBaseUrlHint" xml:space="preserve"><value>उदाहरण के लिए http://localhost:11434/v1 (Ollama) या http://localhost:1234/v1 (LM Studio): दस्तावेज़ इसी कंप्यूटर पर रहता है।</value></data>
+  <data name="AiVerify" xml:space="preserve"><value>सत्यापित करें</value></data>
+  <data name="AiVerifying" xml:space="preserve"><value>कुंजी जाँची जा रही है…</value></data>
+  <data name="AiVerified" xml:space="preserve"><value>कुंजी मान्य है: {0} मॉडल उपलब्ध।</value></data>
+  <data name="AiVerifyFirst" xml:space="preserve"><value>कुंजी सत्यापित करें और एक मॉडल चुनें।</value></data>
+  <data name="AiNoModels" xml:space="preserve"><value>कुंजी मान्य है, लेकिन इसके लिए कोई चैट मॉडल उपलब्ध नहीं है।</value></data>
+  <data name="AiKeyMissing" xml:space="preserve"><value>पहले API कुंजी दर्ज करें।</value></data>
+  <data name="AiModelLabel" xml:space="preserve"><value>मॉडल</value></data>
+  <data name="AiActive" xml:space="preserve"><value>सहायक चालू</value></data>
+  <data name="AiForgetKey" xml:space="preserve"><value>सहेजी गई कुंजी हटाएँ</value></data>
+  <data name="AiKeyStoredByOs" xml:space="preserve"><value>कुंजी आपका ऑपरेटिंग सिस्टम एन्क्रिप्ट करता है और यह केवल छिपे रूप में दिखती है। यह केवल आपके चुने गए प्रदाता को भेजी जाती है।</value></data>
+  <data name="AiKeySessionOnly" xml:space="preserve"><value>इस सिस्टम में कोई सुरक्षित कुंजी भंडार नहीं है: कुंजी SalPDF बंद होने तक रखी जाती है और कभी डिस्क पर नहीं लिखी जाती।</value></data>
+  <data name="AiPrivacy" xml:space="preserve"><value>डिफ़ॉल्ट रूप से ऑफ़लाइन। केवल जब आप प्रश्न पूछते हैं, तभी आपका प्रश्न और दस्तावेज़ का टेक्स्ट आपकी अपनी कुंजी से चुने गए प्रदाता को भेजा जाता है; बीच में SalPDF का कोई सर्वर नहीं है।</value></data>
+  <data name="AiSavedOn" xml:space="preserve"><value>AI सहायक तैयार है।</value></data>
+  <data name="AiSavedOff" xml:space="preserve"><value>AI सेटिंग सहेजी गईं; सहायक बंद है।</value></data>
+  <data name="AiSavedSessionOnly" xml:space="preserve"><value>AI सेटिंग सहेजी गईं; कुंजी केवल इस सत्र के लिए रखी गई है (कोई सुरक्षित कुंजी भंडार नहीं)।</value></data>
+  <data name="AiNotConfigured" xml:space="preserve"><value>AI सहायक सेट नहीं है। प्रदाता चुनने और अपनी API कुंजी दर्ज करने के लिए AI सेटिंग खोलें।</value></data>
+  <data name="AiConsent" xml:space="preserve"><value>उत्तर देने के लिए SalPDF आपका प्रश्न और इस दस्तावेज़ का टेक्स्ट आपकी API कुंजी के साथ {0} ({1}) को भेजता है। उस डेटा पर प्रदाता की शर्तें लागू होती हैं। जारी रखें?</value></data>
+  <data name="AiConsentAccept" xml:space="preserve"><value>सहमत हूँ और भेजें</value></data>
+  <data name="AiConsentDecline" xml:space="preserve"><value>अभी नहीं</value></data>
+  <data name="AiInputPlaceholder" xml:space="preserve"><value>इस दस्तावेज़ के बारे में पूछें…</value></data>
+  <data name="AiSend" xml:space="preserve"><value>भेजें</value></data>
+  <data name="AiStop" xml:space="preserve"><value>रोकें</value></data>
+  <data name="AiClear" xml:space="preserve"><value>नई बातचीत</value></data>
+  <data name="AiCopy" xml:space="preserve"><value>कॉपी करें</value></data>
+  <data name="AiClose" xml:space="preserve"><value>बंद करें</value></data>
+  <data name="AiEmptyTitle" xml:space="preserve"><value>इस दस्तावेज़ के बारे में कुछ भी पूछें</value></data>
+  <data name="AiEmptyHint" xml:space="preserve"><value>उत्तर दस्तावेज़ के टेक्स्ट से, पेज संख्या के साथ आते हैं। स्कैन किए गए पेज OCR से पढ़े जाते हैं।</value></data>
+  <data name="AiSuggestSummary" xml:space="preserve"><value>इस दस्तावेज़ का सारांश दो</value></data>
+  <data name="AiSuggestInvoice" xml:space="preserve"><value>इनवॉइस नंबर, तारीख और कुल राशि क्या है?</value></data>
+  <data name="AiSuggestKeyPoints" xml:space="preserve"><value>मुख्य बिंदु और समय-सीमाएँ बताओ</value></data>
+  <data name="AiReadingDocument" xml:space="preserve"><value>दस्तावेज़ पढ़ा जा रहा है…</value></data>
+  <data name="AiThinking" xml:space="preserve"><value>उत्तर लिखा जा रहा है…</value></data>
+  <data name="AiStopped" xml:space="preserve"><value>रोका गया।</value></data>
+  <data name="AiDocumentTruncated" xml:space="preserve"><value>दस्तावेज़ लंबा है: सहायक को {1} में से केवल पेज 1–{0} भेजे जाते हैं।</value></data>
+  <data name="AiErrorInvalidKey" xml:space="preserve"><value>{0} ने API कुंजी अस्वीकार कर दी। जाँचें कि वह सही है और अभी भी सक्रिय है (AI सेटिंग)।</value></data>
+  <data name="AiErrorQuota" xml:space="preserve"><value>{0} पर इस कुंजी का कोटा या क्रेडिट समाप्त हो गया है। अपने {0} खाते में बिलिंग जाँचें।</value></data>
+  <data name="AiErrorRateLimited" xml:space="preserve"><value>{0} अभी अनुरोधों को सीमित कर रहा है। थोड़ी देर रुककर फिर से कोशिश करें।</value></data>
+  <data name="AiErrorModel" xml:space="preserve"><value>{0} पर यह मॉडल इस कुंजी के लिए उपलब्ध नहीं है। AI सेटिंग में कोई दूसरा मॉडल चुनें।</value></data>
+  <data name="AiErrorNetwork" xml:space="preserve"><value>{0} तक नहीं पहुँचा जा सका। इंटरनेट कनेक्शन या प्रॉक्सी जाँचें।</value></data>
+  <data name="AiErrorTimeout" xml:space="preserve"><value>{0} ने समय पर उत्तर नहीं दिया। थोड़ी देर में फिर से कोशिश करें।</value></data>
+  <data name="AiErrorRefused" xml:space="preserve"><value>{0} ने इस अनुरोध का उत्तर देने से मना कर दिया।</value></data>
+  <data name="AiErrorBadRequest" xml:space="preserve"><value>{0} ने अनुरोध अस्वीकार कर दिया (हो सकता है दस्तावेज़ इस मॉडल के लिए बहुत लंबा हो)।</value></data>
+  <data name="AiErrorProvider" xml:space="preserve"><value>{0} ने एक त्रुटि बताई। थोड़ी देर में फिर से कोशिश करें।</value></data>
+  <data name="RestrictCopyPrint" xml:space="preserve"><value>कॉपी और प्रिंट सीमित करें</value></data>
+  <data name="RestrictCopyPrintTip" xml:space="preserve"><value>टेक्स्ट कॉपी करना और प्रिंट करना मना करें; PDF फिर भी कोई भी खोल सकता है</value></data>
+  <data name="RemoveRestriction" xml:space="preserve"><value>प्रतिबंध हटाएँ</value></data>
+  <data name="RestrictTitle" xml:space="preserve"><value>कॉपी और प्रिंट सीमित करें</value></data>
+  <data name="RestrictExplanation" xml:space="preserve"><value>यह PDF फिर भी कोई भी खोल सकता है, लेकिन PDF ऐप (Acrobat, वेब ब्राउज़र, SalPDF) इसकी सामग्री कॉपी करने या इसे प्रिंट करने नहीं देंगे। इसे केवल अनुमति पासवर्ड हटा सकता है, इसलिए उसे सुरक्षित रखें। कम से कम {0} अक्षर।</value></data>
+  <data name="ForbidCopy" xml:space="preserve"><value>टेक्स्ट और सामग्री कॉपी करना मना करें</value></data>
+  <data name="ForbidPrint" xml:space="preserve"><value>प्रिंट करना मना करें</value></data>
+  <data name="PermissionsPassword" xml:space="preserve"><value>अनुमति पासवर्ड</value></data>
+  <data name="RestrictChooseOne" xml:space="preserve"><value>मना करने के लिए कम से कम एक चीज़ चुनें।</value></data>
+  <data name="StatusRestrictPending" xml:space="preserve"><value>कॉपी और प्रिंट प्रतिबंध सहेजने पर लागू होंगे।</value></data>
+  <data name="StatusRestrictRemovedPending" xml:space="preserve"><value>प्रतिबंध सहेजने पर हटेंगे।</value></data>
+  <data name="StatusUnlocked" xml:space="preserve"><value>अनुमति पासवर्ड से प्रतिबंध हटाए गए।</value></data>
+  <data name="PermissionsPasswordPrompt" xml:space="preserve"><value>कॉपी और प्रिंट प्रतिबंध हटाने के लिए इस PDF का अनुमति पासवर्ड दर्ज करें।</value></data>
+  <data name="PermissionsPasswordWrong" xml:space="preserve"><value>यह इस PDF का अनुमति पासवर्ड नहीं है। फिर से कोशिश करें।</value></data>
+  <data name="CopyForbidden" xml:space="preserve"><value>इस PDF के मालिक ने इसकी सामग्री कॉपी करने (कॉपी करना, बदलना, निकालना या AI सहायक को भेजना) की अनुमति नहीं दी है। सुरक्षा → प्रतिबंध हटाएँ, अनुमति पासवर्ड से इसे हटाता है।</value></data>
+  <data name="PrintForbidden" xml:space="preserve"><value>इस PDF के मालिक ने इसे प्रिंट करने की अनुमति नहीं दी है। सुरक्षा → प्रतिबंध हटाएँ, अनुमति पासवर्ड से इसे हटाता है।</value></data>
+  <data name="NoticeNoCopyNoPrint" xml:space="preserve"><value>सुरक्षित PDF: कॉपी और प्रिंट की अनुमति नहीं है।</value></data>
+  <data name="NoticeNoCopy" xml:space="preserve"><value>सुरक्षित PDF: कॉपी की अनुमति नहीं है।</value></data>
+  <data name="NoticeNoPrint" xml:space="preserve"><value>सुरक्षित PDF: प्रिंट की अनुमति नहीं है।</value></data>
+  <data name="LaserPointer" xml:space="preserve"><value>लेज़र पॉइंटर</value></data>
+  <data name="ArrowPointer" xml:space="preserve"><value>तीर</value></data>
+  <data name="EndShow" xml:space="preserve"><value>प्रस्तुति समाप्त करें</value></data>
+  <data name="DropToOpen" xml:space="preserve"><value>खोलने के लिए PDF फ़ाइलें यहाँ छोड़ें</value></data>
+  <data name="ReportProblem" xml:space="preserve"><value>समस्या की रिपोर्ट करें…</value></data>
+  <data name="ReportTitle" xml:space="preserve"><value>त्रुटि रिपोर्ट भेजें</value></data>
+  <data name="ReportCreate" xml:space="preserve"><value>रिपोर्ट और ईमेल बनाएँ</value></data>
+  <data name="ReportExplanation" xml:space="preserve"><value>रिपोर्ट समस्या ठीक करने में मदद करती है। इसमें SalPDF का संस्करण, सिस्टम जानकारी और पिछले कुछ दिनों का लॉग होता है, बिना फ़ाइल नामों, फ़ोल्डरों या आपके उपयोगकर्ता नाम के, और कभी भी दस्तावेज़ की कोई सामग्री नहीं। नीचे इसे जाँचें और जो साझा नहीं करना चाहते उसे हटा दें। SalPDF इसे zip फ़ाइल के रूप में सहेजता है और {0} के लिए एक संदेश के साथ आपका ईमेल प्रोग्राम खोलता है: zip फ़ाइल संलग्न करें और भेजें। आपके बिना कुछ नहीं भेजा जाता।</value></data>
+  <data name="ReportExplanationCrash" xml:space="preserve"><value>पिछली बार SalPDF एक त्रुटि के कारण बंद हो गया था। आप इसे ठीक करने में मदद के लिए रिपोर्ट भेज सकते हैं: इसमें SalPDF का संस्करण, सिस्टम जानकारी और पिछले कुछ दिनों का लॉग होता है, बिना फ़ाइल नामों, फ़ोल्डरों या आपके उपयोगकर्ता नाम के, और कभी भी दस्तावेज़ की कोई सामग्री नहीं। नीचे इसे जाँचें और जो साझा नहीं करना चाहते उसे हटा दें। SalPDF इसे zip फ़ाइल के रूप में सहेजता है और {0} के लिए एक संदेश के साथ आपका ईमेल प्रोग्राम खोलता है: zip फ़ाइल संलग्न करें और भेजें। आपके बिना कुछ नहीं भेजा जाता।</value></data>
+  <data name="ReportWhatHappened" xml:space="preserve"><value>क्या हुआ? (वैकल्पिक)</value></data>
+  <data name="ReportWhatHappenedPlaceholder" xml:space="preserve"><value>उदाहरण: मैंने “Word में” पर क्लिक किया और SalPDF बंद हो गया।</value></data>
+  <data name="ReportPreview" xml:space="preserve"><value>रिपोर्ट (आप इसे संपादित कर सकते हैं)</value></data>
+  <data name="ReportAgree" xml:space="preserve"><value>मैं यह रिपोर्ट ईमेल से SalPDF डेवलपर को भेजने के लिए सहमत हूँ।</value></data>
+  <data name="ReportSaved" xml:space="preserve"><value>रिपोर्ट {0} के रूप में सहेजी गई। इस फ़ाइल को {1} को भेजे जाने वाले ईमेल में संलग्न करके भेजें। अगर कोई ईमेल प्रोग्राम नहीं खुला, तो अपने वेब मेल से फ़ाइल {1} को भेजें।</value></data>
+  <data name="ReportFailed" xml:space="preserve"><value>रिपोर्ट सहेजी नहीं जा सकी: {0}</value></data>
+  <data name="ExcelDataTables" xml:space="preserve"><value>तालिका: हर सेल में एक मान, हर पेज की एक वर्कशीट</value></data>
+  <data name="WordLayout" xml:space="preserve"><value>लेआउट</value></data>
+  <data name="WordFlowing" xml:space="preserve"><value>पढ़ने के क्रम में बहते अनुच्छेद, संपादित करना आसान</value></data>
+  <data name="WordExact" xml:space="preserve"><value>सटीक लेआउट, हर पंक्ति पेज पर अपनी जगह</value></data>
+  <data name="RibbonToggle" xml:space="preserve"><value>दिखाएँ/छिपाएँ</value></data>
+  <data name="LanguageTip" xml:space="preserve"><value>मेनू की भाषा</value></data>
+  <data name="AreaTool" xml:space="preserve"><value>क्षेत्र चुनें</value></data>
+  <data name="AreaToolTip" xml:space="preserve"><value>पेज का कोई हिस्सा चुनकर उसे कॉपी करें, काटें, मिटाएँ या खिसकाएँ, जैसे किसी फ़ोटो एडिटर में</value></data>
+  <data name="AreaHint" xml:space="preserve"><value>क्षेत्र चुनने के लिए पेज पर खींचें।</value></data>
+  <data name="AreaSelectedHint" xml:space="preserve"><value>Ctrl+C कॉपी, Ctrl+X काटें, Delete मिटाएँ, Ctrl+V क्षेत्र में चिपकाएँ; अंदर की सामग्री खिसकाने के लिए क्षेत्र के भीतर खींचें।</value></data>
+  <data name="AreaPlaceHint" xml:space="preserve"><value>टुकड़े को उसकी जगह पर खींचें और आकार बदलने के लिए उसका कोना खींचें। Enter लागू करता है, Esc रद्द करता है।</value></data>
+  <data name="AreaCopyTip" xml:space="preserve"><value>क्षेत्र कॉपी करें (Ctrl+C)</value></data>
+  <data name="AreaCutTip" xml:space="preserve"><value>क्षेत्र काटें: कॉपी करें और मिटाएँ (Ctrl+X)</value></data>
+  <data name="AreaEraseTip" xml:space="preserve"><value>क्षेत्र को उसके आसपास के रंग से मिटाएँ (Delete)</value></data>
+  <data name="AreaPasteTip" xml:space="preserve"><value>कॉपी किया गया टुकड़ा क्षेत्र में चिपकाएँ (Ctrl+V)</value></data>
+  <data name="AreaApply" xml:space="preserve"><value>लागू करें</value></data>
+  <data name="AreaApplyTip" xml:space="preserve"><value>टुकड़े को पेज पर रखें (Enter)</value></data>
+  <data name="AreaCancelTip" xml:space="preserve"><value>रद्द करें (Esc)</value></data>
+  <data name="AreaNothingToPaste" xml:space="preserve"><value>पहले कोई क्षेत्र कॉपी करें: क्षेत्र चुनें, पेज पर खींचें, Ctrl+C।</value></data>
+  <data name="AreaRotatedPage" xml:space="preserve"><value>किसी क्षेत्र को संपादित करने के लिए पेज को उसकी मूल दिशा में वापस घुमाएँ।</value></data>
+  <data name="StatusAreaCopied" xml:space="preserve"><value>क्षेत्र कॉपी किया गया। Ctrl+V से चिपकाएँ।</value></data>
+  <data name="StatusAreaErased" xml:space="preserve"><value>क्षेत्र मिटाया गया।</value></data>
+  <data name="StatusAreaPasted" xml:space="preserve"><value>टुकड़ा चिपकाया गया।</value></data>
+  <data name="StatusAreaMoved" xml:space="preserve"><value>टुकड़ा खिसकाया गया।</value></data>
+</root>
