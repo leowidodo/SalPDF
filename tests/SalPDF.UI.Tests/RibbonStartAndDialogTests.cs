@@ -208,6 +208,47 @@ public sealed class RibbonStartAndDialogTests
         }
     }
 
+    [AvaloniaTheory]
+    [InlineData("en")]
+    [InlineData("id")]
+    public void DialogButtons_ShowTheirWholeLabel_InEachLanguage(string language)
+    {
+        var before = Strings.Culture;
+        Strings.Culture = new System.Globalization.CultureInfo(language);
+        try
+        {
+            var dialogs = new (string Name, DialogViewModel Dialog)[]
+            {
+                ("merge", new MergeDialogViewModel(() => Task.FromResult<IReadOnlyList<string>>([]), ["a.pdf", "b.pdf"])),
+                ("split", new SplitDialogViewModel(5)),
+                ("convert", new ConvertDialogViewModel(ConvertTarget.Word, 5, 0, [])),
+                ("compress", new CompressDialogViewModel(4_404_019)),
+            };
+            foreach (var (name, dialog) in dialogs)
+            {
+                var window = new DialogWindow(dialog);
+                window.Show();
+                Dispatcher.UIThread.RunJobs();
+                Capture(window, $"dialog-{name}-{language}");
+                var labels = window.GetVisualDescendants().OfType<Button>().Where(b => b.IsVisible)
+                    .SelectMany(b => b.GetVisualDescendants().OfType<TextBlock>()).Where(t => !string.IsNullOrEmpty(t.Text) && t.TextWrapping == Avalonia.Media.TextWrapping.NoWrap).ToList(); // descriptions wrap
+                Assert.NotEmpty(labels);
+                foreach (var label in labels)
+                {
+                    var whole = new TextBlock { Text = label.Text, FontFamily = label.FontFamily, FontSize = label.FontSize, FontWeight = label.FontWeight };
+                    whole.Measure(Size.Infinity);
+                    Assert.True(label.Bounds.Width + 0.5 >= whole.DesiredSize.Width,
+                        $"{name} ({language}): \"{label.Text}\" needs {whole.DesiredSize.Width:0.#} but has {label.Bounds.Width:0.#}");
+                }
+                window.Close();
+            }
+        }
+        finally
+        {
+            Strings.Culture = before;
+        }
+    }
+
     [AvaloniaFact]
     public void PasswordDialog_ShowsTheStrength()
     {
