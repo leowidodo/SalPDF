@@ -26,7 +26,7 @@ Ringkasan dari <https://signpath.org/terms> (dicek 2026-12-06):
 - Lisensi OSI untuk seluruh komponen, tanpa dual-license komersial. ✅ AGPL-3.0, dan semua dependency kompatibel (`THIRD-PARTY-NOTICES.md`).
 - Tidak ada kode proprietary di paket. ✅ Office COM hanya dipanggil jika Office sudah terpasang, tidak dibundel.
 - Project aktif, sudah pernah dirilis dalam bentuk yang akan ditandatangani, dan fungsinya terdokumentasi di halaman unduhan.
-  ⏳ Perlu minimal satu rilis publik (draft release → publish) dan deskripsi fitur di halaman rilis/README.
+  ⏳ Perlu minimal satu rilis publik (tag `v*`, terbit otomatis) dan deskripsi fitur di halaman rilis/README.
 - Build otomatis dan terverifikasi dari kode sendiri di runner GitHub-hosted. ✅ `release.yml` berjalan di runner GitHub.
 - Setiap rilis disetujui manual oleh Approver. ✅ Langkah tanda tangan hanya berjalan untuk tag `v*` dan menunggu persetujuan.
 - Metadata biner: nama produk = nama project, versi seragam. ✅ `Product` = SalPDF dan `Version` dari tag (`Directory.Build.props`,
@@ -38,7 +38,7 @@ Ringkasan dari <https://signpath.org/terms> (dicek 2026-12-06):
 
 ## 3. Langkah untuk pemilik project
 
-1. Rilis publik pertama: dorong tag `v0.x.y`, periksa draft release, lalu publish (lihat `docs/RELEASING.md`).
+1. Rilis publik pertama: dorong tag `v0.x.y`; rilisnya terbit otomatis (lihat `docs/RELEASING.md`).
 2. Tambahkan bagian "Code signing policy" (§4) ke README dan ke catatan rilis.
 3. Daftar di <https://signpath.org/apply> dengan URL repo GitHub. Aktifkan MFA di GitHub dan SignPath untuk semua anggota tim.
 4. Setelah disetujui, di SignPath:
@@ -52,7 +52,7 @@ Ringkasan dari <https://signpath.org/terms> (dicek 2026-12-06):
    - variable `SIGNPATH_PROJECT_SLUG` = slug project (misalnya `SalPDF`);
    - opsional: `SIGNPATH_SIGNING_POLICY_SLUG` (default `release-signing`) dan `SIGNPATH_ARTIFACT_CONFIGURATION_SLUG` (default `windows-installers`).
 6. Dorong tag baru. Job Windows mengunggah `Installer.exe` + `Setup.exe` ke SignPath, menunggu persetujuan Anda (maksimal 1 jam),
-   lalu mengganti file dengan versi bertanda tangan sebelum diunggah ke draft release.
+   lalu mengganti file dengan versi bertanda tangan sebelum rilisnya diterbitkan.
 7. Verifikasi: klik kanan file → Properties → Digital Signatures, atau `signtool verify /pa /v SalPDF-win-x64-Installer.exe`.
 
 Tanpa variabel `SIGNPATH_ORGANIZATION_ID`, langkah tanda tangan dilewati dan installer dibangun tanpa tanda tangan seperti sekarang.

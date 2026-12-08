@@ -14,14 +14,23 @@ arsitekturnya sendiri.
 
 ## Alur
 
-1. Setiap push yang menyentuh aplikasi membangun installer versi `<Version>-ci.<run>` sebagai artifact workflow
-   (unduh dari halaman run di tab Actions). Engine native di-cache per RID dan hanya dibangun ulang jika tag MuPDF,
+Setiap build **langsung dipublikasikan** sebagai GitHub Release agar aplikasi yang terpasang menemukannya lewat
+"Periksa pembaruan" (keputusan pemilik 2026-12-08; sebelumnya draft yang dipublikasikan manual).
+
+1. **Build uji:** setiap push yang menyentuh aplikasi membangun installer versi `<Version>-ci.<run>` dan menerbitkannya
+   sebagai **pre-release** `v<Version>-ci.<run>`. Untuk `main` dan run manual, isinya 6 RID; untuk branch lain hanya win-x64.
+   Installer juga tetap tersedia sebagai artifact workflow di tab Actions. Hanya 10 pre-release `-ci.` terbaru yang disimpan;
+   yang lebih lama dihapus otomatis beserta tagnya. Engine native di-cache per RID dan hanya dibangun ulang jika tag MuPDF,
    lapisan C, atau script build berubah. Test UI dijalankan dengan engine asli sebelum dipaketkan.
-2. Rilis resmi: naikkan `<Version>` di `Directory.Build.props`, merge ke `main`, lalu buat tag `v<versi>`
-   (misalnya `v0.1.0`). Workflow mengunggah semua installer ke **draft** GitHub Release. Pemilik project memeriksa
-   draft itu, lalu mempublikasikannya secara manual. Tag dengan tanda `-` (misalnya `v0.2.0-beta.1`) menjadi pre-release.
-3. Aplikasi hanya memeriksa pembaruan saat pengguna menekan "Periksa pembaruan" (offline secara default). Sumbernya
-   rilis GitHub yang sudah dipublikasikan, bukan draft dan bukan pre-release.
+2. **Rilis resmi:** naikkan `<Version>` di `Directory.Build.props`, merge ke `main`, lalu buat tag `v<versi>`
+   (misalnya `v0.29.0`). Workflow menandatangani installer Windows (jika SignPath aktif) dan langsung menerbitkan rilisnya.
+   Tag dengan tanda `-` (misalnya `v0.30.0-beta.1`) menjadi pre-release. Rilis yang perlu ditarik bisa dihapus atau dijadikan
+   draft lagi di halaman Releases.
+3. Aplikasi hanya memeriksa pembaruan saat pengguna menekan "Periksa pembaruan" (offline secara default):
+   - instalasi rilis resmi hanya menerima rilis resmi (bukan pre-release);
+   - instalasi build uji (`-ci.`, `-beta.`) juga menerima pre-release, jadi selalu mendapat build terbaru.
+4. Setelah rilis resmi `X.Y.Z`, langsung naikkan `<Version>`. Jika tidak, build uji berikutnya (`X.Y.Z-ci.N`) lebih rendah
+   daripada `X.Y.Z` dalam semver, sehingga tidak ditawarkan ke instalasi yang sudah memakai `X.Y.Z`.
 
 ## Belum ada (menyusul)
 
