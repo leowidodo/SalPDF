@@ -70,3 +70,6 @@ Contoh (bukan entri):
   skor lama yang berubah. Rata-rata corpus publik 0,976 (mode persis `docx` 0,780); tidak ada dokumen di bawah skor `docx`-nya.
   Pembaca docx benchmark sekarang menganggap section `continuous` tetap di halaman yang sama (sebelumnya selalu halaman baru);
   skor `docx` dan `legacy` tidak berubah karena keduanya tidak memakai section continuous.
+- 2026-12-09 — alat Pilih area: lapisan C mendapat `salpdf_add_image` (gambar di atas area halaman) dan redaksi mode 2
+  (hapus isi di bawah area, termasuk gambar). Hanya entri toolchain `shim` yang diganti (hash baru), tanpa skor.
+  Gate lokal: 60 dokumen × `ir` tetap sama persis, tidak ada yang turun.
