@@ -220,7 +220,7 @@
   <data name="Convert" xml:space="preserve"><value>変換</value></data>
   <data name="ExcelWorksheets" xml:space="preserve"><value>ワークシート</value></data>
   <data name="ExcelOneWorksheetPerPage" xml:space="preserve"><value>正確なレイアウト、1 ページにつき 1 シート</value></data>
-  <data name="ExcelSingleWorksheet" xml:space="preserve"><value>正確なレイアウト、全ページを 1 シートに</value></data>
+  <data name="ExcelSingleWorksheet" xml:space="preserve"><value>表: 1 セルに 1 つの値、全ページを 1 シートに</value></data>
   <data name="OpenWhenDone" xml:space="preserve"><value>完了したら結果を開く</value></data>
   <data name="StatusConverting" xml:space="preserve"><value>変換しています…</value></data>
   <data name="StatusConverted" xml:space="preserve"><value>{0} に変換しました。</value></data>

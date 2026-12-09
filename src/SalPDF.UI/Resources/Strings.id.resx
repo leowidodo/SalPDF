@@ -220,7 +220,7 @@
   <data name="Convert" xml:space="preserve"><value>Konversi</value></data>
   <data name="ExcelWorksheets" xml:space="preserve"><value>Lembar kerja</value></data>
   <data name="ExcelOneWorksheetPerPage" xml:space="preserve"><value>Tata letak persis, satu lembar kerja per halaman</value></data>
-  <data name="ExcelSingleWorksheet" xml:space="preserve"><value>Tata letak persis, semua halaman dalam satu lembar kerja</value></data>
+  <data name="ExcelSingleWorksheet" xml:space="preserve"><value>Tabel: satu nilai per sel, semua halaman dalam satu lembar kerja</value></data>
   <data name="OpenWhenDone" xml:space="preserve"><value>Buka hasilnya setelah selesai</value></data>
   <data name="StatusConverting" xml:space="preserve"><value>Mengonversi…</value></data>
   <data name="StatusConverted" xml:space="preserve"><value>Dikonversi ke {0}.</value></data>

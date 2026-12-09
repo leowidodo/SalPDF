@@ -220,7 +220,7 @@
   <data name="Convert" xml:space="preserve"><value>แปลง</value></data>
   <data name="ExcelWorksheets" xml:space="preserve"><value>เวิร์กชีต</value></data>
   <data name="ExcelOneWorksheetPerPage" xml:space="preserve"><value>เค้าโครงตรงตามต้นฉบับ หนึ่งเวิร์กชีตต่อหนึ่งหน้า</value></data>
-  <data name="ExcelSingleWorksheet" xml:space="preserve"><value>เค้าโครงตรงตามต้นฉบับ ทุกหน้าในเวิร์กชีตเดียว</value></data>
+  <data name="ExcelSingleWorksheet" xml:space="preserve"><value>ตาราง: หนึ่งค่าต่อเซลล์ ทุกหน้าในเวิร์กชีตเดียว</value></data>
   <data name="OpenWhenDone" xml:space="preserve"><value>เปิดผลลัพธ์เมื่อเสร็จ</value></data>
   <data name="StatusConverting" xml:space="preserve"><value>กำลังแปลง…</value></data>
   <data name="StatusConverted" xml:space="preserve"><value>แปลงเป็น {0} แล้ว</value></data>

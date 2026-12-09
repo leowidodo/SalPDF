@@ -220,7 +220,7 @@
   <data name="Convert" xml:space="preserve"><value>转换</value></data>
   <data name="ExcelWorksheets" xml:space="preserve"><value>工作表</value></data>
   <data name="ExcelOneWorksheetPerPage" xml:space="preserve"><value>精确版式，每页一个工作表</value></data>
-  <data name="ExcelSingleWorksheet" xml:space="preserve"><value>精确版式，所有页面在一个工作表中</value></data>
+  <data name="ExcelSingleWorksheet" xml:space="preserve"><value>表格：每个单元格一个值，所有页面在一个工作表中</value></data>
   <data name="OpenWhenDone" xml:space="preserve"><value>完成后打开结果</value></data>
   <data name="StatusConverting" xml:space="preserve"><value>正在转换…</value></data>
   <data name="StatusConverted" xml:space="preserve"><value>已转换为 {0}。</value></data>

@@ -220,7 +220,7 @@
   <data name="Convert" xml:space="preserve"><value>Convertir</value></data>
   <data name="ExcelWorksheets" xml:space="preserve"><value>Hojas de cálculo</value></data>
   <data name="ExcelOneWorksheetPerPage" xml:space="preserve"><value>Diseño exacto, una hoja por página</value></data>
-  <data name="ExcelSingleWorksheet" xml:space="preserve"><value>Diseño exacto, todas las páginas en una hoja</value></data>
+  <data name="ExcelSingleWorksheet" xml:space="preserve"><value>Tabla: un valor por celda, todas las páginas en una hoja</value></data>
   <data name="OpenWhenDone" xml:space="preserve"><value>Abrir el resultado al terminar</value></data>
   <data name="StatusConverting" xml:space="preserve"><value>Convirtiendo…</value></data>
   <data name="StatusConverted" xml:space="preserve"><value>Convertido a {0}.</value></data>

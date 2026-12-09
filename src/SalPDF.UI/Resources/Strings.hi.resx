@@ -220,7 +220,7 @@
   <data name="Convert" xml:space="preserve"><value>बदलें</value></data>
   <data name="ExcelWorksheets" xml:space="preserve"><value>वर्कशीट</value></data>
   <data name="ExcelOneWorksheetPerPage" xml:space="preserve"><value>सटीक लेआउट, हर पेज की एक वर्कशीट</value></data>
-  <data name="ExcelSingleWorksheet" xml:space="preserve"><value>सटीक लेआउट, सभी पेज एक वर्कशीट पर</value></data>
+  <data name="ExcelSingleWorksheet" xml:space="preserve"><value>तालिका: हर सेल में एक मान, सभी पेज एक वर्कशीट पर</value></data>
   <data name="OpenWhenDone" xml:space="preserve"><value>पूरा होने पर परिणाम खोलें</value></data>
   <data name="StatusConverting" xml:space="preserve"><value>बदला जा रहा है…</value></data>
   <data name="StatusConverted" xml:space="preserve"><value>{0} में बदला गया।</value></data>

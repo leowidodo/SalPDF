@@ -493,8 +493,8 @@ public sealed partial class ConvertDialogViewModel : DialogViewModel
     public IReadOnlyList<Choice<ExcelLayout>> ExcelLayouts { get; } =
     [
         new(Conversion.ExcelLayout.DataTables, Strings.ExcelDataTables),
-        new(Conversion.ExcelLayout.OneWorksheetPerPage, Strings.ExcelOneWorksheetPerPage),
         new(Conversion.ExcelLayout.SingleWorksheet, Strings.ExcelSingleWorksheet),
+        new(Conversion.ExcelLayout.OneWorksheetPerPage, Strings.ExcelOneWorksheetPerPage),
     ];
 
     [ObservableProperty]

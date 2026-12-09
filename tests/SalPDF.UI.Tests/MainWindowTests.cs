@@ -268,10 +268,12 @@ public sealed class MainWindowTests
             var convert = Assert.IsType<ConvertDialogViewModel>(dialog);
             Assert.True(convert.IsExcel);
             Assert.False(convert.IsWord);
-            // The table layout (one value per cell) comes first; the exact layouts stay available.
+            // The table layouts (one value per cell) come first, a worksheet per page and all pages on one; the exact
+            // layout stays available.
             Assert.Equal(SalPDF.Conversion.ExcelLayout.DataTables, convert.ExcelLayout.Value);
-            Assert.Equal(3, convert.ExcelLayouts.Count);
-            convert.ExcelLayout = convert.ExcelLayouts[1];
+            Assert.Equal([SalPDF.Conversion.ExcelLayout.DataTables, SalPDF.Conversion.ExcelLayout.SingleWorksheet,
+                SalPDF.Conversion.ExcelLayout.OneWorksheetPerPage], convert.ExcelLayouts.Select(choice => choice.Value));
+            convert.ExcelLayout = convert.ExcelLayouts[2];
             return true;
         };
         var (_, viewModel) = Show(() => new FakeEngine(2), ui);

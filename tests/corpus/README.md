@@ -39,6 +39,8 @@ dan entri `CHANGELOG.md`.
 format lain (`docx`, `xlsx`, …) ditambahkan bersama konverternya di fase 5.
 Format `xlsx-table` adalah Excel dengan tata letak "Tabel" (`ExcelLayout.DataTables`: satu nilai per sel, satu lembar kerja
 per halaman), ditulis sebagai `output-table.xlsx`; tanpa pembanding 0.28 karena 0.28 tidak punya mode ini.
+Format `xlsx-single` adalah tabel yang sama dengan semua halaman dalam satu lembar kerja (`ExcelLayout.SingleWorksheet`),
+ditulis sebagai `output-single.xlsx`.
 Format `docx-flow` adalah Word dengan tata letak "Paragraf mengalir" (`WordLayout.Flowing`: paragraf sesuai urutan baca,
 kolom sebagai kolom section Word, tabel bergaris sebagai tabel Word), ditulis sebagai `output-flow.docx`; tanpa metrik layout
 (teks sengaja tidak di posisi absolut) dan tanpa pembanding 0.28.

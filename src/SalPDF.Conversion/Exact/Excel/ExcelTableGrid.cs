@@ -386,6 +386,89 @@ internal sealed partial class ExcelTableGrid
         static bool Crosses(Rule rule, Chunk chunk) => rule.Start <= chunk.Middle && rule.End >= chunk.Middle;
     }
 
+    /// <summary>
+    /// The pages' grids one below the other, for one worksheet (<see cref="ExcelWorksheetMode.SingleWorksheet"/>): each
+    /// page keeps its rows, its values in cells of their own, its borders, fills and pictures. The pages share the
+    /// columns: column boundaries of different pages less than <paramref name="tolerance"/> points apart become one, so
+    /// the columns of a table that runs over several pages line up. A value of a page column that now spans several
+    /// columns takes them all (merged), except plain text, which runs on as in <see cref="Build"/>.
+    /// </summary>
+    /// <param name="pageRows">The first row of each page, for the page breaks.</param>
+    public static ExcelTableGrid Stack(IReadOnlyList<ExcelTableGrid> pages, out IReadOnlyList<int> pageRows, double tolerance = 2.0)
+    {
+        ArgumentNullException.ThrowIfNull(pages);
+        if (pages.Count == 0) throw new ArgumentException("At least one page is required.", nameof(pages));
+
+        // Shared columns: boundaries close together merge, at the leftmost of them, unless one page has two of them.
+        var clusters = new List<(double Position, HashSet<int> Pages)>();
+        var boundaryOf = new Dictionary<(int Page, int Boundary), int>();
+        foreach (var (position, page, boundary) in pages
+                     .SelectMany((grid, page) => grid.Columns.Select((x, boundary) => (Position: x, Page: page, Boundary: boundary)))
+                     .OrderBy(item => item.Position).ThenBy(item => item.Page))
+        {
+            if (clusters.Count == 0 || position - clusters[^1].Position > tolerance || clusters[^1].Pages.Contains(page))
+                clusters.Add((position, []));
+            clusters[^1].Pages.Add(page);
+            boundaryOf[(page, boundary)] = clusters.Count - 1;
+        }
+        var columns = clusters.Select(cluster => cluster.Position).ToArray();
+
+        var rows = new List<double>();
+        var heights = new List<double>();
+        var cells = new List<ExcelGridCell>();
+        var borders = new Dictionary<(int, int), ExcelEdges>();
+        var fills = new Dictionary<(int, int), string>();
+        var pictures = new List<ExcelGridPicture>();
+        var starts = new List<int>();
+        for (var page = 0; page < pages.Count; page++)
+        {
+            var grid = pages[page];
+            int rowOffset = heights.Count;
+            var y0 = rows.Count == 0 ? 0 : rows[^1];
+            starts.Add(rowOffset);
+            double Y(double y) => y0 + y - grid.Rows[0];
+            for (var index = rows.Count == 0 ? 0 : 1; index < grid.Rows.Count; index++) rows.Add(Y(grid.Rows[index]));
+            heights.AddRange(grid.RowHeights);
+            int First(int column) => boundaryOf[(page, column)];
+            int Last(int column) => boundaryOf[(page, column + 1)] - 1;
+
+            foreach (var cell in grid.Cells)
+            {
+                // Plain text outside a ruled box runs on; a value in a box fills the box.
+                var runsOn = cell.Number is null && cell.Alignment == ExcelGridAlignment.Left &&
+                             cell.EndColumn == cell.Column && cell.EndRow == cell.Row &&
+                             !grid.Borders.ContainsKey((cell.Row, cell.Column));
+                cells.Add(cell with
+                {
+                    Row = rowOffset + cell.Row, EndRow = rowOffset + cell.EndRow, Column = First(cell.Column),
+                    EndColumn = runsOn ? First(cell.Column) : Last(cell.EndColumn)
+                });
+            }
+            foreach (var ((row, column), edges) in grid.Borders)
+            {
+                int first = First(column), last = Last(column);
+                for (var target = first; target <= last; target++)
+                {
+                    var edge = edges & (ExcelEdges.Top | ExcelEdges.Bottom);
+                    if (target == first) edge |= edges & ExcelEdges.Left;
+                    if (target == last) edge |= edges & ExcelEdges.Right;
+                    if (edge == ExcelEdges.None) continue;
+                    var key = (rowOffset + row, target);
+                    borders[key] = borders.GetValueOrDefault(key) | edge;
+                }
+            }
+            foreach (var ((row, column), color) in grid.Fills)
+                for (var target = First(column); target <= Last(column); target++) fills[(rowOffset + row, target)] = color;
+            pictures.AddRange(grid.Pictures.Select(picture => picture with { Top = Y(picture.Top), Bottom = Y(picture.Bottom) }));
+        }
+
+        pageRows = starts;
+        return new ExcelTableGrid
+        {
+            Rows = rows, Columns = columns, Cells = cells, Borders = borders, Fills = fills, Pictures = pictures, RowHeights = heights
+        };
+    }
+
     /// <summary>The page's words as values: words on one baseline, cut at wide gaps and at the ruled lines between them.</summary>
     private static List<Chunk> Chunks(IReadOnlyList<ExcelText> words, double width, double height, IReadOnlyList<Rule> vertical)
     {

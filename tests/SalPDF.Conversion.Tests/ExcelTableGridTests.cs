@@ -185,6 +185,86 @@ public sealed class ExcelTableGridTests : IDisposable
         Assert.Equal(4U, format.NumberFormatId!.Value); // #,##0.00
     }
 
+    private static ExcelTableGrid Grid(double[] columns, params ExcelGridCell[] cells) => new()
+    {
+        Rows = [0, 10, 20], Columns = columns, Cells = cells, Pictures = [], RowHeights = [10, 10],
+        Borders = new Dictionary<(int, int), ExcelEdges> { [(0, 1)] = ExcelEdges.Left | ExcelEdges.Right | ExcelEdges.Top },
+        Fills = new Dictionary<(int, int), string>(),
+    };
+
+    private static ExcelGridCell Value(int row, int column, string text, ExcelNumber? number = null) =>
+        new(row, column, column, text, Word(text, 0, 0, 10, 10), number is null ? ExcelGridAlignment.Left : ExcelGridAlignment.Right, number);
+
+    [Fact]
+    public void Stack_PutsThePagesBelowEachOther_OnSharedColumns()
+    {
+        var first = Grid([0, 100, 200], Value(0, 0, "Item"), Value(1, 1, "12", new ExcelNumber("12", null)));
+        var second = Grid([0, 101, 250], Value(0, 0, "Note"), Value(1, 1, "34", new ExcelNumber("34", null)), Value(1, 0, "Total"));
+
+        var grid = ExcelTableGrid.Stack([first, second], out var pageRows);
+
+        Assert.Equal([0, 2], pageRows);
+        Assert.Equal([0, 100, 200, 250], grid.Columns); // 100 and 101 are one column
+        Assert.Equal([0, 10, 20, 30, 40], grid.Rows);
+        Assert.Equal(4, grid.RowHeights.Count);
+        Assert.Equal((0, 0, 0), Place(grid, "Item"));
+        Assert.Equal((1, 1, 1), Place(grid, "12"));
+        Assert.Equal((2, 0, 0), Place(grid, "Note"));
+        Assert.Equal((3, 1, 2), Place(grid, "34")); // the second page's column runs to 250: two shared columns
+        Assert.Equal((3, 0, 0), Place(grid, "Total"));
+        // The ruled box of the second page spans both shared columns, closed on the outer sides only.
+        Assert.Equal(ExcelEdges.Left | ExcelEdges.Top, grid.Borders[(2, 1)]);
+        Assert.Equal(ExcelEdges.Right | ExcelEdges.Top, grid.Borders[(2, 2)]);
+
+        static (int Row, int Column, int EndColumn) Place(ExcelTableGrid grid, string text) =>
+            grid.Cells.Where(cell => cell.Text == text).Select(cell => (cell.Row, cell.Column, cell.EndColumn)).Single();
+    }
+
+    [Fact]
+    public async Task Conversion_SingleWorksheet_StacksThePagesAsTables()
+    {
+        if (!MuPdfEngine.IsAvailable)
+        {
+            Assert.False(Environment.GetEnvironmentVariable("SALPDF_REQUIRE_MUPDF") == "1", "salpdf_mupdf missing");
+            Assert.Skip("Native salpdf_mupdf library not found.");
+        }
+        using var engine = new MuPdfEngine();
+        var ct = TestContext.Current.CancellationToken;
+        var page = (await PdfComposer.ReadPagesAsync(engine, new PdfSource(Corpus("invoice/invoice-01")), ct))[0];
+        var output = Path.Combine(_temp, "invoice-single.xlsx");
+        await PdfConverter.ConvertAsync(engine, [page, page with { Id = Guid.NewGuid() }], OfficeFormat.Excel, output,
+            ExcelLayout.SingleWorksheet, cancellationToken: ct);
+
+        using var workbook = SpreadsheetDocument.Open(output, false);
+        var sheet = Assert.Single(workbook.WorkbookPart!.WorksheetParts);
+        var worksheet = sheet.Worksheet!;
+        Assert.Empty(sheet.DrawingsPart?.WorksheetDrawing?.Descendants<DocumentFormat.OpenXml.Drawing.Spreadsheet.Shape>() ?? []);
+        // The second page starts on a new printed page, right below the first.
+        var pageBreak = Assert.Single(worksheet.Descendants<S.Break>());
+        var cells = worksheet.Descendants<S.Cell>().Where(cell => cell.CellValue is not null || cell.InlineString is not null).ToArray();
+        var headers = cells.Where(cell => cell.InlineString?.InnerText == "Uraian").Select(cell => cell.CellReference!.Value!).ToArray();
+        Assert.Equal(2, headers.Length);
+        Assert.Equal(Column(headers[0]), Column(headers[1])); // the same column on both pages
+        Assert.True(Row(headers[0]) <= pageBreak.Id!.Value && Row(headers[1]) > pageBreak.Id.Value, $"{string.Join(",", headers)} / {pageBreak.Id}");
+        var amounts = cells.Where(cell => cell.DataType?.Value == S.CellValues.Number).ToArray();
+        Assert.True(amounts.Length >= 8, $"{amounts.Length} numbers");
+        Assert.Equal(2, amounts.Count(cell => cell.CellValue!.Text == "6"));
+        Assert.Empty(Directory.EnumerateFiles(_temp, "*.tmp"));
+
+        static string Column(string reference) => new([.. reference.TakeWhile(char.IsLetter)]);
+        static uint Row(string reference) => uint.Parse(reference[Column(reference).Length..], System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    private static string Corpus(string id)
+    {
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
+        {
+            var path = Path.Combine(dir.FullName, "tests", "corpus", id, "source.pdf");
+            if (File.Exists(path)) return path;
+        }
+        throw new FileNotFoundException($"Corpus document {id} not found.");
+    }
+
     [Fact]
     public async Task Conversion_DataTables_WritesAWorksheetPerPage()
     {

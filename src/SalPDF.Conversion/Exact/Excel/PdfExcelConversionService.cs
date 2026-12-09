@@ -46,8 +46,9 @@ internal sealed class PdfExcelConversionService
             try
             {
                 _files.SavePages(pages, snapshot);
-                var layouts = ExtractLayouts(snapshot, rulings: mode == ExcelWorksheetMode.DataTables);
-                if (mode == ExcelWorksheetMode.DataTables) ExcelTableWorkbookWriter.Write(layouts, path);
+                var table = mode is ExcelWorksheetMode.DataTables or ExcelWorksheetMode.SingleWorksheet;
+                var layouts = ExtractLayouts(snapshot, rulings: table);
+                if (table) ExcelTableWorkbookWriter.Write(layouts, path, singleSheet: mode == ExcelWorksheetMode.SingleWorksheet);
                 else ExcelWorkbookWriter.Write(layouts, path, mode, Rules.ExcelStackedPages);
             }
             finally

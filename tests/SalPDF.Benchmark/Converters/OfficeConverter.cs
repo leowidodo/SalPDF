@@ -15,7 +15,9 @@ namespace SalPDF.Benchmark.Converters;
 /// back with the same readers that score the 0.28 outputs, so the two scores compare like for like. The output file
 /// stays in the run's output folder for the report. Each document is converted with the rules.json profile of its
 /// category (<see cref="ConversionRules.For"/>). Format <c>xlsx-table</c> is Excel with <see cref="ExcelLayout.DataTables"/>
-/// (every value in a cell of its own), written as <c>output-table.xlsx</c>; format <c>docx-flow</c> is Word with
+/// (every value in a cell of its own), written as <c>output-table.xlsx</c>; format <c>xlsx-single</c> is Excel with
+/// <see cref="ExcelLayout.SingleWorksheet"/> (the same table, all pages on one worksheet), written as
+/// <c>output-single.xlsx</c>; format <c>docx-flow</c> is Word with
 /// <see cref="WordLayout.Flowing"/> (paragraphs in reading order), written as <c>output-flow.docx</c>.
 /// </summary>
 public sealed class OfficeConverter(IPdfEngine engine, OfficeFormat format, ExcelLayout excelLayout = ExcelLayout.OneWorksheetPerPage,
@@ -27,6 +29,7 @@ public sealed class OfficeConverter(IPdfEngine engine, OfficeFormat format, Exce
         OfficeFormat.Word => "docx",
         OfficeFormat.PowerPoint => "pptx",
         OfficeFormat.Excel when excelLayout == ExcelLayout.DataTables => "xlsx-table",
+        OfficeFormat.Excel when excelLayout == ExcelLayout.SingleWorksheet => "xlsx-single",
         OfficeFormat.Excel => "xlsx",
         _ => throw new ArgumentOutOfRangeException(nameof(format)),
     };
@@ -35,6 +38,7 @@ public sealed class OfficeConverter(IPdfEngine engine, OfficeFormat format, Exce
     public string FileName => Format switch
     {
         "xlsx-table" => "output-table.xlsx",
+        "xlsx-single" => "output-single.xlsx",
         "docx-flow" => "output-flow.docx",
         _ => $"output.{Format}",
     };

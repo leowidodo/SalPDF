@@ -220,7 +220,7 @@
   <data name="Convert" xml:space="preserve"><value>تحويل</value></data>
   <data name="ExcelWorksheets" xml:space="preserve"><value>أوراق العمل</value></data>
   <data name="ExcelOneWorksheetPerPage" xml:space="preserve"><value>تخطيط مطابق، ورقة عمل لكل صفحة</value></data>
-  <data name="ExcelSingleWorksheet" xml:space="preserve"><value>تخطيط مطابق، كل الصفحات في ورقة عمل واحدة</value></data>
+  <data name="ExcelSingleWorksheet" xml:space="preserve"><value>جدول: قيمة واحدة لكل خلية، كل الصفحات في ورقة عمل واحدة</value></data>
   <data name="OpenWhenDone" xml:space="preserve"><value>فتح النتيجة عند الانتهاء</value></data>
   <data name="StatusConverting" xml:space="preserve"><value>جارٍ التحويل…</value></data>
   <data name="StatusConverted" xml:space="preserve"><value>تم التحويل إلى {0}.</value></data>

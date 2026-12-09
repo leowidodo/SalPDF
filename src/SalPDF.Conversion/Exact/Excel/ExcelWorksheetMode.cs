@@ -6,6 +6,8 @@ namespace SalPDF.Conversion.Exact.Excel;
 
 internal enum ExcelWorksheetMode
 {
+    /// <summary>All pages on one worksheet, laid out as in <see cref="DataTables"/> (<see cref="ExcelTableGrid.Stack"/>).
+    /// Until 0.29 it was the 0.28 layout on one sheet, which <see cref="ExcelWorkbookWriter"/> still has.</summary>
     SingleWorksheet,
     OneWorksheetPerPage,
 

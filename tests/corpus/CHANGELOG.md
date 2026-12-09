@@ -73,3 +73,8 @@ Contoh (bukan entri):
 - 2026-12-09 — alat Pilih area: lapisan C mendapat `salpdf_add_image` (gambar di atas area halaman) dan redaksi mode 2
   (hapus isi di bawah area, termasuk gambar). Hanya entri toolchain `shim` yang diganti (hash baru), tanpa skor.
   Gate lokal: 60 dokumen × `ir` tetap sama persis, tidak ada yang turun.
+- 2026-12-09 — format baru `xlsx-single`: Excel "semua halaman dalam satu lembar kerja" (`ExcelLayout.SingleWorksheet`,
+  `output-single.xlsx`) sekarang memakai tabel mode `xlsx-table` (satu nilai per sel) dengan halaman bertumpuk di satu
+  lembar kerja, bukan lagi tata letak persis 0.28. Bobot sama dengan `xlsx-table`. Entri baru, tidak ada skor lama yang berubah
+  (format `xlsx` tetap satu lembar kerja per halaman). Corpus publik: rata-rata 0,924 (sama dengan `xlsx-table`, mode persis
+  0,831), tidak ada dokumen di bawah skor `xlsx-table`-nya; corpus privat: sama dengan `xlsx-table` di semua dokumen.

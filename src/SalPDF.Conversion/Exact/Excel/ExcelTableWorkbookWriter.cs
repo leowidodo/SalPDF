@@ -21,22 +21,34 @@ internal static class ExcelTableWorkbookWriter
     /// <summary>Widest digit of the Normal style (Arial 10) in pixels at 96 DPI; Excel column widths count these.</summary>
     private const double DigitPixels = 7;
 
-    public static void Write(IReadOnlyList<ExcelPageLayout> pages, string path)
+    /// <param name="singleSheet">All pages on one worksheet, one below the other (<see cref="ExcelTableGrid.Stack"/>),
+    /// each starting on a new printed page; otherwise a worksheet per page.</param>
+    public static void Write(IReadOnlyList<ExcelPageLayout> pages, string path, bool singleSheet = false)
     {
         using var document = SpreadsheetDocument.Create(path, SpreadsheetDocumentType.Workbook);
         var workbookPart = document.AddWorkbookPart();
         workbookPart.Workbook = new S.Workbook(new S.BookViews(new S.WorkbookView()));
         var styles = new Styles();
         var sheets = workbookPart.Workbook.AppendChild(new S.Sheets());
-        for (var index = 0; index < pages.Count; index++)
+        if (singleSheet)
         {
             var worksheetPart = workbookPart.AddNewPart<WorksheetPart>();
-            WriteSheet(worksheetPart, pages[index], ExcelTableGrid.Build(pages[index]), styles);
-            sheets.Append(new S.Sheet
+            var grid = ExcelTableGrid.Stack([.. pages.Select(ExcelTableGrid.Build)], out var pageRows);
+            WriteSheet(worksheetPart, pages.MaxBy(page => page.Width)!, grid, styles, pageRows.Skip(1).ToArray());
+            sheets.Append(new S.Sheet { Id = workbookPart.GetIdOfPart(worksheetPart), SheetId = 1U, Name = "Pages" });
+        }
+        else
+        {
+            for (var index = 0; index < pages.Count; index++)
             {
-                Id = workbookPart.GetIdOfPart(worksheetPart), SheetId = (uint)(index + 1),
-                Name = string.Create(CultureInfo.InvariantCulture, $"Page {index + 1}")
-            });
+                var worksheetPart = workbookPart.AddNewPart<WorksheetPart>();
+                WriteSheet(worksheetPart, pages[index], ExcelTableGrid.Build(pages[index]), styles, []);
+                sheets.Append(new S.Sheet
+                {
+                    Id = workbookPart.GetIdOfPart(worksheetPart), SheetId = (uint)(index + 1),
+                    Name = string.Create(CultureInfo.InvariantCulture, $"Page {index + 1}")
+                });
+            }
         }
         var stylesPart = workbookPart.AddNewPart<WorkbookStylesPart>();
         stylesPart.Stylesheet = styles.Stylesheet();
@@ -44,7 +56,9 @@ internal static class ExcelTableWorkbookWriter
         workbookPart.Workbook.Save();
     }
 
-    private static void WriteSheet(WorksheetPart part, ExcelPageLayout page, ExcelTableGrid grid, Styles styles)
+    /// <param name="pageBreaks">Rows that start a new printed page (0-based).</param>
+    private static void WriteSheet(WorksheetPart part, ExcelPageLayout page, ExcelTableGrid grid, Styles styles,
+        IReadOnlyList<int> pageBreaks)
     {
         var rows = new SortedDictionary<int, SortedDictionary<int, S.Cell>>();
         S.Cell CellAt(int row, int column)
@@ -122,6 +136,14 @@ internal static class ExcelTableWorkbookWriter
         var setup = ExcelGeometry.PageSetup(page.Width, page.Height);
         setup.FitToHeight = 0U;
         part.Worksheet.Append(setup);
+        if (pageBreaks.Count > 0)
+        {
+            // A break goes after the row whose number (1-based) it carries: the row above the page's first row.
+            part.Worksheet.Append(new S.RowBreaks(pageBreaks.Select(row => new S.Break
+            {
+                Id = (uint)row, Max = 16383U, ManualPageBreak = true
+            })) { Count = (uint)pageBreaks.Count, ManualBreakCount = (uint)pageBreaks.Count });
+        }
         AddPictures(part, grid);
         part.Worksheet.Save();
     }

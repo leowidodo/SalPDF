@@ -44,8 +44,8 @@ Status: ✅ selesai · 🟡 sebagian · ⬜ belum
 |---|---|---|---|
 | PDF → Word | 5 | ✅ | port mode "Exact" 0.28 (ADR-0002); corpus publik ≥ skor 0.28 |
 | PDF → PowerPoint | 5 | ✅ | idem |
-| PDF → Excel (satu sheet per halaman / gabungan) | 5 | ✅ | idem |
-| PDF → Excel mode **Tabel** (baru: satu nilai per sel, angka sebagai angka) | 7 | ✅ | Pilihan bawaan di dialog Konversi. Baris = baris teks, kolom = awal nilai + garis tabel; garis → border, warna → fill, logo/cap dicari dari render halaman. Benchmark format `xlsx-table` (rata-rata corpus publik 0,92 vs 0,83 mode persis) |
+| PDF → Excel (satu sheet per halaman / gabungan) | 5 | ✅ | idem. Sejak 0.29 opsi "semua halaman dalam satu lembar kerja" memakai mode Tabel (baris di bawah) |
+| PDF → Excel mode **Tabel** (baru: satu nilai per sel, angka sebagai angka) | 7 | ✅ | Pilihan bawaan di dialog Konversi. Baris = baris teks, kolom = awal nilai + garis tabel; garis → border, warna → fill, logo/cap dicari dari render halaman. Benchmark format `xlsx-table` (rata-rata corpus publik 0,92 vs 0,83 mode persis). Varian **semua halaman dalam satu lembar kerja**: tabel tiap halaman bertumpuk, kolom yang sejajar antarhalaman digabung, page break per halaman; benchmark `xlsx-single` (sama dengan `xlsx-table`) |
 | PDF → Word mode **Paragraf mengalir** (baru: urutan baca, mudah diedit) | 7 | ✅ | Pilihan bawaan di dialog Konversi; mode persis tetap ada. XY-cut rekursif → kolom (kolom section Word), baris → paragraf bila baris sebelumnya penuh, perataan/indentasi/spasi dari halaman, judul → Heading 1–3, tabel bergaris → tabel Word dengan sel gabung, gambar inline. Berbasis aturan (belum model AI). Benchmark format `docx-flow` (rata-rata corpus publik 0,976 vs 0,780 mode persis) |
 | PDF → gambar PNG | 5 | ✅ | 3000 px lebar, seperti 0.28 |
 | Gambar (PNG, JPEG, BMP, TIFF, GIF) → PDF, beberapa gambar jadi satu | 6 | ✅ | satu halaman per gambar; ukuran dari DPI file (tanpa DPI: 72, 0.28 memakai 96) |

@@ -23,6 +23,9 @@ public enum OfficeFormat
 public enum ExcelLayout
 {
     OneWorksheetPerPage,
+
+    /// <summary>All pages on one worksheet as a table, one page below the other: each page laid out as in
+    /// <see cref="DataTables"/>, the pages sharing the columns that line up.</summary>
     SingleWorksheet,
 
     /// <summary>One worksheet per page as a table: each value of the page in a cell of its own, numbers as numbers, on

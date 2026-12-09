@@ -59,7 +59,8 @@ public sealed record ConversionRules
     public bool ExcelPageBackground { get; init; }
 
     /// <summary>Excel, one worksheet: a document that is not a recognised data table keeps every page's layout, one page
-    /// below the other, instead of becoming a plain list of its text.</summary>
+    /// below the other, instead of becoming a plain list of its text. Since 0.29 the product writes one worksheet as a
+    /// table (<see cref="ExcelLayout.SingleWorksheet"/>), so the rule only acts on the exact-layout writer.</summary>
     public bool ExcelStackedPages { get; init; }
 
     /// <summary>Every rule off: the conversion as ported from 0.28.</summary>
