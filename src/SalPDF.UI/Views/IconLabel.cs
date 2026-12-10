@@ -7,6 +7,7 @@ using Avalonia.Controls.Documents;
 using Avalonia.Controls.Shapes;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Media.TextFormatting;
 using Path = Avalonia.Controls.Shapes.Path;
 
 namespace SalPDF.UI.Views;
@@ -21,6 +22,9 @@ public sealed class IconLabel : StackPanel
     public static readonly StyledProperty<string?> TextProperty = AvaloniaProperty.Register<IconLabel, string?>(nameof(Text));
     public static readonly StyledProperty<double> IconSizeProperty = AvaloniaProperty.Register<IconLabel, double>(nameof(IconSize), 22);
     public static readonly StyledProperty<IBrush?> IconBrushProperty = AvaloniaProperty.Register<IconLabel, IBrush?>(nameof(IconBrush));
+    public static readonly StyledProperty<bool> ShowTextProperty = AvaloniaProperty.Register<IconLabel, bool>(nameof(ShowText), true);
+    public static readonly StyledProperty<double> LabelMaxWidthProperty =
+        AvaloniaProperty.Register<IconLabel, double>(nameof(LabelMaxWidth), double.PositiveInfinity);
 
     private readonly Path _icon = new() { StrokeThickness = 1.6, StrokeLineCap = PenLineCap.Round, StrokeJoin = PenLineJoin.Round };
     // The geometry is on a 24-unit grid: a 24 × 24 canvas scaled as a whole keeps every icon's weight the same.
@@ -47,19 +51,58 @@ public sealed class IconLabel : StackPanel
     /// <summary>A colour of its own for the icon (file types); otherwise the text colour.</summary>
     public IBrush? IconBrush { get => GetValue(IconBrushProperty); set => SetValue(IconBrushProperty, value); }
 
+    /// <summary>Whether the label shows (a narrow window shows only the icon; the tooltip still names it).</summary>
+    public bool ShowText { get => GetValue(ShowTextProperty); set => SetValue(ShowTextProperty, value); }
+
+    /// <summary>The widest the label may be: a longer one wraps onto a second line (languages with long words, the
+    /// ribbon), and what does not fit on two lines ends in an ellipsis.</summary>
+    public double LabelMaxWidth { get => GetValue(LabelMaxWidthProperty); set => SetValue(LabelMaxWidthProperty, value); }
+
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
         if (change.Property == IconProperty || change.Property == IconSizeProperty || change.Property == IconBrushProperty ||
             change.Property == TextElement.ForegroundProperty)
             UpdateIcon();
-        else if (change.Property == TextProperty)
+        else if (change.Property == TextProperty || change.Property == ShowTextProperty)
         {
             _label.Text = Text;
-            _label.IsVisible = !string.IsNullOrEmpty(Text);
+            _label.IsVisible = ShowText && !string.IsNullOrEmpty(Text);
         }
         else if (change.Property == OrientationProperty)
             Spacing = Orientation == Orientation.Vertical ? 3 : 6;
+        else if (change.Property == LabelMaxWidthProperty)
+        {
+            var wrap = !double.IsInfinity(LabelMaxWidth);
+            _label.TextWrapping = wrap ? TextWrapping.Wrap : TextWrapping.NoWrap;
+            _label.MaxLines = wrap ? 2 : 0;
+            _label.TextTrimming = wrap ? TextTrimming.CharacterEllipsis : TextTrimming.None;
+        }
+    }
+
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        // Wrap between words only: the label is never narrower than its longest word (Chinese and Japanese, written
+        // without spaces, may break between any two characters).
+        _label.MaxWidth = double.IsInfinity(LabelMaxWidth) || string.IsNullOrEmpty(Text)
+            ? double.PositiveInfinity
+            : Math.Max(LabelMaxWidth, LongestWord(Text));
+        return base.MeasureOverride(availableSize);
+    }
+
+    private double LongestWord(string text)
+    {
+        var typeface = new Typeface(_label.FontFamily, _label.FontStyle, _label.FontWeight);
+        var words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .SelectMany(word => word.Any(IsIdeographic) ? word.Select(character => character.ToString()) : [word]);
+        return words.Select(word =>
+        {
+            using var layout = new TextLayout(word, typeface, _label.FontSize, null);
+            return Math.Ceiling(layout.WidthIncludingTrailingWhitespace) + 1;
+        }).DefaultIfEmpty(0).Max();
+
+        static bool IsIdeographic(char character) =>
+            character is >= '\u3040' and <= '\u30FF' or >= '\u3400' and <= '\u9FFF' or >= '\uF900' and <= '\uFAFF';
     }
 
     private void UpdateIcon()

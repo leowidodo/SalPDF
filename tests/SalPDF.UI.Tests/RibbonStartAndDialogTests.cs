@@ -20,7 +20,7 @@ using static SalPDF.UI.Tests.TestSupport;
 namespace SalPDF.UI.Tests;
 
 /// <summary>
-/// The window's top row (File, Help and the ribbon tabs in one line, the ribbon hidden or shown), clearing a search,
+/// The window's top row (File, the ribbon tabs and, rightmost, Help in one line, the ribbon hidden or shown), clearing a search,
 /// the quick page actions moving to the rail, the side-by-side start page, the dialogs and About.
 /// </summary>
 public sealed class RibbonStartAndDialogTests
@@ -37,12 +37,18 @@ public sealed class RibbonStartAndDialogTests
         var body = window.FindControl<Border>("RibbonBody")!;
         var pages = window.FindControl<Panel>("Ribbon")!;
 
-        // One row: the tabs sit right of File/Help, at the same height.
+        // One row: the tabs sit right of File, at the same height; Help is the rightmost item of the row.
         var tabsAt = tabs.TranslatePoint(default, window)!.Value;
         var menuAt = menu.TranslatePoint(default, window)!.Value;
         Assert.True(tabsAt.X > menuAt.X + menu.Bounds.Width - 1, "the tabs follow the menu");
         Assert.InRange(tabsAt.Y + tabs.Bounds.Height / 2 - (menuAt.Y + menu.Bounds.Height / 2), -3, 3);
         Assert.Equal(5, tabs.ItemCount);
+        var help = window.FindControl<Menu>("HelpMenu")!;
+        var helpAt = help.TranslatePoint(default, window)!.Value;
+        foreach (var other in new Control[] { window.FindControl<Button>("RibbonToggle")!, window.FindControl<Button>("LanguageButton")!, tabs })
+            Assert.True(helpAt.X >= other.TranslatePoint(default, window)!.Value.X + other.Bounds.Width - 1, $"Help right of {other.Name}");
+        Assert.InRange(window.Bounds.Width - (helpAt.X + help.Bounds.Width), 0, 16);
+        Assert.InRange(helpAt.Y + help.Bounds.Height / 2 - (menuAt.Y + menu.Bounds.Height / 2), -3, 3);
 
         // A tab shows its own commands.
         tabs.SelectedIndex = 2;

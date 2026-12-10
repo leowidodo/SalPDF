@@ -15,16 +15,21 @@
   <Window.Styles>
     <!-- Ribbon: compact icon-over-label buttons in groups split by hairlines -->
     <Style Selector="Button.rb, ToggleButton.rb, DropDownButton.rb">
-      <Setter Property="Padding" Value="6,3" />
-      <Setter Property="MinWidth" Value="54" />
+      <Setter Property="Padding" Value="4,3" />
+      <Setter Property="MinWidth" Value="50" />
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
       <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Top" />
       <Setter Property="FontSize" Value="11.5" />
     </Style>
+    <!-- A long label (Spanish, Russian, ...) wraps onto a second line, so the ribbon stays about as wide in every
+         language; the icons stay in one line at the top. -->
     <Style Selector=":is(Button).rb v|IconLabel">
       <Setter Property="IconSize" Value="20" />
       <Setter Property="Spacing" Value="2" />
+      <Setter Property="LabelMaxWidth" Value="60" />
+      <Setter Property="VerticalAlignment" Value="Top" />
     </Style>
     <!-- Presentation stands out: brand red with white text, a little brighter under the pointer. -->
     <Style Selector="Button.rb.present">
@@ -71,7 +76,7 @@
       <Setter Property="Spacing" Value="2" />
     </Style>
     <Style Selector="Border.rgroup">
-      <Setter Property="Padding" Value="6,0" />
+      <Setter Property="Padding" Value="4,0" />
       <Setter Property="BorderThickness" Value="0,0,1,0" />
       <Setter Property="BorderBrush" Value="{DynamicResource HairlineBrush}" />
     </Style>
@@ -216,9 +221,19 @@
 
   <Panel>
   <DockPanel>
-    <!-- One row on top: logo, File and Help, the ribbon tabs and the button that hides or shows the ribbon. -->
+    <!-- One row on top: logo, File, the ribbon tabs, then on the right the language, the button that hides or shows the
+         ribbon and Help, rightmost. -->
     <Border DockPanel.Dock="Top" Background="{DynamicResource ChromeBrush}">
-      <DockPanel Height="36">
+      <DockPanel x:Name="TopRow" Height="36">
+        <DockPanel.Styles>
+          <!-- A window too narrow for the tabs: the language and Show/Hide buttons show only their icons. -->
+          <Style Selector="DockPanel.compact Button#LanguageButton TextBlock">
+            <Setter Property="IsVisible" Value="False" />
+          </Style>
+          <Style Selector="DockPanel.compact Button#RibbonToggle v|IconLabel">
+            <Setter Property="ShowText" Value="False" />
+          </Style>
+        </DockPanel.Styles>
         <Image DockPanel.Dock="Left" Source="{StaticResource Logo}" Width="20" Height="20" Margin="12,0,4,0" VerticalAlignment="Center" />
         <Menu DockPanel.Dock="Left" VerticalAlignment="Center">
           <MenuItem Header="{x:Static res:Strings.MenuFile}">
@@ -244,15 +259,17 @@
             <Separator />
             <MenuItem Header="{x:Static res:Strings.Exit}" Click="OnExit" />
           </MenuItem>
-          <MenuItem Header="{x:Static res:Strings.MenuHelp}">
+        </Menu>
+        <Border DockPanel.Dock="Left" Width="1" Height="18" Margin="6,0,8,0" Background="{DynamicResource HairlineBrush}" VerticalAlignment="Center" />
+        <Menu x:Name="HelpMenu" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,8,0">
+          <MenuItem x:Name="HelpMenuItem" Header="{x:Static res:Strings.MenuHelp}">
             <MenuItem Header="{x:Static res:Strings.CheckForUpdates}" Command="{Binding CheckForUpdatesCommand}" />
             <MenuItem Header="{x:Static res:Strings.ReportProblem}" Command="{Binding ReportProblemCommand}" />
             <MenuItem Header="{x:Static res:Strings.About}" Command="{Binding AboutCommand}" InputGesture="F1" />
           </MenuItem>
         </Menu>
-        <Border DockPanel.Dock="Left" Width="1" Height="18" Margin="6,0,8,0" Background="{DynamicResource HairlineBrush}" VerticalAlignment="Center" />
         <!-- The hint is on the two labels (hide or show), not on the button. -->
-        <Button x:Name="RibbonToggle" DockPanel.Dock="Right" Classes="small pill" Margin="0,0,10,0" v:Hint.Enabled="False" Command="{Binding ToggleRibbonCommand}">
+        <Button x:Name="RibbonToggle" DockPanel.Dock="Right" Classes="small pill" Margin="0,0,6,0" v:Hint.Enabled="False" Command="{Binding ToggleRibbonCommand}">
           <Panel>
             <v:IconLabel Icon="{x:Static v:Icons.RibbonHide}" Text="{x:Static res:Strings.RibbonToggle}" Orientation="Horizontal" IconSize="16"
                          IsVisible="{Binding IsRibbonExpanded}" ToolTip.Tip="{x:Static res:Strings.HideRibbonTip}" v:Hint.Keys="Ctrl+F1" />
@@ -306,8 +323,8 @@
     <Border x:Name="RibbonBody" DockPanel.Dock="Top" IsVisible="{Binding IsRibbonExpanded}" Background="{DynamicResource ChromeBrush}"
             BorderThickness="0,1,0,1" BorderBrush="{DynamicResource HairlineBrush}" Padding="8,4">
     <!-- A window too narrow for a tab's commands scrolls them sideways (wheel or the thin bar) instead of cutting them off. -->
-    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
-    <Panel x:Name="Ribbon" Height="54">
+    <ScrollViewer x:Name="RibbonScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+    <Panel x:Name="Ribbon" Height="62">
       <!-- TabHome -->
       <StackPanel Classes="rpage">
           <Border Classes="rgroup">
@@ -397,7 +414,7 @@
               <StackPanel Classes="buttons" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
                     IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
               <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
-                <TextBox x:Name="SearchBox" Width="220" PlaceholderText="{x:Static res:Strings.SearchPlaceholder}" Text="{Binding SearchText}"
+                <TextBox x:Name="SearchBox" Width="160" PlaceholderText="{x:Static res:Strings.SearchPlaceholder}" Text="{Binding SearchText}"
                          ToolTip.Tip="{x:Static res:Strings.SearchTip}" v:Hint.Keys="Ctrl+F" VerticalAlignment="Center" Margin="0,0,4,0">
                   <TextBox.InnerLeftContent>
                     <v:IconLabel Icon="{x:Static v:Icons.Search}" IconSize="15" Margin="9,0,0,0" Opacity="0.6" VerticalAlignment="Center" />

@@ -24,6 +24,12 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
     private bool _replaced;
     private DateTime _ribbonShownAt;
 
+    /// <summary>The top row's width under which the language and Show/Hide buttons show only icons.</summary>
+    private double _compactBelow;
+
+    /// <summary>Room under the ribbon for its horizontal scroll bar, when it has one.</summary>
+    internal const double RibbonScrollBarSpace = 12;
+
     // Required by the XAML designer/loader.
     public MainWindow() : this(new MainWindowViewModel(new AppServices(
         () => throw new PlatformNotSupportedException(), new NoUpdateService(), [], new Uri("https://example.invalid"))))
@@ -68,6 +74,29 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
             if (e.Key == Key.Enter && RecentList.SelectedItem is RecentItemViewModel item) await _viewModel.OpenRecentCommand.ExecuteAsync(item);
         };
         RibbonTabs.SelectionChanged += (_, _) => ShowRibbonPage();
+        // A window too narrow for the tabs makes the language and Show/Hide buttons icons only; they get their labels
+        // back once the window is wide enough again (the width it lacked, remembered, so the row does not flicker).
+        TopRow.LayoutUpdated += (_, _) =>
+        {
+            var compact = TopRow.Classes.Contains("compact");
+            var needed = RibbonTabs.GetVisualDescendants().OfType<TabStripItem>().Sum(item => item.DesiredSize.Width);
+            if (!compact && needed > RibbonTabs.Bounds.Width + 0.5)
+            {
+                _compactBelow = TopRow.Bounds.Width + needed - RibbonTabs.Bounds.Width;
+                TopRow.Classes.Add("compact");
+            }
+            else if (compact && TopRow.Bounds.Width >= _compactBelow)
+                TopRow.Classes.Remove("compact");
+        };
+        // A window too narrow for the commands scrolls them sideways; the scroll bar then gets a strip of its own under
+        // the labels instead of covering them.
+        RibbonScroll.PropertyChanged += (_, e) =>
+        {
+            if (e.Property != ScrollViewer.ExtentProperty && e.Property != ScrollViewer.ViewportProperty) return;
+            var overflow = RibbonScroll.Extent.Width > RibbonScroll.Viewport.Width + 0.5;
+            var margin = new Thickness(0, 0, 0, overflow ? RibbonScrollBarSpace : 0);
+            if (Ribbon.Margin != margin) Ribbon.Margin = margin;
+        };
         // With the ribbon hidden a click on a tab shows it again; a double click on a tab hides or shows it (as in Office).
         RibbonTabs.AddHandler(PointerReleasedEvent, (_, e) =>
         {

@@ -91,6 +91,86 @@ public sealed class LanguageTests
         }
     }
 
+    /// <summary>
+    /// In every language the ribbon's labels show whole: a long label wraps onto a second line between words and stays
+    /// inside its button, the Home tab fits a 1280-pixel window in most languages, and where the window is too narrow the
+    /// scroll bar gets a strip under the labels instead of covering them.
+    /// </summary>
+    [AvaloniaFact]
+    public void Ribbon_LabelsShowWhole_InEveryLanguage()
+    {
+        var culture = (Strings.Culture, CultureInfo.CurrentUICulture);
+        try
+        {
+            var fits = 0;
+            var fullLabels = 0;
+            foreach (var (code, _) in MainWindowViewModel.UiLanguages)
+            {
+                MainWindowViewModel.UseLanguage(code);
+                var (window, _) = Show(() => new FakeEngine(1));
+                window.Width = 1280;
+                Dispatcher.UIThread.RunJobs();
+                var tabs = window.FindControl<TabStrip>("RibbonTabs")!;
+                var scroll = window.FindControl<ScrollViewer>("RibbonScroll")!;
+                var ribbon = window.FindControl<Panel>("Ribbon")!;
+                for (var tab = 0; tab < tabs.ItemCount; tab++)
+                {
+                    tabs.SelectedIndex = tab;
+                    Dispatcher.UIThread.RunJobs();
+                    foreach (var button in ribbon.Children[tab].GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("rb")))
+                    {
+                        var labels = button.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible && !string.IsNullOrEmpty(t.Text));
+                        foreach (var label in labels)
+                        {
+                            var at = label.TranslatePoint(default, button)!.Value;
+                            Assert.True(at.Y + label.Bounds.Height <= button.Bounds.Height + 0.5, $"{code}: '{label.Text}' fits its button");
+                            Assert.True(label.TextLayout.TextLines.Count <= 2, $"{code}: '{label.Text}' on two lines at most");
+                            // Wrapped between words: no line ends inside a word (Chinese and Japanese excepted).
+                            if (code is not ("zh-Hans" or "ja" or "th"))
+                                Assert.All(label.TextLayout.TextLines.Take(label.TextLayout.TextLines.Count - 1), line =>
+                                    Assert.True(line.FirstTextSourceIndex + line.Length >= label.Text!.Length ||
+                                                label.Text![line.FirstTextSourceIndex + line.Length - 1] == ' ' ||
+                                                label.Text![line.FirstTextSourceIndex + line.Length] == ' ', $"{code}: '{label.Text}' broken in a word"));
+                        }
+                    }
+                    var overflow = scroll.Extent.Width > scroll.Viewport.Width + 0.5;
+                    if (tab == 0 && !overflow) fits++;
+                    Assert.Equal(overflow ? MainWindow.RibbonScrollBarSpace : 0, ribbon.Margin.Bottom);
+                }
+                // Narrow: the commands scroll, above the bar.
+                window.Width = 800;
+                tabs.SelectedIndex = 0;
+                Dispatcher.UIThread.RunJobs();
+                Assert.True(scroll.Extent.Width > scroll.Viewport.Width);
+                Assert.Equal(MainWindow.RibbonScrollBarSpace, ribbon.Margin.Bottom);
+                // The top row keeps every tab whole: the language and Show/Hide buttons give up their labels first.
+                Dispatcher.UIThread.RunJobs();
+                var row = window.FindControl<DockPanel>("TopRow")!;
+                foreach (var item in tabs.GetVisualDescendants().OfType<TabStripItem>())
+                {
+                    var left = item.TranslatePoint(default, tabs)!.Value.X;
+                    Assert.True(left >= -0.5 && left + item.Bounds.Width <= tabs.Bounds.Width + 0.5, $"{code}: tab '{item.Content}' whole");
+                }
+                if (row.Classes.Contains("compact"))
+                    Assert.DoesNotContain(window.FindControl<Button>("LanguageButton")!.GetVisualDescendants().OfType<TextBlock>(), t => t.IsEffectivelyVisible);
+                else
+                    fullLabels++;
+                Capture(window, $"ribbon-narrow-{code}");
+                window.Width = 1280;
+                Dispatcher.UIThread.RunJobs();
+                Dispatcher.UIThread.RunJobs();
+                Assert.DoesNotContain("compact", row.Classes);
+                window.Close();
+            }
+            Assert.True(fits >= 6, $"Home fits 1280 pixels in {fits} of 9 languages");
+            Assert.InRange(fullLabels, 1, 8); // at 800 pixels some languages need the icons-only buttons, some do not
+        }
+        finally
+        {
+            (Strings.Culture, CultureInfo.CurrentUICulture) = culture;
+        }
+    }
+
     [AvaloniaFact]
     public void Flags_AreDrawn_ForEveryLanguage()
     {
