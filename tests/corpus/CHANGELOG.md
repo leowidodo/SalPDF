@@ -78,3 +78,9 @@ Contoh (bukan entri):
   lembar kerja, bukan lagi tata letak persis 0.28. Bobot sama dengan `xlsx-table`. Entri baru, tidak ada skor lama yang berubah
   (format `xlsx` tetap satu lembar kerja per halaman). Corpus publik: rata-rata 0,924 (sama dengan `xlsx-table`, mode persis
   0,831), tidak ada dokumen di bawah skor `xlsx-table`-nya; corpus privat: sama dengan `xlsx-table` di semua dokumen.
+- 2026-12-10 — `conversion` mencatat `rules 6`: aturan Word baru `WordScanText` untuk halaman scan (OCR), aktif di profil
+  `default`: kata dikelompokkan per baris menurut perkiraan garis dasar (huruf berekor seperti g/p/y tidak lagi memecah
+  satu baris menjadi dua kotak teks), tanda yang bukan teks (bullet, ikon, tanda tangan) tetap di gambar latar dan tidak
+  diketik sebagai huruf, dan latar hanya kehilangan tinta teksnya sendiri (bukan persegi lebar yang ikut menghapus bullet,
+  ikon, dan tanda tangan). Hanya entri toolchain itu yang diganti, tanpa skor. Corpus publik dan privat belum punya
+  kategori scan: semua skor sama, tidak ada yang turun. Diuji dengan scan sintetis di `WordScanTextTests`.

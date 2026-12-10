@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "toolchain": {
-    "conversion": "exact-0.28; openxml 3.5.1; pdfpig 0.1.12; pdfsharp 6.2.4; rules 5",
+    "conversion": "exact-0.28; openxml 3.5.1; pdfpig 0.1.12; pdfsharp 6.2.4; rules 6",
     "engine": "mupdf 1.28.7",
     "patches": "0001-color-filter-keeps-shading-patterns.patch@903894b460a7",
     "runtime": "10.0",

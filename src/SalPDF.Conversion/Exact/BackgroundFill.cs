@@ -18,8 +18,25 @@ internal static class BackgroundFill
     /// <summary>Pixels around the glyphs also removed: their anti-aliased edge.</summary>
     private const int InkHalo = 2;
 
-    /// <summary>A text item of the page: where it is (in pixels) and its colour.</summary>
-    internal readonly record struct Ink(int Left, int Top, int Right, int Bottom, byte R, byte G, byte B);
+    /// <summary>The same for scanned text, whose edges are blurred over more pixels.</summary>
+    private const int ScannedInkHalo = 3;
+
+    private static int Distance2(int red, int green, int blue) => red * red + green * green + blue * blue;
+
+    /// <summary>A pixel of scanned text: well darker than paper and, for grey text, grey itself.</summary>
+    private static bool IsScannedInk(int red, int green, int blue, Ink ink)
+    {
+        var luminance = (red * 299 + green * 587 + blue * 114) / 1000;
+        if (luminance > 232) return false;
+        var inkChroma = Math.Max(ink.R, Math.Max(ink.G, ink.B)) - Math.Min(ink.R, Math.Min(ink.G, ink.B));
+        var chroma = Math.Max(red, Math.Max(green, blue)) - Math.Min(red, Math.Min(green, blue));
+        return inkChroma < 60 ? chroma < 70 : Distance2(red - ink.R, green - ink.G, blue - ink.B) <= 2 * InkTolerance * 2 * InkTolerance;
+    }
+
+    /// <summary>A text item of the page: where it is (in pixels) and its colour. <see cref="Scanned"/>: text of a scan
+    /// (rule WordScanText), whose glyphs fade into the paper over several pixels; every pixel of it clearly darker than
+    /// the paper counts, but not a coloured mark (a blue signature) when the text is grey.</summary>
+    internal readonly record struct Ink(int Left, int Top, int Right, int Bottom, byte R, byte G, byte B, bool Scanned = false);
 
     /// <summary>
     /// Removes the glyphs of <paramref name="inks"/> inside the rectangle and fills them in. Returns <c>false</c> without
@@ -48,10 +65,9 @@ internal static class BackgroundFill
             {
                 var offset = y * stride + x * 4;
                 var alpha = pixels[offset + 3];
-                var red = Composite(pixels[offset + 2], alpha) - item.R;
-                var green = Composite(pixels[offset + 1], alpha) - item.G;
-                var blue = Composite(pixels[offset], alpha) - item.B;
-                if (red * red + green * green + blue * blue > InkTolerance * InkTolerance) continue;
+                int pr = Composite(pixels[offset + 2], alpha), pg = Composite(pixels[offset + 1], alpha), pb = Composite(pixels[offset], alpha);
+                if (item.Scanned ? !IsScannedInk(pr, pg, pb, item) : Distance2(pr - item.R, pg - item.G, pb - item.B) > InkTolerance * InkTolerance)
+                    continue;
                 var index = (y - top) * w + x - left;
                 if (!ink[index]) count++;
                 ink[index] = true;
@@ -60,7 +76,7 @@ internal static class BackgroundFill
         // Glyphs cover a fifth to a third of their box; far less means the colour did not match.
         if (boxArea == 0 || count < boxArea * 0.02) return false;
 
-        var mask = Dilate(ink, w, h, InkHalo);
+        var mask = Dilate(ink, w, h, inks.Any(item => item.Scanned) ? ScannedInkHalo : InkHalo);
         for (var y = 0; y < h; y++)
         for (var x = 0; x < w; x++)
         {

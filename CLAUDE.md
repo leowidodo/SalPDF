@@ -150,8 +150,8 @@ dotnet run --project tests/SalPDF.Benchmark -c Release -- generate-corpus       
   di `SalPDF.Core.Editing` (undo/redo, diterapkan saat simpan), OCR Tesseract di dalam MuPDF (`tesseract=yes`), tessdata_fast
   4.1.0 ind+eng diunduh `packaging/fetch-tessdata.sh` (SHA-256 dikunci, juga di `OcrData`), gambar → PDF, Office → PDF
   (`IOfficeToPdfConverter`: Office COM/LibreOffice). Tes OCR butuh `SALPDF_TESSDATA`. Aturan konversi per kategori di
-  `src/SalPDF.Conversion/Rules/rules.json` (v3, semua aktif: garis tabel utuh & tegas, teks formulir bersih, logo/gambar
-  jadi objek terpisah dan dipisah per bagian); metrik benchmark `rules` (garis tetap terlihat di Word) dan `objects`
+  `src/SalPDF.Conversion/Rules/rules.json` (v6, semua aktif: garis tabel utuh & tegas, teks formulir bersih, logo/gambar
+  jadi objek terpisah dan dipisah per bagian; v6 `WordScanText`: scan OCR ke Word tanpa baris terpecah, bullet/ikon/tanda tangan tetap); metrik benchmark `rules` (garis tetap terlihat di Word) dan `objects`
   (gambar = objek terpisah), di luar komposit. Corpus privat lokal: `lab/lab-01` (dokumen nyata pengguna, berizin). Kompres PDF (preset + patch MuPDF
   `native/patches/0001`). Wizard instalasi Windows `src/SalPDF.Setup` (Avalonia, keputusan pemilik: wizard sendiri) membungkus
   Setup.exe Velopack: hapus 0.28/versi lama, pilih folder, slide fitur, opsi aplikasi PDF bawaan (asosiasi .pdf didaftarkan hook

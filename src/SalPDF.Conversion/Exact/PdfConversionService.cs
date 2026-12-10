@@ -197,6 +197,15 @@ internal sealed partial class PdfConversionService
                     var recognized = recognizedWords
                         .Select(word => CreateOcrConversionText(word, page.Width, page.Height))
                         .Where(IsFlowingText).ToList();
+                    // Rule WordScanText: lines by baseline, marks that are not text left in the background.
+                    var scanText = target == ConversionTarget.Word && Rules.WordScanText;
+                    if (scanText)
+                    {
+                        recognized = PrepareScanWords(recognized, rendered);
+                        var erase = PrepareScanWords(ocrEraseWords, rendered);
+                        ocrEraseWords.Clear();
+                        ocrEraseWords.AddRange(erase);
+                    }
                     recognized = ApplyOcrTextStyles(recognized);
                     ApplyStoredTextEdits(recognized, edits);
                     rasterTables = DetectRasterTables(tableAnalysisRendered, recognized,
@@ -422,7 +431,8 @@ internal sealed partial class PdfConversionService
                         : word).ToList();
                 // Rule WordInkErase: the glyphs leave the background cleanly, so no text box needs a white fill to hide
                 // them (a white box under white text on a dark banner made that text invisible).
-                var inkErase = target == ConversionTarget.Word && !usedOcr && !isEditableFormPage && Rules.WordInkErase;
+                var inkErase = target == ConversionTarget.Word && !isEditableFormPage &&
+                    (usedOcr ? Rules.WordScanText : Rules.WordInkErase);
                 if (inkErase)
                     sourceWords = sourceWords.Select(word => word.KnockoutBackground ? word with { KnockoutBackground = false } : word)
                         .ToList();
@@ -1296,12 +1306,13 @@ internal sealed partial class PdfConversionService
     private static IReadOnlyList<ConversionLine> CreateConversionLines(IReadOnlyList<ConversionText> words)
     {
         var groups = new List<List<ConversionText>>();
-        foreach (var word in words.OrderBy(word => word.Baseline ?? word.Y + word.Height).ThenBy(word => word.X))
+        static double LineBaseline(ConversionText word) => word.Baseline ?? word.GroupBaseline ?? word.Y + word.Height;
+        foreach (var word in words.OrderBy(LineBaseline).ThenBy(word => word.X))
         {
-            var baseline = word.Baseline ?? word.Y + word.Height;
+            var baseline = LineBaseline(word);
             var group = groups.LastOrDefault(candidate =>
             {
-                var baselines = candidate.Select(item => item.Baseline ?? item.Y + item.Height).Order().ToArray();
+                var baselines = candidate.Select(LineBaseline).Order().ToArray();
                 var groupBaseline = baselines[baselines.Length / 2];
                 return Math.Abs(baseline - groupBaseline) <= 0.0025;
             });
@@ -3105,15 +3116,16 @@ internal sealed partial class PdfConversionService
             var inks = new List<BackgroundFill.Ink>();
             foreach (var word in words)
             {
+                var inkHex = word.InkHex ?? word.ColorHex;
                 if (!RectanglesOverlap(region.X, region.Y, region.Width, region.Height, word.X, word.Y, word.Width, word.Height) ||
-                    word.ColorHex.Length != 6 ||
-                    !int.TryParse(word.ColorHex, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var rgb))
+                    inkHex.Length != 6 ||
+                    !int.TryParse(inkHex, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var rgb))
                     continue;
                 var (l, t, r, b) = Pixels(word.X, word.Y, word.Width, word.Height, 0);
                 // PDF glyph boxes are not exact: accents, descenders and overhangs reach a little beyond them.
                 var margin = Math.Max(3, (int)Math.Round((b - t) * 0.35));
                 inks.Add(new BackgroundFill.Ink(l - margin, t - margin, r + margin, b + margin,
-                    (byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb));
+                    (byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, word.InkHex is not null));
             }
             return BackgroundFill.EraseInk(pixels, rendered.Width, rendered.Height, rendered.Stride, left, top, right, bottom,
                 inks, protectedLines, ruleLines);
@@ -3335,5 +3347,13 @@ internal sealed partial class PdfConversionService
     {
         /// <summary>Position of the word in the PDF's content (its reading order); text without one sorts last.</summary>
         public int Order { get; init; } = int.MaxValue;
+
+        /// <summary>Where the word stands for putting words in lines when it has no <see cref="Baseline"/> (rule
+        /// WordScanText: an OCR box without its descenders); otherwise its bottom.</summary>
+        public double? GroupBaseline { get; init; }
+
+        /// <summary>The colour of the word's ink on the page, for erasing it from the background, when it differs from
+        /// the colour it is written in (rule WordScanText: grey scanned ink, written black).</summary>
+        public string? InkHex { get; init; }
     }
 }

@@ -54,6 +54,11 @@ public sealed record ConversionRules
     /// strictly top to bottom.</summary>
     public bool WordReadingOrder { get; init; }
 
+    /// <summary>Word, scanned pages (OCR): words are put in lines by their baseline (descenders no longer split a line),
+    /// marks that are not text (bullets, icons, signatures) stay in the page background instead of being typed as
+    /// letters, and only the text's own ink is erased from the background, so the marks next to it stay.</summary>
+    public bool WordScanText { get; init; }
+
     /// <summary>Excel: the look of the page (colours, lines, shapes, photos) without its text becomes pictures under the
     /// editable text, cut around the tables so their cells stay free to click.</summary>
     public bool ExcelPageBackground { get; init; }
@@ -128,6 +133,7 @@ public sealed record ConversionRules
                 nameof(WordInkErase) => rules with { WordInkErase = on },
                 nameof(WordBottomText) => rules with { WordBottomText = on },
                 nameof(WordReadingOrder) => rules with { WordReadingOrder = on },
+                nameof(WordScanText) => rules with { WordScanText = on },
                 nameof(ExcelPageBackground) => rules with { ExcelPageBackground = on },
                 nameof(ExcelStackedPages) => rules with { ExcelStackedPages = on },
                 _ => throw new FormatException($"rules.json: unknown rule '{rule.Name}'."),

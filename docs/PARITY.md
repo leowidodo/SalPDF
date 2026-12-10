@@ -42,7 +42,7 @@ Status: ✅ selesai · 🟡 sebagian · ⬜ belum
 
 | Fitur 0.28 | Fase | Status | Catatan |
 |---|---|---|---|
-| PDF → Word | 5 | ✅ | port mode "Exact" 0.28 (ADR-0002); corpus publik ≥ skor 0.28 |
+| PDF → Word | 5 | ✅ | port mode "Exact" 0.28 (ADR-0002); corpus publik ≥ skor 0.28. Halaman scan (OCR, aturan `WordScanText`): baris menurut garis dasar, bullet/ikon/tanda tangan tetap di latar, latar hanya kehilangan tinta teks |
 | PDF → PowerPoint | 5 | ✅ | idem |
 | PDF → Excel (satu sheet per halaman / gabungan) | 5 | ✅ | idem. Sejak 0.29 opsi "semua halaman dalam satu lembar kerja" memakai mode Tabel (baris di bawah) |
 | PDF → Excel mode **Tabel** (baru: satu nilai per sel, angka sebagai angka) | 7 | ✅ | Pilihan bawaan di dialog Konversi. Baris = baris teks, kolom = awal nilai + garis tabel; garis → border, warna → fill, logo/cap dicari dari render halaman. Benchmark format `xlsx-table` (rata-rata corpus publik 0,92 vs 0,83 mode persis). Varian **semua halaman dalam satu lembar kerja**: tabel tiap halaman bertumpuk, kolom yang sejajar antarhalaman digabung, page break per halaman; benchmark `xlsx-single` (sama dengan `xlsx-table`) |

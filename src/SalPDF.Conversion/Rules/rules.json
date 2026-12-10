@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "rules": {
     "WordKeepRuleLines": "Word: thin table borders and rules stay whole in the page background when the text next to them is erased, and white text boxes never cover them.",
     "WordSeparateGraphics": "Word: logos, icons and pictures that do not overlap text become separate, selectable pictures instead of part of the page background.",
@@ -12,6 +12,7 @@
     "WordInkErase": "Word: text and pictures leave the page background by their own pixels, filled in from around them, instead of as rectangles of one colour (white blocks on banners, arrows and photos).",
     "WordBottomText": "Word: text in the bottom 5.5 % of the page stays editable text; 0.28 left it out as a footer, which lost the content at the bottom of slides.",
     "WordReadingOrder": "Word: text boxes and tables follow the PDF's reading order (the order it writes its text) instead of strictly top to bottom.",
+    "WordScanText": "Word, scanned pages (OCR): words are put in lines by their baseline (descenders no longer split a line), marks that are not text (bullets, icons, signatures) stay in the page background instead of being typed as letters, and only the text's own ink is erased from the background.",
     "ExcelPageBackground": "Excel: the look of the page (colours, lines, shapes, photos) without its text becomes pictures under the editable text, cut around the tables so their cells stay free to click.",
     "ExcelStackedPages": "Excel, one worksheet: a document that is not a recognised data table keeps every page's layout, one page below the other, instead of becoming a plain list of its text."
   },
@@ -20,6 +21,7 @@
       "WordKeepRuleLines": true, "WordSeparateGraphics": true,
       "WordSolidHairlines": true, "WordFormCleanText": true, "WordFormSeparateGraphics": true, "WordSplitPictures": true,
       "WordTextFits": true, "WordPageBackdrop": true, "WordInkErase": true, "WordBottomText": true, "WordReadingOrder": true,
+      "WordScanText": true,
       "ExcelPageBackground": true, "ExcelStackedPages": true
     },
     "invoice": {},
