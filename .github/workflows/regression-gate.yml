@@ -30,7 +30,7 @@ env:
 jobs:
   gate:
     name: regression gate
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # the image release.yml builds the engine on: they share its cache
     steps:
       - uses: actions/checkout@v5
         with:
