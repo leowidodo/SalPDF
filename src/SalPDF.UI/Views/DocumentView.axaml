@@ -72,6 +72,16 @@
     <Style Selector="Button.rail, ToggleButton.rail, Button.quick, Button.small">
       <Setter Property="v:Hint.Enabled" Value="True" />
     </Style>
+    <!-- The bar over the pages of a signed document: green when every signature is valid, amber with warnings, red when one is invalid. -->
+    <Style Selector="Border#SignatureBanner">
+      <Setter Property="Background" Value="#1F2B8A3E" />
+    </Style>
+    <Style Selector="Border#SignatureBanner.warning">
+      <Setter Property="Background" Value="#26F0A000" />
+    </Style>
+    <Style Selector="Border#SignatureBanner.invalid">
+      <Setter Property="Background" Value="#1FC92A2A" />
+    </Style>
   </UserControl.Styles>
   <Grid x:Name="Layout" ColumnDefinitions="Auto,Auto,Auto,*">
     <!-- Navigation rail (0.28): pages and search; a second click on the open one closes the panel. The quick page
@@ -86,6 +96,10 @@
         <Button Classes="rail" Classes.active="{Binding IsSearchPanel}" Command="{Binding ShowPanelCommand}" CommandParameter="Search"
                 ToolTip.Tip="{x:Static res:Strings.PanelSearch}">
           <v:IconLabel Icon="{x:Static v:Icons.Search}" IconSize="19" />
+        </Button>
+        <Button x:Name="SignaturesRailButton" Classes="rail" Classes.active="{Binding IsSignaturesPanel}" Command="{Binding ShowPanelCommand}"
+                CommandParameter="Signatures" IsVisible="{Binding HasSignatures}" ToolTip.Tip="{x:Static res:Strings.PanelSignatures}">
+          <v:IconLabel Icon="{x:Static v:Icons.Signature}" IconSize="19" />
         </Button>
         <StackPanel x:Name="RailQuickActions" Spacing="2" IsVisible="False">
           <Border Height="1" Margin="10,4" Background="{DynamicResource HairlineBrush}" />
@@ -124,6 +138,7 @@
         <Panel VerticalAlignment="Center">
           <TextBlock Text="{x:Static res:Strings.PanelPages}" FontWeight="SemiBold" IsVisible="{Binding IsPagesPanel}" />
           <TextBlock Text="{x:Static res:Strings.PanelSearch}" FontWeight="SemiBold" IsVisible="{Binding IsSearchPanel}" />
+          <TextBlock Text="{x:Static res:Strings.PanelSignatures}" FontWeight="SemiBold" IsVisible="{Binding IsSignaturesPanel}" />
         </Panel>
       </DockPanel>
 
@@ -212,13 +227,100 @@
             </DataTemplate>
           </ListBox.ItemTemplate>
         </ListBox>
+        <!-- Signatures: one card each, with what was checked and the signer's certificate. -->
+        <ScrollViewer x:Name="SignatureList" IsVisible="{Binding IsSignaturesPanel}" HorizontalScrollBarVisibility="Disabled">
+          <ItemsControl ItemsSource="{Binding Signatures}" Margin="8,0,8,8">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:SignatureItemViewModel">
+                <Border Margin="0,0,0,8" Padding="10" CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource HairlineBrush}"
+                        Background="{DynamicResource SubtleBrush}">
+                  <StackPanel Spacing="8">
+                    <DockPanel>
+                      <Panel DockPanel.Dock="Left" Margin="0,0,8,0" VerticalAlignment="Top">
+                        <v:IconLabel Icon="{x:Static v:Icons.Shield}" IconSize="20" IconBrush="#2B8A3E" IsVisible="{Binding IsValid}" />
+                        <v:IconLabel Icon="{x:Static v:Icons.Warning}" IconSize="20" IconBrush="#C77700" IsVisible="{Binding IsWarning}" />
+                        <v:IconLabel Icon="{x:Static v:Icons.Error}" IconSize="20" IconBrush="#C92A2A" IsVisible="{Binding IsInvalid}" />
+                      </Panel>
+                      <StackPanel Spacing="1">
+                        <TextBlock Text="{Binding Headline}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <SelectableTextBlock Text="{Binding SignedBy}" FontSize="12.5" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding SignedAt}" FontSize="12" Opacity="0.75" TextWrapping="Wrap"
+                                   IsVisible="{Binding SignedAt, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                      </StackPanel>
+                    </DockPanel>
+                    <ItemsControl ItemsSource="{Binding Facts}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                          <SelectableTextBlock Text="{Binding}" FontSize="12" TextWrapping="Wrap" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <ItemsControl ItemsSource="{Binding Checks}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SignatureCheck">
+                          <DockPanel Margin="0,0,0,4">
+                            <Panel DockPanel.Dock="Left" Margin="0,1,6,0" VerticalAlignment="Top">
+                              <v:IconLabel Icon="{x:Static v:Icons.Check}" IconSize="14" IconBrush="#2B8A3E" IsVisible="{Binding IsOk}" />
+                              <v:IconLabel Icon="{x:Static v:Icons.Warning}" IconSize="14" IconBrush="#C77700" IsVisible="{Binding IsWarning}" />
+                              <v:IconLabel Icon="{x:Static v:Icons.Error}" IconSize="14" IconBrush="#C92A2A" IsVisible="{Binding IsProblem}" />
+                              <v:IconLabel Icon="{x:Static v:Icons.Info}" IconSize="14" IsVisible="{Binding IsInfo}" Opacity="0.7" />
+                            </Panel>
+                            <TextBlock Text="{Binding Text}" FontSize="12" TextWrapping="Wrap" />
+                          </DockPanel>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel IsVisible="{Binding HasCertificate}" Spacing="4">
+                      <ToggleButton x:Name="CertificateToggle" Classes="small" HorizontalAlignment="Left" Padding="6,3">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                          <TextBlock Text="{x:Static res:Strings.SignatureCertificate}" FontSize="12" VerticalAlignment="Center" />
+                          <v:IconLabel Icon="{x:Static v:Icons.ChevronDown}" IconSize="12"
+                                       IsVisible="{Binding !#CertificateToggle.IsChecked}" />
+                          <v:IconLabel Icon="{x:Static v:Icons.ChevronUp}" IconSize="12"
+                                       IsVisible="{Binding #CertificateToggle.IsChecked}" />
+                        </StackPanel>
+                      </ToggleButton>
+                      <ItemsControl ItemsSource="{Binding Certificate}" IsVisible="{Binding #CertificateToggle.IsChecked}" Margin="2,0,0,0">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="x:String">
+                            <SelectableTextBlock Text="{Binding}" FontSize="11.5" TextWrapping="Wrap" Margin="0,0,0,3" />
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
       </Panel>
     </DockPanel>
     <GridSplitter x:Name="PanelSplitter" Grid.Column="2" Width="4" ResizeDirection="Columns" IsVisible="{Binding ThumbnailsVisible}"
                   Background="{DynamicResource HairlineBrush}" />
 
     <!-- Pages, with the AI assistant floating over them. -->
-    <Panel x:Name="PagesHost" Grid.Column="3">
+    <DockPanel Grid.Column="3">
+    <!-- A signed document says so over its pages; the button opens the signature panel. -->
+    <Border x:Name="SignatureBanner" DockPanel.Dock="Top" IsVisible="{Binding IsSignatureBannerVisible}" Padding="12,6"
+            BorderThickness="0,0,0,1" BorderBrush="{DynamicResource HairlineBrush}"
+            Classes.warning="{Binding SignatureBannerWarning}" Classes.invalid="{Binding SignatureBannerInvalid}">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Classes="small" Command="{Binding HideSignatureBannerCommand}" VerticalAlignment="Center"
+                ToolTip.Tip="{x:Static res:Strings.SignatureBannerHide}">
+          <v:IconLabel Icon="{x:Static v:Icons.Close}" IconSize="12" />
+        </Button>
+        <Button x:Name="SignatureBannerButton" DockPanel.Dock="Right" Margin="8,0" Padding="10,4" VerticalAlignment="Center"
+                Command="{Binding ShowSignaturesCommand}" Content="{x:Static res:Strings.SignatureBannerShow}" />
+        <Panel DockPanel.Dock="Left" Margin="0,0,8,0" VerticalAlignment="Center">
+          <v:IconLabel Icon="{x:Static v:Icons.Signature}" IconSize="18" IconBrush="#2B8A3E" IsVisible="{Binding SignatureBannerValid}" />
+          <v:IconLabel Icon="{x:Static v:Icons.Warning}" IconSize="18" IconBrush="#C77700" IsVisible="{Binding SignatureBannerWarning}" />
+          <v:IconLabel Icon="{x:Static v:Icons.Error}" IconSize="18" IconBrush="#C92A2A" IsVisible="{Binding SignatureBannerInvalid}" />
+        </Panel>
+        <TextBlock x:Name="SignatureBannerText" Text="{Binding SignatureBannerText}" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="12.5" />
+      </DockPanel>
+    </Border>
+    <Panel x:Name="PagesHost">
     <ScrollViewer x:Name="Scroller" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
                   Background="{DynamicResource ViewerBackgroundBrush}" Focusable="True">
       <ItemsControl x:Name="PageList" ItemsSource="{Binding Pages}" Margin="12,12,12,0">
@@ -464,5 +566,6 @@
       </DockPanel>
     </Border>
     </Panel>
+    </DockPanel>
   </Grid>
 </UserControl>

@@ -172,5 +172,7 @@ dotnet run --project tests/SalPDF.Benchmark -c Release -- generate-corpus       
   Velopack memuat dialog WiX MS-RL; wizard jalan ulang sebagai admin, registrasi HKLM lewat `SalPDF register --all-users`,
   uninstall lewat `SalPDF uninstall`), diuji pasang/hapus di CI.
   Pilihan bahasa (9 bahasa, bendera, ganti langsung) dan alat **Pilih area** seperti editor foto (`AreaEdit`/`AreaEditor`:
-  salin/potong/hapus/tempel/pindah bagian halaman; shim `salpdf_add_image` + redaksi mode 2).
+  salin/potong/hapus/tempel/pindah bagian halaman; shim `salpdf_add_image` + redaksi mode 2). **Lihat tanda tangan digital**
+  (`SalPDF.Core.Signatures`: ByteRange + CMS/RFC 3161 lewat System.Security.Cryptography.Pkcs, rantai offline tanpa cek
+  pencabutan): bilah status di atas halaman, panel Tanda tangan (Ctrl+Shift+G), konfirmasi sebelum menimpa file bertanda tangan.
   Belum: uji libsecret di Linux desktop sungguhan, uji Keychain di macOS.

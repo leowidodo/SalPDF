@@ -520,4 +520,47 @@
   <data name="StatusAreaErased" xml:space="preserve"><value>ลบพื้นที่แล้ว</value></data>
   <data name="StatusAreaPasted" xml:space="preserve"><value>วางชิ้นส่วนแล้ว</value></data>
   <data name="StatusAreaMoved" xml:space="preserve"><value>ย้ายชิ้นส่วนแล้ว</value></data>
+  <data name="PanelSignatures" xml:space="preserve"><value>ลายเซ็น</value></data>
+  <data name="SignaturesTip" xml:space="preserve"><value>แสดงลายเซ็นดิจิทัลของเอกสารนี้และสถานะความถูกต้อง</value></data>
+  <data name="SignaturesNone" xml:space="preserve"><value>เอกสารนี้ไม่มีลายเซ็นดิจิทัล</value></data>
+  <data name="SignatureBannerValid" xml:space="preserve"><value>ลงนามแล้ว และลายเซ็นทั้งหมดถูกต้อง</value></data>
+  <data name="SignatureBannerWarning" xml:space="preserve"><value>ลงนามแล้ว เนื้อหาที่ลงนามยังสมบูรณ์ แต่มีคำเตือน</value></data>
+  <data name="SignatureBannerInvalid" xml:space="preserve"><value>มีลายเซ็นอย่างน้อยหนึ่งรายการไม่ถูกต้อง เอกสารอาจถูกแก้ไข</value></data>
+  <data name="SignatureBannerUnknown" xml:space="preserve"><value>ลงนามแล้ว แต่ไม่สามารถตรวจสอบลายเซ็นบางรายการได้</value></data>
+  <data name="SignatureBannerShow" xml:space="preserve"><value>แผงลายเซ็น</value></data>
+  <data name="SignatureBannerHide" xml:space="preserve"><value>ซ่อนข้อความนี้</value></data>
+  <data name="SignatureValid" xml:space="preserve"><value>ลายเซ็นถูกต้อง</value></data>
+  <data name="SignatureValidWarnings" xml:space="preserve"><value>ลายเซ็นถูกต้อง แต่มีคำเตือน</value></data>
+  <data name="SignatureInvalid" xml:space="preserve"><value>ลายเซ็นไม่ถูกต้อง</value></data>
+  <data name="SignatureUnknown" xml:space="preserve"><value>ไม่สามารถตรวจสอบลายเซ็นได้</value></data>
+  <data name="SignatureSignedBy" xml:space="preserve"><value>ลงนามโดย {0}</value></data>
+  <data name="SignatureSignedAt" xml:space="preserve"><value>ลงนามเมื่อ {0}</value></data>
+  <data name="SignatureField" xml:space="preserve"><value>ฟิลด์: {0}</value></data>
+  <data name="SignatureReason" xml:space="preserve"><value>เหตุผล: {0}</value></data>
+  <data name="SignatureLocation" xml:space="preserve"><value>สถานที่: {0}</value></data>
+  <data name="SignatureContact" xml:space="preserve"><value>ติดต่อ: {0}</value></data>
+  <data name="SignatureIsCertification" xml:space="preserve"><value>ลายเซ็นรับรอง: ผู้สร้างรับรองเอกสารนี้</value></data>
+  <data name="SignatureIsTimestamp" xml:space="preserve"><value>การประทับเวลาเอกสาร: พิสูจน์ว่าเอกสารมีอยู่ในรูปแบบนี้ ณ เวลานั้น</value></data>
+  <data name="SignatureIntact" xml:space="preserve"><value>เนื้อหาที่ลงนามสมบูรณ์และตรงกับลายเซ็น</value></data>
+  <data name="SignatureBroken" xml:space="preserve"><value>เนื้อหาที่ลงนามถูกเปลี่ยน หรือลายเซ็นไม่ตรงกัน</value></data>
+  <data name="SignatureUnsupported" xml:space="preserve"><value>ไม่สามารถตรวจสอบข้อมูลลายเซ็นได้ (รูปแบบ {0})</value></data>
+  <data name="SignatureNotChanged" xml:space="preserve"><value>เอกสารไม่ถูกเปลี่ยนแปลงตั้งแต่ลงนาม</value></data>
+  <data name="SignatureChangedAfter" xml:space="preserve"><value>เอกสารถูกเปลี่ยนหลังลงนาม แต่ฉบับที่ลงนามยังสมบูรณ์</value></data>
+  <data name="SignatureTrusted" xml:space="preserve"><value>ยืนยันตัวตนผู้ลงนามแล้ว: ใบรับรองเชื่อมโยงกับใบรับรองที่เชื่อถือได้ในคอมพิวเตอร์นี้</value></data>
+  <data name="SignatureSelfSigned" xml:space="preserve"><value>ยังไม่ได้ยืนยันตัวตนผู้ลงนาม: ใบรับรองเป็นแบบลงนามด้วยตนเอง (ออกโดยผู้ลงนามเอง)</value></data>
+  <data name="SignatureUntrusted" xml:space="preserve"><value>ยังไม่ได้ยืนยันตัวตนผู้ลงนาม: ใบรับรองไม่เชื่อมโยงกับใบรับรองที่เชื่อถือได้ในคอมพิวเตอร์นี้</value></data>
+  <data name="SignatureExpired" xml:space="preserve"><value>ใบรับรองของผู้ลงนามไม่มีผลในเวลาที่ลงนาม</value></data>
+  <data name="SignatureTimestamp" xml:space="preserve"><value>การประทับเวลา: {0} โดย {1}</value></data>
+  <data name="SignatureTimestampInvalid" xml:space="preserve"><value>การประทับเวลาของลายเซ็นไม่ถูกต้อง</value></data>
+  <data name="SignatureWeak" xml:space="preserve"><value>ใช้ {0} ซึ่งเป็นอัลกอริทึมที่อ่อนแอ ลายเซ็นนี้ป้องกันการปลอมแปลงได้น้อยกว่า</value></data>
+  <data name="SignatureOffline" xml:space="preserve"><value>ตรวจสอบแบบออฟไลน์: ไม่ได้ตรวจสอบการเพิกถอนใบรับรอง</value></data>
+  <data name="SignatureCertificate" xml:space="preserve"><value>ใบรับรอง</value></data>
+  <data name="CertIssuedTo" xml:space="preserve"><value>ออกให้: {0}</value></data>
+  <data name="CertIssuedBy" xml:space="preserve"><value>ออกโดย: {0}</value></data>
+  <data name="CertValidity" xml:space="preserve"><value>ใช้ได้ตั้งแต่ {0} ถึง {1}</value></data>
+  <data name="CertSerial" xml:space="preserve"><value>หมายเลขซีเรียล: {0}</value></data>
+  <data name="CertFingerprint" xml:space="preserve"><value>ลายนิ้วมือ SHA-256: {0}</value></data>
+  <data name="CertEmail" xml:space="preserve"><value>อีเมล: {0}</value></data>
+  <data name="CertOrganization" xml:space="preserve"><value>องค์กร: {0}</value></data>
+  <data name="SignatureSaveConfirm" xml:space="preserve"><value>เอกสารนี้มีลายเซ็นดิจิทัล การบันทึกใน SalPDF จะเขียนไฟล์ใหม่ และลายเซ็นจะไม่ถูกต้องอีกต่อไป ต้องการบันทึกต่อหรือไม่</value></data>
 </root>

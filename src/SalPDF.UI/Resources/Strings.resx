@@ -518,4 +518,47 @@
   <data name="StatusAreaErased" xml:space="preserve"><value>Area erased.</value></data>
   <data name="StatusAreaPasted" xml:space="preserve"><value>Piece pasted.</value></data>
   <data name="StatusAreaMoved" xml:space="preserve"><value>Piece moved.</value></data>
+  <data name="PanelSignatures" xml:space="preserve"><value>Signatures</value></data>
+  <data name="SignaturesTip" xml:space="preserve"><value>Show the digital signatures of this document and whether they are valid</value></data>
+  <data name="SignaturesNone" xml:space="preserve"><value>This document has no digital signatures.</value></data>
+  <data name="SignatureBannerValid" xml:space="preserve"><value>Signed, and all signatures are valid.</value></data>
+  <data name="SignatureBannerWarning" xml:space="preserve"><value>Signed. The signed content is intact, but there are warnings.</value></data>
+  <data name="SignatureBannerInvalid" xml:space="preserve"><value>At least one signature is invalid: the document may have been altered.</value></data>
+  <data name="SignatureBannerUnknown" xml:space="preserve"><value>Signed, but a signature could not be checked.</value></data>
+  <data name="SignatureBannerShow" xml:space="preserve"><value>Signature panel</value></data>
+  <data name="SignatureBannerHide" xml:space="preserve"><value>Hide this message</value></data>
+  <data name="SignatureValid" xml:space="preserve"><value>Signature is valid</value></data>
+  <data name="SignatureValidWarnings" xml:space="preserve"><value>Signature is valid, with warnings</value></data>
+  <data name="SignatureInvalid" xml:space="preserve"><value>Signature is invalid</value></data>
+  <data name="SignatureUnknown" xml:space="preserve"><value>Signature could not be checked</value></data>
+  <data name="SignatureSignedBy" xml:space="preserve"><value>Signed by {0}</value></data>
+  <data name="SignatureSignedAt" xml:space="preserve"><value>Signed on {0}</value></data>
+  <data name="SignatureField" xml:space="preserve"><value>Field: {0}</value></data>
+  <data name="SignatureReason" xml:space="preserve"><value>Reason: {0}</value></data>
+  <data name="SignatureLocation" xml:space="preserve"><value>Location: {0}</value></data>
+  <data name="SignatureContact" xml:space="preserve"><value>Contact: {0}</value></data>
+  <data name="SignatureIsCertification" xml:space="preserve"><value>Certifying signature: the author certified this document.</value></data>
+  <data name="SignatureIsTimestamp" xml:space="preserve"><value>Document timestamp: proves the document existed in this form at that time.</value></data>
+  <data name="SignatureIntact" xml:space="preserve"><value>The signed content is intact and matches the signature.</value></data>
+  <data name="SignatureBroken" xml:space="preserve"><value>The signed content was changed, or the signature does not match it.</value></data>
+  <data name="SignatureUnsupported" xml:space="preserve"><value>The signature data cannot be checked (format {0}).</value></data>
+  <data name="SignatureNotChanged" xml:space="preserve"><value>The document has not been changed since it was signed.</value></data>
+  <data name="SignatureChangedAfter" xml:space="preserve"><value>The document was changed after it was signed; the signed version itself is intact.</value></data>
+  <data name="SignatureTrusted" xml:space="preserve"><value>The signer's identity is verified: the certificate chains to a certificate trusted on this computer.</value></data>
+  <data name="SignatureSelfSigned" xml:space="preserve"><value>The signer's identity is not verified: the certificate is self-signed (issued by the signer).</value></data>
+  <data name="SignatureUntrusted" xml:space="preserve"><value>The signer's identity is not verified: the certificate does not chain to a certificate trusted on this computer.</value></data>
+  <data name="SignatureExpired" xml:space="preserve"><value>The signer's certificate was not valid at the signing time.</value></data>
+  <data name="SignatureTimestamp" xml:space="preserve"><value>Timestamp: {0}, by {1}.</value></data>
+  <data name="SignatureTimestampInvalid" xml:space="preserve"><value>The signature's timestamp is invalid.</value></data>
+  <data name="SignatureWeak" xml:space="preserve"><value>Uses {0}, a weak algorithm: this signature protects less against forgery.</value></data>
+  <data name="SignatureOffline" xml:space="preserve"><value>Checked offline: the certificate's revocation was not checked.</value></data>
+  <data name="SignatureCertificate" xml:space="preserve"><value>Certificate</value></data>
+  <data name="CertIssuedTo" xml:space="preserve"><value>Issued to: {0}</value></data>
+  <data name="CertIssuedBy" xml:space="preserve"><value>Issued by: {0}</value></data>
+  <data name="CertValidity" xml:space="preserve"><value>Valid from {0} to {1}</value></data>
+  <data name="CertSerial" xml:space="preserve"><value>Serial number: {0}</value></data>
+  <data name="CertFingerprint" xml:space="preserve"><value>SHA-256 fingerprint: {0}</value></data>
+  <data name="CertEmail" xml:space="preserve"><value>Email: {0}</value></data>
+  <data name="CertOrganization" xml:space="preserve"><value>Organization: {0}</value></data>
+  <data name="SignatureSaveConfirm" xml:space="preserve"><value>This document is digitally signed. Saving it in SalPDF rewrites the file, and its signatures will no longer be valid. Save anyway?</value></data>
 </root>

@@ -5,6 +5,11 @@
     <RootNamespace>SalPDF.Core</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Digital signatures (SalPDF.Core.Signatures): CMS and RFC 3161 checks, MIT, already shipped with PDFsharp. -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" />
+    <InternalsVisibleTo Include="SalPDF.Core.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../SalPDF.Engine.Abstractions/SalPDF.Engine.Abstractions.csproj" />
   </ItemGroup>
 </Project>

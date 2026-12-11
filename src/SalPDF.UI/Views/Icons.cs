@@ -79,6 +79,12 @@ public static class Icons
     /// <summary>A shield with a keyhole: copying and printing restricted.</summary>
     public static Geometry ShieldLock { get; } = P("M12,3 L19,6 V11.5 C19,16 16,19.5 12,21 C8,19.5 5,16 5,11.5 V6 Z M13.6,10.4 A1.6,1.6 0 1 1 10.4,10.4 A1.6,1.6 0 1 1 13.6,10.4 Z M12,12 V15.5");
     /// <summary>A shield struck through: restrictions removed.</summary>
+    /// <summary>A pen signing on a line: the document's digital signatures.</summary>
+    public static Geometry Signature { get; } = P("M3,20.5 H21 M4.5,16.5 C6,13.5 7.5,13 8,15 C8.5,17 10,16 11.5,14.5 M14,13.5 L19,8.5 L21,10.5 L16,15.5 L13.5,16 Z M17.5,10 L19.5,12");
+    /// <summary>A triangle with an exclamation mark: a warning.</summary>
+    public static Geometry Warning { get; } = P("M12,4 L21,19.5 H3 Z M12,10 V14 M12,16.8 V17");
+    /// <summary>A circle with a cross: a failed check.</summary>
+    public static Geometry Error { get; } = P("M21,12 A9,9 0 1 1 3,12 A9,9 0 1 1 21,12 Z M9,9 L15,15 M15,9 L9,15");
     public static Geometry ShieldOff { get; } = P("M12,3 L19,6 V11.5 C19,16 16,19.5 12,21 C8,19.5 5,16 5,11.5 V6 Z M4,4 L20,20");
     public static Geometry Eye { get; } = P("M2.5,12 C5,7.5 8.3,5.5 12,5.5 C15.7,5.5 19,7.5 21.5,12 C19,16.5 15.7,18.5 12,18.5 C8.3,18.5 5,16.5 2.5,12 Z M15,12 A3,3 0 1 1 9,12 A3,3 0 1 1 15,12 Z");
     public static Geometry Previous { get; } = P("M15,6 L9,12 L15,18");

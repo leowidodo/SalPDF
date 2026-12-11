@@ -520,4 +520,47 @@
   <data name="StatusAreaErased" xml:space="preserve"><value>区域已擦除。</value></data>
   <data name="StatusAreaPasted" xml:space="preserve"><value>片段已粘贴。</value></data>
   <data name="StatusAreaMoved" xml:space="preserve"><value>片段已移动。</value></data>
+  <data name="PanelSignatures" xml:space="preserve"><value>签名</value></data>
+  <data name="SignaturesTip" xml:space="preserve"><value>显示此文档的数字签名及其是否有效</value></data>
+  <data name="SignaturesNone" xml:space="preserve"><value>此文档没有数字签名。</value></data>
+  <data name="SignatureBannerValid" xml:space="preserve"><value>已签名，所有签名均有效。</value></data>
+  <data name="SignatureBannerWarning" xml:space="preserve"><value>已签名。签名内容完整，但存在警告。</value></data>
+  <data name="SignatureBannerInvalid" xml:space="preserve"><value>至少有一个签名无效：文档可能已被篡改。</value></data>
+  <data name="SignatureBannerUnknown" xml:space="preserve"><value>已签名，但有签名无法验证。</value></data>
+  <data name="SignatureBannerShow" xml:space="preserve"><value>签名面板</value></data>
+  <data name="SignatureBannerHide" xml:space="preserve"><value>隐藏此消息</value></data>
+  <data name="SignatureValid" xml:space="preserve"><value>签名有效</value></data>
+  <data name="SignatureValidWarnings" xml:space="preserve"><value>签名有效，但有警告</value></data>
+  <data name="SignatureInvalid" xml:space="preserve"><value>签名无效</value></data>
+  <data name="SignatureUnknown" xml:space="preserve"><value>无法验证签名</value></data>
+  <data name="SignatureSignedBy" xml:space="preserve"><value>签名者：{0}</value></data>
+  <data name="SignatureSignedAt" xml:space="preserve"><value>签名时间：{0}</value></data>
+  <data name="SignatureField" xml:space="preserve"><value>字段：{0}</value></data>
+  <data name="SignatureReason" xml:space="preserve"><value>原因：{0}</value></data>
+  <data name="SignatureLocation" xml:space="preserve"><value>地点：{0}</value></data>
+  <data name="SignatureContact" xml:space="preserve"><value>联系方式：{0}</value></data>
+  <data name="SignatureIsCertification" xml:space="preserve"><value>认证签名：作者已认证此文档。</value></data>
+  <data name="SignatureIsTimestamp" xml:space="preserve"><value>文档时间戳：证明文档在该时间以此形式存在。</value></data>
+  <data name="SignatureIntact" xml:space="preserve"><value>签名内容完整，与签名相符。</value></data>
+  <data name="SignatureBroken" xml:space="preserve"><value>签名内容已被更改，或签名与内容不符。</value></data>
+  <data name="SignatureUnsupported" xml:space="preserve"><value>无法验证签名数据（格式 {0}）。</value></data>
+  <data name="SignatureNotChanged" xml:space="preserve"><value>文档自签名以来未被更改。</value></data>
+  <data name="SignatureChangedAfter" xml:space="preserve"><value>文档在签名后被更改；已签名的版本本身完整。</value></data>
+  <data name="SignatureTrusted" xml:space="preserve"><value>签名者身份已验证：证书链指向此计算机信任的证书。</value></data>
+  <data name="SignatureSelfSigned" xml:space="preserve"><value>签名者身份未验证：证书为自签名（由签名者自己颁发）。</value></data>
+  <data name="SignatureUntrusted" xml:space="preserve"><value>签名者身份未验证：证书未链接到此计算机信任的证书。</value></data>
+  <data name="SignatureExpired" xml:space="preserve"><value>签名时签名者的证书无效。</value></data>
+  <data name="SignatureTimestamp" xml:space="preserve"><value>时间戳：{0}，由 {1} 签发。</value></data>
+  <data name="SignatureTimestampInvalid" xml:space="preserve"><value>签名的时间戳无效。</value></data>
+  <data name="SignatureWeak" xml:space="preserve"><value>使用 {0}，这是一种弱算法：此签名防伪能力较低。</value></data>
+  <data name="SignatureOffline" xml:space="preserve"><value>离线检查：未检查证书吊销状态。</value></data>
+  <data name="SignatureCertificate" xml:space="preserve"><value>证书</value></data>
+  <data name="CertIssuedTo" xml:space="preserve"><value>颁发给：{0}</value></data>
+  <data name="CertIssuedBy" xml:space="preserve"><value>颁发者：{0}</value></data>
+  <data name="CertValidity" xml:space="preserve"><value>有效期：{0} 至 {1}</value></data>
+  <data name="CertSerial" xml:space="preserve"><value>序列号：{0}</value></data>
+  <data name="CertFingerprint" xml:space="preserve"><value>SHA-256 指纹：{0}</value></data>
+  <data name="CertEmail" xml:space="preserve"><value>电子邮件：{0}</value></data>
+  <data name="CertOrganization" xml:space="preserve"><value>组织：{0}</value></data>
+  <data name="SignatureSaveConfirm" xml:space="preserve"><value>此文档带有数字签名。在 SalPDF 中保存会重写文件，签名将不再有效。仍要保存吗？</value></data>
 </root>

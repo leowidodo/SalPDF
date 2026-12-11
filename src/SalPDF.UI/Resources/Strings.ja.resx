@@ -520,4 +520,47 @@
   <data name="StatusAreaErased" xml:space="preserve"><value>範囲を消去しました。</value></data>
   <data name="StatusAreaPasted" xml:space="preserve"><value>切り抜きを貼り付けました。</value></data>
   <data name="StatusAreaMoved" xml:space="preserve"><value>切り抜きを移動しました。</value></data>
+  <data name="PanelSignatures" xml:space="preserve"><value>署名</value></data>
+  <data name="SignaturesTip" xml:space="preserve"><value>この文書のデジタル署名と、それが有効かどうかを表示します</value></data>
+  <data name="SignaturesNone" xml:space="preserve"><value>この文書にはデジタル署名がありません。</value></data>
+  <data name="SignatureBannerValid" xml:space="preserve"><value>署名済みで、すべての署名が有効です。</value></data>
+  <data name="SignatureBannerWarning" xml:space="preserve"><value>署名済み。署名された内容は改ざんされていませんが、警告があります。</value></data>
+  <data name="SignatureBannerInvalid" xml:space="preserve"><value>無効な署名があります。文書が改ざんされている可能性があります。</value></data>
+  <data name="SignatureBannerUnknown" xml:space="preserve"><value>署名済みですが、検証できない署名があります。</value></data>
+  <data name="SignatureBannerShow" xml:space="preserve"><value>署名パネル</value></data>
+  <data name="SignatureBannerHide" xml:space="preserve"><value>このメッセージを隠す</value></data>
+  <data name="SignatureValid" xml:space="preserve"><value>署名は有効です</value></data>
+  <data name="SignatureValidWarnings" xml:space="preserve"><value>署名は有効です（警告あり）</value></data>
+  <data name="SignatureInvalid" xml:space="preserve"><value>署名は無効です</value></data>
+  <data name="SignatureUnknown" xml:space="preserve"><value>署名を検証できません</value></data>
+  <data name="SignatureSignedBy" xml:space="preserve"><value>署名者: {0}</value></data>
+  <data name="SignatureSignedAt" xml:space="preserve"><value>署名日時: {0}</value></data>
+  <data name="SignatureField" xml:space="preserve"><value>フィールド: {0}</value></data>
+  <data name="SignatureReason" xml:space="preserve"><value>理由: {0}</value></data>
+  <data name="SignatureLocation" xml:space="preserve"><value>場所: {0}</value></data>
+  <data name="SignatureContact" xml:space="preserve"><value>連絡先: {0}</value></data>
+  <data name="SignatureIsCertification" xml:space="preserve"><value>認証署名: 作成者がこの文書を認証しています。</value></data>
+  <data name="SignatureIsTimestamp" xml:space="preserve"><value>文書タイムスタンプ: その時点で文書がこの内容で存在したことを証明します。</value></data>
+  <data name="SignatureIntact" xml:space="preserve"><value>署名された内容は改ざんされておらず、署名と一致しています。</value></data>
+  <data name="SignatureBroken" xml:space="preserve"><value>署名された内容が変更されているか、署名が一致しません。</value></data>
+  <data name="SignatureUnsupported" xml:space="preserve"><value>署名データを検証できません（形式 {0}）。</value></data>
+  <data name="SignatureNotChanged" xml:space="preserve"><value>署名後、文書は変更されていません。</value></data>
+  <data name="SignatureChangedAfter" xml:space="preserve"><value>署名後に文書が変更されています。署名時の版自体は改ざんされていません。</value></data>
+  <data name="SignatureTrusted" xml:space="preserve"><value>署名者の身元は確認済みです。証明書はこのコンピューターで信頼された証明書につながっています。</value></data>
+  <data name="SignatureSelfSigned" xml:space="preserve"><value>署名者の身元は確認されていません。証明書は自己署名（署名者自身が発行）です。</value></data>
+  <data name="SignatureUntrusted" xml:space="preserve"><value>署名者の身元は確認されていません。証明書はこのコンピューターで信頼された証明書につながっていません。</value></data>
+  <data name="SignatureExpired" xml:space="preserve"><value>署名時点で署名者の証明書は有効期間外でした。</value></data>
+  <data name="SignatureTimestamp" xml:space="preserve"><value>タイムスタンプ: {0}（{1}）。</value></data>
+  <data name="SignatureTimestampInvalid" xml:space="preserve"><value>署名のタイムスタンプが無効です。</value></data>
+  <data name="SignatureWeak" xml:space="preserve"><value>弱いアルゴリズム {0} を使用しています。この署名は偽造への耐性が低くなります。</value></data>
+  <data name="SignatureOffline" xml:space="preserve"><value>オフラインで検証しました。証明書の失効は確認していません。</value></data>
+  <data name="SignatureCertificate" xml:space="preserve"><value>証明書</value></data>
+  <data name="CertIssuedTo" xml:space="preserve"><value>発行先: {0}</value></data>
+  <data name="CertIssuedBy" xml:space="preserve"><value>発行者: {0}</value></data>
+  <data name="CertValidity" xml:space="preserve"><value>有効期間: {0} ～ {1}</value></data>
+  <data name="CertSerial" xml:space="preserve"><value>シリアル番号: {0}</value></data>
+  <data name="CertFingerprint" xml:space="preserve"><value>SHA-256 フィンガープリント: {0}</value></data>
+  <data name="CertEmail" xml:space="preserve"><value>メール: {0}</value></data>
+  <data name="CertOrganization" xml:space="preserve"><value>組織: {0}</value></data>
+  <data name="SignatureSaveConfirm" xml:space="preserve"><value>この文書にはデジタル署名があります。SalPDF で保存するとファイルが書き換えられ、署名は無効になります。保存しますか？</value></data>
 </root>

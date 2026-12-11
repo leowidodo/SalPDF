@@ -520,4 +520,47 @@ Compruebe la conexión a internet e inténtelo de nuevo.</value></data>
   <data name="StatusAreaErased" xml:space="preserve"><value>Área borrada.</value></data>
   <data name="StatusAreaPasted" xml:space="preserve"><value>Pieza pegada.</value></data>
   <data name="StatusAreaMoved" xml:space="preserve"><value>Pieza movida.</value></data>
+  <data name="PanelSignatures" xml:space="preserve"><value>Firmas</value></data>
+  <data name="SignaturesTip" xml:space="preserve"><value>Muestra las firmas digitales de este documento y si son válidas</value></data>
+  <data name="SignaturesNone" xml:space="preserve"><value>Este documento no tiene firmas digitales.</value></data>
+  <data name="SignatureBannerValid" xml:space="preserve"><value>Firmado; todas las firmas son válidas.</value></data>
+  <data name="SignatureBannerWarning" xml:space="preserve"><value>Firmado. El contenido firmado está intacto, pero hay advertencias.</value></data>
+  <data name="SignatureBannerInvalid" xml:space="preserve"><value>Al menos una firma no es válida: el documento puede haber sido alterado.</value></data>
+  <data name="SignatureBannerUnknown" xml:space="preserve"><value>Firmado, pero no se pudo comprobar una firma.</value></data>
+  <data name="SignatureBannerShow" xml:space="preserve"><value>Panel de firmas</value></data>
+  <data name="SignatureBannerHide" xml:space="preserve"><value>Ocultar este mensaje</value></data>
+  <data name="SignatureValid" xml:space="preserve"><value>La firma es válida</value></data>
+  <data name="SignatureValidWarnings" xml:space="preserve"><value>La firma es válida, con advertencias</value></data>
+  <data name="SignatureInvalid" xml:space="preserve"><value>La firma no es válida</value></data>
+  <data name="SignatureUnknown" xml:space="preserve"><value>No se pudo comprobar la firma</value></data>
+  <data name="SignatureSignedBy" xml:space="preserve"><value>Firmado por {0}</value></data>
+  <data name="SignatureSignedAt" xml:space="preserve"><value>Firmado el {0}</value></data>
+  <data name="SignatureField" xml:space="preserve"><value>Campo: {0}</value></data>
+  <data name="SignatureReason" xml:space="preserve"><value>Motivo: {0}</value></data>
+  <data name="SignatureLocation" xml:space="preserve"><value>Ubicación: {0}</value></data>
+  <data name="SignatureContact" xml:space="preserve"><value>Contacto: {0}</value></data>
+  <data name="SignatureIsCertification" xml:space="preserve"><value>Firma de certificación: el autor certificó este documento.</value></data>
+  <data name="SignatureIsTimestamp" xml:space="preserve"><value>Sello de tiempo del documento: prueba que el documento existía así en ese momento.</value></data>
+  <data name="SignatureIntact" xml:space="preserve"><value>El contenido firmado está intacto y coincide con la firma.</value></data>
+  <data name="SignatureBroken" xml:space="preserve"><value>El contenido firmado se modificó o la firma no coincide.</value></data>
+  <data name="SignatureUnsupported" xml:space="preserve"><value>No se pueden comprobar los datos de la firma (formato {0}).</value></data>
+  <data name="SignatureNotChanged" xml:space="preserve"><value>El documento no ha cambiado desde que se firmó.</value></data>
+  <data name="SignatureChangedAfter" xml:space="preserve"><value>El documento se modificó después de firmarse; la versión firmada está intacta.</value></data>
+  <data name="SignatureTrusted" xml:space="preserve"><value>La identidad del firmante está verificada: el certificado se encadena a uno de confianza en este equipo.</value></data>
+  <data name="SignatureSelfSigned" xml:space="preserve"><value>La identidad del firmante no está verificada: el certificado es autofirmado (emitido por el propio firmante).</value></data>
+  <data name="SignatureUntrusted" xml:space="preserve"><value>La identidad del firmante no está verificada: el certificado no se encadena a uno de confianza en este equipo.</value></data>
+  <data name="SignatureExpired" xml:space="preserve"><value>El certificado del firmante no era válido en el momento de la firma.</value></data>
+  <data name="SignatureTimestamp" xml:space="preserve"><value>Sello de tiempo: {0}, de {1}.</value></data>
+  <data name="SignatureTimestampInvalid" xml:space="preserve"><value>El sello de tiempo de la firma no es válido.</value></data>
+  <data name="SignatureWeak" xml:space="preserve"><value>Usa {0}, un algoritmo débil: esta firma protege menos contra falsificaciones.</value></data>
+  <data name="SignatureOffline" xml:space="preserve"><value>Comprobado sin conexión: no se comprobó la revocación del certificado.</value></data>
+  <data name="SignatureCertificate" xml:space="preserve"><value>Certificado</value></data>
+  <data name="CertIssuedTo" xml:space="preserve"><value>Emitido para: {0}</value></data>
+  <data name="CertIssuedBy" xml:space="preserve"><value>Emitido por: {0}</value></data>
+  <data name="CertValidity" xml:space="preserve"><value>Válido del {0} al {1}</value></data>
+  <data name="CertSerial" xml:space="preserve"><value>Número de serie: {0}</value></data>
+  <data name="CertFingerprint" xml:space="preserve"><value>Huella SHA-256: {0}</value></data>
+  <data name="CertEmail" xml:space="preserve"><value>Correo: {0}</value></data>
+  <data name="CertOrganization" xml:space="preserve"><value>Organización: {0}</value></data>
+  <data name="SignatureSaveConfirm" xml:space="preserve"><value>Este documento tiene firma digital. Guardarlo en SalPDF reescribe el archivo y sus firmas dejarán de ser válidas. ¿Guardar de todos modos?</value></data>
 </root>

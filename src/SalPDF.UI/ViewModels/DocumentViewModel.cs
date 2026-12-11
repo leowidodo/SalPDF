@@ -40,6 +40,7 @@ public enum SidePanel
 {
     Pages,
     Search,
+    Signatures,
 }
 
 /// <summary>One page with search hits, in the search panel: its number, how many hits and the text around the first.</summary>
@@ -97,6 +98,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         session.Changed += (_, _) => Assistant.DocumentChanged();
         SyncPages();
         _ = LoadSizesAsync();
+        _ = LoadSignaturesAsync();
     }
 
     /// <summary>The AI assistant of this document (floating button and chat panel).</summary>
@@ -171,7 +173,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
 
     /// <summary>Whether the side panel (pages or search) is open.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsPagesPanel), nameof(IsSearchPanel))]
+    [NotifyPropertyChangedFor(nameof(IsPagesPanel), nameof(IsSearchPanel), nameof(IsSignaturesPanel))]
     public partial bool ThumbnailsVisible { get; set; }
 
     partial void OnThumbnailsVisibleChanged(bool value)
@@ -182,12 +184,14 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsPagesPanel), nameof(IsSearchPanel))]
+    [NotifyPropertyChangedFor(nameof(IsPagesPanel), nameof(IsSearchPanel), nameof(IsSignaturesPanel))]
     public partial SidePanel Panel { get; private set; } = SidePanel.Pages;
 
     public bool IsPagesPanel => ThumbnailsVisible && Panel == SidePanel.Pages;
 
     public bool IsSearchPanel => ThumbnailsVisible && Panel == SidePanel.Search;
+
+    public bool IsSignaturesPanel => ThumbnailsVisible && Panel == SidePanel.Signatures;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ThumbnailPaneWidth))]
@@ -507,7 +511,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     [RelayCommand]
     private void ShowPanel(string? which)
     {
-        var panel = which == nameof(SidePanel.Search) ? SidePanel.Search : SidePanel.Pages;
+        var panel = Enum.TryParse<SidePanel>(which, out var named) ? named : SidePanel.Pages;
         if (ThumbnailsVisible && Panel == panel)
         {
             ThumbnailsVisible = false;
@@ -1244,6 +1248,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     /// <summary>Safe save (temporary file, then replace) to <paramref name="path"/>; true when it worked.</summary>
     public async Task<bool> SaveToAsync(string path)
     {
+        if (!await MaySaveOverSignaturesAsync(path)) return false;
         var saved = false;
         await RunAsync(Strings.StatusSaving, async (progress, token) =>
         {
@@ -1255,6 +1260,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
             Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusSaved, Path.GetFileName(path));
             saved = true;
         });
+        if (saved) await LoadSignaturesAsync();
         return saved;
     }
 

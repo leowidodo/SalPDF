@@ -202,6 +202,7 @@
     <KeyBinding Gesture="Ctrl+Shift+D4" Command="{Binding SelectedDocument.ConvertToImagesCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+D5" Command="{Binding SelectedDocument.ExtractTextCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+P" Command="{Binding SelectedDocument.PasswordSecurityCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Shift+G" Command="{Binding SelectedDocument.ShowSignaturesCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+U" Command="{Binding SelectedDocument.RemovePasswordCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+W" Command="{Binding SelectedDocument.WatermarkCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+Q" Command="{Binding SelectedDocument.RemoveWatermarkCommand, FallbackValue={x:Null}}" />
@@ -541,6 +542,15 @@
 
       <!-- TabProtect -->
       <StackPanel Classes="rpage">
+          <!-- Digital signatures: who signed, and whether the document is still as signed. -->
+          <Border Classes="rgroup">
+              <StackPanel Classes="buttons" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
+                    IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
+              <Button x:Name="SignaturesButton" Classes="rb" Command="{Binding ShowSignaturesCommand}" v:Hint.Keys="Ctrl+Shift+G" ToolTip.Tip="{x:Static res:Strings.SignaturesTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.Signature}" Text="{x:Static res:Strings.PanelSignatures}" Orientation="Vertical" />
+              </Button>
+              </StackPanel>
+          </Border>
           <Border Classes="rgroup">
               <StackPanel Classes="buttons" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
                     IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">

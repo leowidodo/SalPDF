@@ -520,4 +520,47 @@
   <data name="StatusAreaErased" xml:space="preserve"><value>مُسحت المنطقة.</value></data>
   <data name="StatusAreaPasted" xml:space="preserve"><value>لُصقت القطعة.</value></data>
   <data name="StatusAreaMoved" xml:space="preserve"><value>نُقلت القطعة.</value></data>
+  <data name="PanelSignatures" xml:space="preserve"><value>التوقيعات</value></data>
+  <data name="SignaturesTip" xml:space="preserve"><value>عرض التوقيعات الرقمية لهذا المستند ومدى صلاحيتها</value></data>
+  <data name="SignaturesNone" xml:space="preserve"><value>لا يحتوي هذا المستند على توقيعات رقمية.</value></data>
+  <data name="SignatureBannerValid" xml:space="preserve"><value>المستند موقّع وجميع التوقيعات صالحة.</value></data>
+  <data name="SignatureBannerWarning" xml:space="preserve"><value>المستند موقّع. المحتوى الموقّع سليم، لكن توجد تحذيرات.</value></data>
+  <data name="SignatureBannerInvalid" xml:space="preserve"><value>توقيع واحد على الأقل غير صالح: ربما عُدّل المستند.</value></data>
+  <data name="SignatureBannerUnknown" xml:space="preserve"><value>المستند موقّع، لكن تعذّر التحقق من أحد التوقيعات.</value></data>
+  <data name="SignatureBannerShow" xml:space="preserve"><value>لوحة التوقيعات</value></data>
+  <data name="SignatureBannerHide" xml:space="preserve"><value>إخفاء هذه الرسالة</value></data>
+  <data name="SignatureValid" xml:space="preserve"><value>التوقيع صالح</value></data>
+  <data name="SignatureValidWarnings" xml:space="preserve"><value>التوقيع صالح مع تحذيرات</value></data>
+  <data name="SignatureInvalid" xml:space="preserve"><value>التوقيع غير صالح</value></data>
+  <data name="SignatureUnknown" xml:space="preserve"><value>تعذّر التحقق من التوقيع</value></data>
+  <data name="SignatureSignedBy" xml:space="preserve"><value>وقّعه {0}</value></data>
+  <data name="SignatureSignedAt" xml:space="preserve"><value>تاريخ التوقيع: {0}</value></data>
+  <data name="SignatureField" xml:space="preserve"><value>الحقل: {0}</value></data>
+  <data name="SignatureReason" xml:space="preserve"><value>السبب: {0}</value></data>
+  <data name="SignatureLocation" xml:space="preserve"><value>الموقع: {0}</value></data>
+  <data name="SignatureContact" xml:space="preserve"><value>جهة الاتصال: {0}</value></data>
+  <data name="SignatureIsCertification" xml:space="preserve"><value>توقيع تصديق: صدّق المؤلف على هذا المستند.</value></data>
+  <data name="SignatureIsTimestamp" xml:space="preserve"><value>ختم زمني للمستند: يثبت أن المستند كان موجودًا بهذا الشكل في ذلك الوقت.</value></data>
+  <data name="SignatureIntact" xml:space="preserve"><value>المحتوى الموقّع سليم ويطابق التوقيع.</value></data>
+  <data name="SignatureBroken" xml:space="preserve"><value>تم تغيير المحتوى الموقّع، أو أن التوقيع لا يطابقه.</value></data>
+  <data name="SignatureUnsupported" xml:space="preserve"><value>لا يمكن التحقق من بيانات التوقيع (التنسيق {0}).</value></data>
+  <data name="SignatureNotChanged" xml:space="preserve"><value>لم يُغيَّر المستند منذ توقيعه.</value></data>
+  <data name="SignatureChangedAfter" xml:space="preserve"><value>عُدّل المستند بعد توقيعه؛ النسخة الموقّعة نفسها سليمة.</value></data>
+  <data name="SignatureTrusted" xml:space="preserve"><value>هوية الموقّع موثّقة: ترتبط الشهادة بشهادة موثوقة على هذا الكمبيوتر.</value></data>
+  <data name="SignatureSelfSigned" xml:space="preserve"><value>هوية الموقّع غير موثّقة: الشهادة موقّعة ذاتيًا (أصدرها الموقّع نفسه).</value></data>
+  <data name="SignatureUntrusted" xml:space="preserve"><value>هوية الموقّع غير موثّقة: لا ترتبط الشهادة بشهادة موثوقة على هذا الكمبيوتر.</value></data>
+  <data name="SignatureExpired" xml:space="preserve"><value>لم تكن شهادة الموقّع صالحة وقت التوقيع.</value></data>
+  <data name="SignatureTimestamp" xml:space="preserve"><value>الختم الزمني: {0}، من {1}.</value></data>
+  <data name="SignatureTimestampInvalid" xml:space="preserve"><value>الختم الزمني للتوقيع غير صالح.</value></data>
+  <data name="SignatureWeak" xml:space="preserve"><value>يستخدم {0}، وهي خوارزمية ضعيفة: يحمي هذا التوقيع بدرجة أقل من التزوير.</value></data>
+  <data name="SignatureOffline" xml:space="preserve"><value>تم التحقق دون اتصال: لم يُتحقَّق من إلغاء الشهادة.</value></data>
+  <data name="SignatureCertificate" xml:space="preserve"><value>الشهادة</value></data>
+  <data name="CertIssuedTo" xml:space="preserve"><value>صادرة إلى: {0}</value></data>
+  <data name="CertIssuedBy" xml:space="preserve"><value>صادرة من: {0}</value></data>
+  <data name="CertValidity" xml:space="preserve"><value>صالحة من {0} إلى {1}</value></data>
+  <data name="CertSerial" xml:space="preserve"><value>الرقم التسلسلي: {0}</value></data>
+  <data name="CertFingerprint" xml:space="preserve"><value>بصمة SHA-256: {0}</value></data>
+  <data name="CertEmail" xml:space="preserve"><value>البريد الإلكتروني: {0}</value></data>
+  <data name="CertOrganization" xml:space="preserve"><value>المؤسسة: {0}</value></data>
+  <data name="SignatureSaveConfirm" xml:space="preserve"><value>هذا المستند موقّع رقميًا. حفظه في SalPDF يعيد كتابة الملف ولن تبقى توقيعاته صالحة. هل تريد الحفظ على أي حال؟</value></data>
 </root>

@@ -518,4 +518,47 @@
   <data name="StatusAreaErased" xml:space="preserve"><value>Area dihapus.</value></data>
   <data name="StatusAreaPasted" xml:space="preserve"><value>Potongan ditempel.</value></data>
   <data name="StatusAreaMoved" xml:space="preserve"><value>Potongan dipindahkan.</value></data>
+  <data name="PanelSignatures" xml:space="preserve"><value>Tanda tangan</value></data>
+  <data name="SignaturesTip" xml:space="preserve"><value>Tampilkan tanda tangan digital dokumen ini dan apakah masih sah</value></data>
+  <data name="SignaturesNone" xml:space="preserve"><value>Dokumen ini tidak memiliki tanda tangan digital.</value></data>
+  <data name="SignatureBannerValid" xml:space="preserve"><value>Ditandatangani, dan semua tanda tangan sah.</value></data>
+  <data name="SignatureBannerWarning" xml:space="preserve"><value>Ditandatangani. Isi yang ditandatangani utuh, tetapi ada peringatan.</value></data>
+  <data name="SignatureBannerInvalid" xml:space="preserve"><value>Setidaknya satu tanda tangan tidak sah: dokumen mungkin telah diubah.</value></data>
+  <data name="SignatureBannerUnknown" xml:space="preserve"><value>Ditandatangani, tetapi ada tanda tangan yang tidak dapat diperiksa.</value></data>
+  <data name="SignatureBannerShow" xml:space="preserve"><value>Panel tanda tangan</value></data>
+  <data name="SignatureBannerHide" xml:space="preserve"><value>Sembunyikan pesan ini</value></data>
+  <data name="SignatureValid" xml:space="preserve"><value>Tanda tangan sah</value></data>
+  <data name="SignatureValidWarnings" xml:space="preserve"><value>Tanda tangan sah, dengan peringatan</value></data>
+  <data name="SignatureInvalid" xml:space="preserve"><value>Tanda tangan tidak sah</value></data>
+  <data name="SignatureUnknown" xml:space="preserve"><value>Tanda tangan tidak dapat diperiksa</value></data>
+  <data name="SignatureSignedBy" xml:space="preserve"><value>Ditandatangani oleh {0}</value></data>
+  <data name="SignatureSignedAt" xml:space="preserve"><value>Ditandatangani pada {0}</value></data>
+  <data name="SignatureField" xml:space="preserve"><value>Kolom: {0}</value></data>
+  <data name="SignatureReason" xml:space="preserve"><value>Alasan: {0}</value></data>
+  <data name="SignatureLocation" xml:space="preserve"><value>Lokasi: {0}</value></data>
+  <data name="SignatureContact" xml:space="preserve"><value>Kontak: {0}</value></data>
+  <data name="SignatureIsCertification" xml:space="preserve"><value>Tanda tangan sertifikasi: penulis mensertifikasi dokumen ini.</value></data>
+  <data name="SignatureIsTimestamp" xml:space="preserve"><value>Timestamp dokumen: membuktikan dokumen sudah ada dalam bentuk ini pada waktu itu.</value></data>
+  <data name="SignatureIntact" xml:space="preserve"><value>Isi yang ditandatangani utuh dan cocok dengan tanda tangannya.</value></data>
+  <data name="SignatureBroken" xml:space="preserve"><value>Isi yang ditandatangani telah diubah, atau tanda tangannya tidak cocok.</value></data>
+  <data name="SignatureUnsupported" xml:space="preserve"><value>Data tanda tangan tidak dapat diperiksa (format {0}).</value></data>
+  <data name="SignatureNotChanged" xml:space="preserve"><value>Dokumen tidak diubah sejak ditandatangani.</value></data>
+  <data name="SignatureChangedAfter" xml:space="preserve"><value>Dokumen diubah setelah ditandatangani; versi yang ditandatangani tetap utuh.</value></data>
+  <data name="SignatureTrusted" xml:space="preserve"><value>Identitas penanda tangan terverifikasi: sertifikatnya berantai ke sertifikat tepercaya di komputer ini.</value></data>
+  <data name="SignatureSelfSigned" xml:space="preserve"><value>Identitas penanda tangan tidak terverifikasi: sertifikatnya self-signed (diterbitkan oleh penanda tangan sendiri).</value></data>
+  <data name="SignatureUntrusted" xml:space="preserve"><value>Identitas penanda tangan tidak terverifikasi: sertifikatnya tidak berantai ke sertifikat tepercaya di komputer ini.</value></data>
+  <data name="SignatureExpired" xml:space="preserve"><value>Sertifikat penanda tangan tidak berlaku pada waktu penandatanganan.</value></data>
+  <data name="SignatureTimestamp" xml:space="preserve"><value>Timestamp: {0}, oleh {1}.</value></data>
+  <data name="SignatureTimestampInvalid" xml:space="preserve"><value>Timestamp tanda tangan tidak sah.</value></data>
+  <data name="SignatureWeak" xml:space="preserve"><value>Memakai {0}, algoritme yang lemah: tanda tangan ini kurang melindungi dari pemalsuan.</value></data>
+  <data name="SignatureOffline" xml:space="preserve"><value>Diperiksa secara offline: status pencabutan sertifikat tidak diperiksa.</value></data>
+  <data name="SignatureCertificate" xml:space="preserve"><value>Sertifikat</value></data>
+  <data name="CertIssuedTo" xml:space="preserve"><value>Diterbitkan untuk: {0}</value></data>
+  <data name="CertIssuedBy" xml:space="preserve"><value>Diterbitkan oleh: {0}</value></data>
+  <data name="CertValidity" xml:space="preserve"><value>Berlaku {0} sampai {1}</value></data>
+  <data name="CertSerial" xml:space="preserve"><value>Nomor seri: {0}</value></data>
+  <data name="CertFingerprint" xml:space="preserve"><value>Sidik jari SHA-256: {0}</value></data>
+  <data name="CertEmail" xml:space="preserve"><value>Email: {0}</value></data>
+  <data name="CertOrganization" xml:space="preserve"><value>Organisasi: {0}</value></data>
+  <data name="SignatureSaveConfirm" xml:space="preserve"><value>Dokumen ini bertanda tangan digital. Menyimpannya di SalPDF menulis ulang file, sehingga tanda tangannya tidak lagi sah. Tetap simpan?</value></data>
 </root>

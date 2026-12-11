@@ -520,4 +520,47 @@
   <data name="StatusAreaErased" xml:space="preserve"><value>क्षेत्र मिटाया गया।</value></data>
   <data name="StatusAreaPasted" xml:space="preserve"><value>टुकड़ा चिपकाया गया।</value></data>
   <data name="StatusAreaMoved" xml:space="preserve"><value>टुकड़ा खिसकाया गया।</value></data>
+  <data name="PanelSignatures" xml:space="preserve"><value>हस्ताक्षर</value></data>
+  <data name="SignaturesTip" xml:space="preserve"><value>इस दस्तावेज़ के डिजिटल हस्ताक्षर और उनकी वैधता दिखाएँ</value></data>
+  <data name="SignaturesNone" xml:space="preserve"><value>इस दस्तावेज़ में कोई डिजिटल हस्ताक्षर नहीं है।</value></data>
+  <data name="SignatureBannerValid" xml:space="preserve"><value>हस्ताक्षरित, और सभी हस्ताक्षर मान्य हैं।</value></data>
+  <data name="SignatureBannerWarning" xml:space="preserve"><value>हस्ताक्षरित। हस्ताक्षरित सामग्री अक्षुण्ण है, पर कुछ चेतावनियाँ हैं।</value></data>
+  <data name="SignatureBannerInvalid" xml:space="preserve"><value>कम से कम एक हस्ताक्षर अमान्य है: दस्तावेज़ में बदलाव किया गया हो सकता है।</value></data>
+  <data name="SignatureBannerUnknown" xml:space="preserve"><value>हस्ताक्षरित, पर एक हस्ताक्षर की जाँच नहीं हो सकी।</value></data>
+  <data name="SignatureBannerShow" xml:space="preserve"><value>हस्ताक्षर पैनल</value></data>
+  <data name="SignatureBannerHide" xml:space="preserve"><value>यह संदेश छिपाएँ</value></data>
+  <data name="SignatureValid" xml:space="preserve"><value>हस्ताक्षर मान्य है</value></data>
+  <data name="SignatureValidWarnings" xml:space="preserve"><value>हस्ताक्षर मान्य है, चेतावनियों के साथ</value></data>
+  <data name="SignatureInvalid" xml:space="preserve"><value>हस्ताक्षर अमान्य है</value></data>
+  <data name="SignatureUnknown" xml:space="preserve"><value>हस्ताक्षर की जाँच नहीं हो सकी</value></data>
+  <data name="SignatureSignedBy" xml:space="preserve"><value>{0} द्वारा हस्ताक्षरित</value></data>
+  <data name="SignatureSignedAt" xml:space="preserve"><value>हस्ताक्षर का समय: {0}</value></data>
+  <data name="SignatureField" xml:space="preserve"><value>फ़ील्ड: {0}</value></data>
+  <data name="SignatureReason" xml:space="preserve"><value>कारण: {0}</value></data>
+  <data name="SignatureLocation" xml:space="preserve"><value>स्थान: {0}</value></data>
+  <data name="SignatureContact" xml:space="preserve"><value>संपर्क: {0}</value></data>
+  <data name="SignatureIsCertification" xml:space="preserve"><value>प्रमाणन हस्ताक्षर: लेखक ने इस दस्तावेज़ को प्रमाणित किया है।</value></data>
+  <data name="SignatureIsTimestamp" xml:space="preserve"><value>दस्तावेज़ टाइमस्टैम्प: यह साबित करता है कि उस समय दस्तावेज़ इसी रूप में था।</value></data>
+  <data name="SignatureIntact" xml:space="preserve"><value>हस्ताक्षरित सामग्री अक्षुण्ण है और हस्ताक्षर से मेल खाती है।</value></data>
+  <data name="SignatureBroken" xml:space="preserve"><value>हस्ताक्षरित सामग्री बदली गई है, या हस्ताक्षर उससे मेल नहीं खाता।</value></data>
+  <data name="SignatureUnsupported" xml:space="preserve"><value>हस्ताक्षर डेटा की जाँच नहीं हो सकती (प्रारूप {0})।</value></data>
+  <data name="SignatureNotChanged" xml:space="preserve"><value>हस्ताक्षर के बाद से दस्तावेज़ नहीं बदला गया है।</value></data>
+  <data name="SignatureChangedAfter" xml:space="preserve"><value>हस्ताक्षर के बाद दस्तावेज़ बदला गया; हस्ताक्षरित संस्करण स्वयं अक्षुण्ण है।</value></data>
+  <data name="SignatureTrusted" xml:space="preserve"><value>हस्ताक्षरकर्ता की पहचान सत्यापित है: प्रमाणपत्र इस कंप्यूटर पर विश्वसनीय प्रमाणपत्र से जुड़ा है।</value></data>
+  <data name="SignatureSelfSigned" xml:space="preserve"><value>हस्ताक्षरकर्ता की पहचान सत्यापित नहीं है: प्रमाणपत्र स्व-हस्ताक्षरित है (हस्ताक्षरकर्ता द्वारा स्वयं जारी)।</value></data>
+  <data name="SignatureUntrusted" xml:space="preserve"><value>हस्ताक्षरकर्ता की पहचान सत्यापित नहीं है: प्रमाणपत्र इस कंप्यूटर पर किसी विश्वसनीय प्रमाणपत्र से नहीं जुड़ा है।</value></data>
+  <data name="SignatureExpired" xml:space="preserve"><value>हस्ताक्षर के समय हस्ताक्षरकर्ता का प्रमाणपत्र मान्य नहीं था।</value></data>
+  <data name="SignatureTimestamp" xml:space="preserve"><value>टाइमस्टैम्प: {0}, {1} द्वारा।</value></data>
+  <data name="SignatureTimestampInvalid" xml:space="preserve"><value>हस्ताक्षर का टाइमस्टैम्प अमान्य है।</value></data>
+  <data name="SignatureWeak" xml:space="preserve"><value>{0} का उपयोग करता है, जो एक कमज़ोर एल्गोरिद्म है: यह हस्ताक्षर जालसाज़ी से कम सुरक्षा देता है।</value></data>
+  <data name="SignatureOffline" xml:space="preserve"><value>ऑफ़लाइन जाँचा गया: प्रमाणपत्र के निरस्तीकरण की जाँच नहीं की गई।</value></data>
+  <data name="SignatureCertificate" xml:space="preserve"><value>प्रमाणपत्र</value></data>
+  <data name="CertIssuedTo" xml:space="preserve"><value>जारी किया गया: {0}</value></data>
+  <data name="CertIssuedBy" xml:space="preserve"><value>जारीकर्ता: {0}</value></data>
+  <data name="CertValidity" xml:space="preserve"><value>{0} से {1} तक मान्य</value></data>
+  <data name="CertSerial" xml:space="preserve"><value>क्रमांक: {0}</value></data>
+  <data name="CertFingerprint" xml:space="preserve"><value>SHA-256 फ़िंगरप्रिंट: {0}</value></data>
+  <data name="CertEmail" xml:space="preserve"><value>ईमेल: {0}</value></data>
+  <data name="CertOrganization" xml:space="preserve"><value>संगठन: {0}</value></data>
+  <data name="SignatureSaveConfirm" xml:space="preserve"><value>यह दस्तावेज़ डिजिटल रूप से हस्ताक्षरित है। SalPDF में सहेजने से फ़ाइल दोबारा लिखी जाती है और इसके हस्ताक्षर मान्य नहीं रहेंगे। फिर भी सहेजें?</value></data>
 </root>
