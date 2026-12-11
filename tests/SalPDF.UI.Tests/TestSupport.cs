@@ -178,6 +178,10 @@ internal sealed class FakeEngine(int pages) : IPdfEngine
     public PdfPermissions Restricted { get; init; } = PdfPermissions.All;
 
     public string? PermissionsPassword { get; init; }
+
+    /// <summary>How long reading a page's text takes (a slow machine).</summary>
+    public TimeSpan TextDelay { get; init; }
+
     public string Name => "fake";
     public string Version => "1";
     public PdfEngineCapabilities Capabilities => PdfEngineCapabilities.Render | PdfEngineCapabilities.StructuredText;
@@ -186,7 +190,11 @@ internal sealed class FakeEngine(int pages) : IPdfEngine
 
     public IPdfDocument Open(string path, string? password = null) =>
         Password is null || Password == password || (PermissionsPassword is not null && PermissionsPassword == password)
-            ? new FakeDocument(pages) { Permissions = PermissionsPassword is not null && password == PermissionsPassword ? PdfPermissions.All : Restricted }
+            ? new FakeDocument(pages)
+            {
+                Permissions = PermissionsPassword is not null && password == PermissionsPassword ? PdfPermissions.All : Restricted,
+                TextDelay = TextDelay,
+            }
             : throw new PdfPasswordException();
 }
 
@@ -199,6 +207,7 @@ internal sealed class FakeDocument(int pages) : IPdfDocument
     public int PageCount => pages;
     public bool IsEncrypted => false;
     public PdfPermissions Permissions { get; init; } = PdfPermissions.All;
+    public TimeSpan TextDelay { get; init; }
     public void Dispose() { }
     public PdfSize GetPageSize(int pageIndex) => new(595, 842);
     public int GetPageRotation(int pageIndex) => 0;
@@ -225,6 +234,7 @@ internal sealed class FakeDocument(int pages) : IPdfDocument
 
     public StructuredTextPage ExtractText(int pageIndex)
     {
+        if (TextDelay > TimeSpan.Zero) Thread.Sleep(TextDelay);
         var text = TextOf(pageIndex);
         var chars = text.Select((c, i) => new TextChar(c.ToString(), new PdfRect(72 + i * 6, 100, 6, 10), "Helvetica", 10, TextStyle.None, PdfColor.Black)).ToList();
         var bounds = new PdfRect(72, 100, chars.Count * 6, 10);

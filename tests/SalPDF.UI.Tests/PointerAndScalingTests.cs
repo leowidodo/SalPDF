@@ -89,6 +89,25 @@ public sealed class PointerAndScalingTests
         await viewModel.DisposeAsync();
     }
 
+    /// <summary>A drag that ends before the page's text is read (a slow machine) still selects what it went over.</summary>
+    [AvaloniaFact]
+    public async Task SelectTool_ADragBeforeTheTextIsRead_StillSelects()
+    {
+        using var temp = new TempFolder();
+        var (window, viewModel) = Show(() => new FakeEngine(1) { TextDelay = TimeSpan.FromMilliseconds(400) });
+        await viewModel.OpenPathAsync(temp.File("a.pdf"));
+        var document = viewModel.SelectedDocument!;
+        await WaitUntilAsync(() => document.Pages[0].Image is not null, "the page");
+        document.IsSelectTool = true;
+        Assert.Null(document.Pages[0].Text);
+
+        window.MouseDown(PagePoint(window, document, 73, 105), MouseButton.Left);
+        window.MouseMove(PagePoint(window, document, 100, 105), RawInputModifiers.LeftMouseButton);
+        window.MouseMove(PagePoint(window, document, 127, 106), RawInputModifiers.LeftMouseButton);
+        window.MouseUp(PagePoint(window, document, 127, 106), MouseButton.Left);
+        await WaitUntilAsync(() => document.SelectedText == "Page 1 hel", $"the dragged text (now '{document.SelectedText}')");
+    }
+
     /// <summary>Dragging over text selects it; the context menu's Copy text and Ctrl+C put it on the clipboard.</summary>
     [AvaloniaFact]
     public async Task SelectTool_DragSelectsAndCopies()

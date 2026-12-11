@@ -87,6 +87,9 @@ public sealed class IconLabel : StackPanel
         _label.MaxWidth = double.IsInfinity(LabelMaxWidth) || string.IsNullOrEmpty(Text)
             ? double.PositiveInfinity
             : Math.Max(LabelMaxWidth, LongestWord(Text));
+        // Two lines take the same height whatever font draws them: on macOS, Japanese falls back to a font with much
+        // taller lines, and two of them no longer fitted the ribbon.
+        _label.LineHeight = double.IsInfinity(LabelMaxWidth) ? double.NaN : Math.Ceiling(_label.FontSize * 1.25);
         return base.MeasureOverride(availableSize);
     }
 

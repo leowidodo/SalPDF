@@ -67,6 +67,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     private readonly IPdfEngine _engine;
     private IPdfDocument? _measurer; // created on first watermark preview
     private (PageViewModel Page, int Anchor, int Focus)? _selection;
+    private (PageViewModel Page, Point? Focus)? _selectionStart; // mouse down while the page's text is still read
     private List<(PageViewModel Page, TextRange Hit)> _hits = [];
     private int _hitIndex = -1;
     private CancellationTokenSource? _search;
@@ -547,13 +548,22 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     /// </summary>
     public async Task BeginSelectionAsync(PageViewModel page, Point dip)
     {
+        // The page's text may still be read while the mouse already moves: the drag is kept and applied once it is.
+        _selectionStart = (page, null);
         var text = await TextOfAsync(page);
+        var pending = _selectionStart is { } start && start.Page == page ? start.Focus : null;
+        _selectionStart = null;
         if (text is null) return;
         ClearSelection();
         var (x, y) = (dip.X / page.PointsToDip, dip.Y / page.PointsToDip);
         var index = text.HitTest(x, y);
         if (index < 0) return;
         _selection = (page, index, index);
+        if (pending is { } focus)
+        {
+            ExtendSelection(page, focus);
+            return;
+        }
         if (!text.IsOnText(x, y)) return;
         var word = text.Word(index);
         if (word.End >= word.Start) SetSelection(page, word);
@@ -561,6 +571,11 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
 
     public void ExtendSelection(PageViewModel page, Point dip)
     {
+        if (_selectionStart is { } start && start.Page == page)
+        {
+            _selectionStart = start with { Focus = dip };
+            return;
+        }
         if (_selection is not { } s || s.Page != page || page.Text is not { } text) return;
         var focus = text.HitTest(dip.X / page.PointsToDip, dip.Y / page.PointsToDip);
         if (focus < 0) return;
