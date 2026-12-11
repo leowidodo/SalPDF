@@ -100,11 +100,21 @@ jobs:
         with:
           path: native/build/${{ matrix.rid }}
           key: salpdf-mupdf-${{ matrix.rid }}-${{ env.MUPDF_TAG }}-${{ hashFiles('native/shim/**', 'native/patches/**', 'native/build-mupdf.sh', 'native/build-mupdf-windows.ps1') }}
+      # A cached engine is used only when its files match SHA256SUMS and it loads here; otherwise it is built again and
+      # the reason is left as a warning annotation (a tag once got a cache from main that did not load on linux-x64).
+      - id: native-check
+        name: Check the cached engine
+        if: steps.native-cache.outputs.cache-hit == 'true'
+        run: |
+          python native/check-native.py "native/build/${{ matrix.rid }}" || {
+            rm -rf "native/build/${{ matrix.rid }}"
+            echo "rebuild=true" >> "$GITHUB_OUTPUT"
+          }
       - name: Build native engine (Linux, macOS)
-        if: steps.native-cache.outputs.cache-hit != 'true' && runner.os != 'Windows'
+        if: (steps.native-cache.outputs.cache-hit != 'true' || steps.native-check.outputs.rebuild == 'true') && runner.os != 'Windows'
         run: SALPDF_BUILD_ROOT="$RUNNER_TEMP/mupdf" bash native/ci-run-logged.sh "${{ matrix.rid }} native build" bash native/build-mupdf.sh
       - name: Build native engine (Windows)
-        if: steps.native-cache.outputs.cache-hit != 'true' && runner.os == 'Windows'
+        if: (steps.native-cache.outputs.cache-hit != 'true' || steps.native-check.outputs.rebuild == 'true') && runner.os == 'Windows'
         run: SALPDF_BUILD_ROOT="$RUNNER_TEMP/mupdf" bash native/ci-run-logged.sh "${{ matrix.rid }} native build" pwsh -NoProfile -File native/build-mupdf-windows.ps1 -Arch ${{ matrix.arch }}
 
       - name: OCR language files
