@@ -1,0 +1,211 @@
+{
+  "product": "SalPDF",
+  "schemaVersion": 2,
+  "releases": [
+    {
+      "version": "0.29.1",
+      "date": "2026-12-11",
+      "summary": {
+        "en": "See who signed a PDF and whether the signature is still valid, cleaner Word output from scanned pages, and menus that fit in every language.",
+        "id": "Lihat siapa yang menandatangani PDF dan apakah tanda tangannya masih sah, hasil Word yang lebih rapi dari halaman scan, dan menu yang muat di semua bahasa."
+      },
+      "changes": [
+        {
+          "type": "added",
+          "items": [
+            {
+              "en": "Digital signatures: a signed PDF shows a bar above its pages (green when every signature is valid, amber with warnings, red when one is invalid), and the Signatures panel (Protect > Signatures, Ctrl+Shift+G) lists the signer, time, reason, whether the document changed after signing, certificate trust and details. Checked offline; certificate revocation is not checked.",
+              "id": "Tanda tangan digital: PDF bertanda tangan menampilkan bilah di atas halaman (hijau jika semua tanda tangan sah, kuning jika ada peringatan, merah jika ada yang tidak sah), dan panel Tanda tangan (Protect > Signatures, Ctrl+Shift+G) menampilkan penanda tangan, waktu, alasan, apakah dokumen diubah setelah ditandatangani, serta kepercayaan dan detail sertifikat. Diperiksa secara offline; status pencabutan sertifikat tidak dicek."
+            },
+            {
+              "en": "Saving over a signed PDF now asks first, because saving rewrites the file and its signatures stop being valid.",
+              "id": "Menyimpan di atas PDF bertanda tangan kini meminta konfirmasi dulu, karena penyimpanan menulis ulang file sehingga tanda tangannya tidak lagi sah."
+            }
+          ]
+        },
+        {
+          "type": "improved",
+          "items": [
+            {
+              "en": "PDF to Word (exact layout) on scanned pages: lines are no longer split into pieces, and bullets, icons and signatures stay in place.",
+              "id": "PDF ke Word (tata letak persis) untuk halaman scan: baris tidak lagi terpecah, dan bullet, ikon, serta tanda tangan tetap di tempatnya."
+            },
+            {
+              "en": "Ribbon labels show in full in every language, and Help moved to the far right.",
+              "id": "Label ribbon tampil utuh di semua bahasa, dan Help dipindah ke paling kanan."
+            }
+          ]
+        },
+        {
+          "type": "fixed",
+          "items": [
+            {
+              "en": "Selecting text by dragging right after opening a page no longer misses the selection.",
+              "id": "Memilih teks dengan menyeret tepat setelah halaman dibuka tidak lagi gagal."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.29.0",
+      "date": "2026-12-09",
+      "summary": {
+        "en": "Rebuilt from the ground up as open-source software for Windows, macOS, and Linux, with an AI assistant, a select area tool, menus in nine languages, PDF compression, scan enhancement, and more editable Word and Excel conversion.",
+        "id": "Dibangun ulang dari awal sebagai perangkat lunak open source untuk Windows, macOS, dan Linux, dengan asisten AI, alat pilih area, menu dalam sembilan bahasa, kompres PDF, peningkatan hasil scan, serta konversi Word dan Excel yang lebih mudah diedit."
+      },
+      "changes": [
+        {
+          "type": "added",
+          "items": [
+            {
+              "en": "Available for Windows, macOS, and Linux, on both x64 and ARM64. Windows has an installer and a portable ZIP, macOS has an installer package and a portable ZIP, and Linux runs as an AppImage. Installed copies update themselves through Check for updates.",
+              "id": "Tersedia untuk Windows, macOS, dan Linux, baik x64 maupun ARM64. Windows memiliki installer dan ZIP portable, macOS memiliki paket installer dan ZIP portable, dan Linux berjalan sebagai AppImage. Aplikasi yang sudah terpasang memperbarui diri lewat Periksa pembaruan."
+            },
+            {
+              "en": "Select area tool (Ctrl+Shift+M), like a photo editor: copy, cut, erase with the surrounding colour, paste, or move any part of a page, resize it from a corner, and apply it as one undo step.",
+              "id": "Alat Pilih area (Ctrl+Shift+M) seperti editor foto: salin, potong, hapus dengan warna sekitarnya, tempel, atau pindahkan bagian mana pun dari halaman, ubah ukurannya lewat sudut, lalu terapkan sebagai satu langkah undo."
+            },
+            {
+              "en": "Menus in nine languages: English, Indonesian, Chinese, Japanese, Spanish, Russian, Arabic, Hindi, and Thai. Choose one from the flag picker at the top right; the window switches at once and keeps your open documents.",
+              "id": "Menu dalam sembilan bahasa: Inggris, Indonesia, Mandarin, Jepang, Spanyol, Rusia, Arab, Hindi, dan Thai. Pilih lewat pemilih bendera di kanan atas; jendela langsung berganti tanpa menutup dokumen yang sedang terbuka."
+            },
+            {
+              "en": "AI assistant inside the document. Ask questions and get formatted answers with page numbers, using your own API key for OpenAI, Anthropic, Google Gemini, or a local OpenAI-compatible server. Document text is sent only after you approve that provider.",
+              "id": "Asisten AI di dalam dokumen. Ajukan pertanyaan dan dapatkan jawaban terformat beserta nomor halamannya, memakai API key Anda sendiri untuk OpenAI, Anthropic, Google Gemini, atau server lokal yang kompatibel OpenAI. Teks dokumen baru dikirim setelah Anda menyetujui penyedia tersebut."
+            },
+            {
+              "en": "Compress PDF with Lossless, High quality, Balanced, Smallest, or Custom presets. Images are replaced only when the result is smaller, and document passwords are kept.",
+              "id": "Kompres PDF dengan pilihan Tanpa kehilangan, Kualitas tinggi, Seimbang, Terkecil, atau Kustom. Gambar hanya diganti jika hasilnya lebih kecil, dan kata sandi dokumen tetap dipertahankan."
+            },
+            {
+              "en": "Enhance scans: straighten pages, clean the background and noise, remove specks, sharpen, and adjust contrast in black-and-white, grayscale, or color mode, with a before-and-after preview.",
+              "id": "Tingkatkan hasil scan: luruskan halaman, bersihkan latar dan noise, hilangkan bintik, pertajam, dan atur kontras dalam mode hitam-putih, abu-abu, atau warna, dengan pratinjau sebelum dan sesudah."
+            },
+            {
+              "en": "Extract text for AI and automation as JSON, Markdown, or plain text, per page with positions and label-value pairs. Also available from the command line with SalPDF.exe extract-text.",
+              "id": "Ekstrak teks untuk AI dan automasi dalam format JSON, Markdown, atau teks biasa, per halaman lengkap dengan posisi dan pasangan label-nilai. Juga tersedia lewat baris perintah SalPDF.exe extract-text."
+            },
+            {
+              "en": "Copy and print protection: prevent copying text and/or printing, lifted with a permissions password and combinable with an open password.",
+              "id": "Proteksi salin dan cetak: larang penyalinan teks dan/atau pencetakan, dibuka dengan kata sandi izin dan dapat digabung dengan kata sandi buka."
+            },
+            {
+              "en": "New Windows setup wizard: install only for yourself or for all users, choose the folder, remove SalPDF 0.28 automatically, and see which programs block the installation.",
+              "id": "Wizard instalasi Windows baru: pasang hanya untuk Anda atau untuk semua pengguna, pilih folder, hapus SalPDF 0.28 secara otomatis, dan lihat program yang menghalangi instalasi."
+            }
+          ]
+        },
+        {
+          "type": "improved",
+          "items": [
+            {
+              "en": "PDF to Word in Flowing paragraphs mode: text follows the reading order, with headings, columns, and editable tables. The exact-layout mode is still available.",
+              "id": "PDF ke Word dengan mode Paragraf mengalir: teks mengikuti urutan baca, lengkap dengan judul, kolom, dan tabel yang dapat diedit. Mode tata letak persis tetap tersedia."
+            },
+            {
+              "en": "PDF to Excel in Table mode: one value per cell and numbers stored as numbers, with table borders and fill colors kept.",
+              "id": "PDF ke Excel dengan mode Tabel: satu nilai per sel dan angka tersimpan sebagai angka, dengan garis dan warna tabel tetap terjaga."
+            },
+            {
+              "en": "Rebuilt on .NET 10, Avalonia, and the MuPDF engine, and released as open source under AGPL-3.0. Startup is faster, and every icon shows its keyboard shortcut.",
+              "id": "Dibangun ulang dengan .NET 10, Avalonia, dan engine MuPDF, serta dirilis sebagai open source dengan lisensi AGPL-3.0. Aplikasi terbuka lebih cepat, dan setiap ikon menampilkan pintasan keyboard-nya."
+            },
+            {
+              "en": "Presentation mode adds a laser pointer and lets you drag zoomed pages. PDF files can be dropped anywhere in the window.",
+              "id": "Mode presentasi kini memiliki penunjuk laser dan halaman yang di-zoom dapat digeser. File PDF dapat dilepas di mana saja di dalam jendela."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.28.0",
+      "date": "2026-11-21",
+      "summary": {
+        "en": "PDF text editing, local OCR, PDF creation, and improved Word and Excel conversion.",
+        "id": "Penyuntingan teks PDF, OCR lokal, pembuatan PDF, serta perbaikan konversi Word dan Excel."
+      },
+      "changes": [
+        {
+          "type": "added",
+          "items": [
+            {
+              "en": "Created PDFs from Word, PowerPoint, and Excel through the Microsoft Office desktop applications, as well as from one or more images.",
+              "id": "Membuat PDF dari Word, PowerPoint, dan Excel melalui aplikasi Microsoft Office desktop, serta dari satu atau beberapa gambar."
+            },
+            {
+              "en": "Selected PDF text when a document is open and copied it using Ctrl+C or the Copy Text menu.",
+              "id": "Memilih teks PDF saat dokumen dibuka dan menyalinnya melalui Ctrl+C atau menu Copy Text."
+            },
+            {
+              "en": "Recognized text locally with OCR when editing a word or line on supported scanned pages.",
+              "id": "Mengenali teks secara lokal dengan OCR saat menyunting kata atau baris pada halaman pindai yang didukung."
+            }
+          ]
+        },
+        {
+          "type": "fixed",
+          "items": [
+            {
+              "en": "Edited PDF text directly in its original position, including supported horizontal Type 3 font text. Clicking a page after Finish no longer fails on an empty selection.",
+              "id": "Mengedit teks PDF langsung di posisi aslinya, termasuk teks horizontal dengan font Type 3 yang didukung. Klik halaman setelah Finish dapat dilakukan tanpa galat pada seleksi kosong."
+            },
+            {
+              "en": "Removed duplicate name and total shadows in invoice-to-Word conversion. Columns detected from per-cell lines now become editable Word tables with right-aligned amounts.",
+              "id": "Menghilangkan bayangan nama dan total pada konversi invoice ke Word. Kolom yang dikenali dari garis per sel menjadi tabel Word yang dapat diedit, dengan nominal rata kanan."
+            },
+            {
+              "en": "Displayed Word, PowerPoint, Excel, and image icons fully on the Convert tab.",
+              "id": "Menampilkan ikon Word, PowerPoint, Excel, dan gambar secara utuh pada tab Convert."
+            }
+          ]
+        },
+        {
+          "type": "improved",
+          "items": [
+            {
+              "en": "Changed the font family, size, bold, and italic styling for supported PDF text.",
+              "id": "Mengubah jenis dan ukuran font, tebal, serta miring pada teks PDF yang didukung."
+            },
+            {
+              "en": "Opened multiple PDFs from Explorer in tabs within one window and activated an existing tab for the same file. Opening also reduces PDF structure reads.",
+              "id": "Membuka beberapa PDF dari Explorer dalam tab satu jendela dan mengaktifkan tab yang sudah terbuka untuk berkas yang sama. Proses pembukaan juga mengurangi pembacaan struktur PDF."
+            },
+            {
+              "en": "Preserved A4 or Letter sizing, image positions, and print areas when converting Excel one sheet per page.",
+              "id": "Mempertahankan ukuran A4 atau Letter, posisi gambar, dan area cetak pada konversi Excel satu lembar per halaman."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.2.7",
+      "date": "2026-10-02",
+      "summary": {
+        "en": "Improved Office conversion accuracy and release package consistency.",
+        "id": "Peningkatan akurasi konversi Office dan konsistensi paket rilis."
+      },
+      "changes": [
+        {
+          "type": "improved",
+          "items": [
+            {
+              "en": "Improved PDF-to-Word and PowerPoint conversion accuracy for documents containing tables, images, graphic elements, and complex layouts.",
+              "id": "Meningkatkan akurasi konversi PDF ke Word dan PowerPoint untuk dokumen dengan tabel, gambar, elemen grafis, dan tata letak kompleks."
+            },
+            {
+              "en": "Made text placement, colors, font sizes, and converted backgrounds more closely match the source document.",
+              "id": "Membuat penempatan teks, warna, ukuran huruf, serta latar belakang hasil konversi lebih mendekati dokumen sumber."
+            },
+            {
+              "en": "Aligned portable package and installer generation with the application version.",
+              "id": "Menyelaraskan proses pembuatan paket portable dan installer dengan versi aplikasi."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

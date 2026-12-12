@@ -34,7 +34,13 @@ Setiap build **langsung dipublikasikan** sebagai GitHub Release agar aplikasi ya
    instalasi, Settings › Apps, dan nama Release di GitHub. Jika versi yang tersedia terbaca sama dengan versi terpasang,
    pesan update tidak menyebut nomor ("Versi baru SalPDF tersedia"). Nomor lengkap tetap dipakai di tag, laporan error,
    log, field `generator` pada JSON hasil ekstrak teks, dan baris kecil "Build …" di jendela Tentang (hanya pada build uji).
-5. Setelah rilis resmi `X.Y.Z`, langsung naikkan `<Version>`. Jika tidak, build uji berikutnya (`X.Y.Z-ci.N`) lebih rendah
+5. **Catatan rilis:** sebelum membuat tag, tambahkan entri versi itu di atas `packaging/changelog.json` (ringkasan dan
+   daftar perubahan `added`/`improved`/`fixed`, masing-masing dalam bahasa Inggris dan Indonesia). Workflow melampirkan file
+   itu ke rilis dan memakai teks Inggrisnya sebagai catatan di halaman Release (`packaging/release-notes.py`). Website
+   (ProfileWebLeo) membaca rilis resmi terbaru dan `changelog.json` ini langsung dari GitHub, jadi versi, link unduhan,
+   dan catatan perubahan di website ikut berganti tanpa langkah manual. Versi tanpa entri tetap terbit, tanpa catatan
+   (dengan peringatan di workflow).
+6. Setelah rilis resmi `X.Y.Z`, langsung naikkan `<Version>`. Jika tidak, build uji berikutnya (`X.Y.Z-ci.N`) lebih rendah
    daripada `X.Y.Z` dalam semver, sehingga tidak ditawarkan ke instalasi yang sudah memakai `X.Y.Z`.
 
 ## Belum ada (menyusul)

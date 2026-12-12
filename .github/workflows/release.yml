@@ -283,7 +283,18 @@ jobs:
               if [ -f "$wizard" ]; then gh release upload "$tag" "$wizard" --clobber --repo "$GITHUB_REPOSITORY"; fi
             done
           done
-          gh release edit "$tag" --draft=false --title "SalPDF $shown" --repo "$GITHUB_REPOSITORY"
+          # A release (a tag) carries packaging/changelog.json: the website reads its notes from there, and the
+          # release page shows them in English. A version missing from it is published without notes, with a warning.
+          notes=()
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            gh release upload "$tag" packaging/changelog.json --clobber --repo "$GITHUB_REPOSITORY"
+            if python3 packaging/release-notes.py packaging/changelog.json "$version" > "$RUNNER_TEMP/notes.md"; then
+              notes=(--notes-file "$RUNNER_TEMP/notes.md")
+            else
+              echo "::warning title=no release notes::packaging/changelog.json has no entry for $version"
+            fi
+          fi
+          gh release edit "$tag" --draft=false --title "SalPDF $shown" "${notes[@]}" --repo "$GITHUB_REPOSITORY"
           echo "::notice title=published::$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$tag"
       - name: Keep the 10 newest test builds
         if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
