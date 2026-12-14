@@ -563,4 +563,21 @@
   <data name="CertEmail" xml:space="preserve"><value>البريد الإلكتروني: {0}</value></data>
   <data name="CertOrganization" xml:space="preserve"><value>المؤسسة: {0}</value></data>
   <data name="SignatureSaveConfirm" xml:space="preserve"><value>هذا المستند موقّع رقميًا. حفظه في SalPDF يعيد كتابة الملف ولن تبقى توقيعاته صالحة. هل تريد الحفظ على أي حال؟</value></data>
+  <data name="ReadableFiles" xml:space="preserve"><value>مستندات PDF وكتب إلكترونية</value></data>
+  <data name="EpubFiles" xml:space="preserve"><value>كتب إلكترونية (EPUB)</value></data>
+  <data name="EpubDrm" xml:space="preserve"><value>«{0}» مقفل بإدارة الحقوق الرقمية (DRM)، وهي حماية النسخ لمتجر الكتب الإلكترونية. لا يستطيع SalPDF عرض نصه: افتحه في تطبيق القراءة الخاص بالمتجر الذي حصلت عليه منه.</value></data>
+  <data name="StatusBookOpened" xml:space="preserve"><value>{0} صفحة. هذا الكتاب الإلكتروني مفتوح للقراءة؛ احفظه بصيغة PDF لتعديل صفحاته.</value></data>
+  <data name="StatusLayingOut" xml:space="preserve"><value>جارٍ تنسيق صفحات الكتاب…</value></data>
+  <data name="TextSizeLabel" xml:space="preserve"><value>{0:0.#} pt</value></data>
+  <data name="SmallerText" xml:space="preserve"><value>نص أصغر</value></data>
+  <data name="LargerText" xml:space="preserve"><value>نص أكبر</value></data>
+  <data name="TextSizeTip" xml:space="preserve"><value>حجم نص الكتاب: يُعاد تنسيق الصفحات مع البقاء في الموضع نفسه</value></data>
+  <data name="ReaderTheme" xml:space="preserve"><value>السمة</value></data>
+  <data name="ReaderThemeTip" xml:space="preserve"><value>ألوان صفحات الكتاب</value></data>
+  <data name="ThemeLight" xml:space="preserve"><value>فاتح</value></data>
+  <data name="ThemeSepia" xml:space="preserve"><value>سيبيا</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>داكن</value></data>
+  <data name="PanelContents" xml:space="preserve"><value>المحتويات</value></data>
+  <data name="ContentsTip" xml:space="preserve"><value>جدول محتويات هذا المستند</value></data>
+  <data name="ContentsNone" xml:space="preserve"><value>لا يحتوي هذا المستند على جدول محتويات.</value></data>
 </root>

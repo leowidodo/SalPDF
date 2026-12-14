@@ -563,4 +563,21 @@ Compruebe la conexión a internet e inténtelo de nuevo.</value></data>
   <data name="CertEmail" xml:space="preserve"><value>Correo: {0}</value></data>
   <data name="CertOrganization" xml:space="preserve"><value>Organización: {0}</value></data>
   <data name="SignatureSaveConfirm" xml:space="preserve"><value>Este documento tiene firma digital. Guardarlo en SalPDF reescribe el archivo y sus firmas dejarán de ser válidas. ¿Guardar de todos modos?</value></data>
+  <data name="ReadableFiles" xml:space="preserve"><value>Documentos PDF y libros electrónicos</value></data>
+  <data name="EpubFiles" xml:space="preserve"><value>Libros electrónicos (EPUB)</value></data>
+  <data name="EpubDrm" xml:space="preserve"><value>“{0}” está bloqueado con DRM (la protección anticopia de una tienda de libros electrónicos). SalPDF no puede mostrar su texto: ábralo en la aplicación de lectura de la tienda donde lo obtuvo.</value></data>
+  <data name="StatusBookOpened" xml:space="preserve"><value>{0} páginas. Este libro electrónico está abierto para lectura; guárdelo como PDF para editar sus páginas.</value></data>
+  <data name="StatusLayingOut" xml:space="preserve"><value>Maquetando el libro…</value></data>
+  <data name="TextSizeLabel" xml:space="preserve"><value>{0:0.#} pt</value></data>
+  <data name="SmallerText" xml:space="preserve"><value>Texto más pequeño</value></data>
+  <data name="LargerText" xml:space="preserve"><value>Texto más grande</value></data>
+  <data name="TextSizeTip" xml:space="preserve"><value>Tamaño del texto del libro: las páginas se vuelven a maquetar en el mismo lugar</value></data>
+  <data name="ReaderTheme" xml:space="preserve"><value>Tema</value></data>
+  <data name="ReaderThemeTip" xml:space="preserve"><value>Colores de las páginas del libro</value></data>
+  <data name="ThemeLight" xml:space="preserve"><value>Claro</value></data>
+  <data name="ThemeSepia" xml:space="preserve"><value>Sepia</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>Oscuro</value></data>
+  <data name="PanelContents" xml:space="preserve"><value>Contenido</value></data>
+  <data name="ContentsTip" xml:space="preserve"><value>Índice de este documento</value></data>
+  <data name="ContentsNone" xml:space="preserve"><value>Este documento no tiene índice.</value></data>
 </root>

@@ -17,6 +17,12 @@ public enum FileKind
     Json,
     Markdown,
     Text,
+
+    /// <summary>E-books (EPUB).</summary>
+    Epub,
+
+    /// <summary>Everything SalPDF opens in a tab: PDF documents and e-books.</summary>
+    Readable,
 }
 
 public enum SaveChoice

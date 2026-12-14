@@ -18,11 +18,12 @@ public sealed record PdfRestriction(PdfPermissions Allowed, string? PermissionsP
 
 public sealed class PdfSource
 {
-    public PdfSource(string path, string? password = null)
+    public PdfSource(string path, string? password = null, ReflowLayout? layout = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         Path = System.IO.Path.GetFullPath(path);
         Password = string.IsNullOrEmpty(password) ? null : password;
+        Layout = layout;
     }
 
     public string Path { get; }
@@ -30,7 +31,24 @@ public sealed class PdfSource
     /// <summary>Password used to open the source, or <c>null</c>. Never shown by <see cref="ToString"/>.</summary>
     public string? Password { get; }
 
+    /// <summary>
+    /// How a reflowable source (EPUB) is laid out into pages, or null for the engine's own layout. Every opening of the
+    /// source uses it, so its page numbers mean the same pages everywhere (viewer, save, conversion).
+    /// </summary>
+    public ReflowLayout? Layout { get; }
+
     public override string ToString() => Path;
+}
+
+/// <summary>Opening a <see cref="PdfSource"/> with its password and layout.</summary>
+public static class PdfSourceExtensions
+{
+    public static IPdfDocument Open(this IPdfEngine engine, PdfSource source)
+    {
+        ArgumentNullException.ThrowIfNull(engine);
+        ArgumentNullException.ThrowIfNull(source);
+        return engine.Open(source.Path, source.Password, source.Layout);
+    }
 }
 
 /// <summary>

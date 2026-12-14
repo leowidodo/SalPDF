@@ -563,4 +563,21 @@
   <data name="CertEmail" xml:space="preserve"><value>メール: {0}</value></data>
   <data name="CertOrganization" xml:space="preserve"><value>組織: {0}</value></data>
   <data name="SignatureSaveConfirm" xml:space="preserve"><value>この文書にはデジタル署名があります。SalPDF で保存するとファイルが書き換えられ、署名は無効になります。保存しますか？</value></data>
+  <data name="ReadableFiles" xml:space="preserve"><value>PDF ドキュメントと電子書籍</value></data>
+  <data name="EpubFiles" xml:space="preserve"><value>電子書籍 (EPUB)</value></data>
+  <data name="EpubDrm" xml:space="preserve"><value>「{0}」は DRM（電子書籍ストアのコピー保護）でロックされています。SalPDF では内容を表示できません。入手したストアの閲覧アプリで開いてください。</value></data>
+  <data name="StatusBookOpened" xml:space="preserve"><value>{0} ページ。この電子書籍は閲覧用に開かれています。ページを編集するには PDF として保存してください。</value></data>
+  <data name="StatusLayingOut" xml:space="preserve"><value>ページを組み直しています…</value></data>
+  <data name="TextSizeLabel" xml:space="preserve"><value>{0:0.#} pt</value></data>
+  <data name="SmallerText" xml:space="preserve"><value>文字を小さく</value></data>
+  <data name="LargerText" xml:space="preserve"><value>文字を大きく</value></data>
+  <data name="TextSizeTip" xml:space="preserve"><value>書籍の文字サイズ：同じ位置のままページを組み直します</value></data>
+  <data name="ReaderTheme" xml:space="preserve"><value>テーマ</value></data>
+  <data name="ReaderThemeTip" xml:space="preserve"><value>ページの色</value></data>
+  <data name="ThemeLight" xml:space="preserve"><value>ライト</value></data>
+  <data name="ThemeSepia" xml:space="preserve"><value>セピア</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>ダーク</value></data>
+  <data name="PanelContents" xml:space="preserve"><value>目次</value></data>
+  <data name="ContentsTip" xml:space="preserve"><value>この文書の目次</value></data>
+  <data name="ContentsNone" xml:space="preserve"><value>この文書には目次がありません。</value></data>
 </root>

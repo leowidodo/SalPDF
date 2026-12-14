@@ -203,6 +203,10 @@
     <KeyBinding Gesture="Ctrl+Shift+D5" Command="{Binding SelectedDocument.ExtractTextCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+P" Command="{Binding SelectedDocument.PasswordSecurityCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+G" Command="{Binding SelectedDocument.ShowSignaturesCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Shift+O" Command="{Binding SelectedDocument.ShowContentsCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+OemCloseBrackets" Command="{Binding SelectedDocument.LargerTextCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+OemOpenBrackets" Command="{Binding SelectedDocument.SmallerTextCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Shift+Y" Command="{Binding SelectedDocument.NextReaderThemeCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+U" Command="{Binding SelectedDocument.RemovePasswordCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+W" Command="{Binding SelectedDocument.WatermarkCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+Q" Command="{Binding SelectedDocument.RemoveWatermarkCommand, FallbackValue={x:Null}}" />
@@ -361,6 +365,35 @@
               </Button>
               </StackPanel>
           </Border>
+          <!-- Reading an e-book (EPUB): text size and theme lay the book out again at the same place; its contents. -->
+          <Border x:Name="ReadingGroup" Classes="rgroup" IsVisible="{Binding SelectedDocument.IsBook, FallbackValue=False}">
+              <StackPanel Classes="buttons" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel">
+              <Button x:Name="SmallerTextButton" Classes="rb" Command="{Binding SmallerTextCommand}" v:Hint.Keys="Ctrl+OemOpenBrackets" ToolTip.Tip="{x:Static res:Strings.TextSizeTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.TextSmaller}" Text="{x:Static res:Strings.SmallerText}" Orientation="Vertical" />
+              </Button>
+              <TextBlock x:Name="TextSizeLabel" Text="{Binding ReaderFontSizeLabel}" VerticalAlignment="Center" MinWidth="44" TextAlignment="Center"
+                         FontWeight="SemiBold" />
+              <Button x:Name="LargerTextButton" Classes="rb" Command="{Binding LargerTextCommand}" v:Hint.Keys="Ctrl+OemCloseBrackets" ToolTip.Tip="{x:Static res:Strings.TextSizeTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.TextLarger}" Text="{x:Static res:Strings.LargerText}" Orientation="Vertical" />
+              </Button>
+              <DropDownButton x:Name="ReaderThemeButton" Classes="rb" v:Hint.Keys="Ctrl+Shift+Y" ToolTip.Tip="{x:Static res:Strings.ReaderThemeTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.Theme}" Text="{x:Static res:Strings.ReaderTheme}" Orientation="Vertical" />
+                <DropDownButton.Flyout>
+                  <MenuFlyout>
+                    <MenuItem Header="{x:Static res:Strings.ThemeLight}" Command="{Binding SetReaderThemeCommand}" CommandParameter="Light"
+                              ToggleType="Radio" IsChecked="{Binding IsLightTheme, Mode=OneWay}" />
+                    <MenuItem Header="{x:Static res:Strings.ThemeSepia}" Command="{Binding SetReaderThemeCommand}" CommandParameter="Sepia"
+                              ToggleType="Radio" IsChecked="{Binding IsSepiaTheme, Mode=OneWay}" />
+                    <MenuItem Header="{x:Static res:Strings.ThemeDark}" Command="{Binding SetReaderThemeCommand}" CommandParameter="Dark"
+                              ToggleType="Radio" IsChecked="{Binding IsDarkTheme, Mode=OneWay}" />
+                  </MenuFlyout>
+                </DropDownButton.Flyout>
+              </DropDownButton>
+              <Button x:Name="ContentsButton" Classes="rb" Command="{Binding ShowContentsCommand}" v:Hint.Keys="Ctrl+Shift+O" ToolTip.Tip="{x:Static res:Strings.ContentsTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.Contents}" Text="{x:Static res:Strings.PanelContents}" Orientation="Vertical" />
+              </Button>
+              </StackPanel>
+          </Border>
           <Border Classes="rgroup">
               <StackPanel Classes="buttons" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
                     IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
@@ -381,10 +414,10 @@
               <ToggleButton Classes="rb" IsChecked="{Binding IsHandTool}" v:Hint.Keys="Ctrl+Shift+H" ToolTip.Tip="{x:Static res:Strings.HandTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.Hand}" Text="{x:Static res:Strings.Hand}" Orientation="Vertical" />
               </ToggleButton>
-              <ToggleButton Classes="rb" IsChecked="{Binding IsEditTool}" v:Hint.Keys="Ctrl+E" ToolTip.Tip="{x:Static res:Strings.EditTextTip}">
+              <ToggleButton Classes="rb" IsChecked="{Binding IsEditTool}" IsEnabled="{Binding CanEdit}" v:Hint.Keys="Ctrl+E" ToolTip.Tip="{x:Static res:Strings.EditTextTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.EditText}" Text="{x:Static res:Strings.EditText}" Orientation="Vertical" />
               </ToggleButton>
-              <ToggleButton Classes="rb" IsChecked="{Binding IsAreaTool}" v:Hint.Keys="Ctrl+Shift+M" ToolTip.Tip="{x:Static res:Strings.AreaToolTip}">
+              <ToggleButton Classes="rb" IsChecked="{Binding IsAreaTool}" IsEnabled="{Binding CanEdit}" v:Hint.Keys="Ctrl+Shift+M" ToolTip.Tip="{x:Static res:Strings.AreaToolTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.SelectArea}" Text="{x:Static res:Strings.AreaTool}" Orientation="Vertical" />
               </ToggleButton>
               <Button Classes="rb" Command="{Binding CopyTextCommand}" v:Hint.Keys="Ctrl+C">

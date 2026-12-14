@@ -59,6 +59,10 @@ public sealed partial class DocumentView : UserControl
         {
             if (SearchList.SelectedItem is SearchResultItem result) _document?.ShowSearchResult(result);
         };
+        ContentsList.SelectionChanged += (_, _) =>
+        {
+            if (ContentsList.SelectedItem is OutlineEntryViewModel entry) _document?.ShowOutlineEntry(entry);
+        };
         DataContextChanged += (_, _) => Attach(DataContext as DocumentViewModel);
     }
 
@@ -127,8 +131,9 @@ public sealed partial class DocumentView : UserControl
         if (_document is not { } d) return;
         var width = SidePanelHost.Bounds.Width > 0 ? SidePanelHost.Bounds.Width : d.ThumbnailPaneWidth;
         var inPanel = d.ThumbnailsVisible && d.IsPagesPanel && width >= QuickActionsPanelWidth;
-        PanelQuickActions.IsVisible = inPanel;
-        RailQuickActions.IsVisible = !inPanel;
+        // A book (EPUB) is read, not edited: no page actions until it is saved as a PDF.
+        PanelQuickActions.IsVisible = inPanel && d.CanEdit;
+        RailQuickActions.IsVisible = !inPanel && d.CanEdit;
     }
 
     private static ContextMenu BuildContextMenu(DocumentViewModel d) => new()
@@ -155,7 +160,7 @@ public sealed partial class DocumentView : UserControl
             case nameof(DocumentViewModel.ThumbnailsVisible) or nameof(DocumentViewModel.ThumbnailPaneWidth):
                 UpdatePanelColumn();
                 break;
-            case nameof(DocumentViewModel.IsPagesPanel):
+            case nameof(DocumentViewModel.IsPagesPanel) or nameof(DocumentViewModel.CanEdit):
                 UpdateQuickActions();
                 break;
             case nameof(DocumentViewModel.IsSearchPanel) when _document?.IsSearchPanel == true:
@@ -235,15 +240,21 @@ public sealed partial class DocumentView : UserControl
 
     private void ReportScroll() => _document?.OnScrolled(Scroller.Offset.Y, Scroller.Viewport);
 
-    private void OnScrollRequested(object? sender, ScrollRequest request)
+    private void OnScrollRequested(object? sender, ScrollRequest request) => ScrollTo(request, attempt: 0);
+
+    private void ScrollTo(ScrollRequest request, int attempt)
     {
-        // After a zoom the page heights change first: scroll once the layout has caught up.
+        // After a zoom the page heights change first: scroll once the layout has caught up. When the whole page list was
+        // just replaced (a book laid out again), the scroll extent may still be the old (or an empty) one and the offset
+        // gets cut short: try again after the next layout pass, a few times.
         Dispatcher.UIThread.Post(() =>
         {
             if (_document is not { } d || request.PageIndex >= d.Pages.Count) return;
             var page = d.Pages[request.PageIndex];
             var y = d.PageTop(request.PageIndex) + (request.PageY is { } py ? Math.Max(0, py - Scroller.Viewport.Height / 3) : request.Fraction * page.Height);
-            Scroller.Offset = new Vector(Scroller.Offset.X, Math.Max(0, y - (request.PageY is null ? DocumentViewModel.PageGap / 2 : 0)));
+            var target = Math.Max(0, y - (request.PageY is null ? DocumentViewModel.PageGap / 2 : 0));
+            Scroller.Offset = new Vector(Scroller.Offset.X, target);
+            if (Math.Abs(Scroller.Offset.Y - target) > 1 && attempt < 10) ScrollTo(request, attempt + 1);
         }, DispatcherPriority.Background);
     }
 

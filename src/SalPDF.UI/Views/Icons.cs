@@ -86,6 +86,10 @@ public static class Icons
     /// <summary>A circle with a cross: a failed check.</summary>
     public static Geometry Error { get; } = P("M21,12 A9,9 0 1 1 3,12 A9,9 0 1 1 21,12 Z M9,9 L15,15 M15,9 L9,15");
     public static Geometry ShieldOff { get; } = P("M12,3 L19,6 V11.5 C19,16 16,19.5 12,21 C8,19.5 5,16 5,11.5 V6 Z M4,4 L20,20");
+    public static Geometry TextSmaller { get; } = P("M3,19 L7.5,8 L12,19 M4.8,15 H10.2 M15,13.5 H21");
+    public static Geometry TextLarger { get; } = P("M2,20 L8,5 L14,20 M4.4,15 H11.6 M16,12 H22 M19,9 V15");
+    public static Geometry Theme { get; } = P("M20.5,12 A8.5,8.5 0 1 1 3.5,12 A8.5,8.5 0 1 1 20.5,12 Z M12,3.5 V20.5 M12,7.5 H18.5 M12,11 H20.3 M12,14.5 H20 M12,18 H17.5");
+    public static Geometry Contents { get; } = P("M8.5,6 H20 M8.5,12 H20 M11.5,18 H20 M4,6 H4.6 M4,12 H4.6 M7,18 H7.6");
     public static Geometry Eye { get; } = P("M2.5,12 C5,7.5 8.3,5.5 12,5.5 C15.7,5.5 19,7.5 21.5,12 C19,16.5 15.7,18.5 12,18.5 C8.3,18.5 5,16.5 2.5,12 Z M15,12 A3,3 0 1 1 9,12 A3,3 0 1 1 15,12 Z");
     public static Geometry Previous { get; } = P("M15,6 L9,12 L15,18");
     public static Geometry Next { get; } = P("M9,6 L15,12 L9,18");

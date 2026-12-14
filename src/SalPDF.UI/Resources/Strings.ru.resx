@@ -563,4 +563,21 @@
   <data name="CertEmail" xml:space="preserve"><value>Эл. почта: {0}</value></data>
   <data name="CertOrganization" xml:space="preserve"><value>Организация: {0}</value></data>
   <data name="SignatureSaveConfirm" xml:space="preserve"><value>Документ подписан цифровой подписью. При сохранении в SalPDF файл будет перезаписан, и подписи станут недействительными. Всё равно сохранить?</value></data>
+  <data name="ReadableFiles" xml:space="preserve"><value>Документы PDF и электронные книги</value></data>
+  <data name="EpubFiles" xml:space="preserve"><value>Электронные книги (EPUB)</value></data>
+  <data name="EpubDrm" xml:space="preserve"><value>«{0}» защищён DRM (защитой от копирования магазина электронных книг). SalPDF не может показать его текст: откройте его в приложении для чтения того магазина, где вы его получили.</value></data>
+  <data name="StatusBookOpened" xml:space="preserve"><value>Страниц: {0}. Электронная книга открыта для чтения; чтобы редактировать страницы, сохраните её как PDF.</value></data>
+  <data name="StatusLayingOut" xml:space="preserve"><value>Перекомпоновка книги…</value></data>
+  <data name="TextSizeLabel" xml:space="preserve"><value>{0:0.#} pt</value></data>
+  <data name="SmallerText" xml:space="preserve"><value>Мельче</value></data>
+  <data name="LargerText" xml:space="preserve"><value>Крупнее</value></data>
+  <data name="TextSizeTip" xml:space="preserve"><value>Размер текста книги: страницы перекомпонуются с сохранением места чтения</value></data>
+  <data name="ReaderTheme" xml:space="preserve"><value>Тема</value></data>
+  <data name="ReaderThemeTip" xml:space="preserve"><value>Цвета страниц книги</value></data>
+  <data name="ThemeLight" xml:space="preserve"><value>Светлая</value></data>
+  <data name="ThemeSepia" xml:space="preserve"><value>Сепия</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>Тёмная</value></data>
+  <data name="PanelContents" xml:space="preserve"><value>Содержание</value></data>
+  <data name="ContentsTip" xml:space="preserve"><value>Оглавление документа</value></data>
+  <data name="ContentsNone" xml:space="preserve"><value>В документе нет оглавления.</value></data>
 </root>

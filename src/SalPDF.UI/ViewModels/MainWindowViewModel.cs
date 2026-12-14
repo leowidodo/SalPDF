@@ -9,6 +9,7 @@ using CommunityToolkit.Mvvm.Input;
 using SalPDF.Conversion;
 using SalPDF.Core;
 using SalPDF.Core.Editing;
+using SalPDF.Core.Reading;
 using SalPDF.Engine;
 using SalPDF.UI.Resources;
 using SalPDF.UI.Services;
@@ -261,7 +262,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
     private async Task OpenAsync()
     {
         if (Interactions is null) return;
-        foreach (var path in await Interactions.PickFilesAsync(FileKind.Pdf, multiple: true)) await OpenPathAsync(path);
+        foreach (var path in await Interactions.PickFilesAsync(FileKind.Readable, multiple: true)) await OpenPathAsync(path);
     }
 
     [RelayCommand]
@@ -275,17 +276,17 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
         RefreshRecent();
     }
 
-    /// <summary>Several files at once (drag-and-drop, another instance): PDFs open in tabs, anything else is reported.</summary>
+    /// <summary>Several files at once (drag-and-drop, another instance): PDFs and e-books open in tabs, anything else is reported.</summary>
     public async Task OpenPathsAsync(IEnumerable<string> paths)
     {
         foreach (var path in paths)
         {
-            if (string.Equals(Path.GetExtension(path), ".pdf", StringComparison.OrdinalIgnoreCase)) await OpenPathAsync(path);
+            if (string.Equals(Path.GetExtension(path), ".pdf", StringComparison.OrdinalIgnoreCase) || EpubFile.IsBook(path)) await OpenPathAsync(path);
             else Status = string.Format(CultureInfo.CurrentCulture, Strings.NotAPdf, Path.GetFileName(path));
         }
     }
 
-    /// <summary>Opens a PDF in a new tab; a file that is already open selects its tab.</summary>
+    /// <summary>Opens a PDF or an e-book (EPUB, for reading) in a new tab; a file that is already open selects its tab.</summary>
     public async Task OpenPathAsync(string path)
     {
         var existing = Documents.FirstOrDefault(d => SettingsStore.SamePath(d.FilePath, path));
@@ -301,12 +302,21 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
             RefreshRecent();
             return;
         }
+        var book = EpubFile.IsBook(path);
+        if (book && EpubFile.IsDrmProtected(path))
+        {
+            Status = string.Format(CultureInfo.CurrentCulture, Strings.EpubDrm, Path.GetFileName(path));
+            Log.Warn($"Open {ErrorReport.LogName(path)}: the e-book is locked with DRM.");
+            if (Interactions is { } locked) await locked.ShowMessageAsync(Status);
+            return;
+        }
         Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusOpening, Path.GetFileName(path));
         var started = System.Diagnostics.Stopwatch.GetTimestamp();
         try
         {
             var engine = Engine();
-            var outcome = await WithPasswordAsync(path, password => EditSession.OpenAsync(engine, path, password));
+            var layout = book ? ReadingLayout() : null;
+            var outcome = await WithPasswordAsync(path, password => EditSession.OpenAsync(engine, path, password, layout));
             if (outcome.Cancelled)
             {
                 Status = "";
@@ -317,8 +327,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
             SelectedDocument = document;
             Settings.AddRecent(path);
             RefreshRecent();
-            // A file that forbids copying or printing says so at once.
-            Status = document.RestrictionNotice ?? string.Format(CultureInfo.CurrentCulture, Strings.StatusPages, outcome.Result.Pages.Count);
+            // A file that forbids copying or printing says so at once; a book says it opened for reading.
+            Status = document.RestrictionNotice ?? (document.IsBook
+                ? string.Format(CultureInfo.CurrentCulture, Strings.StatusBookOpened, outcome.Result.Pages.Count)
+                : string.Format(CultureInfo.CurrentCulture, Strings.StatusPages, outcome.Result.Pages.Count));
+            if (document.IsBook) await document.RestoreReadingPositionAsync();
             Log.Info($"Opened {ErrorReport.LogName(path)} ({outcome.Result.Pages.Count} pages) in {System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds:F0} ms.");
         }
         catch (Exception ex) when (ex is PlatformNotSupportedException or DllNotFoundException or TypeInitializationException)
@@ -332,6 +345,14 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
             Log.Warn($"Open {ErrorReport.LogName(path)} failed: {ex.Message}");
             if (Interactions is { } ui) await ui.ShowMessageAsync(Status);
         }
+    }
+
+    /// <summary>How books are laid out: the reader's text size and theme from the settings.</summary>
+    internal ReflowLayout ReadingLayout()
+    {
+        var reader = Settings.Current.Reader;
+        var theme = Enum.TryParse<ReaderTheme>(reader.Theme, out var named) ? named : ReaderTheme.Light;
+        return Core.Reading.ReadingLayout.Create(reader.FontSize, theme);
     }
 
     /// <summary>Runs <paramref name="action"/> without a password, then asks for one as long as the file says it is needed or wrong.</summary>

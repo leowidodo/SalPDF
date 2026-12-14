@@ -59,13 +59,35 @@ public sealed class EditSession
     public event EventHandler? Changed;
 
     /// <summary>Opens <paramref name="path"/>. Throws <see cref="PdfPasswordException"/> when a password is needed or wrong.</summary>
-    public static async Task<EditSession> OpenAsync(IPdfEngine engine, string path, string? password = null,
+    public static Task<EditSession> OpenAsync(IPdfEngine engine, string path, string? password = null,
+        CancellationToken cancellationToken = default) => OpenAsync(engine, path, password, null, cancellationToken);
+
+    /// <summary>Like <see cref="OpenAsync(IPdfEngine, string, string?, CancellationToken)"/>; a reflowable document (EPUB)
+    /// is laid out with <paramref name="layout"/>.</summary>
+    public static async Task<EditSession> OpenAsync(IPdfEngine engine, string path, string? password, ReflowLayout? layout,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(engine);
         var session = new EditSession(engine);
-        await session.LoadAsync(new PdfSource(path, password), password, null, cancellationToken).ConfigureAwait(false);
+        await session.LoadAsync(new PdfSource(path, password, layout), password, null, cancellationToken).ConfigureAwait(false);
         return session;
+    }
+
+    /// <summary>True when the open file flows its text into pages (EPUB): it is read here, and saved as a PDF.</summary>
+    public bool IsReflowable { get; private set; }
+
+    /// <summary>The layout of a reflowable file (null for the engine's own, or for a fixed-page file).</summary>
+    public ReflowLayout? Layout { get; private set; }
+
+    /// <summary>
+    /// Lays the open reflowable file out again: every page is new, so edits and their history end. The reader's place is
+    /// kept by the caller with a bookmark (see <see cref="Viewing.PageRenderService.MakeBookmarkAsync"/>).
+    /// </summary>
+    public async Task RelayoutAsync(ReflowLayout layout, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(layout);
+        if (!IsReflowable || FilePath is not { } path) throw new InvalidOperationException("Only a reflowable document (EPUB) can be laid out again.");
+        await LoadAsync(new PdfSource(path, OpenPassword, layout), OpenPassword, Restriction, cancellationToken).ConfigureAwait(true);
     }
 
     public void Rotate(int index, bool clockwise)
@@ -269,6 +291,9 @@ public sealed class EditSession
     /// <summary>Writes the pages to <paramref name="path"/> (which may be the current file) and continues editing the saved file.</summary>
     public async Task SaveAsync(string path, IProgress<double>? progress = null, CancellationToken cancellationToken = default)
     {
+        // An EPUB is never overwritten with PDF bytes: it is saved as a new PDF file.
+        if (IsReflowable && FilePath is { } current && string.Equals(Path.GetFullPath(current), Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("A reflowable document (EPUB) is saved as a new PDF file, not over itself.");
         await PdfComposer.WriteAsync(_engine, _pages, path, OpenPassword, Restriction, progress, cancellationToken).ConfigureAwait(true);
         await ReloadAsync(path, cancellationToken).ConfigureAwait(true);
     }
@@ -294,8 +319,10 @@ public sealed class EditSession
 
     private async Task LoadAsync(PdfSource source, string? openPassword, PdfRestriction? restriction, CancellationToken cancellationToken)
     {
-        var (pages, allowed) = await PdfComposer.ReadAsync(_engine, source, cancellationToken).ConfigureAwait(true);
+        var (pages, allowed, reflowable) = await PdfComposer.ReadAsync(_engine, source, cancellationToken).ConfigureAwait(true);
         FilePath = source.Path;
+        IsReflowable = reflowable;
+        Layout = reflowable ? source.Layout : null;
         OpenPassword = string.IsNullOrEmpty(openPassword) ? null : openPassword;
         Allowed = allowed;
         // A file that forbids something keeps forbidding it when saved again (with a new permissions password when the

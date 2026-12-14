@@ -32,6 +32,22 @@ public sealed class AppSettings
 
     /// <summary>The AI assistant: provider, model and the last four characters of the key (the key itself is in the OS key store).</summary>
     public AssistantSettings Assistant { get; set; } = new();
+
+    /// <summary>Reading e-books (EPUB): text size, theme and where each book was left.</summary>
+    public ReaderSettings Reader { get; set; } = new();
+}
+
+public sealed class ReaderSettings
+{
+    public const int MaxPositions = 100;
+
+    public double FontSize { get; set; } = SalPDF.Core.Reading.ReadingLayout.DefaultFontSize;
+
+    /// <summary><c>Light</c>, <c>Sepia</c> or <c>Dark</c>.</summary>
+    public string Theme { get; set; } = nameof(SalPDF.Core.Reading.ReaderTheme.Light);
+
+    /// <summary>Where each book was left: full path to a place that survives another layout (see IPdfDocument.MakeBookmark).</summary>
+    public Dictionary<string, long> Positions { get; set; } = [];
 }
 
 public sealed class AssistantSettings

@@ -43,6 +43,21 @@ public sealed class MuPdfEngine : IPdfEngine
         };
     }
 
+    public IPdfDocument Open(string path, string? password, ReflowLayout? layout)
+    {
+        var document = Open(path, password);
+        try
+        {
+            if (layout is not null && document.IsReflowable) document.Layout(layout);
+            return document;
+        }
+        catch
+        {
+            document.Dispose();
+            throw;
+        }
+    }
+
     public unsafe IPdfDocument CreateEmpty()
     {
         var error = stackalloc byte[512];
@@ -510,6 +525,146 @@ internal sealed unsafe class MuPdfDocument(IntPtr handle) : IPdfDocument
         return text.Length == 0 ? null : text;
     }
 
+    public bool IsReflowable
+    {
+        get
+        {
+            lock (_gate) return Reflowable();
+        }
+    }
+
+    public void Layout(ReflowLayout layout)
+    {
+        ArgumentNullException.ThrowIfNull(layout);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(layout.PageWidth);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(layout.PageHeight);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(layout.FontSize);
+        lock (_gate)
+        {
+            Check(Native.Layout(Handle, (float)layout.PageWidth, (float)layout.PageHeight, (float)layout.FontSize, layout.StyleSheet));
+            Changed();
+        }
+    }
+
+    // A place in a book: its chapter (bits 40+) and how many letters of that chapter come before it. Letters, not
+    // pages or MuPDF's own bookmarks (pointers into one layout of one open file), so the place survives another layout,
+    // another theme and reopening the file. Spaces are not counted: line breaks move them around.
+    private const int ChapterShift = 40;
+    private const long OffsetMask = (1L << ChapterShift) - 1;
+
+    public long MakeBookmark(int pageIndex)
+    {
+        lock (_gate)
+        {
+            CheckPage(pageIndex);
+            if (!Reflowable()) return pageIndex;
+            Check(Native.PageLocation(Handle, pageIndex, out var chapter, out var page));
+            long letters = 0;
+            for (var p = 0; p < page; p++) letters += Letters(Native.PageNumber(Handle, chapter, p));
+            return ((long)chapter << ChapterShift) | Math.Min(letters, OffsetMask);
+        }
+    }
+
+    public int LookupBookmark(long bookmark)
+    {
+        lock (_gate)
+        {
+            if (bookmark < 0) return -1;
+            if (!Reflowable()) return bookmark < CountPages() ? (int)bookmark : -1;
+            var chapter = (int)Math.Min(int.MaxValue, bookmark >> ChapterShift);
+            var target = bookmark & OffsetMask;
+            var pages = Native.ChapterPages(Handle, chapter);
+            if (pages <= 0) return -1;
+            long letters = 0;
+            for (var p = 0; p < pages; p++)
+            {
+                var number = Native.PageNumber(Handle, chapter, p);
+                if (number < 0) return -1;
+                letters += Letters(number);
+                if (letters > target || p == pages - 1) return number;
+            }
+            return -1;
+        }
+    }
+
+    private bool Reflowable()
+    {
+        var result = Native.IsReflowable(Handle);
+        return result >= 0 ? result == 1 : throw Error();
+    }
+
+    /// <summary>Letters (not spaces) on a page. Caller holds the lock.</summary>
+    private long Letters(int pageIndex)
+    {
+        if (pageIndex < 0) throw Error();
+        var buffer = Native.Stext(Handle, pageIndex, 0, out var data, out var length, out _, out _);
+        if (buffer == IntPtr.Zero) throw Error();
+        try
+        {
+            // Char records are tag 3 (see the shim's header); count those whose code point is not white space.
+            var bytes = new ReadOnlySpan<byte>((void*)data, checked((int)length));
+            long letters = 0;
+            var at = 0;
+            while (at + 4 <= bytes.Length)
+            {
+                var tag = BinaryPrimitives.ReadInt32LittleEndian(bytes[at..]);
+                var fields = tag switch
+                {
+                    1 or 2 => 4,
+                    3 => 10,
+                    4 => -1,
+                    5 => 6,
+                    6 => 6,
+                    _ => -2,
+                };
+                if (fields == -2) break;
+                if (tag == 3)
+                {
+                    var codePoint = BinaryPrimitives.ReadInt32LittleEndian(bytes[(at + 4)..]);
+                    if (codePoint > 0x20 && !(codePoint <= 0xFFFF && char.IsWhiteSpace((char)codePoint))) letters++;
+                }
+                if (fields == -1)
+                {
+                    var nameLength = BinaryPrimitives.ReadInt32LittleEndian(bytes[(at + 12)..]);
+                    at += 16 + ((nameLength + 3) & ~3);
+                }
+                else at += 4 + fields * 4;
+            }
+            return letters;
+        }
+        finally { Native.BufferDrop(Handle, buffer); }
+    }
+
+    public IReadOnlyList<OutlineItem> GetOutline()
+    {
+        lock (_gate)
+        {
+            var buffer = Native.Outline(Handle, out var data, out var length);
+            if (buffer == IntPtr.Zero) throw Error();
+            try
+            {
+                var items = new List<OutlineItem>();
+                var bytes = new ReadOnlySpan<byte>((void*)data, checked((int)length));
+                var at = 0;
+                while (at + 16 <= bytes.Length)
+                {
+                    var level = BinaryPrimitives.ReadInt32LittleEndian(bytes[at..]);
+                    var page = BinaryPrimitives.ReadInt32LittleEndian(bytes[(at + 4)..]);
+                    var y = BinaryPrimitives.ReadSingleLittleEndian(bytes[(at + 8)..]);
+                    var size = BinaryPrimitives.ReadInt32LittleEndian(bytes[(at + 12)..]);
+                    at += 16;
+                    if (size < 0 || at + size > bytes.Length) break;
+                    var title = System.Text.Encoding.UTF8.GetString(bytes.Slice(at, size));
+                    at += (size + 3) & ~3;
+                    items.Add(new OutlineItem(string.Join(' ', title.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)), level, page,
+                        float.IsFinite(y) ? Math.Max(0, y) : 0));
+                }
+                return items;
+            }
+            finally { Native.BufferDrop(Handle, buffer); }
+        }
+    }
+
     public string? GetMetadata(string key)
     {
         lock (_gate) return ReadString((h, p, n) => Native.GetMetadata(h, "info:" + key, p, n));
@@ -688,6 +843,14 @@ internal static unsafe partial class Native
     internal static partial int SetMetadata(IntPtr doc, string key, string value);
     [LibraryImport(Lib, EntryPoint = "salpdf_get_page_string", StringMarshalling = StringMarshalling.Utf8)]
     internal static partial int GetPageString(IntPtr doc, int page, string key, byte* buffer, int size);
+
+    [LibraryImport(Lib, EntryPoint = "salpdf_is_reflowable")] internal static partial int IsReflowable(IntPtr doc);
+    [LibraryImport(Lib, EntryPoint = "salpdf_layout", StringMarshalling = StringMarshalling.Utf8)]
+    internal static partial int Layout(IntPtr doc, float width, float height, float em, string? userCss);
+    [LibraryImport(Lib, EntryPoint = "salpdf_page_location")] internal static partial int PageLocation(IntPtr doc, int page, out int chapter, out int pageInChapter);
+    [LibraryImport(Lib, EntryPoint = "salpdf_chapter_pages")] internal static partial int ChapterPages(IntPtr doc, int chapter);
+    [LibraryImport(Lib, EntryPoint = "salpdf_page_number")] internal static partial int PageNumber(IntPtr doc, int chapter, int page);
+    [LibraryImport(Lib, EntryPoint = "salpdf_outline")] internal static partial IntPtr Outline(IntPtr doc, out IntPtr data, out nuint length);
 
     [LibraryImport(Lib, EntryPoint = "salpdf_render")]
     internal static partial IntPtr Render(IntPtr doc, int page, float dpi, out int width, out int height, out int stride, out int components, out IntPtr samples);

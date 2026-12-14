@@ -563,4 +563,21 @@
   <data name="CertEmail" xml:space="preserve"><value>ईमेल: {0}</value></data>
   <data name="CertOrganization" xml:space="preserve"><value>संगठन: {0}</value></data>
   <data name="SignatureSaveConfirm" xml:space="preserve"><value>यह दस्तावेज़ डिजिटल रूप से हस्ताक्षरित है। SalPDF में सहेजने से फ़ाइल दोबारा लिखी जाती है और इसके हस्ताक्षर मान्य नहीं रहेंगे। फिर भी सहेजें?</value></data>
+  <data name="ReadableFiles" xml:space="preserve"><value>PDF दस्तावेज़ और ई-पुस्तकें</value></data>
+  <data name="EpubFiles" xml:space="preserve"><value>ई-पुस्तकें (EPUB)</value></data>
+  <data name="EpubDrm" xml:space="preserve"><value>“{0}” DRM (ई-पुस्तक स्टोर की कॉपी सुरक्षा) से लॉक है। SalPDF इसका पाठ नहीं दिखा सकता: इसे उस स्टोर के पठन ऐप में खोलें जहाँ से आपने इसे पाया।</value></data>
+  <data name="StatusBookOpened" xml:space="preserve"><value>{0} पृष्ठ। यह ई-पुस्तक पढ़ने के लिए खुली है; इसके पृष्ठ संपादित करने के लिए इसे PDF के रूप में सहेजें।</value></data>
+  <data name="StatusLayingOut" xml:space="preserve"><value>पुस्तक के पृष्ठ व्यवस्थित किए जा रहे हैं…</value></data>
+  <data name="TextSizeLabel" xml:space="preserve"><value>{0:0.#} pt</value></data>
+  <data name="SmallerText" xml:space="preserve"><value>छोटा पाठ</value></data>
+  <data name="LargerText" xml:space="preserve"><value>बड़ा पाठ</value></data>
+  <data name="TextSizeTip" xml:space="preserve"><value>पुस्तक के पाठ का आकार: पृष्ठ उसी स्थान पर फिर से व्यवस्थित होते हैं</value></data>
+  <data name="ReaderTheme" xml:space="preserve"><value>थीम</value></data>
+  <data name="ReaderThemeTip" xml:space="preserve"><value>पुस्तक के पृष्ठों के रंग</value></data>
+  <data name="ThemeLight" xml:space="preserve"><value>हल्का</value></data>
+  <data name="ThemeSepia" xml:space="preserve"><value>सेपिया</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>गहरा</value></data>
+  <data name="PanelContents" xml:space="preserve"><value>विषय-सूची</value></data>
+  <data name="ContentsTip" xml:space="preserve"><value>इस दस्तावेज़ की विषय-सूची</value></data>
+  <data name="ContentsNone" xml:space="preserve"><value>इस दस्तावेज़ में कोई विषय-सूची नहीं है।</value></data>
 </root>

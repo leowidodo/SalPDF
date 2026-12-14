@@ -273,10 +273,12 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
     {
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = kind == FileKind.Pdf ? Strings.OpenDialogTitle : Strings.ChooseFiles,
+            Title = kind is FileKind.Pdf or FileKind.Readable ? Strings.OpenDialogTitle : Strings.ChooseFiles,
             AllowMultiple = multiple,
             SuggestedStartLocation = await StartFolderAsync(),
-            FileTypeFilter = [FileTypes.For(kind)],
+            FileTypeFilter = kind == FileKind.Readable
+                ? [FileTypes.For(FileKind.Readable), FileTypes.For(FileKind.Pdf), FileTypes.For(FileKind.Epub)]
+                : [FileTypes.For(kind)],
         });
         return [.. files.Select(f => f.TryGetLocalPath()).OfType<string>()];
     }
@@ -391,6 +393,13 @@ internal static class FileTypes
         FileKind.Json => new(Strings.JsonFiles) { Patterns = ["*.json"], MimeTypes = ["application/json"] },
         FileKind.Markdown => new(Strings.MarkdownFiles) { Patterns = ["*.md"], MimeTypes = ["text/markdown"] },
         FileKind.Text => new(Strings.TextFiles) { Patterns = ["*.txt"], MimeTypes = ["text/plain"] },
+        FileKind.Epub => new(Strings.EpubFiles) { Patterns = ["*.epub"], MimeTypes = ["application/epub+zip"], AppleUniformTypeIdentifiers = ["org.idpf.epub-container"] },
+        FileKind.Readable => new(Strings.ReadableFiles)
+        {
+            Patterns = ["*.pdf", "*.epub"],
+            MimeTypes = ["application/pdf", "application/epub+zip"],
+            AppleUniformTypeIdentifiers = ["com.adobe.pdf", "org.idpf.epub-container"],
+        },
         _ => new(Strings.PdfDocuments) { Patterns = ["*.pdf"], MimeTypes = ["application/pdf"], AppleUniformTypeIdentifiers = ["com.adobe.pdf"] },
     };
 }

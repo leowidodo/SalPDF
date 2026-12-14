@@ -563,4 +563,21 @@
   <data name="CertEmail" xml:space="preserve"><value>อีเมล: {0}</value></data>
   <data name="CertOrganization" xml:space="preserve"><value>องค์กร: {0}</value></data>
   <data name="SignatureSaveConfirm" xml:space="preserve"><value>เอกสารนี้มีลายเซ็นดิจิทัล การบันทึกใน SalPDF จะเขียนไฟล์ใหม่ และลายเซ็นจะไม่ถูกต้องอีกต่อไป ต้องการบันทึกต่อหรือไม่</value></data>
+  <data name="ReadableFiles" xml:space="preserve"><value>เอกสาร PDF และอีบุ๊ก</value></data>
+  <data name="EpubFiles" xml:space="preserve"><value>อีบุ๊ก (EPUB)</value></data>
+  <data name="EpubDrm" xml:space="preserve"><value>“{0}” ถูกล็อกด้วย DRM (การป้องกันการคัดลอกของร้านอีบุ๊ก) SalPDF แสดงเนื้อหาไม่ได้ โปรดเปิดด้วยแอปอ่านของร้านที่คุณได้รับไฟล์นี้มา</value></data>
+  <data name="StatusBookOpened" xml:space="preserve"><value>{0} หน้า อีบุ๊กนี้เปิดเพื่ออ่าน บันทึกเป็น PDF เพื่อแก้ไขหน้า</value></data>
+  <data name="StatusLayingOut" xml:space="preserve"><value>กำลังจัดหน้าหนังสือ…</value></data>
+  <data name="TextSizeLabel" xml:space="preserve"><value>{0:0.#} pt</value></data>
+  <data name="SmallerText" xml:space="preserve"><value>ตัวอักษรเล็กลง</value></data>
+  <data name="LargerText" xml:space="preserve"><value>ตัวอักษรใหญ่ขึ้น</value></data>
+  <data name="TextSizeTip" xml:space="preserve"><value>ขนาดตัวอักษรของหนังสือ: จัดหน้าใหม่โดยยังอยู่ตำแหน่งเดิม</value></data>
+  <data name="ReaderTheme" xml:space="preserve"><value>ธีม</value></data>
+  <data name="ReaderThemeTip" xml:space="preserve"><value>สีของหน้าหนังสือ</value></data>
+  <data name="ThemeLight" xml:space="preserve"><value>สว่าง</value></data>
+  <data name="ThemeSepia" xml:space="preserve"><value>ซีเปีย</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>มืด</value></data>
+  <data name="PanelContents" xml:space="preserve"><value>สารบัญ</value></data>
+  <data name="ContentsTip" xml:space="preserve"><value>สารบัญของเอกสารนี้</value></data>
+  <data name="ContentsNone" xml:space="preserve"><value>เอกสารนี้ไม่มีสารบัญ</value></data>
 </root>

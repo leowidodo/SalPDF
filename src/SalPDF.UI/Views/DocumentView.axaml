@@ -101,6 +101,10 @@
                 CommandParameter="Signatures" IsVisible="{Binding HasSignatures}" ToolTip.Tip="{x:Static res:Strings.PanelSignatures}">
           <v:IconLabel Icon="{x:Static v:Icons.Signature}" IconSize="19" />
         </Button>
+        <Button x:Name="ContentsRailButton" Classes="rail" Classes.active="{Binding IsContentsPanel}" Command="{Binding ShowPanelCommand}"
+                CommandParameter="Contents" IsVisible="{Binding HasOutline}" ToolTip.Tip="{x:Static res:Strings.PanelContents}">
+          <v:IconLabel Icon="{x:Static v:Icons.Contents}" IconSize="19" />
+        </Button>
         <StackPanel x:Name="RailQuickActions" Spacing="2" IsVisible="False">
           <Border Height="1" Margin="10,4" Background="{DynamicResource HairlineBrush}" />
           <Button Classes="rail small-rail" Command="{Binding RotateLeftCommand}" ToolTip.Tip="{x:Static res:Strings.RotateLeftTip}">
@@ -139,6 +143,7 @@
           <TextBlock Text="{x:Static res:Strings.PanelPages}" FontWeight="SemiBold" IsVisible="{Binding IsPagesPanel}" />
           <TextBlock Text="{x:Static res:Strings.PanelSearch}" FontWeight="SemiBold" IsVisible="{Binding IsSearchPanel}" />
           <TextBlock Text="{x:Static res:Strings.PanelSignatures}" FontWeight="SemiBold" IsVisible="{Binding IsSignaturesPanel}" />
+          <TextBlock Text="{x:Static res:Strings.PanelContents}" FontWeight="SemiBold" IsVisible="{Binding IsContentsPanel}" />
         </Panel>
       </DockPanel>
 
@@ -227,6 +232,17 @@
             </DataTemplate>
           </ListBox.ItemTemplate>
         </ListBox>
+        <!-- Contents: the book's (or PDF's) table of contents; a click goes there. -->
+        <ListBox x:Name="ContentsList" ItemsSource="{Binding Outline}" Background="Transparent" IsVisible="{Binding IsContentsPanel}"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:OutlineEntryViewModel">
+              <TextBlock Text="{Binding Title}" Margin="{Binding Indent}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock x:Name="ContentsNone" Text="{x:Static res:Strings.ContentsNone}" Classes="muted" TextWrapping="Wrap" Margin="14,4"
+                   IsVisible="{Binding IsContentsEmpty}" />
         <!-- Signatures: one card each, with what was checked and the signer's certificate. -->
         <ScrollViewer x:Name="SignatureList" IsVisible="{Binding IsSignaturesPanel}" HorizontalScrollBarVisibility="Disabled">
           <ItemsControl ItemsSource="{Binding Signatures}" Margin="8,0,8,8">

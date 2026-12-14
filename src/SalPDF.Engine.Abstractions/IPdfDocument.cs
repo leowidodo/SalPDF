@@ -95,6 +95,24 @@ public interface IPdfDocument : IDisposable
     StructuredTextPage RecognizeText(int pageIndex, OcrOptions options, CancellationToken cancellationToken = default) =>
         throw new NotSupportedException();
 
+    // --- reflowable documents and outline ---------------------------------------------
+    /// <summary>True for a document whose text flows into pages (EPUB): its pages depend on <see cref="Layout"/>.</summary>
+    bool IsReflowable => false;
+
+    /// <summary>Lays a reflowable document out again; <see cref="PageCount"/> and every page change. Keep the reader's
+    /// place with <see cref="MakeBookmark"/> before and <see cref="LookupBookmark"/> after.</summary>
+    void Layout(ReflowLayout layout) => throw new NotSupportedException();
+
+    /// <summary>A place (the start of page <paramref name="pageIndex"/>) that survives another layout and reopening
+    /// the file. For fixed pages it is the page index.</summary>
+    long MakeBookmark(int pageIndex) => pageIndex;
+
+    /// <summary>The page that holds <paramref name="bookmark"/> now, or -1.</summary>
+    int LookupBookmark(long bookmark) => bookmark >= 0 && bookmark < PageCount ? (int)bookmark : -1;
+
+    /// <summary>The table of contents (PDF bookmarks, EPUB navigation) in reading order; empty when it has none.</summary>
+    IReadOnlyList<OutlineItem> GetOutline() => [];
+
     // --- metadata & save ----------------------------------------------------------------
     string? GetMetadata(string key);
 

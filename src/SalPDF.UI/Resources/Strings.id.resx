@@ -561,4 +561,21 @@
   <data name="CertEmail" xml:space="preserve"><value>Email: {0}</value></data>
   <data name="CertOrganization" xml:space="preserve"><value>Organisasi: {0}</value></data>
   <data name="SignatureSaveConfirm" xml:space="preserve"><value>Dokumen ini bertanda tangan digital. Menyimpannya di SalPDF menulis ulang file, sehingga tanda tangannya tidak lagi sah. Tetap simpan?</value></data>
+  <data name="ReadableFiles" xml:space="preserve"><value>Dokumen PDF dan e-book</value></data>
+  <data name="EpubFiles" xml:space="preserve"><value>E-book (EPUB)</value></data>
+  <data name="EpubDrm" xml:space="preserve"><value>"{0}" dikunci dengan DRM (proteksi salinan dari toko e-book). SalPDF tidak dapat menampilkan isinya: buka dengan aplikasi baca dari toko tempat Anda mendapatkannya.</value></data>
+  <data name="StatusBookOpened" xml:space="preserve"><value>{0} halaman. E-book ini dibuka untuk dibaca; simpan sebagai PDF untuk mengedit halamannya.</value></data>
+  <data name="StatusLayingOut" xml:space="preserve"><value>Menata ulang halaman buku…</value></data>
+  <data name="TextSizeLabel" xml:space="preserve"><value>{0:0.#} pt</value></data>
+  <data name="SmallerText" xml:space="preserve"><value>Teks lebih kecil</value></data>
+  <data name="LargerText" xml:space="preserve"><value>Teks lebih besar</value></data>
+  <data name="TextSizeTip" xml:space="preserve"><value>Ukuran teks buku: halaman ditata ulang di posisi yang sama</value></data>
+  <data name="ReaderTheme" xml:space="preserve"><value>Tema</value></data>
+  <data name="ReaderThemeTip" xml:space="preserve"><value>Warna halaman buku</value></data>
+  <data name="ThemeLight" xml:space="preserve"><value>Terang</value></data>
+  <data name="ThemeSepia" xml:space="preserve"><value>Sepia</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>Gelap</value></data>
+  <data name="PanelContents" xml:space="preserve"><value>Daftar isi</value></data>
+  <data name="ContentsTip" xml:space="preserve"><value>Daftar isi dokumen ini</value></data>
+  <data name="ContentsNone" xml:space="preserve"><value>Dokumen ini tidak memiliki daftar isi.</value></data>
 </root>

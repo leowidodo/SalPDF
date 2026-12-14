@@ -58,6 +58,8 @@ public static class Hint
         "OemMinus" or "Subtract" => "−",
         "OemComma" => ",",
         "OemPeriod" => ".",
+        "OemOpenBrackets" => "[",
+        "OemCloseBrackets" => "]",
         "Up" => "↑",
         "Down" => "↓",
         "PageDown" => "Page Down",

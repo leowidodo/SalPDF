@@ -3,6 +3,33 @@
   "schemaVersion": 2,
   "releases": [
     {
+      "version": "0.29.2",
+      "date": "unreleased",
+      "summary": {
+        "en": "Read e-books (EPUB) in SalPDF, with your own text size and theme, a table of contents, and the book opening where you left it.",
+        "id": "Baca e-book (EPUB) di SalPDF, dengan ukuran teks dan tema pilihan Anda, daftar isi, dan buku yang terbuka di posisi terakhir dibaca."
+      },
+      "changes": [
+        {
+          "type": "added",
+          "items": [
+            {
+              "en": "E-book reader: open EPUB files like PDFs (Open, drag-and-drop, recent files, Open with on Windows). Smaller/Larger text (Ctrl+[ and Ctrl+]) and the Light, Sepia and Dark themes (Ctrl+Shift+Y) lay the pages out again at the same place. A book opens where it was left.",
+              "id": "Pembaca e-book: buka file EPUB seperti PDF (Buka, drag-and-drop, dokumen terakhir, Open with di Windows). Teks lebih kecil/besar (Ctrl+[ dan Ctrl+]) serta tema Terang, Sepia, dan Gelap (Ctrl+Shift+Y) menata ulang halaman di posisi yang sama. Buku terbuka di posisi terakhir dibaca."
+            },
+            {
+              "en": "Contents panel (Ctrl+Shift+O) with the table of contents of an e-book or the bookmarks of a PDF; a click goes to that chapter.",
+              "id": "Panel Daftar isi (Ctrl+Shift+O) berisi daftar isi e-book atau bookmark PDF; klik untuk menuju bab tersebut."
+            },
+            {
+              "en": "Save an e-book as a PDF (Save or Save as) to edit, convert or protect its pages. A book locked with DRM is refused with a clear message.",
+              "id": "Simpan e-book sebagai PDF (Save atau Save as) untuk mengedit, mengonversi, atau memproteksi halamannya. Buku yang dikunci DRM ditolak dengan pesan yang jelas."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "0.29.1",
       "date": "2026-12-11",
       "summary": {

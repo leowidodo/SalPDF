@@ -111,6 +111,27 @@ public sealed class PageRenderService : IAsyncDisposable
         return page.Rotation == 0 ? text : PageGeometry.Rotate(text, page.Rotation);
     }
 
+    /// <summary>A place in a reflowable source that survives another layout and reopening (see <see cref="IPdfDocument.MakeBookmark"/>).</summary>
+    public Task<long> MakeBookmarkAsync(PageReference page, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        return UseAsync(page.Source, (document, _, _) => document.MakeBookmark(page.SourcePageIndex), cancellationToken);
+    }
+
+    /// <summary>The page of <paramref name="source"/> that holds <paramref name="bookmark"/> in its layout, or -1.</summary>
+    public Task<int> LookupBookmarkAsync(PdfSource source, long bookmark, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        return UseAsync(source, (document, _, _) => document.LookupBookmark(bookmark), cancellationToken);
+    }
+
+    /// <summary>The table of contents of <paramref name="source"/> (pages of the source).</summary>
+    public Task<IReadOnlyList<OutlineItem>> GetOutlineAsync(PdfSource source, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        return UseAsync(source, (document, _, _) => document.GetOutline(), cancellationToken);
+    }
+
     /// <summary>
     /// Closes every source file at <paramref name="path"/> (and drops its renders), for example before saving over
     /// it: on Windows an open file cannot be replaced. It reopens on the next call.
@@ -216,7 +237,7 @@ public sealed class PageRenderService : IAsyncDisposable
             ObjectDisposedException.ThrowIf(source.Closed, this);
             return await Task.Run(() =>
             {
-                source.Document ??= _engine.Open(key.Path, key.Password);
+                source.Document ??= _engine.Open(key);
                 return work(source.Document, source, cancellationToken);
             }, cancellationToken).ConfigureAwait(false);
         }

@@ -39,7 +39,8 @@ Setiap build **langsung dipublikasikan** sebagai GitHub Release agar aplikasi ya
    itu ke rilis dan memakai teks Inggrisnya sebagai catatan di halaman Release (`packaging/release-notes.py`). Website
    (ProfileWebLeo) membaca rilis resmi terbaru dan `changelog.json` ini langsung dari GitHub, jadi versi, link unduhan,
    dan catatan perubahan di website ikut berganti tanpa langkah manual. Versi tanpa entri tetap terbit, tanpa catatan
-   (dengan peringatan di workflow).
+   (dengan peringatan di workflow). Entri boleh ditulis sambil fitur masuk dengan `"date": "unreleased"`; ganti
+   dengan tanggal rilis (`YYYY-MM-DD`) sebelum tag.
 6. Setelah rilis resmi `X.Y.Z`, langsung naikkan `<Version>`. Jika tidak, build uji berikutnya (`X.Y.Z-ci.N`) lebih rendah
    daripada `X.Y.Z` dalam semver, sehingga tidak ditawarkan ke instalasi yang sudah memakai `X.Y.Z`.
 

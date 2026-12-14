@@ -84,3 +84,7 @@ Contoh (bukan entri):
   diketik sebagai huruf, dan latar hanya kehilangan tinta teksnya sendiri (bukan persegi lebar yang ikut menghapus bullet,
   ikon, dan tanda tangan). Hanya entri toolchain itu yang diganti, tanpa skor. Corpus publik dan privat belum punya
   kategori scan: semua skor sama, tidak ada yang turun. Diuji dengan scan sintetis di `WordScanTextTests`.
+- 2026-12-14 — pembaca EPUB: lapisan C mendapat `salpdf_is_reflowable`, `salpdf_layout`, `salpdf_page_location`,
+  `salpdf_chapter_pages`, `salpdf_page_number` dan `salpdf_outline` (tidak dipakai jalur konversi PDF). Hanya entri
+  toolchain `shim` yang diganti (hash baru), tanpa skor. Gate lokal: corpus publik 60 dokumen × format tetap sama, corpus
+  privat 21 dokumen × format tetap sama, tidak ada yang turun.

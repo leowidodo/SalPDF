@@ -20,16 +20,18 @@ public static class PdfComposer
         CancellationToken cancellationToken = default) =>
         (await ReadAsync(engine, source, cancellationToken).ConfigureAwait(false)).Pages;
 
-    /// <summary>The pages of <paramref name="source"/> and what the file allows whoever opened it.</summary>
-    public static Task<(IReadOnlyList<PageReference> Pages, PdfPermissions Allowed)> ReadAsync(IPdfEngine engine, PdfSource source,
-        CancellationToken cancellationToken = default)
+    /// <summary>The pages of <paramref name="source"/>, what the file allows whoever opened it, and whether its text flows
+    /// into pages (EPUB: its pages depend on <see cref="PdfSource.Layout"/>).</summary>
+    public static Task<(IReadOnlyList<PageReference> Pages, PdfPermissions Allowed, bool Reflowable)> ReadAsync(IPdfEngine engine,
+        PdfSource source, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(engine);
         ArgumentNullException.ThrowIfNull(source);
-        return Task.Run<(IReadOnlyList<PageReference>, PdfPermissions)>(() =>
+        return Task.Run<(IReadOnlyList<PageReference>, PdfPermissions, bool)>(() =>
         {
-            using var document = engine.Open(source.Path, source.Password);
-            return ([.. Enumerable.Range(0, document.PageCount).Select(i => new PageReference(source, i))], document.Permissions);
+            using var document = engine.Open(source);
+            return ([.. Enumerable.Range(0, document.PageCount).Select(i => new PageReference(source, i))], document.Permissions,
+                document.IsReflowable);
         }, cancellationToken);
     }
 
@@ -241,7 +243,7 @@ public static class PdfComposer
         {
             if (!_open.TryGetValue(source, out var document))
             {
-                document = engine.Open(source.Path, source.Password);
+                document = engine.Open(source);
                 _open.Add(source, document);
             }
             return document;

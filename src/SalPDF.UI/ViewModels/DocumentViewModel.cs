@@ -41,6 +41,9 @@ public enum SidePanel
     Pages,
     Search,
     Signatures,
+
+    /// <summary>The table of contents (EPUB navigation, PDF bookmarks).</summary>
+    Contents,
 }
 
 /// <summary>One page with search hits, in the search panel: its number, how many hits and the text around the first.</summary>
@@ -99,6 +102,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         SyncPages();
         _ = LoadSizesAsync();
         _ = LoadSignaturesAsync();
+        _ = LoadOutlineAsync();
     }
 
     /// <summary>The AI assistant of this document (floating button and chat panel).</summary>
@@ -173,7 +177,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
 
     /// <summary>Whether the side panel (pages or search) is open.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsPagesPanel), nameof(IsSearchPanel), nameof(IsSignaturesPanel))]
+    [NotifyPropertyChangedFor(nameof(IsPagesPanel), nameof(IsSearchPanel), nameof(IsSignaturesPanel), nameof(IsContentsPanel), nameof(IsContentsEmpty))]
     public partial bool ThumbnailsVisible { get; set; }
 
     partial void OnThumbnailsVisibleChanged(bool value)
@@ -184,7 +188,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsPagesPanel), nameof(IsSearchPanel), nameof(IsSignaturesPanel))]
+    [NotifyPropertyChangedFor(nameof(IsPagesPanel), nameof(IsSearchPanel), nameof(IsSignaturesPanel), nameof(IsContentsPanel), nameof(IsContentsEmpty))]
     public partial SidePanel Panel { get; private set; } = SidePanel.Pages;
 
     public bool IsPagesPanel => ThumbnailsVisible && Panel == SidePanel.Pages;
@@ -216,7 +220,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
 
     public bool IsHandTool { get => Tool == ViewerTool.Hand; set { if (value) Tool = ViewerTool.Hand; } }
 
-    public bool IsEditTool { get => Tool == ViewerTool.EditText; set { if (value) Tool = ViewerTool.EditText; } }
+    public bool IsEditTool { get => Tool == ViewerTool.EditText; set { if (value && CanEdit) Tool = ViewerTool.EditText; } }
 
     partial void OnToolChanged(ViewerTool value)
     {
@@ -293,6 +297,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         RemovePasswordCommand.NotifyCanExecuteChanged();
         RemoveRestrictionCommand.NotifyCanExecuteChanged();
         DeleteCommand.NotifyCanExecuteChanged();
+        OnReadingChanged();
         _owner.OnDocumentChanged(this);
         _ = Renderer.RetainAsync(Session.Pages.Select(p => p.Source).Distinct());
     }
@@ -504,7 +509,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     [RelayCommand]
     private void UseHandTool() => Tool = ViewerTool.Hand;
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanEdit))]
     private void UseEditTool() => Tool = ViewerTool.EditText;
 
     /// <summary>A button of the navigation rail: opens its panel, or closes the panel when it already shows.</summary>
@@ -873,10 +878,10 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     private IReadOnlyList<int> TargetIndices() =>
         SelectedThumbnails.Count > 1 ? [.. SelectedThumbnails.Select(p => p.Index).Order()] : CurrentPage is null ? [] : [CurrentIndex];
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanEdit))]
     private void RotateLeft() => Rotate(clockwise: false);
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanEdit))]
     private void RotateRight() => Rotate(clockwise: true);
 
     private void Rotate(bool clockwise)
@@ -886,7 +891,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         GoToPage(current);
     }
 
-    private bool CanDelete() => Pages.Count > 1;
+    private bool CanDelete() => CanEdit && Pages.Count > 1;
 
     [RelayCommand(CanExecute = nameof(CanDelete))]
     private async Task DeleteAsync()
@@ -905,7 +910,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         GoToPage(Math.Min(targets[0], Pages.Count - 1));
     }
 
-    private bool CanMoveUp() => CurrentIndex > 0;
+    private bool CanMoveUp() => CanEdit && CurrentIndex > 0;
 
     [RelayCommand(CanExecute = nameof(CanMoveUp))]
     private void MoveUp()
@@ -914,7 +919,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         if (Session.Move(index, -1)) GoToPage(index - 1);
     }
 
-    private bool CanMoveDown() => CurrentIndex < Pages.Count - 1;
+    private bool CanMoveDown() => CanEdit && CurrentIndex < Pages.Count - 1;
 
     [RelayCommand(CanExecute = nameof(CanMoveDown))]
     private void MoveDown()
@@ -923,7 +928,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         if (Session.Move(index, 1)) GoToPage(index + 1);
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanEdit))]
     private void Duplicate()
     {
         var index = CurrentIndex;
@@ -931,17 +936,17 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         GoToPage(index + 1);
     }
 
-    private bool CanUndo() => Session.CanUndo;
+    private bool CanUndo() => CanEdit && Session.CanUndo;
 
     [RelayCommand(CanExecute = nameof(CanUndo))]
     private void Undo() => Session.Undo();
 
-    private bool CanRedo() => Session.CanRedo;
+    private bool CanRedo() => CanEdit && Session.CanRedo;
 
     [RelayCommand(CanExecute = nameof(CanRedo))]
     private void Redo() => Session.Redo();
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanEdit))]
     private async Task InsertAsync()
     {
         if (Ui is not { } ui) return;
@@ -997,7 +1002,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         });
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanEdit))]
     private async Task CompressAsync()
     {
         if (Ui is not { } ui) return;
@@ -1024,7 +1029,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     /// Enhance scan: a new PDF with the chosen pages cleaned up (white paper, no specks, sharper and straighter text),
     /// which reads better and gives OCR much better input. The open document is not changed.
     /// </summary>
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanEdit))]
     private async Task EnhanceScanAsync()
     {
         if (Ui is not { } ui || IsBusy) return;
@@ -1033,7 +1038,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         using var dialog = new EnhanceScanDialogViewModel(Pages.Count, CurrentIndex, [.. SelectedThumbnails.Select(p => p.Index).Order()],
             previewIndex, token => Task.Run(() =>
             {
-                using var document = _engine.Open(previewPage.Source.Path, previewPage.Source.Password);
+                using var document = _engine.Open(previewPage.Source);
                 return document.Render(previewPage.SourcePageIndex, EnhanceScanDialogViewModel.PreviewDpi, token);
             }, token));
         var accepted = await ui.ShowDialogAsync(dialog);
@@ -1140,7 +1145,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
 
     // ---------------------------------------------------------------- protect
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanEdit))]
     private async Task WatermarkAsync()
     {
         if (Ui is not { } ui) return;
@@ -1150,12 +1155,12 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         Status = Strings.StatusWatermarkPending;
     }
 
-    private bool CanRemoveWatermark() => Session.HasWatermark;
+    private bool CanRemoveWatermark() => CanEdit && Session.HasWatermark;
 
     [RelayCommand(CanExecute = nameof(CanRemoveWatermark))]
     private void RemoveWatermark() => Session.RemoveWatermarks();
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanEdit))]
     private async Task PasswordSecurityAsync()
     {
         if (Ui is not { } ui) return;
@@ -1165,7 +1170,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         Status = Strings.StatusPasswordPending;
     }
 
-    private bool CanRemovePassword() => Session.HasPasswordSecurity;
+    private bool CanRemovePassword() => CanEdit && Session.HasPasswordSecurity;
 
     [RelayCommand(CanExecute = nameof(CanRemovePassword))]
     private void RemovePassword()
@@ -1174,7 +1179,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     }
 
     /// <summary>Copy &amp; print restriction: what the saved file forbids, lifted only by the permissions password.</summary>
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanEdit))]
     private async Task RestrictAsync()
     {
         if (Ui is not { } ui || !await UnlockedAsync()) return;
@@ -1184,7 +1189,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         Status = Strings.StatusRestrictPending;
     }
 
-    private bool CanRemoveRestriction() => Session.IsRestricted;
+    private bool CanRemoveRestriction() => CanEdit && Session.IsRestricted;
 
     [RelayCommand(CanExecute = nameof(CanRemoveRestriction))]
     private async Task RemoveRestrictionAsync()
@@ -1234,15 +1239,18 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
 
     private bool NotBusy() => !IsBusy;
 
+    /// <summary>Saves over the file; an e-book is never overwritten: it is saved as a new PDF (Save as).</summary>
     [RelayCommand(CanExecute = nameof(NotBusy))]
-    public Task<bool> SaveAsync() => SaveToAsync(FilePath);
+    public async Task<bool> SaveAsync() => IsBook ? await SaveAsPdfAsync() : await SaveToAsync(FilePath);
 
     [RelayCommand(CanExecute = nameof(NotBusy))]
-    private async Task SaveAsAsync()
+    private Task<bool> SaveAsAsync() => SaveAsPdfAsync();
+
+    private async Task<bool> SaveAsPdfAsync()
     {
-        if (Ui is not { } ui) return;
-        var path = await ui.PickSaveFileAsync(FileKind.Pdf, FileName);
-        if (path is not null) await SaveToAsync(path);
+        if (Ui is not { } ui) return false;
+        var path = await ui.PickSaveFileAsync(FileKind.Pdf, IsBook ? Path.ChangeExtension(FileName, ".pdf") : FileName);
+        return path is not null && await SaveToAsync(path);
     }
 
     /// <summary>Safe save (temporary file, then replace) to <paramref name="path"/>; true when it worked.</summary>
@@ -1354,6 +1362,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     public async ValueTask DisposeAsync()
     {
         if (_disposed) return;
+        await SaveReadingPositionAsync();
         _disposed = true;
         _search?.Cancel();
         _sizes?.Cancel();

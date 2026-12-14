@@ -176,3 +176,8 @@ dotnet run --project tests/SalPDF.Benchmark -c Release -- generate-corpus       
   (`SalPDF.Core.Signatures`: ByteRange + CMS/RFC 3161 lewat System.Security.Cryptography.Pkcs, rantai offline tanpa cek
   pencabutan): bilah status di atas halaman, panel Tanda tangan (Ctrl+Shift+G), konfirmasi sebelum menimpa file bertanda tangan.
   Belum: uji libsecret di Linux desktop sungguhan, uji Keychain di macOS.
+- **0.29.2 (di branch yang sama)**: **pembaca EPUB** (`SalPDF.Core.Reading`: `EpubFile` deteksi DRM, `ReadingLayout` ukuran
+  teks + tema Terang/Sepia/Gelap lewat CSS pengguna MuPDF; shim `salpdf_layout`/`salpdf_outline`/`salpdf_page_location`).
+  `PdfSource.Layout` ikut setiap kali sumber dibuka (render, simpan, konversi). EPUB dibuka mode baca (edit halaman nonaktif,
+  simpan = PDF baru); penanda posisi = bab + jumlah huruf (bertahan setelah layout/tema/buka ulang); panel Daftar isi juga
+  untuk bookmark PDF. Belum: EPUB→PDF/PDF→EPUB khusus, sisip objek, restrukturisasi scan (menunggu jawaban pemilik).

@@ -274,6 +274,135 @@ SAL_API int salpdf_page_bounds(sal_doc *d, int page_number, float *x0, float *y0
 	return result;
 }
 
+/* ------------------------------------------------------------------------------------------------------------------ */
+/* reflowable documents (EPUB, FB2, XHTML) and outlines                                                               */
+
+/* 1 when the document flows its text into pages (EPUB and the like), 0 for fixed pages (PDF, images), -1 on error. */
+SAL_API int salpdf_is_reflowable(sal_doc *d)
+{
+	int reflowable = -1;
+	fz_try(d->ctx)
+		reflowable = fz_is_document_reflowable(d->ctx, d->doc) ? 1 : 0;
+	fz_catch(d->ctx)
+		sal_set_error(d, fz_caught_message(d->ctx));
+	return reflowable;
+}
+
+/* Lays a reflowable document out on pages of w x h points with body text of `em` points, styled with `user_css`
+   (NULL or "" for none) on top of the book's own style. Page numbers change: keep the place with a bookmark. */
+SAL_API int salpdf_layout(sal_doc *d, float w, float h, float em, const char *user_css)
+{
+	int result = SAL_OK;
+	fz_try(d->ctx)
+	{
+		fz_style_document(d->ctx, d->doc, 1, user_css && *user_css ? user_css : NULL);
+		fz_layout_document(d->ctx, d->doc, w, h, em);
+	}
+	fz_catch(d->ctx)
+		result = sal_fail(d);
+	return result;
+}
+
+/* Where page `page_number` is: its chapter (EPUB spine item; 0 for fixed-page documents) and its page within that
+   chapter. A place in a book is kept by the managed side as chapter + text offset, which survives another layout. */
+SAL_API int salpdf_page_location(sal_doc *d, int page_number, int *chapter, int *page)
+{
+	int result = SAL_OK;
+	fz_try(d->ctx)
+	{
+		fz_location location = fz_location_from_page_number(d->ctx, d->doc, page_number);
+		*chapter = location.chapter;
+		*page = location.page;
+	}
+	fz_catch(d->ctx)
+		result = sal_fail(d);
+	return result;
+}
+
+/* Number of pages of `chapter` in the current layout; -1 when there is no such chapter or on error. */
+SAL_API int salpdf_chapter_pages(sal_doc *d, int chapter)
+{
+	int count = -1;
+	fz_try(d->ctx)
+	{
+		if (chapter >= 0 && chapter < fz_count_chapters(d->ctx, d->doc))
+			count = fz_count_chapter_pages(d->ctx, d->doc, chapter);
+	}
+	fz_catch(d->ctx)
+	{
+		sal_set_error(d, fz_caught_message(d->ctx));
+		count = -1;
+	}
+	return count;
+}
+
+/* The page number of page `page` of `chapter`; -1 on error. */
+SAL_API int salpdf_page_number(sal_doc *d, int chapter, int page)
+{
+	int page_number = -1;
+	fz_try(d->ctx)
+		page_number = fz_page_number_from_location(d->ctx, d->doc, fz_make_location(chapter, page));
+	fz_catch(d->ctx)
+	{
+		sal_set_error(d, fz_caught_message(d->ctx));
+		page_number = -1;
+	}
+	return page_number;
+}
+
+static void put_outline(fz_context *ctx, fz_document *doc, fz_buffer *buf, fz_outline *item, int level)
+{
+	for (; item; item = item->next)
+	{
+		const char *title = item->title ? item->title : "";
+		int length = (int)strlen(title);
+		int page = -1;
+		float y = 0;
+		fz_location location = item->page;
+		if (location.chapter < 0 && item->uri && !fz_is_external_link(ctx, item->uri))
+			location = fz_resolve_link(ctx, doc, item->uri, NULL, &y);
+		else
+			y = item->y;
+		if (location.chapter >= 0 && location.page >= 0)
+			page = fz_page_number_from_location(ctx, doc, location);
+		fz_append_int32_le(ctx, buf, level);
+		fz_append_int32_le(ctx, buf, page);
+		fz_append_data(ctx, buf, &y, sizeof y);
+		fz_append_int32_le(ctx, buf, length);
+		fz_append_data(ctx, buf, title, (size_t)length);
+		while (length++ % 4) fz_append_byte(ctx, buf, 0);
+		if (item->down)
+			put_outline(ctx, doc, buf, item->down, level + 1);
+	}
+}
+
+/* The table of contents in reading order, one record per entry: level (0 = top), page (-1 = none), y (float, points
+   from the top of that page), title length, UTF-8 title padded to 4 bytes. Little-endian. Free with salpdf_buffer_drop. */
+SAL_API fz_buffer *salpdf_outline(sal_doc *d, unsigned char **data, size_t *length)
+{
+	fz_context *ctx = d->ctx;
+	fz_outline *outline = NULL;
+	fz_buffer *buf = NULL;
+	fz_var(outline);
+	fz_var(buf);
+	fz_try(ctx)
+	{
+		outline = fz_load_outline(ctx, d->doc);
+		buf = fz_new_buffer(ctx, 4096);
+		put_outline(ctx, d->doc, buf, outline, 0);
+		*length = fz_buffer_storage(ctx, buf, data);
+	}
+	fz_always(ctx)
+		fz_drop_outline(ctx, outline);
+	fz_catch(ctx)
+	{
+		fz_drop_buffer(ctx, buf);
+		sal_set_error(d, fz_caught_message(ctx));
+		return NULL;
+	}
+	return buf;
+}
+
 /* Metadata by MuPDF key ("info:Title", "format", ...). Returns bytes needed incl. terminator, -1 if absent, -2 on error. */
 SAL_API int salpdf_get_metadata(sal_doc *d, const char *key, char *buf, int size)
 {

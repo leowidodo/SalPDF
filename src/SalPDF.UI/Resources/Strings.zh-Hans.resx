@@ -563,4 +563,21 @@
   <data name="CertEmail" xml:space="preserve"><value>电子邮件：{0}</value></data>
   <data name="CertOrganization" xml:space="preserve"><value>组织：{0}</value></data>
   <data name="SignatureSaveConfirm" xml:space="preserve"><value>此文档带有数字签名。在 SalPDF 中保存会重写文件，签名将不再有效。仍要保存吗？</value></data>
+  <data name="ReadableFiles" xml:space="preserve"><value>PDF 文档和电子书</value></data>
+  <data name="EpubFiles" xml:space="preserve"><value>电子书 (EPUB)</value></data>
+  <data name="EpubDrm" xml:space="preserve"><value>“{0}”受 DRM（电子书商店的复制保护）锁定。SalPDF 无法显示其内容：请在您获取它的商店的阅读应用中打开。</value></data>
+  <data name="StatusBookOpened" xml:space="preserve"><value>{0} 页。此电子书以阅读模式打开；另存为 PDF 后即可编辑页面。</value></data>
+  <data name="StatusLayingOut" xml:space="preserve"><value>正在重新排版…</value></data>
+  <data name="TextSizeLabel" xml:space="preserve"><value>{0:0.#} pt</value></data>
+  <data name="SmallerText" xml:space="preserve"><value>缩小文字</value></data>
+  <data name="LargerText" xml:space="preserve"><value>放大文字</value></data>
+  <data name="TextSizeTip" xml:space="preserve"><value>书籍文字大小：页面会在同一位置重新排版</value></data>
+  <data name="ReaderTheme" xml:space="preserve"><value>主题</value></data>
+  <data name="ReaderThemeTip" xml:space="preserve"><value>书页颜色</value></data>
+  <data name="ThemeLight" xml:space="preserve"><value>浅色</value></data>
+  <data name="ThemeSepia" xml:space="preserve"><value>棕褐</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>深色</value></data>
+  <data name="PanelContents" xml:space="preserve"><value>目录</value></data>
+  <data name="ContentsTip" xml:space="preserve"><value>此文档的目录</value></data>
+  <data name="ContentsNone" xml:space="preserve"><value>此文档没有目录。</value></data>
 </root>
