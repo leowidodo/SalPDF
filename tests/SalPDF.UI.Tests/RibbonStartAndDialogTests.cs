@@ -42,7 +42,7 @@ public sealed class RibbonStartAndDialogTests
         var menuAt = menu.TranslatePoint(default, window)!.Value;
         Assert.True(tabsAt.X > menuAt.X + menu.Bounds.Width - 1, "the tabs follow the menu");
         Assert.InRange(tabsAt.Y + tabs.Bounds.Height / 2 - (menuAt.Y + menu.Bounds.Height / 2), -3, 3);
-        Assert.Equal(5, tabs.ItemCount);
+        Assert.Equal(6, tabs.ItemCount);
         var help = window.FindControl<Menu>("HelpMenu")!;
         var helpAt = help.TranslatePoint(default, window)!.Value;
         foreach (var other in new Control[] { window.FindControl<Button>("RibbonToggle")!, window.FindControl<Button>("LanguageButton")!, tabs })
@@ -51,9 +51,9 @@ public sealed class RibbonStartAndDialogTests
         Assert.InRange(helpAt.Y + help.Bounds.Height / 2 - (menuAt.Y + menu.Bounds.Height / 2), -3, 3);
 
         // A tab shows its own commands.
-        tabs.SelectedIndex = 2;
+        tabs.SelectedIndex = 3;
         Dispatcher.UIThread.RunJobs();
-        Assert.Equal([false, false, true, false, false], pages.Children.Select(c => c.IsVisible));
+        Assert.Equal([false, false, false, true, false, false], pages.Children.Select(c => c.IsVisible));
         Capture(window, "ribbon-convert");
 
         // The chevron hides the commands (remembered); a click on a tab shows them again.

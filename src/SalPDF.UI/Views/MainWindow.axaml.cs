@@ -63,6 +63,12 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
         AddHandler(DragDrop.DragOverEvent, OnDragOver, RoutingStrategies.Bubble, handledEventsToo: true);
         AddHandler(DragDrop.DragLeaveEvent, (_, _) => DropHint.IsVisible = false, RoutingStrategies.Bubble, handledEventsToo: true);
         AddHandler(DragDrop.DropEvent, OnDrop, RoutingStrategies.Bubble, handledEventsToo: true);
+        // While a text box has the keyboard, the window's shortcuts for keys a text box uses itself (Delete, Home,
+        // Ctrl+A, Ctrl+Z, ...) are set aside: the window's key bindings come before the text box, so Ctrl+A selected the
+        // page's text and Delete erased instead of editing what is typed.
+        AddHandler(GotFocusEvent, (_, e) => SetTextKeysAside(e.Source is TextBox), RoutingStrategies.Bubble);
+        AddHandler(LostFocusEvent, (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(
+            () => SetTextKeysAside(FocusManager?.GetFocusedElement() is TextBox)), RoutingStrategies.Bubble);
         PageBox.KeyDown += OnPageBoxKeyDown;
         PageBox.LostFocus += (_, _) => _observed?.GoToPageNumber(PageBox.Text?.Split('/')[0].Trim() ?? "");
         RecentList.DoubleTapped += async (_, _) =>
@@ -175,6 +181,36 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
             e.Handled = true;
         }
         base.OnKeyDown(e);
+    }
+
+    private readonly List<KeyBinding> _textKeys = [];
+
+    private void SetTextKeysAside(bool typing)
+    {
+        if (typing && _textKeys.Count == 0)
+        {
+            foreach (var binding in KeyBindings.Where(b => IsTextKey(b.Gesture)).ToList())
+            {
+                KeyBindings.Remove(binding);
+                _textKeys.Add(binding);
+            }
+        }
+        else if (!typing && _textKeys.Count > 0)
+        {
+            KeyBindings.AddRange(_textKeys);
+            _textKeys.Clear();
+        }
+    }
+
+    /// <summary>Keys a text box handles itself: plain keys (but F1 to F24), and Ctrl with A, C, V, X, Z, Y, Home, End,
+    /// the arrows, Backspace or Delete.</summary>
+    internal static bool IsTextKey(KeyGesture? gesture)
+    {
+        if (gesture is null) return false;
+        var modifiers = gesture.KeyModifiers & ~KeyModifiers.Shift;
+        if (modifiers == KeyModifiers.None) return gesture.Key is not (>= Key.F1 and <= Key.F24);
+        return modifiers == KeyModifiers.Control && gesture.Key is Key.A or Key.C or Key.V or Key.X or Key.Z or Key.Y or Key.Home or Key.End
+            or Key.Left or Key.Right or Key.Up or Key.Down or Key.Back or Key.Delete;
     }
 
     private void OnPageBoxKeyDown(object? sender, KeyEventArgs e)

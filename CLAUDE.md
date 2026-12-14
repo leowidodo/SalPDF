@@ -180,4 +180,7 @@ dotnet run --project tests/SalPDF.Benchmark -c Release -- generate-corpus       
   teks + tema Terang/Sepia/Gelap lewat CSS pengguna MuPDF; shim `salpdf_layout`/`salpdf_outline`/`salpdf_page_location`).
   `PdfSource.Layout` ikut setiap kali sumber dibuka (render, simpan, konversi). EPUB dibuka mode baca (edit halaman nonaktif,
   simpan = PDF baru); penanda posisi = bab + jumlah huruf (bertahan setelah layout/tema/buka ulang); panel Daftar isi juga
-  untuk bookmark PDF. Belum: EPUB→PDF/PDF→EPUB khusus, sisip objek, restrukturisasi scan (menunggu jawaban pemilik).
+  untuk bookmark PDF. **Sisip objek** (tab Sisip): kotak teks, gambar, 12 bentuk sebagai anotasi yang tetap bisa diedit
+  (`PageObject`/`PageObjectWriter`, `/SalPDFObject`), hapus latar sederhana (`BackgroundRemover`, tanpa model AI); simpan
+  mempertahankan anotasi; konversi membaca salinan dengan objek SalPDF saja (`PdfComposer.WriteForReadingAsync`). Shim berbagi
+  lock FreeType antar-context (global HarfBuzz MuPDF). Belum: EPUB→PDF/PDF→EPUB khusus, restrukturisasi scan.

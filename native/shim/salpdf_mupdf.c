@@ -26,6 +26,13 @@
 #include <mupdf/pdf.h>
 #include <math.h>
 #include <string.h>
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <windows.h>
+#else
+#include <pthread.h>
+#endif
 
 #if defined(_WIN32)
 #define SAL_API __declspec(dllexport)
@@ -111,9 +118,24 @@ static void sal_free(sal_doc *d)
 	fz_drop_context(ctx);
 }
 
+/* Every document has a context of its own, used by one thread at a time, so MuPDF needs no locks: except that its
+   HarfBuzz glue keeps the context that shapes text in a process-wide variable (fz_hb_lock in harfbuzz.c), guarded by
+   FZ_LOCK_FREETYPE. Two documents laying text out at once (text boxes, e-books) would overwrite each other's and crash.
+   So that one lock is shared by every context; the others stay no-ops. */
+#ifdef _WIN32
+static SRWLOCK sal_text_lock = SRWLOCK_INIT;
+static void sal_lock(void *user, int lock) { (void)user; if (lock == FZ_LOCK_FREETYPE) AcquireSRWLockExclusive(&sal_text_lock); }
+static void sal_unlock(void *user, int lock) { (void)user; if (lock == FZ_LOCK_FREETYPE) ReleaseSRWLockExclusive(&sal_text_lock); }
+#else
+static pthread_mutex_t sal_text_lock = PTHREAD_MUTEX_INITIALIZER;
+static void sal_lock(void *user, int lock) { (void)user; if (lock == FZ_LOCK_FREETYPE) pthread_mutex_lock(&sal_text_lock); }
+static void sal_unlock(void *user, int lock) { (void)user; if (lock == FZ_LOCK_FREETYPE) pthread_mutex_unlock(&sal_text_lock); }
+#endif
+static const fz_locks_context sal_locks = { NULL, sal_lock, sal_unlock };
+
 static fz_context *sal_new_context(char *error, int error_length)
 {
-	fz_context *ctx = fz_new_context(NULL, NULL, SAL_STORE_SIZE);
+	fz_context *ctx = fz_new_context(NULL, &sal_locks, SAL_STORE_SIZE);
 	if (!ctx)
 	{
 		if (error && error_length > 0) fz_strlcpy(error, "cannot create MuPDF context", error_length);
@@ -892,10 +914,16 @@ static void strip_annot_pages(fz_context *ctx, pdf_document *doc)
 
 /* An annotation that can go with its page into another document: not a form field (it belongs to the form of its
    document) and not a link to a place in its document (it points at a page there); web links go along. */
-static int copyable_annot(fz_context *ctx, pdf_obj *annot)
+/* Which annotations an imported page keeps (salpdf_import_page). */
+#define SAL_ANNOTS_NONE 0
+#define SAL_ANNOTS_ALL 1     /* all but form fields and links inside the file (see copyable_annot) */
+#define SAL_ANNOTS_OBJECTS 2 /* only the objects SalPDF put on the page (text boxes, pictures, shapes) */
+
+static int copyable_annot(fz_context *ctx, pdf_obj *annot, int which)
 {
 	pdf_obj *subtype = pdf_dict_get(ctx, annot, PDF_NAME(Subtype));
 	if (!pdf_is_dict(ctx, annot) || subtype == PDF_NAME(Widget)) return 0;
+	if (which == SAL_ANNOTS_OBJECTS) return pdf_is_string(ctx, pdf_dict_gets(ctx, annot, "SalPDFObject"));
 	if (subtype == PDF_NAME(Link))
 		return !pdf_dict_get(ctx, annot, PDF_NAME(Dest)) &&
 			pdf_dict_get(ctx, pdf_dict_get(ctx, annot, PDF_NAME(A)), PDF_NAME(S)) == PDF_NAME(URI);
@@ -904,7 +932,7 @@ static int copyable_annot(fz_context *ctx, pdf_obj *annot)
 
 /* Copies the annotations of page src_page of src (see copyable_annot) onto page dst_page of dst. Each copy gets its
    own objects (a fresh graft map), so a page imported twice does not share annotations. */
-static void copy_annots(fz_context *ctx, pdf_document *dst, int dst_page, pdf_document *src, int src_page)
+static void copy_annots(fz_context *ctx, pdf_document *dst, int dst_page, pdf_document *src, int src_page, int which)
 {
 	pdf_obj *annots = pdf_dict_get(ctx, pdf_lookup_page_obj(ctx, src, src_page), PDF_NAME(Annots));
 	int i, n = pdf_array_len(ctx, annots);
@@ -921,7 +949,7 @@ static void copy_annots(fz_context *ctx, pdf_document *dst, int dst_page, pdf_do
 		for (i = 0; i < n; i++)
 		{
 			pdf_obj *annot = pdf_array_get(ctx, annots, i), *copy;
-			if (!copyable_annot(ctx, annot)) continue;
+			if (!copyable_annot(ctx, annot, which)) continue;
 			copy = pdf_graft_mapped_object(ctx, map, annot);
 			pdf_array_push_drop(ctx, list, copy);
 			pdf_dict_put(ctx, copy, PDF_NAME(P), page);
@@ -937,10 +965,11 @@ static void copy_annots(fz_context *ctx, pdf_document *dst, int dst_page, pdf_do
 		fz_rethrow(ctx);
 }
 
-/* Imports page source_page of a snapshot (salpdf_snapshot of another document) at index `to` (-1 = append).
-   The snapshot is reopened in this document's context and cached while `source_key` stays the same. */
+/* Imports page source_page of a snapshot (salpdf_snapshot of another document) at index `to` (-1 = append), with the
+   annotations `annots` says (SAL_ANNOTS_*). The snapshot is reopened in this document's context and cached while
+   `source_key` stays the same. */
 SAL_API int salpdf_import_page(sal_doc *d, unsigned long long source_key, const unsigned char *data, size_t length,
-	int source_page, int to)
+	int source_page, int to, int annots)
 {
 	fz_context *ctx = d->ctx;
 	fz_buffer *buf = NULL;
@@ -962,7 +991,8 @@ SAL_API int salpdf_import_page(sal_doc *d, unsigned long long source_key, const 
 			strip_annot_pages(ctx, d->import_doc);
 		}
 		pdf_graft_mapped_page(ctx, d->import_map, to, d->import_doc, source_page);
-		copy_annots(ctx, d->pdf, to < 0 ? pdf_count_pages(ctx, d->pdf) - 1 : to, d->import_doc, source_page);
+		if (annots != SAL_ANNOTS_NONE)
+			copy_annots(ctx, d->pdf, to < 0 ? pdf_count_pages(ctx, d->pdf) - 1 : to, d->import_doc, source_page, annots);
 	}
 	fz_always(ctx)
 	{

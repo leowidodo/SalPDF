@@ -88,3 +88,7 @@ Contoh (bukan entri):
   `salpdf_chapter_pages`, `salpdf_page_number` dan `salpdf_outline` (tidak dipakai jalur konversi PDF). Hanya entri
   toolchain `shim` yang diganti (hash baru), tanpa skor. Gate lokal: corpus publik 60 dokumen × format tetap sama, corpus
   privat 21 dokumen × format tetap sama, tidak ada yang turun.
+- 2026-12-14 — sisip objek: lapisan C mendapat fungsi objek halaman (kotak teks, gambar, bentuk sebagai anotasi),
+  `salpdf_import_page` memilih anotasi yang ikut (konversi tetap membaca halaman tanpa anotasi file, hanya objek SalPDF),
+  dan semua context berbagi lock FreeType (global HarfBuzz MuPDF). Hanya entri toolchain `shim` yang diganti (hash
+  baru), tanpa skor. Gate lokal: tidak ada dokumen × format × metrik yang turun di corpus publik maupun privat.

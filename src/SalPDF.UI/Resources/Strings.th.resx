@@ -580,4 +580,59 @@
   <data name="PanelContents" xml:space="preserve"><value>สารบัญ</value></data>
   <data name="ContentsTip" xml:space="preserve"><value>สารบัญของเอกสารนี้</value></data>
   <data name="ContentsNone" xml:space="preserve"><value>เอกสารนี้ไม่มีสารบัญ</value></data>
+  <data name="TabInsert" xml:space="preserve"><value>แทรก</value></data>
+  <data name="ObjectTool" xml:space="preserve"><value>เลือกวัตถุ</value></data>
+  <data name="ObjectToolTip" xml:space="preserve"><value>เลือก ย้าย และปรับขนาดกล่องข้อความ รูปภาพ และรูปร่างบนหน้า</value></data>
+  <data name="InsertTextBox" xml:space="preserve"><value>กล่องข้อความ</value></data>
+  <data name="InsertTextBoxTip" xml:space="preserve"><value>วาดกล่องข้อความบนหน้า แล้วพิมพ์ลงไป</value></data>
+  <data name="InsertImage" xml:space="preserve"><value>รูปภาพ</value></data>
+  <data name="InsertImageTip" xml:space="preserve"><value>วางรูปภาพจากไฟล์ในคอมพิวเตอร์นี้ลงบนหน้า</value></data>
+  <data name="InsertShape" xml:space="preserve"><value>รูปร่าง</value></data>
+  <data name="InsertShapeTip" xml:space="preserve"><value>วาดรูปร่าง: สี่เหลี่ยม วงกลม แปดเหลี่ยม ดาว เส้น ลูกศร ...</value></data>
+  <data name="ShapeRectangle" xml:space="preserve"><value>สี่เหลี่ยมผืนผ้า</value></data>
+  <data name="ShapeRoundedRectangle" xml:space="preserve"><value>สี่เหลี่ยมมุมมน</value></data>
+  <data name="ShapeEllipse" xml:space="preserve"><value>วงรี</value></data>
+  <data name="ShapeTriangle" xml:space="preserve"><value>สามเหลี่ยม</value></data>
+  <data name="ShapeRightTriangle" xml:space="preserve"><value>สามเหลี่ยมมุมฉาก</value></data>
+  <data name="ShapeDiamond" xml:space="preserve"><value>รูปข้าวหลามตัด</value></data>
+  <data name="ShapePentagon" xml:space="preserve"><value>ห้าเหลี่ยม</value></data>
+  <data name="ShapeHexagon" xml:space="preserve"><value>หกเหลี่ยม</value></data>
+  <data name="ShapeOctagon" xml:space="preserve"><value>แปดเหลี่ยม</value></data>
+  <data name="ShapeStar" xml:space="preserve"><value>ดาว</value></data>
+  <data name="ShapeLine" xml:space="preserve"><value>เส้น</value></data>
+  <data name="ShapeArrow" xml:space="preserve"><value>ลูกศร</value></data>
+  <data name="BringToFront" xml:space="preserve"><value>ไว้ด้านหน้า</value></data>
+  <data name="BringToFrontTip" xml:space="preserve"><value>วางวัตถุที่เลือกไว้หน้าวัตถุอื่น</value></data>
+  <data name="SendToBack" xml:space="preserve"><value>ไว้ด้านหลัง</value></data>
+  <data name="SendToBackTip" xml:space="preserve"><value>วางวัตถุที่เลือกไว้หลังวัตถุอื่น</value></data>
+  <data name="DuplicateObject" xml:space="preserve"><value>ทำซ้ำ</value></data>
+  <data name="DeleteObject" xml:space="preserve"><value>ลบ</value></data>
+  <data name="RemoveBackground" xml:space="preserve"><value>ลบพื้นหลัง</value></data>
+  <data name="RemoveBackgroundTip" xml:space="preserve"><value>ทำให้พื้นหลังสีเรียบของรูปที่เลือกโปร่งใส</value></data>
+  <data name="RemoveBackgroundTitle" xml:space="preserve"><value>ลบพื้นหลังรูปภาพ</value></data>
+  <data name="RemoveBackgroundTolerance" xml:space="preserve"><value>ค่าความคลาดเคลื่อน</value></data>
+  <data name="RemoveBackgroundEverywhere" xml:space="preserve"><value>รวมถึงด้านในรูป (สีเดียวกันทุกที่)</value></data>
+  <data name="RemoveBackgroundHint" xml:space="preserve"><value>เหมาะกับพื้นหลังสีเรียบ เช่น โลโก้หรือลายเซ็นบนพื้นขาว รูปจะเปลี่ยนเฉพาะใน PDF นี้</value></data>
+  <data name="RemoveBackgroundNone" xml:space="preserve"><value>รูปนี้ไม่มีพื้นหลังสีเรียบให้ลบ</value></data>
+  <data name="ObjectFont" xml:space="preserve"><value>แบบอักษร</value></data>
+  <data name="Underline" xml:space="preserve"><value>ขีดเส้นใต้</value></data>
+  <data name="Strikethrough" xml:space="preserve"><value>ขีดฆ่า</value></data>
+  <data name="ObjectAlignment" xml:space="preserve"><value>การจัดแนว</value></data>
+  <data name="AlignJustify" xml:space="preserve"><value>กระจายแบบเต็ม</value></data>
+  <data name="ObjectTextColor" xml:space="preserve"><value>สีข้อความ</value></data>
+  <data name="ObjectFill" xml:space="preserve"><value>สีเติม</value></data>
+  <data name="ObjectOutline" xml:space="preserve"><value>เส้นขอบ</value></data>
+  <data name="ObjectLineWidth" xml:space="preserve"><value>ความหนาเส้น</value></data>
+  <data name="ObjectOpacity" xml:space="preserve"><value>ความทึบ</value></data>
+  <data name="ObjectEditTextTip" xml:space="preserve"><value>พิมพ์ในกล่องข้อความ</value></data>
+  <data name="ObjectsHint" xml:space="preserve"><value>คลิกวัตถุเพื่อเลือก ดับเบิลคลิกกล่องข้อความเพื่อพิมพ์</value></data>
+  <data name="ObjectDrawTextHint" xml:space="preserve"><value>ลากบนหน้าเพื่อวาดกล่องข้อความ (หรือคลิกเพื่อใช้ขนาดปกติ)</value></data>
+  <data name="ObjectDrawShapeHint" xml:space="preserve"><value>ลากบนหน้าเพื่อวาดรูปร่าง (Shift: คงสัดส่วน)</value></data>
+  <data name="ObjectTypeHint" xml:space="preserve"><value>พิมพ์ข้อความ กด Esc หรือคลิกนอกกล่องเพื่อเสร็จสิ้น</value></data>
+  <data name="ObjectsRotatedPage" xml:space="preserve"><value>หมุนหน้ากลับเป็น 0° เพื่อเพิ่มหรือเปลี่ยนวัตถุ</value></data>
+  <data name="ImageNotRead" xml:space="preserve"><value>ไม่สามารถอ่านรูปภาพนี้ได้</value></data>
+  <data name="StatusObjectAdded" xml:space="preserve"><value>เพิ่มแล้ว ลากเพื่อย้าย ลากจุดจับเพื่อปรับขนาด</value></data>
+  <data name="StatusObjectChanged" xml:space="preserve"><value>เปลี่ยนวัตถุแล้ว</value></data>
+  <data name="StatusObjectDeleted" xml:space="preserve"><value>ลบวัตถุแล้ว</value></data>
+  <data name="StatusBackgroundRemoved" xml:space="preserve"><value>ลบพื้นหลังแล้ว</value></data>
 </root>

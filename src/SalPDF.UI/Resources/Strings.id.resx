@@ -578,4 +578,59 @@
   <data name="PanelContents" xml:space="preserve"><value>Daftar isi</value></data>
   <data name="ContentsTip" xml:space="preserve"><value>Daftar isi dokumen ini</value></data>
   <data name="ContentsNone" xml:space="preserve"><value>Dokumen ini tidak memiliki daftar isi.</value></data>
+  <data name="TabInsert" xml:space="preserve"><value>Sisip</value></data>
+  <data name="ObjectTool" xml:space="preserve"><value>Pilih objek</value></data>
+  <data name="ObjectToolTip" xml:space="preserve"><value>Pilih, pindahkan, dan ubah ukuran kotak teks, gambar, dan bentuk di halaman</value></data>
+  <data name="InsertTextBox" xml:space="preserve"><value>Kotak teks</value></data>
+  <data name="InsertTextBoxTip" xml:space="preserve"><value>Gambar kotak teks di halaman, lalu ketik di dalamnya</value></data>
+  <data name="InsertImage" xml:space="preserve"><value>Gambar</value></data>
+  <data name="InsertImageTip" xml:space="preserve"><value>Tempatkan gambar dari file di komputer ini ke halaman</value></data>
+  <data name="InsertShape" xml:space="preserve"><value>Bentuk</value></data>
+  <data name="InsertShapeTip" xml:space="preserve"><value>Gambar bentuk: kotak, lingkaran, segi delapan, bintang, garis, panah, ...</value></data>
+  <data name="ShapeRectangle" xml:space="preserve"><value>Persegi panjang</value></data>
+  <data name="ShapeRoundedRectangle" xml:space="preserve"><value>Persegi panjang bersudut bulat</value></data>
+  <data name="ShapeEllipse" xml:space="preserve"><value>Oval</value></data>
+  <data name="ShapeTriangle" xml:space="preserve"><value>Segitiga</value></data>
+  <data name="ShapeRightTriangle" xml:space="preserve"><value>Segitiga siku-siku</value></data>
+  <data name="ShapeDiamond" xml:space="preserve"><value>Belah ketupat</value></data>
+  <data name="ShapePentagon" xml:space="preserve"><value>Segi lima</value></data>
+  <data name="ShapeHexagon" xml:space="preserve"><value>Segi enam</value></data>
+  <data name="ShapeOctagon" xml:space="preserve"><value>Segi delapan</value></data>
+  <data name="ShapeStar" xml:space="preserve"><value>Bintang</value></data>
+  <data name="ShapeLine" xml:space="preserve"><value>Garis</value></data>
+  <data name="ShapeArrow" xml:space="preserve"><value>Panah</value></data>
+  <data name="BringToFront" xml:space="preserve"><value>Ke depan</value></data>
+  <data name="BringToFrontTip" xml:space="preserve"><value>Letakkan objek yang dipilih di depan objek lain</value></data>
+  <data name="SendToBack" xml:space="preserve"><value>Ke belakang</value></data>
+  <data name="SendToBackTip" xml:space="preserve"><value>Letakkan objek yang dipilih di belakang objek lain</value></data>
+  <data name="DuplicateObject" xml:space="preserve"><value>Duplikat</value></data>
+  <data name="DeleteObject" xml:space="preserve"><value>Hapus</value></data>
+  <data name="RemoveBackground" xml:space="preserve"><value>Hapus latar</value></data>
+  <data name="RemoveBackgroundTip" xml:space="preserve"><value>Jadikan latar polos gambar yang dipilih transparan</value></data>
+  <data name="RemoveBackgroundTitle" xml:space="preserve"><value>Hapus latar gambar</value></data>
+  <data name="RemoveBackgroundTolerance" xml:space="preserve"><value>Toleransi</value></data>
+  <data name="RemoveBackgroundEverywhere" xml:space="preserve"><value>Juga di dalam gambar (warna yang sama di mana saja)</value></data>
+  <data name="RemoveBackgroundHint" xml:space="preserve"><value>Paling cocok untuk latar polos, misalnya logo atau tanda tangan di atas putih. Gambar hanya berubah di PDF ini.</value></data>
+  <data name="RemoveBackgroundNone" xml:space="preserve"><value>Gambar ini tidak punya latar polos untuk dihapus.</value></data>
+  <data name="ObjectFont" xml:space="preserve"><value>Font</value></data>
+  <data name="Underline" xml:space="preserve"><value>Garis bawah</value></data>
+  <data name="Strikethrough" xml:space="preserve"><value>Coret</value></data>
+  <data name="ObjectAlignment" xml:space="preserve"><value>Perataan</value></data>
+  <data name="AlignJustify" xml:space="preserve"><value>Rata kiri-kanan</value></data>
+  <data name="ObjectTextColor" xml:space="preserve"><value>Warna teks</value></data>
+  <data name="ObjectFill" xml:space="preserve"><value>Isi</value></data>
+  <data name="ObjectOutline" xml:space="preserve"><value>Garis tepi</value></data>
+  <data name="ObjectLineWidth" xml:space="preserve"><value>Tebal garis</value></data>
+  <data name="ObjectOpacity" xml:space="preserve"><value>Kepekatan</value></data>
+  <data name="ObjectEditTextTip" xml:space="preserve"><value>Ketik di kotak teks</value></data>
+  <data name="ObjectsHint" xml:space="preserve"><value>Klik objek untuk memilihnya; klik dua kali kotak teks untuk mengetik.</value></data>
+  <data name="ObjectDrawTextHint" xml:space="preserve"><value>Seret di halaman untuk menggambar kotak teks (atau klik untuk ukuran biasa).</value></data>
+  <data name="ObjectDrawShapeHint" xml:space="preserve"><value>Seret di halaman untuk menggambar bentuk (Shift: jaga proporsinya).</value></data>
+  <data name="ObjectTypeHint" xml:space="preserve"><value>Ketik teksnya. Esc atau klik di luar kotak untuk selesai.</value></data>
+  <data name="ObjectsRotatedPage" xml:space="preserve"><value>Putar halaman kembali ke 0° untuk menambah atau mengubah objek.</value></data>
+  <data name="ImageNotRead" xml:space="preserve"><value>Gambar ini tidak dapat dibaca.</value></data>
+  <data name="StatusObjectAdded" xml:space="preserve"><value>Ditambahkan. Seret untuk memindahkan, seret pegangan untuk mengubah ukuran.</value></data>
+  <data name="StatusObjectChanged" xml:space="preserve"><value>Objek diubah.</value></data>
+  <data name="StatusObjectDeleted" xml:space="preserve"><value>Objek dihapus.</value></data>
+  <data name="StatusBackgroundRemoved" xml:space="preserve"><value>Latar dihapus.</value></data>
 </root>

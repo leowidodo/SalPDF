@@ -327,7 +327,10 @@ internal sealed unsafe class MuPdfDocument(IntPtr handle) : IPdfDocument
         }
     }
 
-    public void InsertPageFrom(IPdfDocument source, int sourcePageIndex, int destinationIndex)
+    public void InsertPageFrom(IPdfDocument source, int sourcePageIndex, int destinationIndex) =>
+        InsertPageFrom(source, sourcePageIndex, destinationIndex, PdfAnnotationCopy.All);
+
+    public void InsertPageFrom(IPdfDocument source, int sourcePageIndex, int destinationIndex, PdfAnnotationCopy annotations)
     {
         var src = source as MuPdfDocument ?? throw new ArgumentException("Source must be a MuPDF document.", nameof(source));
         ArgumentOutOfRangeException.ThrowIfNegative(sourcePageIndex);
@@ -339,7 +342,8 @@ internal sealed unsafe class MuPdfDocument(IntPtr handle) : IPdfDocument
             ArgumentOutOfRangeException.ThrowIfNegative(destinationIndex);
             ArgumentOutOfRangeException.ThrowIfGreaterThan(destinationIndex, count);
             fixed (byte* p = bytes)
-                Check(Native.ImportPage(Handle, key, p, (nuint)bytes.Length, sourcePageIndex, destinationIndex == count ? -1 : destinationIndex));
+                Check(Native.ImportPage(Handle, key, p, (nuint)bytes.Length, sourcePageIndex, destinationIndex == count ? -1 : destinationIndex,
+                    (int)annotations));
             Changed();
         }
     }
@@ -1038,7 +1042,7 @@ internal static unsafe partial class Native
     [LibraryImport(Lib, EntryPoint = "salpdf_move_page")] internal static partial int MovePage(IntPtr doc, int from, int to);
     [LibraryImport(Lib, EntryPoint = "salpdf_snapshot")] internal static partial IntPtr Snapshot(IntPtr doc, out IntPtr data, out nuint length);
     [LibraryImport(Lib, EntryPoint = "salpdf_import_page")]
-    internal static partial int ImportPage(IntPtr doc, ulong sourceKey, byte* data, nuint length, int sourcePage, int to);
+    internal static partial int ImportPage(IntPtr doc, ulong sourceKey, byte* data, nuint length, int sourcePage, int to, int annotations);
 
     [LibraryImport(Lib, EntryPoint = "salpdf_add_text", StringMarshalling = StringMarshalling.Utf8)]
     internal static partial int AddText(IntPtr doc, int page, string text, float x, float y, float size, float r, float g, float b, float opacity, float rotation);

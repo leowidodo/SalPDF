@@ -134,7 +134,7 @@ public static partial class PdfConverter
         try
         {
             var snapshotProgress = progress is null ? null : new SyncProgress(value => progress.Report(value * SnapshotShare));
-            await PdfComposer.WriteAsync(engine, pages, snapshot, null, snapshotProgress, cancellationToken).ConfigureAwait(false);
+            await PdfComposer.WriteForReadingAsync(engine, pages, snapshot, snapshotProgress, cancellationToken).ConfigureAwait(false);
             return await Task.Run(() =>
             {
                 var exactPages = Enumerable.Range(0, pages.Count).Select(i => new ExactPage(snapshot, i)).ToArray();

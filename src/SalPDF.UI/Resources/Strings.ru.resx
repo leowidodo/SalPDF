@@ -580,4 +580,59 @@
   <data name="PanelContents" xml:space="preserve"><value>Содержание</value></data>
   <data name="ContentsTip" xml:space="preserve"><value>Оглавление документа</value></data>
   <data name="ContentsNone" xml:space="preserve"><value>В документе нет оглавления.</value></data>
+  <data name="TabInsert" xml:space="preserve"><value>Вставка</value></data>
+  <data name="ObjectTool" xml:space="preserve"><value>Выбор объектов</value></data>
+  <data name="ObjectToolTip" xml:space="preserve"><value>Выбор, перемещение и изменение размера надписей, рисунков и фигур на странице</value></data>
+  <data name="InsertTextBox" xml:space="preserve"><value>Надпись</value></data>
+  <data name="InsertTextBoxTip" xml:space="preserve"><value>Нарисуйте надпись на странице и введите текст</value></data>
+  <data name="InsertImage" xml:space="preserve"><value>Рисунок</value></data>
+  <data name="InsertImageTip" xml:space="preserve"><value>Поместить на страницу рисунок из файла на этом компьютере</value></data>
+  <data name="InsertShape" xml:space="preserve"><value>Фигуры</value></data>
+  <data name="InsertShapeTip" xml:space="preserve"><value>Нарисовать фигуру: прямоугольник, круг, восьмиугольник, звезду, линию, стрелку...</value></data>
+  <data name="ShapeRectangle" xml:space="preserve"><value>Прямоугольник</value></data>
+  <data name="ShapeRoundedRectangle" xml:space="preserve"><value>Скруглённый прямоугольник</value></data>
+  <data name="ShapeEllipse" xml:space="preserve"><value>Овал</value></data>
+  <data name="ShapeTriangle" xml:space="preserve"><value>Треугольник</value></data>
+  <data name="ShapeRightTriangle" xml:space="preserve"><value>Прямоугольный треугольник</value></data>
+  <data name="ShapeDiamond" xml:space="preserve"><value>Ромб</value></data>
+  <data name="ShapePentagon" xml:space="preserve"><value>Пятиугольник</value></data>
+  <data name="ShapeHexagon" xml:space="preserve"><value>Шестиугольник</value></data>
+  <data name="ShapeOctagon" xml:space="preserve"><value>Восьмиугольник</value></data>
+  <data name="ShapeStar" xml:space="preserve"><value>Звезда</value></data>
+  <data name="ShapeLine" xml:space="preserve"><value>Линия</value></data>
+  <data name="ShapeArrow" xml:space="preserve"><value>Стрелка</value></data>
+  <data name="BringToFront" xml:space="preserve"><value>Вперёд</value></data>
+  <data name="BringToFrontTip" xml:space="preserve"><value>Поместить выбранный объект перед остальными</value></data>
+  <data name="SendToBack" xml:space="preserve"><value>Назад</value></data>
+  <data name="SendToBackTip" xml:space="preserve"><value>Поместить выбранный объект за остальными</value></data>
+  <data name="DuplicateObject" xml:space="preserve"><value>Дублировать</value></data>
+  <data name="DeleteObject" xml:space="preserve"><value>Удалить</value></data>
+  <data name="RemoveBackground" xml:space="preserve"><value>Удалить фон</value></data>
+  <data name="RemoveBackgroundTip" xml:space="preserve"><value>Сделать однотонный фон выбранного рисунка прозрачным</value></data>
+  <data name="RemoveBackgroundTitle" xml:space="preserve"><value>Удаление фона</value></data>
+  <data name="RemoveBackgroundTolerance" xml:space="preserve"><value>Допуск</value></data>
+  <data name="RemoveBackgroundEverywhere" xml:space="preserve"><value>Также внутри рисунка (этот цвет везде)</value></data>
+  <data name="RemoveBackgroundHint" xml:space="preserve"><value>Лучше всего подходит для однотонного фона, например логотипа или подписи на белом. Рисунок меняется только в этом PDF.</value></data>
+  <data name="RemoveBackgroundNone" xml:space="preserve"><value>У этого рисунка нет однотонного фона для удаления.</value></data>
+  <data name="ObjectFont" xml:space="preserve"><value>Шрифт</value></data>
+  <data name="Underline" xml:space="preserve"><value>Подчёркнутый</value></data>
+  <data name="Strikethrough" xml:space="preserve"><value>Зачёркнутый</value></data>
+  <data name="ObjectAlignment" xml:space="preserve"><value>Выравнивание</value></data>
+  <data name="AlignJustify" xml:space="preserve"><value>По ширине</value></data>
+  <data name="ObjectTextColor" xml:space="preserve"><value>Цвет текста</value></data>
+  <data name="ObjectFill" xml:space="preserve"><value>Заливка</value></data>
+  <data name="ObjectOutline" xml:space="preserve"><value>Контур</value></data>
+  <data name="ObjectLineWidth" xml:space="preserve"><value>Толщина линии</value></data>
+  <data name="ObjectOpacity" xml:space="preserve"><value>Непрозрачность</value></data>
+  <data name="ObjectEditTextTip" xml:space="preserve"><value>Ввести текст в надпись</value></data>
+  <data name="ObjectsHint" xml:space="preserve"><value>Щёлкните объект, чтобы выбрать его; дважды щёлкните надпись, чтобы ввести текст.</value></data>
+  <data name="ObjectDrawTextHint" xml:space="preserve"><value>Протяните по странице, чтобы нарисовать надпись (или щёлкните для обычного размера).</value></data>
+  <data name="ObjectDrawShapeHint" xml:space="preserve"><value>Протяните по странице, чтобы нарисовать фигуру (Shift — сохранить пропорции).</value></data>
+  <data name="ObjectTypeHint" xml:space="preserve"><value>Введите текст. Esc или щелчок вне надписи завершает ввод.</value></data>
+  <data name="ObjectsRotatedPage" xml:space="preserve"><value>Поверните страницу обратно на 0°, чтобы добавлять или изменять объекты.</value></data>
+  <data name="ImageNotRead" xml:space="preserve"><value>Не удалось прочитать этот рисунок.</value></data>
+  <data name="StatusObjectAdded" xml:space="preserve"><value>Добавлено. Перетащите, чтобы переместить; маркеры меняют размер.</value></data>
+  <data name="StatusObjectChanged" xml:space="preserve"><value>Объект изменён.</value></data>
+  <data name="StatusObjectDeleted" xml:space="preserve"><value>Объект удалён.</value></data>
+  <data name="StatusBackgroundRemoved" xml:space="preserve"><value>Фон удалён.</value></data>
 </root>

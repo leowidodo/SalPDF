@@ -3,6 +3,7 @@
 
 using System.Runtime.InteropServices;
 using Avalonia;
+using SalPDF.Core.Fonts;
 using SalPDF.Engine;
 using SalPDF.Engine.MuPdf;
 using SalPDF.UI;
@@ -88,9 +89,36 @@ internal static class Program
             // Installed copies carry tessdata/ (packaging/fetch-tessdata.sh); a development run may point SALPDF_TESSDATA at it.
             OcrDataDirectory = CommandLine.OcrDirectory(),
         };
+        // Fonts for text boxes: the system's own folders, read in the background so the font list is ready.
+        FontCatalog.Current = new FontCatalog(FontFolders());
+        _ = Task.Run(() => FontCatalog.Current.Families);
         instance.Listen(App.OpenFromOtherInstance);
         if (OperatingSystem.IsWindows()) RepairRegistrationLater();
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+    }
+
+    /// <summary>Where this system keeps installed fonts (for all users and for this user).</summary>
+    private static IEnumerable<string> FontFolders()
+    {
+        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        if (OperatingSystem.IsWindows())
+        {
+            yield return Environment.GetFolderPath(Environment.SpecialFolder.Fonts);
+            yield return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Microsoft", "Windows", "Fonts");
+        }
+        else if (OperatingSystem.IsMacOS())
+        {
+            yield return "/System/Library/Fonts";
+            yield return "/Library/Fonts";
+            yield return Path.Combine(home, "Library", "Fonts");
+        }
+        else
+        {
+            yield return "/usr/share/fonts";
+            yield return "/usr/local/share/fonts";
+            yield return Path.Combine(home, ".local", "share", "fonts");
+            yield return Path.Combine(home, ".fonts");
+        }
     }
 
     /// <summary>SalPDF in "Open with" and Settings > Default apps for PDF files; the setup wizard asks the user to choose it.</summary>

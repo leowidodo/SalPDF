@@ -61,6 +61,24 @@ public sealed class PageRenderService : IAsyncDisposable
         return page.Rotation == 0 ? bitmap : PageGeometry.Rotate(bitmap, page.Rotation);
     }
 
+    /// <summary>The objects (text boxes, images, shapes) of the page as it is in the edit, bottom to top: the ones the
+    /// edit gave it, or the ones its file has.</summary>
+    public async Task<IReadOnlyList<PageObject>> GetObjectsAsync(PageReference page, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        if (page.Objects is { } objects) return objects;
+        return await UseAsync(page.Source, (document, _, _) => PageObjectWriter.Read(document, page.SourcePageIndex), cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>The picture of the image object <paramref name="name"/> as its file keeps it (JPEG or PNG).</summary>
+    public Task<byte[]> GetObjectImageAsync(PageReference page, string name, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(name);
+        return UseAsync(page.Source, (document, _, _) => document.GetObjectImage(page.SourcePageIndex, name), cancellationToken);
+    }
+
     /// <summary>Characters with positions in the page as displayed in the edit (points, top-left origin).</summary>
     public async Task<StructuredTextPage> GetTextAsync(PageReference page, CancellationToken cancellationToken = default)
     {

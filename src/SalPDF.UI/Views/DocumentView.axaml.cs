@@ -24,6 +24,7 @@ public sealed partial class DocumentView : UserControl
     private (Point Start, Vector Offset)? _pan;
     private PageViewModel? _selectingPage;
     private PageViewModel? _areaPage;
+    private PageViewModel? _objectPage;
 
     public DocumentView()
     {
@@ -43,6 +44,7 @@ public sealed partial class DocumentView : UserControl
         PageList.AddHandler(PointerReleasedEvent, OnPointerReleased, RoutingStrategies.Tunnel);
         PageList.AddHandler(KeyDownEvent, OnEditorKeyDown, RoutingStrategies.Tunnel);
         Scroller.AddHandler(KeyDownEvent, OnAreaKeyDown, RoutingStrategies.Tunnel);
+        Scroller.AddHandler(KeyDownEvent, OnObjectKeyDown, RoutingStrategies.Tunnel);
         // Dragging the panel's edge sizes the thumbnails (rendered again once, when the drag ends).
         // Dragged narrower than the smallest thumbnails, the panel closes (the rail's buttons open it again).
         PanelSplitter.DragCompleted += (_, _) =>
@@ -155,6 +157,7 @@ public sealed partial class DocumentView : UserControl
         switch (e.PropertyName)
         {
             case nameof(DocumentViewModel.Tool):
+            case nameof(DocumentViewModel.IsDrawingObject):
                 UpdateCursor();
                 break;
             case nameof(DocumentViewModel.ThumbnailsVisible) or nameof(DocumentViewModel.ThumbnailPaneWidth):
@@ -172,12 +175,114 @@ public sealed partial class DocumentView : UserControl
         }
     }
 
-    private void UpdateCursor() => PageList.Cursor = new Cursor(_document?.Tool switch
+    private void UpdateCursor() => SetCursor(_document?.Tool switch
     {
         ViewerTool.Hand => StandardCursorType.Hand,
         ViewerTool.EditText or ViewerTool.Area => StandardCursorType.Cross,
+        ViewerTool.Objects => _document.IsDrawingObject ? StandardCursorType.Cross : StandardCursorType.Arrow,
         _ => StandardCursorType.Ibeam,
     });
+
+    private readonly Dictionary<StandardCursorType, Cursor> _cursors = [];
+    private StandardCursorType? _cursor;
+
+    private void SetCursor(StandardCursorType type)
+    {
+        if (_cursor == type) return;
+        _cursor = type;
+        if (!_cursors.TryGetValue(type, out var cursor)) _cursors[type] = cursor = new Cursor(type);
+        PageList.Cursor = cursor;
+    }
+
+    /// <summary>The pointer over the objects tool's page: a resize arrow on a handle, the move cross on an object.</summary>
+    private void UpdateObjectCursor(PointerEventArgs e)
+    {
+        if (_document is not { Tool: ViewerTool.Objects } d) return;
+        var over = PageAt(e) is { } spot && !On(e, "ObjectToolbar") && !On(e, "ObjectEditorBox") ? d.ObjectHover(spot.Page, e.GetPosition(spot.Surface)) : null;
+        SetCursor(over switch
+        {
+            "draw" => StandardCursorType.Cross,
+            "move" => StandardCursorType.SizeAll,
+            "nw" => StandardCursorType.TopLeftCorner,
+            "ne" => StandardCursorType.TopRightCorner,
+            "se" => StandardCursorType.BottomRightCorner,
+            "sw" => StandardCursorType.BottomLeftCorner,
+            "n" => StandardCursorType.TopSide,
+            "s" => StandardCursorType.BottomSide,
+            "e" => StandardCursorType.RightSide,
+            "w" => StandardCursorType.LeftSide,
+            "start" or "end" => StandardCursorType.Cross,
+            _ => StandardCursorType.Arrow,
+        });
+    }
+
+    /// <summary>The text box being typed in takes the keyboard as soon as it shows, with its text selected.</summary>
+    private void OnObjectEditorLoaded(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not TextBox { IsVisible: true } box) return;
+        box.Focus();
+        box.SelectAll();
+    }
+
+    /// <summary>
+    /// With the objects tool: Esc stops typing or drops the selection, Ctrl+Enter stops typing; with an object selected,
+    /// Delete removes it, Enter types in a text box, the arrows move it, Ctrl+D copies it, Ctrl+Shift+] / [ bring it to
+    /// the front or send it to the back, Ctrl+B / I / U set a text box's style.
+    /// </summary>
+    private void OnObjectKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (_document is not { Tool: ViewerTool.Objects } d) return;
+        var typing = e.Source is TextBox { Name: "ObjectEditorBox" };
+        if (typing)
+        {
+            if (e.Key == Key.Escape || e.Key == Key.Enter && e.KeyModifiers.HasFlag(KeyModifiers.Control))
+            {
+                d.FinishObjectText();
+                Scroller.Focus();
+                e.Handled = true;
+            }
+            return;
+        }
+        if (e.Source is TextBox) return;
+        if (e.Key == Key.Escape && (d.ObjectSelection is not null || d.IsDrawingObject))
+        {
+            d.CancelObject();
+            e.Handled = true;
+            return;
+        }
+        if (d.ObjectSelection is not { } s) return;
+        var step = e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? 10 : 1;
+        var control = e.KeyModifiers.HasFlag(KeyModifiers.Control);
+        var shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
+        e.Handled = (e.Key, control, shift) switch
+        {
+            (Key.Delete or Key.Back, false, _) => Run(d.DeleteObjectCommand),
+            (Key.Enter, false, false) when s.IsText => Do(d.BeginObjectText),
+            (Key.Left, false, _) => d.NudgeObject(-step, 0),
+            (Key.Right, false, _) => d.NudgeObject(step, 0),
+            (Key.Up, false, _) => d.NudgeObject(0, -step),
+            (Key.Down, false, _) => d.NudgeObject(0, step),
+            (Key.D, true, false) => Run(d.DuplicateObjectCommand),
+            (Key.OemCloseBrackets, true, true) => Run(d.BringToFrontCommand),
+            (Key.OemOpenBrackets, true, true) => Run(d.SendToBackCommand),
+            (Key.B, true, false) when s.IsText => Do(() => s.Bold = !s.Bold),
+            (Key.I, true, false) when s.IsText => Do(() => s.Italic = !s.Italic),
+            (Key.U, true, false) when s.IsText => Do(() => s.Underline = !s.Underline),
+            _ => false,
+        };
+
+        static bool Run(System.Windows.Input.ICommand command)
+        {
+            if (command.CanExecute(null)) command.Execute(null);
+            return true;
+        }
+
+        static bool Do(Action action)
+        {
+            action();
+            return true;
+        }
+    }
 
     /// <summary>The editor's text box takes the keyboard as soon as it opens, with its text selected.</summary>
     private void OnEditorLoaded(object? sender, RoutedEventArgs e)
@@ -240,21 +345,34 @@ public sealed partial class DocumentView : UserControl
 
     private void ReportScroll() => _document?.OnScrolled(Scroller.Offset.Y, Scroller.Viewport);
 
-    private void OnScrollRequested(object? sender, ScrollRequest request) => ScrollTo(request, attempt: 0);
+    private void OnScrollRequested(object? sender, ScrollRequest request)
+    {
+        if (sender is DocumentViewModel document) ScrollTo(document, request, attempt: 0);
+    }
 
-    private void ScrollTo(ScrollRequest request, int attempt)
+    private void ScrollTo(DocumentViewModel document, ScrollRequest request, int attempt)
     {
         // After a zoom the page heights change first: scroll once the layout has caught up. When the whole page list was
         // just replaced (a book laid out again), the scroll extent may still be the old (or an empty) one and the offset
         // gets cut short: try again after the next layout pass, a few times.
         Dispatcher.UIThread.Post(() =>
         {
-            if (_document is not { } d || request.PageIndex >= d.Pages.Count) return;
-            var page = d.Pages[request.PageIndex];
-            var y = d.PageTop(request.PageIndex) + (request.PageY is { } py ? Math.Max(0, py - Scroller.Viewport.Height / 3) : request.Fraction * page.Height);
+            if (_document != document || request.PageIndex >= document.Pages.Count)
+            {
+                document.OnScrollSettled();
+                return;
+            }
+            var page = document.Pages[request.PageIndex];
+            var y = document.PageTop(request.PageIndex) + (request.PageY is { } py ? Math.Max(0, py - Scroller.Viewport.Height / 3) : request.Fraction * page.Height);
             var target = Math.Max(0, y - (request.PageY is null ? DocumentViewModel.PageGap / 2 : 0));
             Scroller.Offset = new Vector(Scroller.Offset.X, target);
-            if (Math.Abs(Scroller.Offset.Y - target) > 1 && attempt < 10) ScrollTo(request, attempt + 1);
+            if (Math.Abs(Scroller.Offset.Y - target) > 1 && attempt < 10)
+            {
+                ScrollTo(document, request, attempt + 1);
+                return;
+            }
+            document.OnScrollSettled();
+            ReportScroll();
         }, DispatcherPriority.Background);
     }
 
@@ -291,6 +409,8 @@ public sealed partial class DocumentView : UserControl
         if (_document is not { } d) return;
         var point = e.GetCurrentPoint(PageList);
         if (!point.Properties.IsLeftButtonPressed || InEditor(e)) return;
+        // The objects tool's format bar and the text box being typed in take their own clicks.
+        if (d.Tool == ViewerTool.Objects && (On(e, "ObjectToolbar") || On(e, "ObjectEditorBox"))) return;
         Scroller.Focus();
         if (d.Tool == ViewerTool.Hand)
         {
@@ -314,6 +434,18 @@ public sealed partial class DocumentView : UserControl
                 d.ApplyArea();
                 d.CancelArea();
             }
+            return;
+        }
+        if (d.Tool == ViewerTool.Objects)
+        {
+            e.Handled = true;
+            if (PageAt(e) is { } spot)
+            {
+                _objectPage = spot.Page;
+                e.Pointer.Capture(PageList);
+                await d.ObjectPressedAsync(spot.Page, e.GetPosition(spot.Surface), e.ClickCount);
+            }
+            else d.CancelObject();
             return;
         }
         if (d.Tool == ViewerTool.EditText)
@@ -348,6 +480,16 @@ public sealed partial class DocumentView : UserControl
             if (SurfaceOf(areaPage) is { } areaSurface) d.AreaMoved(e.GetPosition(areaSurface));
             return;
         }
+        if (_objectPage is { } objectPage)
+        {
+            if (SurfaceOf(objectPage) is { } objectSurface) d.ObjectMoved(e.GetPosition(objectSurface), e.KeyModifiers.HasFlag(KeyModifiers.Shift));
+            return;
+        }
+        if (d.Tool == ViewerTool.Objects)
+        {
+            UpdateObjectCursor(e);
+            return;
+        }
         if (_selectingPage is not { } page) return;
         var surface = PageList.GetVisualDescendants().OfType<Border>().FirstOrDefault(b => b.Name == "PageSurface" && b.DataContext == page);
         if (surface is not null) d.ExtendSelection(page, e.GetPosition(surface));
@@ -363,13 +505,18 @@ public sealed partial class DocumentView : UserControl
 
     private void OnPointerReleased(object? sender, PointerReleasedEventArgs e)
     {
-        if (_pan is null && _selectingPage is null && _areaPage is null) return;
+        if (_pan is null && _selectingPage is null && _areaPage is null && _objectPage is null) return;
         _pan = null;
         _selectingPage = null;
         if (_areaPage is not null)
         {
             _areaPage = null;
             _document?.AreaReleased();
+        }
+        if (_objectPage is not null)
+        {
+            _objectPage = null;
+            _document?.ObjectReleased();
         }
         if (ReferenceEquals(e.Pointer.Captured, PageList)) e.Pointer.Capture(null);
     }

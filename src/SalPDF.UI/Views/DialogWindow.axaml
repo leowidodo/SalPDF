@@ -406,6 +406,24 @@
       </StackPanel>
     </DataTemplate>
 
+    <DataTemplate DataType="vm:RemoveBackgroundDialogViewModel">
+      <StackPanel Classes="form" Width="520">
+        <Border CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource HairlineBrush}" Background="{DynamicResource SubtleBrush}"
+                Padding="8" Height="320" ClipToBounds="True">
+          <Image x:Name="BackgroundPreview" Source="{Binding Preview}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
+        </Border>
+        <StackPanel>
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Right" Text="{Binding ToleranceLabel}" VerticalAlignment="Center" MinWidth="44" TextAlignment="Right" />
+            <TextBlock Classes="field" Text="{x:Static res:Strings.RemoveBackgroundTolerance}" VerticalAlignment="Center" Margin="0" />
+          </DockPanel>
+          <Slider x:Name="BackgroundTolerance" Minimum="0" Maximum="50" SmallChange="1" LargeChange="5" Value="{Binding Tolerance}" />
+        </StackPanel>
+        <CheckBox x:Name="BackgroundEverywhere" Content="{x:Static res:Strings.RemoveBackgroundEverywhere}" IsChecked="{Binding Everywhere}" />
+        <TextBlock Classes="note" TextWrapping="Wrap" Text="{x:Static res:Strings.RemoveBackgroundHint}" />
+      </StackPanel>
+    </DataTemplate>
+
     <DataTemplate DataType="vm:EnhanceScanDialogViewModel">
       <Grid ColumnDefinitions="365,*" ColumnSpacing="18" Width="650">
         <StackPanel Classes="form">

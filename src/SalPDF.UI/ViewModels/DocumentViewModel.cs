@@ -33,6 +33,9 @@ public enum ViewerTool
 
     /// <summary>Select an area to copy, cut, erase or move, as in a photo editor.</summary>
     Area,
+
+    /// <summary>Put text boxes, pictures and shapes on a page; select, move and size them.</summary>
+    Objects,
 }
 
 /// <summary>What the side panel beside the pages shows (0.28 navigation rail).</summary>
@@ -213,7 +216,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     public ObservableCollection<SearchResultItem> SearchResults { get; } = [];
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsSelectTool), nameof(IsHandTool), nameof(IsEditTool), nameof(IsAreaTool))]
+    [NotifyPropertyChangedFor(nameof(IsSelectTool), nameof(IsHandTool), nameof(IsEditTool), nameof(IsAreaTool), nameof(IsObjectTool))]
     public partial ViewerTool Tool { get; set; } = ViewerTool.Hand; // a document opens with the hand tool, like 0.28
 
     public bool IsSelectTool { get => Tool == ViewerTool.SelectText; set { if (value) Tool = ViewerTool.SelectText; } }
@@ -241,6 +244,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
             ApplyArea();
             SetArea(null);
         }
+        OnObjectToolChanged(value);
     }
 
     /// <summary>The inline text editor while one is open (edit tool).</summary>
@@ -288,6 +292,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         CancelTextEdit(); // the page it was editing may have been replaced (undo, delete, ...)
         SyncPages();
         if (AreaSelection is { } area && !Pages.Contains(area.Page)) SetArea(null);
+        if (ObjectSelection is { } chosen && !Pages.Contains(chosen.Page)) ObjectSelection = null;
         OnPropertyChanged(nameof(Header));
         OnPropertyChanged(nameof(FilePath));
         OnPropertyChanged(nameof(FileName));
@@ -372,6 +377,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         var refit = NeedsRefit(_fitted, viewport, ZoomMode);
         _viewport = viewport;
         if (refit && ZoomMode != ZoomMode.Custom) ApplyZoomMode();
+        if (_scrollsPending > 0) return;
         var probe = offsetY + viewport.Height / 3;
         var y = PageGap;
         for (var i = 0; i < Pages.Count; i++)
@@ -416,12 +422,30 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         for (var i = 0; i < Pages.Count; i++) Pages[i].IsCurrent = i == CurrentIndex;
     }
 
+    /// <summary>Scroll requests the view has not finished yet: until then the page scrolled to stays the current
+    /// page, whatever offsets the view reports on the way (a page list laid out again starts at the top, and a zoom
+    /// fitted meanwhile would otherwise keep that top page).</summary>
+    private int _scrollsPending;
+
+    private void RequestScroll(ScrollRequest request)
+    {
+        if (ScrollRequested is not { } handler) return;
+        _scrollsPending++;
+        handler(this, request);
+    }
+
+    /// <summary>The view finished (or gave up) a scroll it was asked for.</summary>
+    public void OnScrollSettled()
+    {
+        if (_scrollsPending > 0) _scrollsPending--;
+    }
+
     public void GoToPage(int index, double fraction = 0)
     {
         if (Pages.Count == 0) return;
         CurrentIndex = Math.Clamp(index, 0, Pages.Count - 1);
         UpdateCurrentFlags();
-        ScrollRequested?.Invoke(this, new ScrollRequest(CurrentIndex, fraction));
+        RequestScroll(new ScrollRequest(CurrentIndex, fraction));
     }
 
     /// <summary>Page number typed in the toolbar box.</summary>
@@ -496,7 +520,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         var index = CurrentIndex;
         Zoom = zoom;
         foreach (var page in Pages) page.UpdateLayout();
-        ScrollRequested?.Invoke(this, new ScrollRequest(index));
+        RequestScroll(new ScrollRequest(index));
     }
 
     [RelayCommand]
@@ -794,7 +818,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         SearchStatus = string.Format(CultureInfo.CurrentCulture, Strings.SearchHitOf, _hitIndex + 1, _hits.Count);
         CurrentIndex = hitPage.Index;
         UpdateCurrentFlags();
-        ScrollRequested?.Invoke(this, new ScrollRequest(hitPage.Index, 0, hit.Rects[0].Y * hitPage.PointsToDip));
+        RequestScroll(new ScrollRequest(hitPage.Index, 0, hit.Rects[0].Y * hitPage.PointsToDip));
     }
 
     /// <summary>Reads every page's text (cached per page) and collects the hits; false when cancelled.</summary>
@@ -1256,6 +1280,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     /// <summary>Safe save (temporary file, then replace) to <paramref name="path"/>; true when it worked.</summary>
     public async Task<bool> SaveToAsync(string path)
     {
+        FinishObjectText();
         if (!await MaySaveOverSignaturesAsync(path)) return false;
         var saved = false;
         await RunAsync(Strings.StatusSaving, async (progress, token) =>

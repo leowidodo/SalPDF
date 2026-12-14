@@ -96,5 +96,26 @@ public static class Icons
     public static Geometry Close { get; } = P("M6,6 L18,18 M18,6 L6,18");
     public static Geometry File { get; } = P(Doc);
 
+    // Inserted objects: the tool, what it inserts, and how objects stack.
+    public static Geometry ObjectTool { get; } = P("M6,3 V18 L9.8,14.4 L12.6,20.5 L15,19.4 L12.2,13.4 H17.5 Z");
+    public static Geometry TextBox { get; } = P("M3,5 H21 V19 H3 Z M7.5,9 H16.5 M12,9 V16");
+    public static Geometry Picture { get; } = P("M3,5 H21 V19 H3 Z M3,16 L8.5,10.5 L13,15 L16,12 L21,17 M17.5,8.5 A1.5,1.5 0 1 1 14.5,8.5 A1.5,1.5 0 1 1 17.5,8.5 Z");
+    public static Geometry Shapes { get; } = P("M3,11 H11 V19 H3 Z M21,8.5 A5,5 0 1 1 11,8.5 A5,5 0 1 1 21,8.5 Z M15,14 L20,21 H10 Z");
+    public static Geometry BringToFront { get; } = P("M3,3 H11 V8 M3,3 V11 H8 M13,13 H21 V21 H13 Z M8,8 H16 V16 H8 Z");
+    public static Geometry SendToBack { get; } = P("M8,8 H16 V16 H8 Z M3,3 H11 V8 M3,3 V11 H8 M16,13 H21 V21 H13 V16");
+    public static Geometry RemoveBackground { get; } = P("M4,20 L14,10 M12,8 L16,12 M17,3 V6 M15.5,4.5 H18.5 M20,8 V10 M19,9 H21 M7,4 V6 M6,5 H8");
+    public static Geometry ShapeRectangle { get; } = P("M4,6 H20 V18 H4 Z");
+    public static Geometry ShapeRoundedRectangle { get; } = P("M7,6 H17 A3,3 0 0 1 20,9 V15 A3,3 0 0 1 17,18 H7 A3,3 0 0 1 4,15 V9 A3,3 0 0 1 7,6 Z");
+    public static Geometry ShapeEllipse { get; } = P("M20,12 A8,6 0 1 1 4,12 A8,6 0 1 1 20,12 Z");
+    public static Geometry ShapeTriangle { get; } = P("M12,4 L20,19 H4 Z");
+    public static Geometry ShapeRightTriangle { get; } = P("M5,4 L19,19 H5 Z");
+    public static Geometry ShapeDiamond { get; } = P("M12,3 L21,12 L12,21 L3,12 Z");
+    public static Geometry ShapePentagon { get; } = P("M12,3 L21,10 L17.5,20 H6.5 L3,10 Z");
+    public static Geometry ShapeHexagon { get; } = P("M8,4 H16 L21,12 L16,20 H8 L3,12 Z");
+    public static Geometry ShapeOctagon { get; } = P("M8.5,3.5 H15.5 L20.5,8.5 V15.5 L15.5,20.5 H8.5 L3.5,15.5 V8.5 Z");
+    public static Geometry ShapeStar { get; } = P("M12,3 L14.6,9.4 L21.5,9.9 L16.2,14.3 L17.9,21 L12,17.3 L6.1,21 L7.8,14.3 L2.5,9.9 L9.4,9.4 Z");
+    public static Geometry ShapeLine { get; } = P("M4,20 L20,4");
+    public static Geometry ShapeArrow { get; } = P("M4,20 L20,4 M12,4 H20 V12");
+
     private static StreamGeometry P(string data) => StreamGeometry.Parse(data);
 }

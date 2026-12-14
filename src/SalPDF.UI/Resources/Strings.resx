@@ -578,4 +578,59 @@
   <data name="PanelContents" xml:space="preserve"><value>Contents</value></data>
   <data name="ContentsTip" xml:space="preserve"><value>Table of contents of this document</value></data>
   <data name="ContentsNone" xml:space="preserve"><value>This document has no table of contents.</value></data>
+  <data name="TabInsert" xml:space="preserve"><value>Insert</value></data>
+  <data name="ObjectTool" xml:space="preserve"><value>Select objects</value></data>
+  <data name="ObjectToolTip" xml:space="preserve"><value>Select, move and size the text boxes, pictures and shapes on a page</value></data>
+  <data name="InsertTextBox" xml:space="preserve"><value>Text box</value></data>
+  <data name="InsertTextBoxTip" xml:space="preserve"><value>Draw a text box on the page, then type in it</value></data>
+  <data name="InsertImage" xml:space="preserve"><value>Picture</value></data>
+  <data name="InsertImageTip" xml:space="preserve"><value>Put a picture from a file on this computer on the page</value></data>
+  <data name="InsertShape" xml:space="preserve"><value>Shapes</value></data>
+  <data name="InsertShapeTip" xml:space="preserve"><value>Draw a shape: box, circle, octagon, star, line, arrow, ...</value></data>
+  <data name="ShapeRectangle" xml:space="preserve"><value>Rectangle</value></data>
+  <data name="ShapeRoundedRectangle" xml:space="preserve"><value>Rounded rectangle</value></data>
+  <data name="ShapeEllipse" xml:space="preserve"><value>Oval</value></data>
+  <data name="ShapeTriangle" xml:space="preserve"><value>Triangle</value></data>
+  <data name="ShapeRightTriangle" xml:space="preserve"><value>Right triangle</value></data>
+  <data name="ShapeDiamond" xml:space="preserve"><value>Diamond</value></data>
+  <data name="ShapePentagon" xml:space="preserve"><value>Pentagon</value></data>
+  <data name="ShapeHexagon" xml:space="preserve"><value>Hexagon</value></data>
+  <data name="ShapeOctagon" xml:space="preserve"><value>Octagon</value></data>
+  <data name="ShapeStar" xml:space="preserve"><value>Star</value></data>
+  <data name="ShapeLine" xml:space="preserve"><value>Line</value></data>
+  <data name="ShapeArrow" xml:space="preserve"><value>Arrow</value></data>
+  <data name="BringToFront" xml:space="preserve"><value>To front</value></data>
+  <data name="BringToFrontTip" xml:space="preserve"><value>Put the selected object in front of the others</value></data>
+  <data name="SendToBack" xml:space="preserve"><value>To back</value></data>
+  <data name="SendToBackTip" xml:space="preserve"><value>Put the selected object behind the others</value></data>
+  <data name="DuplicateObject" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="DeleteObject" xml:space="preserve"><value>Delete</value></data>
+  <data name="RemoveBackground" xml:space="preserve"><value>Remove background</value></data>
+  <data name="RemoveBackgroundTip" xml:space="preserve"><value>Make the plain background of the selected picture transparent</value></data>
+  <data name="RemoveBackgroundTitle" xml:space="preserve"><value>Remove background</value></data>
+  <data name="RemoveBackgroundTolerance" xml:space="preserve"><value>Tolerance</value></data>
+  <data name="RemoveBackgroundEverywhere" xml:space="preserve"><value>Also inside the picture (the same colour everywhere)</value></data>
+  <data name="RemoveBackgroundHint" xml:space="preserve"><value>Works best on a plain background, such as a logo or a signature on white. The picture is changed only in this PDF.</value></data>
+  <data name="RemoveBackgroundNone" xml:space="preserve"><value>This picture has no plain background to remove.</value></data>
+  <data name="ObjectFont" xml:space="preserve"><value>Font</value></data>
+  <data name="Underline" xml:space="preserve"><value>Underline</value></data>
+  <data name="Strikethrough" xml:space="preserve"><value>Strikethrough</value></data>
+  <data name="ObjectAlignment" xml:space="preserve"><value>Alignment</value></data>
+  <data name="AlignJustify" xml:space="preserve"><value>Justify</value></data>
+  <data name="ObjectTextColor" xml:space="preserve"><value>Text colour</value></data>
+  <data name="ObjectFill" xml:space="preserve"><value>Fill</value></data>
+  <data name="ObjectOutline" xml:space="preserve"><value>Outline</value></data>
+  <data name="ObjectLineWidth" xml:space="preserve"><value>Line width</value></data>
+  <data name="ObjectOpacity" xml:space="preserve"><value>Opacity</value></data>
+  <data name="ObjectEditTextTip" xml:space="preserve"><value>Type in the text box</value></data>
+  <data name="ObjectsHint" xml:space="preserve"><value>Click an object to select it; double-click a text box to type in it.</value></data>
+  <data name="ObjectDrawTextHint" xml:space="preserve"><value>Drag on the page to draw the text box (or click for the usual size).</value></data>
+  <data name="ObjectDrawShapeHint" xml:space="preserve"><value>Drag on the page to draw the shape (Shift: keep its proportions).</value></data>
+  <data name="ObjectTypeHint" xml:space="preserve"><value>Type the text. Esc or a click outside the box finishes.</value></data>
+  <data name="ObjectsRotatedPage" xml:space="preserve"><value>Turn the page back to 0° to add or change objects on it.</value></data>
+  <data name="ImageNotRead" xml:space="preserve"><value>This picture could not be read.</value></data>
+  <data name="StatusObjectAdded" xml:space="preserve"><value>Added. Drag it to move it, its handles to size it.</value></data>
+  <data name="StatusObjectChanged" xml:space="preserve"><value>Object changed.</value></data>
+  <data name="StatusObjectDeleted" xml:space="preserve"><value>Object deleted.</value></data>
+  <data name="StatusBackgroundRemoved" xml:space="preserve"><value>Background removed.</value></data>
 </root>

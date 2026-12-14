@@ -43,6 +43,11 @@ public interface IPdfDocument : IDisposable
     /// <summary>Copies a page of <paramref name="source"/> to position <paramref name="destinationIndex"/>.</summary>
     void InsertPageFrom(IPdfDocument source, int sourcePageIndex, int destinationIndex);
 
+    /// <summary>As <see cref="InsertPageFrom(IPdfDocument, int, int)"/>, keeping only the annotations
+    /// <paramref name="annotations"/> says.</summary>
+    void InsertPageFrom(IPdfDocument source, int sourcePageIndex, int destinationIndex, PdfAnnotationCopy annotations) =>
+        InsertPageFrom(source, sourcePageIndex, destinationIndex);
+
     // --- content ------------------------------------------------------------------------
     /// <summary>Adds text using a built-in Helvetica font (characters outside Windows-1252 become '?').
     /// (<paramref name="x"/>, <paramref name="y"/>) is the start of the baseline in points from the top-left corner of

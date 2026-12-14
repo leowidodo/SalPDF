@@ -60,3 +60,17 @@ public sealed record PdfObjectAppearance
 
     public PdfRect TextArea { get; init; }
 }
+
+/// <summary>Which annotations a page copied into another document keeps.</summary>
+public enum PdfAnnotationCopy
+{
+    /// <summary>None: only the page's content.</summary>
+    None = 0,
+
+    /// <summary>All but form fields and links to places inside the source file (a saved edit).</summary>
+    All = 1,
+
+    /// <summary>Only the objects SalPDF put on the page (text boxes, pictures, shapes): a copy to read, as conversion
+    /// does, where the file's other annotations were never part of the page.</summary>
+    Objects = 2,
+}

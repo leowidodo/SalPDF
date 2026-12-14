@@ -580,4 +580,59 @@
   <data name="PanelContents" xml:space="preserve"><value>目次</value></data>
   <data name="ContentsTip" xml:space="preserve"><value>この文書の目次</value></data>
   <data name="ContentsNone" xml:space="preserve"><value>この文書には目次がありません。</value></data>
+  <data name="TabInsert" xml:space="preserve"><value>挿入</value></data>
+  <data name="ObjectTool" xml:space="preserve"><value>オブジェクト選択</value></data>
+  <data name="ObjectToolTip" xml:space="preserve"><value>ページ上のテキスト ボックス、画像、図形を選択・移動・サイズ変更します</value></data>
+  <data name="InsertTextBox" xml:space="preserve"><value>テキスト ボックス</value></data>
+  <data name="InsertTextBoxTip" xml:space="preserve"><value>ページにテキスト ボックスを描いて入力します</value></data>
+  <data name="InsertImage" xml:space="preserve"><value>画像</value></data>
+  <data name="InsertImageTip" xml:space="preserve"><value>このコンピューターの画像ファイルをページに配置します</value></data>
+  <data name="InsertShape" xml:space="preserve"><value>図形</value></data>
+  <data name="InsertShapeTip" xml:space="preserve"><value>図形を描きます: 四角形、円、八角形、星、線、矢印など</value></data>
+  <data name="ShapeRectangle" xml:space="preserve"><value>四角形</value></data>
+  <data name="ShapeRoundedRectangle" xml:space="preserve"><value>角丸四角形</value></data>
+  <data name="ShapeEllipse" xml:space="preserve"><value>楕円</value></data>
+  <data name="ShapeTriangle" xml:space="preserve"><value>三角形</value></data>
+  <data name="ShapeRightTriangle" xml:space="preserve"><value>直角三角形</value></data>
+  <data name="ShapeDiamond" xml:space="preserve"><value>ひし形</value></data>
+  <data name="ShapePentagon" xml:space="preserve"><value>五角形</value></data>
+  <data name="ShapeHexagon" xml:space="preserve"><value>六角形</value></data>
+  <data name="ShapeOctagon" xml:space="preserve"><value>八角形</value></data>
+  <data name="ShapeStar" xml:space="preserve"><value>星</value></data>
+  <data name="ShapeLine" xml:space="preserve"><value>線</value></data>
+  <data name="ShapeArrow" xml:space="preserve"><value>矢印</value></data>
+  <data name="BringToFront" xml:space="preserve"><value>最前面へ</value></data>
+  <data name="BringToFrontTip" xml:space="preserve"><value>選択したオブジェクトを他より前面に置きます</value></data>
+  <data name="SendToBack" xml:space="preserve"><value>最背面へ</value></data>
+  <data name="SendToBackTip" xml:space="preserve"><value>選択したオブジェクトを他より背面に置きます</value></data>
+  <data name="DuplicateObject" xml:space="preserve"><value>複製</value></data>
+  <data name="DeleteObject" xml:space="preserve"><value>削除</value></data>
+  <data name="RemoveBackground" xml:space="preserve"><value>背景を削除</value></data>
+  <data name="RemoveBackgroundTip" xml:space="preserve"><value>選択した画像の単色の背景を透明にします</value></data>
+  <data name="RemoveBackgroundTitle" xml:space="preserve"><value>画像の背景を削除</value></data>
+  <data name="RemoveBackgroundTolerance" xml:space="preserve"><value>許容範囲</value></data>
+  <data name="RemoveBackgroundEverywhere" xml:space="preserve"><value>画像の内側も削除（同じ色をすべて）</value></data>
+  <data name="RemoveBackgroundHint" xml:space="preserve"><value>白地のロゴや署名など、単色の背景に最適です。画像はこの PDF の中だけで変更されます。</value></data>
+  <data name="RemoveBackgroundNone" xml:space="preserve"><value>この画像には削除できる単色の背景がありません。</value></data>
+  <data name="ObjectFont" xml:space="preserve"><value>フォント</value></data>
+  <data name="Underline" xml:space="preserve"><value>下線</value></data>
+  <data name="Strikethrough" xml:space="preserve"><value>取り消し線</value></data>
+  <data name="ObjectAlignment" xml:space="preserve"><value>配置</value></data>
+  <data name="AlignJustify" xml:space="preserve"><value>両端揃え</value></data>
+  <data name="ObjectTextColor" xml:space="preserve"><value>文字の色</value></data>
+  <data name="ObjectFill" xml:space="preserve"><value>塗りつぶし</value></data>
+  <data name="ObjectOutline" xml:space="preserve"><value>枠線</value></data>
+  <data name="ObjectLineWidth" xml:space="preserve"><value>線の太さ</value></data>
+  <data name="ObjectOpacity" xml:space="preserve"><value>不透明度</value></data>
+  <data name="ObjectEditTextTip" xml:space="preserve"><value>テキスト ボックスに入力</value></data>
+  <data name="ObjectsHint" xml:space="preserve"><value>オブジェクトをクリックして選択し、テキスト ボックスをダブルクリックして入力します。</value></data>
+  <data name="ObjectDrawTextHint" xml:space="preserve"><value>ページ上をドラッグしてテキスト ボックスを描きます（クリックすると標準サイズ）。</value></data>
+  <data name="ObjectDrawShapeHint" xml:space="preserve"><value>ページ上をドラッグして図形を描きます（Shift: 縦横比を保持）。</value></data>
+  <data name="ObjectTypeHint" xml:space="preserve"><value>テキストを入力します。Esc キーまたはボックスの外をクリックで終了します。</value></data>
+  <data name="ObjectsRotatedPage" xml:space="preserve"><value>オブジェクトを追加・変更するには、ページを 0° に戻してください。</value></data>
+  <data name="ImageNotRead" xml:space="preserve"><value>この画像を読み込めませんでした。</value></data>
+  <data name="StatusObjectAdded" xml:space="preserve"><value>追加しました。ドラッグで移動、ハンドルでサイズ変更できます。</value></data>
+  <data name="StatusObjectChanged" xml:space="preserve"><value>オブジェクトを変更しました。</value></data>
+  <data name="StatusObjectDeleted" xml:space="preserve"><value>オブジェクトを削除しました。</value></data>
+  <data name="StatusBackgroundRemoved" xml:space="preserve"><value>背景を削除しました。</value></data>
 </root>

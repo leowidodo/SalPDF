@@ -89,6 +89,10 @@ public sealed partial class PageViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial AreaSelectionViewModel? AreaSelection { get; internal set; }
 
+    /// <summary>The selected object (objects tool) when it is on this page.</summary>
+    [ObservableProperty]
+    public partial ObjectSelectionViewModel? ObjectSelection { get; internal set; }
+
     /// <summary>The page's characters once read (for selection and search).</summary>
     internal PageText? Text { get; set; }
 
@@ -114,6 +118,7 @@ public sealed partial class PageViewModel : ObservableObject, IDisposable
         RefreshOverlays();
         Editor?.Relayout();
         AreaSelection?.Relayout();
+        ObjectSelection?.Relayout();
         if (_realized && Math.Abs(_imageZoom - _owner.Zoom) > 1e-9) Realize();
     }
 

@@ -58,6 +58,26 @@ public static class PdfComposer
     }
 
     /// <summary>
+    /// Writes <paramref name="pages"/> to <paramref name="destination"/> as a copy to read (conversion, text extraction):
+    /// edits applied, but of the annotations only the objects SalPDF put on the pages, as conversion always read them.
+    /// </summary>
+    public static Task WriteForReadingAsync(IPdfEngine engine, IReadOnlyList<PageReference> pages, string destination,
+        IProgress<double>? progress = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(engine);
+        ArgumentNullException.ThrowIfNull(pages);
+        ArgumentException.ThrowIfNullOrWhiteSpace(destination);
+        var snapshot = pages.ToArray();
+        return Task.Run(() =>
+        {
+            using var sources = new SourceCache(engine);
+            Write(engine, sources, snapshot, destination, null,
+                progress is null ? null : done => progress.Report((double)done / snapshot.Length), cancellationToken,
+                annotations: PdfAnnotationCopy.Objects);
+        }, cancellationToken);
+    }
+
+    /// <summary>
     /// Writes <paramref name="pages"/> to <paramref name="destination"/> made smaller as <paramref name="options"/> says
     /// (see <see cref="CompressionPresets"/>): images downsampled and re-encoded, fonts subset, duplicate streams merged.
     /// Encrypted with AES-256 when <paramref name="openPassword"/> is given.
@@ -162,7 +182,7 @@ public static class PdfComposer
 
     private static void Write(IPdfEngine engine, SourceCache sources, PageReference[] pages, string destination,
         string? openPassword, Action<int>? pageWritten, CancellationToken cancellationToken,
-        PdfCompressionOptions? compression = null, PdfRestriction? restriction = null)
+        PdfCompressionOptions? compression = null, PdfRestriction? restriction = null, PdfAnnotationCopy annotations = PdfAnnotationCopy.All)
     {
         if (pages.Length == 0) throw new InvalidOperationException("A PDF must contain at least one page.");
         var fullDestination = Path.GetFullPath(destination);
@@ -180,7 +200,7 @@ public static class PdfComposer
                     var source = sources.Get(page.Source);
                     if ((uint)page.SourcePageIndex >= (uint)source.PageCount)
                         throw new PdfEngineException($"{page.Source.Path} no longer has page {page.SourcePageIndex + 1}.");
-                    output.InsertPageFrom(source, page.SourcePageIndex, i);
+                    output.InsertPageFrom(source, page.SourcePageIndex, i, annotations);
                     // Edit positions belong to the source page, so they are applied before the edit's rotation.
                     TextEditor.Apply(output, i, page.TextEdits, flatten: true);
                     if (page.AreaEdits.Count > 0)

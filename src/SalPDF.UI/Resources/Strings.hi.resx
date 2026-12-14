@@ -580,4 +580,59 @@
   <data name="PanelContents" xml:space="preserve"><value>विषय-सूची</value></data>
   <data name="ContentsTip" xml:space="preserve"><value>इस दस्तावेज़ की विषय-सूची</value></data>
   <data name="ContentsNone" xml:space="preserve"><value>इस दस्तावेज़ में कोई विषय-सूची नहीं है।</value></data>
+  <data name="TabInsert" xml:space="preserve"><value>सम्मिलित करें</value></data>
+  <data name="ObjectTool" xml:space="preserve"><value>ऑब्जेक्ट चुनें</value></data>
+  <data name="ObjectToolTip" xml:space="preserve"><value>पृष्ठ पर टेक्स्ट बॉक्स, चित्र और आकृतियाँ चुनें, खिसकाएँ और आकार बदलें</value></data>
+  <data name="InsertTextBox" xml:space="preserve"><value>टेक्स्ट बॉक्स</value></data>
+  <data name="InsertTextBoxTip" xml:space="preserve"><value>पृष्ठ पर टेक्स्ट बॉक्स बनाएँ, फिर उसमें लिखें</value></data>
+  <data name="InsertImage" xml:space="preserve"><value>चित्र</value></data>
+  <data name="InsertImageTip" xml:space="preserve"><value>इस कंप्यूटर की किसी फ़ाइल से चित्र पृष्ठ पर रखें</value></data>
+  <data name="InsertShape" xml:space="preserve"><value>आकृतियाँ</value></data>
+  <data name="InsertShapeTip" xml:space="preserve"><value>आकृति बनाएँ: आयत, वृत्त, अष्टभुज, तारा, रेखा, तीर, ...</value></data>
+  <data name="ShapeRectangle" xml:space="preserve"><value>आयत</value></data>
+  <data name="ShapeRoundedRectangle" xml:space="preserve"><value>गोल कोनों वाला आयत</value></data>
+  <data name="ShapeEllipse" xml:space="preserve"><value>अंडाकार</value></data>
+  <data name="ShapeTriangle" xml:space="preserve"><value>त्रिभुज</value></data>
+  <data name="ShapeRightTriangle" xml:space="preserve"><value>समकोण त्रिभुज</value></data>
+  <data name="ShapeDiamond" xml:space="preserve"><value>समचतुर्भुज</value></data>
+  <data name="ShapePentagon" xml:space="preserve"><value>पंचभुज</value></data>
+  <data name="ShapeHexagon" xml:space="preserve"><value>षट्भुज</value></data>
+  <data name="ShapeOctagon" xml:space="preserve"><value>अष्टभुज</value></data>
+  <data name="ShapeStar" xml:space="preserve"><value>तारा</value></data>
+  <data name="ShapeLine" xml:space="preserve"><value>रेखा</value></data>
+  <data name="ShapeArrow" xml:space="preserve"><value>तीर</value></data>
+  <data name="BringToFront" xml:space="preserve"><value>आगे लाएँ</value></data>
+  <data name="BringToFrontTip" xml:space="preserve"><value>चुने गए ऑब्जेक्ट को बाकी के आगे रखें</value></data>
+  <data name="SendToBack" xml:space="preserve"><value>पीछे भेजें</value></data>
+  <data name="SendToBackTip" xml:space="preserve"><value>चुने गए ऑब्जेक्ट को बाकी के पीछे रखें</value></data>
+  <data name="DuplicateObject" xml:space="preserve"><value>डुप्लिकेट</value></data>
+  <data name="DeleteObject" xml:space="preserve"><value>हटाएँ</value></data>
+  <data name="RemoveBackground" xml:space="preserve"><value>पृष्ठभूमि हटाएँ</value></data>
+  <data name="RemoveBackgroundTip" xml:space="preserve"><value>चुने गए चित्र की सादी पृष्ठभूमि को पारदर्शी बनाएँ</value></data>
+  <data name="RemoveBackgroundTitle" xml:space="preserve"><value>चित्र की पृष्ठभूमि हटाएँ</value></data>
+  <data name="RemoveBackgroundTolerance" xml:space="preserve"><value>सहनशीलता</value></data>
+  <data name="RemoveBackgroundEverywhere" xml:space="preserve"><value>चित्र के अंदर भी (हर जगह वही रंग)</value></data>
+  <data name="RemoveBackgroundHint" xml:space="preserve"><value>सादी पृष्ठभूमि पर सबसे अच्छा काम करता है, जैसे सफ़ेद पर लोगो या हस्ताक्षर। चित्र केवल इस PDF में बदलता है।</value></data>
+  <data name="RemoveBackgroundNone" xml:space="preserve"><value>इस चित्र में हटाने लायक सादी पृष्ठभूमि नहीं है।</value></data>
+  <data name="ObjectFont" xml:space="preserve"><value>फ़ॉन्ट</value></data>
+  <data name="Underline" xml:space="preserve"><value>रेखांकन</value></data>
+  <data name="Strikethrough" xml:space="preserve"><value>काट-रेखा</value></data>
+  <data name="ObjectAlignment" xml:space="preserve"><value>संरेखण</value></data>
+  <data name="AlignJustify" xml:space="preserve"><value>दोनों ओर संरेखित</value></data>
+  <data name="ObjectTextColor" xml:space="preserve"><value>टेक्स्ट का रंग</value></data>
+  <data name="ObjectFill" xml:space="preserve"><value>भराव</value></data>
+  <data name="ObjectOutline" xml:space="preserve"><value>रूपरेखा</value></data>
+  <data name="ObjectLineWidth" xml:space="preserve"><value>रेखा की मोटाई</value></data>
+  <data name="ObjectOpacity" xml:space="preserve"><value>अपारदर्शिता</value></data>
+  <data name="ObjectEditTextTip" xml:space="preserve"><value>टेक्स्ट बॉक्स में लिखें</value></data>
+  <data name="ObjectsHint" xml:space="preserve"><value>ऑब्जेक्ट चुनने के लिए क्लिक करें; लिखने के लिए टेक्स्ट बॉक्स पर डबल-क्लिक करें।</value></data>
+  <data name="ObjectDrawTextHint" xml:space="preserve"><value>टेक्स्ट बॉक्स बनाने के लिए पृष्ठ पर खींचें (या सामान्य आकार के लिए क्लिक करें)।</value></data>
+  <data name="ObjectDrawShapeHint" xml:space="preserve"><value>आकृति बनाने के लिए पृष्ठ पर खींचें (Shift: अनुपात बनाए रखें)।</value></data>
+  <data name="ObjectTypeHint" xml:space="preserve"><value>टेक्स्ट लिखें। Esc या बॉक्स के बाहर क्लिक करने से समाप्त होता है।</value></data>
+  <data name="ObjectsRotatedPage" xml:space="preserve"><value>ऑब्जेक्ट जोड़ने या बदलने के लिए पृष्ठ को वापस 0° पर घुमाएँ।</value></data>
+  <data name="ImageNotRead" xml:space="preserve"><value>यह चित्र पढ़ा नहीं जा सका।</value></data>
+  <data name="StatusObjectAdded" xml:space="preserve"><value>जोड़ा गया। खिसकाने के लिए खींचें, आकार बदलने के लिए हैंडल खींचें।</value></data>
+  <data name="StatusObjectChanged" xml:space="preserve"><value>ऑब्जेक्ट बदला गया।</value></data>
+  <data name="StatusObjectDeleted" xml:space="preserve"><value>ऑब्जेक्ट हटाया गया।</value></data>
+  <data name="StatusBackgroundRemoved" xml:space="preserve"><value>पृष्ठभूमि हटाई गई।</value></data>
 </root>

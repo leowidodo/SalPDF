@@ -973,3 +973,111 @@ public sealed partial class ErrorReportDialogViewModel(string preview, bool afte
 
     partial void OnAgreeChanged(bool value) => Revalidate();
 }
+
+/// <summary>
+/// Remove background of a picture: how close a colour must be to the background's (tolerance) and whether the
+/// background colour goes everywhere or only from the edges inwards, with a preview over a checkerboard.
+/// </summary>
+public sealed partial class RemoveBackgroundDialogViewModel : DialogViewModel, IDisposable
+{
+    private const int PreviewSize = 480;
+    private readonly PdfBitmap _source;
+    private readonly PdfBitmap _small;
+    private CancellationTokenSource? _preview;
+
+    public RemoveBackgroundDialogViewModel(PdfBitmap image)
+    {
+        ArgumentNullException.ThrowIfNull(image);
+        _source = image;
+        _small = Shrink(image, PreviewSize);
+        HasBackground = BackgroundRemover.FindBackground(image) is not null;
+        _ = UpdatePreviewAsync();
+    }
+
+    public override string Title => Strings.RemoveBackgroundTitle;
+
+    public override string AcceptText => Strings.RemoveBackground;
+
+    public override string? Problem => HasBackground ? null : Strings.RemoveBackgroundNone;
+
+    public bool HasBackground { get; }
+
+    /// <summary>How far a colour may be from the background's and still go, in percent (0 to 50).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ToleranceLabel))]
+    public partial double Tolerance { get; set; } = BackgroundRemover.DefaultTolerance * 100;
+
+    public string ToleranceLabel => string.Format(CultureInfo.CurrentCulture, "{0:0} %", Tolerance);
+
+    /// <summary>Also the background colour that does not touch the edge (inside letters, between the parts of a logo).</summary>
+    [ObservableProperty]
+    public partial bool Everywhere { get; set; }
+
+    [ObservableProperty]
+    public partial Avalonia.Media.Imaging.Bitmap? Preview { get; private set; }
+
+    partial void OnToleranceChanged(double value) => _ = UpdatePreviewAsync();
+
+    partial void OnEverywhereChanged(bool value) => _ = UpdatePreviewAsync();
+
+    /// <summary>The picture at full size without its background.</summary>
+    internal PdfBitmap Remove() => BackgroundRemover.Remove(_source, Tolerance / 100, Everywhere);
+
+    internal Task PreviewReady { get; private set; } = Task.CompletedTask;
+
+    private Task UpdatePreviewAsync()
+    {
+        _preview?.Cancel();
+        var cancel = _preview = new CancellationTokenSource();
+        var (tolerance, everywhere) = (Tolerance / 100, Everywhere);
+        return PreviewReady = Run();
+
+        async Task Run()
+        {
+            var shown = await Task.Run(() => OverChecks(BackgroundRemover.Remove(_small, tolerance, everywhere)), cancel.Token).ConfigureAwait(true);
+            if (!cancel.IsCancellationRequested) Preview = Services.BitmapConvert.ToAvalonia(shown);
+        }
+    }
+
+    /// <summary>The picture made at most <paramref name="size"/> pixels wide and high (nearest pixel), for the preview.</summary>
+    private static PdfBitmap Shrink(PdfBitmap image, int size)
+    {
+        var scale = Math.Min(1.0, (double)size / Math.Max(image.Width, image.Height));
+        if (scale >= 1) return image;
+        int w = Math.Max(1, (int)(image.Width * scale)), h = Math.Max(1, (int)(image.Height * scale));
+        var pixels = new byte[w * h * 4];
+        for (var y = 0; y < h; y++)
+        {
+            var sy = Math.Min(image.Height - 1, (int)(y / scale));
+            for (var x = 0; x < w; x++)
+            {
+                var sx = Math.Min(image.Width - 1, (int)(x / scale));
+                Array.Copy(image.Pixels, sy * image.Stride + sx * 4, pixels, (y * w + x) * 4, 4);
+            }
+        }
+        return new PdfBitmap(w, h, w * 4, pixels);
+    }
+
+    /// <summary>The picture over a grey checkerboard, so what became transparent shows.</summary>
+    private static PdfBitmap OverChecks(PdfBitmap image)
+    {
+        var pixels = new byte[image.Width * image.Height * 4];
+        for (var y = 0; y < image.Height; y++)
+            for (var x = 0; x < image.Width; x++)
+            {
+                var i = y * image.Stride + x * 4;
+                var o = (y * image.Width + x) * 4;
+                var check = ((x / 8) + (y / 8)) % 2 == 0 ? 255 : 214;
+                var a = image.Pixels[i + 3] / 255.0;
+                for (var c = 0; c < 3; c++) pixels[o + c] = (byte)Math.Round(image.Pixels[i + c] * a + check * (1 - a));
+                pixels[o + 3] = 255;
+            }
+        return new PdfBitmap(image.Width, image.Height, image.Width * 4, pixels);
+    }
+
+    public void Dispose()
+    {
+        _preview?.Cancel();
+        _preview?.Dispose();
+    }
+}

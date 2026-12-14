@@ -143,6 +143,31 @@ public sealed class PageObjectTests : IDisposable
     }
 
     [Fact]
+    public async Task TextBoxesInSeveralDocumentsAtOnce_DoNotTripOverEachOther()
+    {
+        // HarfBuzz in MuPDF keeps the context shaping text in one process-wide variable: documents laying text out on
+        // several threads at once crashed the process before the shim shared its lock between them.
+        using var engine = CreateEngine();
+        var blank = BlankPdf();
+        await Task.WhenAll(Enumerable.Range(0, 8).Select(n => Task.Run(() =>
+        {
+            for (var round = 0; round < 15; round++)
+            {
+                using var document = engine.Open(blank, null);
+                PageObjectWriter.Apply(document, 0,
+                [
+                    new PageObject
+                    {
+                        Kind = PageObjectKind.Text, Bounds = new PdfRect(60, 60, 200, 20), FontSize = 12 + n,
+                        Text = $"Dokumen {n}, putaran {round}: teks yang cukup panjang untuk beberapa baris. Русский ไทย",
+                    },
+                ]);
+                Assert.Single(PageObjectWriter.Read(document, 0));
+            }
+        }, Ct)));
+    }
+
+    [Fact]
     public async Task TextInOtherScripts_UsesEngineFonts_CutDownToTheGlyphsUsed()
     {
         using var engine = CreateEngine();
@@ -207,6 +232,30 @@ public sealed class PageObjectTests : IDisposable
         var png = document.GetObjectImage(0, read[0].Id);
         var decoded = document.DecodeImage(png);
         Assert.Equal((40, 20), (decoded.Width, decoded.Height));
+    }
+
+    [Fact]
+    public async Task ACopyToRead_KeepsTheObjects_ButNotTheFilesOwnAnnotations()
+    {
+        using var engine = CreateEngine();
+        var source = BlankPdf("annotated.pdf", p => p.Text("Page text", 50, 500).Annotation(400, 700, 50, 50));
+        var withObjects = Path.Combine(_dir, "with-objects.pdf");
+        var session = await EditSession.OpenAsync(engine, source, cancellationToken: Ct);
+        session.SetPageObjects(0, [Box(50, 50, 100, 60, fill: Red)]);
+        await session.SaveAsync(withObjects, cancellationToken: Ct);
+
+        // As conversion reads it: the file opened again, unedited; and the edit itself.
+        var reopened = await EditSession.OpenAsync(engine, withObjects, cancellationToken: Ct);
+        foreach (var (name, pages) in new[] { ("saved", reopened.Pages), ("edited", session.Pages) })
+        {
+            var copy = Path.Combine(_dir, $"read-{name}.pdf");
+            await PdfComposer.WriteForReadingAsync(engine, pages, copy, cancellationToken: Ct);
+            using var document = engine.Open(copy, null);
+            var page = document.Render(0, 72, Ct);
+            Assert.True(Near(At(page, 100, 80), Red), $"{name}: the object is there");
+            Assert.True(Near(At(page, 425, 725), new PdfColor(255, 255, 255)), $"{name}: the file's own annotation is left out");
+            Assert.Single(PageObjectWriter.Read(document, 0));
+        }
     }
 
     [Fact]

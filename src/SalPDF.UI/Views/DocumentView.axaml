@@ -19,6 +19,23 @@
       <Setter Property="Padding" Value="7,5" />
       <Setter Property="MinHeight" Value="0" />
     </Style>
+    <!-- Objects tool: the format bar's controls, small and the same height. -->
+    <Style Selector="Border#ObjectToolbar Button, Border#ObjectToolbar ToggleButton">
+      <Setter Property="Padding" Value="7,4" />
+      <Setter Property="MinHeight" Value="30" />
+      <Setter Property="MinWidth" Value="30" />
+    </Style>
+    <Style Selector="Border#ObjectToolbar ComboBox">
+      <Setter Property="MinHeight" Value="30" />
+      <Setter Property="Padding" Value="6,2" />
+    </Style>
+    <Style Selector="Border#ObjectToolbar TextBox">
+      <Setter Property="MinHeight" Value="30" />
+      <Setter Property="Padding" Value="6,4" />
+    </Style>
+    <Style Selector="ComboBox.swatches">
+      <Setter Property="Width" Value="58" />
+    </Style>
     <Style Selector="Border.thumb">
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="BorderBrush" Value="#55000000" />
@@ -392,6 +409,113 @@
                             <Button Content="{x:Static res:Strings.EditorFinish}" Command="{Binding FinishCommand}" Classes="accent"
                                     ToolTip.Tip="{x:Static res:Strings.EditorFinishTip}" />
                             <Button Content="✕" Command="{Binding CancelCommand}" ToolTip.Tip="{x:Static res:Strings.EditorCancelTip}" />
+                          </StackPanel>
+                        </Border>
+                      </Canvas>
+                    </DataTemplate>
+                  </ContentControl.ContentTemplate>
+                </ContentControl>
+                <!-- Objects tool: the selected object's frame and handles, the text box being typed in, and its format bar. -->
+                <v:ObjectFrame Selection="{Binding ObjectSelection}" />
+                <ContentControl Content="{Binding ObjectSelection}">
+                  <ContentControl.ContentTemplate>
+                    <DataTemplate x:DataType="vm:ObjectSelectionViewModel">
+                      <Canvas Name="ObjectLayer">
+                        <TextBox Name="ObjectEditorBox" IsVisible="{Binding IsEditing}" Text="{Binding EditText}" AcceptsReturn="True"
+                                 TextWrapping="Wrap" Canvas.Left="{Binding Left}" Canvas.Top="{Binding Top}" Width="{Binding Width}"
+                                 MinHeight="{Binding Height}" MinWidth="0" FontSize="{Binding EditorFontSize}" FontFamily="{Binding EditorFontFamily}"
+                                 FontWeight="{Binding EditorFontWeight}" FontStyle="{Binding EditorFontStyle}" TextAlignment="{Binding EditorAlignment}"
+                                 Foreground="{Binding EditorForeground}" Background="{Binding EditorBackground}" Padding="{Binding EditorPadding}"
+                                 BorderThickness="1" BorderBrush="#1e6fd9" CornerRadius="0" Cursor="Ibeam" Loaded="OnObjectEditorLoaded" />
+                        <Border Name="ObjectToolbar" IsVisible="{Binding ShowsBar}" Canvas.Left="{Binding ToolbarLeft}" Canvas.Top="{Binding ToolbarTop}"
+                                MaxWidth="{Binding ToolbarMaxWidth}" Cursor="Arrow" Padding="4" CornerRadius="6"
+                                Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}" BoxShadow="0 2 6 0 #44000000">
+                          <StackPanel Spacing="4">
+                            <!-- Text: font, size, style, alignment. On a small page the bar wraps. -->
+                            <WrapPanel ItemSpacing="3" LineSpacing="3" IsVisible="{Binding IsText}">
+                              <ComboBox Name="ObjectFont" ItemsSource="{Binding FontChoices}" SelectedItem="{Binding FontFamily}" Width="170"
+                                        ToolTip.Tip="{x:Static res:Strings.ObjectFont}" />
+                              <TextBox Name="ObjectFontSize" Text="{Binding FontSizeText, UpdateSourceTrigger=LostFocus}" Width="52" MinHeight="0"
+                                       ToolTip.Tip="{x:Static res:Strings.FontSize}" />
+                              <ToggleButton Content="B" FontWeight="Bold" IsChecked="{Binding Bold}" ToolTip.Tip="{x:Static res:Strings.Bold}" v:Hint.Keys="Ctrl+B" />
+                              <ToggleButton Content="I" FontStyle="Italic" IsChecked="{Binding Italic}" ToolTip.Tip="{x:Static res:Strings.Italic}" v:Hint.Keys="Ctrl+I" />
+                              <ToggleButton IsChecked="{Binding Underline}" ToolTip.Tip="{x:Static res:Strings.Underline}" v:Hint.Keys="Ctrl+U">
+                                <TextBlock Text="U" TextDecorations="Underline" />
+                              </ToggleButton>
+                              <ToggleButton IsChecked="{Binding Strikethrough}" ToolTip.Tip="{x:Static res:Strings.Strikethrough}">
+                                <TextBlock Text="S" TextDecorations="Strikethrough" />
+                              </ToggleButton>
+                              <ComboBox ItemsSource="{x:Static vm:ObjectSelectionViewModel.Alignments}" SelectedIndex="{Binding AlignmentIndex}" Width="104"
+                                        ToolTip.Tip="{x:Static res:Strings.ObjectAlignment}" />
+                            </WrapPanel>
+                            <WrapPanel ItemSpacing="3" LineSpacing="3">
+                              <ComboBox Classes="swatches" IsVisible="{Binding IsText}" ItemsSource="{x:Static vm:ObjectSelectionViewModel.Colors}"
+                                        SelectedItem="{Binding TextSwatch}" ToolTip.Tip="{x:Static res:Strings.ObjectTextColor}">
+                                <ComboBox.ItemTemplate>
+                                  <DataTemplate x:DataType="vm:Swatch">
+                                    <Panel Width="18" Height="18">
+                                      <TextBlock Text="A" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Top" FontSize="12" />
+                                      <Border Height="4" VerticalAlignment="Bottom" Background="{Binding Brush}" BorderBrush="#80808080" BorderThickness="0.5" />
+                                    </Panel>
+                                  </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                              </ComboBox>
+                              <ComboBox Name="ObjectFill" Classes="swatches" IsVisible="{Binding HasFill}" ItemsSource="{x:Static vm:ObjectSelectionViewModel.ColorsOrNone}"
+                                        SelectedItem="{Binding FillSwatch}" ToolTip.Tip="{x:Static res:Strings.ObjectFill}">
+                                <ComboBox.ItemTemplate>
+                                  <DataTemplate x:DataType="vm:Swatch">
+                                    <Border Width="18" Height="18" Background="{Binding Brush}" BorderBrush="#80808080" BorderThickness="1">
+                                      <Line IsVisible="{Binding IsNone}" StartPoint="0,18" EndPoint="18,0" Stroke="#C62828" StrokeThickness="1.5" />
+                                    </Border>
+                                  </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                              </ComboBox>
+                              <ComboBox Name="ObjectOutline" Classes="swatches" IsVisible="{Binding HasOutline}" ItemsSource="{x:Static vm:ObjectSelectionViewModel.ColorsOrNone}"
+                                        SelectedItem="{Binding StrokeSwatch}" ToolTip.Tip="{x:Static res:Strings.ObjectOutline}">
+                                <ComboBox.ItemTemplate>
+                                  <DataTemplate x:DataType="vm:Swatch">
+                                    <Border Width="18" Height="18" BorderBrush="{Binding Brush}" BorderThickness="3">
+                                      <Line IsVisible="{Binding IsNone}" StartPoint="0,12" EndPoint="12,0" Stroke="#C62828" StrokeThickness="1.5" />
+                                    </Border>
+                                  </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                              </ComboBox>
+                              <ComboBox IsVisible="{Binding HasOutline}" ItemsSource="{x:Static vm:ObjectSelectionViewModel.LineWidths}" SelectedItem="{Binding LineWidth}"
+                                        Width="80" ToolTip.Tip="{x:Static res:Strings.ObjectLineWidth}">
+                                <ComboBox.ItemTemplate>
+                                  <DataTemplate x:DataType="x:Double">
+                                    <TextBlock Text="{Binding StringFormat={}{0} pt}" />
+                                  </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                              </ComboBox>
+                              <ComboBox ItemsSource="{x:Static vm:ObjectSelectionViewModel.Opacities}" SelectedItem="{Binding Opacity}" Width="80"
+                                        ToolTip.Tip="{x:Static res:Strings.ObjectOpacity}">
+                                <ComboBox.ItemTemplate>
+                                  <DataTemplate x:DataType="x:Double">
+                                    <TextBlock Text="{Binding StringFormat={}{0:0%}}" />
+                                  </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                              </ComboBox>
+                              <Button Command="{Binding EditTextBoxCommand}" IsVisible="{Binding IsText}" ToolTip.Tip="{x:Static res:Strings.ObjectEditTextTip}" v:Hint.Keys="Enter">
+                                <v:IconLabel Icon="{x:Static v:Icons.EditText}" IconSize="16" />
+                              </Button>
+                              <Button Name="ObjectRemoveBackground" Command="{Binding RemoveBackgroundCommand}" IsVisible="{Binding IsImage}"
+                                      ToolTip.Tip="{x:Static res:Strings.RemoveBackgroundTip}" v:Hint.Keys="Ctrl+Shift+C">
+                                <v:IconLabel Icon="{x:Static v:Icons.RemoveBackground}" IconSize="16" />
+                              </Button>
+                              <Button Command="{Binding FrontCommand}" ToolTip.Tip="{x:Static res:Strings.BringToFront}" v:Hint.Keys="Ctrl+Shift+OemCloseBrackets">
+                                <v:IconLabel Icon="{x:Static v:Icons.BringToFront}" IconSize="16" />
+                              </Button>
+                              <Button Command="{Binding BackCommand}" ToolTip.Tip="{x:Static res:Strings.SendToBack}" v:Hint.Keys="Ctrl+Shift+OemOpenBrackets">
+                                <v:IconLabel Icon="{x:Static v:Icons.SendToBack}" IconSize="16" />
+                              </Button>
+                              <Button Command="{Binding DuplicateCommand}" ToolTip.Tip="{x:Static res:Strings.DuplicateObject}" v:Hint.Keys="Ctrl+D">
+                                <v:IconLabel Icon="{x:Static v:Icons.Duplicate}" IconSize="16" />
+                              </Button>
+                              <Button Name="ObjectDelete" Command="{Binding DeleteCommand}" ToolTip.Tip="{x:Static res:Strings.DeleteObject}" v:Hint.Keys="Delete">
+                                <v:IconLabel Icon="{x:Static v:Icons.Delete}" IconSize="16" />
+                              </Button>
+                            </WrapPanel>
                           </StackPanel>
                         </Border>
                       </Canvas>

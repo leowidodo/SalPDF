@@ -580,4 +580,59 @@
   <data name="PanelContents" xml:space="preserve"><value>目录</value></data>
   <data name="ContentsTip" xml:space="preserve"><value>此文档的目录</value></data>
   <data name="ContentsNone" xml:space="preserve"><value>此文档没有目录。</value></data>
+  <data name="TabInsert" xml:space="preserve"><value>插入</value></data>
+  <data name="ObjectTool" xml:space="preserve"><value>选择对象</value></data>
+  <data name="ObjectToolTip" xml:space="preserve"><value>选择、移动文本框、图片和形状并调整其大小</value></data>
+  <data name="InsertTextBox" xml:space="preserve"><value>文本框</value></data>
+  <data name="InsertTextBoxTip" xml:space="preserve"><value>在页面上绘制文本框，然后输入文字</value></data>
+  <data name="InsertImage" xml:space="preserve"><value>图片</value></data>
+  <data name="InsertImageTip" xml:space="preserve"><value>将此计算机上的图片文件放到页面上</value></data>
+  <data name="InsertShape" xml:space="preserve"><value>形状</value></data>
+  <data name="InsertShapeTip" xml:space="preserve"><value>绘制形状：矩形、圆形、八边形、星形、直线、箭头……</value></data>
+  <data name="ShapeRectangle" xml:space="preserve"><value>矩形</value></data>
+  <data name="ShapeRoundedRectangle" xml:space="preserve"><value>圆角矩形</value></data>
+  <data name="ShapeEllipse" xml:space="preserve"><value>椭圆</value></data>
+  <data name="ShapeTriangle" xml:space="preserve"><value>三角形</value></data>
+  <data name="ShapeRightTriangle" xml:space="preserve"><value>直角三角形</value></data>
+  <data name="ShapeDiamond" xml:space="preserve"><value>菱形</value></data>
+  <data name="ShapePentagon" xml:space="preserve"><value>五边形</value></data>
+  <data name="ShapeHexagon" xml:space="preserve"><value>六边形</value></data>
+  <data name="ShapeOctagon" xml:space="preserve"><value>八边形</value></data>
+  <data name="ShapeStar" xml:space="preserve"><value>星形</value></data>
+  <data name="ShapeLine" xml:space="preserve"><value>直线</value></data>
+  <data name="ShapeArrow" xml:space="preserve"><value>箭头</value></data>
+  <data name="BringToFront" xml:space="preserve"><value>置于顶层</value></data>
+  <data name="BringToFrontTip" xml:space="preserve"><value>将所选对象置于其他对象之前</value></data>
+  <data name="SendToBack" xml:space="preserve"><value>置于底层</value></data>
+  <data name="SendToBackTip" xml:space="preserve"><value>将所选对象置于其他对象之后</value></data>
+  <data name="DuplicateObject" xml:space="preserve"><value>复制</value></data>
+  <data name="DeleteObject" xml:space="preserve"><value>删除</value></data>
+  <data name="RemoveBackground" xml:space="preserve"><value>删除背景</value></data>
+  <data name="RemoveBackgroundTip" xml:space="preserve"><value>将所选图片的纯色背景变为透明</value></data>
+  <data name="RemoveBackgroundTitle" xml:space="preserve"><value>删除图片背景</value></data>
+  <data name="RemoveBackgroundTolerance" xml:space="preserve"><value>容差</value></data>
+  <data name="RemoveBackgroundEverywhere" xml:space="preserve"><value>图片内部也删除（所有相同颜色）</value></data>
+  <data name="RemoveBackgroundHint" xml:space="preserve"><value>最适合纯色背景，例如白底上的标志或签名。图片只在此 PDF 中更改。</value></data>
+  <data name="RemoveBackgroundNone" xml:space="preserve"><value>此图片没有可删除的纯色背景。</value></data>
+  <data name="ObjectFont" xml:space="preserve"><value>字体</value></data>
+  <data name="Underline" xml:space="preserve"><value>下划线</value></data>
+  <data name="Strikethrough" xml:space="preserve"><value>删除线</value></data>
+  <data name="ObjectAlignment" xml:space="preserve"><value>对齐方式</value></data>
+  <data name="AlignJustify" xml:space="preserve"><value>两端对齐</value></data>
+  <data name="ObjectTextColor" xml:space="preserve"><value>文字颜色</value></data>
+  <data name="ObjectFill" xml:space="preserve"><value>填充</value></data>
+  <data name="ObjectOutline" xml:space="preserve"><value>轮廓</value></data>
+  <data name="ObjectLineWidth" xml:space="preserve"><value>线条粗细</value></data>
+  <data name="ObjectOpacity" xml:space="preserve"><value>不透明度</value></data>
+  <data name="ObjectEditTextTip" xml:space="preserve"><value>在文本框中输入</value></data>
+  <data name="ObjectsHint" xml:space="preserve"><value>单击对象将其选中；双击文本框即可输入。</value></data>
+  <data name="ObjectDrawTextHint" xml:space="preserve"><value>在页面上拖动以绘制文本框（或单击使用默认大小）。</value></data>
+  <data name="ObjectDrawShapeHint" xml:space="preserve"><value>在页面上拖动以绘制形状（Shift：保持比例）。</value></data>
+  <data name="ObjectTypeHint" xml:space="preserve"><value>输入文字。按 Esc 或单击框外即可完成。</value></data>
+  <data name="ObjectsRotatedPage" xml:space="preserve"><value>请先将页面转回 0°，再添加或更改对象。</value></data>
+  <data name="ImageNotRead" xml:space="preserve"><value>无法读取此图片。</value></data>
+  <data name="StatusObjectAdded" xml:space="preserve"><value>已添加。拖动可移动，拖动控点可调整大小。</value></data>
+  <data name="StatusObjectChanged" xml:space="preserve"><value>对象已更改。</value></data>
+  <data name="StatusObjectDeleted" xml:space="preserve"><value>对象已删除。</value></data>
+  <data name="StatusBackgroundRemoved" xml:space="preserve"><value>背景已删除。</value></data>
 </root>
