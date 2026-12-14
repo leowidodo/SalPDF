@@ -10,6 +10,9 @@ public enum TextAlignment
     Left,
     Center,
     Right,
+
+    /// <summary>Both edges straight (text boxes; a text edit keeps it as <see cref="Left"/>).</summary>
+    Justify,
 }
 
 /// <summary>

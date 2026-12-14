@@ -18,7 +18,7 @@ public sealed class PageRenderService : IAsyncDisposable
     private readonly IPdfEngine _engine;
     private readonly object _lock = new();
     private readonly Dictionary<PdfSource, Source> _sources = [];
-    private readonly BitmapCache<(PdfSource Source, int Page, double Dpi, (IReadOnlyList<TextEdit>, IReadOnlyList<AreaEdit>)? Edits)> _cache;
+    private readonly BitmapCache<(PdfSource Source, int Page, double Dpi, (IReadOnlyList<TextEdit>, IReadOnlyList<AreaEdit>, IReadOnlyList<PageObject>?)? Edits)> _cache;
     private bool _disposed;
 
     public PageRenderService(IPdfEngine engine, long cacheBytes = DocumentSession.DefaultRenderCacheBytes)
@@ -48,7 +48,7 @@ public sealed class PageRenderService : IAsyncDisposable
     {
         ArgumentNullException.ThrowIfNull(page);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(dpi);
-        var key = (page.Source, page.SourcePageIndex, Math.Round(dpi, 3), page.HasEdits ? ((IReadOnlyList<TextEdit>, IReadOnlyList<AreaEdit>)?)(page.TextEdits, page.AreaEdits) : null);
+        var key = (page.Source, page.SourcePageIndex, Math.Round(dpi, 3), page.HasEdits ? ((IReadOnlyList<TextEdit>, IReadOnlyList<AreaEdit>, IReadOnlyList<PageObject>?)?)(page.TextEdits, page.AreaEdits, page.Objects) : null);
         if (!_cache.TryGet(key, out var bitmap))
         {
             bitmap = await UseAsync(page.Source, (document, source, token) =>
@@ -192,7 +192,7 @@ public sealed class PageRenderService : IAsyncDisposable
     private EditedPage Edited(IPdfDocument document, Source source, PageReference page)
     {
         if (source.Edited.TryGetValue(page.SourcePageIndex, out var edited) && ReferenceEquals(edited.Edits, page.TextEdits) &&
-            ReferenceEquals(edited.Areas, page.AreaEdits))
+            ReferenceEquals(edited.Areas, page.AreaEdits) && ReferenceEquals(edited.Objects, page.Objects))
             return edited;
         edited?.Document.Dispose();
         var copy = _engine.CreateEmpty();
@@ -201,6 +201,7 @@ public sealed class PageRenderService : IAsyncDisposable
             copy.InsertPageFrom(document, page.SourcePageIndex, 0);
             TextEditor.Apply(copy, 0, page.TextEdits, flatten: false);
             AreaEditor.Apply(copy, 0, page.AreaEdits, AreaEditor.PreviewDpi);
+            if (page.Objects is { } objects) PageObjectWriter.Apply(copy, 0, objects);
         }
         catch
         {
@@ -208,7 +209,7 @@ public sealed class PageRenderService : IAsyncDisposable
             source.Edited.Remove(page.SourcePageIndex);
             throw;
         }
-        return source.Edited[page.SourcePageIndex] = new EditedPage(page.TextEdits, page.AreaEdits, copy);
+        return source.Edited[page.SourcePageIndex] = new EditedPage(page.TextEdits, page.AreaEdits, page.Objects, copy);
     }
 
     private Task<PdfSize> GetSourceSizeAsync(PageReference page, CancellationToken cancellationToken) =>
@@ -281,10 +282,12 @@ public sealed class PageRenderService : IAsyncDisposable
 }
 
 /// <summary>A one-page copy of a source page with text edits applied, and its text once read.</summary>
-internal sealed class EditedPage(IReadOnlyList<TextEdit> edits, IReadOnlyList<AreaEdit> areas, IPdfDocument document)
+internal sealed class EditedPage(IReadOnlyList<TextEdit> edits, IReadOnlyList<AreaEdit> areas, IReadOnlyList<PageObject>? objects,
+    IPdfDocument document)
 {
     public IReadOnlyList<TextEdit> Edits { get; } = edits;
     public IReadOnlyList<AreaEdit> Areas { get; } = areas;
+    public IReadOnlyList<PageObject>? Objects { get; } = objects;
     public IPdfDocument Document { get; } = document;
     public StructuredTextPage? Text { get; set; }
 }

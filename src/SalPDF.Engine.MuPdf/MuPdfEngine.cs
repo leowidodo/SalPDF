@@ -162,7 +162,13 @@ internal sealed unsafe class MuPdfDocument(IntPtr handle) : IPdfDocument
 
     // --- rendering & extraction ------------------------------------------------------------
 
-    public PdfBitmap Render(int pageIndex, double dpi, CancellationToken cancellationToken = default)
+    public PdfBitmap Render(int pageIndex, double dpi, CancellationToken cancellationToken = default) =>
+        Render(pageIndex, dpi, contentOnly: false, cancellationToken);
+
+    public PdfBitmap RenderContent(int pageIndex, double dpi, CancellationToken cancellationToken = default) =>
+        Render(pageIndex, dpi, contentOnly: true, cancellationToken);
+
+    private PdfBitmap Render(int pageIndex, double dpi, bool contentOnly, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         lock (_gate)
@@ -173,7 +179,7 @@ internal sealed unsafe class MuPdfDocument(IntPtr handle) : IPdfDocument
             int width, height, stride, n;
             // A page that scrolled away stops rendering at once instead of holding the document for seconds.
             using (cancellationToken.Register(() => Native.Abort(handle)))
-                pixmap = Native.Render(handle, pageIndex, (float)dpi, out width, out height, out stride, out n, out samples);
+                pixmap = Native.Render(handle, pageIndex, (float)dpi, contentOnly ? 1 : 0, out width, out height, out stride, out n, out samples);
             if (pixmap == IntPtr.Zero)
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -665,6 +671,154 @@ internal sealed unsafe class MuPdfDocument(IntPtr handle) : IPdfDocument
         }
     }
 
+    // --- objects -------------------------------------------------------------------------------
+
+    public IReadOnlyList<PdfPageObject> GetPageObjects(int pageIndex)
+    {
+        lock (_gate)
+        {
+            CheckPage(pageIndex);
+            var buffer = Native.PageObjects(Handle, pageIndex, out var data, out var length);
+            if (buffer == IntPtr.Zero) throw Error();
+            try
+            {
+                var objects = new List<PdfPageObject>();
+                var bytes = new ReadOnlySpan<byte>((void*)data, checked((int)length));
+                var at = 0;
+                while (at < bytes.Length)
+                {
+                    var name = ReadString(bytes, ref at);
+                    if (name is null || at + 16 > bytes.Length) break;
+                    var x0 = BinaryPrimitives.ReadSingleLittleEndian(bytes[at..]);
+                    var y0 = BinaryPrimitives.ReadSingleLittleEndian(bytes[(at + 4)..]);
+                    var x1 = BinaryPrimitives.ReadSingleLittleEndian(bytes[(at + 8)..]);
+                    var y1 = BinaryPrimitives.ReadSingleLittleEndian(bytes[(at + 12)..]);
+                    at += 16;
+                    var description = ReadString(bytes, ref at);
+                    if (description is null) break;
+                    objects.Add(new PdfPageObject(name, new PdfRect(x0, y0, x1 - x0, y1 - y0), description));
+                }
+                return objects;
+            }
+            finally { Native.BufferDrop(Handle, buffer); }
+        }
+
+        static string? ReadString(ReadOnlySpan<byte> bytes, ref int at)
+        {
+            if (at + 4 > bytes.Length) return null;
+            var size = BinaryPrimitives.ReadInt32LittleEndian(bytes[at..]);
+            at += 4;
+            if (size < 0 || at + size > bytes.Length) return null;
+            var text = System.Text.Encoding.UTF8.GetString(bytes.Slice(at, size));
+            at += (size + 3) & ~3;
+            return text;
+        }
+    }
+
+    public void PutPageObject(int pageIndex, PdfObjectAppearance appearance)
+    {
+        ArgumentNullException.ThrowIfNull(appearance);
+        var b = appearance.Bounds;
+        float[] colors =
+        [
+            appearance.Stroke is { } s ? s.R / 255f : -1, appearance.Stroke is { } s1 ? s1.G / 255f : -1, appearance.Stroke is { } s2 ? s2.B / 255f : -1,
+            appearance.Fill is { } f ? f.R / 255f : -1, appearance.Fill is { } f1 ? f1.G / 255f : -1, appearance.Fill is { } f2 ? f2.B / 255f : -1,
+            (float)appearance.StrokeWidth,
+        ];
+        var points = appearance.Points is { Count: > 0 } list ? list.SelectMany(p => new[] { (float)p.X, (float)p.Y }).ToArray() : null;
+        var area = appearance.TextArea;
+        lock (_gate)
+        {
+            CheckPage(pageIndex);
+            var fonts = IntPtr.Zero;
+            try
+            {
+                if (appearance.Text is { } text)
+                {
+                    fonts = Native.FontsNew(Handle);
+                    if (fonts == IntPtr.Zero) throw Error();
+                    foreach (var (name, file) in text.Fonts)
+                        fixed (byte* font = file)
+                            Check(Native.FontsAdd(Handle, fonts, name, font, (nuint)file.Length));
+                }
+                fixed (float* c = colors)
+                fixed (float* p = points)
+                fixed (byte* image = appearance.Image)
+                    Check(Native.PutObject(Handle, pageIndex, appearance.Subtype, (float)b.X, (float)b.Y, (float)b.Right, (float)b.Bottom,
+                        appearance.Name, appearance.Data, appearance.Contents, appearance.DefaultAppearance, c, p, (points?.Length ?? 0) / 2,
+                        appearance.Operations, (float)appearance.Opacity, image, (nuint)(appearance.Image?.Length ?? 0), appearance.ImageOf,
+                        appearance.Text?.Html, appearance.Text?.StyleSheet, fonts,
+                        (float)area.X, (float)area.Y, (float)area.Right, (float)area.Bottom));
+            }
+            finally
+            {
+                if (fonts != IntPtr.Zero) Native.FontsDrop(Handle, fonts);
+            }
+            Changed();
+        }
+    }
+
+    public void ArrangePageObjects(int pageIndex, IReadOnlyList<string> names)
+    {
+        ArgumentNullException.ThrowIfNull(names);
+        if (names.Any(n => n.Contains('\n', StringComparison.Ordinal))) throw new ArgumentException("An object name cannot hold a line break.", nameof(names));
+        lock (_gate)
+        {
+            CheckPage(pageIndex);
+            Check(Native.ArrangeObjects(Handle, pageIndex, string.Join('\n', names)));
+            Changed();
+        }
+    }
+
+    public byte[] GetObjectImage(int pageIndex, string name)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(name);
+        lock (_gate)
+        {
+            CheckPage(pageIndex);
+            var buffer = Native.ObjectImage(Handle, pageIndex, name, out var data, out var length);
+            if (buffer == IntPtr.Zero) throw Error();
+            try { return new ReadOnlySpan<byte>((void*)data, checked((int)length)).ToArray(); }
+            finally { Native.BufferDrop(Handle, buffer); }
+        }
+    }
+
+    public double MeasureTextLayout(PdfTextLayout text, double width)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        lock (_gate)
+        {
+            var fonts = Native.FontsNew(Handle);
+            if (fonts == IntPtr.Zero) throw Error();
+            try
+            {
+                foreach (var (name, file) in text.Fonts)
+                    fixed (byte* font = file)
+                        Check(Native.FontsAdd(Handle, fonts, name, font, (nuint)file.Length));
+                Check(Native.MeasureStory(Handle, text.Html, text.StyleSheet, fonts, (float)width, out var height));
+                return height;
+            }
+            finally { Native.FontsDrop(Handle, fonts); }
+        }
+    }
+
+    public PdfBitmap DecodeImage(byte[] file)
+    {
+        ArgumentNullException.ThrowIfNull(file);
+        lock (_gate)
+        {
+            IntPtr buffer;
+            int width, height;
+            IntPtr data;
+            nuint length;
+            fixed (byte* bytes = file)
+                buffer = Native.DecodeImage(Handle, bytes, (nuint)file.Length, out width, out height, out data, out length);
+            if (buffer == IntPtr.Zero) throw Error();
+            try { return new PdfBitmap(width, height, width * 4, new ReadOnlySpan<byte>((void*)data, checked((int)length)).ToArray()); }
+            finally { Native.BufferDrop(Handle, buffer); }
+        }
+    }
+
     public string? GetMetadata(string key)
     {
         lock (_gate) return ReadString((h, p, n) => Native.GetMetadata(h, "info:" + key, p, n));
@@ -853,10 +1007,29 @@ internal static unsafe partial class Native
     [LibraryImport(Lib, EntryPoint = "salpdf_outline")] internal static partial IntPtr Outline(IntPtr doc, out IntPtr data, out nuint length);
 
     [LibraryImport(Lib, EntryPoint = "salpdf_render")]
-    internal static partial IntPtr Render(IntPtr doc, int page, float dpi, out int width, out int height, out int stride, out int components, out IntPtr samples);
+    internal static partial IntPtr Render(IntPtr doc, int page, float dpi, int contentOnly, out int width, out int height, out int stride, out int components, out IntPtr samples);
     [LibraryImport(Lib, EntryPoint = "salpdf_pixmap_drop")] internal static partial void PixmapDrop(IntPtr doc, IntPtr pixmap);
     [LibraryImport(Lib, EntryPoint = "salpdf_stext")]
     internal static partial IntPtr Stext(IntPtr doc, int page, int flags, out IntPtr data, out nuint length, out float width, out float height);
+    [LibraryImport(Lib, EntryPoint = "salpdf_page_objects")]
+    internal static partial IntPtr PageObjects(IntPtr doc, int page, out IntPtr data, out nuint length);
+    [LibraryImport(Lib, EntryPoint = "salpdf_put_object", StringMarshalling = StringMarshalling.Utf8)]
+    internal static partial int PutObject(IntPtr doc, int page, string subtype, float x0, float y0, float x1, float y1,
+        string name, string data, string? contents, string? da, float* colors, float* points, int pointCount,
+        string ops, float opacity, byte* image, nuint imageLength, string? imageOf,
+        string? html, string? css, IntPtr fonts, float tx0, float ty0, float tx1, float ty1);
+    [LibraryImport(Lib, EntryPoint = "salpdf_arrange_objects", StringMarshalling = StringMarshalling.Utf8)]
+    internal static partial int ArrangeObjects(IntPtr doc, int page, string names);
+    [LibraryImport(Lib, EntryPoint = "salpdf_object_image", StringMarshalling = StringMarshalling.Utf8)]
+    internal static partial IntPtr ObjectImage(IntPtr doc, int page, string name, out IntPtr data, out nuint length);
+    [LibraryImport(Lib, EntryPoint = "salpdf_fonts_new")] internal static partial IntPtr FontsNew(IntPtr doc);
+    [LibraryImport(Lib, EntryPoint = "salpdf_fonts_add", StringMarshalling = StringMarshalling.Utf8)]
+    internal static partial int FontsAdd(IntPtr doc, IntPtr fonts, string name, byte* data, nuint length);
+    [LibraryImport(Lib, EntryPoint = "salpdf_fonts_drop")] internal static partial void FontsDrop(IntPtr doc, IntPtr fonts);
+    [LibraryImport(Lib, EntryPoint = "salpdf_measure_story", StringMarshalling = StringMarshalling.Utf8)]
+    internal static partial int MeasureStory(IntPtr doc, string html, string css, IntPtr fonts, float width, out float height);
+    [LibraryImport(Lib, EntryPoint = "salpdf_decode_image")]
+    internal static partial IntPtr DecodeImage(IntPtr doc, byte* file, nuint length, out int width, out int height, out IntPtr data, out nuint dataLength);
     [LibraryImport(Lib, EntryPoint = "salpdf_buffer_drop")] internal static partial void BufferDrop(IntPtr doc, IntPtr buffer);
 
     [LibraryImport(Lib, EntryPoint = "salpdf_get_rotation")] internal static partial int GetRotation(IntPtr doc, int page, out int degrees);

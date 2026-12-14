@@ -95,6 +95,32 @@ public interface IPdfDocument : IDisposable
     StructuredTextPage RecognizeText(int pageIndex, OcrOptions options, CancellationToken cancellationToken = default) =>
         throw new NotSupportedException();
 
+    // --- objects (text boxes, images, shapes) ---------------------------------------------
+
+    /// <summary>The objects on a page (see <see cref="PdfPageObject"/>), bottom to top.</summary>
+    IReadOnlyList<PdfPageObject> GetPageObjects(int pageIndex) => [];
+
+    /// <summary>Writes an object onto a page, replacing the object of the same name.</summary>
+    void PutPageObject(int pageIndex, PdfObjectAppearance appearance) => throw new NotSupportedException();
+
+    /// <summary>Keeps the objects named in <paramref name="names"/> on a page, in that order (bottom to top), above the
+    /// page's other annotations; its other objects are removed.</summary>
+    void ArrangePageObjects(int pageIndex, IReadOnlyList<string> names) => throw new NotSupportedException();
+
+    /// <summary>The image of an image object as a file (JPEG as stored, others as PNG).</summary>
+    byte[] GetObjectImage(int pageIndex, string name) => throw new NotSupportedException();
+
+    /// <summary>The height <paramref name="text"/> takes laid out <paramref name="width"/> points wide.</summary>
+    double MeasureTextLayout(PdfTextLayout text, double width) => throw new NotSupportedException();
+
+    /// <summary>Decodes an image file (PNG, JPEG, GIF, BMP, TIFF, ...) to BGRA pixels whose alpha is the image's own
+    /// transparency (not premultiplied).</summary>
+    PdfBitmap DecodeImage(byte[] file) => throw new NotSupportedException();
+
+    /// <summary>Like <see cref="Render"/>, without the page's annotations: its own content only.</summary>
+    PdfBitmap RenderContent(int pageIndex, double dpi, CancellationToken cancellationToken = default) =>
+        Render(pageIndex, dpi, cancellationToken);
+
     // --- reflowable documents and outline ---------------------------------------------
     /// <summary>True for a document whose text flows into pages (EPUB): its pages depend on <see cref="Layout"/>.</summary>
     bool IsReflowable => false;

@@ -68,7 +68,11 @@ public sealed record PageReference(PdfSource Source, int SourcePageIndex, int Ro
     public IReadOnlyList<AreaEdit> AreaEdits { get; init; } = [];
 
     /// <summary>True when the page has text or area edits: it is no longer shown as its source page.</summary>
-    public bool HasEdits => TextEdits.Count > 0 || AreaEdits.Count > 0;
+    /// <summary>The page's objects (text boxes, images, shapes; see <see cref="PageObject"/>), bottom to top; null
+    /// when they are as in the source file.</summary>
+    public IReadOnlyList<PageObject>? Objects { get; init; }
+
+    public bool HasEdits => TextEdits.Count > 0 || AreaEdits.Count > 0 || Objects is not null;
 
     public PageReference RotateClockwise() => this with { Rotation = Normalize(Rotation + 90) };
 

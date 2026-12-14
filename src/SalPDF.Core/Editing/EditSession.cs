@@ -216,6 +216,26 @@ public sealed class EditSession
         MarkModified();
     }
 
+    /// <summary>True when a page's objects (text boxes, images, shapes) changed and the next save writes them.</summary>
+    public bool HasObjectEdits => _pages.Exists(p => p.Objects is not null);
+
+    /// <summary>
+    /// Sets the objects of a page (see <see cref="PageObject"/>), bottom to top, as one step to undo. Positions are
+    /// those of the source page, so pages turned in this edit cannot get objects.
+    /// </summary>
+    public void SetPageObjects(int index, IReadOnlyList<PageObject> objects)
+    {
+        EnsureIndex(index);
+        ArgumentNullException.ThrowIfNull(objects);
+        var page = _pages[index];
+        if (page.Rotation != 0) throw new InvalidOperationException("Turn the page back before editing it.");
+        if (objects.Select(o => o.Id).Distinct(StringComparer.Ordinal).Count() != objects.Count)
+            throw new ArgumentException("Each object needs its own id.", nameof(objects));
+        Record();
+        _pages[index] = page with { Objects = [.. objects] };
+        MarkModified();
+    }
+
     /// <summary>Encrypts the file with AES-256 on the next save. See <see cref="PasswordPolicy"/>.</summary>
     public void SetPasswordSecurity(string openPassword)
     {

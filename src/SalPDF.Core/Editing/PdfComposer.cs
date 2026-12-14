@@ -185,6 +185,7 @@ public static class PdfComposer
                     TextEditor.Apply(output, i, page.TextEdits, flatten: true);
                     if (page.AreaEdits.Count > 0)
                         AreaEditor.Apply(output, i, page.AreaEdits, AreaEditor.SaveDpi(output.GetPageSize(i)), cancellationToken);
+                    if (page.Objects is { } objects) PageObjectWriter.Apply(output, i, objects);
                     if (page.Rotation != 0)
                         output.SetPageRotation(i, PageReference.Normalize(output.GetPageRotation(i) + page.Rotation));
                     if (page.Watermark is { } watermark) AddWatermark(output, i, watermark);
