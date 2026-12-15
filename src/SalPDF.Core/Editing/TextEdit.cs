@@ -81,7 +81,14 @@ public sealed record TextEdit
 
     public bool IsScan { get; init; }
 
-    /// <summary>Paint for the area of a scan edit.</summary>
+    /// <summary>
+    /// The words on the page are part of a picture lying over the real text (<see cref="Glyphs"/>), or with no text under
+    /// it. Their pixels are removed too and the area painted with <see cref="Background"/>; otherwise the old words would
+    /// still show behind the new ones. Unlike a scan edit the page stays text.
+    /// </summary>
+    public bool InPicture { get; init; }
+
+    /// <summary>Paint for the area of a scan edit, or of words in a picture.</summary>
     public PdfColor Background { get; init; } = new(255, 255, 255);
 
     /// <summary>Distance between baselines of the new text, as a multiple of the font size.</summary>
@@ -179,11 +186,30 @@ public static class TextEditor
         var original = fonts is not null && edit.OriginalFont is { } name && !edit.IsScan &&
             fonts.Measure(name, edit.Text.Replace("\r", "", StringComparison.Ordinal).Replace("\n", "", StringComparison.Ordinal), edit.FontSize) is not null;
         var lines = Layout(document, edit, original ? fonts : null);
-        var shift = edit.IsScan ? 0 : Shift(document, edit, original ? fonts : null, fonts);
+        var shift = edit.IsScan || edit.InPicture ? 0 : Shift(document, edit, original ? fonts : null, fonts);
 
         IEnumerable<PdfRect> areas = edit.Lines.Count > 0 ? edit.Lines.Select(l => l.Area) : [edit.Area];
         if (edit.IsScan)
             foreach (var area in areas) document.FillRectangle(pageIndex, area, edit.Background);
+        else if (edit.InPicture)
+        {
+            if (edit.Glyphs is { Count: > 0 } hidden) document.RemoveGlyphs(pageIndex, hidden);
+            const double scale = 300 / 72.0;
+            var before = document.Render(pageIndex, 300);
+            foreach (var area in areas)
+            {
+                // Soft edges of the letters reach a little outside their box.
+                var edge = Math.Clamp(edit.FontSize * 0.04, 0.5, 2);
+                var covered = new PdfRect(area.X - edge, area.Y - edge, area.Width + 2 * edge, area.Height + 2 * edge);
+                // Whole pixels are removed: those on the edge reach further and would leave a dark line around the area.
+                double Snap(double v, bool up) => (up ? Math.Ceiling((v + 0.75) * scale) : Math.Floor((v - 0.75) * scale)) / scale;
+                var (x, y) = (Math.Max(0, Snap(covered.X, false)), Math.Max(0, Snap(covered.Y, false)));
+                var painted = new PdfRect(x, y, Snap(covered.Right, true) - x, Snap(covered.Bottom, true) - y);
+                document.RemoveImagePixels(pageIndex, covered);
+                if (ScanColors.PaperWithNeighbours(before, painted, scale, edit.Background) is { } picture) document.AddImage(pageIndex, painted, picture);
+                else document.FillRectangle(pageIndex, painted, edit.Background);
+            }
+        }
         else if (edit.Glyphs is { } glyphs)
             document.RemoveGlyphs(pageIndex, shift == 0 ? glyphs : [.. glyphs, .. edit.Following.SelectMany(f => f.Glyphs)]);
         else

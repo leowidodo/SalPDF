@@ -6,8 +6,8 @@
       "version": "0.29.2",
       "date": "unreleased",
       "summary": {
-        "en": "Read e-books (EPUB) in SalPDF and convert them to PDF, and put text boxes, pictures and shapes on PDF pages that stay editable after saving. Scanned pages can be rebuilt as native PDF pages.",
-        "id": "Baca e-book (EPUB) di SalPDF dan konversi ke PDF, serta sisipkan kotak teks, gambar, dan bentuk ke halaman PDF yang tetap bisa diedit setelah disimpan. Halaman hasil scan bisa disusun ulang menjadi halaman PDF native."
+        "en": "Read e-books (EPUB) in SalPDF and convert them to PDF, and put text, pictures and shapes on PDF pages that stay editable after saving. Scanned pages can be rebuilt as native PDF pages.",
+        "id": "Baca e-book (EPUB) di SalPDF dan konversi ke PDF, serta sisipkan teks, gambar, dan bentuk ke halaman PDF yang tetap bisa diedit setelah disimpan. Halaman hasil scan bisa disusun ulang menjadi halaman PDF native."
       },
       "changes": [
         {
@@ -30,8 +30,8 @@
               "id": "E-book ke PDF (tab Konversi, Dari EPUB, Ctrl+Shift+0): pilih kertas (A5, A4, Letter, atau 6 × 9 inci), margin, dan ukuran teks; daftar isi menjadi bookmark PDF, link tetap berfungsi (di dalam buku dan ke web), serta judul dan penulis tetap tercatat. Ada progres dan bisa dibatalkan. Menyimpan e-book yang sedang dibuka sebagai PDF juga mempertahankan bookmark dan link-nya."
             },
             {
-              "en": "Insert tab: text boxes (Ctrl+T) with font, size, bold, italic, underline, strikethrough, alignment, colour, fill and outline; pictures from your PC (Ctrl+G); and 12 shapes like in Word (Ctrl+Shift+F): rectangle, rounded rectangle, ellipse, triangles, diamond, pentagon, hexagon, octagon, star, line and arrow.",
-              "id": "Tab Sisip: kotak teks (Ctrl+T) dengan font, ukuran, tebal, miring, garis bawah, coret, perataan, warna, isi, dan garis tepi; gambar dari PC (Ctrl+G); dan 12 bentuk seperti di Word (Ctrl+Shift+F): persegi, persegi bersudut bulat, elips, segitiga, belah ketupat, segi lima, segi enam, segi delapan, bintang, garis, dan panah."
+              "en": "Insert tab: text (Ctrl+T), click on the page and type, with font, size, bold, italic, underline, strikethrough, alignment, colour, fill and outline; pictures from your PC (Ctrl+G); and 12 shapes like in Word (Ctrl+Shift+F): rectangle, rounded rectangle, ellipse, triangles, diamond, pentagon, hexagon, octagon, star, line and arrow.",
+              "id": "Tab Sisip: teks (Ctrl+T), klik di halaman lalu ketik, dengan font, ukuran, tebal, miring, garis bawah, coret, perataan, warna, isi, dan garis tepi; gambar dari PC (Ctrl+G); dan 12 bentuk seperti di Word (Ctrl+Shift+F): persegi, persegi bersudut bulat, elips, segitiga, belah ketupat, segi lima, segi enam, segi delapan, bintang, garis, dan panah."
             },
             {
               "en": "Inserted objects stay editable after saving and opening again: select (Ctrl+Shift+J), move, resize, restyle, bring to front or send to back, duplicate (Ctrl+D) or delete them. Other PDF apps show them as they look in SalPDF.",
@@ -69,6 +69,18 @@
             {
               "en": "The text being edited is always readable: the editor takes the colour of the page, also in dark mode, and switches to a contrasting background when the text has nearly the same colour.",
               "id": "Teks yang sedang diedit selalu terbaca: latar editor mengikuti warna halaman, juga di mode gelap, dan berganti ke latar yang kontras jika warnanya hampir sama dengan teks."
+            },
+            {
+              "en": "Edit text replaces words that are part of a picture lying over the old text. Before, the old words stayed visible behind the new ones.",
+              "id": "Edit teks mengganti tulisan yang menjadi bagian gambar di atas teks lama. Sebelumnya tulisan lama tetap terlihat di belakang tulisan baru."
+            },
+            {
+              "en": "Text edited on a scanned page stands on the same line and in the same size as the original.",
+              "id": "Teks yang diedit di halaman scan berada di baris yang sama dan seukuran aslinya."
+            },
+            {
+              "en": "The screen stays where it is after editing a page that is scrolled down.",
+              "id": "Layar tetap di posisinya setelah mengedit halaman yang sedang digulir ke bawah."
             }
           ]
         },

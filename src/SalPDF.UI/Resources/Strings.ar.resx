@@ -582,9 +582,9 @@
   <data name="ContentsNone" xml:space="preserve"><value>لا يحتوي هذا المستند على جدول محتويات.</value></data>
   <data name="TabInsert" xml:space="preserve"><value>إدراج</value></data>
   <data name="ObjectTool" xml:space="preserve"><value>تحديد الكائنات</value></data>
-  <data name="ObjectToolTip" xml:space="preserve"><value>حدد مربعات النص والصور والأشكال على الصفحة وانقلها وغيّر حجمها</value></data>
-  <data name="InsertTextBox" xml:space="preserve"><value>مربع نص</value></data>
-  <data name="InsertTextBoxTip" xml:space="preserve"><value>ارسم مربع نص على الصفحة ثم اكتب فيه</value></data>
+  <data name="ObjectToolTip" xml:space="preserve"><value>تحديد النصوص والصور والأشكال على الصفحة ونقلها وتغيير حجمها</value></data>
+  <data name="InsertTextBox" xml:space="preserve"><value>نص</value></data>
+  <data name="InsertTextBoxTip" xml:space="preserve"><value>إضافة نص: انقر على الصفحة ثم اكتب</value></data>
   <data name="InsertImage" xml:space="preserve"><value>صورة</value></data>
   <data name="InsertImageTip" xml:space="preserve"><value>ضع صورة من ملف على هذا الكمبيوتر على الصفحة</value></data>
   <data name="InsertShape" xml:space="preserve"><value>أشكال</value></data>
@@ -624,11 +624,12 @@
   <data name="ObjectOutline" xml:space="preserve"><value>المخطط</value></data>
   <data name="ObjectLineWidth" xml:space="preserve"><value>عرض الخط</value></data>
   <data name="ObjectOpacity" xml:space="preserve"><value>العتامة</value></data>
-  <data name="ObjectEditTextTip" xml:space="preserve"><value>اكتب في مربع النص</value></data>
-  <data name="ObjectsHint" xml:space="preserve"><value>انقر على كائن لتحديده؛ وانقر نقرًا مزدوجًا على مربع نص للكتابة فيه.</value></data>
-  <data name="ObjectDrawTextHint" xml:space="preserve"><value>اسحب على الصفحة لرسم مربع النص (أو انقر للحجم المعتاد).</value></data>
+  <data name="ObjectEditTextTip" xml:space="preserve"><value>تغيير النص</value></data>
+  <data name="ObjectsHint" xml:space="preserve"><value>انقر على كائن لتحديده؛ وانقر مرة أخرى على النص المحدد للكتابة فيه.</value></data>
+  <data name="ObjectDrawTextHint" xml:space="preserve"><value>انقر على الصفحة حيث تريد النص ثم اكتب (اسحب لتحديد العرض).</value></data>
   <data name="ObjectDrawShapeHint" xml:space="preserve"><value>اسحب على الصفحة لرسم الشكل (Shift: للحفاظ على النسب).</value></data>
-  <data name="ObjectTypeHint" xml:space="preserve"><value>اكتب النص. اضغط Esc أو انقر خارج المربع للإنهاء.</value></data>
+  <data name="ObjectTextPlaceholder" xml:space="preserve"><value>اكتب النص هنا</value></data>
+  <data name="ObjectTypeHint" xml:space="preserve"><value>اكتب النص. يحدد الشريط الخط والحجم والألوان؛ اضغط Esc أو انقر في الخارج للإنهاء.</value></data>
   <data name="ObjectsRotatedPage" xml:space="preserve"><value>أعد تدوير الصفحة إلى 0° لإضافة الكائنات أو تغييرها.</value></data>
   <data name="ImageNotRead" xml:space="preserve"><value>تعذرت قراءة هذه الصورة.</value></data>
   <data name="StatusObjectAdded" xml:space="preserve"><value>تمت الإضافة. اسحبه لنقله، واسحب مقابضه لتغيير حجمه.</value></data>

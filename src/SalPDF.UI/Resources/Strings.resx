@@ -580,9 +580,9 @@
   <data name="ContentsNone" xml:space="preserve"><value>This document has no table of contents.</value></data>
   <data name="TabInsert" xml:space="preserve"><value>Insert</value></data>
   <data name="ObjectTool" xml:space="preserve"><value>Select objects</value></data>
-  <data name="ObjectToolTip" xml:space="preserve"><value>Select, move and size the text boxes, pictures and shapes on a page</value></data>
-  <data name="InsertTextBox" xml:space="preserve"><value>Text box</value></data>
-  <data name="InsertTextBoxTip" xml:space="preserve"><value>Draw a text box on the page, then type in it</value></data>
+  <data name="ObjectToolTip" xml:space="preserve"><value>Select, move and size the texts, pictures and shapes on a page</value></data>
+  <data name="InsertTextBox" xml:space="preserve"><value>Text</value></data>
+  <data name="InsertTextBoxTip" xml:space="preserve"><value>Add text: click on the page and type</value></data>
   <data name="InsertImage" xml:space="preserve"><value>Picture</value></data>
   <data name="InsertImageTip" xml:space="preserve"><value>Put a picture from a file on this computer on the page</value></data>
   <data name="InsertShape" xml:space="preserve"><value>Shapes</value></data>
@@ -622,11 +622,12 @@
   <data name="ObjectOutline" xml:space="preserve"><value>Outline</value></data>
   <data name="ObjectLineWidth" xml:space="preserve"><value>Line width</value></data>
   <data name="ObjectOpacity" xml:space="preserve"><value>Opacity</value></data>
-  <data name="ObjectEditTextTip" xml:space="preserve"><value>Type in the text box</value></data>
-  <data name="ObjectsHint" xml:space="preserve"><value>Click an object to select it; double-click a text box to type in it.</value></data>
-  <data name="ObjectDrawTextHint" xml:space="preserve"><value>Drag on the page to draw the text box (or click for the usual size).</value></data>
+  <data name="ObjectEditTextTip" xml:space="preserve"><value>Change the text</value></data>
+  <data name="ObjectsHint" xml:space="preserve"><value>Click an object to select it; click a selected text again to type in it.</value></data>
+  <data name="ObjectDrawTextHint" xml:space="preserve"><value>Click on the page where the text should go, then type (drag to set its width).</value></data>
   <data name="ObjectDrawShapeHint" xml:space="preserve"><value>Drag on the page to draw the shape (Shift: keep its proportions).</value></data>
-  <data name="ObjectTypeHint" xml:space="preserve"><value>Type the text. Esc or a click outside the box finishes.</value></data>
+  <data name="ObjectTextPlaceholder" xml:space="preserve"><value>Type text here</value></data>
+  <data name="ObjectTypeHint" xml:space="preserve"><value>Type the text. The bar sets font, size and colours; Esc or a click outside finishes.</value></data>
   <data name="ObjectsRotatedPage" xml:space="preserve"><value>Turn the page back to 0° to add or change objects on it.</value></data>
   <data name="ImageNotRead" xml:space="preserve"><value>This picture could not be read.</value></data>
   <data name="StatusObjectAdded" xml:space="preserve"><value>Added. Drag it to move it, its handles to size it.</value></data>

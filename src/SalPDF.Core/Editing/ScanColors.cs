@@ -44,4 +44,97 @@ public static class ScanColors
         var text = dark.Count == 0 ? PdfColor.Black : dark[dark.Count / 2].Color;
         return (background, text);
     }
+
+    /// <summary>
+    /// The rows of the word in <paramref name="area"/> that have ink (points): from the middle up and down to the first empty
+    /// row, so parts of the lines above and below are left out. Null when nothing stands out from the paper.
+    /// </summary>
+    public static (double Top, double Height)? InkRows(PdfBitmap bitmap, PdfRect area, double pixelsPerPoint)
+    {
+        ArgumentNullException.ThrowIfNull(bitmap);
+        var (paper, ink) = Sample(bitmap, area, pixelsPerPoint);
+        var contrast = Difference(paper, ink.R, ink.G, ink.B);
+        if (contrast < 60) return null;
+        int x0 = Math.Clamp((int)(area.X * pixelsPerPoint), 0, bitmap.Width), x1 = Math.Clamp((int)Math.Ceiling(area.Right * pixelsPerPoint), x0, bitmap.Width);
+        int y0 = Math.Clamp((int)(area.Y * pixelsPerPoint), 0, bitmap.Height), y1 = Math.Clamp((int)Math.Ceiling(area.Bottom * pixelsPerPoint), y0, bitmap.Height);
+        bool HasInk(int y)
+        {
+            for (var x = x0; x < x1; x++)
+            {
+                var i = y * bitmap.Stride + x * 4;
+                if (Difference(paper, bitmap.Pixels[i + 2], bitmap.Pixels[i + 1], bitmap.Pixels[i]) > contrast * 0.4) return true;
+            }
+            return false;
+        }
+        var middle = (y0 + y1) / 2;
+        if (y1 - y0 < 3 || !HasInk(middle)) return null;
+        var (top, bottom) = (middle, middle + 1);
+        while (top > y0 && HasInk(top - 1)) top--;
+        while (bottom < y1 && HasInk(bottom)) bottom++;
+        return (top / pixelsPerPoint, (bottom - top) / pixelsPerPoint);
+    }
+
+    /// <summary>
+    /// <paramref name="area"/> of the page as plain <paramref name="paper"/>, except for the ink that reaches into it from
+    /// outside, such as the tails of the letters in the line above. Null when none does.
+    /// </summary>
+    internal static PdfBitmap? PaperWithNeighbours(PdfBitmap page, PdfRect area, double pixelsPerPoint, PdfColor paper)
+    {
+        int x0 = Math.Clamp((int)Math.Round(area.X * pixelsPerPoint), 0, page.Width), x1 = Math.Clamp((int)Math.Round(area.Right * pixelsPerPoint), x0, page.Width);
+        int y0 = Math.Clamp((int)Math.Round(area.Y * pixelsPerPoint), 0, page.Height), y1 = Math.Clamp((int)Math.Round(area.Bottom * pixelsPerPoint), y0, page.Height);
+        var (width, height) = (x1 - x0, y1 - y0);
+        if (width < 1 || height < 3) return null;
+        bool Ink(int x, int y)
+        {
+            var i = y * page.Stride + x * 4;
+            return Difference(paper, page.Pixels[i + 2], page.Pixels[i + 1], page.Pixels[i]) > 60;
+        }
+        var kept = new bool[width * height];
+        var seen = new bool[width * height];
+        var any = false;
+        foreach (var (edge, outside) in ((int, int)[])[(y0, y0 - 1), (y1 - 1, y1)])
+        {
+            if (outside < 0 || outside >= page.Height) continue;
+            for (var x = x0; x < x1; x++)
+            {
+                if (seen[(edge - y0) * width + x - x0] || !Ink(x, edge) || !Ink(x, outside)) continue;
+                var piece = new List<int>();
+                var next = new Stack<(int X, int Y)>([(x, edge)]);
+                var reach = 0;
+                while (next.TryPop(out var p))
+                {
+                    var i = (p.Y - y0) * width + p.X - x0;
+                    if (seen[i] || !Ink(p.X, p.Y)) continue;
+                    seen[i] = true;
+                    piece.Add(i);
+                    reach = Math.Max(reach, Math.Abs(p.Y - edge));
+                    for (var dy = -1; dy <= 1; dy++)
+                        for (var dx = -1; dx <= 1; dx++)
+                            if (p.X + dx >= x0 && p.X + dx < x1 && p.Y + dy >= y0 && p.Y + dy < y1) next.Push((p.X + dx, p.Y + dy));
+                }
+                // Deeper than any tail: the words themselves, which go.
+                if (reach > height * 0.4) continue;
+                foreach (var i in piece) kept[i] = true;
+                any = true;
+            }
+        }
+        if (!any) return null;
+        var pixels = new byte[width * height * 4];
+        for (var y = 0; y < height; y++)
+            for (var x = 0; x < width; x++)
+            {
+                var to = (y * width + x) * 4;
+                // The soft edge of a kept letter goes with it.
+                var keep = false;
+                for (var dy = -1; dy <= 1 && !keep; dy++)
+                    for (var dx = -1; dx <= 1 && !keep; dx++)
+                        keep = x + dx >= 0 && x + dx < width && y + dy >= 0 && y + dy < height && kept[(y + dy) * width + x + dx];
+                if (keep) page.Pixels.AsSpan((y + y0) * page.Stride + (x + x0) * 4, 4).CopyTo(pixels.AsSpan(to));
+                else (pixels[to], pixels[to + 1], pixels[to + 2]) = (paper.B, paper.G, paper.R);
+                pixels[to + 3] = 255;
+            }
+        return new PdfBitmap(width, height, width * 4, pixels);
+    }
+
+    private static int Difference(PdfColor a, byte r, byte g, byte b) => Math.Abs(a.R - r) + Math.Abs(a.G - g) + Math.Abs(a.B - b);
 }

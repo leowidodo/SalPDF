@@ -202,8 +202,9 @@ public sealed class EditSession
     /// <summary>
     /// Paints areas of a page anew (<see cref="AreaEdit"/>), as one step to undo: moving a piece is erasing it and
     /// pasting it elsewhere. Positions are those of the source page, so pages turned in this edit cannot be edited.
+    /// <para><paramref name="objects"/> are the page's objects afterwards when some lay in an erased area; null leaves them.</para>
     /// </summary>
-    public void ApplyAreaEdits(int index, IEnumerable<AreaEdit> edits)
+    public void ApplyAreaEdits(int index, IEnumerable<AreaEdit> edits, IReadOnlyList<PageObject>? objects = null)
     {
         EnsureIndex(index);
         ArgumentNullException.ThrowIfNull(edits);
@@ -212,7 +213,7 @@ public sealed class EditSession
         var page = _pages[index];
         if (page.Rotation != 0) throw new InvalidOperationException("Turn the page back before editing it.");
         Record();
-        _pages[index] = page with { AreaEdits = [.. page.AreaEdits, .. added] };
+        _pages[index] = page with { AreaEdits = [.. page.AreaEdits, .. added], Objects = objects is null ? page.Objects : [.. objects] };
         MarkModified();
     }
 

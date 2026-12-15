@@ -582,9 +582,9 @@
   <data name="ContentsNone" xml:space="preserve"><value>इस दस्तावेज़ में कोई विषय-सूची नहीं है।</value></data>
   <data name="TabInsert" xml:space="preserve"><value>सम्मिलित करें</value></data>
   <data name="ObjectTool" xml:space="preserve"><value>ऑब्जेक्ट चुनें</value></data>
-  <data name="ObjectToolTip" xml:space="preserve"><value>पृष्ठ पर टेक्स्ट बॉक्स, चित्र और आकृतियाँ चुनें, खिसकाएँ और आकार बदलें</value></data>
-  <data name="InsertTextBox" xml:space="preserve"><value>टेक्स्ट बॉक्स</value></data>
-  <data name="InsertTextBoxTip" xml:space="preserve"><value>पृष्ठ पर टेक्स्ट बॉक्स बनाएँ, फिर उसमें लिखें</value></data>
+  <data name="ObjectToolTip" xml:space="preserve"><value>पृष्ठ पर टेक्स्ट, चित्र और आकृतियाँ चुनें, खिसकाएँ और आकार बदलें</value></data>
+  <data name="InsertTextBox" xml:space="preserve"><value>टेक्स्ट</value></data>
+  <data name="InsertTextBoxTip" xml:space="preserve"><value>टेक्स्ट जोड़ें: पृष्ठ पर क्लिक करें और लिखें</value></data>
   <data name="InsertImage" xml:space="preserve"><value>चित्र</value></data>
   <data name="InsertImageTip" xml:space="preserve"><value>इस कंप्यूटर की किसी फ़ाइल से चित्र पृष्ठ पर रखें</value></data>
   <data name="InsertShape" xml:space="preserve"><value>आकृतियाँ</value></data>
@@ -624,11 +624,12 @@
   <data name="ObjectOutline" xml:space="preserve"><value>रूपरेखा</value></data>
   <data name="ObjectLineWidth" xml:space="preserve"><value>रेखा की मोटाई</value></data>
   <data name="ObjectOpacity" xml:space="preserve"><value>अपारदर्शिता</value></data>
-  <data name="ObjectEditTextTip" xml:space="preserve"><value>टेक्स्ट बॉक्स में लिखें</value></data>
-  <data name="ObjectsHint" xml:space="preserve"><value>ऑब्जेक्ट चुनने के लिए क्लिक करें; लिखने के लिए टेक्स्ट बॉक्स पर डबल-क्लिक करें।</value></data>
-  <data name="ObjectDrawTextHint" xml:space="preserve"><value>टेक्स्ट बॉक्स बनाने के लिए पृष्ठ पर खींचें (या सामान्य आकार के लिए क्लिक करें)।</value></data>
+  <data name="ObjectEditTextTip" xml:space="preserve"><value>टेक्स्ट बदलें</value></data>
+  <data name="ObjectsHint" xml:space="preserve"><value>ऑब्जेक्ट चुनने के लिए क्लिक करें; चुने हुए टेक्स्ट पर फिर क्लिक करके लिखें।</value></data>
+  <data name="ObjectDrawTextHint" xml:space="preserve"><value>पृष्ठ पर जहाँ टेक्स्ट चाहिए वहाँ क्लिक करें, फिर लिखें (चौड़ाई के लिए खींचें)।</value></data>
   <data name="ObjectDrawShapeHint" xml:space="preserve"><value>आकृति बनाने के लिए पृष्ठ पर खींचें (Shift: अनुपात बनाए रखें)।</value></data>
-  <data name="ObjectTypeHint" xml:space="preserve"><value>टेक्स्ट लिखें। Esc या बॉक्स के बाहर क्लिक करने से समाप्त होता है।</value></data>
+  <data name="ObjectTextPlaceholder" xml:space="preserve"><value>यहाँ टेक्स्ट लिखें</value></data>
+  <data name="ObjectTypeHint" xml:space="preserve"><value>टेक्स्ट लिखें। फ़ॉन्ट, आकार और रंग बार से चुनें; Esc या बाहर क्लिक करने से समाप्त होता है।</value></data>
   <data name="ObjectsRotatedPage" xml:space="preserve"><value>ऑब्जेक्ट जोड़ने या बदलने के लिए पृष्ठ को वापस 0° पर घुमाएँ।</value></data>
   <data name="ImageNotRead" xml:space="preserve"><value>यह चित्र पढ़ा नहीं जा सका।</value></data>
   <data name="StatusObjectAdded" xml:space="preserve"><value>जोड़ा गया। खिसकाने के लिए खींचें, आकार बदलने के लिए हैंडल खींचें।</value></data>

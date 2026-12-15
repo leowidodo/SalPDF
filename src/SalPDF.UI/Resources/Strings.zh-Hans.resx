@@ -582,9 +582,9 @@
   <data name="ContentsNone" xml:space="preserve"><value>此文档没有目录。</value></data>
   <data name="TabInsert" xml:space="preserve"><value>插入</value></data>
   <data name="ObjectTool" xml:space="preserve"><value>选择对象</value></data>
-  <data name="ObjectToolTip" xml:space="preserve"><value>选择、移动文本框、图片和形状并调整其大小</value></data>
-  <data name="InsertTextBox" xml:space="preserve"><value>文本框</value></data>
-  <data name="InsertTextBoxTip" xml:space="preserve"><value>在页面上绘制文本框，然后输入文字</value></data>
+  <data name="ObjectToolTip" xml:space="preserve"><value>选择、移动和缩放页面上的文本、图片和形状</value></data>
+  <data name="InsertTextBox" xml:space="preserve"><value>文本</value></data>
+  <data name="InsertTextBoxTip" xml:space="preserve"><value>添加文本：在页面上单击并输入</value></data>
   <data name="InsertImage" xml:space="preserve"><value>图片</value></data>
   <data name="InsertImageTip" xml:space="preserve"><value>将此计算机上的图片文件放到页面上</value></data>
   <data name="InsertShape" xml:space="preserve"><value>形状</value></data>
@@ -624,11 +624,12 @@
   <data name="ObjectOutline" xml:space="preserve"><value>轮廓</value></data>
   <data name="ObjectLineWidth" xml:space="preserve"><value>线条粗细</value></data>
   <data name="ObjectOpacity" xml:space="preserve"><value>不透明度</value></data>
-  <data name="ObjectEditTextTip" xml:space="preserve"><value>在文本框中输入</value></data>
-  <data name="ObjectsHint" xml:space="preserve"><value>单击对象将其选中；双击文本框即可输入。</value></data>
-  <data name="ObjectDrawTextHint" xml:space="preserve"><value>在页面上拖动以绘制文本框（或单击使用默认大小）。</value></data>
+  <data name="ObjectEditTextTip" xml:space="preserve"><value>更改文本</value></data>
+  <data name="ObjectsHint" xml:space="preserve"><value>单击对象将其选中；再次单击已选中的文本即可输入。</value></data>
+  <data name="ObjectDrawTextHint" xml:space="preserve"><value>在页面上单击要放置文本的位置，然后输入（拖动可设置宽度）。</value></data>
   <data name="ObjectDrawShapeHint" xml:space="preserve"><value>在页面上拖动以绘制形状（Shift：保持比例）。</value></data>
-  <data name="ObjectTypeHint" xml:space="preserve"><value>输入文字。按 Esc 或单击框外即可完成。</value></data>
+  <data name="ObjectTextPlaceholder" xml:space="preserve"><value>在此输入文本</value></data>
+  <data name="ObjectTypeHint" xml:space="preserve"><value>输入文字。可在工具栏设置字体、大小和颜色；按 Esc 或单击外部即可完成。</value></data>
   <data name="ObjectsRotatedPage" xml:space="preserve"><value>请先将页面转回 0°，再添加或更改对象。</value></data>
   <data name="ImageNotRead" xml:space="preserve"><value>无法读取此图片。</value></data>
   <data name="StatusObjectAdded" xml:space="preserve"><value>已添加。拖动可移动，拖动控点可调整大小。</value></data>

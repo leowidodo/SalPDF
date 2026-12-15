@@ -409,6 +409,8 @@ internal sealed unsafe class MuPdfDocument(IntPtr handle) : IPdfDocument
 
     public void RemoveContent(int pageIndex, PdfRect area) => RedactMode(pageIndex, area, 2);
 
+    public void RemoveImagePixels(int pageIndex, PdfRect area) => RedactMode(pageIndex, area, 3);
+
     public void AddImage(int pageIndex, PdfRect area, PdfBitmap image)
     {
         ArgumentNullException.ThrowIfNull(image);

@@ -59,7 +59,11 @@ public sealed record SearchResultItem(int PageIndex, int HitIndex, int Count, st
 }
 
 /// <summary>Asks the view to bring a page into view; <see cref="Fraction"/> is how far down the page the viewport's top goes.</summary>
-public sealed record ScrollRequest(int PageIndex, double Fraction = 0, double? PageY = null);
+public sealed record ScrollRequest(int PageIndex, double Fraction = 0, double? PageY = null)
+{
+    /// <summary>Stay at this offset of the page list (DIPs), whatever the pages that were replaced did to it.</summary>
+    public double? Offset { get; init; }
+}
 
 /// <summary>
 /// One open document (a tab): the edit session with its page list, the pages on screen, zoom, current page, text
@@ -81,6 +85,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     private CancellationTokenSource? _search;
     private CancellationTokenSource? _sizes;
     private Size _viewport;
+    private Point _offset; // what the view is scrolled to
     private Size _fitted; // the viewport the fit zoom was computed for
     private bool _disposed;
 
@@ -291,7 +296,10 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     private void OnSessionChanged()
     {
         CancelTextEdit(); // the page it was editing may have been replaced (undo, delete, ...)
+        // A changed page gets a new view model; the list then forgets how tall it was and may jump to another place.
+        var (offset, heights) = (_offset.Y, Pages.Select(p => p.Height).ToList());
         SyncPages();
+        if (offset > 0 && Pages.Select(p => p.Height).SequenceEqual(heights)) RequestScroll(new ScrollRequest(CurrentIndex) { Offset = offset });
         if (AreaSelection is { } area && !Pages.Contains(area.Page)) SetArea(null);
         if (ObjectSelection is { } chosen && !Pages.Contains(chosen.Page)) ObjectSelection = null;
         OnPropertyChanged(nameof(Header));
@@ -321,6 +329,19 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
             return new PageViewModel(this, page, i, size);
         }).ToList();
 
+        // A page that only changed takes its place in the list: removing it first would scroll to its neighbour.
+        if (Pages.Count == wanted.Count)
+            for (var i = 0; i < wanted.Count; i++)
+                if (existing.ContainsKey(Pages[i].Page) && !Pages.Contains(wanted[i]))
+                {
+                    var old = Pages[i];
+                    wanted[i].Index = i;
+                    Pages[i] = wanted[i];
+                    existing.Remove(old.Page);
+                    old.ReleaseAll();
+                    SelectedThumbnails.Remove(old);
+                    if (_selection?.Page == old) ClearSelection();
+                }
         foreach (var gone in existing.Values)
         {
             gone.ReleaseAll();
@@ -373,8 +394,9 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     // ---------------------------------------------------------------- viewport, zoom, navigation
 
     /// <summary>The view reports its scroll position: the current page is the one at a third of the viewport's height.</summary>
-    public void OnScrolled(double offsetY, Size viewport)
+    public void OnScrolled(double offsetY, Size viewport, double offsetX = 0)
     {
+        if (_scrollsPending == 0) _offset = new Point(offsetX, offsetY);
         var refit = NeedsRefit(_fitted, viewport, ZoomMode);
         _viewport = viewport;
         if (refit && ZoomMode != ZoomMode.Custom) ApplyZoomMode();
@@ -416,6 +438,18 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         var y = PageGap;
         for (var i = 0; i < index && i < Pages.Count; i++) y += Pages[i].Height + PageGap;
         return y;
+    }
+
+    /// <summary>The part of a page that is on screen (page DIPs); the whole page when nothing is known of the view.</summary>
+    internal Rect VisiblePart(PageViewModel page)
+    {
+        var whole = new Rect(0, 0, page.Width, page.Height);
+        if (_viewport.Width <= 0 || _viewport.Height <= 0) return whole;
+        // Pages narrower than the widest one (or than the window) are centred.
+        var widest = Math.Max(Pages.Max(p => p.Width), _viewport.Width - 2 * PageGap);
+        var left = PageGap + (widest - page.Width) / 2;
+        var part = whole.Intersect(new Rect(_offset.X - left, _offset.Y - PageTop(Pages.IndexOf(page)), _viewport.Width, _viewport.Height));
+        return part.Width < 1 || part.Height < 1 ? whole : part;
     }
 
     private void UpdateCurrentFlags()
@@ -513,7 +547,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         SetZoom(zoom, ZoomMode);
     }
 
-    private void SetZoom(double zoom, ZoomMode mode)
+    internal void SetZoom(double zoom, ZoomMode mode)
     {
         zoom = Math.Clamp(zoom, ZoomMath.Min, ZoomMath.Max);
         ZoomMode = mode;

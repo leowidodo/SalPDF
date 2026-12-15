@@ -117,4 +117,11 @@ public sealed class TextRunsTests
         Assert.True(band.Y > 62 + 18 * 0.3 && band.Bottom < 80 - 18 * 0.3);
         Assert.True(band.X > 40 && band.Right < 160);
     }
+
+    [Theory]
+    [InlineData("Reguirements 123 45", "Requirements", "Requirements 123 45")] // q read as g
+    [InlineData("Tahun 2025", "Tahun 2026", "Tahun 2025")] // numbers stay as seen
+    [InlineData("Surat baru", "Surat batu", "Surat baru")] // another word, not a misread one
+    public void CorrectWith_FixesOnlyLettersThatLookAlike(string read, string known, string expected) =>
+        Assert.Equal(expected, TextRuns.CorrectWith(read, known));
 }

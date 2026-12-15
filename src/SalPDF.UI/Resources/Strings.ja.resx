@@ -582,9 +582,9 @@
   <data name="ContentsNone" xml:space="preserve"><value>この文書には目次がありません。</value></data>
   <data name="TabInsert" xml:space="preserve"><value>挿入</value></data>
   <data name="ObjectTool" xml:space="preserve"><value>オブジェクト選択</value></data>
-  <data name="ObjectToolTip" xml:space="preserve"><value>ページ上のテキスト ボックス、画像、図形を選択・移動・サイズ変更します</value></data>
-  <data name="InsertTextBox" xml:space="preserve"><value>テキスト ボックス</value></data>
-  <data name="InsertTextBoxTip" xml:space="preserve"><value>ページにテキスト ボックスを描いて入力します</value></data>
+  <data name="ObjectToolTip" xml:space="preserve"><value>ページ上のテキスト、画像、図形を選択、移動、サイズ変更します</value></data>
+  <data name="InsertTextBox" xml:space="preserve"><value>テキスト</value></data>
+  <data name="InsertTextBoxTip" xml:space="preserve"><value>テキストを追加: ページをクリックして入力します</value></data>
   <data name="InsertImage" xml:space="preserve"><value>画像</value></data>
   <data name="InsertImageTip" xml:space="preserve"><value>このコンピューターの画像ファイルをページに配置します</value></data>
   <data name="InsertShape" xml:space="preserve"><value>図形</value></data>
@@ -624,11 +624,12 @@
   <data name="ObjectOutline" xml:space="preserve"><value>枠線</value></data>
   <data name="ObjectLineWidth" xml:space="preserve"><value>線の太さ</value></data>
   <data name="ObjectOpacity" xml:space="preserve"><value>不透明度</value></data>
-  <data name="ObjectEditTextTip" xml:space="preserve"><value>テキスト ボックスに入力</value></data>
-  <data name="ObjectsHint" xml:space="preserve"><value>オブジェクトをクリックして選択し、テキスト ボックスをダブルクリックして入力します。</value></data>
-  <data name="ObjectDrawTextHint" xml:space="preserve"><value>ページ上をドラッグしてテキスト ボックスを描きます（クリックすると標準サイズ）。</value></data>
+  <data name="ObjectEditTextTip" xml:space="preserve"><value>テキストを変更</value></data>
+  <data name="ObjectsHint" xml:space="preserve"><value>オブジェクトをクリックして選択し、選択中のテキストをもう一度クリックして入力します。</value></data>
+  <data name="ObjectDrawTextHint" xml:space="preserve"><value>テキストを置く場所をクリックして入力します（ドラッグで幅を指定）。</value></data>
   <data name="ObjectDrawShapeHint" xml:space="preserve"><value>ページ上をドラッグして図形を描きます（Shift: 縦横比を保持）。</value></data>
-  <data name="ObjectTypeHint" xml:space="preserve"><value>テキストを入力します。Esc キーまたはボックスの外をクリックで終了します。</value></data>
+  <data name="ObjectTextPlaceholder" xml:space="preserve"><value>ここにテキストを入力</value></data>
+  <data name="ObjectTypeHint" xml:space="preserve"><value>テキストを入力します。フォント、サイズ、色はバーで設定します。Esc キーまたは外側をクリックで終了します。</value></data>
   <data name="ObjectsRotatedPage" xml:space="preserve"><value>オブジェクトを追加・変更するには、ページを 0° に戻してください。</value></data>
   <data name="ImageNotRead" xml:space="preserve"><value>この画像を読み込めませんでした。</value></data>
   <data name="StatusObjectAdded" xml:space="preserve"><value>追加しました。ドラッグで移動、ハンドルでサイズ変更できます。</value></data>

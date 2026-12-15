@@ -134,13 +134,13 @@ public sealed class ObjectToolTests
         window.KeyPressQwerty(PhysicalKey.Z, RawInputModifiers.Control);
         Dispatcher.UIThread.RunJobs();
         Assert.Equal("Halo dunia", editor.Text);
-        Assert.Equal(2, Objects(document).Count);
+        Assert.Single(Objects(document)); // the text joins the page when typing ends, as one step to undo
         Capture(window, "objects-typing");
         window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
         Dispatcher.UIThread.RunJobs();
         var text = Objects(document).Single(o => o.Kind == PageObjectKind.Text);
         Assert.Equal("Halo dunia", text.Text);
-        Assert.Equal(200, text.Bounds.Width, 1);
+        Assert.Equal(240, text.Bounds.Width, 1);
         Assert.InRange(text.Bounds.Height, 14, 40);
         window.KeyPressQwerty(PhysicalKey.B, RawInputModifiers.Control);
         Dispatcher.UIThread.RunJobs();
@@ -203,6 +203,245 @@ public sealed class ObjectToolTests
         Assert.Equal(new PdfRect(140, 410, 160, 120), Objects(again).Single(o => o.Kind == PageObjectKind.Shape).Bounds);
         Assert.NotNull(Objects(again).Single(o => o.Kind == PageObjectKind.Image).ImageOf);
         await viewModel2.DisposeAsync();
+    }
+
+    /// <summary>Opens a one-page document with the real engine and zooms so a page is much taller than the window.</summary>
+    private static async Task<(Window, MainWindowViewModel, DocumentViewModel, FakeInteractions)> OpenZoomedAsync(string path, double zoom)
+    {
+        var ui = new FakeInteractions();
+        var (window, viewModel) = Show(() => new MuPdfEngine(), ui);
+        await viewModel.OpenPathAsync(path);
+        var document = viewModel.SelectedDocument!;
+        document.SetZoom(zoom / 100, ZoomMode.Custom);
+        await WaitUntilAsync(() => document.Pages[0].Image is not null, "the page");
+        return (window, viewModel, document, ui);
+    }
+
+    private static async Task ScrollToAsync(Window window, double y)
+    {
+        var scroller = window.GetVisualDescendants().OfType<ScrollViewer>().First(s => s.Name == "Scroller");
+        for (var i = 0; i < 5; i++)
+        {
+            scroller.Offset = new Vector(scroller.Offset.X, y);
+            window.UpdateLayout();
+            Dispatcher.UIThread.RunJobs();
+            await Task.Delay(20);
+        }
+        Assert.Equal(y, scroller.Offset.Y, 1);
+    }
+
+    private static async Task SettleAsync(Window window)
+    {
+        for (var i = 0; i < 10; i++)
+        {
+            window.UpdateLayout();
+            Dispatcher.UIThread.RunJobs();
+            await Task.Delay(20);
+        }
+    }
+
+    private static double OffsetOf(Window window) => window.GetVisualDescendants().OfType<ScrollViewer>().First(s => s.Name == "Scroller").Offset.Y;
+
+    /// <summary>Clicks a control, also one in the list a format bar opened.</summary>
+    private static void Click(Window window, Control control)
+    {
+        var top = TopLevel.GetTopLevel(control)!;
+        var at = control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), top)!.Value;
+        top.MouseMove(at);
+        top.MouseDown(at, MouseButton.Left);
+        top.MouseUp(at, MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+        window.UpdateLayout();
+    }
+
+    /// <summary>Picks an entry of a drop-down of the format bar with the mouse, as a person does.</summary>
+    private static async Task PickAsync(Window window, string name, Func<object?, bool> which)
+    {
+        var box = window.GetVisualDescendants().OfType<ComboBox>().First(b => b.Name == name && b.IsEffectivelyVisible);
+        Click(window, box);
+        Assert.True(box.IsDropDownOpen, name);
+        await SettleAsync(window);
+        var index = box.Items.ToList().FindIndex(i => which(i));
+        Assert.True(index >= 0);
+        box.ScrollIntoView(index);
+        await SettleAsync(window);
+        Click(window, box.ContainerFromIndex(index)!);
+        await SettleAsync(window);
+    }
+
+    [AvaloniaFact]
+    public async Task Text_IsTypedAtOnce_AndTheFormatBarWorksWithTheMouseAndEnter()
+    {
+        SkipWithoutMuPdf();
+        using var temp = new TempFolder();
+        var (window, viewModel, document, _) = await OpenZoomedAsync(temp.File("real.pdf", MainWindowTests.MinimalPdf), 100);
+
+        document.InsertTextBoxCommand.Execute(null);
+        await DragAsync(window, document, (80, 300), (80, 300));
+        await SettleAsync(window);
+        window.KeyTextInput("Catatan");
+        Dispatcher.UIThread.RunJobs();
+
+        // Colours, fill, outline and font while typing: they show at once and typing goes on.
+        await PickAsync(window, "ObjectTextColor", i => i is Swatch { Color: { R: 0xFF, G: 0, B: 0 } });
+        Assert.True(document.ObjectSelection is { IsEditing: true });
+        await PickAsync(window, "ObjectFill", i => i is Swatch { Color: { R: 0xFF, G: 0xFF, B: 0 } });
+        await PickAsync(window, "ObjectOutline", i => i is Swatch { Color: { R: 0, G: 0x70, B: 0xC0 } });
+        await PickAsync(window, "ObjectFont", i => i is "Times");
+        var typing = document.ObjectSelection!;
+        Assert.True(typing.IsEditing);
+        Assert.Equal((new PdfColor(0xFF, 0, 0), new PdfColor(0xFF, 0xFF, 0), new PdfColor(0, 0x70, 0xC0), "Times"),
+            (typing.Item.TextColor, typing.Item.Fill!.Value, typing.Item.Stroke!.Value, typing.Item.FontFamily));
+        Capture(window, "text-typing-styled");
+        window.KeyTextInput(" rapat");
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal("Catatan rapat", document.ObjectSelection!.EditText);
+
+        // The size typed in the bar counts on Enter.
+        var size = window.GetVisualDescendants().OfType<TextBox>().First(b => b.Name == "ObjectFontSize" && b.IsEffectivelyVisible);
+        size.Focus();
+        size.SelectAll();
+        window.KeyTextInput("24");
+        window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+        await SettleAsync(window);
+        Assert.Equal(24, document.ObjectSelection!.Item.FontSize);
+        Assert.Empty(Objects(document));
+
+        // A click elsewhere finishes; one undo step takes the whole text back.
+        await DragAsync(window, document, (400, 200), (400, 200));
+        await SettleAsync(window);
+        var text = Assert.Single(Objects(document));
+        Assert.Equal(("Catatan rapat", 24d, "Times"), (text.Text, text.FontSize, text.FontFamily));
+        Assert.Equal(new PdfColor(0xFF, 0xFF, 0), text.Fill);
+        Assert.Null(document.ObjectSelection);
+
+        // Selected, not typing: the same lists work, and so does Enter in an open list.
+        await DragAsync(window, document, (120, 310), (120, 310));
+        await SettleAsync(window);
+        Assert.True(document.ObjectSelection is { IsEditing: false });
+        await PickAsync(window, "ObjectFill", i => i is Swatch { IsNone: true });
+        Assert.Null(Objects(document)[0].Fill);
+        Assert.NotNull(document.ObjectSelection);
+        var font = window.GetVisualDescendants().OfType<ComboBox>().First(b => b.Name == "ObjectFont" && b.IsEffectivelyVisible);
+        Click(window, font);
+        await SettleAsync(window);
+        var at = TopLevel.GetTopLevel(font.ContainerFromIndex(font.SelectedIndex) ?? font)!;
+        at.KeyPressQwerty(PhysicalKey.ArrowDown, RawInputModifiers.None);
+        at.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+        await SettleAsync(window);
+        Assert.Equal("Courier", Objects(document)[0].FontFamily);
+
+        // A click on the selected text types in it again.
+        await DragAsync(window, document, (120, 310), (120, 310));
+        await SettleAsync(window);
+        Assert.True(document.ObjectSelection is { IsEditing: true });
+        document.CancelObject();
+
+        // Nothing typed: nothing is left on the page.
+        document.InsertTextBoxCommand.Execute(null);
+        await DragAsync(window, document, (80, 230), (80, 230));
+        Assert.True(document.ObjectSelection is { IsEditing: true });
+        document.CancelObject();
+        Assert.Single(Objects(document));
+        await viewModel.DisposeAsync();
+    }
+
+    [AvaloniaFact]
+    public async Task InsertedText_IsEditedWithTheEditTool_AndErasedWithTheAreaTool()
+    {
+        SkipWithoutMuPdf();
+        using var temp = new TempFolder();
+        var (window, viewModel, document, _) = await OpenZoomedAsync(temp.File("real.pdf", MainWindowTests.MinimalPdf), 100);
+        document.Session.SetPageObjects(0, [new PageObject { Kind = PageObjectKind.Text, Bounds = new PdfRect(80, 300, 200, 24), Text = "Test Text", FontSize = 16 }]);
+        await SettleAsync(window);
+        // Saved and opened again: the text then comes from the file.
+        var copy = Path.Combine(temp.Path, "copy.pdf");
+        Assert.True(await document.SaveToAsync(copy));
+        await SettleAsync(window);
+
+        document.IsEditTool = true;
+        await DragAsync(window, document, (100, 310), (100, 310));
+        await WaitUntilAsync(() => document.ObjectSelection is { IsEditing: true }, "typing in the inserted text");
+        Assert.Null(document.Editor);
+        document.ObjectSelection!.EditText = "Diubah";
+        document.FinishObjectText();
+        Assert.True(document.IsEditTool); // ready for the next text
+        Assert.Equal("Diubah", Assert.Single(Objects(document)).Text);
+
+        document.IsAreaTool = true;
+        await SettleAsync(window);
+        await DragAsync(window, document, (60, 280), (320, 340));
+        Assert.NotNull(document.AreaSelection);
+        await document.EraseAreaAsync();
+        Assert.NotNull(document.Session.Pages[0].Objects);
+        Assert.Empty(Objects(document));
+        document.UndoCommand.Execute(null); // one step
+        Assert.Equal("Diubah", Assert.Single(Objects(document)).Text);
+
+        // Moving an area takes the text along: none stays behind.
+        document.IsAreaTool = true;
+        await SettleAsync(window);
+        await DragAsync(window, document, (60, 280), (320, 340));
+        window.MouseDown(PagePoint(window, document, 200, 310), MouseButton.Left);
+        window.MouseMove(PagePoint(window, document, 200, 400), RawInputModifiers.LeftMouseButton);
+        await WaitUntilAsync(() => document.AreaSelection is { IsFloating: true }, "the piece to float");
+        window.MouseUp(PagePoint(window, document, 200, 400), MouseButton.Left);
+        document.ApplyArea();
+        Assert.Empty(Objects(document));
+        Assert.Equal(2, document.Session.Pages[0].AreaEdits.Count);
+        await viewModel.DisposeAsync();
+    }
+
+    [AvaloniaFact]
+    public async Task Picture_GoesWhereTheScreenIs()
+    {
+        SkipWithoutMuPdf();
+        using var temp = new TempFolder();
+        var (window, viewModel, document, ui) = await OpenZoomedAsync(temp.File("real.pdf", MainWindowTests.MinimalPdf), 300);
+        var picture = Path.Combine(temp.Path, "picture.png");
+        await File.WriteAllBytesAsync(picture, Picture());
+        foreach (var y in (double[])[0, 900, 1800])
+        {
+            await ScrollToAsync(window, y);
+            ui.PickedFiles.Enqueue([picture]);
+            await document.InsertImageCommand.ExecuteAsync(null);
+            await SettleAsync(window);
+            Assert.Equal(y, OffsetOf(window), 1);
+            var bounds = Objects(document)[^1].Bounds;
+            var visible = document.VisiblePart(document.Pages[0]);
+            var k = document.Pages[0].PointsToDip;
+            Assert.InRange(bounds.Y * k, visible.Y - 0.5, visible.Bottom);
+            Assert.InRange(bounds.Bottom * k, visible.Y, visible.Bottom + 0.5);
+            Assert.InRange((bounds.X + bounds.Width / 2) * k, visible.X + visible.Width / 2 - 1, visible.X + visible.Width / 2 + 1);
+        }
+        await viewModel.DisposeAsync();
+    }
+
+    [AvaloniaFact]
+    public async Task FinishingAnEditAtTheBottomOfThePage_KeepsTheScreenThere()
+    {
+        SkipWithoutMuPdf();
+        using var temp = new TempFolder();
+        // The text at the bottom right of the page.
+        var pdf = MainWindowTests.MinimalPdf.Replace("60 660 Td", "430 40 Td", StringComparison.Ordinal);
+        var (window, viewModel, document, _) = await OpenZoomedAsync(temp.File("real.pdf", pdf), 200);
+        var y = document.Pages[0].Height - 400;
+        await ScrollToAsync(window, y);
+        document.IsEditTool = true;
+        await document.BeginTextEditAsync(document.Pages[0], new Point(440 * document.Pages[0].PointsToDip, 797 * document.Pages[0].PointsToDip));
+        Assert.NotNull(document.Editor);
+        await SettleAsync(window);
+        var before = OffsetOf(window);
+        document.Editor.Text = "Halo";
+        Click(window, window.GetVisualDescendants().OfType<Button>().First(b => b.Content is string s && s == Strings.EditorFinish && b.IsEffectivelyVisible));
+        Assert.Equal(Strings.StatusTextEdited, document.Status);
+        await SettleAsync(window);
+        Assert.Equal(before, OffsetOf(window), 1);
+        Assert.Equal(0, document.CurrentIndex);
+        document.UndoCommand.Execute(null);
+        await SettleAsync(window);
+        Assert.Equal(before, OffsetOf(window), 1);
+        await viewModel.DisposeAsync();
     }
 
     [AvaloniaFact]

@@ -7,7 +7,7 @@
     "runtime": "10.0",
     "scoring": "2",
     "sdk": "10.0.401",
-    "shim": "sha256:990ec2d1b4a24cff24af9ef9d898b8871a8f4177bbcb4cb5b34643bbd6f459f2",
+    "shim": "sha256:8f3a996c5a690fa6b273e44061bc1035e204566c4e10ee1516b917a67e14011b",
     "tessdata": "eng@7d4322bd2a77 ind@69786901da87"
   },
   "documents": {

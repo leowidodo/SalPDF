@@ -438,6 +438,7 @@
                     <DataTemplate x:DataType="vm:ObjectSelectionViewModel">
                       <Canvas Name="ObjectLayer">
                         <TextBox Name="ObjectEditorBox" Classes="onpage" IsVisible="{Binding IsEditing}" Text="{Binding EditText}" AcceptsReturn="True"
+                                 PlaceholderText="{x:Static res:Strings.ObjectTextPlaceholder}"
                                  TextWrapping="Wrap" Canvas.Left="{Binding Left}" Canvas.Top="{Binding Top}" Width="{Binding Width}"
                                  MinHeight="{Binding Height}" MinWidth="0" FontSize="{Binding EditorFontSize}" FontFamily="{Binding EditorFontFamily}"
                                  FontWeight="{Binding EditorFontWeight}" FontStyle="{Binding EditorFontStyle}" TextAlignment="{Binding EditorAlignment}"
@@ -449,7 +450,7 @@
                           <StackPanel Spacing="4">
                             <!-- Text: font, size, style, alignment. On a small page the bar wraps. -->
                             <WrapPanel ItemSpacing="3" LineSpacing="3" IsVisible="{Binding IsText}">
-                              <ComboBox Name="ObjectFont" ItemsSource="{Binding FontChoices}" SelectedItem="{Binding FontFamily}" Width="170"
+                              <ComboBox Name="ObjectFont" ItemsSource="{Binding FontChoices}" SelectedItem="{Binding FontFamily}" Width="170" IsTextSearchEnabled="True"
                                         ToolTip.Tip="{x:Static res:Strings.ObjectFont}" />
                               <TextBox Name="ObjectFontSize" Text="{Binding FontSizeText, UpdateSourceTrigger=LostFocus}" Width="52" MinHeight="0"
                                        ToolTip.Tip="{x:Static res:Strings.FontSize}" />
@@ -465,7 +466,7 @@
                                         ToolTip.Tip="{x:Static res:Strings.ObjectAlignment}" />
                             </WrapPanel>
                             <WrapPanel ItemSpacing="3" LineSpacing="3">
-                              <ComboBox Classes="swatches" IsVisible="{Binding IsText}" ItemsSource="{x:Static vm:ObjectSelectionViewModel.Colors}"
+                              <ComboBox Name="ObjectTextColor" Classes="swatches" IsVisible="{Binding IsText}" ItemsSource="{x:Static vm:ObjectSelectionViewModel.Colors}"
                                         SelectedItem="{Binding TextSwatch}" ToolTip.Tip="{x:Static res:Strings.ObjectTextColor}">
                                 <ComboBox.ItemTemplate>
                                   <DataTemplate x:DataType="vm:Swatch">

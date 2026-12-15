@@ -34,16 +34,17 @@ public sealed partial class ObjectSelectionViewModel : ObservableObject
     private (PdfPoint Start, PdfPoint End) _ends;
 
     internal ObjectSelectionViewModel(DocumentViewModel owner, PageViewModel page, PageObject o, bool isNew = false, bool editing = false,
-        string? text = null)
+        bool draft = false)
     {
         _owner = owner;
         Page = page;
         Item = o;
+        OnPage = isNew || draft ? null : o;
         IsNew = isNew;
         _bounds = o.Bounds;
         _ends = o.LineEnds();
         IsEditing = editing && o.Kind == PageObjectKind.Text;
-        EditText = text ?? o.Text;
+        EditText = o.Text;
         FontChoices = FontCatalog.Standard.Contains(o.FontFamily, StringComparer.OrdinalIgnoreCase) || AllFonts.Contains(o.FontFamily)
             ? AllFonts
             : [o.FontFamily, .. AllFonts];
@@ -51,8 +52,11 @@ public sealed partial class ObjectSelectionViewModel : ObservableObject
 
     public PageViewModel Page { get; }
 
-    /// <summary>The object as the page has it.</summary>
-    public PageObject Item { get; }
+    /// <summary>The object; while its text is typed, with what was chosen in the format bar since.</summary>
+    public PageObject Item { get; private set; }
+
+    /// <summary>The object as the page has it; null for one being drawn, or a new text until typing ends.</summary>
+    internal PageObject? OnPage { get; }
 
     /// <summary>Being drawn: not part of the page yet.</summary>
     internal bool IsNew { get; }
@@ -73,7 +77,7 @@ public sealed partial class ObjectSelectionViewModel : ObservableObject
 
     public bool HasOutline => !IsImage;
 
-    public bool ShowsBar => !IsNew && !IsEditing;
+    public bool ShowsBar => !IsNew;
 
     // ------------------------------------------------------------------------------------------------ geometry
 
@@ -151,7 +155,7 @@ public sealed partial class ObjectSelectionViewModel : ObservableObject
         return null;
     }
 
-    /// <summary>The format bar sits under the object, or above it (or inside) near the bottom of the page.</summary>
+    /// <summary>The format bar sits under the object, or above it (or inside) near the bottom of the page or of the screen.</summary>
     public double ToolbarLeft => Math.Max(0, Math.Min(Left, Page.Width - ToolbarWidth));
 
     public double ToolbarTop
@@ -161,9 +165,11 @@ public sealed partial class ObjectSelectionViewModel : ObservableObject
             var rows = Math.Ceiling((IsText ? 470 : 300) / ToolbarMaxWidth) + (IsText ? 1 : 0);
             var height = rows * 38 + 6;
             var below = Top + Height + 10;
-            if (below + height <= Page.Height) return below;
+            var seen = _owner.VisiblePart(Page);
+            if (below + height <= seen.Bottom) return below;
             var above = Top - height - 10;
-            return above >= 0 ? above : Math.Max(0, Top + 10);
+            if (above >= seen.Top) return above;
+            return below + height <= Page.Height ? below : above >= 0 ? above : Math.Max(0, Top + 10);
         }
     }
 
@@ -195,6 +201,28 @@ public sealed partial class ObjectSelectionViewModel : ObservableObject
     /// <summary>The text being typed in the box.</summary>
     [ObservableProperty]
     public partial string EditText { get; set; }
+
+    /// <summary>The box grows with its text.</summary>
+    partial void OnEditTextChanged(string value)
+    {
+        if (IsEditing) Bounds = _owner.FitText(Draft, keepHeight: false).Bounds;
+    }
+
+    /// <summary>The object with the text typed so far.</summary>
+    internal PageObject Draft => Item with { Text = EditText.Replace("\r\n", "\n", StringComparison.Ordinal) };
+
+    /// <summary>Raised when the format bar changed the text being typed.</summary>
+    public event EventHandler? Restyled;
+
+    /// <summary>A choice in the format bar while typing: shows at once, and is part of the page when typing ends.</summary>
+    internal void Restyle(PageObject o)
+    {
+        Item = o;
+        _bounds = o.Bounds;
+        OnPropertyChanged(string.Empty); // everything that follows from the object
+        OnGeometryChanged();
+        Restyled?.Invoke(this, EventArgs.Empty);
+    }
 
     public double EditorFontSize => Math.Max(1, Item.FontSize * K);
 

@@ -200,11 +200,12 @@ public sealed partial class DocumentView : UserControl
     /// <summary>The pointer over the objects tool's page: a resize arrow on a handle, the move cross on an object.</summary>
     private void UpdateObjectCursor(PointerEventArgs e)
     {
-        if (_document is not { Tool: ViewerTool.Objects } d) return;
+        if (_document is not { Tool: ViewerTool.Objects } d || InPopup(e.Source)) return;
         var over = PageAt(e) is { } spot && !On(e, "ObjectToolbar") && !On(e, "ObjectEditorBox") ? d.ObjectHover(spot.Page, e.GetPosition(spot.Surface)) : null;
         SetCursor(over switch
         {
             "draw" => StandardCursorType.Cross,
+            "text" => StandardCursorType.Ibeam,
             "move" => StandardCursorType.SizeAll,
             "nw" => StandardCursorType.TopLeftCorner,
             "ne" => StandardCursorType.TopRightCorner,
@@ -222,9 +223,11 @@ public sealed partial class DocumentView : UserControl
     /// <summary>The text box being typed in takes the keyboard as soon as it shows, with its text selected.</summary>
     private void OnObjectEditorLoaded(object? sender, RoutedEventArgs e)
     {
-        if (sender is not TextBox { IsVisible: true } box) return;
+        if (sender is not TextBox { IsVisible: true, DataContext: ObjectSelectionViewModel s } box) return;
         box.Focus();
-        box.SelectAll();
+        box.CaretIndex = box.Text?.Length ?? 0;
+        // After a choice in the format bar typing goes on where it was.
+        s.Restyled += (_, _) => Dispatcher.UIThread.Post(() => { if (s.IsEditing) box.Focus(); }, DispatcherPriority.Background);
     }
 
     /// <summary>
@@ -246,7 +249,16 @@ public sealed partial class DocumentView : UserControl
             }
             return;
         }
-        if (e.Source is TextBox) return;
+        // The format bar's own boxes and lists keep their keys; Enter sets the size typed at once.
+        if (e.Source is TextBox field)
+        {
+            if (e.Key != Key.Enter) return;
+            Avalonia.Data.BindingOperations.GetBindingExpressionBase(field, TextBox.TextProperty)?.UpdateSource();
+            if (d.ObjectSelection is { IsEditing: false }) Scroller.Focus();
+            e.Handled = true;
+            return;
+        }
+        if (InPopup(e.Source) || (e.Source as Visual)?.FindAncestorOfType<ComboBox>(includeSelf: true) is not null) return;
         if (e.Key == Key.Escape && (d.ObjectSelection is not null || d.IsDrawingObject))
         {
             d.CancelObject();
@@ -305,6 +317,11 @@ public sealed partial class DocumentView : UserControl
             Scroller.Focus();
             e.Handled = true;
         }
+        else if (e.Key == Key.Enter && e.KeyModifiers == KeyModifiers.None && e.Source is TextBox { Name: not "EditorBox" } field)
+        {
+            Avalonia.Data.BindingOperations.GetBindingExpressionBase(field, TextBox.TextProperty)?.UpdateSource();
+            e.Handled = true;
+        }
         else if (e.Key == Key.Enter && e.KeyModifiers.HasFlag(KeyModifiers.Control))
         {
             // Push a size still being typed in the format bar before building the edit.
@@ -316,6 +333,9 @@ public sealed partial class DocumentView : UserControl
             e.Handled = true;
         }
     }
+
+    /// <summary>Whether an event comes from a list opened from a format bar, not from the pages themselves.</summary>
+    private bool InPopup(object? source) => source is Visual v && !ReferenceEquals(v, Scroller) && !Scroller.IsVisualAncestorOf(v);
 
     private static bool InEditor(PointerEventArgs e) =>
         (e.Source as Visual)?.GetSelfAndVisualAncestors().Any(v => v is Canvas { Name: "EditorLayer" }) == true;
@@ -346,7 +366,7 @@ public sealed partial class DocumentView : UserControl
         }
     }
 
-    private void ReportScroll() => _document?.OnScrolled(Scroller.Offset.Y, Scroller.Viewport);
+    private void ReportScroll() => _document?.OnScrolled(Scroller.Offset.Y, Scroller.Viewport, Scroller.Offset.X);
 
     private void OnScrollRequested(object? sender, ScrollRequest request)
     {
@@ -367,7 +387,7 @@ public sealed partial class DocumentView : UserControl
             }
             var page = document.Pages[request.PageIndex];
             var y = document.PageTop(request.PageIndex) + (request.PageY is { } py ? Math.Max(0, py - Scroller.Viewport.Height / 3) : request.Fraction * page.Height);
-            var target = Math.Max(0, y - (request.PageY is null ? DocumentViewModel.PageGap / 2 : 0));
+            var target = request.Offset ?? Math.Max(0, y - (request.PageY is null ? DocumentViewModel.PageGap / 2 : 0));
             Scroller.Offset = new Vector(Scroller.Offset.X, target);
             if (Math.Abs(Scroller.Offset.Y - target) > 1 && attempt < 10)
             {
@@ -411,7 +431,9 @@ public sealed partial class DocumentView : UserControl
     {
         if (_document is not { } d) return;
         var point = e.GetCurrentPoint(PageList);
-        if (!point.Properties.IsLeftButtonPressed || InEditor(e)) return;
+        // A list opened from a format bar (font, colour) shows over the page in a popup. Its clicks come by here too, and
+        // are not clicks on the page: taken as such they ended the edit or the selection before the choice was made.
+        if (!point.Properties.IsLeftButtonPressed || InEditor(e) || InPopup(e.Source)) return;
         // The objects tool's format bar and the text box being typed in take their own clicks.
         if (d.Tool == ViewerTool.Objects && (On(e, "ObjectToolbar") || On(e, "ObjectEditorBox"))) return;
         Scroller.Focus();

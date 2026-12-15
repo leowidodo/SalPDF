@@ -582,9 +582,9 @@
   <data name="ContentsNone" xml:space="preserve"><value>В документе нет оглавления.</value></data>
   <data name="TabInsert" xml:space="preserve"><value>Вставка</value></data>
   <data name="ObjectTool" xml:space="preserve"><value>Выбор объектов</value></data>
-  <data name="ObjectToolTip" xml:space="preserve"><value>Выбор, перемещение и изменение размера надписей, рисунков и фигур на странице</value></data>
-  <data name="InsertTextBox" xml:space="preserve"><value>Надпись</value></data>
-  <data name="InsertTextBoxTip" xml:space="preserve"><value>Нарисуйте надпись на странице и введите текст</value></data>
+  <data name="ObjectToolTip" xml:space="preserve"><value>Выбор, перемещение и изменение размера текста, рисунков и фигур на странице</value></data>
+  <data name="InsertTextBox" xml:space="preserve"><value>Текст</value></data>
+  <data name="InsertTextBoxTip" xml:space="preserve"><value>Добавить текст: щёлкните на странице и печатайте</value></data>
   <data name="InsertImage" xml:space="preserve"><value>Рисунок</value></data>
   <data name="InsertImageTip" xml:space="preserve"><value>Поместить на страницу рисунок из файла на этом компьютере</value></data>
   <data name="InsertShape" xml:space="preserve"><value>Фигуры</value></data>
@@ -624,11 +624,12 @@
   <data name="ObjectOutline" xml:space="preserve"><value>Контур</value></data>
   <data name="ObjectLineWidth" xml:space="preserve"><value>Толщина линии</value></data>
   <data name="ObjectOpacity" xml:space="preserve"><value>Непрозрачность</value></data>
-  <data name="ObjectEditTextTip" xml:space="preserve"><value>Ввести текст в надпись</value></data>
-  <data name="ObjectsHint" xml:space="preserve"><value>Щёлкните объект, чтобы выбрать его; дважды щёлкните надпись, чтобы ввести текст.</value></data>
-  <data name="ObjectDrawTextHint" xml:space="preserve"><value>Протяните по странице, чтобы нарисовать надпись (или щёлкните для обычного размера).</value></data>
+  <data name="ObjectEditTextTip" xml:space="preserve"><value>Изменить текст</value></data>
+  <data name="ObjectsHint" xml:space="preserve"><value>Щёлкните объект, чтобы выбрать его; щёлкните выбранный текст ещё раз, чтобы изменить его.</value></data>
+  <data name="ObjectDrawTextHint" xml:space="preserve"><value>Щёлкните на странице, где нужен текст, и печатайте (протяните, чтобы задать ширину).</value></data>
   <data name="ObjectDrawShapeHint" xml:space="preserve"><value>Протяните по странице, чтобы нарисовать фигуру (Shift — сохранить пропорции).</value></data>
-  <data name="ObjectTypeHint" xml:space="preserve"><value>Введите текст. Esc или щелчок вне надписи завершает ввод.</value></data>
+  <data name="ObjectTextPlaceholder" xml:space="preserve"><value>Введите текст</value></data>
+  <data name="ObjectTypeHint" xml:space="preserve"><value>Введите текст. Шрифт, размер и цвета — на панели; Esc или щелчок снаружи завершает ввод.</value></data>
   <data name="ObjectsRotatedPage" xml:space="preserve"><value>Поверните страницу обратно на 0°, чтобы добавлять или изменять объекты.</value></data>
   <data name="ImageNotRead" xml:space="preserve"><value>Не удалось прочитать этот рисунок.</value></data>
   <data name="StatusObjectAdded" xml:space="preserve"><value>Добавлено. Перетащите, чтобы переместить; маркеры меняют размер.</value></data>

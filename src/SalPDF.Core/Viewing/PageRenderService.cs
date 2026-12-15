@@ -113,6 +113,53 @@ public sealed class PageRenderService : IAsyncDisposable
     }
 
     /// <summary>
+    /// Whether the characters at <paramref name="glyphs"/> (see <see cref="TextEdit.Glyphs"/>) cannot be seen: the page looks
+    /// the same without them, because a picture with the words lies over them (another program edited the page that way,
+    /// or the page is a scan with a text layer). What shows in <paramref name="area"/> is then that picture.
+    /// </summary>
+    public Task<bool> IsHiddenAsync(PageReference page, IReadOnlyList<PdfRect> glyphs, PdfRect area, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(glyphs);
+        return UseAsync(page.Source, (document, source, token) =>
+        {
+            var (shown, index) = Target(document, source, page);
+            if (glyphs.Count == 0 || !HasImage(shown, index, area)) return false;
+            using var copy = _engine.CreateEmpty();
+            copy.InsertPageFrom(shown, index, 0);
+            const double dpi = 96;
+            var before = copy.Render(0, dpi, token);
+            copy.RemoveGlyphs(0, glyphs);
+            var after = copy.Render(0, dpi, token);
+            int x0 = Math.Clamp((int)(area.X * dpi / 72), 0, before.Width), x1 = Math.Clamp((int)(area.Right * dpi / 72) + 1, x0, before.Width);
+            int y0 = Math.Clamp((int)(area.Y * dpi / 72), 0, before.Height), y1 = Math.Clamp((int)(area.Bottom * dpi / 72) + 1, y0, before.Height);
+            var changed = 0;
+            for (var y = y0; y < y1; y++)
+                for (var x = x0; x < x1; x++)
+                {
+                    var at = y * before.Stride + x * 4;
+                    if (Math.Abs(before.Pixels[at] - after.Pixels[at]) + Math.Abs(before.Pixels[at + 1] - after.Pixels[at + 1]) +
+                        Math.Abs(before.Pixels[at + 2] - after.Pixels[at + 2]) > 24) changed++;
+                }
+            return changed < Math.Max(1, (x1 - x0) * (y1 - y0) * 0.01);
+        }, cancellationToken);
+    }
+
+    /// <summary>Whether a picture of the page (as it is in the edit) reaches into <paramref name="area"/>.</summary>
+    public Task<bool> HasImageAsync(PageReference page, PdfRect area, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        return UseAsync(page.Source, (document, source, _) =>
+        {
+            var (shown, index) = Target(document, source, page);
+            return HasImage(shown, index, area);
+        }, cancellationToken);
+    }
+
+    private static bool HasImage(IPdfDocument document, int index, PdfRect area) => document.ExtractImages(index).Any(i =>
+        i.Bounds.X < area.Right && i.Bounds.Right > area.X && i.Bounds.Y < area.Bottom && i.Bounds.Bottom > area.Y);
+
+    /// <summary>
     /// Words of the source page read with OCR (cached per page), positioned like <see cref="GetTextAsync"/>. Slow the
     /// first time: seconds per page.
     /// </summary>
@@ -127,6 +174,24 @@ public sealed class PageRenderService : IAsyncDisposable
             return cached;
         }, cancellationToken).ConfigureAwait(false);
         return page.Rotation == 0 ? text : PageGeometry.Rotate(text, page.Rotation);
+    }
+
+    /// <summary>
+    /// Words that can be seen on the page as it is in the edit, read with OCR from its picture. <see cref="RecognizeTextAsync"/>
+    /// prefers the text of the file where there is one, also when something else is pasted over it. Takes seconds.
+    /// </summary>
+    public Task<StructuredTextPage> ReadVisibleTextAsync(PageReference page, OcrOptions options, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(options);
+        return UseAsync(page.Source, (document, source, token) =>
+        {
+            var (shown, index) = Target(document, source, page);
+            using var picture = _engine.CreateEmpty();
+            picture.InsertPageFrom(shown, index, 0);
+            picture.FlattenPage(0, options.Dpi);
+            return picture.RecognizeText(0, options, token);
+        }, cancellationToken);
     }
 
     /// <summary>A place in a reflowable source that survives another layout and reopening (see <see cref="IPdfDocument.MakeBookmark"/>).</summary>

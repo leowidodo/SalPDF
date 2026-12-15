@@ -2004,7 +2004,8 @@ SAL_API int salpdf_flatten_page(sal_doc *d, int page_number, float dpi)
 /* True redaction. mode 0: removes text under the area, pixelates covered image parts and draws a black box.
    mode 1: removes only the text (images, line art and the background stay; no box), to replace it with new text.
    mode 2: removes what an area edit covers (text, the covered image pixels, line art lying wholly inside), no box:
-           the caller then draws the area's new picture over it (salpdf_add_image). */
+           the caller then draws the area's new picture over it (salpdf_add_image).
+   mode 3: removes only the covered image pixels: words that are part of a picture, before new text replaces them. */
 SAL_API int salpdf_redact_mode(sal_doc *d, int page_number, float x0, float y0, float x1, float y1, int mode)
 {
 	fz_context *ctx = d->ctx;
@@ -2023,7 +2024,7 @@ SAL_API int salpdf_redact_mode(sal_doc *d, int page_number, float x0, float y0, 
 		options.black_boxes = mode == 0;
 		options.image_method = mode == 1 ? PDF_REDACT_IMAGE_NONE : PDF_REDACT_IMAGE_PIXELS;
 		options.line_art = mode == 2 ? PDF_REDACT_LINE_ART_REMOVE_IF_COVERED : PDF_REDACT_LINE_ART_NONE;
-		options.text = PDF_REDACT_TEXT_REMOVE;
+		options.text = mode == 3 ? PDF_REDACT_TEXT_NONE : PDF_REDACT_TEXT_REMOVE;
 		pdf_redact_page(ctx, d->pdf, page, &options);
 	}
 	fz_always(ctx)

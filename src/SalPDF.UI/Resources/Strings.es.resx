@@ -582,9 +582,9 @@ Compruebe la conexión a internet e inténtelo de nuevo.</value></data>
   <data name="ContentsNone" xml:space="preserve"><value>Este documento no tiene índice.</value></data>
   <data name="TabInsert" xml:space="preserve"><value>Insertar</value></data>
   <data name="ObjectTool" xml:space="preserve"><value>Seleccionar objetos</value></data>
-  <data name="ObjectToolTip" xml:space="preserve"><value>Selecciona, mueve y cambia el tamaño de cuadros de texto, imágenes y formas</value></data>
-  <data name="InsertTextBox" xml:space="preserve"><value>Cuadro de texto</value></data>
-  <data name="InsertTextBoxTip" xml:space="preserve"><value>Dibuja un cuadro de texto en la página y escribe en él</value></data>
+  <data name="ObjectToolTip" xml:space="preserve"><value>Selecciona, mueve y cambia el tamaño de los textos, imágenes y formas de una página</value></data>
+  <data name="InsertTextBox" xml:space="preserve"><value>Texto</value></data>
+  <data name="InsertTextBoxTip" xml:space="preserve"><value>Añadir texto: haz clic en la página y escribe</value></data>
   <data name="InsertImage" xml:space="preserve"><value>Imagen</value></data>
   <data name="InsertImageTip" xml:space="preserve"><value>Coloca en la página una imagen de un archivo de este equipo</value></data>
   <data name="InsertShape" xml:space="preserve"><value>Formas</value></data>
@@ -624,11 +624,12 @@ Compruebe la conexión a internet e inténtelo de nuevo.</value></data>
   <data name="ObjectOutline" xml:space="preserve"><value>Contorno</value></data>
   <data name="ObjectLineWidth" xml:space="preserve"><value>Grosor de línea</value></data>
   <data name="ObjectOpacity" xml:space="preserve"><value>Opacidad</value></data>
-  <data name="ObjectEditTextTip" xml:space="preserve"><value>Escribe en el cuadro de texto</value></data>
-  <data name="ObjectsHint" xml:space="preserve"><value>Haz clic en un objeto para seleccionarlo; doble clic en un cuadro de texto para escribir.</value></data>
-  <data name="ObjectDrawTextHint" xml:space="preserve"><value>Arrastra en la página para dibujar el cuadro de texto (o haz clic para el tamaño habitual).</value></data>
+  <data name="ObjectEditTextTip" xml:space="preserve"><value>Cambiar el texto</value></data>
+  <data name="ObjectsHint" xml:space="preserve"><value>Haz clic en un objeto para seleccionarlo; haz clic otra vez en un texto seleccionado para escribir.</value></data>
+  <data name="ObjectDrawTextHint" xml:space="preserve"><value>Haz clic en la página donde irá el texto y escribe (arrastra para fijar el ancho).</value></data>
   <data name="ObjectDrawShapeHint" xml:space="preserve"><value>Arrastra en la página para dibujar la forma (Mayús: mantener proporciones).</value></data>
-  <data name="ObjectTypeHint" xml:space="preserve"><value>Escribe el texto. Esc o un clic fuera del cuadro termina.</value></data>
+  <data name="ObjectTextPlaceholder" xml:space="preserve"><value>Escribe aquí</value></data>
+  <data name="ObjectTypeHint" xml:space="preserve"><value>Escribe el texto. La barra cambia fuente, tamaño y colores; Esc o un clic fuera termina.</value></data>
   <data name="ObjectsRotatedPage" xml:space="preserve"><value>Vuelve a girar la página a 0° para añadir o cambiar objetos.</value></data>
   <data name="ImageNotRead" xml:space="preserve"><value>No se pudo leer esta imagen.</value></data>
   <data name="StatusObjectAdded" xml:space="preserve"><value>Añadido. Arrástralo para moverlo y usa los tiradores para cambiar su tamaño.</value></data>

@@ -580,9 +580,9 @@
   <data name="ContentsNone" xml:space="preserve"><value>Dokumen ini tidak memiliki daftar isi.</value></data>
   <data name="TabInsert" xml:space="preserve"><value>Sisip</value></data>
   <data name="ObjectTool" xml:space="preserve"><value>Pilih objek</value></data>
-  <data name="ObjectToolTip" xml:space="preserve"><value>Pilih, pindahkan, dan ubah ukuran kotak teks, gambar, dan bentuk di halaman</value></data>
-  <data name="InsertTextBox" xml:space="preserve"><value>Kotak teks</value></data>
-  <data name="InsertTextBoxTip" xml:space="preserve"><value>Gambar kotak teks di halaman, lalu ketik di dalamnya</value></data>
+  <data name="ObjectToolTip" xml:space="preserve"><value>Pilih, pindahkan, dan ubah ukuran teks, gambar, dan bentuk di halaman</value></data>
+  <data name="InsertTextBox" xml:space="preserve"><value>Teks</value></data>
+  <data name="InsertTextBoxTip" xml:space="preserve"><value>Tambah teks: klik di halaman, lalu ketik</value></data>
   <data name="InsertImage" xml:space="preserve"><value>Gambar</value></data>
   <data name="InsertImageTip" xml:space="preserve"><value>Tempatkan gambar dari file di komputer ini ke halaman</value></data>
   <data name="InsertShape" xml:space="preserve"><value>Bentuk</value></data>
@@ -622,11 +622,12 @@
   <data name="ObjectOutline" xml:space="preserve"><value>Garis tepi</value></data>
   <data name="ObjectLineWidth" xml:space="preserve"><value>Tebal garis</value></data>
   <data name="ObjectOpacity" xml:space="preserve"><value>Kepekatan</value></data>
-  <data name="ObjectEditTextTip" xml:space="preserve"><value>Ketik di kotak teks</value></data>
-  <data name="ObjectsHint" xml:space="preserve"><value>Klik objek untuk memilihnya; klik dua kali kotak teks untuk mengetik.</value></data>
-  <data name="ObjectDrawTextHint" xml:space="preserve"><value>Seret di halaman untuk menggambar kotak teks (atau klik untuk ukuran biasa).</value></data>
+  <data name="ObjectEditTextTip" xml:space="preserve"><value>Ubah teksnya</value></data>
+  <data name="ObjectsHint" xml:space="preserve"><value>Klik objek untuk memilihnya; klik lagi teks yang terpilih untuk mengetik.</value></data>
+  <data name="ObjectDrawTextHint" xml:space="preserve"><value>Klik di halaman tempat teks diletakkan, lalu ketik (seret untuk mengatur lebarnya).</value></data>
   <data name="ObjectDrawShapeHint" xml:space="preserve"><value>Seret di halaman untuk menggambar bentuk (Shift: jaga proporsinya).</value></data>
-  <data name="ObjectTypeHint" xml:space="preserve"><value>Ketik teksnya. Esc atau klik di luar kotak untuk selesai.</value></data>
+  <data name="ObjectTextPlaceholder" xml:space="preserve"><value>Ketik teks di sini</value></data>
+  <data name="ObjectTypeHint" xml:space="preserve"><value>Ketik teksnya. Font, ukuran, dan warna diatur di bilah; Esc atau klik di luar untuk selesai.</value></data>
   <data name="ObjectsRotatedPage" xml:space="preserve"><value>Putar halaman kembali ke 0° untuk menambah atau mengubah objek.</value></data>
   <data name="ImageNotRead" xml:space="preserve"><value>Gambar ini tidak dapat dibaca.</value></data>
   <data name="StatusObjectAdded" xml:space="preserve"><value>Ditambahkan. Seret untuk memindahkan, seret pegangan untuk mengubah ukuran.</value></data>

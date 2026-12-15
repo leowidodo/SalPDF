@@ -157,6 +157,7 @@ public sealed partial class DocumentViewModel
     {
         try
         {
+            if (fill) await ObjectsOfAsync(page); // what erasing takes along (see CommitArea)
             var size = await Renderer.GetPageSizeAsync(page.Page);
             var bitmap = await Renderer.RenderAsync(page.Page, PieceDpi);
             var piece = AreaEditor.Crop(bitmap, size, area);
@@ -282,15 +283,31 @@ public sealed partial class DocumentViewModel
         return true;
     }
 
+    /// <summary>Whether at least half of an object lies in <paramref name="area"/>.</summary>
+    private static bool MostlyIn(PageObject o, PdfRect area)
+    {
+        var b = o.Bounds;
+        var (w, h) = (Math.Max(b.Width, 1), Math.Max(b.Height, 1)); // a straight line has no height
+        var inside = Math.Max(0, Math.Min(b.X + w, area.Right) - Math.Max(b.X, area.X)) * Math.Max(0, Math.Min(b.Y + h, area.Bottom) - Math.Max(b.Y, area.Y));
+        return inside >= w * h * 0.5;
+    }
+
     /// <summary>Records <paramref name="edits"/> on the page (one undo step); <paramref name="keep"/> selects that
     /// rectangle again on the page as it now is.</summary>
     private void CommitArea(PageViewModel page, IReadOnlyList<AreaEdit> edits, string status, PdfRect? keep)
     {
         var index = Pages.IndexOf(page);
         if (index < 0) return;
+        // Inserted texts, pictures and shapes lie above the page: erased (or moved away) too when they are mostly inside.
+        IReadOnlyList<PageObject>? objects = null;
+        if (KnownObjects(page.Page) is { } known)
+        {
+            var kept = known.Where(o => !edits.Any(e => e.Image is null && MostlyIn(o, e.Area))).ToList();
+            if (kept.Count < known.Count) objects = kept;
+        }
         try
         {
-            Session.ApplyAreaEdits(index, edits);
+            Session.ApplyAreaEdits(index, edits, objects);
             Status = status;
         }
         catch (InvalidOperationException)

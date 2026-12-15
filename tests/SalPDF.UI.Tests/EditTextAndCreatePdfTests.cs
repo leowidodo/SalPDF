@@ -217,6 +217,9 @@ public sealed class EditTextAndCreatePdfTests
         Assert.True(editor.IsScan);
         Assert.Contains("Keterangan", editor.Text, StringComparison.Ordinal);
         Assert.Equal(Strings.EditReviewOcr, document.Status);
+        Assert.Equal("Surat Keterangan Kerja", editor.Text); // the whole line, as for real text
+        Assert.Equal(100, editor.Build().Baseline, 1.0); // the new text stands where the old one stood, in its size
+        Assert.Equal(20, editor.Build().FontSize, 1.5);
         editor.Text = "Halo SalPDF";
         editor.FinishCommand.Execute(null);
         Assert.Equal(Strings.StatusScanEdited, document.Status);
@@ -236,6 +239,60 @@ public sealed class EditTextAndCreatePdfTests
         var area = Assert.Single(document.Session.Pages[0].TextEdits).Area;
         Assert.InRange(area.X, 88, 98);
         Assert.InRange(area.Right, 190, 201);
+        await viewModel.DisposeAsync();
+    }
+
+    /// <summary>
+    /// Another program changed the page by pasting a picture of the new words over the old text. Editing the text under the
+    /// picture left the picture: old and new words showed on top of each other.
+    /// </summary>
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task RealEngine_WordsInAPictureOverTheText_AreReplaced_NotDoubled(bool withOcr)
+    {
+        SkipWithoutMuPdf();
+        var data = Environment.GetEnvironmentVariable("SALPDF_TESSDATA");
+        if (withOcr && (string.IsNullOrEmpty(data) || OcrDataFor(data) is null)) Assert.Skip("SALPDF_TESSDATA has no verified Tesseract language files.");
+        using var temp = new TempFolder();
+        var covered = Path.Combine(temp.Path, "covered.pdf");
+        var saved = Path.Combine(temp.Path, "saved.pdf");
+        using var engine = new MuPdfEngine();
+        using (var picture = engine.Open(temp.File("picture.pdf", LetterPdf)))
+        using (var page = engine.Open(temp.File("text.pdf", LetterPdf.Replace("Keterangan Kerja", "Keterangan", StringComparison.Ordinal))))
+        {
+            page.AddImage(0, new PdfRect(0, 0, 400, 200), picture.Render(0, 200));
+            page.Save(covered, new PdfSaveOptions());
+        }
+        var (_, viewModel) = Show(() => new MuPdfEngine(), configure: s => s with { OcrDataDirectory = withOcr ? data : null });
+        await viewModel.OpenPathAsync(covered);
+        var document = viewModel.SelectedDocument!;
+        document.IsEditTool = true;
+        await document.BeginTextEditAsync(document.Pages[0], Dip(document.Pages[0], 120, 92));
+        Assert.True(document.Editor is not null, document.Status);
+        Assert.False(document.Editor.IsScan);
+        // What is seen is edited; without OCR only the text below is known.
+        Assert.Equal(withOcr ? "Surat Keterangan Kerja" : "Surat Keterangan", document.Editor.Text);
+        Assert.Equal(100, document.Editor.Build().Baseline, 1.0);
+        Assert.Equal(20, document.Editor.Build().FontSize, 0.1);
+        document.Editor.Text = "Halo";
+        document.Editor.FinishCommand.Execute(null);
+        Assert.True(Assert.Single(document.Session.Pages[0].TextEdits).InPicture);
+        Assert.True(await document.SaveToAsync(saved));
+
+        using var result = engine.Open(saved);
+        Assert.Equal("Halo", result.ExtractText(0).GetText().Trim()); // still a page of text, without the old one
+        var image = result.Render(0, 72);
+        int Dark(int x0, int x1)
+        {
+            var count = 0;
+            for (var y = 80; y < 108; y++)
+                for (var x = x0; x < x1; x++)
+                    if (image.Pixels[y * image.Stride + x * 4 + 1] < 128) count++;
+            return count;
+        }
+        Assert.True(Dark(38, 84) > 20); // the new word
+        Assert.Equal(0, Dark(90, withOcr ? 400 : 190)); // nothing left of the old ones
         await viewModel.DisposeAsync();
     }
 

@@ -120,6 +120,79 @@ public static class TextRuns
         return page with { Blocks = [.. blocks.Where(b => b.Lines.Count > 0).Select(b => new TextBlock(b.Bounds, b.Lines))] };
     }
 
+    /// <summary>
+    /// Text read with OCR, ready to edit: one size, font and baseline per line. The engine only knows the box of each word
+    /// and guesses the rest from it: the sizes differ from word to word, which would split a line into words (see
+    /// <see cref="Split"/>), and the baseline lies near the top of the letters. Here both follow from how far the letters of
+    /// each word reach above and below the line.
+    /// </summary>
+    /// <param name="page">The page as <see cref="IPdfDocument.RecognizeText"/> gives it.</param>
+    /// <param name="picture">The page rendered at <paramref name="pixelsPerPoint"/>: the boxes are larger than the words, by much or
+    /// little, and are fitted to their ink.</param>
+    public static StructuredTextPage FromOcr(StructuredTextPage page, PdfBitmap picture, double pixelsPerPoint)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(picture);
+        return page with { Blocks = [.. page.Blocks.Select(b => new TextBlock(b.Bounds, [.. b.Lines.Select(Measured)]))] };
+
+        TextLine Measured(TextLine line)
+        {
+            var chars = new List<TextChar>();
+            var words = new List<(double Bottom, double Height, double Above, double Below)>();
+            for (var i = 0; i < line.Chars.Count;)
+            {
+                var box = line.Chars[i].Bounds;
+                var (above, below) = (0.0, 0.0);
+                var first = i;
+                for (; i < line.Chars.Count && line.Chars[i].Bounds.Y == box.Y && line.Chars[i].Bounds.Bottom == box.Bottom; i++)
+                    foreach (var c in line.Chars[i].Text)
+                        (above, below) = (Math.Max(above, Above(c)), Math.Max(below, Below(c)));
+                var word = line.Chars.Skip(first).Take(i - first).ToList();
+                var (top, height) = ScanColors.InkRows(picture, word.Select(c => c.Bounds).Aggregate(Union), pixelsPerPoint) ?? (box.Y, box.Height);
+                chars.AddRange(word.Select(c => c with { Bounds = new PdfRect(c.Bounds.X, top, c.Bounds.Width, height) }));
+                if (above > 0) words.Add((top + height, height, above, below));
+            }
+            if (words.Count == 0) return line;
+            var size = Median(words.Select(w => w.Height / (w.Above + w.Below)));
+            var baseline = Median(words.Select(w => w.Bottom - w.Below * size));
+            var name = line.Chars[0].FontName;
+            return new TextLine(line.Bounds, [.. chars.Select(c => c with { FontSize = size, Baseline = baseline, FontName = name, Style = TextStyle.None })]);
+        }
+
+        // In ems, about the same in common text fonts. Dashes and dots say nothing about the size: 0.
+        static double Above(char c) => c switch
+        {
+            't' or 'i' or 'j' => 0.68,
+            'b' or 'd' or 'f' or 'h' or 'k' or 'l' => 0.72,
+            _ when char.IsLower(c) && c < 128 => 0.52,
+            _ when char.IsLetterOrDigit(c) => 0.71,
+            _ => 0,
+        };
+        static double Below(char c) => c switch
+        {
+            'g' or 'j' or 'p' or 'q' or 'y' or '(' or ')' or '[' or ']' or '{' or '}' or '|' => 0.21,
+            ',' or ';' or 'Q' => 0.14,
+            _ => 0.01,
+        };
+    }
+
+    /// <summary>
+    /// Words read with OCR, spelled as in <paramref name="known"/> (what the file has there) where they differ only in letters
+    /// OCR mixes up, such as q and g. A word that says something else stays as read.
+    /// </summary>
+    public static string CorrectWith(string read, string known)
+    {
+        ArgumentNullException.ThrowIfNull(read);
+        ArgumentNullException.ThrowIfNull(known);
+        var words = known.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Where(w => w.Length >= 3 && !w.Any(char.IsAsciiDigit)).ToList();
+        return string.Join('\n', read.Split('\n').Select(line => string.Join(' ', line.Split(' ').Select(w => words.Find(k => LooksLike(w, k)) ?? w))));
+
+        static bool LooksLike(string a, string b) => a.Length == b.Length && a.Zip(b).All(p => p.First == p.Second ||
+            Array.Exists(LookAlikes, set => set.Contains(p.First, StringComparison.Ordinal) && set.Contains(p.Second, StringComparison.Ordinal)));
+    }
+
+    private static readonly string[] LookAlikes = ["qg9", "lI1|i", "O0oQ", "ce", "S5s", "B8", "Z2z"];
+
     /// <summary>Whether the whole line runs from left to right on this baseline (positions known).</summary>
     private static bool OnBaseline(TextLine line, double baseline, double size)
     {
@@ -264,6 +337,15 @@ public static class TextRuns
         }
         Flush();
         return words;
+    }
+
+    /// <summary>The pen positions (<see cref="TextEdit.Glyphs"/>) of the characters drawn inside <paramref name="area"/>.</summary>
+    public static IEnumerable<PdfRect> OriginsIn(StructuredTextPage page, PdfRect area)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        return page.Blocks.SelectMany(b => b.Lines).SelectMany(l => l.Chars)
+            .Where(c => c.OriginX >= area.X - 0.5 && c.OriginX <= area.Right && c.Baseline >= area.Y && c.Baseline <= area.Bottom + 1)
+            .Select(OriginBox);
     }
 
     /// <summary>A small box around the pen position of a character, too small to hold that of a neighbour.</summary>

@@ -582,9 +582,9 @@
   <data name="ContentsNone" xml:space="preserve"><value>เอกสารนี้ไม่มีสารบัญ</value></data>
   <data name="TabInsert" xml:space="preserve"><value>แทรก</value></data>
   <data name="ObjectTool" xml:space="preserve"><value>เลือกวัตถุ</value></data>
-  <data name="ObjectToolTip" xml:space="preserve"><value>เลือก ย้าย และปรับขนาดกล่องข้อความ รูปภาพ และรูปร่างบนหน้า</value></data>
-  <data name="InsertTextBox" xml:space="preserve"><value>กล่องข้อความ</value></data>
-  <data name="InsertTextBoxTip" xml:space="preserve"><value>วาดกล่องข้อความบนหน้า แล้วพิมพ์ลงไป</value></data>
+  <data name="ObjectToolTip" xml:space="preserve"><value>เลือก ย้าย และปรับขนาดข้อความ รูปภาพ และรูปร่างบนหน้า</value></data>
+  <data name="InsertTextBox" xml:space="preserve"><value>ข้อความ</value></data>
+  <data name="InsertTextBoxTip" xml:space="preserve"><value>เพิ่มข้อความ: คลิกบนหน้าแล้วพิมพ์</value></data>
   <data name="InsertImage" xml:space="preserve"><value>รูปภาพ</value></data>
   <data name="InsertImageTip" xml:space="preserve"><value>วางรูปภาพจากไฟล์ในคอมพิวเตอร์นี้ลงบนหน้า</value></data>
   <data name="InsertShape" xml:space="preserve"><value>รูปร่าง</value></data>
@@ -624,11 +624,12 @@
   <data name="ObjectOutline" xml:space="preserve"><value>เส้นขอบ</value></data>
   <data name="ObjectLineWidth" xml:space="preserve"><value>ความหนาเส้น</value></data>
   <data name="ObjectOpacity" xml:space="preserve"><value>ความทึบ</value></data>
-  <data name="ObjectEditTextTip" xml:space="preserve"><value>พิมพ์ในกล่องข้อความ</value></data>
-  <data name="ObjectsHint" xml:space="preserve"><value>คลิกวัตถุเพื่อเลือก ดับเบิลคลิกกล่องข้อความเพื่อพิมพ์</value></data>
-  <data name="ObjectDrawTextHint" xml:space="preserve"><value>ลากบนหน้าเพื่อวาดกล่องข้อความ (หรือคลิกเพื่อใช้ขนาดปกติ)</value></data>
+  <data name="ObjectEditTextTip" xml:space="preserve"><value>แก้ไขข้อความ</value></data>
+  <data name="ObjectsHint" xml:space="preserve"><value>คลิกวัตถุเพื่อเลือก คลิกข้อความที่เลือกอีกครั้งเพื่อพิมพ์</value></data>
+  <data name="ObjectDrawTextHint" xml:space="preserve"><value>คลิกบนหน้าตรงตำแหน่งที่ต้องการวางข้อความ แล้วพิมพ์ (ลากเพื่อกำหนดความกว้าง)</value></data>
   <data name="ObjectDrawShapeHint" xml:space="preserve"><value>ลากบนหน้าเพื่อวาดรูปร่าง (Shift: คงสัดส่วน)</value></data>
-  <data name="ObjectTypeHint" xml:space="preserve"><value>พิมพ์ข้อความ กด Esc หรือคลิกนอกกล่องเพื่อเสร็จสิ้น</value></data>
+  <data name="ObjectTextPlaceholder" xml:space="preserve"><value>พิมพ์ข้อความที่นี่</value></data>
+  <data name="ObjectTypeHint" xml:space="preserve"><value>พิมพ์ข้อความ ตั้งแบบอักษร ขนาด และสีที่แถบเครื่องมือ กด Esc หรือคลิกด้านนอกเพื่อเสร็จสิ้น</value></data>
   <data name="ObjectsRotatedPage" xml:space="preserve"><value>หมุนหน้ากลับเป็น 0° เพื่อเพิ่มหรือเปลี่ยนวัตถุ</value></data>
   <data name="ImageNotRead" xml:space="preserve"><value>ไม่สามารถอ่านรูปภาพนี้ได้</value></data>
   <data name="StatusObjectAdded" xml:space="preserve"><value>เพิ่มแล้ว ลากเพื่อย้าย ลากจุดจับเพื่อปรับขนาด</value></data>

@@ -38,6 +38,9 @@ public sealed partial class DocumentViewModel
     private PdfRect _objectStartBounds;
     private (PdfPoint Start, PdfPoint End) _objectStartEnds;
     private int _objectPress;
+
+    /// <summary>The object under the pointer was selected before the button went down.</summary>
+    private bool _wasSelected;
     private ShapeKind _lastShape = ShapeKind.Rectangle;
 
     /// <summary>The objects a page's file has, read once per page reference (an edited page carries its own).</summary>
@@ -80,9 +83,26 @@ public sealed partial class DocumentViewModel
             Status = Strings.ObjectsHint;
             return;
         }
+        _returnToEditText = false;
         FinishObjectText();
         ObjectSelection = null;
         SetPending(null);
+    }
+
+    /// <summary>A text was opened with the edit tool: that tool is back when typing ends.</summary>
+    private bool _returnToEditText;
+
+    /// <summary>The edit tool on an inserted text: types in it, like on any other text. False when there is none at
+    /// <paramref name="point"/> (points).</summary>
+    private async Task<bool> EditInsertedTextAsync(PageViewModel page, Point point)
+    {
+        if (page.Page.Rotation != 0 || await ObjectsOfAsync(page) is not { } objects || Tool != ViewerTool.EditText || !Pages.Contains(page)) return false;
+        if (HitObject(objects, point, page.PointsToDip) is not { Kind: PageObjectKind.Text } hit) return false;
+        Tool = ViewerTool.Objects;
+        ObjectSelection = new ObjectSelectionViewModel(this, page, hit, editing: true);
+        _returnToEditText = true;
+        Status = Strings.ObjectTypeHint;
+        return true;
     }
 
     private void SetPending(PageObject? pending)
@@ -93,7 +113,7 @@ public sealed partial class DocumentViewModel
 
     // ------------------------------------------------------------------------------------------------ inserting
 
-    /// <summary>Ctrl+T: the next drag (or click) on a page draws a text box.</summary>
+    /// <summary>Ctrl+T: a click on a page puts a text there, to type at once (a drag sets its width).</summary>
     [RelayCommand(CanExecute = nameof(CanEdit))]
     private void InsertTextBox() => Arm(new PageObject { Kind = PageObjectKind.Text, Bounds = default, FontSize = 14 }, Strings.ObjectDrawTextHint);
 
@@ -125,7 +145,7 @@ public sealed partial class DocumentViewModel
         Status = hint;
     }
 
-    /// <summary>Ctrl+G: a picture from a file, in the middle of the current page, sized to fit.</summary>
+    /// <summary>Ctrl+G: a picture from a file, in the middle of what is on screen of the current page, sized to fit there.</summary>
     [RelayCommand(CanExecute = nameof(CanEdit))]
     private async Task InsertImageAsync()
     {
@@ -153,12 +173,18 @@ public sealed partial class DocumentViewModel
         if (await ObjectsOfAsync(page) is null || !Pages.Contains(page)) return;
         // 96 pixels an inch, made to fit in most of the page.
         var (w, h) = (pixels.Width * 0.75, pixels.Height * 0.75);
-        var fit = Math.Min(1, Math.Min(page.Size.Width * 0.6 / w, page.Size.Height * 0.6 / h));
+        var part = VisiblePart(page);
+        var seen = ToPoints(part, page);
+        // At the edge of the window little of the page may show: the picture keeps a usable size and goes near it.
+        var room = (Width: Math.Max(seen.Width, 120) * 0.8, Height: Math.Max(seen.Height, 120) * 0.8);
+        var fit = Math.Min(1, Math.Min(Math.Min(page.Size.Width * 0.6, room.Width) / w, Math.Min(page.Size.Height * 0.6, room.Height) / h));
         (w, h) = (w * fit, h * fit);
+        var x = Math.Clamp(seen.X + (seen.Width - w) / 2, 0, page.Size.Width - w);
+        var y = Math.Clamp(seen.Y + (seen.Height - h) / 2, 0, page.Size.Height - h);
         var o = new PageObject
         {
             Kind = PageObjectKind.Image,
-            Bounds = new PdfRect((page.Size.Width - w) / 2, (page.Size.Height - h) / 2, w, h),
+            Bounds = new PdfRect(x, y, w, h),
             Image = bytes,
         };
         FinishObjectText();
@@ -227,7 +253,7 @@ public sealed partial class DocumentViewModel
     /// to be drawn, or null.</summary>
     internal string? ObjectHover(PageViewModel page, Point dip)
     {
-        if (_pendingObject is not null) return "draw";
+        if (_pendingObject is { } waiting) return waiting.Kind == PageObjectKind.Text ? "text" : "draw";
         var point = ToPoints(page, dip);
         if (ObjectSelection is { } s && s.Page == page)
         {
@@ -248,6 +274,9 @@ public sealed partial class DocumentViewModel
         _objectDrag = ObjectDrag.None;
         if (ObjectSelection is { IsEditing: true } editing && editing.Page == page && editing.Contains(point)) return;
         FinishObjectText();
+        if (Tool != ViewerTool.Objects) return; // the click ended typing, and the edit tool is back
+        // What was typed became part of its page, which has a new view model.
+        if (!Pages.Contains(page) && Pages.ElementAtOrDefault(page.Index) is { } now) page = now;
         if (page.Page.Rotation != 0)
         {
             ObjectSelection = null;
@@ -283,6 +312,7 @@ public sealed partial class DocumentViewModel
             ObjectSelection = null;
             return;
         }
+        _wasSelected = ObjectSelection is { } before && before.Page == page && before.Item.Id == hit.Id;
         if (ObjectSelection is not { } selected || selected.Page != page || selected.Item.Id != hit.Id)
             ObjectSelection = selected = new ObjectSelectionViewModel(this, page, hit);
         if (clicks >= 2 && hit.Kind == PageObjectKind.Text)
@@ -390,7 +420,7 @@ public sealed partial class DocumentViewModel
             if (small)
             {
                 // A click: the usual size, from where it was clicked.
-                var (w, h) = o.Kind == PageObjectKind.Text ? (200d, 20d) : o.IsLine ? (120d, 0d) : (96d, 72d);
+                var (w, h) = o.Kind == PageObjectKind.Text ? (UsualTextWidth, 20d) : o.IsLine ? (120d, 0d) : (96d, 72d);
                 var x = Math.Clamp(_objectStart.X, 0, Math.Max(0, page.Size.Width - w));
                 var y = Math.Clamp(_objectStart.Y, 0, Math.Max(0, page.Size.Height - h));
                 o = o.IsLine ? o.WithLineEnds(new PdfPoint(x, y), new PdfPoint(x + w, y)) : o with { Bounds = new PdfRect(x, y, w, h) };
@@ -402,7 +432,12 @@ public sealed partial class DocumentViewModel
             _ = AddDrawnAsync(page, o);
             return;
         }
-        if (!s.Moved) return;
+        if (!s.Moved)
+        {
+            // A click on the selected text: type in it, as in other editors.
+            if (drag == ObjectDrag.Move && _wasSelected) BeginObjectText();
+            return;
+        }
         var moved = Tidy(s.Current);
         if (moved.Kind == PageObjectKind.Text && drag == ObjectDrag.Resize) moved = FitText(moved, keepHeight: true);
         CommitObjects(s.Page, list => Replace(list, moved), moved.Id, Strings.StatusObjectChanged);
@@ -414,8 +449,18 @@ public sealed partial class DocumentViewModel
         var objects = await ObjectsOfAsync(page);
         ObjectSelection = null;
         if (objects is null || !Pages.Contains(page)) return;
-        CommitObjects(page, list => [.. list, o], o.Id, Strings.StatusObjectAdded, editText: o.Kind == PageObjectKind.Text);
+        if (o.Kind == PageObjectKind.Text)
+        {
+            // Part of the page once something is typed.
+            ObjectSelection = new ObjectSelectionViewModel(this, page, o, editing: true, draft: true);
+            Status = Strings.ObjectTypeHint;
+            return;
+        }
+        CommitObjects(page, list => [.. list, o], o.Id, Strings.StatusObjectAdded);
     }
+
+    /// <summary>Width (points) of a text put on a page with a click.</summary>
+    private const double UsualTextWidth = 240;
 
     private static double Length((PdfPoint Start, PdfPoint End) line) =>
         Math.Sqrt(Math.Pow(line.End.X - line.Start.X, 2) + Math.Pow(line.End.Y - line.Start.Y, 2));
@@ -434,7 +479,7 @@ public sealed partial class DocumentViewModel
     /// <summary>Sets the objects of <paramref name="page"/> to what <paramref name="change"/> makes of them (one undo
     /// step) and selects <paramref name="select"/> on the page as it now is.</summary>
     private void CommitObjects(PageViewModel page, Func<IReadOnlyList<PageObject>, IReadOnlyList<PageObject>> change, string? select,
-        string status, bool editText = false, string? text = null)
+        string status)
     {
         var index = Pages.IndexOf(page);
         if (index < 0 || KnownObjects(page.Page) is not { } current) return;
@@ -451,7 +496,7 @@ public sealed partial class DocumentViewModel
         Status = status;
         if (Tool != ViewerTool.Objects) Tool = ViewerTool.Objects;
         if (select is not null && index < Pages.Count && next.FirstOrDefault(o => o.Id == select) is { } chosen)
-            ObjectSelection = new ObjectSelectionViewModel(this, Pages[index], chosen, editing: editText, text: text);
+            ObjectSelection = new ObjectSelectionViewModel(this, Pages[index], chosen);
         else
             ObjectSelection = null;
     }
@@ -462,12 +507,15 @@ public sealed partial class DocumentViewModel
     {
         var s = ObjectSelection is { } current && current.Item.Id == from.Item.Id ? current : from;
         if (s.IsNew) return;
-        var editing = s.IsEditing;
-        var before = editing ? s.Item with { Text = s.EditText } : s.Item;
-        var o = change(before);
-        if (o == before && !editing) return;
+        if (s.IsEditing)
+        {
+            s.Restyle(FitText(change(s.Draft), keepHeight: false));
+            return;
+        }
+        var o = change(s.Item);
+        if (o == s.Item) return;
         if (o.Kind == PageObjectKind.Text) o = FitText(o, keepHeight: false);
-        CommitObjects(s.Page, list => Replace(list, o), o.Id, Strings.StatusObjectChanged, editText: editing, text: editing ? o.Text : null);
+        CommitObjects(s.Page, list => Replace(list, o), o.Id, Strings.StatusObjectChanged);
     }
 
     /// <summary>A text box as tall as its text needs (at least as tall as it is, with <paramref name="keepHeight"/>).</summary>
@@ -498,20 +546,30 @@ public sealed partial class DocumentViewModel
     internal void FinishObjectText()
     {
         if (ObjectSelection is not { IsEditing: true } s) return;
-        var text = s.EditText.Replace("\r\n", "\n", StringComparison.Ordinal);
+        var o = s.Draft;
         s.IsEditing = false;
-        if (string.IsNullOrWhiteSpace(text) && s.Item.Fill is null && s.Item.Stroke is null)
+        if (string.IsNullOrWhiteSpace(o.Text) && o.Fill is null && o.Stroke is null)
         {
-            CommitObjects(s.Page, list => [.. list.Where(o => o.Id != s.Item.Id)], null, Strings.StatusObjectDeleted);
-            return;
+            if (s.OnPage is null) ObjectSelection = null;
+            else CommitObjects(s.Page, list => [.. list.Where(x => x.Id != o.Id)], null, Strings.StatusObjectDeleted);
         }
-        if (text == s.Item.Text)
+        else if (s.OnPage is null)
         {
-            ObjectSelection = new ObjectSelectionViewModel(this, s.Page, s.Item);
-            return;
+            o = FitText(o, keepHeight: false);
+            CommitObjects(s.Page, list => [.. list, o], o.Id, Strings.StatusObjectAdded);
         }
-        var o = FitText(s.Item with { Text = text }, keepHeight: false);
-        CommitObjects(s.Page, list => Replace(list, o), o.Id, Strings.StatusObjectChanged);
+        else if (o with { Bounds = s.OnPage.Bounds } == s.OnPage)
+        {
+            ObjectSelection = new ObjectSelectionViewModel(this, s.Page, s.OnPage);
+        }
+        else
+        {
+            o = FitText(o, keepHeight: false);
+            CommitObjects(s.Page, list => Replace(list, o), o.Id, Strings.StatusObjectChanged);
+        }
+        if (!_returnToEditText) return;
+        _returnToEditText = false;
+        Tool = ViewerTool.EditText;
     }
 
     /// <summary>Esc: stops typing (the text stays), or drops the selection, or the object waiting to be drawn.</summary>
@@ -548,7 +606,11 @@ public sealed partial class DocumentViewModel
     private void DeleteObject()
     {
         if (ObjectSelection is not { IsNew: false } s) return;
-        CommitObjects(s.Page, list => [.. list.Where(o => o.Id != s.Item.Id)], null, Strings.StatusObjectDeleted);
+        var again = _returnToEditText;
+        _returnToEditText = false;
+        if (s.OnPage is null) ObjectSelection = null; // a new text, not on the page yet
+        else CommitObjects(s.Page, list => [.. list.Where(o => o.Id != s.Item.Id)], null, Strings.StatusObjectDeleted);
+        if (again) Tool = ViewerTool.EditText;
     }
 
     /// <summary>Ctrl+D with an object selected: a copy a little down and to the right, selected.</summary>
@@ -568,6 +630,7 @@ public sealed partial class DocumentViewModel
     [RelayCommand(CanExecute = nameof(HasObject))]
     private void BringToFront()
     {
+        FinishObjectText();
         if (ObjectSelection is not { IsNew: false } s) return;
         CommitObjects(s.Page, list => [.. list.Where(o => o.Id != s.Item.Id), s.Item], s.Item.Id, Strings.StatusObjectChanged);
     }
@@ -575,6 +638,7 @@ public sealed partial class DocumentViewModel
     [RelayCommand(CanExecute = nameof(HasObject))]
     private void SendToBack()
     {
+        FinishObjectText();
         if (ObjectSelection is not { IsNew: false } s) return;
         CommitObjects(s.Page, list => [s.Item, .. list.Where(o => o.Id != s.Item.Id)], s.Item.Id, Strings.StatusObjectChanged);
     }
