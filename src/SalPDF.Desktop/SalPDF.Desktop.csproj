@@ -13,6 +13,33 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
   </PropertyGroup>
+
+  <!-- The published application (packaging/pack.sh): as small as it can be without losing a function.
+       - Trimmed: code of .NET and of the libraries nobody calls is left out ("partial": only assemblies that say they
+         support it). The trimmer's warnings are errors here, since what it warns about fails only at run time.
+       - ReadyToRun (compiled ahead of time, two to three times the size) only for what runs while the window opens. -->
+  <PropertyGroup>
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>partial</TrimMode>
+    <SuppressTrimAnalysisWarnings>false</SuppressTrimAnalysisWarnings>
+    <!-- IL2104: System.Private.Windows.Core (WinForms clipboard serialization, part of System.Drawing.Common; not used). -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);IL2104</WarningsNotAsErrors>
+    <_ExtraTrimmerArgs>$(_ExtraTrimmerArgs) --link-attributes &quot;$(MSBuildThisFileDirectory)TrimmerAttributes.xml&quot;</_ExtraTrimmerArgs>
+  </PropertyGroup>
+  <ItemGroup>
+    <PublishReadyToRunExclude Include="DocumentFormat.OpenXml.dll;DocumentFormat.OpenXml.Framework.dll" />
+    <PublishReadyToRunExclude Include="UglyToad.PdfPig.dll;UglyToad.PdfPig.Core.dll;UglyToad.PdfPig.Fonts.dll;UglyToad.PdfPig.Tokenization.dll;UglyToad.PdfPig.Tokens.dll" />
+    <PublishReadyToRunExclude Include="PdfSharp.dll;PdfSharp.Charting.dll;PdfSharp.Quality.dll;PdfSharp.Shared.dll;PdfSharp.System.dll;PdfSharp.WPFonts.dll;PdfSharp.Snippets.dll;PdfSharp.Cryptography.dll" />
+    <PublishReadyToRunExclude Include="System.Linq.Expressions.dll;System.Private.Xml.dll;System.Private.Xml.Linq.dll;System.Private.Windows.Core.dll;System.Drawing.Common.dll;System.Security.Cryptography.Pkcs.dll;System.Security.Cryptography.Xml.dll;System.Formats.Asn1.dll;System.Text.Encoding.CodePages.dll;Avalonia.Fonts.Inter.dll" />
+  </ItemGroup>
+  <!-- Parts of the .NET runtime only debuggers and profilers use, and garbage collectors that have to be chosen by name. -->
+  <Target Name="LeaveOutDiagnostics" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <_Diagnostics Include="@(ResolvedFileToPublish)" Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(Filename)%(Extension)', '^(lib)?(mscordaccore.*|mscordbi|Microsoft\.DiaSymReader\.Native.*|clrgc|clrgcexp|clretwrc|coreclrtraceptprovider)\.(dll|so|dylib)$|^createdump(\.exe)?$'))" />
+      <ResolvedFileToPublish Remove="@(_Diagnostics)" />
+    </ItemGroup>
+  </Target>
+
   <ItemGroup>
     <PackageReference Include="Avalonia.Desktop" />
     <PackageReference Include="Velopack" />

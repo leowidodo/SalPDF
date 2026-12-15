@@ -5,6 +5,15 @@
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
+  <!-- packaging/test-trimmed.sh: the test itself stays whole, the libraries are trimmed as in the application. -->
+  <PropertyGroup Condition="'$(SalPdfTrimmedTests)' == 'true'">
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>partial</TrimMode>
+    <SuppressTrimAnalysisWarnings>true</SuppressTrimAnalysisWarnings>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(SalPdfTrimmedTests)' == 'true'">
+    <TrimmerRootAssembly Include="$(AssemblyName)" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/SalPDF.Conversion/SalPDF.Conversion.csproj" />
     <!-- Integration tests against the real engine; they are skipped when the native library is not built

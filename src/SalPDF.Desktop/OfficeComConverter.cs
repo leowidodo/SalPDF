@@ -2,6 +2,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using SalPDF.Conversion;
@@ -72,33 +75,33 @@ internal sealed class OfficeComConverter : IOfficeToPdfConverter
         var running = Process.GetProcessesByName(processName);
         var wasRunning = running.Length > 0;
         foreach (var process in running) process.Dispose();
-        dynamic? application = null;
-        dynamic? collection = null;
-        dynamic? document = null;
+        object? application = null;
+        object? collection = null;
+        object? document = null;
         int? security = null;
         try
         {
-            application = Activator.CreateInstance(type)!;
-            security = (int)application.AutomationSecurity;
-            application.AutomationSecurity = 3; // msoAutomationSecurityForceDisable
+            application = CreateComObject(type);
+            security = Convert.ToInt32(Get(application, "AutomationSecurity"), CultureInfo.InvariantCulture);
+            Set(application, "AutomationSecurity", 3); // msoAutomationSecurityForceDisable
             switch (extension.ToLowerInvariant())
             {
                 case ".docx":
-                    collection = application.Documents;
-                    document = collection.Open(input, ConfirmConversions: false, ReadOnly: true, AddToRecentFiles: false,
-                        PasswordDocument: "", Visible: false, NoEncodingDialog: true);
-                    document.ExportAsFixedFormat(output, 17); // wdExportFormatPDF
+                    collection = Get(application, "Documents")!;
+                    document = Call(collection, "Open", [input], ("ConfirmConversions", false), ("ReadOnly", true), ("AddToRecentFiles", false),
+                        ("PasswordDocument", ""), ("Visible", false), ("NoEncodingDialog", true))!;
+                    Call(document, "ExportAsFixedFormat", [output, 17]); // wdExportFormatPDF
                     break;
                 case ".pptx":
-                    collection = application.Presentations;
-                    document = collection.Open(input, -1, 0, 0); // ReadOnly, Untitled = false, WithWindow = false
-                    document.SaveAs(output, 32); // ppSaveAsPDF
+                    collection = Get(application, "Presentations")!;
+                    document = Call(collection, "Open", [input, -1, 0, 0])!; // ReadOnly, Untitled = false, WithWindow = false
+                    Call(document, "SaveAs", [output, 32]); // ppSaveAsPDF
                     break;
                 default:
-                    collection = application.Workbooks;
-                    document = collection.Open(input, UpdateLinks: 0, ReadOnly: true, Password: "",
-                        IgnoreReadOnlyRecommended: true, AddToMru: false);
-                    document.ExportAsFixedFormat(0, output); // xlTypePDF
+                    collection = Get(application, "Workbooks")!;
+                    document = Call(collection, "Open", [input], ("UpdateLinks", 0), ("ReadOnly", true), ("Password", ""),
+                        ("IgnoreReadOnlyRecommended", true), ("AddToMru", false))!;
+                    Call(document, "ExportAsFixedFormat", [0, output]); // xlTypePDF
                     break;
             }
         }
@@ -108,8 +111,8 @@ internal sealed class OfficeComConverter : IOfficeToPdfConverter
             {
                 try
                 {
-                    if (extension.Equals(".pptx", StringComparison.OrdinalIgnoreCase)) document.Close();
-                    else document.Close(0);
+                    if (extension.Equals(".pptx", StringComparison.OrdinalIgnoreCase)) Call(document, "Close", []);
+                    else Call(document, "Close", [0]);
                 }
                 catch (COMException) { }
                 finally { Marshal.FinalReleaseComObject(document); }
@@ -119,12 +122,41 @@ internal sealed class OfficeComConverter : IOfficeToPdfConverter
             {
                 try
                 {
-                    if (security.HasValue) application.AutomationSecurity = security.Value;
-                    if (!wasRunning) application.Quit();
+                    if (security.HasValue) Set(application, "AutomationSecurity", security.Value);
+                    if (!wasRunning) Call(application, "Quit", []);
                 }
                 catch (COMException) { }
                 finally { Marshal.FinalReleaseComObject(application); }
             }
+        }
+    }
+    // Office's objects are called by name through IDispatch: no .NET type is looked up, so this also works in the trimmed
+    // application, where "dynamic" does not.
+    private const string Dispatch = "The members belong to a COM object and are found through IDispatch, not in .NET metadata.";
+
+    [UnconditionalSuppressMessage("Trimming", "IL2067", Justification = Dispatch)]
+    private static object CreateComObject(Type type) => Activator.CreateInstance(type)!;
+
+    private static object? Get(object target, string name) => Invoke(target, name, BindingFlags.GetProperty, [], null);
+
+    private static void Set(object target, string name, object value) => Invoke(target, name, BindingFlags.SetProperty, [value], null);
+
+    /// <summary>Calls a method; arguments with a name come first, as IDispatch takes them.</summary>
+    private static object? Call(object target, string name, object[] arguments, params (string Name, object Value)[] named) =>
+        Invoke(target, name, BindingFlags.InvokeMethod, [.. named.Select(n => n.Value), .. arguments],
+            named.Length == 0 ? null : [.. named.Select(n => n.Name)]);
+
+    [UnconditionalSuppressMessage("Trimming", "IL2075", Justification = Dispatch)]
+    private static object? Invoke(object target, string name, BindingFlags kind, object[] arguments, string[]? names)
+    {
+        try
+        {
+            return target.GetType().InvokeMember(name, kind, null, target, arguments, null, CultureInfo.InvariantCulture, names);
+        }
+        catch (TargetInvocationException ex) when (ex.InnerException is not null)
+        {
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(ex.InnerException); // the COMException Office gave
+            throw;
         }
     }
 }

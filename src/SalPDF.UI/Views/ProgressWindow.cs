@@ -3,8 +3,6 @@
 
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
-using Avalonia.Data;
 using Avalonia.Layout;
 using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
@@ -38,16 +36,27 @@ internal sealed class ProgressWindow : Window
         Icon = new WindowIcon(Avalonia.Platform.AssetLoader.Open(new Uri("avares://SalPDF.UI/Assets/salpdf.ico")));
 
         var bar = new ProgressBar { Minimum = 0, Maximum = 100, Height = 8, CornerRadius = new CornerRadius(4) };
-        bar.Bind(RangeBase.ValueProperty, new Binding(nameof(ProgressViewModel.Percent)));
-        bar.Bind(ProgressBar.IsIndeterminateProperty, new Binding(nameof(ProgressViewModel.IsIndeterminate)));
         var detail = new TextBlock { TextTrimming = TextTrimming.CharacterEllipsis, FontSize = 12.5 };
         detail.Classes.Add("muted");
-        detail.Bind(TextBlock.TextProperty, new Binding(nameof(ProgressViewModel.Detail)));
         var percent = new TextBlock { VerticalAlignment = VerticalAlignment.Center, FontWeight = FontWeight.SemiBold };
-        percent.Bind(TextBlock.TextProperty, new Binding(nameof(ProgressViewModel.PercentText)));
-        var cancel = new Button { Content = Strings.Cancel, IsVisible = progress.CanCancel };
+        var cancel = new Button { Content = Strings.Cancel, IsVisible = progress.CanCancel, Command = progress.CancelCommand };
         cancel.Classes.Add("dlg");
-        cancel.Bind(Button.CommandProperty, new Binding(nameof(ProgressViewModel.CancelCommand)));
+        // Set here rather than with bindings by name, which need reflection the trimmed application lacks.
+        void Show()
+        {
+            bar.Value = progress.Percent;
+            bar.IsIndeterminate = progress.IsIndeterminate;
+            detail.Text = progress.Detail;
+            percent.Text = progress.PercentText;
+        }
+        void Changed(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (Avalonia.Threading.Dispatcher.UIThread.CheckAccess()) Show();
+            else Avalonia.Threading.Dispatcher.UIThread.Post(Show);
+        }
+        Show();
+        progress.PropertyChanged += Changed;
+        Closed += (_, _) => progress.PropertyChanged -= Changed;
         this[!BackgroundProperty] = new DynamicResourceExtension("SurfaceBrush");
         Content = new StackPanel
         {

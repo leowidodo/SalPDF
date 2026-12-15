@@ -35,6 +35,7 @@ esac
 
 rm -rf "$PUBLISH" "$OUT"
 # ReadyToRun: the app code is compiled ahead of time, so the window (and a double-clicked PDF) opens much sooner.
+# Only for what starting needs, and trimmed: see src/SalPDF.Desktop/SalPDF.Desktop.csproj.
 dotnet publish src/SalPDF.Desktop -c Release -r "$RID" --self-contained true \
   -p:Version="$VERSION" -p:SalPdfMuPdfDir="$ROOT/$NATIVE" -p:PublishReadyToRun=true -o "$PUBLISH"
 for f in "$EXE" "$NATIVE_LIB" LICENSE.txt THIRD-PARTY-NOTICES.md; do

@@ -77,14 +77,14 @@ public sealed class GeminiProvider(HttpClient http) : IAiProvider
     {
         var contents = new JsonArray();
         foreach (var message in request.Messages)
-            contents.Add(new JsonObject
+            contents.Add((JsonNode)new JsonObject
             {
                 ["role"] = message.Role == AiRole.User ? "user" : "model",
-                ["parts"] = new JsonArray { new JsonObject { ["text"] = message.Text } },
+                ["parts"] = new JsonArray((JsonNode)new JsonObject { ["text"] = message.Text }),
             });
         return new JsonObject
         {
-            ["systemInstruction"] = new JsonObject { ["parts"] = new JsonArray { new JsonObject { ["text"] = request.SystemPrompt } } },
+            ["systemInstruction"] = new JsonObject { ["parts"] = new JsonArray((JsonNode)new JsonObject { ["text"] = request.SystemPrompt }) },
             ["contents"] = contents,
         }.ToJsonString();
     }
