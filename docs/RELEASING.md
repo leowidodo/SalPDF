@@ -14,13 +14,14 @@ arsitekturnya sendiri.
 
 ## Alur
 
-Setiap build **langsung dipublikasikan** sebagai GitHub Release agar aplikasi yang terpasang menemukannya lewat
-"Periksa pembaruan" (keputusan pemilik 2026-12-08; sebelumnya draft yang dipublikasikan manual).
+Hanya **tag** yang dipublikasikan sebagai GitHub Release dan ditemukan aplikasi yang terpasang lewat "Periksa pembaruan".
+Build uji tetap **draft** dan tidak bisa diunduh umum (keputusan pemilik 2026-12-15; sebelumnya pre-release publik).
 
-1. **Build uji:** setiap push yang menyentuh aplikasi membangun installer versi `<Version>-ci.<run>` dan menerbitkannya
-   sebagai **pre-release** `v<Version>-ci.<run>`. Untuk `main` dan run manual, isinya 6 RID; untuk branch lain hanya win-x64.
-   Installer juga tetap tersedia sebagai artifact workflow di tab Actions. Hanya 10 pre-release `-ci.` terbaru yang disimpan;
-   yang lebih lama dihapus otomatis beserta tagnya. Engine native di-cache per RID dan hanya dibangun ulang jika tag MuPDF,
+1. **Build uji:** setiap push yang menyentuh aplikasi membangun installer versi `<Version>-ci.<run>` dan menyimpannya
+   sebagai **draft** `v<Version>-ci.<run>` di halaman Releases, yang hanya terlihat oleh akun dengan akses tulis ke repo. Untuk
+   `main` dan run manual, isinya 6 RID; untuk branch lain hanya x64 Windows, Linux, dan macOS. Artifact workflow dihapus setelah
+   draft lengkap, karena artifact repo publik bisa diunduh setiap akun GitHub (selama build berjalan artifact itu masih ada).
+   Hanya 10 build `-ci.` terbaru yang disimpan; yang lebih lama dihapus otomatis. Engine native di-cache per RID dan hanya dibangun ulang jika tag MuPDF,
    lapisan C, atau script build berubah. Test UI dijalankan dengan engine asli sebelum dipaketkan.
 2. **Rilis resmi:** naikkan `<Version>` di `Directory.Build.props`, merge ke `main`, lalu buat tag `v<versi>`
    (misalnya `v0.29.0`). Workflow menandatangani installer Windows (jika SignPath aktif) dan langsung menerbitkan rilisnya.
@@ -28,7 +29,8 @@ Setiap build **langsung dipublikasikan** sebagai GitHub Release agar aplikasi ya
    draft lagi di halaman Releases.
 3. Aplikasi hanya memeriksa pembaruan saat pengguna menekan "Periksa pembaruan" (offline secara default):
    - instalasi rilis resmi hanya menerima rilis resmi (bukan pre-release);
-   - instalasi build uji (`-ci.`, `-beta.`) juga menerima pre-release, jadi selalu mendapat build terbaru.
+   - instalasi build uji (`-ci.`, `-beta.`) juga menerima pre-release, tetapi tidak menemukan draft: build uji berikutnya
+     dipasang manual dari draft.
 4. Versi yang dilihat orang (`ProductVersion.Display`, keputusan pemilik 2026-12-08) hanya nomor rilisnya: "SalPDF 0.29"
    untuk `0.29.0` maupun build uji `0.29.0-ci.28`. Ini berlaku di judul jendela, jendela Tentang, pesan update, wizard
    instalasi, Settings › Apps, dan nama Release di GitHub. Jika versi yang tersedia terbaca sama dengan versi terpasang,

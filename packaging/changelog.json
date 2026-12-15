@@ -78,6 +78,10 @@
             {
               "en": "Edit text: drag over text to mark exactly what to change, from one letter to several lines; only that text opens in the editor. The rest of the line moves along when the new text is longer or shorter. On scans, drag a rectangle around the text. A click still takes the whole line.",
               "id": "Edit teks: blok teks dengan menyeret mouse untuk memilih persis yang ingin diubah, dari satu huruf sampai beberapa baris; hanya teks itu yang terbuka di editor. Sisa barisnya ikut bergeser jika teks baru lebih panjang atau lebih pendek. Pada hasil scan, seret kotak di sekeliling teks. Klik tetap mengambil satu baris."
+            },
+            {
+              "en": "Much smaller download: parts of the libraries SalPDF does not use are left out. No feature was removed.",
+              "id": "Unduhan jauh lebih kecil: bagian library yang tidak dipakai SalPDF tidak lagi disertakan. Tidak ada fitur yang dihapus."
             }
           ]
         }

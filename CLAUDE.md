@@ -189,4 +189,7 @@ dotnet run --project tests/SalPDF.Benchmark -c Release -- generate-corpus       
   standar terdekat, garis, area warna, gambar terpisah; angka yang diragukan OCR tetap gambar; benchmark kategori `scan` format
   `scan-pdf` (benchmark butuh `SALPDF_TESSDATA`). **Edit teks** 0.29.2: blok teks lalu edit hanya teks
   itu (`DocumentViewModel.EditText`, `PageText.Run`), hapus tepat per huruf lewat titik awalnya (shim `salpdf_remove_glyphs`, bukan redaksi),
-  latar editor kontras (`TextEditorViewModel.Backdrop`). Belum: PDF→EPUB.
+  latar editor kontras (`TextEditorViewModel.Backdrop`). **Ukuran installer**: `PublishTrimmed` (partial) + ReadyToRun terpilih di
+  `SalPDF.Desktop.csproj`; jangan pakai JSON refleksi, `dynamic`, `[ComImport]` (metodenya dipangkas diam-diam; pakai `[GeneratedComInterface]`),
+  atau binding refleksi. Tes versi trimming: `packaging/test-trimmed.sh`, cek aplikasi jadi: `packaging/smoke.sh`. Build uji CI
+  hanya draft (tidak publik); hanya tag yang terbit. Belum: PDF→EPUB.

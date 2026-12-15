@@ -5,10 +5,10 @@
 #   win-x64/arm64: Installer.exe (setup wizard) + Setup.exe   linux-x64/arm64: AppImage   osx-x64/arm64: .dmg + .pkg   (+ portable zips, update packages)
 # Every push that touches the app builds them as workflow artifacts (version <Version>-ci.<run>): all 6 RIDs on main,
 # a tag or a manual run; on other branches the x64 installers of Windows, Linux and macOS (no portable zip), for quick testing.
-# Every build is then published as a GitHub Release, so installed copies find it with "Check for updates" (owner's
-# decision 2026-12-08): a tag v<semver> as a release (a pre-release when the version has a '-'), any other build as the
-# pre-release v<Version>-ci.<run>. Installed test builds (-ci.) follow the pre-releases, releases only the releases.
-# The 10 newest -ci. pre-releases are kept; older ones are deleted with their tags.
+# Only a tag is published as a GitHub Release (a pre-release when the version has a '-'), so installed copies find it with
+# "Check for updates". Any other build stays the draft v<Version>-ci.<run>, which only people with write access to the
+# repository can see and download (owner's decision 2026-12-15); its artifacts are deleted once the draft has the files.
+# The 10 newest -ci. builds are kept; older ones are deleted.
 # Windows signing (SignPath Foundation, docs/SIGNING.md) runs only on tags and once the owner set the SIGNPATH_* variables;
 # until then the installers are unsigned. macOS signing (Apple Developer ID) comes later (Q7).
 name: release
@@ -23,6 +23,7 @@ on:
       - "native/**"
       - "packaging/**"
       - "tests/SalPDF.UI.Tests/**"   # run by the package job
+      - "tests/SalPDF.Conversion.Tests/**"
       - "Directory.*.props"
       - "global.json"
       - "dotnet-tools.json"
@@ -121,15 +122,18 @@ jobs:
         run: |
           bash packaging/fetch-tessdata.sh "$RUNNER_TEMP/tessdata"
           echo "SALPDF_TESSDATA=$RUNNER_TEMP/tessdata" >> "$GITHUB_ENV"
+      # On the libraries as trimmed for the package.
       - name: Test with the native engine
         env:
           SALPDF_REQUIRE_MUPDF: "1"
         run: |
-          bash native/ci-run-logged.sh "UI tests ${{ matrix.rid }}" dotnet test tests/SalPDF.UI.Tests -c Release -p:SalPdfMuPdfDir="$GITHUB_WORKSPACE/native/build/${{ matrix.rid }}"
+          bash native/ci-run-logged.sh "UI and conversion tests, trimmed, ${{ matrix.rid }}" bash packaging/test-trimmed.sh "${{ matrix.rid }}"
       - name: Package
         env:
           SALPDF_NO_PORTABLE: ${{ needs.version.outputs.portable == 'false' && '1' || '0' }}
         run: bash native/ci-run-logged.sh "package ${{ matrix.rid }}" bash packaging/pack.sh "${{ matrix.rid }}" "${{ needs.version.outputs.version }}"
+      - name: Start the packaged application
+        run: bash native/ci-run-logged.sh "start ${{ matrix.rid }}" bash packaging/smoke.sh "${{ matrix.rid }}"
       # A real installation for all users (the wizard's "For all users of this computer"), as the copy started as
       # administrator runs it: Program Files, registration for the computer, one entry in Settings › Apps; then removed
       # once with "SalPDF uninstall" (Settings › Apps) and once by the wizard. Hosted runners run as administrator.
@@ -191,6 +195,16 @@ jobs:
           Invoke-Wizard remove
           Assert-Removed
           Show-Logs
+      - name: Open the wizard's window
+        if: startsWith(matrix.rid, 'win-')
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath (Resolve-Path "artifacts/releases/${{ matrix.rid }}/SalPDF-${{ matrix.rid }}-Installer.exe").Path -PassThru
+          for ($i = 0; $i -lt 60 -and -not $p.HasExited -and $p.MainWindowHandle -eq 0; $i++) { Start-Sleep 1; $p.Refresh() }
+          Start-Sleep 3; $p.Refresh()
+          if ($p.HasExited -or $p.MainWindowHandle -eq 0 -or -not $p.Responding) { throw "the wizard showed no window (exited: $($p.HasExited))" }
+          "wizard window: $($p.MainWindowTitle)"
+          Stop-Process -Id $p.Id
       # Code signing (docs/SIGNING.md): skipped until the SIGNPATH_* variables exist. SignPath Foundation signs only release
       # builds from GitHub-hosted runners and waits for the owner's approval of each request.
       - name: Collect the Windows downloads to sign
@@ -243,6 +257,7 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: write
+      actions: write   # deletes the artifacts of a test build once its draft holds them
     # One at a time: two builds never prune or publish over each other.
     concurrency:
       group: publish-release
@@ -294,6 +309,12 @@ jobs:
               echo "::warning title=no release notes::packaging/changelog.json has no entry for $version"
             fi
           fi
+          # A test build stays a draft: only people with write access to the repository see and download it.
+          if [[ "$version" == *-* ]]; then
+            gh release edit "$tag" --title "SalPDF $version (test build)" --repo "$GITHUB_REPOSITORY"
+            echo "::notice title=draft::$version is a draft on $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases"
+            exit 0
+          fi
           gh release edit "$tag" --draft=false --title "SalPDF $shown" "${notes[@]}" --repo "$GITHUB_REPOSITORY"
           echo "::notice title=published::$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$tag"
       - name: Keep the 10 newest test builds
@@ -301,9 +322,14 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # Anybody signed in to GitHub can download the artifacts of a public repository; the draft has the same files.
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --paginate --jq '.artifacts[].id' |
+          while read -r id; do gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$id"; done
           gh release list --repo "$GITHUB_REPOSITORY" --limit 500 --json tagName,isPrerelease,createdAt \
             --jq '[.[] | select(.isPrerelease and (.tagName | test("-ci\\.[0-9]+$")))] | sort_by(.createdAt) | reverse | .[10:] | .[].tagName' |
           while read -r old; do
             echo "delete $old"
-            gh release delete "$old" --cleanup-tag --yes --repo "$GITHUB_REPOSITORY"
+            gh release delete "$old" --yes --repo "$GITHUB_REPOSITORY"
+            # Only builds that were published have a tag.
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$old" >/dev/null 2>&1 || true
           done
