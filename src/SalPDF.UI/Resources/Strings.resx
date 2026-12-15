@@ -239,10 +239,10 @@
   <data name="OfficeConverterMissing" xml:space="preserve"><value>No installed application can convert {0} files. Install Microsoft Office or LibreOffice.</value></data>
   <data name="CreatePdfMixed" xml:space="preserve"><value>Choose either one Office document or one or more images.</value></data>
   <data name="EditText" xml:space="preserve"><value>Edit text</value></data>
-  <data name="EditTextTip" xml:space="preserve"><value>Click text on a page to change it; scanned pages are read with OCR</value></data>
-  <data name="EditHint" xml:space="preserve"><value>Click the text you want to change.</value></data>
+  <data name="EditTextTip" xml:space="preserve"><value>Drag over text to mark what to change, or click a line; scanned pages are read with OCR</value></data>
+  <data name="EditHint" xml:space="preserve"><value>Drag over the text you want to change, or click a line. Only that text is edited.</value></data>
   <data name="EditRotatedPage" xml:space="preserve"><value>Turn the page back to its original orientation to edit its text.</value></data>
-  <data name="EditNoText" xml:space="preserve"><value>There is no text to edit here. Click on a line of text.</value></data>
+  <data name="EditNoText" xml:space="preserve"><value>There is no text to edit here. Drag over text, or click a line of text.</value></data>
   <data name="EditReadingScan" xml:space="preserve"><value>Reading the scan with OCR…</value></data>
   <data name="EditOcrUnavailable" xml:space="preserve"><value>The OCR language files are missing, so scanned text cannot be edited. Reinstall SalPDF.</value></data>
   <data name="EditReviewOcr" xml:space="preserve"><value>Check the recognised text, then type the replacement.</value></data>

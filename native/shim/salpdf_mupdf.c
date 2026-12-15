@@ -18,6 +18,7 @@
 //   block  : 1, x0, y0, x1, y1                                            -- text block
 //   line   : 2, x0, y0, x1, y1
 //   char   : 3, codepoint, x0, y0, x1, y1, size, argb, fontIndex, flags, baselineY
+//   origin : 7, originX  -- after a char whose pen position is not at x0 (slanted or turned text)
 //   image  : 5, x0, y0, x1, y1, pixelWidth, pixelHeight                  -- with FZ_STEXT_PRESERVE_IMAGES
 //   vector : 6, x0, y0, x1, y1, flags, argb                              -- with FZ_STEXT_COLLECT_VECTORS
 // salpdf_ocr returns the same stream for the text Tesseract recognised in the rendered page.
@@ -642,6 +643,12 @@ static void put_blocks(fz_context *ctx, fz_buffer *buf, fz_stext_block *block, f
 					{
 						float baseline = ch->origin.y * k;
 						fz_append_data(ctx, buf, &baseline, sizeof baseline);
+						if (fabsf(ch->origin.x - r.x0) > ch->size * 0.01f)
+						{
+							float x = ch->origin.x * k;
+							fz_append_int32_le(ctx, buf, 7);
+							fz_append_data(ctx, buf, &x, sizeof x);
+						}
 					}
 				}
 			}
@@ -2032,6 +2039,64 @@ SAL_API int salpdf_redact_mode(sal_doc *d, int page_number, float x0, float y0, 
 SAL_API int salpdf_redact(sal_doc *d, int page_number, float x0, float y0, float x1, float y1)
 {
 	return salpdf_redact_mode(d, page_number, x0, y0, x1, y1, 0);
+}
+
+struct glyph_filter
+{
+	const float *boxes;
+	int count;
+	fz_matrix to_page;
+};
+
+/* Removes a glyph when its pen position (origin) lies in one of the boxes. A redaction compares boxes as high as the
+   font's ascender and descender instead, which in some fonts (Cambria) reach over the lines above and below. */
+static int filter_glyph(fz_context *ctx, void *opaque, int *ucs, int ucs_len, fz_matrix trm, fz_matrix ctm, fz_rect bbox, int tr, float ca, float CA)
+{
+	struct glyph_filter *f = opaque;
+	fz_matrix m = fz_concat(fz_concat(trm, ctm), f->to_page);
+	int i;
+	for (i = 0; i < f->count; i++)
+	{
+		const float *b = f->boxes + i * 4;
+		if (m.e >= b[0] && m.f >= b[1] && m.e <= b[2] && m.f <= b[3]) return 1;
+	}
+	return 0;
+}
+
+/* Removes the glyphs whose origin lies in one of `count` boxes (x0, y0, x1, y1 each; points, page as displayed) and
+   nothing else: other text, images, line art, links and annotations stay. */
+SAL_API int salpdf_remove_glyphs(sal_doc *d, int page_number, const float *boxes, int count)
+{
+	fz_context *ctx = d->ctx;
+	pdf_page *page = NULL;
+	int result = SAL_OK;
+	if (!sal_require_pdf(d)) return SAL_NOT_PDF;
+	fz_var(page);
+	fz_try(ctx)
+	{
+		struct glyph_filter state = { boxes, count, fz_identity };
+		pdf_sanitize_filter_options sanitize = { 0 };
+		pdf_filter_options options = { 0 };
+		pdf_filter_factory list[2] = { { 0 }, { 0 } };
+		fz_rect mediabox;
+		page = pdf_load_page(ctx, d->pdf, page_number);
+		pdf_page_transform(ctx, page, &mediabox, &state.to_page);
+		sanitize.opaque = &state;
+		sanitize.text_filter = filter_glyph;
+		list[0].filter = pdf_new_sanitize_filter;
+		list[0].options = &sanitize;
+		options.instance_forms = 1;
+		options.ascii = 1;
+		options.opaque = &state;
+		options.filters = list;
+		pdf_filter_page_contents(ctx, d->pdf, page, &options);
+		d->pdf->redacted = 1;
+	}
+	fz_always(ctx)
+		fz_drop_page(ctx, (fz_page *)page);
+	fz_catch(ctx)
+		result = sal_fail(d);
+	return result;
 }
 
 /* ------------------------------------------------------------------------------------------------------------------ */

@@ -11,6 +11,8 @@ using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using SalPDF.Engine;
+using SalPDF.UI.Resources;
 using SalPDF.UI.ViewModels;
 using Xunit;
 using static SalPDF.UI.Tests.TestSupport;
@@ -87,6 +89,108 @@ public sealed class PointerAndScalingTests
         Assert.Null(document.Editor);
         Assert.Equal("Halo", Assert.Single(document.Session.Pages[0].TextEdits).Text);
         await viewModel.DisposeAsync();
+    }
+
+    /// <summary>Dragging over text with the edit tool opens the editor on exactly that text, in either direction.</summary>
+    [AvaloniaTheory]
+    [InlineData(109, 127, 0)]
+    [InlineData(127, 109, 0)]
+    [InlineData(109, 127, 400)] // let go before the text of the page is read
+    public async Task EditTool_DragMarksOnlyTheTextToEdit(double from, double to, int delay)
+    {
+        using var temp = new TempFolder();
+        var (window, viewModel) = Show(() => new FakeEngine(1) { TextDelay = TimeSpan.FromMilliseconds(delay) });
+        await viewModel.OpenPathAsync(temp.File("a.pdf"));
+        var document = viewModel.SelectedDocument!;
+        await WaitUntilAsync(() => document.Pages[0].Image is not null, "the page");
+        document.IsEditTool = true;
+        Dispatcher.UIThread.RunJobs();
+
+        // "Page 1 hello": 6 points per character from x = 72, so "hello" is 114–144.
+        window.MouseDown(PagePoint(window, document, from + 6, 105), MouseButton.Left);
+        window.MouseMove(PagePoint(window, document, (from + to) / 2 + 6, 105), RawInputModifiers.LeftMouseButton);
+        window.MouseMove(PagePoint(window, document, to + 6, 105), RawInputModifiers.LeftMouseButton);
+        if (delay == 0)
+        {
+            await WaitUntilAsync(() => document.Pages[0].SelectionRects.Count == 1, "the marked text to be shown");
+            Capture(window, $"edit-block-drag-{from:0}");
+        }
+        window.MouseUp(PagePoint(window, document, to + 6, 105), MouseButton.Left);
+        await WaitUntilAsync(() => document.Editor is not null, "the editor");
+        Assert.Equal("hell", document.Editor!.Text);
+        Assert.Empty(document.Pages[0].SelectionRects);
+        Dispatcher.UIThread.RunJobs();
+        Capture(window, "edit-block-editor");
+
+        window.KeyTextInput("HELL");
+        Dispatcher.UIThread.RunJobs();
+        document.Editor!.FinishCommand.Execute(null);
+        var edit = Assert.Single(document.Session.Pages[0].TextEdits);
+        Assert.Equal(("hell", "HELL"), (edit.OriginalText, edit.Text));
+        Assert.Equal(114, edit.Area.X, 0.01);
+        Assert.Equal(24, edit.Area.Width, 0.01);
+        await viewModel.DisposeAsync();
+    }
+
+    [AvaloniaFact]
+    public async Task EditTool_DragOverNothing_SaysSo()
+    {
+        using var temp = new TempFolder();
+        var (window, viewModel) = Show(() => new FakeEngine(1));
+        await viewModel.OpenPathAsync(temp.File("a.pdf"));
+        var document = viewModel.SelectedDocument!;
+        await WaitUntilAsync(() => document.Pages[0].Image is not null, "the page");
+        document.IsEditTool = true;
+        Dispatcher.UIThread.RunJobs();
+        window.MouseDown(PagePoint(window, document, 300, 200), MouseButton.Left);
+        window.MouseMove(PagePoint(window, document, 380, 220), RawInputModifiers.LeftMouseButton);
+        window.MouseUp(PagePoint(window, document, 380, 220), MouseButton.Left);
+        await WaitUntilAsync(() => document.Status == Strings.EditNoText, "the message");
+        Assert.Null(document.Editor);
+        await viewModel.DisposeAsync();
+    }
+
+    /// <summary>Black text stays readable while it is edited when the app is dark (reported: black on black).</summary>
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task EditTool_TheEditorKeepsThePagesBackground(bool dark)
+    {
+        using var temp = new TempFolder();
+        var (window, viewModel) = Show(() => new FakeEngine(1));
+        window.RequestedThemeVariant = dark ? Avalonia.Styling.ThemeVariant.Dark : Avalonia.Styling.ThemeVariant.Light;
+        await viewModel.OpenPathAsync(temp.File("a.pdf"));
+        var document = viewModel.SelectedDocument!;
+        await WaitUntilAsync(() => document.Pages[0].Image is not null, "the page");
+        document.IsEditTool = true;
+        Dispatcher.UIThread.RunJobs();
+        Click(window, PagePoint(window, document, 80, 105));
+        await WaitUntilAsync(() => document.Editor is not null, "the editor");
+        Dispatcher.UIThread.RunJobs();
+        var box = window.GetVisualDescendants().OfType<TextBox>().First(b => b.Name == "EditorBox");
+        Assert.True(box.IsFocused);
+        box.SelectionStart = box.SelectionEnd = 0; // no selection highlight in the picture
+        Dispatcher.UIThread.RunJobs();
+        Capture(window, dark ? "edit-dark" : "edit-light");
+        var border = box.GetVisualDescendants().OfType<Border>().First(b => b.Name == "PART_BorderElement");
+        Assert.Equal(Avalonia.Media.Colors.White, Assert.IsAssignableFrom<Avalonia.Media.ISolidColorBrush>(border.Background).Color);
+        window.MouseMove(Center(window, box));
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(Avalonia.Media.Colors.White, Assert.IsAssignableFrom<Avalonia.Media.ISolidColorBrush>(border.Background).Color);
+        Assert.Equal(Avalonia.Media.Colors.Black, Assert.IsAssignableFrom<Avalonia.Media.ISolidColorBrush>(box.Foreground).Color);
+        await viewModel.DisposeAsync();
+    }
+
+    [Theory]
+    [InlineData(0xffffff, 0x000000, 0xffffff)] // readable: the page's own colour
+    [InlineData(0x1f4e79, 0xffffff, 0x1f4e79)] // white on a blue heading
+    [InlineData(0x000000, 0x000000, 0xffffff)] // black on black
+    [InlineData(0xffffff, 0xffffff, 0x2d2d30)] // white on white
+    [InlineData(0xffffff, 0xffff99, 0x2d2d30)] // pale yellow on white
+    public void Backdrop_IsAlwaysReadable(int paper, int text, int expected)
+    {
+        static PdfColor C(int rgb) => new((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb);
+        Assert.Equal(C(expected), TextEditorViewModel.Backdrop(C(paper), C(text)));
     }
 
     /// <summary>A drag that ends before the page's text is read (a slow machine) still selects what it went over.</summary>

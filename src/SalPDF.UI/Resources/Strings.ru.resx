@@ -239,10 +239,10 @@
   <data name="OfficeConverterMissing" xml:space="preserve"><value>Нет установленного приложения, которое может преобразовать файлы {0}. Установите Microsoft Office или LibreOffice.</value></data>
   <data name="CreatePdfMixed" xml:space="preserve"><value>Выберите либо один документ Office, либо одно или несколько изображений.</value></data>
   <data name="EditText" xml:space="preserve"><value>Изменить текст</value></data>
-  <data name="EditTextTip" xml:space="preserve"><value>Щёлкните текст на странице, чтобы изменить его; отсканированные страницы читаются с помощью OCR</value></data>
-  <data name="EditHint" xml:space="preserve"><value>Щёлкните текст, который хотите изменить.</value></data>
+  <data name="EditTextTip" xml:space="preserve"><value>Выделите мышью текст, который нужно изменить, или щёлкните строку; отсканированные страницы читаются с помощью OCR</value></data>
+  <data name="EditHint" xml:space="preserve"><value>Выделите мышью текст, который хотите изменить, или щёлкните строку. Изменится только этот текст.</value></data>
   <data name="EditRotatedPage" xml:space="preserve"><value>Верните странице исходную ориентацию, чтобы изменить её текст.</value></data>
-  <data name="EditNoText" xml:space="preserve"><value>Здесь нет текста для изменения. Щёлкните строку текста.</value></data>
+  <data name="EditNoText" xml:space="preserve"><value>Здесь нет текста для изменения. Выделите текст мышью или щёлкните строку.</value></data>
   <data name="EditReadingScan" xml:space="preserve"><value>Чтение скана с помощью OCR…</value></data>
   <data name="EditOcrUnavailable" xml:space="preserve"><value>Отсутствуют языковые файлы OCR, поэтому отсканированный текст изменить нельзя. Переустановите SalPDF.</value></data>
   <data name="EditReviewOcr" xml:space="preserve"><value>Проверьте распознанный текст, затем введите замену.</value></data>

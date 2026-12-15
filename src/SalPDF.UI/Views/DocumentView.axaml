@@ -19,6 +19,22 @@
       <Setter Property="Padding" Value="7,5" />
       <Setter Property="MinHeight" Value="0" />
     </Style>
+    <!-- Text typed on the page keeps the page's colours: the theme would paint a focused box black in dark mode, and
+         black text on it could not be seen. -->
+    <Style Selector="TextBox.onpage /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="{Binding $parent[TextBox].Background}" />
+    </Style>
+    <Style Selector="TextBox.onpage:pointerover /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="{Binding $parent[TextBox].Background}" />
+    </Style>
+    <Style Selector="TextBox.onpage:focus /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="{Binding $parent[TextBox].Background}" />
+    </Style>
+    <Style Selector="TextBox.onpage">
+      <Setter Property="CaretBrush" Value="{Binding $self.Foreground}" />
+      <Setter Property="SelectionBrush" Value="#1e6fd9" />
+      <Setter Property="SelectionForegroundBrush" Value="White" />
+    </Style>
     <!-- Objects tool: the format bar's controls, small and the same height. -->
     <Style Selector="Border#ObjectToolbar Button, Border#ObjectToolbar ToggleButton">
       <Setter Property="Padding" Value="7,4" />
@@ -387,7 +403,7 @@
                   <ContentControl.ContentTemplate>
                     <DataTemplate x:DataType="vm:TextEditorViewModel">
                       <Canvas Name="EditorLayer">
-                        <TextBox Name="EditorBox" Text="{Binding Text}" AcceptsReturn="True" TextWrapping="NoWrap"
+                        <TextBox Name="EditorBox" Classes="onpage" LineHeight="{Binding LineHeightDip}" Text="{Binding Text}" AcceptsReturn="True" TextWrapping="NoWrap"
                                  Canvas.Left="{Binding Left}" Canvas.Top="{Binding Top}" Width="{Binding EditorWidth}" MinHeight="{Binding EditorHeight}"
                                  FontSize="{Binding FontSizeDip}" FontFamily="{Binding FontFamily}" FontWeight="{Binding FontWeight}"
                                  FontStyle="{Binding FontStyle}" TextAlignment="{Binding TextAlignment}" Foreground="{Binding Foreground}"
@@ -421,7 +437,7 @@
                   <ContentControl.ContentTemplate>
                     <DataTemplate x:DataType="vm:ObjectSelectionViewModel">
                       <Canvas Name="ObjectLayer">
-                        <TextBox Name="ObjectEditorBox" IsVisible="{Binding IsEditing}" Text="{Binding EditText}" AcceptsReturn="True"
+                        <TextBox Name="ObjectEditorBox" Classes="onpage" IsVisible="{Binding IsEditing}" Text="{Binding EditText}" AcceptsReturn="True"
                                  TextWrapping="Wrap" Canvas.Left="{Binding Left}" Canvas.Top="{Binding Top}" Width="{Binding Width}"
                                  MinHeight="{Binding Height}" MinWidth="0" FontSize="{Binding EditorFontSize}" FontFamily="{Binding EditorFontFamily}"
                                  FontWeight="{Binding EditorFontWeight}" FontStyle="{Binding EditorFontStyle}" TextAlignment="{Binding EditorAlignment}"

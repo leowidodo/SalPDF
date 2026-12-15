@@ -223,7 +223,15 @@ public sealed partial class ObjectSelectionViewModel : ObservableObject
 
     public IBrush EditorForeground => new SolidColorBrush(Color.FromRgb(Item.TextColor.R, Item.TextColor.G, Item.TextColor.B));
 
-    public IBrush EditorBackground => Item.Fill is { } f ? new SolidColorBrush(Color.FromRgb(f.R, f.G, f.B)) : Brushes.White;
+    /// <summary>The box's fill, or a colour its text can be read on.</summary>
+    public IBrush EditorBackground
+    {
+        get
+        {
+            var b = TextEditorViewModel.Backdrop(Item.Fill ?? new PdfColor(255, 255, 255), Item.TextColor);
+            return new SolidColorBrush(Color.FromRgb(b.R, b.G, b.B));
+        }
+    }
 
     [RelayCommand]
     private void EditTextBox() => _owner.BeginObjectText();

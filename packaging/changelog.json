@@ -61,6 +61,23 @@
             {
               "en": "An e-book stays at the same place when its text size changes, whatever the window size.",
               "id": "E-book tetap di posisi yang sama saat ukuran teks diubah, berapa pun ukuran jendelanya."
+            },
+            {
+              "en": "Edit text no longer removes text that was not chosen. In fonts with very tall letter boxes (such as Cambria) the lines above and below could disappear; now exactly the chosen characters are replaced, and links and notes nearby stay.",
+              "id": "Edit teks tidak lagi menghapus teks yang tidak dipilih. Pada font dengan kotak huruf yang sangat tinggi (misalnya Cambria), baris di atas dan di bawahnya bisa ikut hilang; sekarang hanya huruf yang dipilih yang diganti, dan link serta catatan di sekitarnya tetap ada."
+            },
+            {
+              "en": "The text being edited is always readable: the editor takes the colour of the page, also in dark mode, and switches to a contrasting background when the text has nearly the same colour.",
+              "id": "Teks yang sedang diedit selalu terbaca: latar editor mengikuti warna halaman, juga di mode gelap, dan berganti ke latar yang kontras jika warnanya hampir sama dengan teks."
+            }
+          ]
+        },
+        {
+          "type": "improved",
+          "items": [
+            {
+              "en": "Edit text: drag over text to mark exactly what to change, from one letter to several lines; only that text opens in the editor. The rest of the line moves along when the new text is longer or shorter. On scans, drag a rectangle around the text. A click still takes the whole line.",
+              "id": "Edit teks: blok teks dengan menyeret mouse untuk memilih persis yang ingin diubah, dari satu huruf sampai beberapa baris; hanya teks itu yang terbuka di editor. Sisa barisnya ikut bergeser jika teks baru lebih panjang atau lebih pendek. Pada hasil scan, seret kotak di sekeliling teks. Klik tetap mengambil satu baris."
             }
           ]
         }

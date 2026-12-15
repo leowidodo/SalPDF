@@ -15,10 +15,18 @@ public enum TextAlignment
     Justify,
 }
 
+/// <summary>One line of the text an edit replaces: its box and baseline.</summary>
+public readonly record struct EditedLine(PdfRect Area, double Baseline);
+
+/// <summary>A word after the edited text on the same line. It moves when the new text is wider or narrower.</summary>
+/// <param name="Glyphs">Where its characters are drawn from (<see cref="TextEdit.Glyphs"/>).</param>
+public sealed record FollowingText(string Text, double X, double Baseline, double FontSize, string FontName, StandardFont Font,
+    TextStyle Style, PdfColor Color, IReadOnlyList<PdfRect> Glyphs);
+
 /// <summary>
 /// Replaces a piece of text on a page. Positions are in points of the source page as the engine shows it (its own
 /// <c>/Rotate</c> applied, the rotation added in the edit not).
-/// <para>Native text: the original glyphs under <see cref="Area"/> are removed from the content (true removal, not a
+/// <para>Native text: the original glyphs (<see cref="Glyphs"/>) are removed from the content (true removal, not a
 /// cover) and the new text is set in a standard font. Scanned text (<see cref="IsScan"/>): the area is painted with
 /// <see cref="Background"/>, the new text is drawn on it, and the page is flattened to a new image when saved, so the
 /// old wording is gone from the pixels too (SalPDF 0.28 behaviour).</para>
@@ -27,6 +35,18 @@ public sealed record TextEdit
 {
     /// <summary>The original text's box: what is removed (native) or painted over (scan).</summary>
     public required PdfRect Area { get; init; }
+
+    /// <summary>
+    /// Small boxes around the pen position of every character replaced: exactly those are removed, so text around them
+    /// stays whatever the size of its font's box. Null when the positions are unknown: the middle of each line then.
+    /// </summary>
+    public IReadOnlyList<PdfRect>? Glyphs { get; init; }
+
+    /// <summary>The lines replaced, in reading order: each line of the new text starts where the old one did.</summary>
+    public IReadOnlyList<EditedLine> Lines { get; init; } = [];
+
+    /// <summary>The rest of the last line, which makes room for the new text.</summary>
+    public IReadOnlyList<FollowingText> Following { get; init; } = [];
 
     public required string OriginalText { get; init; }
 
@@ -89,15 +109,35 @@ public static class TextEditor
             if (lines[i].Length == 0) continue;
             var width = edit.Alignment == TextAlignment.Left ? 0
                 : OriginalWidth(fonts, edit, lines[i]) ?? measure.MeasureText(lines[i], edit.FontSize, edit.Font, edit.Style);
+            var left = i < edit.Lines.Count ? edit.Lines[i].Area.X : edit.Area.X;
             var x = edit.Alignment switch
             {
                 TextAlignment.Center => edit.Area.X + (edit.Area.Width - width) / 2,
                 TextAlignment.Right => edit.Area.Right - width,
-                _ => edit.Area.X,
+                _ => left,
             };
-            result.Add(new PlacedLine(lines[i], x + edit.OffsetX, edit.Baseline + i * edit.FontSize * TextEdit.LineSpacing + edit.OffsetY));
+            result.Add(new PlacedLine(lines[i], x + edit.OffsetX, BaselineOf(edit, i) + edit.OffsetY));
         }
         return result;
+    }
+
+    /// <summary>The baselines of the original lines, unless the new size needs more room; further lines follow at the same distance.</summary>
+    private static double BaselineOf(TextEdit edit, int line)
+    {
+        var apart = edit.FontSize * TextEdit.LineSpacing;
+        var lines = edit.Lines;
+        if (lines.Count < 2) return edit.Baseline + line * apart;
+        var pitch = LinePitch(edit);
+        if (pitch is { } p && edit.FontSize > p * 1.05) return edit.Baseline + line * apart;
+        return line < lines.Count ? lines[line].Baseline : lines[^1].Baseline + (line - lines.Count + 1) * (pitch ?? apart);
+    }
+
+    /// <summary>Distance between the baselines of the original lines, or null for one line.</summary>
+    public static double? LinePitch(TextEdit edit)
+    {
+        ArgumentNullException.ThrowIfNull(edit);
+        var steps = edit.Lines.Zip(edit.Lines.Skip(1), (a, b) => b.Baseline - a.Baseline).Where(d => d > 1).Order().ToList();
+        return steps.Count == 0 ? null : steps[steps.Count / 2];
     }
 
     private static double? OriginalWidth(IPageFonts? fonts, TextEdit edit, string text) =>
@@ -127,25 +167,61 @@ public static class TextEditor
         ArgumentNullException.ThrowIfNull(edits);
         if (edits.Count == 0) return;
         // The original fonts are read before their text is removed: afterwards the page may no longer use them.
-        using var fonts = edits.Any(e => e.OriginalFont is not null && !e.IsScan) ? document.OpenPageFonts(pageIndex) : null;
-        foreach (var edit in edits)
-        {
-            if (edit.IsScan) document.FillRectangle(pageIndex, edit.Area, edit.Background);
-            else document.RemoveText(pageIndex, RemovalBand(edit.Area));
-        }
-        foreach (var edit in edits)
-        {
-            // One font for the whole edit: the original when it has every character of every line.
-            var original = fonts is not null && edit.OriginalFont is { } name && !edit.IsScan &&
-                fonts.Measure(name, edit.Text.Replace("\r", "", StringComparison.Ordinal).Replace("\n", "", StringComparison.Ordinal), edit.FontSize) is not null;
-            foreach (var line in Layout(document, edit, original ? fonts : null))
-            {
-                if (original && fonts!.TryAddText(pageIndex, edit.OriginalFont!, line.Text, line.X, line.Y, edit.FontSize, edit.Color)) continue;
-                document.AddText(pageIndex, line.Text, line.X, line.Y, edit.FontSize, edit.Color, 1, 0, edit.Font, edit.Style);
-            }
-        }
+        using var fonts = edits.Any(e => !e.IsScan && (e.OriginalFont is not null || e.Following.Count > 0)) ? document.OpenPageFonts(pageIndex) : null;
+        // One after the other: a later edit was made on the page as the earlier ones left it.
+        foreach (var edit in edits) Apply(document, pageIndex, edit, fonts);
         if (flatten && edits.Any(e => e.IsScan)) document.FlattenPage(pageIndex, ScanDpi(document.GetPageSize(pageIndex)));
     }
+
+    private static void Apply(IPdfDocument document, int pageIndex, TextEdit edit, IPageFonts? fonts)
+    {
+        // One font for the whole edit: the original when it has every character of every line.
+        var original = fonts is not null && edit.OriginalFont is { } name && !edit.IsScan &&
+            fonts.Measure(name, edit.Text.Replace("\r", "", StringComparison.Ordinal).Replace("\n", "", StringComparison.Ordinal), edit.FontSize) is not null;
+        var lines = Layout(document, edit, original ? fonts : null);
+        var shift = edit.IsScan ? 0 : Shift(document, edit, original ? fonts : null, fonts);
+
+        IEnumerable<PdfRect> areas = edit.Lines.Count > 0 ? edit.Lines.Select(l => l.Area) : [edit.Area];
+        if (edit.IsScan)
+            foreach (var area in areas) document.FillRectangle(pageIndex, area, edit.Background);
+        else if (edit.Glyphs is { } glyphs)
+            document.RemoveGlyphs(pageIndex, shift == 0 ? glyphs : [.. glyphs, .. edit.Following.SelectMany(f => f.Glyphs)]);
+        else
+            foreach (var area in areas) document.RemoveText(pageIndex, RemovalBand(area));
+
+        foreach (var line in lines)
+        {
+            if (original && fonts!.TryAddText(pageIndex, edit.OriginalFont!, line.Text, line.X, line.Y, edit.FontSize, edit.Color)) continue;
+            document.AddText(pageIndex, line.Text, line.X, line.Y, edit.FontSize, edit.Color, 1, 0, edit.Font, edit.Style);
+        }
+        if (shift == 0) return;
+        foreach (var word in edit.Following)
+        {
+            if (fonts is not null && fonts.TryAddText(pageIndex, word.FontName, word.Text, word.X + shift, word.Baseline, word.FontSize, word.Color)) continue;
+            document.AddText(pageIndex, word.Text, word.X + shift, word.Baseline, word.FontSize, word.Color, 1, 0, word.Font, word.Style);
+        }
+    }
+
+    /// <summary>
+    /// How far the rest of the line moves to make room for the new text (negative: closes the gap). 0 when it stays: the
+    /// text was aligned or moved by hand, has another number of lines, or the rest cannot be set again looking the same.
+    /// </summary>
+    private static double Shift(IPdfDocument document, TextEdit edit, IPageFonts? measured, IPageFonts? fonts)
+    {
+        if (edit.Following.Count == 0 || edit.Glyphs is null || edit.Lines.Count == 0 || edit.Alignment != TextAlignment.Left ||
+            edit.OffsetX != 0 || edit.OffsetY != 0) return 0;
+        var lines = edit.Text.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n');
+        if (lines.Length != edit.Lines.Count) return 0;
+        var width = lines[^1].Length == 0 ? 0
+            : OriginalWidth(measured, edit, lines[^1]) ?? document.MeasureText(lines[^1], edit.FontSize, edit.Font, edit.Style);
+        var shift = width - edit.Lines[^1].Area.Width;
+        if (Math.Abs(shift) < 0.1) return 0;
+        return edit.Following.All(f => IsStandard(f.FontName) || fonts?.Measure(f.FontName, f.Text, f.FontSize) is not null) ? shift : 0;
+    }
+
+    /// <summary>One of the standard faces, which <see cref="IPdfDocument.AddText(int, string, double, double, double, PdfColor, double, double, StandardFont, TextStyle)"/> sets itself.</summary>
+    private static bool IsStandard(string fontName) =>
+        FontNames.RawFamily(fontName) is "Helvetica" or "Times" or "Courier" or "NimbusSans" or "NimbusRoman" or "NimbusMonoPS";
 
     /// <summary>
     /// The engine removes every glyph whose box (shrunk by a tenth) touches the area. The middle band of the text's box

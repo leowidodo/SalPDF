@@ -103,3 +103,5 @@ Contoh (bukan entri):
   `scan-pdf` (`ScanRestructurer`): teks 0,5 · layout 0,15 · tabel 0,15 · font 0,2. Toolchain mencatat entri baru `tessdata`
   (file bahasa Tesseract beserta hash; benchmark sekarang butuh `SALPDF_TESSDATA`), hanya entri itu yang ditambahkan, tanpa
   skor. Dokumen lama identik byte. Dokumen `scan` masuk baseline lewat `ratchet` (lokal: rata-rata komposit 0,905).
+- 2026-12-15 — toolchain `shim` → hash baru (`salpdf_remove_glyphs` untuk edit teks, posisi awal huruf miring/diputar di aliran
+  teks; tidak dipakai konversi). Skor sama, tidak ada dokumen × metrik yang turun.

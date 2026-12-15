@@ -239,10 +239,10 @@
   <data name="OfficeConverterMissing" xml:space="preserve"><value>没有已安装的应用可以转换 {0} 文件。请安装 Microsoft Office 或 LibreOffice。</value></data>
   <data name="CreatePdfMixed" xml:space="preserve"><value>请选择一个 Office 文档，或者一张或多张图像。</value></data>
   <data name="EditText" xml:space="preserve"><value>编辑文本</value></data>
-  <data name="EditTextTip" xml:space="preserve"><value>单击页面上的文本进行修改；扫描页面通过 OCR 识别</value></data>
-  <data name="EditHint" xml:space="preserve"><value>单击要修改的文本。</value></data>
+  <data name="EditTextTip" xml:space="preserve"><value>拖动选择要修改的文本，或单击一行；扫描页面通过 OCR 识别</value></data>
+  <data name="EditHint" xml:space="preserve"><value>拖动选择要修改的文本，或单击一行。只会编辑该文本。</value></data>
   <data name="EditRotatedPage" xml:space="preserve"><value>请将页面转回原始方向后再编辑其文本。</value></data>
-  <data name="EditNoText" xml:space="preserve"><value>此处没有可编辑的文本。请单击一行文本。</value></data>
+  <data name="EditNoText" xml:space="preserve"><value>此处没有可编辑的文本。请拖动选择文本，或单击一行文本。</value></data>
   <data name="EditReadingScan" xml:space="preserve"><value>正在用 OCR 识别扫描件…</value></data>
   <data name="EditOcrUnavailable" xml:space="preserve"><value>缺少 OCR 语言文件，因此无法编辑扫描的文本。请重新安装 SalPDF。</value></data>
   <data name="EditReviewOcr" xml:space="preserve"><value>请检查识别出的文本，然后输入替换内容。</value></data>

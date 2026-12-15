@@ -18,13 +18,16 @@ namespace SalPDF.UI.ViewModels;
 public sealed partial class TextEditorViewModel : ObservableObject
 {
     private readonly DocumentViewModel _owner;
+    private readonly double? _pitch;
 
-    internal TextEditorViewModel(DocumentViewModel owner, PageViewModel page, TextEdit start, int? replace)
+    internal TextEditorViewModel(DocumentViewModel owner, PageViewModel page, TextEdit start, int? replace, PdfColor? paper = null)
     {
         _owner = owner;
         Page = page;
         Start = start;
         Replace = replace;
+        Paper = Backdrop(paper ?? start.Background, start.Color);
+        _pitch = TextEditor.LinePitch(start);
         Text = start.Text;
         FontSize = start.FontSize;
         FontIndex = (int)start.Font;
@@ -82,7 +85,7 @@ public sealed partial class TextEditorViewModel : ObservableObject
     public partial string Text { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(FontSizeDip), nameof(EditorHeight), nameof(EditorWidth), nameof(Top), nameof(ToolbarTop), nameof(FontSizeText))]
+    [NotifyPropertyChangedFor(nameof(FontSizeDip), nameof(EditorHeight), nameof(EditorWidth), nameof(Top), nameof(ToolbarTop), nameof(FontSizeText), nameof(LineHeightDip))]
     public partial double FontSize { get; set; }
 
     /// <summary>Size typed in the editable box (invariant or local decimal), clamped to 4–144 pt like 0.28.</summary>
@@ -132,7 +135,13 @@ public sealed partial class TextEditorViewModel : ObservableObject
 
     public double EditorWidth => Math.Max(Start.Area.Width * K, (Text.Split('\n').Max(l => l.Length) + 2) * FontSize * 0.55 * K) + 6;
 
-    public double EditorHeight => (Text.Split('\n').Length * FontSize * TextEdit.LineSpacing + FontSize * 0.4) * K + 6;
+    public double EditorHeight => (Text.Split('\n').Length * Pitch + FontSize * 0.4) * K + 6;
+
+    /// <summary>Distance between lines (points): that of the original lines when several were marked.</summary>
+    private double Pitch => _pitch is { } p && FontSize <= p * 1.05 ? p : FontSize * TextEdit.LineSpacing;
+
+    /// <summary>Line height of the text box (DIPs); its own for a single line.</summary>
+    public double LineHeightDip => _pitch is null ? double.NaN : Pitch * K;
 
     /// <summary>Height the format bar needs (DIPs), to keep it on the page.</summary>
     internal const double ToolbarHeight = 40;
@@ -172,7 +181,30 @@ public sealed partial class TextEditorViewModel : ObservableObject
 
     public IBrush Foreground => new SolidColorBrush(Color.FromRgb(Start.Color.R, Start.Color.G, Start.Color.B));
 
-    public IBrush Background => new SolidColorBrush(Color.FromRgb(Start.Background.R, Start.Background.G, Start.Background.B));
+    /// <summary>What the text is typed on: the colour of the page there, unless the text could not be read on it.</summary>
+    public PdfColor Paper { get; }
+
+    public IBrush Background => new SolidColorBrush(Color.FromRgb(Paper.R, Paper.G, Paper.B));
+
+    /// <summary>
+    /// <paramref name="paper"/> when <paramref name="text"/> can be read on it, otherwise white or dark grey: text in (nearly)
+    /// the colour of the page, or of a box the editor does not show, must never be invisible while it is edited.
+    /// </summary>
+    internal static PdfColor Backdrop(PdfColor paper, PdfColor text)
+    {
+        if (Contrast(paper, text) >= 2) return paper;
+        var (white, dark) = (new PdfColor(255, 255, 255), new PdfColor(45, 45, 48));
+        return Contrast(white, text) >= Contrast(dark, text) ? white : dark;
+    }
+
+    /// <summary>Contrast ratio of two colours as WCAG defines it: 1 (the same) to 21 (black on white).</summary>
+    internal static double Contrast(PdfColor a, PdfColor b)
+    {
+        static double Channel(byte v) => v / 255.0 is var c && c <= 0.04045 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4);
+        static double Luminance(PdfColor c) => 0.2126 * Channel(c.R) + 0.7152 * Channel(c.G) + 0.0722 * Channel(c.B);
+        var (x, y) = (Luminance(a), Luminance(b));
+        return (Math.Max(x, y) + 0.05) / (Math.Min(x, y) + 0.05);
+    }
 
     /// <summary>Called by the page after a zoom change.</summary>
     internal void Relayout()
@@ -184,6 +216,7 @@ public sealed partial class TextEditorViewModel : ObservableObject
         OnPropertyChanged(nameof(ToolbarTop));
         OnPropertyChanged(nameof(ToolbarLeft));
         OnPropertyChanged(nameof(FontSizeDip));
+        OnPropertyChanged(nameof(LineHeightDip));
     }
 
     partial void OnTextChanged(string value) => OnPropertyChanged(nameof(ToolbarTop));

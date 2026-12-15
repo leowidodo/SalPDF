@@ -26,6 +26,9 @@ public sealed partial class DocumentView : UserControl
     private PageViewModel? _areaPage;
     private PageViewModel? _objectPage;
 
+    /// <summary>The page text is being marked on with the edit tool.</summary>
+    private PageViewModel? _editPage;
+
     public DocumentView()
     {
         InitializeComponent();
@@ -450,10 +453,19 @@ public sealed partial class DocumentView : UserControl
         }
         if (d.Tool == ViewerTool.EditText)
         {
-            // A click elsewhere keeps what was typed (Finish), then opens the editor at the new spot.
+            // A click elsewhere keeps what was typed (Finish); then this is a click on other text or the start of a drag
+            // over it, which the release tells.
             d.Editor?.FinishCommand.Execute(null);
             e.Handled = true;
-            if (PageAt(e) is { } target) await d.BeginTextEditAsync(target.Page, e.GetPosition(target.Surface));
+            if (PageAt(e) is { } target)
+            {
+                // Finishing may have replaced the page's view model: the position is the same.
+                var page = d.Pages.Contains(target.Page) ? target.Page : d.Pages.ElementAtOrDefault(target.Page.Index);
+                if (page is null) return;
+                _editPage = page;
+                e.Pointer.Capture(PageList);
+                d.TextEditPressed(page, e.GetPosition(target.Surface));
+            }
             return;
         }
         if (PageAt(e) is not { } hit)
@@ -480,6 +492,11 @@ public sealed partial class DocumentView : UserControl
             if (SurfaceOf(areaPage) is { } areaSurface) d.AreaMoved(e.GetPosition(areaSurface));
             return;
         }
+        if (_editPage is { } editPage)
+        {
+            if (SurfaceOf(editPage) is { } editSurface) d.TextEditMoved(e.GetPosition(editSurface));
+            return;
+        }
         if (_objectPage is { } objectPage)
         {
             if (SurfaceOf(objectPage) is { } objectSurface) d.ObjectMoved(e.GetPosition(objectSurface), e.KeyModifiers.HasFlag(KeyModifiers.Shift));
@@ -503,9 +520,9 @@ public sealed partial class DocumentView : UserControl
     private Border? SurfaceOf(PageViewModel page) =>
         PageList.GetVisualDescendants().OfType<Border>().FirstOrDefault(b => b.Name == "PageSurface" && b.DataContext == page);
 
-    private void OnPointerReleased(object? sender, PointerReleasedEventArgs e)
+    private async void OnPointerReleased(object? sender, PointerReleasedEventArgs e)
     {
-        if (_pan is null && _selectingPage is null && _areaPage is null && _objectPage is null) return;
+        if (_pan is null && _selectingPage is null && _areaPage is null && _objectPage is null && _editPage is null) return;
         _pan = null;
         _selectingPage = null;
         if (_areaPage is not null)
@@ -519,5 +536,8 @@ public sealed partial class DocumentView : UserControl
             _document?.ObjectReleased();
         }
         if (ReferenceEquals(e.Pointer.Captured, PageList)) e.Pointer.Capture(null);
+        if (_editPage is null) return;
+        _editPage = null;
+        if (_document is { } d) await d.TextEditReleasedAsync();
     }
 }

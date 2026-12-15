@@ -86,6 +86,12 @@ public interface IPdfDocument : IDisposable
     void RemoveText(int pageIndex, PdfRect area) => throw new NotSupportedException();
 
     /// <summary>
+    /// Removes exactly the characters drawn from a point (<see cref="TextChar.OriginX"/>, <see cref="TextChar.Baseline"/>)
+    /// inside one of the boxes. Unlike <see cref="RemoveText"/>, a tall font on a nearby line is never touched.
+    /// </summary>
+    void RemoveGlyphs(int pageIndex, IReadOnlyList<PdfRect> origins) => throw new NotSupportedException();
+
+    /// <summary>
     /// Removes what an area edit replaces: the text touching the rectangle, the image pixels it covers (left black) and
     /// line art lying wholly inside it. Nothing is drawn: the caller paints the area again with <see cref="AddImage"/>.
     /// </summary>

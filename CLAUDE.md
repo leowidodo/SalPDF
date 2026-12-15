@@ -187,4 +187,6 @@ dotnet run --project tests/SalPDF.Benchmark -c Release -- generate-corpus       
   bookmark, link tetap, metadata (shim `salpdf_save_as_pdf`/`salpdf_links`); benchmark kategori `ebook` format `pdf`
   (metrik `text`, `bookmarks`, `links`). **Susun ulang scan** (`SalPDF.Core.Restructuring.ScanRestructurer`, Ctrl+R): halaman scan → teks font
   standar terdekat, garis, area warna, gambar terpisah; angka yang diragukan OCR tetap gambar; benchmark kategori `scan` format
-  `scan-pdf` (benchmark butuh `SALPDF_TESSDATA`). Belum: PDF→EPUB.
+  `scan-pdf` (benchmark butuh `SALPDF_TESSDATA`). **Edit teks** 0.29.2: blok teks lalu edit hanya teks
+  itu (`DocumentViewModel.EditText`, `PageText.Run`), hapus tepat per huruf lewat titik awalnya (shim `salpdf_remove_glyphs`, bukan redaksi),
+  latar editor kontras (`TextEditorViewModel.Backdrop`). Belum: PDF→EPUB.

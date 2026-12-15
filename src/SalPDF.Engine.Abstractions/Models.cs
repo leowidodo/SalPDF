@@ -77,6 +77,9 @@ public sealed record TextChar(string Text, PdfRect Bounds, string FontName, doub
 {
     /// <summary>Y of the baseline in points (top-left origin), or NaN when unknown (for example on a rotated view).</summary>
     public double Baseline { get; init; } = double.NaN;
+
+    /// <summary>X of the pen position the character is drawn from (with <see cref="Baseline"/>), or NaN when unknown.</summary>
+    public double OriginX { get; init; } = double.NaN;
 }
 
 public sealed record PdfImageInfo(PdfRect Bounds, int PixelWidth, int PixelHeight);

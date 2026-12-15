@@ -392,6 +392,21 @@ internal sealed unsafe class MuPdfDocument(IntPtr handle) : IPdfDocument
 
     public void RemoveText(int pageIndex, PdfRect area) => RedactMode(pageIndex, area, 1);
 
+    public void RemoveGlyphs(int pageIndex, IReadOnlyList<PdfRect> origins)
+    {
+        ArgumentNullException.ThrowIfNull(origins);
+        var boxes = new float[origins.Count * 4];
+        for (var i = 0; i < origins.Count; i++)
+            (boxes[i * 4], boxes[i * 4 + 1], boxes[i * 4 + 2], boxes[i * 4 + 3]) =
+                ((float)origins[i].X, (float)origins[i].Y, (float)origins[i].Right, (float)origins[i].Bottom);
+        lock (_gate)
+        {
+            CheckPage(pageIndex);
+            Check(Native.RemoveGlyphs(Handle, pageIndex, boxes, origins.Count));
+            Changed();
+        }
+    }
+
     public void RemoveContent(int pageIndex, PdfRect area) => RedactMode(pageIndex, area, 2);
 
     public void AddImage(int pageIndex, PdfRect area, PdfBitmap image)
@@ -1003,9 +1018,10 @@ internal sealed record PageRecords(PdfSize Size, List<TextBlock> Blocks, List<Pd
                     var (fontName, style) = fontIndex >= 0 ? fonts[fontIndex] : ("", TextStyle.None);
                     if ((flags & boldFlag) != 0) style |= TextStyle.Bold;
                     chars!.Add(new TextChar(char.ConvertFromUtf32(c), bounds, fontName, fontSize, style,
-                        new PdfColor((byte)(argb >> 16), (byte)(argb >> 8), (byte)argb)) { Baseline = baseline });
+                        new PdfColor((byte)(argb >> 16), (byte)(argb >> 8), (byte)argb)) { Baseline = baseline, OriginX = bounds.X });
                     break;
                 }
+                case 7: chars![^1] = chars[^1] with { OriginX = F(ref s) }; break;
                 case 4:
                 {
                     _ = I(ref s);
@@ -1120,6 +1136,8 @@ internal static unsafe partial class Native
     internal static partial int AddImage(IntPtr doc, int page, float x0, float y0, float x1, float y1, byte* rgb, int width, int height);
     [LibraryImport(Lib, EntryPoint = "salpdf_redact_mode")]
     internal static partial int RedactMode(IntPtr doc, int page, float x0, float y0, float x1, float y1, int mode);
+    [LibraryImport(Lib, EntryPoint = "salpdf_remove_glyphs")]
+    internal static partial int RemoveGlyphs(IntPtr doc, int page, float[] boxes, int count);
     internal const int NoFont = 4;
 
     [LibraryImport(Lib, EntryPoint = "salpdf_page_fonts")] internal static partial IntPtr PageFonts(IntPtr doc, int page);

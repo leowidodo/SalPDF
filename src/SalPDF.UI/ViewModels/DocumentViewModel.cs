@@ -689,82 +689,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
             : [];
     }
 
-    // ---------------------------------------------------------------- text editing
-
-    /// <summary>
-    /// Click with the edit tool (point in page DIPs): opens the editor on an earlier edit, on the text run there, or —
-    /// on a scanned page — on the words OCR reads there (0.28 behaviour).
-    /// </summary>
-    public async Task BeginTextEditAsync(PageViewModel page, Point dip)
-    {
-        ArgumentNullException.ThrowIfNull(page);
-        if (IsBusy) return;
-        CancelTextEdit();
-        if (page.Page.Rotation != 0)
-        {
-            Status = Strings.EditRotatedPage;
-            return;
-        }
-        var (x, y) = (dip.X / page.PointsToDip, dip.Y / page.PointsToDip);
-        var measure = _measurer ??= _engine.CreateEmpty();
-        var edits = page.Page.TextEdits;
-        for (var i = edits.Count - 1; i >= 0; i--)
-        {
-            var b = TextEditor.Bounds(measure, edits[i]);
-            if (x >= b.X && x <= b.Right && y >= b.Y && y <= b.Bottom)
-            {
-                OpenEditor(page, edits[i], i);
-                return;
-            }
-        }
-        try
-        {
-            if (TextRuns.At(await Renderer.GetTextAsync(page.Page), x, y) is { } run)
-            {
-                OpenEditor(page, run.ToEdit(), null);
-                return;
-            }
-            if (!await Renderer.IsScannedAsync(page.Page))
-            {
-                Status = Strings.EditNoText;
-                return;
-            }
-        }
-        catch (Exception ex) when (ex is ObjectDisposedException or PdfEngineException or OperationCanceledException)
-        {
-            return;
-        }
-        if (OcrOptions is not { } ocr)
-        {
-            Status = Strings.EditOcrUnavailable;
-            if (Ui is { } ui) await ui.ShowMessageAsync(Status);
-            return;
-        }
-        TextEdit? scan = null;
-        await RunAsync(Strings.EditReadingScan, async (_, token) =>
-        {
-            var recognized = await Renderer.RecognizeTextAsync(page.Page, ocr, token);
-            if (TextRuns.At(recognized, x, y, tolerance: 4) is not { } found)
-            {
-                Status = Strings.EditNoText;
-                return;
-            }
-            const double dpi = 150;
-            var bitmap = await Renderer.RenderAsync(page.Page, dpi, token);
-            var (paper, ink) = ScanColors.Sample(bitmap, found.Bounds, dpi / 72);
-            scan = found.ToEdit(isScan: true, paper) with { Color = ink, Font = StandardFont.Helvetica, Style = TextStyle.None };
-            Status = Strings.EditReviewOcr;
-        });
-        if (scan is not null && Tool == ViewerTool.EditText && Pages.Contains(page)) OpenEditor(page, scan, null);
-    }
-
-    private void OpenEditor(PageViewModel page, TextEdit edit, int? replace)
-    {
-        ClearSelection();
-        var editor = new TextEditorViewModel(this, page, edit, replace);
-        page.Editor = editor;
-        Editor = editor;
-    }
+    // ---------------------------------------------------------------- text editing (see DocumentViewModel.EditText.cs)
 
     /// <summary>Finish in the editor: records the edit in the session (undoable), unless nothing changed.</summary>
     internal void CommitTextEdit(TextEditorViewModel editor)
@@ -788,6 +713,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
 
     public void CancelTextEdit()
     {
+        EndTextBlock();
         if (Editor is not { } editor) return;
         editor.Page.Editor = null;
         Editor = null;

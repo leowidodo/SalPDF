@@ -11,6 +11,15 @@ public sealed record TextRun(string Text, PdfRect Bounds, double FontSize, Stand
     /// <summary>The page font most of the run is set in (as <see cref="TextChar.FontName"/> gives it).</summary>
     public string? FontName { get; init; }
 
+    /// <summary>See <see cref="TextEdit.Glyphs"/>.</summary>
+    public IReadOnlyList<PdfRect>? Glyphs { get; init; }
+
+    /// <summary>See <see cref="TextEdit.Lines"/>.</summary>
+    public IReadOnlyList<EditedLine> Lines { get; init; } = [];
+
+    /// <summary>See <see cref="TextEdit.Following"/>.</summary>
+    public IReadOnlyList<FollowingText> Following { get; init; } = [];
+
     /// <summary>A text edit that starts with this run's text and look.</summary>
     public TextEdit ToEdit(bool isScan = false, PdfColor? background = null) => new()
     {
@@ -25,6 +34,9 @@ public sealed record TextRun(string Text, PdfRect Bounds, double FontSize, Stand
         IsScan = isScan,
         Background = background ?? new PdfColor(255, 255, 255),
         OriginalFont = isScan ? null : FontName,
+        Glyphs = isScan ? null : Glyphs,
+        Lines = Lines,
+        Following = isScan ? [] : Following,
     };
 }
 
@@ -42,21 +54,95 @@ public static class TextRuns
         var runs = new List<TextRun>();
         foreach (var line in page.Blocks.SelectMany(b => b.Lines))
         {
-            var current = new List<TextChar>();
+            var start = 0;
             TextChar? previous = null;
-            foreach (var c in line.Chars)
+            for (var i = 0; i < line.Chars.Count; i++)
             {
-                if (previous is not null && current.Count > 0 && Breaks(previous, c))
+                var c = line.Chars[i];
+                if (previous is not null && i > start && Breaks(previous, c))
                 {
-                    Add(runs, current);
-                    current = [];
+                    Add(runs, line.Chars, start, i);
+                    start = i;
                 }
-                current.Add(c);
                 if (!string.IsNullOrWhiteSpace(c.Text)) previous = c;
             }
-            Add(runs, current);
+            Add(runs, line.Chars, start, line.Chars.Count);
         }
         return runs;
+    }
+
+    /// <summary>
+    /// The page with its lines as they look: pieces standing side by side on one baseline become one line. In the file they
+    /// may be far apart (an edit writes its text at the end of the page), and selecting from one to the other would
+    /// otherwise take in every line between them.
+    /// </summary>
+    public static StructuredTextPage JoinLines(StructuredTextPage page)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        var lines = page.Blocks.SelectMany((b, i) => b.Lines.Select(l => (Block: i, Line: l))).Where(l => l.Line.Chars.Count > 0).ToList();
+        var taken = new bool[lines.Count];
+        var blocks = page.Blocks.Select(b => (b.Bounds, Lines: new List<TextLine>())).ToList();
+        for (var i = 0; i < lines.Count; i++)
+        {
+            if (taken[i]) continue;
+            var first = lines[i].Line.Chars[0];
+            var same = Enumerable.Range(i, lines.Count - i).Where(j => !taken[j] && OnBaseline(lines[j].Line, first.Baseline, first.FontSize)).ToList();
+            var chars = same.SelectMany(j => lines[j].Line.Chars).OrderBy(c => c.Bounds.X).ToList();
+            // A space left over from replaced text can lie under the new text.
+            chars = [.. chars.Where((c, n) => !string.IsNullOrWhiteSpace(c.Text) ||
+                !chars.Take(n).Reverse().Take(2).Any(p => !string.IsNullOrWhiteSpace(p.Text) && p.Bounds.Right > c.Bounds.X + c.Bounds.Width / 2))];
+            if (same.Count < 2 || Overlaps(chars))
+            {
+                blocks[lines[i].Block].Lines.Add(lines[i].Line);
+                continue;
+            }
+            foreach (var j in same) taken[j] = true;
+            var current = new List<TextChar>();
+            TextChar? previous = null;
+            foreach (var c in chars)
+            {
+                if (previous is not null)
+                {
+                    var gap = c.Bounds.X - previous.Bounds.Right;
+                    if (gap > Math.Max(previous.FontSize, 1))
+                    {
+                        blocks[lines[i].Block].Lines.Add(new TextLine(current.Select(VisibleBox).Aggregate(Union), current));
+                        current = [];
+                    }
+                    else if (gap > previous.FontSize * 0.15 && !string.IsNullOrWhiteSpace(previous.Text) && !string.IsNullOrWhiteSpace(c.Text))
+                        current.Add(previous with { Text = " ", OriginX = previous.Bounds.Right, Bounds = new PdfRect(previous.Bounds.Right, previous.Bounds.Y, gap, previous.Bounds.Height) });
+                }
+                current.Add(c);
+                previous = c;
+            }
+            blocks[lines[i].Block].Lines.Add(new TextLine(current.Select(VisibleBox).Aggregate(Union), current));
+        }
+        return page with { Blocks = [.. blocks.Where(b => b.Lines.Count > 0).Select(b => new TextBlock(b.Bounds, b.Lines))] };
+    }
+
+    /// <summary>Whether the whole line runs from left to right on this baseline (positions known).</summary>
+    private static bool OnBaseline(TextLine line, double baseline, double size)
+    {
+        var tolerance = Math.Max(size, 1) * 0.06;
+        TextChar? previous = null;
+        foreach (var c in line.Chars)
+        {
+            if (!(Math.Abs(c.Baseline - baseline) <= tolerance) || double.IsNaN(c.OriginX) || previous is not null && c.Bounds.X < previous.Bounds.X) return false;
+            previous = c;
+        }
+        return true;
+    }
+
+    /// <summary>Text printed over other text cannot be put in order from left to right.</summary>
+    private static bool Overlaps(List<TextChar> chars)
+    {
+        TextChar? previous = null;
+        foreach (var c in chars.Where(c => !string.IsNullOrWhiteSpace(c.Text)))
+        {
+            if (previous is not null && previous.Bounds.Right - c.Bounds.X > 0.5 * Math.Min(previous.Bounds.Width, c.Bounds.Width)) return true;
+            previous = c;
+        }
+        return false;
     }
 
     /// <summary>The run whose box contains (<paramref name="x"/>, <paramref name="y"/>), or the nearest one within
@@ -97,26 +183,114 @@ public static class TextRuns
     private static bool InsideWord(TextChar previous, TextChar next, double gap) =>
         gap < Math.Max(previous.FontSize, 1) * 0.15 && Math.Abs(previous.FontSize - next.FontSize) <= Math.Max(previous.FontSize, 1) * 0.25;
 
-    private static void Add(List<TextRun> runs, List<TextChar> chars)
+    private static void Add(List<TextRun> runs, IReadOnlyList<TextChar> line, int start, int end)
     {
-        var visible = chars.Where(c => !string.IsNullOrWhiteSpace(c.Text)).ToList();
-        if (visible.Count == 0) return;
-        var first = chars.FindIndex(c => !string.IsNullOrWhiteSpace(c.Text));
-        var last = chars.FindLastIndex(c => !string.IsNullOrWhiteSpace(c.Text));
-        var text = string.Concat(chars.Skip(first).Take(last - first + 1).Select(c => c.Text));
-        var x0 = visible.Min(c => c.Bounds.X);
-        var y0 = visible.Min(c => c.Bounds.Y);
-        var x1 = visible.Max(c => c.Bounds.Right);
-        var y1 = visible.Max(c => c.Bounds.Bottom);
-        var size = Median(visible.Select(c => c.FontSize));
-        var baselines = visible.Select(c => c.Baseline).Where(b => !double.IsNaN(b)).ToList();
-        var baseline = baselines.Count > 0 ? Median(baselines) : y1 - size * 0.2;
-        var sample = visible.GroupBy(c => (c.FontName, c.Style)).MaxBy(g => g.Count())!.First();
-        var color = visible.GroupBy(c => c.Color).MaxBy(g => g.Count())!.Key;
-        runs.Add(new TextRun(text, new PdfRect(x0, y0, x1 - x0, y1 - y0), Math.Round(size, 1), FontFor(sample), sample.Style, color, baseline)
+        if (Build([[.. line.Skip(start).Take(end - start)]], [.. line.Skip(end)]) is { } run) runs.Add(run);
+    }
+
+    /// <summary>
+    /// The text of whole or partial lines as one run in the look most of it has. <paramref name="after"/> is the rest of the
+    /// last line. Null when there is nothing visible.
+    /// </summary>
+    internal static TextRun? Build(IReadOnlyList<IReadOnlyList<TextChar>> lines, IReadOnlyList<TextChar> after)
+    {
+        var texts = new List<string>();
+        var boxes = new List<EditedLine>();
+        var all = new List<TextChar>();
+        var glyphs = new List<PdfRect>();
+        foreach (var chars in lines)
+        {
+            var first = -1;
+            var last = -1;
+            for (var i = 0; i < chars.Count; i++)
+            {
+                if (string.IsNullOrWhiteSpace(chars[i].Text)) continue;
+                if (first < 0) first = i;
+                last = i;
+            }
+            if (first < 0) continue;
+            var kept = chars.Skip(first).Take(last - first + 1).ToList();
+            var visible = kept.Where(c => !string.IsNullOrWhiteSpace(c.Text)).ToList();
+            var box = visible.Select(VisibleBox).Aggregate(Union);
+            var baselines = visible.Select(c => c.Baseline).Where(b => !double.IsNaN(b)).ToList();
+            texts.Add(string.Concat(kept.Select(c => c.Text)));
+            boxes.Add(new EditedLine(box, baselines.Count > 0 ? Median(baselines) : box.Bottom - Median(visible.Select(c => c.FontSize)) * 0.2));
+            glyphs.AddRange(kept.Select(OriginBox));
+            all.AddRange(visible);
+        }
+        if (all.Count == 0) return null;
+        var sample = all.GroupBy(c => (c.FontName, c.Style)).MaxBy(g => g.Count())!.First();
+        var color = all.GroupBy(c => c.Color).MaxBy(g => g.Count())!.Key;
+        return new TextRun(string.Join('\n', texts), boxes.Select(b => b.Area).Aggregate(Union), Math.Round(Median(all.Select(c => c.FontSize)), 1),
+            FontFor(sample), sample.Style, color, boxes[0].Baseline)
         {
             FontName = string.IsNullOrEmpty(sample.FontName) ? null : sample.FontName,
-        });
+            Glyphs = glyphs.Exists(g => double.IsNaN(g.X) || double.IsNaN(g.Y)) ? null : glyphs,
+            Lines = boxes,
+            Following = Words(all[^1], after),
+        };
+    }
+
+    /// <summary>The words that follow <paramref name="previous"/> without a wide gap.</summary>
+    private static List<FollowingText> Words(TextChar previous, IReadOnlyList<TextChar> after)
+    {
+        var words = new List<FollowingText>();
+        var word = new List<TextChar>();
+        var spaces = new List<TextChar>(); // removed with the word after them, so none stays behind under the new text
+        void Flush()
+        {
+            if (word.Count == 0) return;
+            var c = word[0];
+            words.Add(new FollowingText(string.Concat(word.Select(w => w.Text)), c.OriginX, c.Baseline, c.FontSize, c.FontName, FontFor(c),
+                c.Style & (TextStyle.Bold | TextStyle.Italic), c.Color, [.. spaces.Concat(word).Select(OriginBox)]));
+            word.Clear();
+            spaces.Clear();
+        }
+        foreach (var c in after)
+        {
+            if (string.IsNullOrWhiteSpace(c.Text))
+            {
+                Flush();
+                if (!double.IsNaN(c.OriginX) && !double.IsNaN(c.Baseline)) spaces.Add(c);
+                continue;
+            }
+            // A column further on stays where it is, and so does text that does not run from left to right.
+            if (c.Bounds.X - previous.Bounds.Right > Math.Max(previous.FontSize, 1) || c.Bounds.X < previous.Bounds.X) break;
+            if (double.IsNaN(c.OriginX) || double.IsNaN(c.Baseline)) return [];
+            if (word.Count > 0 && (word[0].FontName != c.FontName || word[0].Color != c.Color || word[0].Style != c.Style ||
+                Math.Abs(word[0].FontSize - c.FontSize) > 0.05 || Math.Abs(word[0].Baseline - c.Baseline) > 0.05)) Flush();
+            word.Add(c);
+            previous = c;
+        }
+        Flush();
+        return words;
+    }
+
+    /// <summary>A small box around the pen position of a character, too small to hold that of a neighbour.</summary>
+    private static PdfRect OriginBox(TextChar c)
+    {
+        var reach = Math.Max(c.FontSize, 1) * 0.06;
+        return new PdfRect(c.OriginX - reach, c.Baseline - reach, 2 * reach, 2 * reach);
+    }
+
+    /// <summary>
+    /// The character's box without the extra height some fonts declare (Cambria: several lines), which would cover the
+    /// lines above and below when clicking, selecting and painting.
+    /// </summary>
+    public static PdfRect VisibleBox(TextChar c)
+    {
+        ArgumentNullException.ThrowIfNull(c);
+        var b = c.Bounds;
+        if (double.IsNaN(c.Baseline) || b.Height <= c.FontSize * 1.4 || b.Height <= b.Width) return b;
+        var top = Math.Max(b.Y, c.Baseline - c.FontSize * 0.95);
+        var bottom = Math.Min(b.Bottom, c.Baseline + c.FontSize * 0.3);
+        return bottom > top ? new PdfRect(b.X, top, b.Width, bottom - top) : b;
+    }
+
+    private static PdfRect Union(PdfRect a, PdfRect b)
+    {
+        var (x, y) = (Math.Min(a.X, b.X), Math.Min(a.Y, b.Y));
+        return new PdfRect(x, y, Math.Max(a.Right, b.Right) - x, Math.Max(a.Bottom, b.Bottom) - y);
     }
 
     /// <summary>The standard family closest to a font: serif → Times, monospace → Courier, otherwise Helvetica.</summary>

@@ -221,6 +221,21 @@ public sealed class EditTextAndCreatePdfTests
         editor.FinishCommand.Execute(null);
         Assert.Equal(Strings.StatusScanEdited, document.Status);
         Assert.True(document.Session.Pages[0].TextEdits[0].IsScan);
+        Assert.True(document.Session.Undo());
+
+        // Dragging a rectangle around one word edits that word only: the words beside it are not painted over.
+        page = document.Pages[0];
+        document.TextEditPressed(page, Dip(page, 91, 82));
+        document.TextEditMoved(Dip(page, 150, 95));
+        document.TextEditMoved(Dip(page, 200, 106));
+        await document.TextEditReleasedAsync();
+        Assert.True(document.Editor is not null, document.Status);
+        Assert.Equal("Keterangan", document.Editor.Text);
+        document.Editor.Text = "Pengantar";
+        document.Editor.FinishCommand.Execute(null);
+        var area = Assert.Single(document.Session.Pages[0].TextEdits).Area;
+        Assert.InRange(area.X, 88, 98);
+        Assert.InRange(area.Right, 190, 201);
         await viewModel.DisposeAsync();
     }
 

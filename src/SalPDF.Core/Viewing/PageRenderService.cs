@@ -331,7 +331,7 @@ public static class PageGeometry
         var size = page.PageSize;
         PdfRect R(PdfRect r) => Rotate(r, size, degrees);
         return new StructuredTextPage(Rotate(size, degrees), [.. page.Blocks.Select(b => new TextBlock(R(b.Bounds),
-            [.. b.Lines.Select(l => new TextLine(R(l.Bounds), [.. l.Chars.Select(c => c with { Bounds = R(c.Bounds), Baseline = double.NaN })]))]))]);
+            [.. b.Lines.Select(l => new TextLine(R(l.Bounds), [.. l.Chars.Select(c => c with { Bounds = R(c.Bounds), Baseline = double.NaN, OriginX = double.NaN })]))]))]);
     }
 
     /// <summary>A new bitmap turned <paramref name="degrees"/> clockwise (0 returns the same instance).</summary>
