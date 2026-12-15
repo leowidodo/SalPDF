@@ -23,6 +23,8 @@ internal static class Program
     public static AppBuilder BuildAvaloniaApp() =>
         AppBuilder.Configure<SetupApp>()
             .UsePlatformDetect()
+            // Drawn by the CPU: enough for this window, and the OpenGL library need not be in the installer.
+            .With(new Win32PlatformOptions { RenderingMode = [Win32RenderingMode.Software] })
             .WithInterFont()
             .LogToTrace();
 }
