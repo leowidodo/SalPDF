@@ -6,8 +6,8 @@
       "version": "0.29.2",
       "date": "unreleased",
       "summary": {
-        "en": "Read e-books (EPUB) in SalPDF, and put text boxes, pictures and shapes on PDF pages that stay editable after saving.",
-        "id": "Baca e-book (EPUB) di SalPDF, dan sisipkan kotak teks, gambar, dan bentuk ke halaman PDF yang tetap bisa diedit setelah disimpan."
+        "en": "Read e-books (EPUB) in SalPDF and convert them to PDF, and put text boxes, pictures and shapes on PDF pages that stay editable after saving.",
+        "id": "Baca e-book (EPUB) di SalPDF dan konversi ke PDF, serta sisipkan kotak teks, gambar, dan bentuk ke halaman PDF yang tetap bisa diedit setelah disimpan."
       },
       "changes": [
         {
@@ -24,6 +24,10 @@
             {
               "en": "Save an e-book as a PDF (Save or Save as) to edit, convert or protect its pages. A book locked with DRM is refused with a clear message.",
               "id": "Simpan e-book sebagai PDF (Save atau Save as) untuk mengedit, mengonversi, atau memproteksi halamannya. Buku yang dikunci DRM ditolak dengan pesan yang jelas."
+            },
+            {
+              "en": "E-book to PDF (Convert tab, From EPUB, Ctrl+Shift+0): choose the paper (A5, A4, Letter or 6 × 9 in), margins and text size; the table of contents becomes PDF bookmarks, links keep working (inside the book and to the web), and the title and author are kept. It shows progress and can be cancelled. Saving an open e-book as a PDF keeps its bookmarks and links too.",
+              "id": "E-book ke PDF (tab Konversi, Dari EPUB, Ctrl+Shift+0): pilih kertas (A5, A4, Letter, atau 6 × 9 inci), margin, dan ukuran teks; daftar isi menjadi bookmark PDF, link tetap berfungsi (di dalam buku dan ke web), serta judul dan penulis tetap tercatat. Ada progres dan bisa dibatalkan. Menyimpan e-book yang sedang dibuka sebagai PDF juga mempertahankan bookmark dan link-nya."
             },
             {
               "en": "Insert tab: text boxes (Ctrl+T) with font, size, bold, italic, underline, strikethrough, alignment, colour, fill and outline; pictures from your PC (Ctrl+G); and 12 shapes like in Word (Ctrl+Shift+F): rectangle, rounded rectangle, ellipse, triangles, diamond, pentagon, hexagon, octagon, star, line and arrow.",

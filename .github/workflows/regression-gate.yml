@@ -65,7 +65,7 @@ jobs:
           APPROVED: ${{ contains(github.event.pull_request.labels.*.name, 'approved-score-decrease') }}
         run: |
           set -euo pipefail
-          changed=$(git diff --name-only --diff-filter=MDR "origin/$BASE_REF...HEAD" -- 'tests/corpus/*/*/golden/*' 'tests/corpus/*/*/source.pdf' || true)
+          changed=$(git diff --name-only --diff-filter=MDR "origin/$BASE_REF...HEAD" -- 'tests/corpus/*/*/golden/*' 'tests/corpus/*/*/source.pdf' 'tests/corpus/*/*/source.epub' || true)
           if [ -n "$changed" ] && [ "$APPROVED" != "true" ]; then
             echo "Existing goldens or source PDFs changed; add the '$APPROVAL_LABEL' label and a tests/corpus/CHANGELOG.md entry:"
             echo "$changed"

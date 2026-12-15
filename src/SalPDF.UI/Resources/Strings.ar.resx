@@ -635,4 +635,19 @@
   <data name="StatusObjectChanged" xml:space="preserve"><value>تم تغيير الكائن.</value></data>
   <data name="StatusObjectDeleted" xml:space="preserve"><value>تم حذف الكائن.</value></data>
   <data name="StatusBackgroundRemoved" xml:space="preserve"><value>تمت إزالة الخلفية.</value></data>
+  <data name="FromEbook" xml:space="preserve"><value>من EPUB</value></data>
+  <data name="EbookToPdfTip" xml:space="preserve"><value>حوّل كتابًا إلكترونيًا (EPUB) إلى PDF: يصبح فهرسه إشارات مرجعية وتبقى روابطه تعمل</value></data>
+  <data name="EbookToPdfTitle" xml:space="preserve"><value>كتاب إلكتروني إلى PDF</value></data>
+  <data name="PaperSize" xml:space="preserve"><value>حجم الورق</value></data>
+  <data name="PaperA5" xml:space="preserve"><value>A5 (148 × 210 مم)، مثل كتاب الجيب</value></data>
+  <data name="PaperA4" xml:space="preserve"><value>A4 (210 × 297 مم)</value></data>
+  <data name="PaperLetter" xml:space="preserve"><value>Letter (8.5 × 11 بوصة)</value></data>
+  <data name="PaperBook" xml:space="preserve"><value>6 × 9 بوصة، كما في القراءة في SalPDF</value></data>
+  <data name="PageMargins" xml:space="preserve"><value>الهوامش</value></data>
+  <data name="MarginNarrow" xml:space="preserve"><value>ضيقة (1 سم)</value></data>
+  <data name="MarginNormal" xml:space="preserve"><value>عادية (1.75 سم)</value></data>
+  <data name="MarginWide" xml:space="preserve"><value>واسعة (2.5 سم)</value></data>
+  <data name="EbookTextSize" xml:space="preserve"><value>حجم النص</value></data>
+  <data name="EbookBookmarks" xml:space="preserve"><value>الفهرس كإشارات مرجعية</value></data>
+  <data name="EbookLinks" xml:space="preserve"><value>الإبقاء على الروابط (إلى الويب وداخل الكتاب)</value></data>
 </root>

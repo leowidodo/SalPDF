@@ -227,6 +227,7 @@
     <KeyBinding Gesture="Ctrl+Shift+D7" Command="{Binding CreatePdfCommand}" CommandParameter="powerpoint" />
     <KeyBinding Gesture="Ctrl+Shift+D8" Command="{Binding CreatePdfCommand}" CommandParameter="excel" />
     <KeyBinding Gesture="Ctrl+Shift+D9" Command="{Binding CreatePdfCommand}" CommandParameter="images" />
+    <KeyBinding Gesture="Ctrl+Shift+D0" Command="{Binding EbookToPdfCommand}" />
   </Window.KeyBindings>
 
   <Panel>
@@ -352,6 +353,8 @@
                     <MenuItem Header="{x:Static res:Strings.FromExcel}" Command="{Binding CreatePdfCommand}" CommandParameter="excel" InputGesture="Ctrl+Shift+D8" />
                     <MenuItem Header="{x:Static res:Strings.FromImages}" Command="{Binding CreatePdfCommand}" CommandParameter="images" InputGesture="Ctrl+Shift+D9"
                               ToolTip.Tip="{x:Static res:Strings.FromImagesTip}" />
+                    <MenuItem Header="{x:Static res:Strings.FromEbook}" Command="{Binding EbookToPdfCommand}" InputGesture="Ctrl+Shift+D0"
+                              ToolTip.Tip="{x:Static res:Strings.EbookToPdfTip}" />
                   </MenuFlyout>
                 </DropDownButton.Flyout>
               </DropDownButton>
@@ -656,6 +659,9 @@
               </Button>
               <Button Classes="rb" Command="{Binding CreatePdfCommand}" CommandParameter="images" v:Hint.Keys="Ctrl+Shift+D9" ToolTip.Tip="{x:Static res:Strings.ImagesToPdfTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.Images}" Text="{x:Static res:Strings.FromImages}" Orientation="Vertical" />
+              </Button>
+              <Button x:Name="EbookToPdfButton" Classes="rb" Command="{Binding EbookToPdfCommand}" v:Hint.Keys="Ctrl+Shift+D0" ToolTip.Tip="{x:Static res:Strings.EbookToPdfTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.Ebook}" Text="{x:Static res:Strings.FromEbook}" Orientation="Vertical" />
               </Button>
               </StackPanel>
           </Border>

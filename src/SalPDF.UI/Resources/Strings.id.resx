@@ -633,4 +633,19 @@
   <data name="StatusObjectChanged" xml:space="preserve"><value>Objek diubah.</value></data>
   <data name="StatusObjectDeleted" xml:space="preserve"><value>Objek dihapus.</value></data>
   <data name="StatusBackgroundRemoved" xml:space="preserve"><value>Latar dihapus.</value></data>
+  <data name="FromEbook" xml:space="preserve"><value>Dari EPUB</value></data>
+  <data name="EbookToPdfTip" xml:space="preserve"><value>Jadikan e-book (EPUB) PDF: daftar isinya menjadi bookmark dan link-nya tetap berfungsi</value></data>
+  <data name="EbookToPdfTitle" xml:space="preserve"><value>E-book ke PDF</value></data>
+  <data name="PaperSize" xml:space="preserve"><value>Ukuran kertas</value></data>
+  <data name="PaperA5" xml:space="preserve"><value>A5 (148 × 210 mm), seperti buku saku</value></data>
+  <data name="PaperA4" xml:space="preserve"><value>A4 (210 × 297 mm)</value></data>
+  <data name="PaperLetter" xml:space="preserve"><value>Letter (8,5 × 11 inci)</value></data>
+  <data name="PaperBook" xml:space="preserve"><value>6 × 9 inci, seperti saat dibaca di SalPDF</value></data>
+  <data name="PageMargins" xml:space="preserve"><value>Margin</value></data>
+  <data name="MarginNarrow" xml:space="preserve"><value>Sempit (1 cm)</value></data>
+  <data name="MarginNormal" xml:space="preserve"><value>Normal (1,75 cm)</value></data>
+  <data name="MarginWide" xml:space="preserve"><value>Lebar (2,5 cm)</value></data>
+  <data name="EbookTextSize" xml:space="preserve"><value>Ukuran teks</value></data>
+  <data name="EbookBookmarks" xml:space="preserve"><value>Daftar isi sebagai bookmark</value></data>
+  <data name="EbookLinks" xml:space="preserve"><value>Pertahankan link (ke web dan di dalam buku)</value></data>
 </root>

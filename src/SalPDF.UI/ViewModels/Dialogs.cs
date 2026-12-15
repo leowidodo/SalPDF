@@ -11,6 +11,7 @@ using SalPDF.Conversion;
 using SalPDF.Core;
 using SalPDF.Core.Editing;
 using SalPDF.Core.Imaging;
+using SalPDF.Core.Reading;
 using SalPDF.Engine;
 using SalPDF.UI.Resources;
 using SalPDF.UI.Services;
@@ -504,6 +505,68 @@ public sealed partial class ConvertDialogViewModel : DialogViewModel
     public partial bool OpenWhenDone { get; set; } = true;
 
     public override string? Problem => Pages.Problem;
+}
+
+/// <summary>E-book → PDF: paper, margins, text size, and whether the contents and links come along.</summary>
+public sealed partial class EbookPdfDialogViewModel : DialogViewModel
+{
+    public EbookPdfDialogViewModel(string fileName, double fontSize)
+    {
+        FileName = fileName;
+        PageSize = PageSizes[0];
+        Margin = Margins[1];
+        FontSize = FontSizes.FirstOrDefault(s => Math.Abs(s - fontSize) < 0.01, ReadingLayout.DefaultFontSize);
+    }
+
+    public string FileName { get; }
+
+    public override string Title => Strings.EbookToPdfTitle;
+
+    public override string AcceptText => Strings.Convert;
+
+    public IReadOnlyList<Choice<EbookPageSize>> PageSizes { get; } =
+    [
+        new(EbookPageSize.A5, Strings.PaperA5),
+        new(EbookPageSize.A4, Strings.PaperA4),
+        new(EbookPageSize.Letter, Strings.PaperLetter),
+        new(EbookPageSize.Book, Strings.PaperBook),
+    ];
+
+    [ObservableProperty]
+    public partial Choice<EbookPageSize> PageSize { get; set; }
+
+    public IReadOnlyList<Choice<EbookMargin>> Margins { get; } =
+    [
+        new(EbookMargin.Narrow, Strings.MarginNarrow),
+        new(EbookMargin.Normal, Strings.MarginNormal),
+        new(EbookMargin.Wide, Strings.MarginWide),
+    ];
+
+    [ObservableProperty]
+    public partial Choice<EbookMargin> Margin { get; set; }
+
+    public IReadOnlyList<double> FontSizes { get; } = ReadingLayout.FontSizes;
+
+    [ObservableProperty]
+    public partial double FontSize { get; set; }
+
+    [ObservableProperty]
+    public partial bool Bookmarks { get; set; } = true;
+
+    [ObservableProperty]
+    public partial bool Links { get; set; } = true;
+
+    [ObservableProperty]
+    public partial bool OpenWhenDone { get; set; } = true;
+
+    public EbookPdfOptions Options => new()
+    {
+        PageSize = PageSize.Value,
+        Margin = Margin.Value,
+        FontSize = FontSize,
+        Bookmarks = Bookmarks,
+        Links = Links,
+    };
 }
 
 /// <summary>"Extract text": pages, file format (JSON, Markdown, text) and how scanned pages are read.</summary>

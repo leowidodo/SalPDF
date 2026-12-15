@@ -7,6 +7,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using SalPDF.Core.Reading;
 using SalPDF.Core.Tests;
 using SalPDF.Engine.MuPdf;
 using SalPDF.UI.Resources;
@@ -187,6 +188,66 @@ public sealed class EpubReaderTests
 
         Assert.Null(viewModel.SelectedDocument);
         Assert.Contains(string.Format(System.Globalization.CultureInfo.CurrentCulture, Strings.EpubDrm, "locked.epub"), ui.Messages);
+        await viewModel.DisposeAsync();
+    }
+
+    [AvaloniaFact]
+    public async Task EbookToPdf_AsksForThePaper_AndOpensThePdfWithItsBookmarks()
+    {
+        SkipWithoutMuPdf();
+        using var temp = new TempFolder();
+        var book = SyntheticEpub.Write(temp.Path, links: true);
+        var ui = new FakeInteractions { SaveFile = Path.Combine(temp.Path, "book.pdf") };
+        ui.Dialog = dialog =>
+        {
+            var ebook = Assert.IsType<EbookPdfDialogViewModel>(dialog);
+            Assert.Equal("book.epub", ebook.FileName);
+            Assert.Equal(EbookPageSize.A5, ebook.PageSize.Value); // the defaults
+            Assert.Equal(EbookMargin.Normal, ebook.Margin.Value);
+            Assert.True(ebook.Bookmarks && ebook.Links);
+            ebook.PageSize = ebook.PageSizes.Single(p => p.Value == EbookPageSize.A4);
+            return true;
+        };
+        var (window, viewModel) = Show(() => new MuPdfEngine(), ui);
+
+        // Convert tab: Ctrl+Shift+0 with no book open asks for one.
+        Assert.NotNull(window.FindControl<Button>("EbookToPdfButton"));
+        ui.PickedFiles.Enqueue([book]);
+        window.KeyPressQwerty(PhysicalKey.Digit0, RawInputModifiers.Control | RawInputModifiers.Shift);
+        await WaitUntilAsync(() => viewModel.SelectedDocument?.FilePath == ui.SaveFile && !viewModel.SelectedDocument.IsBusy, "the PDF opened");
+
+        var document = viewModel.SelectedDocument!;
+        Assert.False(document.IsBook);
+        Assert.Equal(595, document.Pages[0].Size.Width, 0);
+        using (var pdf = new MuPdfEngine().Open(ui.SaveFile!, null))
+        {
+            Assert.Equal(["Chapter 1", "Chapter 2", "Chapter 3"], pdf.GetOutline().Select(o => o.Title));
+            Assert.Equal("SalPDF Test Book", pdf.GetMetadata("Title"));
+        }
+
+        // With the book open, it is the one converted: nothing to pick.
+        await viewModel.OpenPathAsync(book);
+        Assert.True(viewModel.SelectedDocument!.IsBook);
+        ui.SaveFile = Path.Combine(temp.Path, "again.pdf");
+        await viewModel.EbookToPdfCommand.ExecuteAsync(null);
+        Assert.True(File.Exists(ui.SaveFile));
+        Assert.Equal(2, ui.Dialogs.OfType<EbookPdfDialogViewModel>().Count());
+        await viewModel.DisposeAsync();
+    }
+
+    [AvaloniaFact]
+    public async Task EbookToPdf_ExplainsABookLockedWithDrm()
+    {
+        SkipWithoutMuPdf();
+        using var temp = new TempFolder();
+        var ui = new FakeInteractions { SaveFile = Path.Combine(temp.Path, "drm.pdf") };
+        var (_, viewModel) = Show(() => new MuPdfEngine(), ui);
+        ui.PickedFiles.Enqueue([SyntheticEpub.Write(temp.Path, "drm.epub", drm: true)]);
+        await viewModel.EbookToPdfCommand.ExecuteAsync(null);
+
+        Assert.Equal(string.Format(System.Globalization.CultureInfo.CurrentCulture, Strings.EpubDrm, "drm.epub"), ui.Messages[^1]);
+        Assert.Empty(ui.Dialogs);
+        Assert.False(File.Exists(ui.SaveFile));
         await viewModel.DisposeAsync();
     }
 }

@@ -635,4 +635,19 @@ Compruebe la conexión a internet e inténtelo de nuevo.</value></data>
   <data name="StatusObjectChanged" xml:space="preserve"><value>Objeto cambiado.</value></data>
   <data name="StatusObjectDeleted" xml:space="preserve"><value>Objeto eliminado.</value></data>
   <data name="StatusBackgroundRemoved" xml:space="preserve"><value>Fondo quitado.</value></data>
+  <data name="FromEbook" xml:space="preserve"><value>Desde EPUB</value></data>
+  <data name="EbookToPdfTip" xml:space="preserve"><value>Convierte un libro electrónico (EPUB) en PDF: su índice pasa a marcadores y sus enlaces siguen funcionando</value></data>
+  <data name="EbookToPdfTitle" xml:space="preserve"><value>Libro electrónico a PDF</value></data>
+  <data name="PaperSize" xml:space="preserve"><value>Tamaño del papel</value></data>
+  <data name="PaperA5" xml:space="preserve"><value>A5 (148 × 210 mm), como un libro de bolsillo</value></data>
+  <data name="PaperA4" xml:space="preserve"><value>A4 (210 × 297 mm)</value></data>
+  <data name="PaperLetter" xml:space="preserve"><value>Carta (8,5 × 11 pulg.)</value></data>
+  <data name="PaperBook" xml:space="preserve"><value>6 × 9 pulg., como se lee en SalPDF</value></data>
+  <data name="PageMargins" xml:space="preserve"><value>Márgenes</value></data>
+  <data name="MarginNarrow" xml:space="preserve"><value>Estrechos (1 cm)</value></data>
+  <data name="MarginNormal" xml:space="preserve"><value>Normales (1,75 cm)</value></data>
+  <data name="MarginWide" xml:space="preserve"><value>Anchos (2,5 cm)</value></data>
+  <data name="EbookTextSize" xml:space="preserve"><value>Tamaño del texto</value></data>
+  <data name="EbookBookmarks" xml:space="preserve"><value>Índice como marcadores</value></data>
+  <data name="EbookLinks" xml:space="preserve"><value>Conservar los enlaces (a la web y dentro del libro)</value></data>
 </root>

@@ -20,6 +20,10 @@ public interface IBenchConverter
     /// <see cref="Convert"/>; none by default.</summary>
     IReadOnlyDictionary<string, double> Measure(string sourcePdf, string outputDirectory, CancellationToken cancellationToken) =>
         new Dictionary<string, double>();
+
+    /// <summary>Whether this conversion starts from <paramref name="source"/>: a PDF by default (an e-book converter takes
+    /// EPUB instead). A converter is not run, and not scored, on a source it does not take.</summary>
+    bool Accepts(string source) => string.Equals(Path.GetExtension(source), ".pdf", StringComparison.OrdinalIgnoreCase);
 }
 
 /// <summary>

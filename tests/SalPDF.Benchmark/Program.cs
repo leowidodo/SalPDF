@@ -86,7 +86,8 @@ internal static class Cli
                             CorpusFont.HelveticaBoldOblique => TextStyle.Bold | TextStyle.Italic,
                             _ => TextStyle.None,
                         })).Generate(corpus, perCategory);
-                    output.WriteLine($"Wrote {written.Count} documents to {corpus}");
+                    var books = EbookGenerator.Generate(corpus, perCategory);
+                    output.WriteLine($"Wrote {written.Count + books.Count} documents to {corpus}");
                 }
                 return 0;
             case "score":
@@ -143,6 +144,7 @@ internal static class Cli
             new OfficeConverter(engine, OfficeFormat.Excel, ExcelLayout.DataTables),
             new OfficeConverter(engine, OfficeFormat.Excel, ExcelLayout.SingleWorksheet),
             new TextExtractConverter(engine),
+            new EbookPdfConverter(engine),
         ];
         var converters = all.Where(c => weights.Formats.Contains(c.Format) && (formats is null || formats.Contains(c.Format))).ToList();
         var documents = CorpusStore.List(corpus);

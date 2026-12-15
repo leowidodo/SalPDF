@@ -36,6 +36,7 @@ public sealed class BenchmarkRunner(IReadOnlyList<IBenchConverter> converters, M
             foreach (var converter in converters)
             {
                 cancellationToken.ThrowIfCancellationRequested();
+                if (!converter.Accepts(document.SourcePath)) continue;
                 var output = OutputFolder(Path.Combine(outputRoot, "outputs"), document.Id, converter.Format);
                 try
                 {

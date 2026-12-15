@@ -19,6 +19,14 @@ public static class Metrics
     /// <summary>Pictures of the golden that are separate objects in the output (<see cref="Scorer"/>); outside the composite.</summary>
     public const string Objects = "objects";
 
+    /// <summary>E-book → PDF: contents entries of the book that are bookmarks of the PDF with the same title, level and
+    /// page (<see cref="Converters.EbookPdfConverter"/>); outside the composite.</summary>
+    public const string Bookmarks = "bookmarks";
+
+    /// <summary>E-book → PDF: links of the book that are links of the PDF in the same place, to the same page or web
+    /// address (<see cref="Converters.EbookPdfConverter"/>); outside the composite.</summary>
+    public const string Links = "links";
+
     /// <summary>Reference score of SalPDF 0.28 (tools/LegacyBaseline); stored next to the metrics, never gated.</summary>
     public const string Legacy = "legacy";
 

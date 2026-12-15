@@ -635,4 +635,19 @@
   <data name="StatusObjectChanged" xml:space="preserve"><value>Объект изменён.</value></data>
   <data name="StatusObjectDeleted" xml:space="preserve"><value>Объект удалён.</value></data>
   <data name="StatusBackgroundRemoved" xml:space="preserve"><value>Фон удалён.</value></data>
+  <data name="FromEbook" xml:space="preserve"><value>Из EPUB</value></data>
+  <data name="EbookToPdfTip" xml:space="preserve"><value>Преобразовать электронную книгу (EPUB) в PDF: оглавление станет закладками, ссылки сохранятся</value></data>
+  <data name="EbookToPdfTitle" xml:space="preserve"><value>Электронная книга в PDF</value></data>
+  <data name="PaperSize" xml:space="preserve"><value>Размер бумаги</value></data>
+  <data name="PaperA5" xml:space="preserve"><value>A5 (148 × 210 мм), как книга в мягкой обложке</value></data>
+  <data name="PaperA4" xml:space="preserve"><value>A4 (210 × 297 мм)</value></data>
+  <data name="PaperLetter" xml:space="preserve"><value>Letter (8,5 × 11 дюймов)</value></data>
+  <data name="PaperBook" xml:space="preserve"><value>6 × 9 дюймов, как при чтении в SalPDF</value></data>
+  <data name="PageMargins" xml:space="preserve"><value>Поля</value></data>
+  <data name="MarginNarrow" xml:space="preserve"><value>Узкие (1 см)</value></data>
+  <data name="MarginNormal" xml:space="preserve"><value>Обычные (1,75 см)</value></data>
+  <data name="MarginWide" xml:space="preserve"><value>Широкие (2,5 см)</value></data>
+  <data name="EbookTextSize" xml:space="preserve"><value>Размер текста</value></data>
+  <data name="EbookBookmarks" xml:space="preserve"><value>Оглавление как закладки</value></data>
+  <data name="EbookLinks" xml:space="preserve"><value>Сохранить ссылки (в интернет и внутри книги)</value></data>
 </root>

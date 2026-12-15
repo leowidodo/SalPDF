@@ -633,4 +633,19 @@
   <data name="StatusObjectChanged" xml:space="preserve"><value>Object changed.</value></data>
   <data name="StatusObjectDeleted" xml:space="preserve"><value>Object deleted.</value></data>
   <data name="StatusBackgroundRemoved" xml:space="preserve"><value>Background removed.</value></data>
+  <data name="FromEbook" xml:space="preserve"><value>From EPUB</value></data>
+  <data name="EbookToPdfTip" xml:space="preserve"><value>Make an e-book (EPUB) into a PDF: its contents become bookmarks and its links stay links</value></data>
+  <data name="EbookToPdfTitle" xml:space="preserve"><value>E-book to PDF</value></data>
+  <data name="PaperSize" xml:space="preserve"><value>Paper size</value></data>
+  <data name="PaperA5" xml:space="preserve"><value>A5 (148 × 210 mm), like a paperback</value></data>
+  <data name="PaperA4" xml:space="preserve"><value>A4 (210 × 297 mm)</value></data>
+  <data name="PaperLetter" xml:space="preserve"><value>Letter (8.5 × 11 in)</value></data>
+  <data name="PaperBook" xml:space="preserve"><value>6 × 9 in, as read in SalPDF</value></data>
+  <data name="PageMargins" xml:space="preserve"><value>Margins</value></data>
+  <data name="MarginNarrow" xml:space="preserve"><value>Narrow (1 cm)</value></data>
+  <data name="MarginNormal" xml:space="preserve"><value>Normal (1.75 cm)</value></data>
+  <data name="MarginWide" xml:space="preserve"><value>Wide (2.5 cm)</value></data>
+  <data name="EbookTextSize" xml:space="preserve"><value>Text size</value></data>
+  <data name="EbookBookmarks" xml:space="preserve"><value>Table of contents as bookmarks</value></data>
+  <data name="EbookLinks" xml:space="preserve"><value>Keep the links (to the web and inside the book)</value></data>
 </root>

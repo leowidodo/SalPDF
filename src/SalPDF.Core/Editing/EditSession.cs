@@ -314,8 +314,33 @@ public sealed class EditSession
         // An EPUB is never overwritten with PDF bytes: it is saved as a new PDF file.
         if (IsReflowable && FilePath is { } current && string.Equals(Path.GetFullPath(current), Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("A reflowable document (EPUB) is saved as a new PDF file, not over itself.");
-        await PdfComposer.WriteAsync(_engine, _pages, path, OpenPassword, Restriction, progress, cancellationToken).ConfigureAwait(true);
+        var book = UnchangedBook();
+        var count = _pages.Count;
+        // The book as laid out now, saved as a whole: with its contents as bookmarks, its links and its title.
+        var whole = book is not null && await Task.Run(() =>
+        {
+            using var document = _engine.Open(book);
+            if (document.PageCount != count) return false;
+            Reading.EbookToPdf.WriteSafely(path, temporary => document.SaveAsPdf(temporary, PdfConversionParts.All, progress, cancellationToken));
+            return true;
+        }, cancellationToken).ConfigureAwait(true);
+        if (!whole) await PdfComposer.WriteAsync(_engine, _pages, path, OpenPassword, Restriction, progress, cancellationToken).ConfigureAwait(true);
         await ReloadAsync(path, cancellationToken).ConfigureAwait(true);
+    }
+
+    /// <summary>The e-book this session shows, when its pages are there in order (no password, nothing turned,
+    /// watermarked or edited; the caller checks none is missing): saved as a whole, it keeps what copying page by page
+    /// loses.</summary>
+    private PdfSource? UnchangedBook()
+    {
+        if (!IsReflowable || OpenPassword is not null || Restriction is not null || _pages.Count == 0) return null;
+        var source = _pages[0].Source;
+        for (var i = 0; i < _pages.Count; i++)
+        {
+            var page = _pages[i];
+            if (page.Source != source || page.SourcePageIndex != i || page.Rotation != 0 || page.Watermark is not null || page.HasEdits) return null;
+        }
+        return source;
     }
 
     /// <summary>

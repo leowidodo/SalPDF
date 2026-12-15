@@ -144,6 +144,17 @@ public interface IPdfDocument : IDisposable
     /// <summary>The table of contents (PDF bookmarks, EPUB navigation) in reading order; empty when it has none.</summary>
     IReadOnlyList<OutlineItem> GetOutline() => [];
 
+    /// <summary>The links on page <paramref name="pageIndex"/>.</summary>
+    IReadOnlyList<PdfLink> GetLinks(int pageIndex) => [];
+
+    /// <summary>
+    /// Writes a document that is not a PDF (an e-book, as laid out now) to <paramref name="path"/> as a PDF, page by
+    /// page, with the <paramref name="parts"/> asked for. Text stays text. Slow on long books: run it off the UI thread.
+    /// Cancelling throws <see cref="OperationCanceledException"/> before anything is written.
+    /// </summary>
+    void SaveAsPdf(string path, PdfConversionParts parts, IProgress<double>? progress = null, CancellationToken cancellationToken = default) =>
+        throw new NotSupportedException();
+
     // --- metadata & save ----------------------------------------------------------------
     string? GetMetadata(string key);
 

@@ -183,4 +183,6 @@ dotnet run --project tests/SalPDF.Benchmark -c Release -- generate-corpus       
   untuk bookmark PDF. **Sisip objek** (tab Sisip): kotak teks, gambar, 12 bentuk sebagai anotasi yang tetap bisa diedit
   (`PageObject`/`PageObjectWriter`, `/SalPDFObject`), hapus latar sederhana (`BackgroundRemover`, tanpa model AI); simpan
   mempertahankan anotasi; konversi membaca salinan dengan objek SalPDF saja (`PdfComposer.WriteForReadingAsync`). Shim berbagi
-  lock FreeType antar-context (global HarfBuzz MuPDF). Belum: EPUB→PDF/PDF→EPUB khusus, restrukturisasi scan.
+  lock FreeType antar-context (global HarfBuzz MuPDF). **EPUB → PDF** (`EbookToPdf`, tab Konversi → Dari EPUB, Ctrl+Shift+0): kertas, margin, ukuran teks; daftar isi →
+  bookmark, link tetap, metadata (shim `salpdf_save_as_pdf`/`salpdf_links`); benchmark kategori `ebook` format `pdf`
+  (metrik `text`, `bookmarks`, `links`). Belum: PDF→EPUB, restrukturisasi scan.

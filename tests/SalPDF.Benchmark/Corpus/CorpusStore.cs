@@ -10,11 +10,17 @@ namespace SalPDF.Benchmark.Corpus;
 /// <summary>Provenance of a corpus document (<c>meta.json</c>, see tests/corpus/README.md); checked by <see cref="CorpusStore.Validate"/>.</summary>
 public sealed record CorpusMeta(string Id, string Category, string Language, string Source, string License, bool ContainsPersonalData, string? Notes = null);
 
-/// <summary>A corpus document: <c>tests/corpus/&lt;category&gt;/&lt;doc-id&gt;/</c> with <c>source.pdf</c>, <c>meta.json</c> and <c>golden/</c>.</summary>
+/// <summary>A corpus document: <c>tests/corpus/&lt;category&gt;/&lt;doc-id&gt;/</c> with its source (<c>source.pdf</c>, or
+/// <c>source.epub</c> for an e-book), <c>meta.json</c> and <c>golden/</c>.</summary>
 public sealed record CorpusDocument(string Id, string Directory)
 {
+    /// <summary>The source file names a corpus document may have, PDF first.</summary>
+    public static IReadOnlyList<string> SourceNames { get; } = ["source.pdf", "source.epub"];
+
     public string Category => Id.Split('/')[0];
-    public string SourcePath => Path.Combine(Directory, "source.pdf");
+
+    public string SourcePath => SourceNames.Select(name => Path.Combine(Directory, name)).FirstOrDefault(File.Exists)
+                                ?? Path.Combine(Directory, SourceNames[0]);
     public string GoldenDirectory => Path.Combine(Directory, "golden");
 }
 
@@ -41,7 +47,7 @@ public static class CorpusStore
         return [.. Directory.EnumerateDirectories(root)
             .Where(d => !Reserved.Contains(Path.GetFileName(d)))
             .SelectMany(category => Directory.EnumerateDirectories(category)
-                .Where(d => File.Exists(Path.Combine(d, "source.pdf")))
+                .Where(d => CorpusDocument.SourceNames.Any(name => File.Exists(Path.Combine(d, name))))
                 .Select(d => new CorpusDocument($"{Path.GetFileName(category)}/{Path.GetFileName(d)}", d)))
             .OrderBy(d => d.Id, StringComparer.Ordinal)];
     }

@@ -635,4 +635,19 @@
   <data name="StatusObjectChanged" xml:space="preserve"><value>对象已更改。</value></data>
   <data name="StatusObjectDeleted" xml:space="preserve"><value>对象已删除。</value></data>
   <data name="StatusBackgroundRemoved" xml:space="preserve"><value>背景已删除。</value></data>
+  <data name="FromEbook" xml:space="preserve"><value>从 EPUB</value></data>
+  <data name="EbookToPdfTip" xml:space="preserve"><value>将电子书 (EPUB) 转换为 PDF：目录变为书签，链接保持可用</value></data>
+  <data name="EbookToPdfTitle" xml:space="preserve"><value>电子书转 PDF</value></data>
+  <data name="PaperSize" xml:space="preserve"><value>纸张大小</value></data>
+  <data name="PaperA5" xml:space="preserve"><value>A5 (148 × 210 毫米)，如平装书</value></data>
+  <data name="PaperA4" xml:space="preserve"><value>A4 (210 × 297 毫米)</value></data>
+  <data name="PaperLetter" xml:space="preserve"><value>Letter (8.5 × 11 英寸)</value></data>
+  <data name="PaperBook" xml:space="preserve"><value>6 × 9 英寸，与 SalPDF 阅读时相同</value></data>
+  <data name="PageMargins" xml:space="preserve"><value>页边距</value></data>
+  <data name="MarginNarrow" xml:space="preserve"><value>窄 (1 厘米)</value></data>
+  <data name="MarginNormal" xml:space="preserve"><value>常规 (1.75 厘米)</value></data>
+  <data name="MarginWide" xml:space="preserve"><value>宽 (2.5 厘米)</value></data>
+  <data name="EbookTextSize" xml:space="preserve"><value>文字大小</value></data>
+  <data name="EbookBookmarks" xml:space="preserve"><value>将目录作为书签</value></data>
+  <data name="EbookLinks" xml:space="preserve"><value>保留链接（网页链接和书内链接）</value></data>
 </root>

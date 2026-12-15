@@ -635,4 +635,19 @@
   <data name="StatusObjectChanged" xml:space="preserve"><value>เปลี่ยนวัตถุแล้ว</value></data>
   <data name="StatusObjectDeleted" xml:space="preserve"><value>ลบวัตถุแล้ว</value></data>
   <data name="StatusBackgroundRemoved" xml:space="preserve"><value>ลบพื้นหลังแล้ว</value></data>
+  <data name="FromEbook" xml:space="preserve"><value>จาก EPUB</value></data>
+  <data name="EbookToPdfTip" xml:space="preserve"><value>แปลงอีบุ๊ก (EPUB) เป็น PDF: สารบัญกลายเป็นบุ๊กมาร์ก และลิงก์ยังใช้งานได้</value></data>
+  <data name="EbookToPdfTitle" xml:space="preserve"><value>อีบุ๊กเป็น PDF</value></data>
+  <data name="PaperSize" xml:space="preserve"><value>ขนาดกระดาษ</value></data>
+  <data name="PaperA5" xml:space="preserve"><value>A5 (148 × 210 มม.) ขนาดหนังสือพ็อกเก็ตบุ๊ก</value></data>
+  <data name="PaperA4" xml:space="preserve"><value>A4 (210 × 297 มม.)</value></data>
+  <data name="PaperLetter" xml:space="preserve"><value>Letter (8.5 × 11 นิ้ว)</value></data>
+  <data name="PaperBook" xml:space="preserve"><value>6 × 9 นิ้ว เหมือนตอนอ่านใน SalPDF</value></data>
+  <data name="PageMargins" xml:space="preserve"><value>ระยะขอบ</value></data>
+  <data name="MarginNarrow" xml:space="preserve"><value>แคบ (1 ซม.)</value></data>
+  <data name="MarginNormal" xml:space="preserve"><value>ปกติ (1.75 ซม.)</value></data>
+  <data name="MarginWide" xml:space="preserve"><value>กว้าง (2.5 ซม.)</value></data>
+  <data name="EbookTextSize" xml:space="preserve"><value>ขนาดตัวอักษร</value></data>
+  <data name="EbookBookmarks" xml:space="preserve"><value>สารบัญเป็นบุ๊กมาร์ก</value></data>
+  <data name="EbookLinks" xml:space="preserve"><value>คงลิงก์ไว้ (ไปยังเว็บและภายในหนังสือ)</value></data>
 </root>

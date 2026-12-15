@@ -635,4 +635,19 @@
   <data name="StatusObjectChanged" xml:space="preserve"><value>ऑब्जेक्ट बदला गया।</value></data>
   <data name="StatusObjectDeleted" xml:space="preserve"><value>ऑब्जेक्ट हटाया गया।</value></data>
   <data name="StatusBackgroundRemoved" xml:space="preserve"><value>पृष्ठभूमि हटाई गई।</value></data>
+  <data name="FromEbook" xml:space="preserve"><value>EPUB से</value></data>
+  <data name="EbookToPdfTip" xml:space="preserve"><value>ई-बुक (EPUB) को PDF बनाएँ: उसकी विषय-सूची बुकमार्क बन जाती है और लिंक काम करते रहते हैं</value></data>
+  <data name="EbookToPdfTitle" xml:space="preserve"><value>ई-बुक से PDF</value></data>
+  <data name="PaperSize" xml:space="preserve"><value>काग़ज़ का आकार</value></data>
+  <data name="PaperA5" xml:space="preserve"><value>A5 (148 × 210 मिमी), पेपरबैक जैसा</value></data>
+  <data name="PaperA4" xml:space="preserve"><value>A4 (210 × 297 मिमी)</value></data>
+  <data name="PaperLetter" xml:space="preserve"><value>लेटर (8.5 × 11 इंच)</value></data>
+  <data name="PaperBook" xml:space="preserve"><value>6 × 9 इंच, जैसा SalPDF में पढ़ते समय</value></data>
+  <data name="PageMargins" xml:space="preserve"><value>हाशिये</value></data>
+  <data name="MarginNarrow" xml:space="preserve"><value>संकरे (1 सेमी)</value></data>
+  <data name="MarginNormal" xml:space="preserve"><value>सामान्य (1.75 सेमी)</value></data>
+  <data name="MarginWide" xml:space="preserve"><value>चौड़े (2.5 सेमी)</value></data>
+  <data name="EbookTextSize" xml:space="preserve"><value>टेक्स्ट का आकार</value></data>
+  <data name="EbookBookmarks" xml:space="preserve"><value>विषय-सूची को बुकमार्क के रूप में</value></data>
+  <data name="EbookLinks" xml:space="preserve"><value>लिंक बनाए रखें (वेब पर और किताब के अंदर)</value></data>
 </root>

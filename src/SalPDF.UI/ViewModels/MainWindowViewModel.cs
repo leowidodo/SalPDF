@@ -519,6 +519,51 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
         }
     }
 
+    /// <summary>
+    /// E-book → PDF (Convert tab): the e-book open in the selected tab, or one picked. Its paper, margins and text
+    /// size are asked for; its contents become bookmarks and its links stay links.
+    /// </summary>
+    [RelayCommand]
+    private async Task EbookToPdfAsync()
+    {
+        if (Interactions is not { } ui) return;
+        var source = SelectedDocument is { IsBook: true, FilePath: { } open } ? open : (await ui.PickFilesAsync(FileKind.Epub, false)) is [var picked, ..] ? picked : null;
+        if (source is null) return;
+        if (EpubFile.IsDrmProtected(source))
+        {
+            await ui.ShowMessageAsync(string.Format(CultureInfo.CurrentCulture, Strings.EpubDrm, Path.GetFileName(source)));
+            return;
+        }
+        var dialog = new EbookPdfDialogViewModel(Path.GetFileName(source), Settings.Current.Reader.FontSize);
+        if (!await ui.ShowDialogAsync(dialog)) return;
+        var destination = await ui.PickSaveFileAsync(FileKind.Pdf, Path.GetFileNameWithoutExtension(source) + ".pdf");
+        if (destination is null) return;
+        Status = Strings.StatusCreatingPdf;
+        using var cancel = new CancellationTokenSource();
+        var progress = new ProgressViewModel(Strings.StatusCreatingPdf, $"{Path.GetFileName(source)} → {Path.GetFileName(destination)}", cancel.Cancel);
+        try
+        {
+            using (ui.ShowProgress(progress))
+                await EbookToPdf.ConvertAsync(Engine(), source, destination, dialog.Options, new Progress<double>(progress.Report), cancel.Token);
+            Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusCreatedPdf, Path.GetFileName(destination));
+            if (dialog.OpenWhenDone)
+            {
+                await OpenPathAsync(destination);
+                Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusCreatedPdf, Path.GetFileName(destination));
+            }
+        }
+        catch (OperationCanceledException) when (cancel.IsCancellationRequested)
+        {
+            Status = Strings.StatusCancelled;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or PdfEngineException or NotSupportedException)
+        {
+            Log.Fail("E-book to PDF failed", ex);
+            Status = string.Format(CultureInfo.CurrentCulture, Strings.OperationFailed, ex.Message);
+            await ui.ShowMessageAsync(Status);
+        }
+    }
+
     [RelayCommand]
     private void NewWindow() => Interactions?.OpenNewWindow();
 

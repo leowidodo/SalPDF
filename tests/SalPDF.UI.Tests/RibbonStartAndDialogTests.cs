@@ -194,6 +194,7 @@ public sealed class RibbonStartAndDialogTests
             ("split", new SplitDialogViewModel(5)),
             ("compress", new CompressDialogViewModel(4_404_019)),
             ("extract-text", new ExtractTextDialogViewModel(5, 0, [], ocrAvailable: false)),
+            ("ebook", new EbookPdfDialogViewModel("Buku contoh.epub", 12)),
         };
         foreach (var (name, dialog) in dialogs)
         {
@@ -236,6 +237,7 @@ public sealed class RibbonStartAndDialogTests
                 ("split", new SplitDialogViewModel(5)),
                 ("convert", new ConvertDialogViewModel(ConvertTarget.Word, 5, 0, [])),
                 ("compress", new CompressDialogViewModel(4_404_019)),
+                ("ebook", new EbookPdfDialogViewModel("book.epub", 12)),
             };
             foreach (var (name, dialog) in dialogs)
             {

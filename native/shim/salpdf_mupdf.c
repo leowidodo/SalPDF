@@ -43,7 +43,9 @@
 #define SAL_STORE_SIZE (64u << 20)
 #define SAL_MAX_FONTS 256
 
-enum { SAL_OK = 0, SAL_ERROR = 1, SAL_PASSWORD = 2, SAL_NOT_PDF = 3, SAL_NO_FONT = 4 };
+enum { SAL_OK = 0, SAL_ERROR = 1, SAL_PASSWORD = 2, SAL_NOT_PDF = 3, SAL_NO_FONT = 4, SAL_CANCELLED = 5 };
+/* Called after each step of a long operation (salpdf_save_as_pdf); nonzero stops it (SAL_CANCELLED). */
+typedef int (*sal_progress_fn)(void *user, int done, int total);
 enum { SAL_STYLE_BOLD = 1, SAL_STYLE_ITALIC = 2, SAL_STYLE_MONO = 4, SAL_STYLE_SERIF = 8 };
 
 typedef struct sal_doc
@@ -416,6 +418,59 @@ SAL_API fz_buffer *salpdf_outline(sal_doc *d, unsigned char **data, size_t *leng
 	}
 	fz_always(ctx)
 		fz_drop_outline(ctx, outline);
+	fz_catch(ctx)
+	{
+		fz_drop_buffer(ctx, buf);
+		sal_set_error(d, fz_caught_message(ctx));
+		return NULL;
+	}
+	return buf;
+}
+
+/* The links of a page, one record per link: x0, y0, x1, y1 (floats, points, origin top-left), the page it leads to
+   (-1 = a web address or nowhere), y on that page (float), URI length, UTF-8 URI padded to 4 bytes. Little-endian.
+   Free with salpdf_buffer_drop. */
+SAL_API fz_buffer *salpdf_links(sal_doc *d, int page_number, unsigned char **data, size_t *length)
+{
+	fz_context *ctx = d->ctx;
+	fz_page *page = NULL;
+	fz_link *links = NULL, *link;
+	fz_buffer *buf = NULL;
+	fz_var(page);
+	fz_var(links);
+	fz_var(buf);
+	fz_try(ctx)
+	{
+		page = fz_load_page(ctx, d->doc, page_number);
+		links = fz_load_links(ctx, page);
+		buf = fz_new_buffer(ctx, 1024);
+		for (link = links; link; link = link->next)
+		{
+			const char *uri = link->uri ? link->uri : "";
+			int size = (int)strlen(uri), target = -1;
+			float y = 0;
+			if (*uri && !fz_is_external_link(ctx, uri))
+			{
+				fz_location location = fz_resolve_link(ctx, d->doc, uri, NULL, &y);
+				if (location.chapter >= 0 && location.page >= 0) target = fz_page_number_from_location(ctx, d->doc, location);
+			}
+			fz_append_data(ctx, buf, &link->rect.x0, sizeof(float));
+			fz_append_data(ctx, buf, &link->rect.y0, sizeof(float));
+			fz_append_data(ctx, buf, &link->rect.x1, sizeof(float));
+			fz_append_data(ctx, buf, &link->rect.y1, sizeof(float));
+			fz_append_int32_le(ctx, buf, target);
+			fz_append_data(ctx, buf, &y, sizeof y);
+			fz_append_int32_le(ctx, buf, size);
+			fz_append_data(ctx, buf, uri, (size_t)size);
+			while (size++ % 4) fz_append_byte(ctx, buf, 0);
+		}
+		*length = fz_buffer_storage(ctx, buf, data);
+	}
+	fz_always(ctx)
+	{
+		fz_drop_link(ctx, links);
+		fz_drop_page(ctx, page);
+	}
 	fz_catch(ctx)
 	{
 		fz_drop_buffer(ctx, buf);
@@ -806,7 +861,10 @@ SAL_API int salpdf_move_page(sal_doc *d, int from, int to)
 
 /* A new PDF with the pages of a non-PDF document (an image, a multi-page TIFF, ...), drawn through the PDF device so
    images keep their compressed data where MuPDF can pass it through. */
-static pdf_document *convert_to_pdf(fz_context *ctx, fz_document *src)
+/* The pages of src as a new PDF (text stays text). `progress` (may be NULL) is called after every page with `total`
+   as the whole; when it asks to stop, *result becomes SAL_CANCELLED and the pages so far are returned. */
+static pdf_document *convert_pages_to_pdf(fz_context *ctx, fz_document *src, sal_progress_fn progress, void *user,
+	int total, int *result)
 {
 	pdf_document *pdf = pdf_create_document(ctx);
 	fz_page *page = NULL;
@@ -841,6 +899,11 @@ static pdf_document *convert_to_pdf(fz_context *ctx, fz_document *src)
 			contents = NULL;
 			fz_drop_page(ctx, page);
 			page = NULL;
+			if (progress && progress(user, i + 1, total))
+			{
+				*result = SAL_CANCELLED;
+				break;
+			}
 		}
 	}
 	fz_always(ctx)
@@ -857,6 +920,12 @@ static pdf_document *convert_to_pdf(fz_context *ctx, fz_document *src)
 		fz_rethrow(ctx);
 	}
 	return pdf;
+}
+
+static pdf_document *convert_to_pdf(fz_context *ctx, fz_document *src)
+{
+	int result = SAL_OK;
+	return convert_pages_to_pdf(ctx, src, NULL, NULL, 0, &result);
 }
 
 /* Decrypted PDF snapshot of the whole document, used to import its pages into another document. A non-PDF document
@@ -893,6 +962,244 @@ SAL_API fz_buffer *salpdf_snapshot(sal_doc *d, unsigned char **data, size_t *len
 		return NULL;
 	}
 	return buf;
+}
+
+/* --- e-book (or any document MuPDF lays out) to PDF, with its contents, links and title ---------------------------- */
+
+#define SAL_PDF_OUTLINE 1  /* the table of contents becomes bookmarks */
+#define SAL_PDF_LINKS 2    /* links stay links: to the web, and to places in the book */
+#define SAL_PDF_METADATA 4 /* title and author (all an e-book tells), and more when the source has them */
+
+/* A destination on page `number` of pdf, `y` points from the top of the page (< 0: the top of the page as it is shown). */
+static pdf_obj *sal_new_dest(fz_context *ctx, pdf_document *pdf, int number, float y)
+{
+	pdf_obj *page, *dest;
+	fz_rect box;
+	if (number < 0 || number >= pdf_count_pages(ctx, pdf)) return NULL;
+	page = pdf_lookup_page_obj(ctx, pdf, number);
+	box = pdf_dict_get_rect(ctx, page, PDF_NAME(MediaBox));
+	dest = pdf_new_array(ctx, pdf, 5);
+	pdf_array_push(ctx, dest, page);
+	pdf_array_push(ctx, dest, PDF_NAME(XYZ));
+	pdf_array_push(ctx, dest, PDF_NULL);
+	if (y >= 0) pdf_array_push_real(ctx, dest, box.y1 - y);
+	else pdf_array_push(ctx, dest, PDF_NULL);
+	pdf_array_push(ctx, dest, PDF_NULL);
+	return dest;
+}
+
+/* The destination of a link or contents entry of src in pdf, whose pages are src's pages in order; NULL if none. */
+static pdf_obj *sal_dest_of(fz_context *ctx, pdf_document *pdf, fz_document *src, fz_location loc, float y)
+{
+	if (loc.chapter < 0 || loc.page < 0) return NULL;
+	return sal_new_dest(ctx, pdf, fz_page_number_from_location(ctx, src, loc), y);
+}
+
+static pdf_obj *sal_uri_action(fz_context *ctx, pdf_document *pdf, const char *uri)
+{
+	pdf_obj *action = pdf_new_dict(ctx, pdf, 2);
+	pdf_dict_put(ctx, action, PDF_NAME(S), PDF_NAME(URI));
+	pdf_dict_put_string(ctx, action, PDF_NAME(URI), uri, strlen(uri));
+	return action;
+}
+
+/* Writes the entries of `node` and its siblings below `parent`; returns how many entries show when the PDF opens. */
+static int sal_put_outline(fz_context *ctx, pdf_document *pdf, fz_document *src, fz_outline *node, pdf_obj *parent)
+{
+	pdf_obj *prev = NULL, *item = NULL, *target = NULL;
+	fz_location location;
+	float y;
+	int shown = 0;
+	fz_var(item);
+	fz_var(target);
+	fz_var(prev);
+	fz_try(ctx)
+	{
+		for (; node; node = node->next)
+		{
+			item = pdf_add_new_dict(ctx, pdf, 8);
+			pdf_dict_put_text_string(ctx, item, PDF_NAME(Title), node->title ? node->title : "");
+			pdf_dict_put(ctx, item, PDF_NAME(Parent), parent);
+			location = node->page;
+			y = node->y;
+			if (location.chapter < 0 && node->uri && !fz_is_external_link(ctx, node->uri))
+				location = fz_resolve_link(ctx, src, node->uri, NULL, &y);
+			target = sal_dest_of(ctx, pdf, src, location, y);
+			if (target) pdf_dict_put(ctx, item, PDF_NAME(Dest), target);
+			else if (node->uri && fz_is_external_link(ctx, node->uri))
+				pdf_dict_put_drop(ctx, item, PDF_NAME(A), sal_uri_action(ctx, pdf, node->uri));
+			pdf_drop_obj(ctx, target);
+			target = NULL;
+			if (prev)
+			{
+				pdf_dict_put(ctx, prev, PDF_NAME(Next), item);
+				pdf_dict_put(ctx, item, PDF_NAME(Prev), prev);
+			}
+			else pdf_dict_put(ctx, parent, PDF_NAME(First), item);
+			pdf_dict_put(ctx, parent, PDF_NAME(Last), item);
+			shown++;
+			if (node->down)
+			{
+				/* Only the top level opens: a long book's contents would otherwise fill the panel. */
+				int below = sal_put_outline(ctx, pdf, src, node->down, item);
+				int open = parent == pdf_dict_get(ctx, pdf_dict_get(ctx, pdf_trailer(ctx, pdf), PDF_NAME(Root)), PDF_NAME(Outlines)) && node->is_open;
+				pdf_dict_put_int(ctx, item, PDF_NAME(Count), open ? below : -below);
+				if (open) shown += below;
+			}
+			pdf_drop_obj(ctx, prev);
+			prev = item;
+			item = NULL;
+		}
+	}
+	fz_always(ctx)
+	{
+		pdf_drop_obj(ctx, prev);
+		pdf_drop_obj(ctx, item);
+		pdf_drop_obj(ctx, target);
+	}
+	fz_catch(ctx)
+		fz_rethrow(ctx);
+	return shown;
+}
+
+static void sal_copy_outline(fz_context *ctx, pdf_document *pdf, fz_document *src)
+{
+	fz_outline *outline = NULL;
+	pdf_obj *outlines = NULL;
+	fz_var(outline);
+	fz_var(outlines);
+	fz_try(ctx)
+	{
+		outline = fz_load_outline(ctx, src);
+		if (outline)
+		{
+			pdf_obj *root = pdf_dict_get(ctx, pdf_trailer(ctx, pdf), PDF_NAME(Root));
+			outlines = pdf_add_new_dict(ctx, pdf, 4);
+			pdf_dict_put(ctx, outlines, PDF_NAME(Type), PDF_NAME(Outlines));
+			pdf_dict_put(ctx, root, PDF_NAME(Outlines), outlines);
+			pdf_dict_put_int(ctx, outlines, PDF_NAME(Count), sal_put_outline(ctx, pdf, src, outline, outlines));
+			pdf_dict_put(ctx, root, PDF_NAME(PageMode), PDF_NAME(UseOutlines));
+		}
+	}
+	fz_always(ctx)
+	{
+		fz_drop_outline(ctx, outline);
+		pdf_drop_obj(ctx, outlines);
+	}
+	fz_catch(ctx)
+		fz_rethrow(ctx);
+}
+
+/* The links of src page `number` on the same page of pdf. */
+static void sal_copy_links(fz_context *ctx, pdf_document *pdf, fz_document *src, int number)
+{
+	fz_page *page = NULL;
+	fz_link *links = NULL, *link;
+	pdf_obj *annot = NULL, *target = NULL;
+	fz_var(page);
+	fz_var(links);
+	fz_var(annot);
+	fz_var(target);
+	fz_try(ctx)
+	{
+		pdf_obj *page_obj = pdf_lookup_page_obj(ctx, pdf, number);
+		float height = pdf_dict_get_rect(ctx, page_obj, PDF_NAME(MediaBox)).y1;
+		page = fz_load_page(ctx, src, number);
+		links = fz_load_links(ctx, page);
+		for (link = links; link; link = link->next)
+		{
+			pdf_obj *annots, *border, *rect;
+			if (!link->uri || fz_is_empty_rect(link->rect)) continue;
+			if (fz_is_external_link(ctx, link->uri)) target = sal_uri_action(ctx, pdf, link->uri);
+			else
+			{
+				fz_link_dest dest = fz_resolve_link_dest(ctx, src, link->uri);
+				target = sal_dest_of(ctx, pdf, src, dest.loc, dest.type == FZ_LINK_DEST_XYZ ? dest.y : -1);
+			}
+			if (!target) continue;
+			annot = pdf_add_new_dict(ctx, pdf, 6);
+			pdf_dict_put(ctx, annot, PDF_NAME(Type), PDF_NAME(Annot));
+			pdf_dict_put(ctx, annot, PDF_NAME(Subtype), PDF_NAME(Link));
+			rect = pdf_dict_put_array(ctx, annot, PDF_NAME(Rect), 4);
+			pdf_array_push_real(ctx, rect, link->rect.x0);
+			pdf_array_push_real(ctx, rect, height - link->rect.y1);
+			pdf_array_push_real(ctx, rect, link->rect.x1);
+			pdf_array_push_real(ctx, rect, height - link->rect.y0);
+			border = pdf_dict_put_array(ctx, annot, PDF_NAME(Border), 3);
+			pdf_array_push_int(ctx, border, 0);
+			pdf_array_push_int(ctx, border, 0);
+			pdf_array_push_int(ctx, border, 0);
+			pdf_dict_put(ctx, annot, pdf_is_array(ctx, target) ? PDF_NAME(Dest) : PDF_NAME(A), target);
+			pdf_dict_put(ctx, annot, PDF_NAME(P), page_obj);
+			annots = pdf_dict_get(ctx, page_obj, PDF_NAME(Annots));
+			if (!pdf_is_array(ctx, annots)) annots = pdf_dict_put_array(ctx, page_obj, PDF_NAME(Annots), 4);
+			pdf_array_push(ctx, annots, annot);
+			pdf_drop_obj(ctx, annot);
+			annot = NULL;
+			pdf_drop_obj(ctx, target);
+			target = NULL;
+		}
+	}
+	fz_always(ctx)
+	{
+		pdf_drop_obj(ctx, annot);
+		pdf_drop_obj(ctx, target);
+		fz_drop_link(ctx, links);
+		fz_drop_page(ctx, page);
+	}
+	fz_catch(ctx)
+		fz_rethrow(ctx);
+}
+
+static void sal_copy_metadata(fz_context *ctx, pdf_document *pdf, fz_document *src)
+{
+	static const char *const keys[] = { FZ_META_INFO_TITLE, FZ_META_INFO_AUTHOR, FZ_META_INFO_SUBJECT, FZ_META_INFO_KEYWORDS };
+	char value[1024];
+	size_t i;
+	for (i = 0; i < nelem(keys); i++)
+		if (fz_lookup_metadata(ctx, src, keys[i], value, sizeof value) > 1)
+			fz_set_metadata(ctx, &pdf->super, keys[i], value);
+	fz_set_metadata(ctx, &pdf->super, FZ_META_INFO_PRODUCER, "SalPDF");
+}
+
+/* Writes a document that is not a PDF (an e-book, laid out by salpdf_layout) to path_utf8 as a PDF, page by page, with
+   what `flags` (SAL_PDF_*) asks. Text stays text. `progress` (may be NULL) is called after every page and can stop the
+   conversion: then nothing is written and the result is SAL_CANCELLED. */
+SAL_API int salpdf_save_as_pdf(sal_doc *d, const char *path_utf8, int flags, sal_progress_fn progress, void *user)
+{
+	fz_context *ctx = d->ctx;
+	pdf_document *pdf = NULL;
+	int result = SAL_OK;
+	if (d->pdf) return SAL_ERROR; /* already a PDF: saved with salpdf_save */
+	fz_var(pdf);
+	fz_try(ctx)
+	{
+		int i, n = fz_count_pages(ctx, d->doc), total = (flags & SAL_PDF_LINKS) ? 2 * n : n;
+		pdf = convert_pages_to_pdf(ctx, d->doc, progress, user, total, &result);
+		if (result == SAL_OK && (flags & SAL_PDF_LINKS))
+			for (i = 0; i < n && result == SAL_OK; i++)
+			{
+				sal_copy_links(ctx, pdf, d->doc, i);
+				if (progress && progress(user, n + i + 1, total)) result = SAL_CANCELLED;
+			}
+		if (result == SAL_OK && (flags & SAL_PDF_OUTLINE)) sal_copy_outline(ctx, pdf, d->doc);
+		if (result == SAL_OK && (flags & SAL_PDF_METADATA)) sal_copy_metadata(ctx, pdf, d->doc);
+		if (result == SAL_OK)
+		{
+			pdf_write_options options = pdf_default_write_options;
+			options.do_compress = 1;
+			options.do_compress_images = 1;
+			options.do_compress_fonts = 1;
+			options.do_use_objstms = 1;
+			options.do_garbage = 1;
+			pdf_save_document(ctx, pdf, path_utf8, &options);
+		}
+	}
+	fz_always(ctx)
+		pdf_drop_document(ctx, pdf);
+	fz_catch(ctx)
+		result = sal_fail(d);
+	return result;
 }
 
 /* Removes /P (the page an annotation is on) from every annotation of a document opened only to copy pages from:

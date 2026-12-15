@@ -335,8 +335,9 @@ public sealed class PanelsTabsAndPresentationTests
         Assert.Equal(2, present.Count); // Home and View
         var createFrom = window.FindControl<StackPanel>("CreateFromPanel")!;
         var buttons = createFrom.Children.OfType<Button>().ToList();
-        Assert.Equal(["word", "powerpoint", "excel", "images"], buttons.Select(b => (string)b.CommandParameter!));
-        Assert.All(buttons, b => Assert.Same(viewModel.CreatePdfCommand, b.Command));
+        Assert.Equal(["word", "powerpoint", "excel", "images", null], buttons.Select(b => (string?)b.CommandParameter));
+        Assert.All(buttons[..^1], b => Assert.Same(viewModel.CreatePdfCommand, b.Command));
+        Assert.Same(viewModel.EbookToPdfCommand, buttons[^1].Command); // From EPUB has options of its own
         Assert.True(createFrom.IsEffectivelyEnabled, "Create PDF works without an open document");
         await viewModel.DisposeAsync();
     }

@@ -92,3 +92,9 @@ Contoh (bukan entri):
   `salpdf_import_page` memilih anotasi yang ikut (konversi tetap membaca halaman tanpa anotasi file, hanya objek SalPDF),
   dan semua context berbagi lock FreeType (global HarfBuzz MuPDF). Hanya entri toolchain `shim` yang diganti (hash
   baru), tanpa skor. Gate lokal: tidak ada dokumen × format × metrik yang turun di corpus publik maupun privat.
+- 2026-12-14 — EPUB → PDF: kategori baru `ebook` (12 e-book sintetis buatan sendiri dari `generate-corpus`, EPUB 3 dengan
+  nav dan EPUB 2 dengan NCX, sub-bab bertingkat, link internal dan eksternal; tanpa data pribadi) dengan format baru `pdf`
+  (konversi `EbookToPdf`): metrik `text` di komposit, `bookmarks` dan `links` diukur di luar komposit dan tetap di-gate.
+  Dokumen lama identik byte. Lapisan C mendapat `salpdf_save_as_pdf` (daftar isi, link, metadata, progres/batal) dan
+  `salpdf_links`, jadi entri toolchain `shim` diganti (hash baru), tanpa skor. Dokumen `ebook` masuk baseline lewat
+  `ratchet` (gate lokal: semuanya 1). Gate lokal: tidak ada dokumen × format × metrik yang turun.

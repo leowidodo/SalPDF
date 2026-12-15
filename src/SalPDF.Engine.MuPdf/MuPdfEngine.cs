@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Buffers.Binary;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
 
@@ -556,6 +557,35 @@ internal sealed unsafe class MuPdfDocument(IntPtr handle) : IPdfDocument
         }
     }
 
+    public void SaveAsPdf(string path, PdfConversionParts parts, IProgress<double>? progress = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        cancellationToken.ThrowIfCancellationRequested();
+        var state = new ConversionState(progress, cancellationToken);
+        var handle = GCHandle.Alloc(state);
+        try
+        {
+            lock (_gate)
+            {
+                var status = Native.SaveAsPdf(Handle, path, (int)parts, &ReportConversion, GCHandle.ToIntPtr(handle));
+                if (status == Native.Cancelled) throw new OperationCanceledException(cancellationToken);
+                Check(status);
+            }
+        }
+        finally { handle.Free(); }
+    }
+
+    private sealed record ConversionState(IProgress<double>? Progress, CancellationToken Token);
+
+    /// <summary>Called by the engine after every page; nonzero stops the conversion.</summary>
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+    private static int ReportConversion(IntPtr user, int done, int total)
+    {
+        if (GCHandle.FromIntPtr(user).Target is not ConversionState state) return 1;
+        if (total > 0) state.Progress?.Report((double)done / total);
+        return state.Token.IsCancellationRequested ? 1 : 0;
+    }
+
     // A place in a book: its chapter (bits 40+) and how many letters of that chapter come before it. Letters, not
     // pages or MuPDF's own bookmarks (pointers into one layout of one open file), so the place survives another layout,
     // another theme and reopening the file. Spaces are not counted: line breaks move them around.
@@ -670,6 +700,39 @@ internal sealed unsafe class MuPdfDocument(IntPtr handle) : IPdfDocument
                         float.IsFinite(y) ? Math.Max(0, y) : 0));
                 }
                 return items;
+            }
+            finally { Native.BufferDrop(Handle, buffer); }
+        }
+    }
+
+    public IReadOnlyList<PdfLink> GetLinks(int pageIndex)
+    {
+        lock (_gate)
+        {
+            CheckPage(pageIndex);
+            var buffer = Native.Links(Handle, pageIndex, out var data, out var length);
+            if (buffer == IntPtr.Zero) throw Error();
+            try
+            {
+                var links = new List<PdfLink>();
+                var bytes = new ReadOnlySpan<byte>((void*)data, checked((int)length));
+                var at = 0;
+                while (at + 28 <= bytes.Length)
+                {
+                    var x0 = BinaryPrimitives.ReadSingleLittleEndian(bytes[at..]);
+                    var y0 = BinaryPrimitives.ReadSingleLittleEndian(bytes[(at + 4)..]);
+                    var x1 = BinaryPrimitives.ReadSingleLittleEndian(bytes[(at + 8)..]);
+                    var y1 = BinaryPrimitives.ReadSingleLittleEndian(bytes[(at + 12)..]);
+                    var page = BinaryPrimitives.ReadInt32LittleEndian(bytes[(at + 16)..]);
+                    var y = BinaryPrimitives.ReadSingleLittleEndian(bytes[(at + 20)..]);
+                    var size = BinaryPrimitives.ReadInt32LittleEndian(bytes[(at + 24)..]);
+                    at += 28;
+                    if (size < 0 || at + size > bytes.Length) break;
+                    var uri = Encoding.UTF8.GetString(bytes.Slice(at, size));
+                    at += (size + 3) & ~3;
+                    links.Add(new PdfLink(new PdfRect(x0, y0, x1 - x0, y1 - y0), uri, page, float.IsFinite(y) ? Math.Max(0, y) : 0));
+                }
+                return links;
             }
             finally { Native.BufferDrop(Handle, buffer); }
         }
@@ -979,7 +1042,7 @@ internal sealed record PageRecords(PdfSize Size, List<TextBlock> Blocks, List<Pd
 internal static unsafe partial class Native
 {
     internal const string Lib = "salpdf_mupdf";
-    internal const int Ok = 0, Error = 1, Password = 2, NotPdf = 3;
+    internal const int Ok = 0, Error = 1, Password = 2, NotPdf = 3, Cancelled = 5;
 
     [LibraryImport(Lib, EntryPoint = "salpdf_version")] internal static partial IntPtr Version();
     [LibraryImport(Lib, EntryPoint = "salpdf_last_error")] internal static partial IntPtr LastError(IntPtr doc);
@@ -1003,11 +1066,14 @@ internal static unsafe partial class Native
     internal static partial int GetPageString(IntPtr doc, int page, string key, byte* buffer, int size);
 
     [LibraryImport(Lib, EntryPoint = "salpdf_is_reflowable")] internal static partial int IsReflowable(IntPtr doc);
+    [LibraryImport(Lib, EntryPoint = "salpdf_save_as_pdf", StringMarshalling = StringMarshalling.Utf8)]
+    internal static partial int SaveAsPdf(IntPtr doc, string path, int flags, delegate* unmanaged[Cdecl]<IntPtr, int, int, int> progress, IntPtr user);
     [LibraryImport(Lib, EntryPoint = "salpdf_layout", StringMarshalling = StringMarshalling.Utf8)]
     internal static partial int Layout(IntPtr doc, float width, float height, float em, string? userCss);
     [LibraryImport(Lib, EntryPoint = "salpdf_page_location")] internal static partial int PageLocation(IntPtr doc, int page, out int chapter, out int pageInChapter);
     [LibraryImport(Lib, EntryPoint = "salpdf_chapter_pages")] internal static partial int ChapterPages(IntPtr doc, int chapter);
     [LibraryImport(Lib, EntryPoint = "salpdf_page_number")] internal static partial int PageNumber(IntPtr doc, int chapter, int page);
+    [LibraryImport(Lib, EntryPoint = "salpdf_links")] internal static partial IntPtr Links(IntPtr doc, int page, out IntPtr data, out nuint length);
     [LibraryImport(Lib, EntryPoint = "salpdf_outline")] internal static partial IntPtr Outline(IntPtr doc, out IntPtr data, out nuint length);
 
     [LibraryImport(Lib, EntryPoint = "salpdf_render")]

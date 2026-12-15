@@ -635,4 +635,19 @@
   <data name="StatusObjectChanged" xml:space="preserve"><value>オブジェクトを変更しました。</value></data>
   <data name="StatusObjectDeleted" xml:space="preserve"><value>オブジェクトを削除しました。</value></data>
   <data name="StatusBackgroundRemoved" xml:space="preserve"><value>背景を削除しました。</value></data>
+  <data name="FromEbook" xml:space="preserve"><value>EPUB から</value></data>
+  <data name="EbookToPdfTip" xml:space="preserve"><value>電子書籍 (EPUB) を PDF にします。目次はしおりに、リンクはそのまま使えます</value></data>
+  <data name="EbookToPdfTitle" xml:space="preserve"><value>電子書籍を PDF に</value></data>
+  <data name="PaperSize" xml:space="preserve"><value>用紙サイズ</value></data>
+  <data name="PaperA5" xml:space="preserve"><value>A5 (148 × 210 mm)、文庫本のような大きさ</value></data>
+  <data name="PaperA4" xml:space="preserve"><value>A4 (210 × 297 mm)</value></data>
+  <data name="PaperLetter" xml:space="preserve"><value>レター (8.5 × 11 インチ)</value></data>
+  <data name="PaperBook" xml:space="preserve"><value>6 × 9 インチ (SalPDF で読むときと同じ)</value></data>
+  <data name="PageMargins" xml:space="preserve"><value>余白</value></data>
+  <data name="MarginNarrow" xml:space="preserve"><value>狭い (1 cm)</value></data>
+  <data name="MarginNormal" xml:space="preserve"><value>標準 (1.75 cm)</value></data>
+  <data name="MarginWide" xml:space="preserve"><value>広い (2.5 cm)</value></data>
+  <data name="EbookTextSize" xml:space="preserve"><value>文字サイズ</value></data>
+  <data name="EbookBookmarks" xml:space="preserve"><value>目次をしおりにする</value></data>
+  <data name="EbookLinks" xml:space="preserve"><value>リンクを残す (Web と本の中)</value></data>
 </root>

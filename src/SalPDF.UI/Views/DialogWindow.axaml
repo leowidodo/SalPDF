@@ -368,6 +368,33 @@
       </StackPanel>
     </DataTemplate>
 
+    <DataTemplate DataType="vm:EbookPdfDialogViewModel">
+      <StackPanel Classes="form" Width="420">
+        <TextBlock Text="{Binding FileName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+        <StackPanel>
+          <TextBlock Classes="field" Text="{x:Static res:Strings.PaperSize}" />
+          <ComboBox x:Name="EbookPaper" ItemsSource="{Binding PageSizes}" SelectedItem="{Binding PageSize}" HorizontalAlignment="Stretch" />
+        </StackPanel>
+        <StackPanel>
+          <TextBlock Classes="field" Text="{x:Static res:Strings.PageMargins}" />
+          <ComboBox x:Name="EbookMargins" ItemsSource="{Binding Margins}" SelectedItem="{Binding Margin}" HorizontalAlignment="Stretch" />
+        </StackPanel>
+        <StackPanel>
+          <TextBlock Classes="field" Text="{x:Static res:Strings.EbookTextSize}" />
+          <ComboBox x:Name="EbookTextSize" ItemsSource="{Binding FontSizes}" SelectedItem="{Binding FontSize}" HorizontalAlignment="Stretch">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="x:Double">
+                <TextBlock Text="{Binding StringFormat={x:Static res:Strings.TextSizeLabel}}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+        </StackPanel>
+        <CheckBox x:Name="EbookBookmarks" Content="{x:Static res:Strings.EbookBookmarks}" IsChecked="{Binding Bookmarks}" />
+        <CheckBox x:Name="EbookLinks" Content="{x:Static res:Strings.EbookLinks}" IsChecked="{Binding Links}" />
+        <CheckBox Content="{x:Static res:Strings.OpenWhenDone}" IsChecked="{Binding OpenWhenDone}" />
+      </StackPanel>
+    </DataTemplate>
+
     <DataTemplate DataType="vm:ExtractTextDialogViewModel">
       <StackPanel Classes="form" Width="500">
         <ContentControl Content="{Binding Pages}" />
