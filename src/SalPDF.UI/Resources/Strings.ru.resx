@@ -650,4 +650,20 @@
   <data name="EbookTextSize" xml:space="preserve"><value>Размер текста</value></data>
   <data name="EbookBookmarks" xml:space="preserve"><value>Оглавление как закладки</value></data>
   <data name="EbookLinks" xml:space="preserve"><value>Сохранить ссылки (в интернет и внутри книги)</value></data>
+  <data name="RestructureScan" xml:space="preserve"><value>Воссоздать скан</value></data>
+  <data name="RestructureScanTip" xml:space="preserve"><value>Превратить отсканированные страницы в обычные страницы PDF с настоящим текстом, линиями и картинками, которые легко править и конвертировать</value></data>
+  <data name="RestructureScanTitle" xml:space="preserve"><value>Воссоздать скан как обычный PDF</value></data>
+  <data name="RestructureScanAccept" xml:space="preserve"><value>Воссоздать и сохранить</value></data>
+  <data name="RestructureScanSuffix" xml:space="preserve"><value>native</value></data>
+  <data name="RestructureExplanation" xml:space="preserve"><value>Текст, линии и таблицы заново размещаются там же, где на скане, ближайшим стандартным шрифтом. Результат сохраняется в новый файл; исходное изображение скана в него не входит.</value></data>
+  <data name="RestructureKeepPictures" xml:space="preserve"><value>Сохранить логотипы, фото, печати, подписи и рукописный текст как картинки</value></data>
+  <data name="RestructureOnlyChosen" xml:space="preserve"><value>Сохранить только выбранные страницы</value></data>
+  <data name="RestructureCheckHint" xml:space="preserve"><value>Распознавание может ошибаться в буквах и цифрах. Сверьте результат с оригиналом, особенно суммы, даты и номера.</value></data>
+  <data name="RestructureResult" xml:space="preserve"><value>Результат</value></data>
+  <data name="RestructureUnchangedPage" xml:space="preserve"><value>Эта страница останется без изменений: в ней уже есть настоящий текст или читаемый текст не найден.</value></data>
+  <data name="RestructurePreviewFailed" xml:space="preserve"><value>Не удалось создать предварительный просмотр этой страницы.</value></data>
+  <data name="RestructureOcrUnavailable" xml:space="preserve"><value>Нет языковых файлов OCR, поэтому воссоздать скан нельзя. Переустановите SalPDF.</value></data>
+  <data name="StatusRestructuring" xml:space="preserve"><value>Воссоздание отсканированных страниц…</value></data>
+  <data name="StatusRestructured" xml:space="preserve"><value>Воссоздано страниц: {0}. Файл: {1}</value></data>
+  <data name="StatusRestructuredSome" xml:space="preserve"><value>Воссоздано страниц: {0}, без изменений: {2}. Файл: {1}</value></data>
 </root>

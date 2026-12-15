@@ -650,4 +650,20 @@
   <data name="EbookTextSize" xml:space="preserve"><value>文字サイズ</value></data>
   <data name="EbookBookmarks" xml:space="preserve"><value>目次をしおりにする</value></data>
   <data name="EbookLinks" xml:space="preserve"><value>リンクを残す (Web と本の中)</value></data>
+  <data name="RestructureScan" xml:space="preserve"><value>スキャンを再構成</value></data>
+  <data name="RestructureScanTip" xml:space="preserve"><value>スキャンしたページを、本物の文字・線・画像を持つ PDF ページに変え、編集や変換をしやすくします</value></data>
+  <data name="RestructureScanTitle" xml:space="preserve"><value>スキャンをネイティブ PDF に再構成</value></data>
+  <data name="RestructureScanAccept" xml:space="preserve"><value>再構成して保存</value></data>
+  <data name="RestructureScanSuffix" xml:space="preserve"><value>native</value></data>
+  <data name="RestructureExplanation" xml:space="preserve"><value>文字、線、表を、スキャンと同じ位置に最も近い標準フォントで組み直します。結果は新しいファイルに保存され、元のスキャン画像は含まれません。</value></data>
+  <data name="RestructureKeepPictures" xml:space="preserve"><value>ロゴ、写真、印影、署名、手書きを画像として残す</value></data>
+  <data name="RestructureOnlyChosen" xml:space="preserve"><value>選んだページだけを保存</value></data>
+  <data name="RestructureCheckHint" xml:space="preserve"><value>文字認識では文字や数字を読み間違えることがあります。特に金額、日付、番号は元のページと見比べてください。</value></data>
+  <data name="RestructureResult" xml:space="preserve"><value>結果</value></data>
+  <data name="RestructureUnchangedPage" xml:space="preserve"><value>このページはそのまま残ります。すでに本物の文字があるか、読み取れる文字が見つかりませんでした。</value></data>
+  <data name="RestructurePreviewFailed" xml:space="preserve"><value>このページのプレビューを作成できませんでした。</value></data>
+  <data name="RestructureOcrUnavailable" xml:space="preserve"><value>OCR の言語ファイルがないため、スキャンを再構成できません。SalPDF を再インストールしてください。</value></data>
+  <data name="StatusRestructuring" xml:space="preserve"><value>スキャンしたページを再構成しています…</value></data>
+  <data name="StatusRestructured" xml:space="preserve"><value>{0} ページを再構成しました: {1}</value></data>
+  <data name="StatusRestructuredSome" xml:space="preserve"><value>{0} ページを再構成し、{2} ページはそのまま残しました: {1}</value></data>
 </root>

@@ -1,0 +1,119 @@
+{
+  "tables": [
+    {
+      "page": 0,
+      "rows": [
+        [
+          {
+            "text": "Uraian",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Jml",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Harga",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Jumlah",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Indikator telah dalam untuk",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "5",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 230.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 1.150.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Kualitas hasil tahunan efektif",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "12",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 1.340.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 16.080.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Evaluasi dan",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "11",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 910.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 10.010.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Perubahan kegiatan",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "10",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 1.685.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 16.850.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ]
+      ]
+    }
+  ]
+}

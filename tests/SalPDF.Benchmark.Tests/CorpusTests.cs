@@ -228,5 +228,37 @@ public sealed class CorpusTests : IDisposable
         Assert.Equal(0, measured[Metrics.Links]);
     }
 
+    [Fact]
+    public void Scans_ArePicturesOnly_TheSameOnEveryRun_AndMeasuredAsScanPdfOnly()
+    {
+        if (!MuPdfEngine.IsAvailable)
+        {
+            const string reason = "Native salpdf_mupdf library not found (build it with native/build-mupdf.*).";
+            Assert.False(Environment.GetEnvironmentVariable("SALPDF_REQUIRE_MUPDF") == "1", reason);
+            Assert.Skip(reason);
+        }
+        using var engine = new MuPdfEngine();
+        using var measurer = engine.CreateEmpty();
+        var generator = new CorpusGenerator(ScanGenerator.Measure(measurer));
+        var first = ScanGenerator.Generate(engine, generator, Path.Combine(_dir, "a"), 2);
+        var second = ScanGenerator.Generate(engine, generator, Path.Combine(_dir, "b"), 2);
+        Assert.Equal(first.Select(d => Hash(d.SourcePath)), second.Select(d => Hash(d.SourcePath)));
+        Assert.All(first, d => Assert.EndsWith("source.scan.pdf", d.SourcePath, StringComparison.Ordinal));
+        Assert.Empty(CorpusStore.Validate(Path.Combine(_dir, "a")));
+        using (var scan = engine.Open(first[0].SourcePath)) Assert.Equal("", scan.ExtractText(0).GetText().Trim());
+
+        Assert.SkipWhen(ScanPdfConverter.TessdataDirectory is null, "SALPDF_TESSDATA is not set.");
+        var weights = new MetricWeights(new() { ["ir"] = new() { ["text"] = 1 }, ["scan-pdf"] = new() { ["text"] = 1 } });
+        var results = new BenchmarkRunner([new ExtractionConverter(engine), new ScanPdfConverter(engine)], weights)
+            .Run(first, Path.Combine(_dir, "out"), new Dictionary<string, string>(), TextWriter.Null, TestContext.Current.CancellationToken);
+        Assert.Null(results.Failures);
+        foreach (var document in first)
+        {
+            var (format, scores) = Assert.Single(results.Documents[document.Id]);
+            Assert.Equal("scan-pdf", format);
+            Assert.InRange(scores[Metrics.Text], 0.7, 1);
+        }
+    }
+
     private static string Hash(string path) => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)));
 }

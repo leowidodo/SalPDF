@@ -650,4 +650,20 @@
   <data name="EbookTextSize" xml:space="preserve"><value>حجم النص</value></data>
   <data name="EbookBookmarks" xml:space="preserve"><value>الفهرس كإشارات مرجعية</value></data>
   <data name="EbookLinks" xml:space="preserve"><value>الإبقاء على الروابط (إلى الويب وداخل الكتاب)</value></data>
+  <data name="RestructureScan" xml:space="preserve"><value>إعادة بناء المسح</value></data>
+  <data name="RestructureScanTip" xml:space="preserve"><value>حوّل الصفحات الممسوحة ضوئيًا إلى صفحات PDF أصلية بنصوص وخطوط وصور حقيقية يسهل تحريرها وتحويلها</value></data>
+  <data name="RestructureScanTitle" xml:space="preserve"><value>إعادة بناء المسح كملف PDF أصلي</value></data>
+  <data name="RestructureScanAccept" xml:space="preserve"><value>إعادة البناء والحفظ</value></data>
+  <data name="RestructureScanSuffix" xml:space="preserve"><value>native</value></data>
+  <data name="RestructureExplanation" xml:space="preserve"><value>يُعاد وضع النص والخطوط والجداول في مواضعها في المسح بأقرب خط قياسي. تُحفظ النتيجة في ملف جديد لا يحتوي على صورة المسح الأصلية.</value></data>
+  <data name="RestructureKeepPictures" xml:space="preserve"><value>الإبقاء على الشعارات والصور والأختام والتوقيعات والكتابة اليدوية كصور</value></data>
+  <data name="RestructureOnlyChosen" xml:space="preserve"><value>حفظ الصفحات المختارة فقط</value></data>
+  <data name="RestructureCheckHint" xml:space="preserve"><value>قد يخطئ التعرف على النص في قراءة الحروف والأرقام. قارن النتيجة بالأصل، وخاصة المبالغ والتواريخ والأرقام المرجعية.</value></data>
+  <data name="RestructureResult" xml:space="preserve"><value>النتيجة</value></data>
+  <data name="RestructureUnchangedPage" xml:space="preserve"><value>تبقى هذه الصفحة كما هي: فيها نص حقيقي بالفعل، أو لم يُعثر على نص مقروء.</value></data>
+  <data name="RestructurePreviewFailed" xml:space="preserve"><value>تعذّر إنشاء معاينة هذه الصفحة.</value></data>
+  <data name="RestructureOcrUnavailable" xml:space="preserve"><value>ملفات لغة OCR مفقودة، لذا لا يمكن إعادة بناء المسح. أعد تثبيت SalPDF.</value></data>
+  <data name="StatusRestructuring" xml:space="preserve"><value>جارٍ إعادة بناء الصفحات الممسوحة…</value></data>
+  <data name="StatusRestructured" xml:space="preserve"><value>أُعيد بناء {0} صفحة: {1}</value></data>
+  <data name="StatusRestructuredSome" xml:space="preserve"><value>أُعيد بناء {0} صفحة وبقيت {2} كما هي: {1}</value></data>
 </root>

@@ -98,3 +98,8 @@ Contoh (bukan entri):
   Dokumen lama identik byte. Lapisan C mendapat `salpdf_save_as_pdf` (daftar isi, link, metadata, progres/batal) dan
   `salpdf_links`, jadi entri toolchain `shim` diganti (hash baru), tanpa skor. Dokumen `ebook` masuk baseline lewat
   `ratchet` (gate lokal: semuanya 1). Gate lokal: tidak ada dokumen × format × metrik yang turun.
+- 2026-12-15 — susun ulang scan: kategori baru `scan` (12 scan sintetis dari `generate-corpus`: halaman invoice, tabel, surat,
+  laporan dan multi-kolom dirender 200 dpi, dimiringkan, kertas berwarna, derau, JPEG; tanpa data pribadi) dengan format baru
+  `scan-pdf` (`ScanRestructurer`): teks 0,5 · layout 0,15 · tabel 0,15 · font 0,2. Toolchain mencatat entri baru `tessdata`
+  (file bahasa Tesseract beserta hash; benchmark sekarang butuh `SALPDF_TESSDATA`), hanya entri itu yang ditambahkan, tanpa
+  skor. Dokumen lama identik byte. Dokumen `scan` masuk baseline lewat `ratchet` (lokal: rata-rata komposit 0,905).

@@ -1,0 +1,119 @@
+{
+  "tables": [
+    {
+      "page": 0,
+      "rows": [
+        [
+          {
+            "text": "Description",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Qty",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Price",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Amount",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Document on change",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "2",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 65.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 130.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Office proposal region work",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "6",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 465.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 2.790.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "General indicator",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "3",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 240.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 720.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Integrated document policy or",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "12",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 1.335.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Rp 16.020.000",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ]
+      ]
+    }
+  ]
+}

@@ -22,6 +22,7 @@ public sealed partial class DialogWindow : Window
         DataContext = dialog;
         InitializeComponent();
         HeaderIcon.Icon = IconFor(dialog);
+        if (dialog is RestructureScanDialogViewModel) MaxWidth = 1040; // two pages side by side
         // Focus the first input of the dialog once its template is applied.
         Opened += (_, _) => Dispatcher.UIThread.Post(() =>
             this.GetVisualDescendants().OfType<TextBox>().FirstOrDefault(t => t.Name == "FirstInput")?.Focus(), DispatcherPriority.Loaded);
@@ -38,6 +39,7 @@ public sealed partial class DialogWindow : Window
         CompressDialogViewModel => Icons.Compress,
         ExtractTextDialogViewModel => Icons.ExtractText,
         EnhanceScanDialogViewModel => Icons.EnhanceScan,
+        RestructureScanDialogViewModel => Icons.RestructureScan,
         AssistantSettingsDialogViewModel => Icons.Assistant,
         InsertDialogViewModel => Icons.Insert,
         ExtractDialogViewModel => Icons.Extract,

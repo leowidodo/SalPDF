@@ -111,6 +111,7 @@ public static class Toolchain
             ["patches"] = Patches(repositoryRoot),
             ["scoring"] = ScoringVersion,
             ["conversion"] = SalPDF.Conversion.PdfConverter.Toolchain,
+            ["tessdata"] = Converters.ScanPdfConverter.TessdataToolchain,
         };
     }
 

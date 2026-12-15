@@ -648,4 +648,20 @@
   <data name="EbookTextSize" xml:space="preserve"><value>Ukuran teks</value></data>
   <data name="EbookBookmarks" xml:space="preserve"><value>Daftar isi sebagai bookmark</value></data>
   <data name="EbookLinks" xml:space="preserve"><value>Pertahankan link (ke web dan di dalam buku)</value></data>
+  <data name="RestructureScan" xml:space="preserve"><value>Susun ulang scan</value></data>
+  <data name="RestructureScanTip" xml:space="preserve"><value>Ubah halaman hasil scan menjadi halaman PDF native berisi teks, garis, dan gambar asli, agar mudah diedit dan dikonversi</value></data>
+  <data name="RestructureScanTitle" xml:space="preserve"><value>Susun ulang scan menjadi PDF native</value></data>
+  <data name="RestructureScanAccept" xml:space="preserve"><value>Susun ulang dan simpan</value></data>
+  <data name="RestructureScanSuffix" xml:space="preserve"><value>native</value></data>
+  <data name="RestructureExplanation" xml:space="preserve"><value>Teks, garis, dan tabel disusun lagi di posisi yang sama dengan scan, memakai font standar yang paling mirip. Hasilnya disimpan ke file baru; gambar scan asli tidak ikut disimpan di dalamnya.</value></data>
+  <data name="RestructureKeepPictures" xml:space="preserve"><value>Pertahankan logo, foto, stempel, tanda tangan, dan tulisan tangan sebagai gambar</value></data>
+  <data name="RestructureOnlyChosen" xml:space="preserve"><value>Simpan hanya halaman yang dipilih</value></data>
+  <data name="RestructureCheckHint" xml:space="preserve"><value>Pengenalan teks bisa salah membaca huruf dan angka. Bandingkan hasilnya dengan aslinya, terutama jumlah uang, tanggal, dan nomor referensi.</value></data>
+  <data name="RestructureResult" xml:space="preserve"><value>Hasil</value></data>
+  <data name="RestructureUnchangedPage" xml:space="preserve"><value>Halaman ini tetap seperti semula: sudah berisi teks asli, atau tidak ada teks yang terbaca.</value></data>
+  <data name="RestructurePreviewFailed" xml:space="preserve"><value>Pratinjau halaman ini tidak bisa dibuat.</value></data>
+  <data name="RestructureOcrUnavailable" xml:space="preserve"><value>File bahasa OCR tidak ada, jadi scan tidak bisa disusun ulang. Instal ulang SalPDF.</value></data>
+  <data name="StatusRestructuring" xml:space="preserve"><value>Menyusun ulang halaman hasil scan…</value></data>
+  <data name="StatusRestructured" xml:space="preserve"><value>{0} halaman disusun ulang: {1}</value></data>
+  <data name="StatusRestructuredSome" xml:space="preserve"><value>{0} halaman disusun ulang, {2} dibiarkan seperti semula: {1}</value></data>
 </root>

@@ -200,6 +200,7 @@
     <KeyBinding Gesture="Ctrl+Shift+E" Command="{Binding SelectedDocument.ExtractCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+X" Command="{Binding SelectedDocument.SplitCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+R" Command="{Binding SelectedDocument.CompressCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+R" Command="{Binding SelectedDocument.RestructureScanCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+N" Command="{Binding SelectedDocument.EnhanceScanCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+D1" Command="{Binding SelectedDocument.ConvertToWordCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+D2" Command="{Binding SelectedDocument.ConvertToPowerPointCommand, FallbackValue={x:Null}}" />
@@ -611,6 +612,9 @@
               </Button>
               <Button x:Name="EnhanceScanButton" Classes="rb" Command="{Binding EnhanceScanCommand}" v:Hint.Keys="Ctrl+Shift+N" ToolTip.Tip="{x:Static res:Strings.EnhanceScanTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.EnhanceScan}" Text="{x:Static res:Strings.EnhanceScan}" Orientation="Vertical" />
+              </Button>
+              <Button x:Name="RestructureScanButton" Classes="rb" Command="{Binding RestructureScanCommand}" v:Hint.Keys="Ctrl+R" ToolTip.Tip="{x:Static res:Strings.RestructureScanTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.RestructureScan}" Text="{x:Static res:Strings.RestructureScan}" Orientation="Vertical" />
               </Button>
               </StackPanel>
           </Border>

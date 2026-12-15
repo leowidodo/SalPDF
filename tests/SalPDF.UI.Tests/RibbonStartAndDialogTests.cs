@@ -367,6 +367,72 @@ public sealed class RibbonStartAndDialogTests
         Assert.False(noPreview.HasPreview);
     }
 
+    [AvaloniaFact]
+    public async Task RestructureScanDialog_ShowsTheOriginalNextToTheResult_PageByPage()
+    {
+        var asked = new List<(int Page, bool Pictures)>();
+        using var dialog = new RestructureScanDialogViewModel(3, 1, [], (page, pictures, _) =>
+        {
+            asked.Add((page, pictures));
+            return page == 2 ? throw new InvalidOperationException("broken page")
+                : Task.FromResult(new SalPDF.Core.Restructuring.ScanRestructurePreview(YellowedPage(), page == 0 ? null : YellowedPage()));
+        });
+        await dialog.PreviewTask;
+        Assert.Equal([(1, true)], asked);
+        Assert.NotNull(dialog.Original);
+        Assert.NotNull(dialog.Result);
+        Assert.Null(dialog.PreviewNote);
+        Assert.False(dialog.PreviewBusy);
+
+        var window = new DialogWindow(dialog);
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        Capture(window, "dialog-restructure-scan");
+        Assert.Same(Icons.RestructureScan, window.FindControl<IconLabel>("HeaderIcon")!.Icon);
+        var images = window.GetVisualDescendants().OfType<Image>().Where(i => i.Name?.StartsWith("Restructure", StringComparison.Ordinal) == true).ToList();
+        Assert.Equal(2, images.Count);
+        Assert.All(images, i => Assert.True(i.Bounds.Height > 300));
+        window.Close();
+
+        dialog.KeepPictures = false;
+        await dialog.PreviewTask;
+        Assert.Equal((1, false), asked[^1]);
+
+        dialog.PreviousPageCommand.Execute(null);
+        await dialog.PreviewTask;
+        Assert.Null(dialog.Result); // a page that stays as it is says so
+        Assert.Equal(SalPDF.UI.Resources.Strings.RestructureUnchangedPage, dialog.PreviewNote);
+        Assert.False(dialog.PreviousPageCommand.CanExecute(null));
+
+        dialog.NextPageCommand.Execute(null);
+        dialog.NextPageCommand.Execute(null);
+        await dialog.PreviewTask;
+        Assert.Equal(SalPDF.UI.Resources.Strings.RestructurePreviewFailed, dialog.PreviewNote);
+        Assert.False(dialog.PreviewBusy);
+        Assert.False(dialog.NextPageCommand.CanExecute(null));
+
+        dialog.Pages.IsRange = true;
+        Assert.False(dialog.CanAccept);
+        dialog.Pages.RangeText = "1, 3";
+        Assert.True(dialog.CanAccept);
+        Assert.Equal([0, 2], dialog.Pages.Indices());
+    }
+
+    [AvaloniaFact]
+    public async Task RestructureScan_WithoutOcrFiles_SaysSo_AndWritesNothing()
+    {
+        using var temp = new TempFolder();
+        var ui = new FakeInteractions { SaveFile = temp.File("out.pdf") };
+        var (window, viewModel) = Show(() => new FakeEngine(2), ui);
+        await viewModel.OpenPathAsync(temp.File("scan.pdf"));
+        Assert.NotNull(window.FindControl<Button>("RestructureScanButton"));
+        await viewModel.SelectedDocument!.RestructureScanCommand.ExecuteAsync(null);
+        Assert.Equal(SalPDF.UI.Resources.Strings.RestructureOcrUnavailable, viewModel.SelectedDocument.Status);
+        Assert.DoesNotContain(ui.Dialogs, d => d is RestructureScanDialogViewModel);
+        Assert.False(viewModel.SelectedDocument.Session.IsModified);
+        await viewModel.DisposeAsync();
+    }
+
     /// <summary>A page as a cheap scanner delivers it: yellowed paper with grey lines of text.</summary>
     private static SalPDF.Engine.PdfBitmap YellowedPage()
     {

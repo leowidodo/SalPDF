@@ -48,6 +48,10 @@ jobs:
         if: steps.native-cache.outputs.cache-hit != 'true'
         run: SALPDF_BUILD_ROOT="$RUNNER_TEMP/mupdf" bash native/build-mupdf.sh
 
+      - name: OCR language files (scan-pdf)
+        run: |
+          bash packaging/fetch-tessdata.sh "$RUNNER_TEMP/tessdata"
+          echo "SALPDF_TESSDATA=$RUNNER_TEMP/tessdata" >> "$GITHUB_ENV"
       - name: Restore (locked)
         run: dotnet restore tests/SalPDF.Benchmark/SalPDF.Benchmark.csproj --locked-mode
       - name: Build benchmark
@@ -65,7 +69,7 @@ jobs:
           APPROVED: ${{ contains(github.event.pull_request.labels.*.name, 'approved-score-decrease') }}
         run: |
           set -euo pipefail
-          changed=$(git diff --name-only --diff-filter=MDR "origin/$BASE_REF...HEAD" -- 'tests/corpus/*/*/golden/*' 'tests/corpus/*/*/source.pdf' 'tests/corpus/*/*/source.epub' || true)
+          changed=$(git diff --name-only --diff-filter=MDR "origin/$BASE_REF...HEAD" -- 'tests/corpus/*/*/golden/*' 'tests/corpus/*/*/source.pdf' 'tests/corpus/*/*/source.epub' 'tests/corpus/*/*/source.scan.pdf' || true)
           if [ -n "$changed" ] && [ "$APPROVED" != "true" ]; then
             echo "Existing goldens or source PDFs changed; add the '$APPROVAL_LABEL' label and a tests/corpus/CHANGELOG.md entry:"
             echo "$changed"

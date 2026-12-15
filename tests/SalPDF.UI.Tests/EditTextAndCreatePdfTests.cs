@@ -224,6 +224,37 @@ public sealed class EditTextAndCreatePdfTests
         await viewModel.DisposeAsync();
     }
 
+    [AvaloniaFact]
+    public async Task RealEngine_RebuildScan_SavesANewPdfWithText_AndOpensIt()
+    {
+        SkipWithoutMuPdf();
+        var data = Environment.GetEnvironmentVariable("SALPDF_TESSDATA");
+        if (string.IsNullOrEmpty(data) || OcrDataFor(data) is null) Assert.Skip("SALPDF_TESSDATA has no verified Tesseract language files.");
+        using var temp = new TempFolder();
+        var scan = Path.Combine(temp.Path, "scan.pdf");
+        var rebuilt = Path.Combine(temp.Path, "scan-native.pdf");
+        using (var engine = new MuPdfEngine())
+        {
+            var session = await EditSession.OpenAsync(engine, temp.File("text.pdf", LetterPdf));
+            session.ApplyWatermark([0], new TextWatermark(".") { Opacity = 0.01 });
+            await session.SaveAsync(scan);
+        }
+        var ui = new FakeInteractions { SaveFile = rebuilt };
+        var (_, viewModel) = Show(() => new MuPdfEngine(), ui, configure: s => s with { OcrDataDirectory = data });
+        await viewModel.OpenPathAsync(scan);
+        var original = viewModel.SelectedDocument!;
+
+        await original.RestructureScanCommand.ExecuteAsync(null);
+
+        Assert.IsType<RestructureScanDialogViewModel>(ui.Dialogs[^1]);
+        Assert.False(original.Session.IsModified);
+        Assert.Equal(rebuilt, viewModel.SelectedDocument!.FilePath); // the new file is opened
+        using (var engine = new MuPdfEngine())
+        using (var result = engine.Open(rebuilt))
+            Assert.Contains("Surat Keterangan Kerja", result.ExtractText(0).GetText(), StringComparison.Ordinal);
+        await viewModel.DisposeAsync();
+    }
+
     private static OcrOptions? OcrDataFor(string directory) => Services.OcrData.Find(directory);
 
     // One line of black text on white, 400 × 200 pt: what a scanned letter looks like once flattened.

@@ -648,4 +648,20 @@
   <data name="EbookTextSize" xml:space="preserve"><value>Text size</value></data>
   <data name="EbookBookmarks" xml:space="preserve"><value>Table of contents as bookmarks</value></data>
   <data name="EbookLinks" xml:space="preserve"><value>Keep the links (to the web and inside the book)</value></data>
+  <data name="RestructureScan" xml:space="preserve"><value>Rebuild scan</value></data>
+  <data name="RestructureScanTip" xml:space="preserve"><value>Turn scanned pages into native PDF pages with real text, lines and pictures, easy to edit and convert</value></data>
+  <data name="RestructureScanTitle" xml:space="preserve"><value>Rebuild scan as native PDF</value></data>
+  <data name="RestructureScanAccept" xml:space="preserve"><value>Rebuild and save</value></data>
+  <data name="RestructureScanSuffix" xml:space="preserve"><value>native</value></data>
+  <data name="RestructureExplanation" xml:space="preserve"><value>Text, lines and tables are set again where the scan has them, in the nearest standard font. The result is saved as a new file; the original scan is not kept in it.</value></data>
+  <data name="RestructureKeepPictures" xml:space="preserve"><value>Keep logos, photos, stamps, signatures and handwriting as pictures</value></data>
+  <data name="RestructureOnlyChosen" xml:space="preserve"><value>Save only the chosen pages</value></data>
+  <data name="RestructureCheckHint" xml:space="preserve"><value>Text recognition can misread letters and numbers. Compare the result with the original, above all amounts, dates and reference numbers.</value></data>
+  <data name="RestructureResult" xml:space="preserve"><value>Result</value></data>
+  <data name="RestructureUnchangedPage" xml:space="preserve"><value>This page stays as it is: it already has real text, or no readable text was found.</value></data>
+  <data name="RestructurePreviewFailed" xml:space="preserve"><value>The preview of this page could not be made.</value></data>
+  <data name="RestructureOcrUnavailable" xml:space="preserve"><value>The OCR language files are missing, so scans cannot be rebuilt. Reinstall SalPDF.</value></data>
+  <data name="StatusRestructuring" xml:space="preserve"><value>Rebuilding scanned pages…</value></data>
+  <data name="StatusRestructured" xml:space="preserve"><value>{0} page(s) rebuilt: {1}</value></data>
+  <data name="StatusRestructuredSome" xml:space="preserve"><value>{0} page(s) rebuilt, {2} left as they were: {1}</value></data>
 </root>

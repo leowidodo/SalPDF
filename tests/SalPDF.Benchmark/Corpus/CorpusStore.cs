@@ -11,11 +11,14 @@ namespace SalPDF.Benchmark.Corpus;
 public sealed record CorpusMeta(string Id, string Category, string Language, string Source, string License, bool ContainsPersonalData, string? Notes = null);
 
 /// <summary>A corpus document: <c>tests/corpus/&lt;category&gt;/&lt;doc-id&gt;/</c> with its source (<c>source.pdf</c>, or
-/// <c>source.epub</c> for an e-book), <c>meta.json</c> and <c>golden/</c>.</summary>
+/// <c>source.epub</c> for an e-book, <see cref="ScanName"/> for a scan), <c>meta.json</c> and <c>golden/</c>.</summary>
 public sealed record CorpusDocument(string Id, string Directory)
 {
     /// <summary>The source file names a corpus document may have, PDF first.</summary>
-    public static IReadOnlyList<string> SourceNames { get; } = ["source.pdf", "source.epub"];
+    public static IReadOnlyList<string> SourceNames { get; } = ["source.pdf", "source.epub", ScanName];
+
+    /// <summary>A scanned document (pages that are pictures), taken only by the formats that read scans.</summary>
+    public const string ScanName = "source.scan.pdf";
 
     public string Category => Id.Split('/')[0];
 

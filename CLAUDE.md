@@ -185,4 +185,6 @@ dotnet run --project tests/SalPDF.Benchmark -c Release -- generate-corpus       
   mempertahankan anotasi; konversi membaca salinan dengan objek SalPDF saja (`PdfComposer.WriteForReadingAsync`). Shim berbagi
   lock FreeType antar-context (global HarfBuzz MuPDF). **EPUB → PDF** (`EbookToPdf`, tab Konversi → Dari EPUB, Ctrl+Shift+0): kertas, margin, ukuran teks; daftar isi →
   bookmark, link tetap, metadata (shim `salpdf_save_as_pdf`/`salpdf_links`); benchmark kategori `ebook` format `pdf`
-  (metrik `text`, `bookmarks`, `links`). Belum: PDF→EPUB, restrukturisasi scan.
+  (metrik `text`, `bookmarks`, `links`). **Susun ulang scan** (`SalPDF.Core.Restructuring.ScanRestructurer`, Ctrl+R): halaman scan → teks font
+  standar terdekat, garis, area warna, gambar terpisah; angka yang diragukan OCR tetap gambar; benchmark kategori `scan` format
+  `scan-pdf` (benchmark butuh `SALPDF_TESSDATA`). Belum: PDF→EPUB.

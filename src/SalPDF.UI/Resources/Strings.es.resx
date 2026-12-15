@@ -650,4 +650,20 @@ Compruebe la conexión a internet e inténtelo de nuevo.</value></data>
   <data name="EbookTextSize" xml:space="preserve"><value>Tamaño del texto</value></data>
   <data name="EbookBookmarks" xml:space="preserve"><value>Índice como marcadores</value></data>
   <data name="EbookLinks" xml:space="preserve"><value>Conservar los enlaces (a la web y dentro del libro)</value></data>
+  <data name="RestructureScan" xml:space="preserve"><value>Reconstruir escaneo</value></data>
+  <data name="RestructureScanTip" xml:space="preserve"><value>Convierte páginas escaneadas en páginas PDF nativas con texto, líneas e imágenes reales, fáciles de editar y convertir</value></data>
+  <data name="RestructureScanTitle" xml:space="preserve"><value>Reconstruir escaneo como PDF nativo</value></data>
+  <data name="RestructureScanAccept" xml:space="preserve"><value>Reconstruir y guardar</value></data>
+  <data name="RestructureScanSuffix" xml:space="preserve"><value>nativo</value></data>
+  <data name="RestructureExplanation" xml:space="preserve"><value>El texto, las líneas y las tablas se colocan de nuevo donde estaban en el escaneo, con la fuente estándar más parecida. El resultado se guarda en un archivo nuevo, que no conserva la imagen escaneada.</value></data>
+  <data name="RestructureKeepPictures" xml:space="preserve"><value>Conservar logotipos, fotos, sellos, firmas y escritura a mano como imágenes</value></data>
+  <data name="RestructureOnlyChosen" xml:space="preserve"><value>Guardar solo las páginas elegidas</value></data>
+  <data name="RestructureCheckHint" xml:space="preserve"><value>El reconocimiento de texto puede leer mal letras y números. Compara el resultado con el original, sobre todo importes, fechas y números de referencia.</value></data>
+  <data name="RestructureResult" xml:space="preserve"><value>Resultado</value></data>
+  <data name="RestructureUnchangedPage" xml:space="preserve"><value>Esta página queda como está: ya tiene texto real o no se encontró texto legible.</value></data>
+  <data name="RestructurePreviewFailed" xml:space="preserve"><value>No se pudo crear la vista previa de esta página.</value></data>
+  <data name="RestructureOcrUnavailable" xml:space="preserve"><value>Faltan los archivos de idioma de OCR, por lo que no se pueden reconstruir escaneos. Vuelve a instalar SalPDF.</value></data>
+  <data name="StatusRestructuring" xml:space="preserve"><value>Reconstruyendo páginas escaneadas…</value></data>
+  <data name="StatusRestructured" xml:space="preserve"><value>{0} página(s) reconstruida(s): {1}</value></data>
+  <data name="StatusRestructuredSome" xml:space="preserve"><value>{0} página(s) reconstruida(s), {2} sin cambios: {1}</value></data>
 </root>

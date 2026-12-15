@@ -650,4 +650,20 @@
   <data name="EbookTextSize" xml:space="preserve"><value>टेक्स्ट का आकार</value></data>
   <data name="EbookBookmarks" xml:space="preserve"><value>विषय-सूची को बुकमार्क के रूप में</value></data>
   <data name="EbookLinks" xml:space="preserve"><value>लिंक बनाए रखें (वेब पर और किताब के अंदर)</value></data>
+  <data name="RestructureScan" xml:space="preserve"><value>स्कैन फिर से बनाएँ</value></data>
+  <data name="RestructureScanTip" xml:space="preserve"><value>स्कैन किए पन्नों को असली टेक्स्ट, रेखाओं और चित्रों वाले मूल PDF पन्नों में बदलें, ताकि संपादन और रूपांतरण आसान हो</value></data>
+  <data name="RestructureScanTitle" xml:space="preserve"><value>स्कैन को मूल PDF के रूप में बनाएँ</value></data>
+  <data name="RestructureScanAccept" xml:space="preserve"><value>बनाएँ और सहेजें</value></data>
+  <data name="RestructureScanSuffix" xml:space="preserve"><value>native</value></data>
+  <data name="RestructureExplanation" xml:space="preserve"><value>टेक्स्ट, रेखाएँ और तालिकाएँ स्कैन वाली जगह पर ही सबसे मिलते-जुलते मानक फ़ॉन्ट में फिर से रखी जाती हैं। नतीजा नई फ़ाइल में सहेजा जाता है; मूल स्कैन चित्र उसमें नहीं रखा जाता।</value></data>
+  <data name="RestructureKeepPictures" xml:space="preserve"><value>लोगो, फ़ोटो, मुहर, हस्ताक्षर और हाथ की लिखावट को चित्र के रूप में रखें</value></data>
+  <data name="RestructureOnlyChosen" xml:space="preserve"><value>केवल चुने हुए पन्ने सहेजें</value></data>
+  <data name="RestructureCheckHint" xml:space="preserve"><value>टेक्स्ट पहचान अक्षरों और अंकों को ग़लत पढ़ सकती है। नतीजे को मूल से मिलाएँ, ख़ासकर रकम, तारीख़ और संदर्भ संख्या।</value></data>
+  <data name="RestructureResult" xml:space="preserve"><value>नतीजा</value></data>
+  <data name="RestructureUnchangedPage" xml:space="preserve"><value>यह पन्ना जैसा है वैसा ही रहेगा: इसमें पहले से असली टेक्स्ट है, या पढ़ने लायक टेक्स्ट नहीं मिला।</value></data>
+  <data name="RestructurePreviewFailed" xml:space="preserve"><value>इस पन्ने का पूर्वावलोकन नहीं बन सका।</value></data>
+  <data name="RestructureOcrUnavailable" xml:space="preserve"><value>OCR की भाषा फ़ाइलें नहीं हैं, इसलिए स्कैन फिर से नहीं बनाया जा सकता। SalPDF दोबारा इंस्टॉल करें।</value></data>
+  <data name="StatusRestructuring" xml:space="preserve"><value>स्कैन किए पन्ने फिर से बनाए जा रहे हैं…</value></data>
+  <data name="StatusRestructured" xml:space="preserve"><value>{0} पन्ने फिर से बनाए गए: {1}</value></data>
+  <data name="StatusRestructuredSome" xml:space="preserve"><value>{0} पन्ने फिर से बनाए गए, {2} जैसे थे वैसे ही रहे: {1}</value></data>
 </root>

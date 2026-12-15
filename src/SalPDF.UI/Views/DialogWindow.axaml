@@ -524,6 +524,53 @@
       </Grid>
     </DataTemplate>
 
+    <DataTemplate DataType="vm:RestructureScanDialogViewModel">
+      <Grid ColumnDefinitions="300,*" ColumnSpacing="18" Width="960">
+        <StackPanel Classes="form">
+          <TextBlock Classes="note" Text="{x:Static res:Strings.RestructureExplanation}" />
+          <ContentControl Content="{Binding Pages}" />
+          <StackPanel Spacing="6">
+            <CheckBox x:Name="RestructurePictures" IsChecked="{Binding KeepPictures}">
+              <TextBlock Text="{x:Static res:Strings.RestructureKeepPictures}" TextWrapping="Wrap" />
+            </CheckBox>
+            <CheckBox IsChecked="{Binding OnlyChosenPages}" IsEnabled="{Binding !Pages.IsAll}">
+              <TextBlock Text="{x:Static res:Strings.RestructureOnlyChosen}" TextWrapping="Wrap" />
+            </CheckBox>
+            <CheckBox Content="{x:Static res:Strings.EnhanceOpenWhenDone}" IsChecked="{Binding OpenWhenDone}" />
+          </StackPanel>
+          <TextBlock Classes="note" FontSize="12" Text="{x:Static res:Strings.RestructureCheckHint}" />
+        </StackPanel>
+        <!-- The scan and the rebuilt page next to each other. -->
+        <DockPanel Grid.Column="1">
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4" IsVisible="{Binding HasSeveralPages}">
+              <Button x:Name="PreviewBack" Classes="small" Command="{Binding PreviousPageCommand}" Content="‹" Padding="10,2"
+                      ToolTip.Tip="{x:Static res:Strings.PreviousPage}" AutomationProperties.Name="{x:Static res:Strings.PreviousPage}" />
+              <Button x:Name="PreviewOn" Classes="small" Command="{Binding NextPageCommand}" Content="›" Padding="10,2"
+                      ToolTip.Tip="{x:Static res:Strings.NextPage}" AutomationProperties.Name="{x:Static res:Strings.NextPage}" />
+            </StackPanel>
+            <TextBlock Classes="field" Text="{Binding PreviewCaption}" VerticalAlignment="Center" Margin="0" />
+          </DockPanel>
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="10" RowDefinitions="Auto,*" RowSpacing="4">
+            <TextBlock Classes="note" FontSize="12" Text="{x:Static res:Strings.EnhanceShowOriginal}" />
+            <TextBlock Grid.Column="1" Classes="note" FontSize="12" Text="{x:Static res:Strings.RestructureResult}" />
+            <Border Grid.Row="1" CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource HairlineBrush}"
+                    Background="{DynamicResource SubtleBrush}" Padding="6" Height="460" ClipToBounds="True">
+              <Image x:Name="RestructureOriginal" Source="{Binding Original}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
+            </Border>
+            <Border Grid.Row="1" Grid.Column="1" CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource HairlineBrush}"
+                    Background="{DynamicResource SubtleBrush}" Padding="6" Height="460" ClipToBounds="True">
+              <Panel>
+                <Image x:Name="RestructureResultImage" Source="{Binding Result}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                <TextBlock Classes="note" Text="{Binding PreviewNote}" TextAlignment="Center" VerticalAlignment="Center" Margin="16" />
+                <ProgressBar IsIndeterminate="True" IsVisible="{Binding PreviewBusy}" VerticalAlignment="Bottom" Height="3" MinWidth="0" />
+              </Panel>
+            </Border>
+          </Grid>
+        </DockPanel>
+      </Grid>
+    </DataTemplate>
+
     <DataTemplate DataType="vm:AssistantSettingsDialogViewModel">
       <StackPanel Classes="form" Width="520">
         <StackPanel>

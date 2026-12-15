@@ -650,4 +650,20 @@
   <data name="EbookTextSize" xml:space="preserve"><value>ขนาดตัวอักษร</value></data>
   <data name="EbookBookmarks" xml:space="preserve"><value>สารบัญเป็นบุ๊กมาร์ก</value></data>
   <data name="EbookLinks" xml:space="preserve"><value>คงลิงก์ไว้ (ไปยังเว็บและภายในหนังสือ)</value></data>
+  <data name="RestructureScan" xml:space="preserve"><value>สร้างสแกนใหม่</value></data>
+  <data name="RestructureScanTip" xml:space="preserve"><value>เปลี่ยนหน้าที่สแกนเป็นหน้า PDF แท้ที่มีข้อความ เส้น และรูปภาพจริง แก้ไขและแปลงได้ง่าย</value></data>
+  <data name="RestructureScanTitle" xml:space="preserve"><value>สร้างสแกนใหม่เป็น PDF แท้</value></data>
+  <data name="RestructureScanAccept" xml:space="preserve"><value>สร้างใหม่และบันทึก</value></data>
+  <data name="RestructureScanSuffix" xml:space="preserve"><value>native</value></data>
+  <data name="RestructureExplanation" xml:space="preserve"><value>ข้อความ เส้น และตารางจะถูกจัดวางใหม่ตามตำแหน่งในสแกน ด้วยฟอนต์มาตรฐานที่ใกล้เคียงที่สุด ผลลัพธ์จะบันทึกเป็นไฟล์ใหม่ ซึ่งไม่เก็บภาพสแกนต้นฉบับไว้</value></data>
+  <data name="RestructureKeepPictures" xml:space="preserve"><value>เก็บโลโก้ ภาพถ่าย ตราประทับ ลายเซ็น และลายมือไว้เป็นรูปภาพ</value></data>
+  <data name="RestructureOnlyChosen" xml:space="preserve"><value>บันทึกเฉพาะหน้าที่เลือก</value></data>
+  <data name="RestructureCheckHint" xml:space="preserve"><value>การรู้จำข้อความอาจอ่านตัวอักษรและตัวเลขผิดได้ โปรดเทียบผลลัพธ์กับต้นฉบับ โดยเฉพาะจำนวนเงิน วันที่ และเลขอ้างอิง</value></data>
+  <data name="RestructureResult" xml:space="preserve"><value>ผลลัพธ์</value></data>
+  <data name="RestructureUnchangedPage" xml:space="preserve"><value>หน้านี้จะคงเดิม: มีข้อความจริงอยู่แล้ว หรือไม่พบข้อความที่อ่านได้</value></data>
+  <data name="RestructurePreviewFailed" xml:space="preserve"><value>สร้างตัวอย่างของหน้านี้ไม่ได้</value></data>
+  <data name="RestructureOcrUnavailable" xml:space="preserve"><value>ไม่พบไฟล์ภาษา OCR จึงสร้างสแกนใหม่ไม่ได้ โปรดติดตั้ง SalPDF ใหม่</value></data>
+  <data name="StatusRestructuring" xml:space="preserve"><value>กำลังสร้างหน้าที่สแกนใหม่…</value></data>
+  <data name="StatusRestructured" xml:space="preserve"><value>สร้างใหม่แล้ว {0} หน้า: {1}</value></data>
+  <data name="StatusRestructuredSome" xml:space="preserve"><value>สร้างใหม่แล้ว {0} หน้า คงเดิม {2} หน้า: {1}</value></data>
 </root>

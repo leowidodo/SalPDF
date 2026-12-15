@@ -16,6 +16,10 @@ public enum CorpusFont
     HelveticaOblique,
     HelveticaBoldOblique,
     Courier,
+    TimesRoman,
+    TimesBold,
+    TimesItalic,
+    TimesBoldItalic,
 }
 
 /// <summary>
@@ -25,7 +29,11 @@ public enum CorpusFont
 /// </summary>
 public sealed class CorpusPdfWriter
 {
-    private static readonly string[] BaseFonts = ["Helvetica", "Helvetica-Bold", "Helvetica-Oblique", "Helvetica-BoldOblique", "Courier"];
+    private static readonly string[] BaseFonts = ["Helvetica", "Helvetica-Bold", "Helvetica-Oblique", "Helvetica-BoldOblique", "Courier",
+        "Times-Roman", "Times-Bold", "Times-Italic", "Times-BoldItalic"];
+
+    /// <summary>Faces every document declares; the later ones only when its text uses them, so older documents keep their bytes.</summary>
+    private const int AlwaysDeclared = 5;
 
     private readonly List<Page> _pages = [];
 
@@ -55,7 +63,8 @@ public sealed class CorpusPdfWriter
 
         var catalog = Reserve();
         var pages = Reserve();
-        var fonts = BaseFonts.Select(_ => Reserve()).ToArray();
+        var lastFont = _pages.SelectMany(p => p.Texts).Select(t => (int)t.Font + 1).Append(AlwaysDeclared).Max();
+        var fonts = BaseFonts.Take(lastFont).Select(_ => Reserve()).ToArray();
         for (var f = 0; f < fonts.Length; f++)
             Set(fonts[f], $"<< /Type /Font /Subtype /Type1 /BaseFont /{BaseFonts[f]} /Encoding /WinAnsiEncoding >>");
         var fontResources = string.Join(" ", fonts.Select((id, f) => $"/F{f + 1} {id} 0 R"));

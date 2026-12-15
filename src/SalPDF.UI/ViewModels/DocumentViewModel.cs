@@ -11,6 +11,7 @@ using SalPDF.Conversion;
 using SalPDF.Conversion.Text;
 using SalPDF.Core.Editing;
 using SalPDF.Core.Imaging;
+using SalPDF.Core.Restructuring;
 using SalPDF.Core.Viewing;
 using SalPDF.Engine;
 using SalPDF.UI.Resources;
@@ -1080,6 +1081,44 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
             await ScanEnhancer.EnhanceAsync(_engine, pages, indices, options, destination, progress, token);
             Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusEnhancedScan, indices.Count, Path.GetFileName(destination));
             _owner.Log.Info($"Enhanced {indices.Count} scanned page(s) of {ErrorReport.LogName(FileName)} ({options.ColorMode}, {options.Dpi} dpi).");
+            done = true;
+        }, window: true, detail: $"{FileName} → {Path.GetFileName(destination)}");
+        if (done && dialog.OpenWhenDone) await _owner.OpenPathAsync(destination);
+    }
+
+    /// <summary>
+    /// Rebuild scan: a new PDF in which the chosen scanned pages are native ones (real text, lines and pictures set where
+    /// the scan has them), easy to edit and convert. The open document is not changed.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanEdit))]
+    private async Task RestructureScanAsync()
+    {
+        if (Ui is not { } ui || IsBusy) return;
+        if (OcrOptions is not { } ocr)
+        {
+            Status = Strings.RestructureOcrUnavailable;
+            await ui.ShowMessageAsync(Status);
+            return;
+        }
+        var pages = Session.Pages.ToList();
+        using var dialog = new RestructureScanDialogViewModel(pages.Count, CurrentIndex, [.. SelectedThumbnails.Select(p => p.Index).Order()],
+            (page, pictures, token) => ScanRestructurer.PreviewAsync(_engine, pages[page], new ScanRestructureOptions(ocr, pictures),
+                RestructureScanDialogViewModel.PreviewDpi, token));
+        var accepted = await ui.ShowDialogAsync(dialog);
+        dialog.Dispose();
+        if (!accepted) return;
+        var indices = dialog.Pages.Indices().ToList();
+        var options = new ScanRestructureOptions(ocr, dialog.KeepPictures, dialog.OnlyChosenPages);
+        var destination = await ui.PickSaveFileAsync(FileKind.Pdf,
+            Path.GetFileNameWithoutExtension(FilePath) + "-" + Strings.RestructureScanSuffix + ".pdf");
+        if (destination is null) return;
+        var done = false;
+        await RunAsync(Strings.StatusRestructuring, async (progress, token) =>
+        {
+            var result = await ScanRestructurer.RestructureAsync(_engine, pages, indices, options, destination, progress, token);
+            Status = string.Format(CultureInfo.CurrentCulture, result.Unchanged == 0 ? Strings.StatusRestructured : Strings.StatusRestructuredSome,
+                result.Rebuilt, Path.GetFileName(destination), result.Unchanged);
+            _owner.Log.Info($"Rebuilt {result.Rebuilt} scanned page(s) of {ErrorReport.LogName(FileName)}; {result.Unchanged} left as they were.");
             done = true;
         }, window: true, detail: $"{FileName} → {Path.GetFileName(destination)}");
         if (done && dialog.OpenWhenDone) await _owner.OpenPathAsync(destination);

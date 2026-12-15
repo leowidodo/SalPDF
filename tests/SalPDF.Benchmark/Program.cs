@@ -77,17 +77,11 @@ internal static class Cli
                 using (var engine = new MuPdfEngine())
                 using (var measurer = engine.CreateEmpty())
                 {
-                    var written = new CorpusGenerator((text, font, size) => font == CorpusFont.Courier
-                        ? 0.6 * size * text.Length
-                        : measurer.MeasureText(text, size, font switch
-                        {
-                            CorpusFont.HelveticaBold => TextStyle.Bold,
-                            CorpusFont.HelveticaOblique => TextStyle.Italic,
-                            CorpusFont.HelveticaBoldOblique => TextStyle.Bold | TextStyle.Italic,
-                            _ => TextStyle.None,
-                        })).Generate(corpus, perCategory);
+                    var generator = new CorpusGenerator(ScanGenerator.Measure(measurer));
+                    var written = generator.Generate(corpus, perCategory);
                     var books = EbookGenerator.Generate(corpus, perCategory);
-                    output.WriteLine($"Wrote {written.Count + books.Count} documents to {corpus}");
+                    var scans = ScanGenerator.Generate(engine, generator, corpus, perCategory);
+                    output.WriteLine($"Wrote {written.Count + books.Count + scans.Count} documents to {corpus}");
                 }
                 return 0;
             case "score":
@@ -145,6 +139,7 @@ internal static class Cli
             new OfficeConverter(engine, OfficeFormat.Excel, ExcelLayout.SingleWorksheet),
             new TextExtractConverter(engine),
             new EbookPdfConverter(engine),
+            new ScanPdfConverter(engine),
         ];
         var converters = all.Where(c => weights.Formats.Contains(c.Format) && (formats is null || formats.Contains(c.Format))).ToList();
         var documents = CorpusStore.List(corpus);

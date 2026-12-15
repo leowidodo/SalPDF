@@ -11,7 +11,8 @@ Isi folder ini ikut di-commit ke repo **publik** dan dijalankan oleh regression 
 Dokumen seperti itu masuk ke `tests/corpus-private/` (di-gitignore, hanya dijalankan lokal).
 
 Struktur per dokumen: `<kategori>/<doc-id>/{source.pdf, meta.json, golden/, legacy/}`. Kategori `ebook` memakai
-`source.epub` sebagai pengganti `source.pdf` dan hanya diukur dengan format `pdf` (EPUB → PDF), tanpa `legacy/`.
+`source.epub` sebagai pengganti `source.pdf` dan hanya diukur dengan format `pdf` (EPUB → PDF), tanpa `legacy/`. Kategori `scan` memakai `source.scan.pdf`
+(halaman hanya gambar) dan hanya diukur dengan format `scan-pdf` (susun ulang scan, butuh `SALPDF_TESSDATA`), tanpa `legacy/`.
 
 `meta.json` wajib berisi minimal:
 

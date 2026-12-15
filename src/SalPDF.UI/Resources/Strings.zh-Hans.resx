@@ -650,4 +650,20 @@
   <data name="EbookTextSize" xml:space="preserve"><value>文字大小</value></data>
   <data name="EbookBookmarks" xml:space="preserve"><value>将目录作为书签</value></data>
   <data name="EbookLinks" xml:space="preserve"><value>保留链接（网页链接和书内链接）</value></data>
+  <data name="RestructureScan" xml:space="preserve"><value>重建扫描件</value></data>
+  <data name="RestructureScanTip" xml:space="preserve"><value>将扫描页面转换为包含真实文字、线条和图片的原生 PDF 页面，便于编辑和转换</value></data>
+  <data name="RestructureScanTitle" xml:space="preserve"><value>将扫描件重建为原生 PDF</value></data>
+  <data name="RestructureScanAccept" xml:space="preserve"><value>重建并保存</value></data>
+  <data name="RestructureScanSuffix" xml:space="preserve"><value>native</value></data>
+  <data name="RestructureExplanation" xml:space="preserve"><value>文字、线条和表格会按扫描件中的位置重新排列，并使用最接近的标准字体。结果保存为新文件，其中不保留原始扫描图像。</value></data>
+  <data name="RestructureKeepPictures" xml:space="preserve"><value>将徽标、照片、印章、签名和手写内容保留为图片</value></data>
+  <data name="RestructureOnlyChosen" xml:space="preserve"><value>仅保存所选页面</value></data>
+  <data name="RestructureCheckHint" xml:space="preserve"><value>文字识别可能误读字母和数字。请将结果与原件对照，尤其是金额、日期和编号。</value></data>
+  <data name="RestructureResult" xml:space="preserve"><value>结果</value></data>
+  <data name="RestructureUnchangedPage" xml:space="preserve"><value>此页保持不变：它已包含真实文字，或未找到可识别的文字。</value></data>
+  <data name="RestructurePreviewFailed" xml:space="preserve"><value>无法生成此页的预览。</value></data>
+  <data name="RestructureOcrUnavailable" xml:space="preserve"><value>缺少 OCR 语言文件，无法重建扫描件。请重新安装 SalPDF。</value></data>
+  <data name="StatusRestructuring" xml:space="preserve"><value>正在重建扫描页面…</value></data>
+  <data name="StatusRestructured" xml:space="preserve"><value>已重建 {0} 页：{1}</value></data>
+  <data name="StatusRestructuredSome" xml:space="preserve"><value>已重建 {0} 页，{2} 页保持不变：{1}</value></data>
 </root>

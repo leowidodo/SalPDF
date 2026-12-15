@@ -74,7 +74,7 @@ public sealed partial class DocumentViewModel
         foreach (var command in new IRelayCommand[]
         {
             UseEditToolCommand, UseAreaToolCommand, RotateLeftCommand, RotateRightCommand, DuplicateCommand, InsertCommand,
-            CompressCommand, EnhanceScanCommand, WatermarkCommand, PasswordSecurityCommand, RestrictCommand, MoveUpCommand,
+            CompressCommand, EnhanceScanCommand, RestructureScanCommand, WatermarkCommand, PasswordSecurityCommand, RestrictCommand, MoveUpCommand,
             MoveDownCommand, LargerTextCommand, SmallerTextCommand, SetReaderThemeCommand, NextReaderThemeCommand,
         })
             command.NotifyCanExecuteChanged();
