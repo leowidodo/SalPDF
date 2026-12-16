@@ -667,4 +667,19 @@
   <data name="StatusRestructuring" xml:space="preserve"><value>Воссоздание отсканированных страниц…</value></data>
   <data name="StatusRestructured" xml:space="preserve"><value>Воссоздано страниц: {0}. Файл: {1}</value></data>
   <data name="StatusRestructuredSome" xml:space="preserve"><value>Воссоздано страниц: {0}, без изменений: {2}. Файл: {1}</value></data>
+  <data name="ConvertToEpub" xml:space="preserve"><value>В EPUB</value></data>
+  <data name="ConvertToEpubTip" xml:space="preserve"><value>Создать электронную книгу (EPUB), текст которой подстраивается под любой экран, с главами, рисунками и ссылками</value></data>
+  <data name="PdfToEpubTitle" xml:space="preserve"><value>PDF в электронную книгу</value></data>
+  <data name="EpubBookTitle" xml:space="preserve"><value>Название книги</value></data>
+  <data name="EpubAuthor" xml:space="preserve"><value>Автор</value></data>
+  <data name="EpubLanguage" xml:space="preserve"><value>Язык книги</value></data>
+  <data name="EpubLanguageAuto" xml:space="preserve"><value>Определить автоматически</value></data>
+  <data name="EpubCover" xml:space="preserve"><value>Первая страница как обложка</value></data>
+  <data name="EpubPictures" xml:space="preserve"><value>Включить рисунки</value></data>
+  <data name="EpubNote" xml:space="preserve"><value>Текст подстраивается под любой экран, поэтому книга выглядит не совсем как страницы. Колонтитулы и номера страниц не переносятся.</value></data>
+  <data name="OpenInSalPdf" xml:space="preserve"><value>Открыть в SalPDF по завершении</value></data>
+  <data name="StatusMakingEpub" xml:space="preserve"><value>Создание электронной книги…</value></data>
+  <data name="StatusEpubMade" xml:space="preserve"><value>Книга сохранена: {0} (глав: {1})</value></data>
+  <data name="EpubOcrWarning" xml:space="preserve"><value>Страниц без текста: {0}. Они прочитаны с помощью OCR. Проверьте книгу на ошибки распознавания.</value></data>
+  <data name="EpubTitleMissing" xml:space="preserve"><value>Введите название книги.</value></data>
 </root>

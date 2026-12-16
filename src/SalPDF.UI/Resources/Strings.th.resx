@@ -667,4 +667,19 @@
   <data name="StatusRestructuring" xml:space="preserve"><value>กำลังสร้างหน้าที่สแกนใหม่…</value></data>
   <data name="StatusRestructured" xml:space="preserve"><value>สร้างใหม่แล้ว {0} หน้า: {1}</value></data>
   <data name="StatusRestructuredSome" xml:space="preserve"><value>สร้างใหม่แล้ว {0} หน้า คงเดิม {2} หน้า: {1}</value></data>
+  <data name="ConvertToEpub" xml:space="preserve"><value>เป็น EPUB</value></data>
+  <data name="ConvertToEpubTip" xml:space="preserve"><value>สร้างอีบุ๊ก (EPUB) ที่ข้อความปรับตามทุกหน้าจอ พร้อมบท รูปภาพ และลิงก์</value></data>
+  <data name="PdfToEpubTitle" xml:space="preserve"><value>PDF เป็นอีบุ๊ก</value></data>
+  <data name="EpubBookTitle" xml:space="preserve"><value>ชื่อหนังสือ</value></data>
+  <data name="EpubAuthor" xml:space="preserve"><value>ผู้เขียน</value></data>
+  <data name="EpubLanguage" xml:space="preserve"><value>ภาษาของหนังสือ</value></data>
+  <data name="EpubLanguageAuto" xml:space="preserve"><value>ตรวจหาอัตโนมัติ</value></data>
+  <data name="EpubCover" xml:space="preserve"><value>ใช้หน้าแรกเป็นปก</value></data>
+  <data name="EpubPictures" xml:space="preserve"><value>รวมรูปภาพ</value></data>
+  <data name="EpubNote" xml:space="preserve"><value>ข้อความจะปรับตามทุกหน้าจอ หนังสือจึงไม่เหมือนหน้าต้นฉบับทุกประการ ไม่รวมหัวกระดาษ ท้ายกระดาษ และเลขหน้า</value></data>
+  <data name="OpenInSalPdf" xml:space="preserve"><value>เปิดใน SalPDF เมื่อเสร็จ</value></data>
+  <data name="StatusMakingEpub" xml:space="preserve"><value>กำลังสร้างอีบุ๊ก…</value></data>
+  <data name="StatusEpubMade" xml:space="preserve"><value>บันทึกอีบุ๊กแล้ว: {0} ({1} บท)</value></data>
+  <data name="EpubOcrWarning" xml:space="preserve"><value>มี {0} หน้าที่ไม่มีข้อความและอ่านด้วย OCR โปรดตรวจหาข้อผิดพลาดในการอ่าน</value></data>
+  <data name="EpubTitleMissing" xml:space="preserve"><value>ใส่ชื่อหนังสือ</value></data>
 </root>

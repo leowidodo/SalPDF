@@ -206,6 +206,7 @@
     <KeyBinding Gesture="Ctrl+Shift+D2" Command="{Binding SelectedDocument.ConvertToPowerPointCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+D3" Command="{Binding SelectedDocument.ConvertToExcelCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+D4" Command="{Binding SelectedDocument.ConvertToImagesCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Shift+V" Command="{Binding SelectedDocument.ConvertToEpubCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+D5" Command="{Binding SelectedDocument.ExtractTextCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+P" Command="{Binding SelectedDocument.PasswordSecurityCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+G" Command="{Binding SelectedDocument.ShowSignaturesCommand, FallbackValue={x:Null}}" />
@@ -643,6 +644,9 @@
               </Button>
               <Button Classes="rb" Command="{Binding ConvertToImagesCommand}" v:Hint.Keys="Ctrl+Shift+D4" ToolTip.Tip="{x:Static res:Strings.ConvertToImagesTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.Images}" Text="{x:Static res:Strings.ConvertToImages}" Orientation="Vertical" />
+              </Button>
+              <Button x:Name="ConvertToEpubButton" Classes="rb" Command="{Binding ConvertToEpubCommand}" v:Hint.Keys="Ctrl+Shift+V" ToolTip.Tip="{x:Static res:Strings.ConvertToEpubTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.Ebook}" Text="{x:Static res:Strings.ConvertToEpub}" Orientation="Vertical" />
               </Button>
               <Button x:Name="ExtractTextButton" Classes="rb" Command="{Binding ExtractTextCommand}" v:Hint.Keys="Ctrl+Shift+D5" ToolTip.Tip="{x:Static res:Strings.ExtractTextTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.ExtractText}" Text="{x:Static res:Strings.ExtractText}" Orientation="Vertical" />

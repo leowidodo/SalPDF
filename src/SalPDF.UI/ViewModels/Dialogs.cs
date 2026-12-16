@@ -507,6 +507,60 @@ public sealed partial class ConvertDialogViewModel : DialogViewModel
     public override string? Problem => Pages.Problem;
 }
 
+/// <summary>PDF → e-book: pages, what the book is called, and whether a cover and the pictures come along.</summary>
+public sealed partial class PdfToEpubDialogViewModel : DialogViewModel
+{
+    public PdfToEpubDialogViewModel(int pageCount, int current, IReadOnlyList<int> selected, string bookTitle, string? author)
+    {
+        Pages = new PageScopeViewModel(pageCount, current, PageScope.All, selected);
+        Pages.PropertyChanged += (_, _) => Revalidate();
+        BookTitle = bookTitle;
+        Author = author ?? "";
+        Language = Languages[0];
+    }
+
+    public override string Title => Strings.PdfToEpubTitle;
+
+    public override string AcceptText => Strings.Convert;
+
+    public PageScopeViewModel Pages { get; }
+
+    [ObservableProperty]
+    public partial string BookTitle { get; set; }
+
+    [ObservableProperty]
+    public partial string Author { get; set; }
+
+    /// <summary>The language e-book programs read aloud and cut words in; found from the text unless chosen.</summary>
+    public IReadOnlyList<Choice<string?>> Languages { get; } =
+        [new(null, Strings.EpubLanguageAuto), .. MainWindowViewModel.UiLanguages.Select(language => new Choice<string?>(language.Code, language.Name))];
+
+    [ObservableProperty]
+    public partial Choice<string?> Language { get; set; }
+
+    [ObservableProperty]
+    public partial bool Cover { get; set; } = true;
+
+    [ObservableProperty]
+    public partial bool Pictures { get; set; } = true;
+
+    [ObservableProperty]
+    public partial bool OpenWhenDone { get; set; } = true;
+
+    public override string? Problem => Pages.Problem ?? (string.IsNullOrWhiteSpace(BookTitle) ? Strings.EpubTitleMissing : null);
+
+    partial void OnBookTitleChanged(string value) => Revalidate();
+
+    public Conversion.Epub.EpubOptions Options => new()
+    {
+        Title = BookTitle.Trim(),
+        Author = string.IsNullOrWhiteSpace(Author) ? null : Author.Trim(),
+        Language = Language.Value,
+        Cover = Cover,
+        Pictures = Pictures,
+    };
+}
+
 /// <summary>E-book → PDF: paper, margins, text size, and whether the contents and links come along.</summary>
 public sealed partial class EbookPdfDialogViewModel : DialogViewModel
 {

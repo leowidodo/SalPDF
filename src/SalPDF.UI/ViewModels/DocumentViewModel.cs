@@ -1136,6 +1136,55 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         }, window: true, detail: $"{FileName} → {Path.GetFileName(destination)}");
     }
 
+    private bool CanMakeEpub() => !IsBook;
+
+    /// <summary>The chosen pages as they are shown as an e-book (EPUB), which can open here when it is done.</summary>
+    [RelayCommand(CanExecute = nameof(CanMakeEpub))]
+    private async Task ConvertToEpubAsync()
+    {
+        if (Ui is not { } ui || IsBusy || !await PermittedAsync(PdfPermissions.Copy)) return;
+        var (title, author) = await BookNameAsync();
+        var dialog = new PdfToEpubDialogViewModel(Pages.Count, CurrentIndex, [.. SelectedThumbnails.Select(p => p.Index).Order()], title, author);
+        if (!await ui.ShowDialogAsync(dialog)) return;
+        var pages = dialog.Pages.Indices().Select(i => Session.Pages[i]).ToList();
+        var destination = await ui.PickSaveFileAsync(FileKind.Epub, Path.GetFileNameWithoutExtension(FilePath) + ".epub");
+        if (destination is null) return;
+        Conversion.Epub.EpubSummary? made = null;
+        await RunAsync(Strings.StatusMakingEpub, async (progress, token) =>
+        {
+            made = await PdfConverter.ConvertToEpubAsync(_engine, pages, destination, dialog.Options, OcrOptions, progress, token);
+            Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusEpubMade, Path.GetFileName(destination), made.Chapters);
+            _owner.Log.Info($"Made an e-book of {made.Pages} page(s) of {ErrorReport.LogName(FileName)}; {made.OcrPages} read with OCR.");
+        }, window: true, detail: $"{FileName} → {Path.GetFileName(destination)}");
+        if (made is null) return;
+        if (dialog.OpenWhenDone) await _owner.OpenPathAsync(destination);
+        if (made.OcrPages > 0) await ui.ShowMessageAsync(string.Format(CultureInfo.CurrentCulture, Strings.EpubOcrWarning, made.OcrPages));
+    }
+
+    /// <summary>The title and author the PDF gives itself. Many programs put a file name there; the name of the file is
+    /// better then.</summary>
+    private async Task<(string Title, string? Author)> BookNameAsync()
+    {
+        var name = Path.GetFileNameWithoutExtension(FilePath);
+        var source = Session.Pages.Count > 0 ? Session.Pages[0].Source : null;
+        if (source is null) return (name, null);
+        try
+        {
+            var (title, author) = await Task.Run(() =>
+            {
+                using var document = _engine.Open(source);
+                return (document.GetMetadata("Title")?.Trim(), document.GetMetadata("Author")?.Trim());
+            });
+            var usable = title is { Length: > 2 } && !title.Contains("untitled", StringComparison.OrdinalIgnoreCase) &&
+                !title.StartsWith("Microsoft ", StringComparison.OrdinalIgnoreCase) && Path.GetExtension(title) is not { Length: >= 3 and <= 5 };
+            return (usable ? title! : name, string.IsNullOrEmpty(author) ? null : author);
+        }
+        catch (Exception ex) when (ex is IOException or PdfEngineException or NotSupportedException)
+        {
+            return (name, null);
+        }
+    }
+
     /// <summary>"Extract text" of the chosen pages as they are shown, for AI tools and automation.</summary>
     [RelayCommand]
     private async Task ExtractTextAsync()

@@ -667,4 +667,19 @@
   <data name="StatusRestructuring" xml:space="preserve"><value>スキャンしたページを再構成しています…</value></data>
   <data name="StatusRestructured" xml:space="preserve"><value>{0} ページを再構成しました: {1}</value></data>
   <data name="StatusRestructuredSome" xml:space="preserve"><value>{0} ページを再構成し、{2} ページはそのまま残しました: {1}</value></data>
+  <data name="ConvertToEpub" xml:space="preserve"><value>EPUB へ</value></data>
+  <data name="ConvertToEpubTip" xml:space="preserve"><value>どの画面にも合わせて文字が流れる電子書籍 (EPUB) を作成します。章、画像、リンクも含みます</value></data>
+  <data name="PdfToEpubTitle" xml:space="preserve"><value>PDF を電子書籍に</value></data>
+  <data name="EpubBookTitle" xml:space="preserve"><value>書名</value></data>
+  <data name="EpubAuthor" xml:space="preserve"><value>著者</value></data>
+  <data name="EpubLanguage" xml:space="preserve"><value>本の言語</value></data>
+  <data name="EpubLanguageAuto" xml:space="preserve"><value>自動検出</value></data>
+  <data name="EpubCover" xml:space="preserve"><value>最初のページを表紙にする</value></data>
+  <data name="EpubPictures" xml:space="preserve"><value>画像を含める</value></data>
+  <data name="EpubNote" xml:space="preserve"><value>文字は画面に合わせて流れるため、元のページと同じ見た目にはなりません。ヘッダー、フッター、ページ番号は含まれません。</value></data>
+  <data name="OpenInSalPdf" xml:space="preserve"><value>完了したら SalPDF で開く</value></data>
+  <data name="StatusMakingEpub" xml:space="preserve"><value>電子書籍を作成しています…</value></data>
+  <data name="StatusEpubMade" xml:space="preserve"><value>電子書籍を保存しました: {0}（{1} 章）</value></data>
+  <data name="EpubOcrWarning" xml:space="preserve"><value>文字のない {0} ページを OCR で読み取りました。読み間違いがないか確認してください。</value></data>
+  <data name="EpubTitleMissing" xml:space="preserve"><value>書名を入力してください。</value></data>
 </root>

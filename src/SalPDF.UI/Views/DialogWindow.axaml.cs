@@ -48,7 +48,7 @@ public sealed partial class DialogWindow : Window
         ConvertDialogViewModel { Target: ConvertTarget.PowerPoint } => Icons.PowerPoint,
         ConvertDialogViewModel { Target: ConvertTarget.Excel } => Icons.Excel,
         ConvertDialogViewModel => Icons.Images,
-        EbookPdfDialogViewModel => Icons.Ebook,
+        EbookPdfDialogViewModel or PdfToEpubDialogViewModel => Icons.Ebook,
         _ => Icons.File,
     };
 

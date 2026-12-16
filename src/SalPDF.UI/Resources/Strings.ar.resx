@@ -667,4 +667,19 @@
   <data name="StatusRestructuring" xml:space="preserve"><value>جارٍ إعادة بناء الصفحات الممسوحة…</value></data>
   <data name="StatusRestructured" xml:space="preserve"><value>أُعيد بناء {0} صفحة: {1}</value></data>
   <data name="StatusRestructuredSome" xml:space="preserve"><value>أُعيد بناء {0} صفحة وبقيت {2} كما هي: {1}</value></data>
+  <data name="ConvertToEpub" xml:space="preserve"><value>إلى EPUB</value></data>
+  <data name="ConvertToEpubTip" xml:space="preserve"><value>إنشاء كتاب إلكتروني (EPUB) يتكيف نصه مع أي شاشة، مع الفصول والصور والروابط</value></data>
+  <data name="PdfToEpubTitle" xml:space="preserve"><value>PDF إلى كتاب إلكتروني</value></data>
+  <data name="EpubBookTitle" xml:space="preserve"><value>عنوان الكتاب</value></data>
+  <data name="EpubAuthor" xml:space="preserve"><value>المؤلف</value></data>
+  <data name="EpubLanguage" xml:space="preserve"><value>لغة الكتاب</value></data>
+  <data name="EpubLanguageAuto" xml:space="preserve"><value>اكتشاف تلقائي</value></data>
+  <data name="EpubCover" xml:space="preserve"><value>الصفحة الأولى كغلاف</value></data>
+  <data name="EpubPictures" xml:space="preserve"><value>تضمين الصور</value></data>
+  <data name="EpubNote" xml:space="preserve"><value>يتكيف النص مع أي شاشة، لذلك لا يبدو الكتاب مطابقًا للصفحات تمامًا. تُحذف الرؤوس والتذييلات وأرقام الصفحات.</value></data>
+  <data name="OpenInSalPdf" xml:space="preserve"><value>فتح في SalPDF عند الانتهاء</value></data>
+  <data name="StatusMakingEpub" xml:space="preserve"><value>جارٍ إنشاء الكتاب الإلكتروني…</value></data>
+  <data name="StatusEpubMade" xml:space="preserve"><value>تم حفظ الكتاب: {0} (عدد الفصول: {1})</value></data>
+  <data name="EpubOcrWarning" xml:space="preserve"><value>عدد الصفحات بلا نص: {0}، وقد قُرئت باستخدام OCR. راجع الكتاب بحثًا عن أخطاء القراءة.</value></data>
+  <data name="EpubTitleMissing" xml:space="preserve"><value>أدخل عنوانًا للكتاب.</value></data>
 </root>

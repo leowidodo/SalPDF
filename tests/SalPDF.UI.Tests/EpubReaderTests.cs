@@ -236,6 +236,41 @@ public sealed class EpubReaderTests
     }
 
     [AvaloniaFact]
+    public async Task PdfToEpub_AsksWhatTheBookIsCalled_AndOpensItForReading()
+    {
+        SkipWithoutMuPdf();
+        using var temp = new TempFolder();
+        var pdf = Path.Combine(temp.Path, "made.pdf");
+        await EbookToPdf.ConvertAsync(new MuPdfEngine(), SyntheticEpub.Write(temp.Path, links: true), pdf, new EbookPdfOptions(), null, TestContext.Current.CancellationToken);
+        var ui = new FakeInteractions { SaveFile = Path.Combine(temp.Path, "made.epub") };
+        ui.Dialog = dialog =>
+        {
+            var book = Assert.IsType<PdfToEpubDialogViewModel>(dialog);
+            Assert.Equal("SalPDF Test Book", book.BookTitle); // what the PDF says
+            Assert.True(book.Cover && book.Pictures && book.OpenWhenDone);
+            book.BookTitle = " ";
+            Assert.False(book.CanAccept);
+            book.BookTitle = "My book";
+            Assert.True(book.CanAccept);
+            return true;
+        };
+        var (window, viewModel) = Show(() => new MuPdfEngine(), ui);
+        await viewModel.OpenPathAsync(pdf);
+        Assert.NotNull(window.FindControl<Button>("ConvertToEpubButton"));
+        window.KeyPressQwerty(PhysicalKey.V, RawInputModifiers.Control | RawInputModifiers.Shift);
+        await WaitUntilAsync(() => viewModel.SelectedDocument?.FilePath == ui.SaveFile && !viewModel.SelectedDocument.IsBusy, "the book opened");
+
+        var document = viewModel.SelectedDocument!;
+        Assert.True(document.IsBook);
+        Assert.False(document.ConvertToEpubCommand.CanExecute(null)); // it is one already
+        using var made = new MuPdfEngine().Open(ui.SaveFile!, null);
+        Assert.Equal(["Chapter 1", "Chapter 2", "Chapter 3"], made.GetOutline().Select(o => o.Title));
+        Assert.Equal("My book", made.GetMetadata("Title"));
+        Assert.Empty(ui.Messages);
+        await viewModel.DisposeAsync();
+    }
+
+    [AvaloniaFact]
     public async Task EbookToPdf_ExplainsABookLockedWithDrm()
     {
         SkipWithoutMuPdf();

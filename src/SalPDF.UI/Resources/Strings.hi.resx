@@ -667,4 +667,19 @@
   <data name="StatusRestructuring" xml:space="preserve"><value>स्कैन किए पन्ने फिर से बनाए जा रहे हैं…</value></data>
   <data name="StatusRestructured" xml:space="preserve"><value>{0} पन्ने फिर से बनाए गए: {1}</value></data>
   <data name="StatusRestructuredSome" xml:space="preserve"><value>{0} पन्ने फिर से बनाए गए, {2} जैसे थे वैसे ही रहे: {1}</value></data>
+  <data name="ConvertToEpub" xml:space="preserve"><value>EPUB में</value></data>
+  <data name="ConvertToEpubTip" xml:space="preserve"><value>ऐसी ई-बुक (EPUB) बनाएँ जिसका पाठ हर स्क्रीन में ढल जाए, अध्यायों, चित्रों और लिंक सहित</value></data>
+  <data name="PdfToEpubTitle" xml:space="preserve"><value>PDF से ई-बुक</value></data>
+  <data name="EpubBookTitle" xml:space="preserve"><value>पुस्तक का शीर्षक</value></data>
+  <data name="EpubAuthor" xml:space="preserve"><value>लेखक</value></data>
+  <data name="EpubLanguage" xml:space="preserve"><value>पुस्तक की भाषा</value></data>
+  <data name="EpubLanguageAuto" xml:space="preserve"><value>अपने-आप पहचानें</value></data>
+  <data name="EpubCover" xml:space="preserve"><value>पहला पेज कवर के रूप में</value></data>
+  <data name="EpubPictures" xml:space="preserve"><value>चित्र शामिल करें</value></data>
+  <data name="EpubNote" xml:space="preserve"><value>पाठ हर स्क्रीन में ढल जाता है, इसलिए पुस्तक हूबहू पेजों जैसी नहीं दिखती। हेडर, फ़ुटर और पेज संख्याएँ छोड़ दी जाती हैं।</value></data>
+  <data name="OpenInSalPdf" xml:space="preserve"><value>पूरा होने पर SalPDF में खोलें</value></data>
+  <data name="StatusMakingEpub" xml:space="preserve"><value>ई-बुक बनाई जा रही है…</value></data>
+  <data name="StatusEpubMade" xml:space="preserve"><value>ई-बुक सहेजी गई: {0} ({1} अध्याय)</value></data>
+  <data name="EpubOcrWarning" xml:space="preserve"><value>{0} पेज में पाठ नहीं था और उन्हें OCR से पढ़ा गया। पढ़ने की गलतियों के लिए पुस्तक जाँचें।</value></data>
+  <data name="EpubTitleMissing" xml:space="preserve"><value>पुस्तक का शीर्षक लिखें।</value></data>
 </root>

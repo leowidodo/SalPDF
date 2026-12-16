@@ -667,4 +667,19 @@ Compruebe la conexión a internet e inténtelo de nuevo.</value></data>
   <data name="StatusRestructuring" xml:space="preserve"><value>Reconstruyendo páginas escaneadas…</value></data>
   <data name="StatusRestructured" xml:space="preserve"><value>{0} página(s) reconstruida(s): {1}</value></data>
   <data name="StatusRestructuredSome" xml:space="preserve"><value>{0} página(s) reconstruida(s), {2} sin cambios: {1}</value></data>
+  <data name="ConvertToEpub" xml:space="preserve"><value>A EPUB</value></data>
+  <data name="ConvertToEpubTip" xml:space="preserve"><value>Crea un libro electrónico (EPUB) cuyo texto se adapta a cualquier pantalla, con capítulos, imágenes y enlaces</value></data>
+  <data name="PdfToEpubTitle" xml:space="preserve"><value>PDF a libro electrónico</value></data>
+  <data name="EpubBookTitle" xml:space="preserve"><value>Título del libro</value></data>
+  <data name="EpubAuthor" xml:space="preserve"><value>Autor</value></data>
+  <data name="EpubLanguage" xml:space="preserve"><value>Idioma del libro</value></data>
+  <data name="EpubLanguageAuto" xml:space="preserve"><value>Detectar automáticamente</value></data>
+  <data name="EpubCover" xml:space="preserve"><value>Primera página como portada</value></data>
+  <data name="EpubPictures" xml:space="preserve"><value>Incluir imágenes</value></data>
+  <data name="EpubNote" xml:space="preserve"><value>El texto se adapta a cualquier pantalla, por lo que el libro no se ve exactamente como las páginas. Se omiten encabezados, pies y números de página.</value></data>
+  <data name="OpenInSalPdf" xml:space="preserve"><value>Abrir en SalPDF al terminar</value></data>
+  <data name="StatusMakingEpub" xml:space="preserve"><value>Creando el libro electrónico…</value></data>
+  <data name="StatusEpubMade" xml:space="preserve"><value>Libro guardado: {0} ({1} capítulos)</value></data>
+  <data name="EpubOcrWarning" xml:space="preserve"><value>{0} página(s) sin texto se leyeron con OCR. Revisa el libro por si hay errores de lectura.</value></data>
+  <data name="EpubTitleMissing" xml:space="preserve"><value>Escribe un título para el libro.</value></data>
 </root>

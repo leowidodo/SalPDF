@@ -368,6 +368,28 @@
       </StackPanel>
     </DataTemplate>
 
+    <DataTemplate DataType="vm:PdfToEpubDialogViewModel">
+      <StackPanel Classes="form" Width="460">
+        <ContentControl Content="{Binding Pages}" />
+        <StackPanel>
+          <TextBlock Classes="field" Text="{x:Static res:Strings.EpubBookTitle}" />
+          <TextBox x:Name="EpubTitle" Text="{Binding BookTitle}" />
+        </StackPanel>
+        <StackPanel>
+          <TextBlock Classes="field" Text="{x:Static res:Strings.EpubAuthor}" />
+          <TextBox x:Name="EpubAuthor" Text="{Binding Author}" />
+        </StackPanel>
+        <StackPanel>
+          <TextBlock Classes="field" Text="{x:Static res:Strings.EpubLanguage}" />
+          <ComboBox x:Name="EpubLanguage" ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" HorizontalAlignment="Stretch" />
+        </StackPanel>
+        <CheckBox x:Name="EpubCover" Content="{x:Static res:Strings.EpubCover}" IsChecked="{Binding Cover}" />
+        <CheckBox x:Name="EpubPictures" Content="{x:Static res:Strings.EpubPictures}" IsChecked="{Binding Pictures}" />
+        <CheckBox Content="{x:Static res:Strings.OpenInSalPdf}" IsChecked="{Binding OpenWhenDone}" />
+        <TextBlock Text="{x:Static res:Strings.EpubNote}" Classes="note" TextWrapping="Wrap" />
+      </StackPanel>
+    </DataTemplate>
+
     <DataTemplate DataType="vm:EbookPdfDialogViewModel">
       <StackPanel Classes="form" Width="420">
         <TextBlock Text="{Binding FileName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />

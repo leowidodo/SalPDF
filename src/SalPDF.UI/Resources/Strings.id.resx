@@ -665,4 +665,19 @@
   <data name="StatusRestructuring" xml:space="preserve"><value>Menyusun ulang halaman hasil scan…</value></data>
   <data name="StatusRestructured" xml:space="preserve"><value>{0} halaman disusun ulang: {1}</value></data>
   <data name="StatusRestructuredSome" xml:space="preserve"><value>{0} halaman disusun ulang, {2} dibiarkan seperti semula: {1}</value></data>
+  <data name="ConvertToEpub" xml:space="preserve"><value>Ke EPUB</value></data>
+  <data name="ConvertToEpubTip" xml:space="preserve"><value>Buat e-book (EPUB) yang teksnya menyesuaikan layar apa pun, lengkap dengan bab, gambar, dan link</value></data>
+  <data name="PdfToEpubTitle" xml:space="preserve"><value>PDF ke e-book</value></data>
+  <data name="EpubBookTitle" xml:space="preserve"><value>Judul buku</value></data>
+  <data name="EpubAuthor" xml:space="preserve"><value>Penulis</value></data>
+  <data name="EpubLanguage" xml:space="preserve"><value>Bahasa buku</value></data>
+  <data name="EpubLanguageAuto" xml:space="preserve"><value>Deteksi otomatis</value></data>
+  <data name="EpubCover" xml:space="preserve"><value>Halaman pertama sebagai sampul</value></data>
+  <data name="EpubPictures" xml:space="preserve"><value>Sertakan gambar</value></data>
+  <data name="EpubNote" xml:space="preserve"><value>Teks menyesuaikan layar apa pun, jadi tampilan buku tidak persis sama dengan halaman PDF. Header, footer, dan nomor halaman tidak disertakan.</value></data>
+  <data name="OpenInSalPdf" xml:space="preserve"><value>Buka di SalPDF setelah selesai</value></data>
+  <data name="StatusMakingEpub" xml:space="preserve"><value>Membuat e-book…</value></data>
+  <data name="StatusEpubMade" xml:space="preserve"><value>E-book disimpan: {0} ({1} bab)</value></data>
+  <data name="EpubOcrWarning" xml:space="preserve"><value>{0} halaman tidak memiliki teks dan dibaca dengan OCR. Periksa hasilnya, mungkin ada salah baca.</value></data>
+  <data name="EpubTitleMissing" xml:space="preserve"><value>Isi judul buku.</value></data>
 </root>

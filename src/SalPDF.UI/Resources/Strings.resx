@@ -665,4 +665,19 @@
   <data name="StatusRestructuring" xml:space="preserve"><value>Rebuilding scanned pages…</value></data>
   <data name="StatusRestructured" xml:space="preserve"><value>{0} page(s) rebuilt: {1}</value></data>
   <data name="StatusRestructuredSome" xml:space="preserve"><value>{0} page(s) rebuilt, {2} left as they were: {1}</value></data>
+  <data name="ConvertToEpub" xml:space="preserve"><value>To EPUB</value></data>
+  <data name="ConvertToEpubTip" xml:space="preserve"><value>Make an e-book (EPUB) whose text fits any screen, with chapters, pictures and links</value></data>
+  <data name="PdfToEpubTitle" xml:space="preserve"><value>PDF to e-book</value></data>
+  <data name="EpubBookTitle" xml:space="preserve"><value>Book title</value></data>
+  <data name="EpubAuthor" xml:space="preserve"><value>Author</value></data>
+  <data name="EpubLanguage" xml:space="preserve"><value>Book language</value></data>
+  <data name="EpubLanguageAuto" xml:space="preserve"><value>Detect automatically</value></data>
+  <data name="EpubCover" xml:space="preserve"><value>First page as cover</value></data>
+  <data name="EpubPictures" xml:space="preserve"><value>Include pictures</value></data>
+  <data name="EpubNote" xml:space="preserve"><value>The text flows to fit any screen, so the book does not look exactly like the pages. Headers, footers and page numbers are left out.</value></data>
+  <data name="OpenInSalPdf" xml:space="preserve"><value>Open in SalPDF when done</value></data>
+  <data name="StatusMakingEpub" xml:space="preserve"><value>Making the e-book…</value></data>
+  <data name="StatusEpubMade" xml:space="preserve"><value>E-book saved: {0} ({1} chapters)</value></data>
+  <data name="EpubOcrWarning" xml:space="preserve"><value>{0} page(s) had no text and were read with OCR. Check the book for reading mistakes.</value></data>
+  <data name="EpubTitleMissing" xml:space="preserve"><value>Enter a title for the book.</value></data>
 </root>
