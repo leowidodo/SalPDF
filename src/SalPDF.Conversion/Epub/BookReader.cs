@@ -22,10 +22,20 @@ internal sealed class BookReader(IPdfDocument document, string folder, bool pict
 
     private const int WorthwhilePng = 48 * 1024;
 
+    /// <summary>A grid with fewer words than this can be a drawing with labels; with more it is a table or a form.</summary>
+    private const int DrawingWords = 20;
+
     public BookPage Read(ExcelPageLayout layout, int index, IReadOnlyList<BookLink> links)
     {
         ArgumentNullException.ThrowIfNull(layout);
-        var words = layout.Recognized ? layout.Text : Words(document.ExtractText(index));
+        var written = layout.Recognized ? null : document.ExtractText(index);
+        // A wide table turned to fit the page, with nearly all its text: only the page as it looks shows it.
+        if (Pictures && written is not null && TurnedText(written) is { } turned)
+        {
+            var picture = new BookPicture(Store(Cut(layout.Rendered, 0, 0, 1, 1)), 1) { Text = turned, Page = index, Top = 0, Bottom = layout.Height };
+            return new BookPage(index, layout.Width, layout.Height, [picture], false, false);
+        }
+        var words = written is null ? layout.Text : Words(written);
         if (words.Count == 0) words = layout.Text;
         // Parts of tall brackets and the like: the page shows them, the text has no letter for them.
         _unreadable = [.. words.Where(word => word.Text.All(c => c == '\uFFFD'))];
@@ -73,7 +83,7 @@ internal sealed class BookReader(IPdfDocument document, string folder, bool pict
                     ? rule with { Start = 1 - rule.End, End = 1 - rule.Start }
                     : rule with { Coordinate = 1 - rule.Coordinate })],
             };
-        var flow = FlowLayout.Build(prepared);
+        var flow = FlowLayout.Build(prepared, book: true);
         var page = new Page(this, layout, index, mirrored, links, Math.Max(1, flow.Right - flow.Left));
         return new BookPage(index, layout.Width, layout.Height, page.Blocks(flow.Blocks), layout.Recognized, layout.Scan);
     }
@@ -177,6 +187,16 @@ internal sealed class BookReader(IPdfDocument document, string folder, bool pict
         if (letters.Count < 4) return false;
         var moved = letters.Skip(1).Zip(letters, (a, b) => Math.Abs(a.Baseline - b.Baseline) > 0.2 * a.FontSize).Count(step => step);
         return moved > 0.6 * (letters.Count - 1);
+    }
+
+    /// <summary>The text of a page when most of it is turned, or null.</summary>
+    private static string? TurnedText(StructuredTextPage page)
+    {
+        var lines = page.Blocks.SelectMany(block => block.Lines).ToList();
+        var turned = lines.Where(IsTurned).ToList();
+        int Letters(IEnumerable<TextLine> of) => of.Sum(line => line.Chars.Count(letter => !string.IsNullOrWhiteSpace(letter.Text)));
+        return Letters(turned) is >= 60 and var count && count > 0.7 * Letters(lines)
+            ? string.Join(' ', turned.Select(line => string.Concat(line.Chars.Select(letter => letter.Text)).Trim())) : null;
     }
 
     private static bool IsRightToLeft(IEnumerable<ExcelText> words)
@@ -290,18 +310,45 @@ internal sealed class BookReader(IPdfDocument document, string folder, bool pict
                 return Place(new BookBox(Blocks(table.Cells[0].Content)), top, bottom);
             var written = table.Cells.Count(cell => cell.Content.Any(block => block is FlowParagraph));
             var merged = table.Cells.Count(cell => cell.RowSpan > 1 || cell.ColumnSpan > 1);
-            // A drawing made of lines, or a form whose cells have little to do with rows and columns, only reads as a picture.
             var intricate = written < 0.25 * table.Cells.Count && table.Cells.Count > 4 || columns > 12 ||
                             columns > 4 && merged > 0.45 * table.Cells.Count;
             if (written == 0 || intricate)
-                return owner.Pictures ? Crop(left - 1, top - 1, right + 1, bottom + 1, Written(table)) : written == 0 ? null : Plain();
+            {
+                // A drawing made of lines reads only as a picture. What is written in a form must stay text.
+                var text = Written(table);
+                if (owner.Pictures && (written == 0 || bottom - top > 60 && text.Split(' ').Length < DrawingWords)) return Crop(left - 1, top - 1, right + 1, bottom + 1, text);
+                return written == 0 ? null : Place(Tightened(table), top, bottom);
+            }
             var header = table.Cells.Where(cell => cell.Row == 0).ToList();
             var isHeader = rows > 1 && columns > 1 && header.All(cell => cell.RowSpan == 1) &&
                            header.SelectMany(cell => cell.Content).OfType<FlowParagraph>().ToList() is { Count: > 0 } titles && titles.All(title => title.Bold);
             return Place(new BookTable(rows, columns, [.. table.Cells.Select(cell => new BookCell(cell.Row, cell.Column, cell.RowSpan, cell.ColumnSpan,
                 Blocks(cell.Content), isHeader && cell.Row == 0))], true), top, bottom);
+        }
 
-            BookBox Plain() => Place(new BookBox([.. table.Cells.SelectMany(cell => Blocks(cell.Content))]), top, bottom);
+        /// <summary>The written cells of an intricate grid in as few rows and columns as they need: one begins only where a
+        /// written cell does.</summary>
+        private BookBlock Tightened(FlowTable table)
+        {
+            var cells = table.Cells.Where(cell => cell.Content.Count > 0).ToList();
+            var rowStarts = cells.Select(cell => cell.Row).Distinct().Order().ToList();
+            var columnStarts = cells.Select(cell => cell.Column).Distinct().Order().ToList();
+            if (columnStarts.Count == 1) return new BookBox([.. cells.OrderBy(cell => cell.Row).SelectMany(cell => Blocks(cell.Content))]);
+            var taken = new bool[rowStarts.Count, columnStarts.Count];
+            var made = new List<BookCell>();
+            foreach (var cell in cells)
+            {
+                int row = rowStarts.IndexOf(cell.Row), column = columnStarts.IndexOf(cell.Column);
+                var rows = rowStarts.Count(start => start >= cell.Row && start < cell.Row + cell.RowSpan);
+                var columns = columnStarts.Count(start => start >= cell.Column && start < cell.Column + cell.ColumnSpan);
+                for (var r = row; r < row + rows; r++)
+                    for (var c = column; c < column + columns; c++) taken[r, c] = true;
+                made.Add(new BookCell(row, column, rows, columns, Blocks(cell.Content), false));
+            }
+            for (var r = 0; r < rowStarts.Count; r++)
+                for (var c = 0; c < columnStarts.Count; c++)
+                    if (!taken[r, c]) made.Add(new BookCell(r, c, 1, 1, [], false));
+            return new BookTable(rowStarts.Count, columnStarts.Count, made, true);
         }
 
         private static string Written(FlowTable table) => string.Join(' ', table.Cells.SelectMany(cell => cell.Content).OfType<FlowParagraph>()

@@ -35,7 +35,8 @@ internal static class BookNotes
             var small = written <= 0.93 * body;
             var (mark, rest) = SplitMark(words[0].Text);
             var uses = mark is null || !small ? [] : references.Where(reference => Mark(reference.Word.Text) == mark && reference.Word.Note is null &&
-                reference.Block < i && !ReferenceEquals(reference.Paragraph, paragraph)).ToList();
+                // Below it on the page; in a page with columns the text may still go on at the top of the next one.
+                (reference.Block < i || reference.Paragraph.Top < paragraph.Top) && !ReferenceEquals(reference.Paragraph, paragraph)).ToList();
             if (uses.Count > 0 && (rest.Length > 0 || words.Count > 1))
             {
                 open = new BookNote(mark!, page.Index);
@@ -54,6 +55,7 @@ internal static class BookNotes
                 continue;
             }
             removed.Add(paragraph);
+            if (i > 0 && page.Blocks[i - 1] is BookRule rule) removed.Add(rule);
         }
         page.Blocks.RemoveAll(removed.Contains);
     }

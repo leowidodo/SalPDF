@@ -189,6 +189,26 @@ public sealed class EpubConversionTests : IDisposable
         Assert.Equal(made.Text, made.Book.Paragraphs);
     }
 
+    /// <summary>The last page of a paper: the second column ends early, and a heading stands low in the first.</summary>
+    [Fact]
+    public async Task LongerFirstColumn_IsReadToItsEnd_BeforeTheSecond()
+    {
+        using var engine = Engine();
+        var pdf = new CorpusPdfWriter();
+        var page = pdf.AddPage(595, 842);
+        Column("the first column tells of oak cabinets and numbers", 54, 90, 30);
+        page.Text("What the colours mean", 54, 520, CorpusFont.TimesBold, 15, Black);
+        Column("every colour means one shelf in every old cabinet", 54, 550, 8);
+        Column("beside it the second column tells of paint and dust", 306, 90, 20);
+        var book = await ConvertAsync(engine, pdf);
+        Assert.Equal(["the first column", "What the colours", "every colour mea", "beside it the se"], book.Paragraphs.Select(text => text[..16]));
+
+        void Column(string text, double x, double y, int lines)
+        {
+            for (var line = 0; line < lines; line++) page.Text(line == lines - 1 ? "and that is all." : text, x, y + line * 13, CorpusFont.TimesRoman, 10.5, Black);
+        }
+    }
+
     [Fact]
     public async Task PrintedContents_LoseTheirDots_AndLeadToTheChapters()
     {
@@ -293,6 +313,48 @@ public sealed class EpubConversionTests : IDisposable
         Assert.Equal(4, book.Paragraphs.Count(text => text.StartsWith("Item ", StringComparison.Ordinal)));
         Assert.DoesNotContain(book.Paragraphs, text => text is "1." or "2." or "3." or "4.");
         Assert.Contains("<ol>", book.Source(book.Spine[0]), StringComparison.Ordinal);
+    }
+
+    /// <summary>A form on a fine grid keeps its writing as text; a grid with a few labels is a drawing.</summary>
+    [Fact]
+    public async Task IntricateGrid_StaysText_UnlessItIsADrawing()
+    {
+        using var engine = Engine();
+        var pdf = new CorpusPdfWriter();
+        var page = pdf.AddPage(595, 842);
+        Grid(48, 100, 14, 10);
+        string[] words = ["oak", "shelf", "paint"];
+        for (var row = 0; row < 10; row++)
+            for (var i = 0; i < 3; i++) page.Text($"{words[i]}{row}", 51 + (1 + i * 4) * 35, 115 + row * 22, CorpusFont.Helvetica, 8, Black);
+        Grid(48, 500, 8, 8);
+        page.Text("north", 51, 515, CorpusFont.Helvetica, 8, Black);
+        page.Text("south", 51, 515 + 7 * 22, CorpusFont.Helvetica, 8, Black);
+        var book = await ConvertAsync(engine, pdf);
+        var table = Assert.Single(book.Tables);
+        Assert.Equal(Enumerable.Range(0, 10).Select(row => $"oak{row} shelf{row} paint{row}"), table.Rows.Select(row => string.Join(' ', row.Select(cell => cell.Text))));
+        Assert.Equal(1, book.Pictures);
+        Assert.Contains("north south", book.Source(book.Spine[0]), StringComparison.Ordinal);
+
+        void Grid(double x, double y, int columns, int rows)
+        {
+            for (var c = 0; c <= columns; c++) page.Line(x + c * 35, y, x + c * 35, y + rows * 22);
+            for (var r = 0; r <= rows; r++) page.Line(x, y + r * 22, x + columns * 35, y + r * 22);
+        }
+    }
+
+    [Fact]
+    public async Task TurnedPage_IsKeptAsAPicture()
+    {
+        using var engine = Engine();
+        var made = await MakeAsync(engine, new BookStyle(), t =>
+        {
+            t.Heading("First cabinet");
+            t.Paragraph(Long);
+            t.Heading("Second cabinet");
+            t.Paragraph(Long);
+        }, arrange: pages => [pages[0], pages[1] with { Rotation = 90 }]);
+        Assert.Equal(1, made.Book.Pictures);
+        Assert.Contains("painted number", string.Concat(made.Book.Spine.Select(made.Book.Source)).Split("alt=")[1], StringComparison.Ordinal);
     }
 
     [Fact]

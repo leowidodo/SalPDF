@@ -50,6 +50,17 @@ internal sealed class BookLine(int page, IReadOnlyList<List<BookWord>> fragments
     public bool Break { get; set; }
 
     public IEnumerable<BookWord> Words => Fragments.SelectMany(fragment => fragment);
+
+    /// <summary>A line stretched to both edges of a narrow column has wide but equal gaps: it is one piece.</summary>
+    public void JoinStretched(double right)
+    {
+        if (Fragments.Count < 2 || Right < right - 1.5) return;
+        var words = Words.Where(word => word.Script == 0).ToList();
+        var gaps = words.Skip(1).Zip(words, (next, word) => next.Word.X - word.Word.X - word.Word.Width).Where(gap => gap > 0.1 * FontSize).ToList();
+        if (gaps.Count < 2 || gaps.Max() > 4 * FontSize || gaps.Min() < 0.7 * gaps.Max()) return;
+        for (var i = 1; i < Fragments.Count; i++) Fragments[0].AddRange(Fragments[i]);
+        Fragments.RemoveRange(1, Fragments.Count - 1);
+    }
 }
 
 internal abstract class BookBlock

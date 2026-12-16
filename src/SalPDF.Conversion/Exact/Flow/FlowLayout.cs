@@ -23,7 +23,9 @@ namespace SalPDF.Conversion.Exact.Flow;
 /// </summary>
 internal static partial class FlowLayout
 {
-    public static FlowPage Build(ExcelPageLayout page)
+    /// <param name="book">For an e-book: list markers are never a column of their own, and a longer first column is read
+    /// to its end (<see cref="FinishColumns"/>). Off for Word, whose results the regression gate holds as they are.</param>
+    public static FlowPage Build(ExcelPageLayout page, bool book = false)
     {
         ArgumentNullException.ThrowIfNull(page);
         double width = page.Width, height = page.Height;
@@ -41,7 +43,7 @@ internal static partial class FlowLayout
             .Select(image => new FlowPicture(image.PngBytes, image.X * width, image.Y * height, image.Width * width, image.Height * height))
             .Where(picture => picture.Width >= 3 && picture.Height >= 3)
             .ToList();
-        var context = new Context(page.Rendered, width, height);
+        var context = new Context(page.Rendered, width, height, book);
 
         var items = new List<Item>();
         var tableRules = new HashSet<Rule>(ReferenceEqualityComparer.Instance);
@@ -61,7 +63,8 @@ internal static partial class FlowLayout
         if (items.Count == 0) return new FlowPage(width, height, [], 0, width, 0, height);
 
         double left = items.Min(item => item.Left), right = items.Max(item => item.Right);
-        var blocks = Blocks(Order(items, left, right, allowColumns: true), context, shade: true);
+        var units = Order(items, left, right, allowColumns: true, book);
+        var blocks = Blocks(book ? FinishColumns(units) : units, context, shade: true);
         // Word columns fill the text width: the first starts at the left margin and the last ends at the right one.
         for (var index = 0; index < blocks.Count; index++)
             if (blocks[index] is FlowColumns set)
@@ -241,7 +244,7 @@ internal static partial class FlowLayout
 
     /// <summary>Recursive XY-cut (see the class summary). <paramref name="left"/>..<paramref name="right"/> is the
     /// column the items are in.</summary>
-    private static List<Unit> Order(List<Item> items, double left, double right, bool allowColumns)
+    private static List<Unit> Order(List<Item> items, double left, double right, bool allowColumns, bool book)
     {
         if (items.Count == 0) return [];
         var text = items.Where(item => item.Kind == ItemKind.Text).ToList();
@@ -254,20 +257,53 @@ internal static partial class FlowLayout
         if (xGaps.Count > 0)
         {
             var parts = Split(items, xGaps, item => item.Left);
-            if (yGaps.Count == 0 || AreColumns(parts, size))
+            if (yGaps.Count == 0 || AreColumns(parts, size, book))
             {
                 var columns = parts.Select(part => (Left: part.Min(item => item.Left), Right: part.Max(item => item.Right), Items: part)).ToList();
                 var height = items.Max(item => item.Bottom) - items.Min(item => item.Top);
                 if (allowColumns && columns.Count <= 4 && height >= 2.5 * size && columns.All(column => column.Right - column.Left >= 36))
                     return [new ColumnsUnit([.. columns.Select(column => (column.Left, column.Right,
-                        (IReadOnlyList<Unit>)Order(column.Items, column.Left, column.Right, false)))])];
-                return [.. columns.SelectMany(column => Order(column.Items, column.Left, column.Right, false))];
+                        (IReadOnlyList<Unit>)Order(column.Items, column.Left, column.Right, false, book)))])];
+                return [.. columns.SelectMany(column => Order(column.Items, column.Left, column.Right, false, book))];
             }
         }
         if (yGaps.Count == 0) return Overlapping(items, left, right);
         var widest = yGaps.Max(gap => gap.End - gap.Start);
         var cuts = yGaps.Where(gap => gap.End - gap.Start >= widest - Math.Max(0.5, 0.15 * widest)).ToList();
-        return [.. Split(items, cuts, item => item.CoreTop).SelectMany(part => Order(part, left, right, allowColumns))];
+        return [.. Split(items, cuts, item => item.CoreTop).SelectMany(part => Order(part, left, right, allowColumns, book))];
+    }
+
+    /// <summary>
+    /// Where the first column goes on below the others (they ended early, or a picture did not fit any more), the cut at
+    /// the gap above a heading in it puts the rest of it after the last column. It goes back into its column when its
+    /// lines are as wide as that: two or more of them, so a short heading over the next set of columns stays where it is.
+    /// </summary>
+    private static List<Unit> FinishColumns(List<Unit> units)
+    {
+        for (var i = 0; i < units.Count; i++)
+        {
+            if (units[i] is not ColumnsUnit { Columns: var columns }) continue;
+            var (left, right, first) = columns[0];
+            var end = i + 1;
+            while (end < units.Count && Inside(units[end])) end++;
+            var rest = units.GetRange(i + 1, end - i - 1);
+            if (rest.OfType<LineUnit>().Count(unit => unit.Line.Right - unit.Line.Left >= 0.9 * (right - left)) < 2) continue;
+            units[i] = new ColumnsUnit([(left, right, [.. first, .. rest.Select(unit => unit is LineUnit line ? new LineUnit(line.Line, left, right) : unit)]),
+                .. columns.Skip(1)]);
+            units.RemoveRange(i + 1, rest.Count);
+
+            bool Inside(Unit unit)
+            {
+                var (from, to) = unit switch
+                {
+                    LineUnit line => (line.Line.Left, line.Line.Right),
+                    BlockUnit block when Item.Of(block.Block) is var item => (item.Left, item.Right),
+                    _ => (double.MinValue, double.MaxValue),
+                };
+                return from >= left - 2 && to <= right + 2;
+            }
+        }
+        return units;
     }
 
     /// <summary>
@@ -275,7 +311,7 @@ internal static partial class FlowLayout
     /// their lines pair up row by row (a form or a table without lines: label and value belong together), unless both
     /// sides are running text, whose lines pair up too when the columns share a baseline grid.
     /// </summary>
-    private static bool AreColumns(IReadOnlyList<List<Item>> parts, double size)
+    private static bool AreColumns(IReadOnlyList<List<Item>> parts, double size, bool book)
     {
         for (var index = 0; index + 1 < parts.Count; index++)
         {
@@ -285,7 +321,7 @@ internal static partial class FlowLayout
             // A single line beside a few others is a label and its value, or a word sticking out of a block.
             if (a.Count < 2 || b.Count < 2) return false;
             // Bullets and numbers belong to the text beside them, however many lines each item has.
-            if (parts[index].All(item => item.Kind == ItemKind.Text && item.Words.Count == 1 && IsMarker(item.Words[0].Text))) return false;
+            if (book && parts[index].All(item => item.Kind == ItemKind.Text && item.Words.Count == 1 && IsMarker(item.Words[0].Text))) return false;
             var tolerance = 0.35 * size;
             var pairedA = a.Count(middle => b.Any(other => Math.Abs(middle - other) <= tolerance)) / (double)a.Count;
             var pairedB = b.Count(middle => a.Any(other => Math.Abs(middle - other) <= tolerance)) / (double)b.Count;
@@ -388,7 +424,7 @@ internal static partial class FlowLayout
 
     // ---- Paragraphs --------------------------------------------------------------------------------------------------
 
-    private sealed record Context(RenderedPage Rendered, double Width, double Height);
+    private sealed record Context(RenderedPage Rendered, double Width, double Height, bool Book);
 
     private static List<FlowBlock> Blocks(IReadOnlyList<Unit> units, Context context, bool shade)
     {
@@ -638,7 +674,7 @@ internal static partial class FlowLayout
             var padding = cellWords.Count > 0 ? Math.Clamp(cellWords.Min(word => word.X) - left, 1, 6) : 2;
             var items = TextItems(cellWords);
             items.AddRange(cellPictures.Select(Item.Of));
-            var content = Blocks(Order(items, left + padding, right - padding, false), context, shade: false);
+            var content = Blocks(Order(items, left + padding, right - padding, false, context.Book), context, shade: false);
             var alignment = FlowVerticalAlignment.Top;
             if (content.Count > 0)
             {

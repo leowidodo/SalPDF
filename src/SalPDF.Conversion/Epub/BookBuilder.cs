@@ -318,11 +318,19 @@ internal static partial class BookBuilder
             if (blocks[i] is BookBox box) JoinLines(box.Content);
             if (i == 0 || blocks[i] is not BookParagraph next || blocks[i - 1] is not BookParagraph last || BookLists.StartsWithMarker(next)) continue;
             var (end, start) = (last.Lines[^1], next.Lines[0]);
-            if (end.EndsEntry || start.EndsEntry || end.Fragments.Count > 1 || start.Fragments.Count > 1) continue;
+            if (end.EndsEntry || start.EndsEntry) continue;
+            end.JoinStretched(last.ColumnRight);
+            start.JoinStretched(next.ColumnRight);
+            if (end.Fragments.Count > 1 || start.Fragments.Count > 1) continue;
             if (start.Middle <= end.Middle || start.Middle - end.Middle > 1.75 * Math.Max(end.FontSize, start.FontSize)) continue;
-            if (Math.Abs(end.FontSize - start.FontSize) > 0.15 * end.FontSize || end.Bold != start.Bold) continue;
+            // A bold line is no title when the sentence runs through it.
+            if (Math.Abs(end.FontSize - start.FontSize) > 0.15 * end.FontSize || last.Bold && !start.Bold && end.Words.All(word => word.Word.Bold)) continue;
             var (before, after) = (end.Words.Last().Text, start.Words.First().Text);
-            if (EndsSentence(before) || !char.IsLower(after[0])) continue;
+            var runsOn = !EndsSentence(before) && (char.IsLower(after[0]) || char.IsAsciiDigit(after[0]) && last.Lines.Count > 1);
+            // In text set to both edges, a line that is full to the end goes on in one that is not indented.
+            var full = last.Lines.Count > 1 && !last.Bold && last.Lines.All(line => line.Right > last.ColumnRight - 1.5) && Math.Abs(last.BodyLeft - start.Left) < 1.5 &&
+                start.Middle - end.Middle <= 1.1 * (end.Middle - last.Lines[^2].Middle);
+            if (!runsOn && !full) continue;
             last.Lines.AddRange(next.Lines);
             last.Bottom = next.Bottom;
             blocks.RemoveAt(i--);

@@ -82,7 +82,7 @@ internal sealed class PdfExcelConversionService
             try
             {
                 _files.SavePages(pages, snapshot);
-                var flow = EnumerateLayouts(snapshot, rulings: true).Select(Flow.FlowLayout.Build).ToList();
+                var flow = EnumerateLayouts(snapshot, rulings: true).Select(layout => Flow.FlowLayout.Build(layout)).ToList();
                 Flow.FlowWordWriter.Write(flow, path);
             }
             finally
