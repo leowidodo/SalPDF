@@ -110,3 +110,7 @@ Contoh (bukan entri):
 - 2026-12-15 — toolchain `shim` → hash baru (edit tulisan di dalam gambar: kotak tinta huruf, lebar huruf, font terpasang lewat
   `salpdf_fontset_add_file`; huruf di luar ASCII pada font standar tidak lagi tertulis "%o"). Hanya entri itu yang diganti,
   tanpa skor. Tidak ada dokumen × metrik yang turun.
+- 2026-12-16 — PDF → EPUB: format baru `epub` (teks 0,7 · tabel 0,3) untuk semua PDF dan kategori baru `book` (12 buku sintetis
+  dari `generate-corpus`, 4 jenis × bahasa Indonesia/Inggris × dengan/tanpa bookmark; tanpa data pribadi) dengan metrik baru
+  `notes` serta `bookmarks`, `links`, `objects`. Dokumen lama identik byte. Entri baru masuk baseline lewat `ratchet`. Toolchain
+  `shim` → hash baru (`salpdf_encode_jpeg` untuk gambar buku); hanya entri itu yang diganti, tanpa skor.

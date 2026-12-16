@@ -30,6 +30,10 @@
               "id": "E-book ke PDF (tab Konversi, Dari EPUB, Ctrl+Shift+0): pilih kertas (A5, A4, Letter, atau 6 × 9 inci), margin, dan ukuran teks; daftar isi menjadi bookmark PDF, link tetap berfungsi (di dalam buku dan ke web), serta judul dan penulis tetap tercatat. Ada progres dan bisa dibatalkan. Menyimpan e-book yang sedang dibuka sebagai PDF juga mempertahankan bookmark dan link-nya."
             },
             {
+              "en": "PDF to e-book (Convert tab, To EPUB, Ctrl+Shift+V): makes an EPUB whose text adapts to the screen of a phone or e-reader. Paragraphs, chapters and the table of contents, lists, tables, pictures, links and footnotes are kept; page headers, page numbers and words cut at the line end go. Scanned pages are read with OCR. Choose the pages, title, author, language, cover and pictures. Check books with many formulas or a very complex layout after converting.",
+              "id": "PDF ke e-book (tab Konversi, Ke EPUB, Ctrl+Shift+V): membuat EPUB yang teksnya menyesuaikan layar ponsel atau e-reader. Paragraf, bab dan daftar isi, daftar, tabel, gambar, tautan, dan catatan kaki tetap ada; header, nomor halaman, dan kata yang terpotong di ujung baris dirapikan. Halaman hasil scan dibaca dengan OCR. Pilih halaman, judul, penulis, bahasa, sampul, dan gambar. Periksa hasilnya untuk buku dengan banyak rumus atau tata letak yang sangat rumit."
+            },
+            {
               "en": "Insert tab: text (Ctrl+T), click on the page and type, with font, size, bold, italic, underline, strikethrough, alignment, colour, fill and outline; pictures from your PC (Ctrl+G); and 12 shapes like in Word (Ctrl+Shift+F): rectangle, rounded rectangle, ellipse, triangles, diamond, pentagon, hexagon, octagon, star, line and arrow.",
               "id": "Tab Sisip: teks (Ctrl+T), klik di halaman lalu ketik, dengan font, ukuran, tebal, miring, garis bawah, coret, perataan, warna, isi, dan garis tepi; gambar dari PC (Ctrl+G); dan 12 bentuk seperti di Word (Ctrl+Shift+F): persegi, persegi bersudut bulat, elips, segitiga, belah ketupat, segi lima, segi enam, segi delapan, bintang, garis, dan panah."
             },

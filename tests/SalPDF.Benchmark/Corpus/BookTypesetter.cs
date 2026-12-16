@@ -182,7 +182,8 @@ public sealed class BookTypesetter(TextMeasure measure, BookStyle style)
     {
         _paragraphs.AddRange(_chapterNotes);
         _chapterNotes.Clear();
-        _notes = 0;
+        // Chapters that share a page share the count: no page has two notes 1.
+        if (style.ChapterOnNewPage) _notes = 0;
     }
 
     public void Paragraph(string text) => Paragraph([new BookPiece(text)]);

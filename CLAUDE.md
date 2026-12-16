@@ -194,4 +194,9 @@ dotnet run --project tests/SalPDF.Benchmark -c Release -- generate-corpus       
   (`TextFit`, `FontMatcher`), hanya kata yang berubah ditulis ulang (`PictureTextEditor`, `TextEdit.KeepsLook`); huruf yang tak ada di font halaman dari font terpasang. **Ukuran installer**: `PublishTrimmed` (partial) + ReadyToRun terpilih di
   `SalPDF.Desktop.csproj`; jangan pakai JSON refleksi, `dynamic`, `[ComImport]` (metodenya dipangkas diam-diam; pakai `[GeneratedComInterface]`),
   atau binding refleksi. Tes versi trimming: `packaging/test-trimmed.sh`, cek aplikasi jadi: `packaging/smoke.sh`. Build uji CI
-  hanya draft (tidak publik); hanya tag yang terbit. Belum: PDF→EPUB.
+  hanya draft (tidak publik); hanya tag yang terbit.
+- **PDF → EPUB** di branch `feat/pdf-to-epub` (`SalPDF.Conversion/Epub`, `PdfConverter.ConvertToEpubAsync`, tab Konversi → Ke EPUB, Ctrl+Shift+V):
+  EPUB 3 teks mengalir di atas `FlowLayout`: `BookReader` (satu halaman) → `PageFurniture` (buang header/footer/nomor halaman) → `BookNotes`/
+  `BookLists`/`BookTables`/`BookFigures`/`ContentsRows` → `BookBuilder` (gabung paragraf & kata terpotong, bab dari bookmark atau heading) →
+  `EpubWriter`. Rumus rumit dan scan tanpa OCR menjadi gambar. Benchmark format `epub`, kategori `book`. Belum: cek W3C EPUBCheck
+  (butuh izin unduh/CI), fixed layout, rumus sebagai teks, deteksi layout dengan model AI (opsional, nanti).

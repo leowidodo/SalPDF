@@ -1,0 +1,274 @@
+{
+  "tables": [
+    {
+      "page": 0,
+      "rows": [
+        [
+          {
+            "text": "Further",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Effective",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Quality",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Unit",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "6%",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "758.59",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Indicator",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "63%",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "980.06",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Plan",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "695",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "995.13",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Specific",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "73%",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "52%",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ]
+      ]
+    },
+    {
+      "page": 0,
+      "rows": [
+        [
+          {
+            "text": "Been",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Effective",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "General",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Monitoring",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "400.88",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "292.32",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Product",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "181.57",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "294.36",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Been",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "785",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "69%",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Been",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "72%",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "87%",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ]
+      ]
+    },
+    {
+      "page": 0,
+      "rows": [
+        [
+          {
+            "text": "Outcome",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Proposal",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Has",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Monitoring",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "208",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "56%",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Stage",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "221.63",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "98%",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Plan",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "750.43",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "602.48",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Improvement",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "3%",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "865",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ]
+      ]
+    }
+  ]
+}

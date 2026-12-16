@@ -8,5 +8,6 @@
   "xlsx-single": { "text": 0.5, "table": 0.3, "font": 0.2 },
   "json": { "text": 0.5, "layout": 0.25, "table": 0.25 },
   "pdf": { "text": 1.0 },
-  "scan-pdf": { "text": 0.5, "layout": 0.15, "table": 0.15, "font": 0.2 }
+  "scan-pdf": { "text": 0.5, "layout": 0.15, "table": 0.15, "font": 0.2 },
+  "epub": { "text": 0.7, "table": 0.3 }
 }

@@ -81,7 +81,8 @@ internal static class Cli
                     var written = generator.Generate(corpus, perCategory);
                     var books = EbookGenerator.Generate(corpus, perCategory);
                     var scans = ScanGenerator.Generate(engine, generator, corpus, perCategory);
-                    output.WriteLine($"Wrote {written.Count + books.Count + scans.Count} documents to {corpus}");
+                    var pdfBooks = BookGenerator.Generate(ScanGenerator.Measure(measurer), corpus, perCategory);
+                    output.WriteLine($"Wrote {written.Count + books.Count + scans.Count + pdfBooks.Count} documents to {corpus}");
                 }
                 return 0;
             case "score":
@@ -140,6 +141,7 @@ internal static class Cli
             new TextExtractConverter(engine),
             new EbookPdfConverter(engine),
             new ScanPdfConverter(engine),
+            new EpubConverter(engine),
         ];
         var converters = all.Where(c => weights.Formats.Contains(c.Format) && (formats is null || formats.Contains(c.Format))).ToList();
         var documents = CorpusStore.List(corpus);

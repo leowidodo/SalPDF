@@ -27,6 +27,10 @@ public static class Metrics
     /// address (<see cref="Converters.EbookPdfConverter"/>); outside the composite.</summary>
     public const string Links = "links";
 
+    /// <summary>PDF → e-book: footnotes of the book that are notes of the e-book (<see cref="Converters.EpubConverter"/>, which
+    /// also measures <see cref="Bookmarks"/>, <see cref="Links"/> and <see cref="Objects"/>); outside the composite.</summary>
+    public const string Notes = "notes";
+
     /// <summary>Reference score of SalPDF 0.28 (tools/LegacyBaseline); stored next to the metrics, never gated.</summary>
     public const string Legacy = "legacy";
 

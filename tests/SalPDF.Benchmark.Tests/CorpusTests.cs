@@ -260,5 +260,35 @@ public sealed class CorpusTests : IDisposable
         }
     }
 
+    [Fact]
+    public void Books_AreTheSameOnEveryRun_AndMeasuredAsEpubOnly()
+    {
+        if (!MuPdfEngine.IsAvailable)
+        {
+            const string reason = "Native salpdf_mupdf library not found (build it with native/build-mupdf.*).";
+            Assert.False(Environment.GetEnvironmentVariable("SALPDF_REQUIRE_MUPDF") == "1", reason);
+            Assert.Skip(reason);
+        }
+        using var engine = new MuPdfEngine();
+        using var measurer = engine.CreateEmpty();
+        var first = BookGenerator.Generate(ScanGenerator.Measure(measurer), Path.Combine(_dir, "a"), 4);
+        var second = BookGenerator.Generate(ScanGenerator.Measure(measurer), Path.Combine(_dir, "b"), 4);
+        Assert.Equal(first.Select(d => Hash(d.SourcePath)), second.Select(d => Hash(d.SourcePath)));
+        Assert.All(first, d => Assert.EndsWith("source.book.pdf", d.SourcePath, StringComparison.Ordinal));
+        Assert.Empty(CorpusStore.Validate(Path.Combine(_dir, "a")));
+
+        var weights = new MetricWeights(new() { ["ir"] = new() { ["text"] = 1 }, ["epub"] = new() { ["text"] = 0.7, ["table"] = 0.3 } });
+        var results = new BenchmarkRunner([new ExtractionConverter(engine), new EpubConverter(engine)], weights)
+            .Run(first, Path.Combine(_dir, "out"), new Dictionary<string, string>(), TextWriter.Null, TestContext.Current.CancellationToken);
+        Assert.Null(results.Failures);
+        foreach (var document in first)
+        {
+            var (format, scores) = Assert.Single(results.Documents[document.Id]);
+            Assert.Equal("epub", format);
+            Assert.InRange(scores[Metrics.Text], 0.95, 1);
+            Assert.All([Metrics.Bookmarks, Metrics.Links, Metrics.Notes, Metrics.Objects], metric => Assert.InRange(scores[metric], 0.5, 1));
+        }
+    }
+
     private static string Hash(string path) => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)));
 }

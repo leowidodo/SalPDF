@@ -22,9 +22,10 @@ public interface IBenchConverter
         new Dictionary<string, double>();
 
     /// <summary>Whether this conversion starts from <paramref name="source"/>: a PDF by default (an e-book converter takes
-    /// EPUB or a scan instead). A converter is not run, and not scored, on a source it does not take.</summary>
+    /// EPUB, a scan or a book instead). A converter is not run, and not scored, on a source it does not take.</summary>
     bool Accepts(string source) => string.Equals(Path.GetExtension(source), ".pdf", StringComparison.OrdinalIgnoreCase)
-                                   && !source.EndsWith(Corpus.CorpusDocument.ScanName, StringComparison.OrdinalIgnoreCase);
+                                   && !source.EndsWith(Corpus.CorpusDocument.ScanName, StringComparison.OrdinalIgnoreCase)
+                                   && !source.EndsWith(Corpus.CorpusDocument.BookName, StringComparison.OrdinalIgnoreCase);
 }
 
 /// <summary>
