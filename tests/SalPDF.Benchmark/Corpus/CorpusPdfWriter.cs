@@ -37,6 +37,16 @@ public sealed class CorpusPdfWriter
 
     private readonly List<Page> _pages = [];
 
+    private readonly List<OutlineItem> _outline = [];
+
+    /// <summary>Title and author for the document information; nothing is written without them.</summary>
+    public string? Title { get; set; }
+
+    public string? Author { get; set; }
+
+    /// <summary>A bookmark to a place on a page (level 0 is the top). Only documents that have one declare an outline.</summary>
+    public void Bookmark(string title, int level, int page, double y) => _outline.Add(new(title, level, page, y));
+
     public Page AddPage(double width, double height)
     {
         var page = new Page(width, height);
@@ -70,6 +80,7 @@ public sealed class CorpusPdfWriter
         var fontResources = string.Join(" ", fonts.Select((id, f) => $"/F{f + 1} {id} 0 R"));
 
         var pageIds = new List<int>();
+        var linkIds = new List<int[]>();
         foreach (var page in _pages)
         {
             var pageId = Reserve();
@@ -95,11 +106,28 @@ public sealed class CorpusPdfWriter
                 content.Append(Inv($"BT {C(t.Color.R)} {C(t.Color.G)} {C(t.Color.B)} rg /F{(int)t.Font + 1} {t.Size:0.###} Tf {t.X:0.###} {page.Height - t.BaselineY:0.###} Td ({Escape(t.Text)}) Tj ET\n"));
 
             SetStream(contentId, "", Latin1(content.ToString()));
-            Set(pageId, Inv($"<< /Type /Page /Parent {pages} 0 R /MediaBox [0 0 {page.Width:0.###} {page.Height:0.###}] /Resources << /Font << {fontResources} >> /XObject << {xobjects}>> >> /Contents {contentId} 0 R >>"));
+            var links = page.Links.Select(_ => Reserve()).ToArray();
+            var annotations = links.Length == 0 ? "" : $" /Annots [{string.Join(" ", links.Select(id => $"{id} 0 R"))}]";
+            Set(pageId, Inv($"<< /Type /Page /Parent {pages} 0 R /MediaBox [0 0 {page.Width:0.###} {page.Height:0.###}] /Resources << /Font << {fontResources} >> /XObject << {xobjects}>> >> /Contents {contentId} 0 R{annotations} >>"));
+            linkIds.Add(links);
+        }
+        for (var p = 0; p < _pages.Count; p++)
+            for (var i = 0; i < linkIds[p].Length; i++)
+            {
+                var link = _pages[p].Links[i];
+                var action = link.Uri is not null ? $"/A << /S /URI /URI ({Escape(link.Uri)}) >>" : $"/Dest {Destination(link.Page, link.TargetY)}";
+                Set(linkIds[p][i], Inv($"<< /Type /Annot /Subtype /Link /Border [0 0 0] /Rect [{link.X:0.###} {_pages[p].Height - link.Y - link.H:0.###} {link.X + link.W:0.###} {_pages[p].Height - link.Y:0.###}] {action} >>"));
+            }
+        var outline = WriteOutline();
+        var information = 0;
+        if (Title is not null || Author is not null)
+        {
+            information = Reserve();
+            Set(information, $"<< /Title ({Escape(Title ?? "")}) /Author ({Escape(Author ?? "")}) >>");
         }
 
         Set(pages, $"<< /Type /Pages /Kids [{string.Join(" ", pageIds.Select(p => $"{p} 0 R"))}] /Count {pageIds.Count} >>");
-        Set(catalog, $"<< /Type /Catalog /Pages {pages} 0 R >>");
+        Set(catalog, $"<< /Type /Catalog /Pages {pages} 0 R{(outline > 0 ? $" /Outlines {outline} 0 R" : "")} >>");
 
         using var output = new MemoryStream();
         output.Write(Latin1("%PDF-1.7\n%âãÏÓ\n"));
@@ -113,9 +141,40 @@ public sealed class CorpusPdfWriter
         var sb = new StringBuilder();
         sb.Append(Inv($"xref\n0 {objects.Count + 1}\n0000000000 65535 f \n"));
         foreach (var offset in offsets) sb.Append(Inv($"{offset:0000000000} 00000 n \n"));
-        sb.Append(Inv($"trailer\n<< /Size {objects.Count + 1} /Root {catalog} 0 R >>\nstartxref\n{xref}\n%%EOF\n"));
+        sb.Append(Inv($"trailer\n<< /Size {objects.Count + 1} /Root {catalog} 0 R{(information > 0 ? $" /Info {information} 0 R" : "")} >>\nstartxref\n{xref}\n%%EOF\n"));
         output.Write(Latin1(sb.ToString()));
         return output.ToArray();
+
+        string Destination(int page, double y) => Inv($"[{pageIds[page]} 0 R /XYZ 0 {_pages[page].Height - y:0.###} null]");
+
+        int WriteOutline()
+        {
+            if (_outline.Count == 0) return 0;
+            var root = Reserve();
+            var ids = _outline.Select(_ => Reserve()).ToArray();
+            for (var i = 0; i < ids.Length; i++)
+            {
+                var item = _outline[i];
+                var parent = Enumerable.Range(0, i).Reverse().FirstOrDefault(j => _outline[j].Level < item.Level, -1);
+                var siblings = Siblings(parent);
+                var at = siblings.IndexOf(i);
+                var body = new StringBuilder($"<< /Title ({Escape(item.Title)}) /Parent {(parent < 0 ? root : ids[parent])} 0 R /Dest {Destination(item.Page, item.Y)}");
+                if (at > 0) body.Append(CultureInfo.InvariantCulture, $" /Prev {ids[siblings[at - 1]]} 0 R");
+                if (at + 1 < siblings.Count) body.Append(CultureInfo.InvariantCulture, $" /Next {ids[siblings[at + 1]]} 0 R");
+                if (Siblings(i) is { Count: > 0 } children) body.Append(CultureInfo.InvariantCulture, $" /First {ids[children[0]]} 0 R /Last {ids[children[^1]]} 0 R /Count {children.Count}");
+                Set(ids[i], body.Append(" >>").ToString());
+            }
+            var top = Siblings(-1);
+            Set(root, $"<< /Type /Outlines /First {ids[top[0]]} 0 R /Last {ids[top[^1]]} 0 R /Count {top.Count} >>");
+            return root;
+        }
+
+        List<int> Siblings(int parent)
+        {
+            var level = parent < 0 ? _outline.Min(item => item.Level) : _outline[parent].Level + 1;
+            return [.. Enumerable.Range(parent + 1, _outline.Count - parent - 1)
+                .TakeWhile(i => parent < 0 || _outline[i].Level > _outline[parent].Level).Where(i => _outline[i].Level == level)];
+        }
     }
 
     private static string C(byte value) => (value / 255.0).ToString("0.###", CultureInfo.InvariantCulture);
@@ -142,6 +201,13 @@ public sealed class CorpusPdfWriter
         internal List<LineItem> Lines { get; } = [];
         internal List<RectItem> Rects { get; } = [];
         internal List<ImageItem> Images { get; } = [];
+        internal List<LinkItem> Links { get; } = [];
+
+        /// <summary>A clickable area that opens a web address.</summary>
+        public void Link(double x, double y, double w, double h, string uri) => Links.Add(new(x, y, w, h, uri, 0, 0));
+
+        /// <summary>A clickable area that leads to a place in the document.</summary>
+        public void Link(double x, double y, double w, double h, int page, double targetY) => Links.Add(new(x, y, w, h, null, page, targetY));
 
         public void Text(string text, double x, double baselineY, CorpusFont font, double size, PdfColor color)
         {
@@ -164,6 +230,8 @@ public sealed class CorpusPdfWriter
         }
     }
 
+    internal sealed record OutlineItem(string Title, int Level, int Page, double Y);
+    internal sealed record LinkItem(double X, double Y, double W, double H, string? Uri, int Page, double TargetY);
     internal sealed record TextItem(string Text, double X, double BaselineY, CorpusFont Font, double Size, PdfColor Color);
     internal sealed record LineItem(double X1, double Y1, double X2, double Y2, double Width);
     internal sealed record RectItem(double X, double Y, double W, double H, PdfColor Color);

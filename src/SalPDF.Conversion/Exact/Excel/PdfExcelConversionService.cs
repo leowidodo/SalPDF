@@ -26,6 +26,13 @@ internal sealed class PdfExcelConversionService
     /// <see cref="ConversionRules.ExcelStackedPages"/>.</summary>
     public ConversionRules Rules { get; init; } = ConversionRules.None;
 
+    /// <summary>Read with OCR only what the page does not say itself: a page without text, or a scan with no more than a
+    /// stamp or page number on it. Otherwise a page with few words (a title page) is read with OCR too, as in 0.28.</summary>
+    public bool OcrScansOnly { get; init; }
+
+    /// <summary>Also list the shapes drawn on each page (<see cref="ExcelPageLayout.Drawings"/>).</summary>
+    public bool ListDrawings { get; init; }
+
     public PdfExcelConversionService(PdfFileService files, PdfRenderService renderer,
         IPdfOcrService? ocr = null)
     {
@@ -86,6 +93,10 @@ internal sealed class PdfExcelConversionService
         });
     }
 
+    /// <summary>The pages of <paramref name="snapshot"/> analysed one at a time for an e-book: words, ruled lines and the
+    /// pictures as the page shows them.</summary>
+    internal IEnumerable<ExcelPageLayout> EnumerateForBook(string snapshot) => EnumerateLayouts(snapshot, rulings: true);
+
     /// <param name="rulings">Also find the ruled lines of each page (<see cref="ExcelPageLayout.Rulings"/>).</param>
     private IReadOnlyList<ExcelPageLayout> ExtractLayouts(string snapshot, bool rulings = false) => [.. EnumerateLayouts(snapshot, rulings)];
 
@@ -103,13 +114,16 @@ internal sealed class PdfExcelConversionService
                 .Select(word => FromPdfWord(word, page.Width, page.Height))
                 .Where(IsUsefulText).ToList();
 
-            var usedOcr = ShouldUseOcr(native);
+            var scan = page.GetImages().Any(image => image.Bounds.Width * image.Bounds.Height >= 0.72 * page.Width * page.Height);
+            var usedOcr = OcrScansOnly && native.Count is > 0 and < 12 ? scan : ShouldUseOcr(native);
+            var recognizedPage = false;
             if (usedOcr && _ocr is not null)
             {
                 var recognized = _ocr.RecognizeAsync(PngEncoder.Encode(rendered, 0))
                     .GetAwaiter().GetResult()
                     .Where(word => !string.IsNullOrWhiteSpace(word.Text))
                     .Select(word => FromOcrWord(word, page.Height)).Where(IsUsefulText).ToList();
+                recognizedPage = recognized.Count > 0;
                 if (recognized.Count >= Math.Max(4, native.Count)) native = recognized;
                 else MergeMissingOcrWords(native, recognized);
             }
@@ -158,7 +172,10 @@ internal sealed class PdfExcelConversionService
                 native.OrderBy(word => word.Y).ThenBy(word => word.X).ToArray(), tables, images)
             {
                 Background = Rules.ExcelPageBackground ? CreateBackground(textFree, tables, images) : [],
-                Rulings = pageRulings
+                Rulings = pageRulings,
+                Recognized = recognizedPage,
+                Scan = scan,
+                Drawings = ListDrawings ? [.. Drawings(page)] : [],
             };
         }
     }
@@ -338,6 +355,22 @@ internal sealed class PdfExcelConversionService
             }
         }
         return new RenderedPage(pixels, rendered.Width, rendered.Height, rendered.Stride);
+    }
+
+    /// <summary>The shapes a page draws, one for each path that shows; straight lines are its rulings.</summary>
+    private static IEnumerable<ExcelDrawing> Drawings(Page page)
+    {
+        foreach (var path in page.Paths.Where(path => !path.IsClipping && (path.IsStroked || path.IsFilled)))
+        {
+            if (path.IsStroked ? ExcelLayoutAnalyzer.IsWhite(path.StrokeColor) && (!path.IsFilled || ExcelLayoutAnalyzer.IsWhite(path.FillColor))
+                : ExcelLayoutAnalyzer.IsWhite(path.FillColor)) continue;
+            if (path.GetBoundingRectangle() is not { } box || box.Width < 1 && box.Height < 1) continue;
+            var curved = path.SelectMany(subpath => subpath.Commands).Any(command =>
+                command is UglyToad.PdfPig.Core.PdfSubpath.BezierCurve ||
+                command is UglyToad.PdfPig.Core.PdfSubpath.Line line && Math.Abs(line.From.X - line.To.X) > 0.7 && Math.Abs(line.From.Y - line.To.Y) > 0.7);
+            yield return new ExcelDrawing(box.Left / page.Width, 1 - box.Top / page.Height, box.Width / page.Width, box.Height / page.Height, curved,
+                path.IsFilled && !ExcelLayoutAnalyzer.IsWhite(path.FillColor));
+        }
     }
 
     private static IReadOnlyList<ExcelGraphicRegion> CreateGraphicRegions(

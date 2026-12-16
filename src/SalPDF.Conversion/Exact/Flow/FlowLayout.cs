@@ -284,12 +284,17 @@ internal static partial class FlowLayout
             if (a.Count == 0 || b.Count == 0) continue;
             // A single line beside a few others is a label and its value, or a word sticking out of a block.
             if (a.Count < 2 || b.Count < 2) return false;
+            // Bullets and numbers belong to the text beside them, however many lines each item has.
+            if (parts[index].All(item => item.Kind == ItemKind.Text && item.Words.Count == 1 && IsMarker(item.Words[0].Text))) return false;
             var tolerance = 0.35 * size;
             var pairedA = a.Count(middle => b.Any(other => Math.Abs(middle - other) <= tolerance)) / (double)a.Count;
             var pairedB = b.Count(middle => a.Any(other => Math.Abs(middle - other) <= tolerance)) / (double)b.Count;
             if (pairedA >= 0.7 && pairedB >= 0.7 && !(IsProse(parts[index]) && IsProse(parts[index + 1]))) return false;
         }
         return true;
+
+        static bool IsMarker(string text) => text is "•" or "●" or "○" or "▪" or "■" or "◦" or "‣" or "–" or "\uF0B7" or "\uF0A7" ||
+            text.Length is >= 2 and <= 4 && text[^1] is ('.' or ')') && (text[..^1].All(char.IsAsciiDigit) || text.Length == 2 && char.IsAsciiLetter(text[0]));
 
         static List<double> LineMiddles(List<Item> part) => [.. part.Where(item => item.Kind == ItemKind.Text)
             .GroupBy(item => item.LineId).Select(line => Median(line.SelectMany(item => item.Words).Select(word => word.Middle)))];

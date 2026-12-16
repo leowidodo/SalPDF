@@ -2730,6 +2730,44 @@ SAL_API fz_buffer *salpdf_decode_image(sal_doc *d, const unsigned char *file, si
 	return out;
 }
 
+/* Encodes opaque BGRA pixels (`width` x `height`, rows `stride` bytes apart) as a JPEG file of `quality` 1-100.
+   Free with salpdf_buffer_drop. */
+SAL_API fz_buffer *salpdf_encode_jpeg(sal_doc *d, const unsigned char *pixels, int width, int height, int stride,
+	int quality, unsigned char **data, size_t *length)
+{
+	fz_context *ctx = d->ctx;
+	fz_buffer *out = NULL;
+	fz_pixmap *pix = NULL;
+	fz_var(out); fz_var(pix);
+	fz_try(ctx)
+	{
+		int x, y;
+		if (width < 1 || height < 1 || stride < width * 4 || quality < 1 || quality > 100)
+			fz_throw(ctx, FZ_ERROR_ARGUMENT, "invalid image");
+		pix = fz_new_pixmap(ctx, fz_device_rgb(ctx), width, height, NULL, 0);
+		for (y = 0; y < height; y++)
+		{
+			const unsigned char *src = pixels + (size_t)y * stride;
+			unsigned char *dst = pix->samples + (size_t)y * pix->stride;
+			for (x = 0; x < width; x++, src += 4, dst += 3)
+			{
+				dst[0] = src[2]; dst[1] = src[1]; dst[2] = src[0];
+			}
+		}
+		out = fz_new_buffer_from_pixmap_as_jpeg(ctx, pix, fz_default_color_params, quality, 0);
+		*length = fz_buffer_storage(ctx, out, data);
+	}
+	fz_always(ctx)
+		fz_drop_pixmap(ctx, pix);
+	fz_catch(ctx)
+	{
+		fz_drop_buffer(ctx, out);
+		sal_set_error(d, fz_caught_message(ctx));
+		return NULL;
+	}
+	return out;
+}
+
 /* ------------------------------------------------------------------------------------------------------------------ */
 /* save                                                                                                               */
 

@@ -16,6 +16,8 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/SalPDF.Conversion/SalPDF.Conversion.csproj" />
+    <!-- Books set for the test and the EPUB reader that checks the result. -->
+    <ProjectReference Include="../SalPDF.Benchmark/SalPDF.Benchmark.csproj" />
     <!-- Integration tests against the real engine; they are skipped when the native library is not built
          (set SALPDF_REQUIRE_MUPDF=1 to make that a failure, as CI does). -->
     <ProjectReference Include="../../src/SalPDF.Engine.MuPdf/SalPDF.Engine.MuPdf.csproj" />

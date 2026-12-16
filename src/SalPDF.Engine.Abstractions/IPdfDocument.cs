@@ -134,6 +134,9 @@ public interface IPdfDocument : IDisposable
     /// transparency (not premultiplied).</summary>
     PdfBitmap DecodeImage(byte[] file) => throw new NotSupportedException();
 
+    /// <summary>The opaque pixels of <paramref name="image"/> as a JPEG file, <paramref name="quality"/> 1-100.</summary>
+    byte[] EncodeJpeg(PdfBitmap image, int quality) => throw new NotSupportedException();
+
     /// <summary>Like <see cref="Render"/>, without the page's annotations: its own content only.</summary>
     PdfBitmap RenderContent(int pageIndex, double dpi, CancellationToken cancellationToken = default) =>
         Render(pageIndex, dpi, cancellationToken);

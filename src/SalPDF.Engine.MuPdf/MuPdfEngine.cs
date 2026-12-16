@@ -944,6 +944,24 @@ internal sealed unsafe class MuPdfDocument(IntPtr handle) : IPdfDocument
         }
     }
 
+    public byte[] EncodeJpeg(PdfBitmap image, int quality)
+    {
+        ArgumentNullException.ThrowIfNull(image);
+        ArgumentOutOfRangeException.ThrowIfLessThan(quality, 1);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(quality, 100);
+        lock (_gate)
+        {
+            IntPtr buffer;
+            IntPtr data;
+            nuint length;
+            fixed (byte* pixels = image.Pixels)
+                buffer = Native.EncodeJpeg(Handle, pixels, image.Width, image.Height, image.Stride, quality, out data, out length);
+            if (buffer == IntPtr.Zero) throw Error();
+            try { return new ReadOnlySpan<byte>((void*)data, checked((int)length)).ToArray(); }
+            finally { Native.BufferDrop(Handle, buffer); }
+        }
+    }
+
     public string? GetMetadata(string key)
     {
         lock (_gate) return ReadString((h, p, n) => Native.GetMetadata(h, "info:" + key, p, n));
@@ -1159,6 +1177,8 @@ internal static unsafe partial class Native
     internal static partial int MeasureStory(IntPtr doc, string html, string css, IntPtr fonts, float width, out float height);
     [LibraryImport(Lib, EntryPoint = "salpdf_decode_image")]
     internal static partial IntPtr DecodeImage(IntPtr doc, byte* file, nuint length, out int width, out int height, out IntPtr data, out nuint dataLength);
+    [LibraryImport(Lib, EntryPoint = "salpdf_encode_jpeg")]
+    internal static partial IntPtr EncodeJpeg(IntPtr doc, byte* pixels, int width, int height, int stride, int quality, out IntPtr data, out nuint dataLength);
     [LibraryImport(Lib, EntryPoint = "salpdf_buffer_drop")] internal static partial void BufferDrop(IntPtr doc, IntPtr buffer);
 
     [LibraryImport(Lib, EntryPoint = "salpdf_get_rotation")] internal static partial int GetRotation(IntPtr doc, int page, out int degrees);
