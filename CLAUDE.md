@@ -115,6 +115,9 @@ bash packaging/pack.sh <rid> <versi>                          # installer Velopa
 dotnet run --project tests/SalPDF.Benchmark -c Release -- --gate                      # corpus publik, seperti CI
 dotnet run --project tests/SalPDF.Benchmark -c Release -- --gate --corpus private     # corpus privat (lokal)
 dotnet run --project tests/SalPDF.Benchmark -c Release -- generate-corpus             # tulis ulang corpus sintetis
+
+# Memperbaiki PDF → Word di luar aplikasi (docs/WORD-REVIEW.md): Word tersembunyi, laporan di artifacts/review/ronde-N
+dotnet run --project tests/SalPDF.Benchmark -c Release -- word-review --input tests/corpus-private/_quarantine
 ```
 
 `baseline.json` hanya ditulis oleh `ratchet` di workflow `baseline-ratchet.yml` (dan sekali saat baseline pertama dibuat).
@@ -200,3 +203,6 @@ dotnet run --project tests/SalPDF.Benchmark -c Release -- generate-corpus       
   `BookLists`/`BookTables`/`BookFigures`/`ContentsRows` → `BookBuilder` (gabung paragraf & kata terpotong, bab dari bookmark atau heading) →
   `EpubWriter`. Rumus rumit dan scan tanpa OCR menjadi gambar. Benchmark format `epub`, kategori `book`. Belum: cek W3C EPUBCheck
   (butuh izin unduh/CI), fixed layout, rumus sebagai teks, deteksi layout dengan model AI (opsional, nanti).
+- **Engine PDF → Word** di branch `feat/word-engine`: alat `word-review` (`tests/SalPDF.Benchmark/WordReview`) membandingkan hasil Word seperti yang
+  digambar Word sungguhan dengan PDF-nya. Rencana: perbaiki engine per ronde sampai akurat, satukan dua mode Word menjadi pilihan otomatis, baru
+  dipasang di SalPDF setelah pemilik setuju.
