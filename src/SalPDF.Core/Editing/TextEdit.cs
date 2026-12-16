@@ -16,7 +16,14 @@ public enum TextAlignment
 }
 
 /// <summary>One line of the text an edit replaces: its box and baseline.</summary>
-public readonly record struct EditedLine(PdfRect Area, double Baseline);
+public readonly record struct EditedLine(PdfRect Area, double Baseline)
+{
+    /// <summary>The words of the line when they are pixels (a scan or a picture, see <see cref="SeenText"/>); null for real text.</summary>
+    public IReadOnlyList<EditedWord>? Words { get; init; }
+
+    /// <summary>The words that follow on the line; they move when the new text is wider or narrower.</summary>
+    public IReadOnlyList<EditedWord>? After { get; init; }
+}
 
 /// <summary>A word after the edited text on the same line. It moves when the new text is wider or narrower.</summary>
 /// <param name="Glyphs">Where its characters are drawn from (<see cref="TextEdit.Glyphs"/>).</param>
@@ -88,6 +95,15 @@ public sealed record TextEdit
     /// </summary>
     public bool InPicture { get; init; }
 
+    /// <summary>
+    /// For words that are pixels (<see cref="EditedLine.Words"/>): font, size and place are those of the original. The words
+    /// that were not changed stay as they are then, and the new ones are fitted to them. False once a look was chosen.
+    /// </summary>
+    public bool KeepsLook { get; init; }
+
+    /// <summary>Widening of the original font's letters along the line (1 = as designed); pictures of text are often stretched.</summary>
+    public double Stretch { get; init; } = 1;
+
     /// <summary>Paint for the area of a scan edit, or of words in a picture.</summary>
     public PdfColor Background { get; init; } = new(255, 255, 255);
 
@@ -148,7 +164,7 @@ public static class TextEditor
     }
 
     private static double? OriginalWidth(IPageFonts? fonts, TextEdit edit, string text) =>
-        fonts is not null && edit.OriginalFont is { } name ? fonts.Measure(name, text, edit.FontSize) : null;
+        fonts is not null && edit.OriginalFont is { } name ? fonts.Measure(name, text, edit.FontSize) * edit.Stretch : null;
 
     /// <summary>The box covering both what the edit removes and the new text: where clicking edits it again.</summary>
     public static PdfRect Bounds(IPdfDocument measure, TextEdit edit)
@@ -157,7 +173,7 @@ public static class TextEditor
         double x0 = edit.Area.X, y0 = edit.Area.Y, x1 = edit.Area.Right, y1 = edit.Area.Bottom;
         foreach (var line in Layout(measure, edit))
         {
-            var width = measure.MeasureText(line.Text, edit.FontSize, edit.Font, edit.Style);
+            var width = measure.MeasureText(line.Text, edit.FontSize, edit.Font, edit.Style) * edit.Stretch;
             x0 = Math.Min(x0, line.X);
             x1 = Math.Max(x1, line.X + width);
             y0 = Math.Min(y0, line.Y - edit.FontSize * 0.8);
@@ -174,7 +190,7 @@ public static class TextEditor
         ArgumentNullException.ThrowIfNull(edits);
         if (edits.Count == 0) return;
         // The original fonts are read before their text is removed: afterwards the page may no longer use them.
-        using var fonts = edits.Any(e => !e.IsScan && (e.OriginalFont is not null || e.Following.Count > 0)) ? document.OpenPageFonts(pageIndex) : null;
+        using var fonts = edits.Any(e => e.OriginalFont is not null || e.Following.Count > 0) ? document.OpenPageFonts(pageIndex) : null;
         // One after the other: a later edit was made on the page as the earlier ones left it.
         foreach (var edit in edits) Apply(document, pageIndex, edit, fonts);
         if (flatten && edits.Any(e => e.IsScan)) document.FlattenPage(pageIndex, ScanDpi(document.GetPageSize(pageIndex)));
@@ -182,9 +198,13 @@ public static class TextEditor
 
     private static void Apply(IPdfDocument document, int pageIndex, TextEdit edit, IPageFonts? fonts)
     {
+        if (edit.KeepsLook && edit.Lines.Any(l => l.Words is not null))
+        {
+            PictureTextEditor.Apply(document, pageIndex, edit, fonts);
+            return;
+        }
         // One font for the whole edit: the original when it has every character of every line.
-        var original = fonts is not null && edit.OriginalFont is { } name && !edit.IsScan &&
-            fonts.Measure(name, edit.Text.Replace("\r", "", StringComparison.Ordinal).Replace("\n", "", StringComparison.Ordinal), edit.FontSize) is not null;
+        var original = fonts is not null && edit.OriginalFont is { } name && TextFit.CanSet(fonts, name, edit.Style, edit.Text, edit.OriginalText);
         var lines = Layout(document, edit, original ? fonts : null);
         var shift = edit.IsScan || edit.InPicture ? 0 : Shift(document, edit, original ? fonts : null, fonts);
 
@@ -193,22 +213,8 @@ public static class TextEditor
             foreach (var area in areas) document.FillRectangle(pageIndex, area, edit.Background);
         else if (edit.InPicture)
         {
-            if (edit.Glyphs is { Count: > 0 } hidden) document.RemoveGlyphs(pageIndex, hidden);
-            const double scale = 300 / 72.0;
-            var before = document.Render(pageIndex, 300);
-            foreach (var area in areas)
-            {
-                // Soft edges of the letters reach a little outside their box.
-                var edge = Math.Clamp(edit.FontSize * 0.04, 0.5, 2);
-                var covered = new PdfRect(area.X - edge, area.Y - edge, area.Width + 2 * edge, area.Height + 2 * edge);
-                // Whole pixels are removed: those on the edge reach further and would leave a dark line around the area.
-                double Snap(double v, bool up) => (up ? Math.Ceiling((v + 0.75) * scale) : Math.Floor((v - 0.75) * scale)) / scale;
-                var (x, y) = (Math.Max(0, Snap(covered.X, false)), Math.Max(0, Snap(covered.Y, false)));
-                var painted = new PdfRect(x, y, Snap(covered.Right, true) - x, Snap(covered.Bottom, true) - y);
-                document.RemoveImagePixels(pageIndex, covered);
-                if (ScanColors.PaperWithNeighbours(before, painted, scale, edit.Background) is { } picture) document.AddImage(pageIndex, painted, picture);
-                else document.FillRectangle(pageIndex, painted, edit.Background);
-            }
+            var before = document.Render(pageIndex, PictureTextEditor.Dpi);
+            foreach (var area in areas) PictureTextEditor.Erase(document, pageIndex, edit, before, area, null);
         }
         else if (edit.Glyphs is { } glyphs)
             document.RemoveGlyphs(pageIndex, shift == 0 ? glyphs : [.. glyphs, .. edit.Following.SelectMany(f => f.Glyphs)]);
@@ -217,8 +223,8 @@ public static class TextEditor
 
         foreach (var line in lines)
         {
-            if (original && fonts!.TryAddText(pageIndex, edit.OriginalFont!, line.Text, line.X, line.Y, edit.FontSize, edit.Color)) continue;
-            document.AddText(pageIndex, line.Text, line.X, line.Y, edit.FontSize, edit.Color, 1, 0, edit.Font, edit.Style);
+            if (original && fonts!.TryAddText(pageIndex, edit.OriginalFont!, line.Text, line.X, line.Y, edit.FontSize, edit.Color, edit.Stretch)) continue;
+            document.AddText(pageIndex, line.Text, line.X, line.Y, edit.FontSize, edit.Color, 1, 0, edit.Font, edit.Style, edit.Stretch);
         }
         if (shift == 0) return;
         foreach (var word in edit.Following)
@@ -245,7 +251,7 @@ public static class TextEditor
         return edit.Following.All(f => IsStandard(f.FontName) || fonts?.Measure(f.FontName, f.Text, f.FontSize) is not null) ? shift : 0;
     }
 
-    /// <summary>One of the standard faces, which <see cref="IPdfDocument.AddText(int, string, double, double, double, PdfColor, double, double, StandardFont, TextStyle)"/> sets itself.</summary>
+    /// <summary>One of the standard faces, which <see cref="IPdfDocument.AddText(int, string, double, double, double, PdfColor, double, double, StandardFont, TextStyle, double)"/> sets itself.</summary>
     private static bool IsStandard(string fontName) =>
         FontNames.RawFamily(fontName) is "Helvetica" or "Times" or "Courier" or "NimbusSans" or "NimbusRoman" or "NimbusMonoPS";
 

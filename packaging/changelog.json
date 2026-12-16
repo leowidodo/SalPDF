@@ -75,6 +75,18 @@
               "id": "Edit teks mengganti tulisan yang menjadi bagian gambar di atas teks lama. Sebelumnya tulisan lama tetap terlihat di belakang tulisan baru."
             },
             {
+              "en": "Edit text on a scan or on words in a picture shows the lines exactly as they are on the page, and the new words get the original's font, weight, size, letter width, colour and position. Words you do not change stay untouched.",
+              "id": "Edit teks pada scan atau tulisan di dalam gambar menampilkan baris persis seperti di halaman, dan kata baru memakai font, ketebalan, ukuran, lebar huruf, warna, serta posisi aslinya. Kata yang tidak diubah tetap utuh."
+            },
+            {
+              "en": "Edited text keeps its font also when the page has only some of its characters, as long as the font is installed on your computer.",
+              "id": "Teks yang diedit tetap memakai fontnya walaupun halaman hanya menyimpan sebagian hurufnya, selama font itu terpasang di komputer Anda."
+            },
+            {
+              "en": "Accented letters, dashes and curly quotes in edited text and watermarks set in a standard font are no longer written as \"%o\".",
+              "id": "Huruf beraksen, tanda pisah, dan kutip lengkung pada teks edit dan watermark dengan font standar tidak lagi tertulis sebagai \"%o\"."
+            },
+            {
               "en": "Text edited on a scanned page stands on the same line and in the same size as the original.",
               "id": "Teks yang diedit di halaman scan berada di baris yang sama dan seukuran aslinya."
             },

@@ -68,16 +68,17 @@ public sealed partial class DocumentViewModel
             drag.Page.SelectionRects = [];
             return;
         }
+        var (area, start, end) = (ToPoints(drag.Area, drag.Page), ToPoints(drag.Page, drag.Start), ToPoints(drag.Page, drag.Focus));
         var text = await drag.Text;
         ShowBlock(drag);
         try
         {
             if (Tool != ViewerTool.EditText || IsBusy || Editor is not null || !Pages.Contains(drag.Page)) return;
-            if (text is null) await BeginScanEditAsync(drag.Page, recognized => new PageText(recognized).RunIn(ToPoints(drag.Area, drag.Page)));
+            if (text is null) await BeginScanEditAsync(drag.Page, lines => SeenText.In(lines, area));
             else if (BlockRange(drag, text) is var (from, to) && text.Run(from, to) is { } run)
-                await OpenRunAsync(drag.Page, run, recognized => Between(recognized, ToPoints(drag.Page, drag.Start), ToPoints(drag.Page, drag.Focus)));
-            else if (await Renderer.HasImageAsync(drag.Page.Page, ToPoints(drag.Area, drag.Page)))
-                await BeginPictureEditAsync(drag.Page, null, recognized => new PageText(recognized).RunIn(ToPoints(drag.Area, drag.Page)));
+                await OpenRunAsync(drag.Page, run, lines => SeenText.Between(lines, (start.X, start.Y), (end.X, end.Y)));
+            else if (await Renderer.HasImageAsync(drag.Page.Page, area))
+                await BeginPictureEditAsync(drag.Page, null, lines => SeenText.In(lines, area));
             else Status = Strings.EditNoText;
         }
         finally
@@ -166,14 +167,14 @@ public sealed partial class DocumentViewModel
         {
             if (TextRuns.At(TextRuns.JoinLines(await Renderer.GetTextAsync(page.Page)), x, y) is { } run)
             {
-                await OpenRunAsync(page, run, recognized => TextRuns.At(recognized, x, y, tolerance: 4));
+                await OpenRunAsync(page, run, lines => SeenText.At(lines, x, y));
                 return;
             }
             if (!await Renderer.IsScannedAsync(page.Page))
             {
                 if (await Renderer.HasImageAsync(page.Page, new PdfRect(x - 1, y - 1, 2, 2)))
                 {
-                    await BeginPictureEditAsync(page, null, recognized => TextRuns.At(recognized, x, y, tolerance: 4));
+                    await BeginPictureEditAsync(page, null, lines => SeenText.At(lines, x, y));
                     return;
                 }
                 Status = Strings.EditNoText;
@@ -184,22 +185,14 @@ public sealed partial class DocumentViewModel
         {
             return;
         }
-        await BeginScanEditAsync(page, recognized => TextRuns.At(recognized, x, y, tolerance: 4));
-    }
-
-    /// <summary>The text between two points of a page, whole lines between them included.</summary>
-    private static TextRun? Between(StructuredTextPage recognized, Point start, Point end)
-    {
-        var text = new PageText(recognized);
-        var (from, to) = (text.HitTest(start.X, start.Y), text.HitTest(end.X, end.Y));
-        return from < 0 || to < 0 ? null : text.Run(from, to);
+        await BeginScanEditAsync(page, lines => SeenText.At(lines, x, y));
     }
 
     /// <summary>
     /// Opens the editor on text of the page, unless it cannot be seen: what shows there is then a picture of words
     /// (<see cref="PageRenderService.IsHiddenAsync"/>), and those are read and replaced.
     /// </summary>
-    private async Task OpenRunAsync(PageViewModel page, TextRun run, Func<StructuredTextPage, TextRun?> pick)
+    private async Task OpenRunAsync(PageViewModel page, TextRun run, Func<IReadOnlyList<SeenLine>, IReadOnlyList<SeenLine>> pick)
     {
         bool hidden;
         try { hidden = run.Glyphs is { } glyphs && await Renderer.IsHiddenAsync(page.Page, glyphs, run.Bounds); }
@@ -211,52 +204,54 @@ public sealed partial class DocumentViewModel
         else await OpenEditorAsync(page, run.ToEdit(), null);
     }
 
+    /// <summary>Resolution at which words that are pixels are read and measured.</summary>
+    private const double SeenDpi = 300;
+
     /// <summary>
     /// Opens the editor on words that are part of a picture on a page of text, read with OCR. <paramref name="under"/> is
     /// the real text hidden below them, if any: it gives the font, and goes with the words.
     /// </summary>
-    private async Task BeginPictureEditAsync(PageViewModel page, TextRun? under, Func<StructuredTextPage, TextRun?> pick)
+    private async Task BeginPictureEditAsync(PageViewModel page, TextRun? under, Func<IReadOnlyList<SeenLine>, IReadOnlyList<SeenLine>> pick)
     {
         TextEdit? edit = null;
         await RunAsync(Strings.EditReadingScan, async (_, token) =>
         {
-            const double dpi = 200;
-            var bitmap = await Renderer.RenderAsync(page.Page, dpi, token);
-            var seen = OcrOptions is { } ocr ? pick(TextRuns.FromOcr(await Renderer.ReadVisibleTextAsync(page.Page, ocr, token), bitmap, dpi / 72)) : null;
-            if ((seen ?? under) is not { } found)
+            var bitmap = await Renderer.RenderAsync(page.Page, SeenDpi, token);
+            var seen = OcrOptions is { } ocr ? pick(SeenText.Lines(await Renderer.ReadVisibleTextAsync(page.Page, ocr, token), bitmap, SeenDpi / 72)) : [];
+            if (seen.Count == 0 && under is null)
             {
                 Status = OcrOptions is null ? Strings.EditOcrUnavailable : Strings.EditNoText;
                 return;
             }
-            var (paper, ink) = ScanColors.Sample(bitmap, found.Bounds, dpi / 72);
-            // Everything hidden under the words goes, also what was not marked: it belongs to the old wording.
             var text = await Renderer.GetTextAsync(page.Page, token);
-            var glyphs = (under?.Glyphs ?? []).Concat(TextRuns.OriginsIn(text, found.Bounds)).Distinct().ToList();
-            if (under is not null) // the picture's ink is the old text's, as close as reading pixels gets
-            {
-                var off = Math.Abs(ink.R - under.Color.R) + Math.Abs(ink.G - under.Color.G) + Math.Abs(ink.B - under.Color.B);
-                if (off < 150) ink = under.Color;
-                found = found with { Text = TextRuns.CorrectWith(found.Text, under.Text) };
-            }
-            edit = found.ToEdit(background: paper) with
+            var found = seen.Count > 0 ? SeenText.ToEdit(seen, text.GetText()) : under!.ToEdit();
+            var (paper, ink) = ScanColors.Sample(bitmap, found.Area, SeenDpi / 72);
+            // The same colour as the old text, as far as reading pixels tells: then exactly that one.
+            if (under is not null && Math.Abs(ink.R - under.Color.R) + Math.Abs(ink.G - under.Color.G) + Math.Abs(ink.B - under.Color.B) < 30) ink = under.Color;
+            // What is hidden under the words goes with them.
+            var around = found.Lines.SelectMany(l => (l.After ?? []).Select(w => w.Ink).Append(l.Area)).ToList();
+            var reach = Math.Max(found.FontSize * 0.4, 1);
+            var glyphs = (under?.Glyphs ?? []).Concat(around.SelectMany(a =>
+                TextRuns.OriginsIn(text, new PdfRect(a.X - reach, a.Y, a.Width + 2 * reach, a.Height + reach)))).Distinct().ToList();
+            edit = found with
             {
                 InPicture = true,
+                Background = paper,
                 Color = ink,
                 Glyphs = glyphs,
                 Following = [],
-                // The old text's size, unless the picture clearly shows another.
-                FontSize = under is not null && Math.Abs(found.FontSize / under.FontSize - 1) < 0.2 ? under.FontSize : found.FontSize,
                 Font = under?.Font ?? StandardFont.Helvetica,
                 Style = (under?.Style ?? TextStyle.None) & (TextStyle.Bold | TextStyle.Italic),
                 OriginalFont = under?.FontName,
             };
-            Status = seen is null ? "" : Strings.EditReviewOcr;
+            if (seen.Count > 0) edit = await Renderer.FitLookAsync(page.Page, edit, bitmap, SeenDpi / 72, token);
+            Status = seen.Count == 0 ? "" : Strings.EditReviewOcr;
         });
         if (edit is not null) await OpenEditorAsync(page, edit, null);
     }
 
     /// <summary>Reads the scan with OCR and opens the editor on what <paramref name="pick"/> takes of it.</summary>
-    private async Task BeginScanEditAsync(PageViewModel page, Func<StructuredTextPage, TextRun?> pick)
+    private async Task BeginScanEditAsync(PageViewModel page, Func<IReadOnlyList<SeenLine>, IReadOnlyList<SeenLine>> pick)
     {
         if (OcrOptions is not { } ocr)
         {
@@ -267,15 +262,16 @@ public sealed partial class DocumentViewModel
         TextEdit? scan = null;
         await RunAsync(Strings.EditReadingScan, async (_, token) =>
         {
-            const double dpi = 200;
-            var bitmap = await Renderer.RenderAsync(page.Page, dpi, token);
-            if (pick(TextRuns.FromOcr(await Renderer.RecognizeTextAsync(page.Page, ocr, token), bitmap, dpi / 72)) is not { } found)
+            var bitmap = await Renderer.RenderAsync(page.Page, SeenDpi, token);
+            var seen = pick(SeenText.Lines(await Renderer.RecognizeTextAsync(page.Page, ocr, token), bitmap, SeenDpi / 72));
+            if (seen.Count == 0)
             {
                 Status = Strings.EditNoText;
                 return;
             }
-            var (paper, ink) = ScanColors.Sample(bitmap, found.Bounds, dpi / 72);
-            scan = found.ToEdit(isScan: true, paper) with { Color = ink, Font = StandardFont.Helvetica, Style = TextStyle.None };
+            var found = SeenText.ToEdit(seen);
+            var (paper, ink) = ScanColors.Sample(bitmap, found.Area, SeenDpi / 72);
+            scan = await Renderer.FitLookAsync(page.Page, found with { IsScan = true, Background = paper, Color = ink }, bitmap, SeenDpi / 72, token);
             Status = Strings.EditReviewOcr;
         });
         if (scan is not null) await OpenEditorAsync(page, scan, null);

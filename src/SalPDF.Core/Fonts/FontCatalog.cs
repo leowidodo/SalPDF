@@ -48,6 +48,18 @@ public sealed class FontCatalog
             ?? faces[0];
     }
 
+    /// <summary>
+    /// The installed face of exactly this style, its family written with or without spaces (a PDF font name has none), or null.
+    /// </summary>
+    public FontFace? FindExact(string family, bool bold, bool italic)
+    {
+        ArgumentNullException.ThrowIfNull(family);
+        static string Plain(string s) => s.Replace(" ", "", StringComparison.Ordinal);
+        var wanted = Plain(family);
+        return _faces.Value.FirstOrDefault(f => Plain(f.Key).Equals(wanted, StringComparison.OrdinalIgnoreCase)).Value?
+            .FirstOrDefault(f => f.Bold == bold && f.Italic == italic);
+    }
+
     /// <summary>The face as a font file of its own (see <see cref="FontFile.ExtractFace"/>), or null when it cannot be read.</summary>
     public static byte[]? Load(FontFace face)
     {

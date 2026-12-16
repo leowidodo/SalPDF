@@ -194,6 +194,34 @@ public sealed class PageRenderService : IAsyncDisposable
         }, cancellationToken);
     }
 
+    /// <summary>
+    /// The font, size and width of words that are pixels (<see cref="SeenText.ToEdit"/>): the font <paramref name="edit"/>
+    /// names, or else the closest one that can be found. Takes up to a few seconds.
+    /// </summary>
+    /// <param name="page">The page the words are on.</param>
+    /// <param name="edit">The words.</param>
+    /// <param name="picture">The page as it shows.</param>
+    /// <param name="pixelsPerPoint">Resolution of <paramref name="picture"/>.</param>
+    /// <param name="cancellationToken">Stops the work.</param>
+    public Task<TextEdit> FitLookAsync(PageReference page, TextEdit edit, PdfBitmap picture, double pixelsPerPoint, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(edit);
+        ArgumentNullException.ThrowIfNull(picture);
+        return UseAsync(page.Source, (document, source, token) =>
+        {
+            var (shown, index) = Target(document, source, page);
+            if (edit.OriginalFont is null)
+            {
+                using var scratch = _engine.CreateEmpty();
+                scratch.InsertPageFrom(shown, index, 0);
+                edit = FontMatcher.Match(edit, scratch, picture, pixelsPerPoint, token);
+            }
+            using var fonts = shown.OpenPageFonts(index);
+            return TextFit.Apply(edit, shown, fonts);
+        }, cancellationToken);
+    }
+
     /// <summary>A place in a reflowable source that survives another layout and reopening (see <see cref="IPdfDocument.MakeBookmark"/>).</summary>
     public Task<long> MakeBookmarkAsync(PageReference page, CancellationToken cancellationToken = default)
     {

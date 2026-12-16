@@ -448,7 +448,7 @@ internal sealed unsafe class MuPdfDocument(IntPtr handle) : IPdfDocument
     }
 
     public void AddText(int pageIndex, string text, double x, double y, double fontSize, PdfColor color, double opacity,
-        double rotation, StandardFont font, TextStyle style)
+        double rotation, StandardFont font, TextStyle style, double stretch = 1)
     {
         ArgumentNullException.ThrowIfNull(text);
         lock (_gate)
@@ -456,7 +456,7 @@ internal sealed unsafe class MuPdfDocument(IntPtr handle) : IPdfDocument
             CheckPage(pageIndex);
             Check(Native.AddTextStyled(Handle, pageIndex, text, (float)x, (float)y, (float)fontSize,
                 color.R / 255f, color.G / 255f, color.B / 255f, (float)Math.Clamp(opacity, 0, 1), (float)rotation,
-                (int)font, (int)(style & (TextStyle.Bold | TextStyle.Italic))));
+                (int)font, (int)(style & (TextStyle.Bold | TextStyle.Italic)), (float)stretch));
             Changed();
         }
     }
@@ -489,7 +489,7 @@ internal sealed unsafe class MuPdfDocument(IntPtr handle) : IPdfDocument
             }
         }
 
-        public bool TryAddText(int pageIndex, string fontName, string text, double x, double y, double fontSize, PdfColor color)
+        public bool TryAddText(int pageIndex, string fontName, string text, double x, double y, double fontSize, PdfColor color, double stretch = 1)
         {
             ArgumentNullException.ThrowIfNull(fontName);
             ArgumentNullException.ThrowIfNull(text);
@@ -497,10 +497,38 @@ internal sealed unsafe class MuPdfDocument(IntPtr handle) : IPdfDocument
             {
                 document.CheckPage(pageIndex);
                 var status = Native.AddTextFont(document.Handle, pageIndex, Set, fontName, text, (float)x, (float)y, (float)fontSize,
-                    color.R / 255f, color.G / 255f, color.B / 255f);
+                    color.R / 255f, color.G / 255f, color.B / 255f, (float)stretch);
                 if (status == Native.NoFont) return false;
                 document.Check(status);
                 document.Changed();
+                return true;
+            }
+        }
+
+        public PdfRect? Ink(string fontName, string text)
+        {
+            ArgumentNullException.ThrowIfNull(fontName);
+            ArgumentNullException.ThrowIfNull(text);
+            lock (document._gate)
+            {
+                var status = Native.FontTextInk(document.Handle, Set, fontName, text, out var x0, out var y0, out var x1, out var y1);
+                if (status == Native.NoFont) return null;
+                document.Check(status);
+                return InkRect(x0, y0, x1, y1);
+            }
+        }
+
+        public bool AddFile(string fontName, byte[] file, string characters)
+        {
+            ArgumentNullException.ThrowIfNull(fontName);
+            ArgumentNullException.ThrowIfNull(file);
+            ArgumentNullException.ThrowIfNull(characters);
+            lock (document._gate)
+            {
+                int status;
+                fixed (byte* p = file) status = Native.FontSetAddFile(document.Handle, Set, fontName, p, (nuint)file.Length, characters);
+                if (status == Native.NoFont) return false;
+                document.Check(status);
                 return true;
             }
         }
@@ -516,6 +544,19 @@ internal sealed unsafe class MuPdfDocument(IntPtr handle) : IPdfDocument
             }
         }
     }
+
+    public PdfRect? MeasureInk(string text, StandardFont font, TextStyle style)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        lock (_gate)
+        {
+            Check(Native.TextInkStyled(Handle, text, (int)font, (int)(style & (TextStyle.Bold | TextStyle.Italic)), out var x0, out var y0, out var x1, out var y1));
+            return InkRect(x0, y0, x1, y1);
+        }
+    }
+
+    /// <summary>The ink box with y down; null without ink (spaces).</summary>
+    private static PdfRect? InkRect(float x0, float y0, float x1, float y1) => x1 > x0 && y1 > y0 ? new PdfRect(x0, -y1, x1 - x0, y1 - y0) : null;
 
     public double MeasureText(string text, double fontSize, StandardFont font, TextStyle style)
     {
@@ -1148,11 +1189,17 @@ internal static unsafe partial class Native
     internal static partial int FontTextWidth(IntPtr doc, IntPtr set, string name, string text, float size, out float width);
     [LibraryImport(Lib, EntryPoint = "salpdf_add_text_font", StringMarshalling = StringMarshalling.Utf8)]
     internal static partial int AddTextFont(IntPtr doc, int page, IntPtr set, string name, string text, float x, float y, float size,
-        float r, float g, float b);
+        float r, float g, float b, float stretch);
+    [LibraryImport(Lib, EntryPoint = "salpdf_font_text_ink", StringMarshalling = StringMarshalling.Utf8)]
+    internal static partial int FontTextInk(IntPtr doc, IntPtr set, string name, string text, out float x0, out float y0, out float x1, out float y1);
+    [LibraryImport(Lib, EntryPoint = "salpdf_fontset_add_file", StringMarshalling = StringMarshalling.Utf8)]
+    internal static partial int FontSetAddFile(IntPtr doc, IntPtr set, string name, byte* data, nuint length, string text);
+    [LibraryImport(Lib, EntryPoint = "salpdf_text_ink_styled", StringMarshalling = StringMarshalling.Utf8)]
+    internal static partial int TextInkStyled(IntPtr doc, string text, int family, int style, out float x0, out float y0, out float x1, out float y1);
 
     [LibraryImport(Lib, EntryPoint = "salpdf_add_text_styled", StringMarshalling = StringMarshalling.Utf8)]
     internal static partial int AddTextStyled(IntPtr doc, int page, string text, float x, float y, float size, float r, float g, float b,
-        float opacity, float rotation, int family, int style);
+        float opacity, float rotation, int family, int style, float stretch);
     [LibraryImport(Lib, EntryPoint = "salpdf_text_width_styled", StringMarshalling = StringMarshalling.Utf8)]
     internal static partial int TextWidthStyled(IntPtr doc, string text, float size, int family, int style, out float width);
     [LibraryImport(Lib, EntryPoint = "salpdf_add_rect")]

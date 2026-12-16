@@ -296,6 +296,69 @@ public sealed class EditTextAndCreatePdfTests
         await viewModel.DisposeAsync();
     }
 
+    /// <summary>
+    /// A title of several lines, pasted as a stretched picture over the old wording. Marking it showed other lines than the
+    /// page, and finishing set all of it again in another font and size.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task RealEngine_MarkingLinesOfAStretchedPicture_ShowsThemAsTheyAre_AndChangesOnlyTheNewWord()
+    {
+        SkipWithoutMuPdf();
+        var data = Environment.GetEnvironmentVariable("SALPDF_TESSDATA");
+        if (string.IsNullOrEmpty(data) || OcrDataFor(data) is null) Assert.Skip("SALPDF_TESSDATA has no verified Tesseract language files.");
+        using var temp = new TempFolder();
+        var blank = LetterPdf.Replace("(Surat Keterangan Kerja) Tj", "", StringComparison.Ordinal);
+        var path = Path.Combine(temp.Path, "title.pdf");
+        using (var engine = new MuPdfEngine())
+        using (var picture = engine.Open(temp.File("picture.pdf", blank)))
+        using (var page = engine.Open(temp.File("text.pdf", blank)))
+        {
+            string[] lines = ["Recipe collection and", "kitchen inventory — Data", "seasonal dishes —", "Requirements 314 27"];
+            for (var i = 0; i < lines.Length; i++)
+            {
+                picture.AddText(0, lines[i], 40, 50 + i * 24, 20, PdfColor.Black, 1, 0, StandardFont.Times, TextStyle.Bold);
+                page.AddText(0, lines[i].Replace(" 314 27", "", StringComparison.Ordinal), 40, 50 + i * 24, 20, new PdfColor(35, 31, 32), 1, 0, StandardFont.Times, TextStyle.Bold);
+            }
+            page.AddImage(0, new PdfRect(0, 10, 400, 160), picture.Render(0, 400));
+            page.Save(path, new PdfSaveOptions());
+        }
+        var (window, viewModel) = Show(() => new MuPdfEngine(), configure: s => s with { OcrDataDirectory = data });
+        await viewModel.OpenPathAsync(path);
+        var document = viewModel.SelectedDocument!;
+        document.IsEditTool = true;
+        var shown = document.Pages[0];
+        var before = await document.Renderer.RenderAsync(shown.Page, 144);
+
+        document.TextEditPressed(shown, Dip(shown, 42, 46));
+        document.TextEditMoved(Dip(shown, 100, 80));
+        document.TextEditMoved(Dip(shown, 215, 104));
+        await document.TextEditReleasedAsync();
+
+        var editor = document.Editor;
+        Assert.True(editor is not null, document.Status);
+        Assert.Equal("Recipe collection and\nkitchen inventory — Data\nseasonal dishes —\nRequirements 314 27", editor.Text);
+        Assert.Equal(16, editor.FontSize, 0.5); // 20 pt squeezed to 80 %
+        Assert.Equal(1.25, editor.Stretch, 0.04);
+        Assert.True(editor.Bold);
+        Assert.Equal(PdfColor.Black, editor.Start.Color); // as the picture shows it, not as the text below is
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        Capture(window, "edit-stretched-title");
+        editor.Text = editor.Text.Replace("314", "986", StringComparison.Ordinal);
+        editor.FinishCommand.Execute(null);
+
+        var edit = Assert.Single(document.Session.Pages[0].TextEdits);
+        Assert.True(edit.KeepsLook);
+        var after = await document.Renderer.RenderAsync(document.Pages[0].Page, 144);
+        var (left, right, top) = (after.Width, 0, after.Height);
+        for (var y = 0; y < after.Height; y++)
+            for (var x = 0; x < after.Width; x++)
+                if (Math.Abs(after.Pixels[y * after.Stride + x * 4] - before.Pixels[y * before.Stride + x * 4]) > 40)
+                    (left, right, top) = (Math.Min(left, x), Math.Max(right, x), Math.Min(top, y));
+        Assert.True(top > 92 * 2 - 1, $"only the last line changed, not {top / 2}"); // its digits begin at about 94
+        Assert.True(left > 155 * 2 && right < 200 * 2, $"only the number changed, not {left / 2}-{right / 2}");
+        await viewModel.DisposeAsync();
+    }
+
     [AvaloniaFact]
     public async Task RealEngine_RebuildScan_SavesANewPdfWithText_AndOpensIt()
     {

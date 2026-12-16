@@ -115,15 +115,6 @@ public sealed class PageText
             !string.IsNullOrWhiteSpace(a.Char.Text) && !string.IsNullOrWhiteSpace(b.Char.Text);
     }
 
-    /// <summary>The characters whose middle lies in <paramref name="area"/> as a piece to edit (text read with OCR on a scan).</summary>
-    public TextRun? RunIn(PdfRect area)
-    {
-        var lines = _chars.Where(c => c.Char.Bounds is var b && b.X + b.Width / 2 is var x && b.Y + b.Height / 2 is var y &&
-                x >= area.X && x <= area.Right && y >= area.Y && y <= area.Bottom)
-            .GroupBy(c => c.Line).Select(g => (IReadOnlyList<TextChar>)[.. g.Select(c => c.Char)]).ToList();
-        return TextRuns.Build(lines, []);
-    }
-
     /// <summary>The word (run of letters and digits) at a character; a space or symbol selects only itself.</summary>
     public TextRange Word(int index)
     {

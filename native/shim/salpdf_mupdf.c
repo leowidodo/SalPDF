@@ -1432,8 +1432,9 @@ static int winansi_code(int rune)
 /* Appends text (UTF-8, set in a standard face with WinAnsi encoding, see winansi_code). (x, y) is the
    start of the baseline in points from the top-left corner of the page as displayed; the text is turned `rotation`
    degrees clockwise around that point. */
+/* `stretch` widens the letters along the line (1 = as designed). */
 SAL_API int salpdf_add_text_styled(sal_doc *d, int page_number, const char *text_utf8, float x, float y, float size,
-	float r, float g, float b, float opacity, float rotation, int family, int style)
+	float r, float g, float b, float opacity, float rotation, int family, int style, float stretch)
 {
 	fz_context *ctx = d->ctx;
 	pdf_page *page = NULL;
@@ -1456,7 +1457,7 @@ SAL_API int salpdf_add_text_styled(sal_doc *d, int page_number, const char *text
 		page = pdf_load_page(ctx, doc, page_number);
 		pdf_page_transform(ctx, page, &mediabox, &ctm);
 		/* Text space (y up) -> displayed page (y down, rotated clockwise) -> PDF user space. */
-		tm = fz_concat(fz_make_matrix(c, sn, sn, -c, x, y), fz_invert_matrix(ctm));
+		tm = fz_concat(fz_make_matrix(c * stretch, sn * stretch, sn, -c, x, y), fz_invert_matrix(ctm));
 		resources = page_resources(ctx, page_obj);
 
 		font = pdf_add_new_dict(ctx, doc, 4);
@@ -1483,7 +1484,14 @@ SAL_API int salpdf_add_text_styled(sal_doc *d, int page_number, const char *text
 			ch = winansi_code(rune);
 			if (ch == '(' || ch == ')' || ch == '\\') fz_append_printf(ctx, ops, "\\%c", ch);
 			else if (ch >= 32 && ch < 127) fz_append_byte(ctx, ops, ch);
-			else fz_append_printf(ctx, ops, "\\%03o", ch);
+			else
+			{
+				/* octal by hand: fz_append_printf has no %o and would write it out */
+				fz_append_byte(ctx, ops, '\\');
+				fz_append_byte(ctx, ops, '0' + ((ch >> 6) & 7));
+				fz_append_byte(ctx, ops, '0' + ((ch >> 3) & 7));
+				fz_append_byte(ctx, ops, '0' + (ch & 7));
+			}
 		}
 		fz_append_string(ctx, ops, ") Tj ET");
 		append_content(ctx, doc, page_obj, ops);
@@ -1503,7 +1511,7 @@ SAL_API int salpdf_add_text_styled(sal_doc *d, int page_number, const char *text
 SAL_API int salpdf_add_text(sal_doc *d, int page_number, const char *text_utf8, float x, float y, float size,
 	float r, float g, float b, float opacity, float rotation)
 {
-	return salpdf_add_text_styled(d, page_number, text_utf8, x, y, size, r, g, b, opacity, rotation, 0, 0);
+	return salpdf_add_text_styled(d, page_number, text_utf8, x, y, size, r, g, b, opacity, rotation, 0, 0, 1);
 }
 
 /* Fills a rectangle (points, top-left origin of the page as displayed) with an opaque colour. */
@@ -1623,6 +1631,36 @@ SAL_API int salpdf_text_width_styled(sal_doc *d, const char *text_utf8, float si
 	return result;
 }
 
+/* Where text_utf8 in the standard face has ink, for size 1 and the pen starting at 0,0 on the baseline (y up). */
+SAL_API int salpdf_text_ink_styled(sal_doc *d, const char *text_utf8, int family, int style, float *x0, float *y0, float *x1, float *y1)
+{
+	fz_context *ctx = d->ctx;
+	fz_font *font = NULL;
+	int result = SAL_OK;
+	fz_var(font);
+	fz_try(ctx)
+	{
+		const char *s = text_utf8;
+		fz_rect ink = fz_empty_rect;
+		float w = 0;
+		font = fz_new_base14_font(ctx, base14_face(family, style));
+		while (*s)
+		{
+			int rune, gid;
+			s += fz_chartorune(&rune, s);
+			gid = fz_encode_character(ctx, font, fz_unicode_from_windows_1252[winansi_code(rune) & 0xFF]);
+			if (rune != ' ') ink = fz_union_rect(ink, fz_bound_glyph(ctx, font, gid, fz_translate(w, 0)));
+			w += fz_advance_glyph(ctx, font, gid, 0);
+		}
+		*x0 = ink.x0; *y0 = ink.y0; *x1 = ink.x1; *y1 = ink.y1;
+	}
+	fz_always(ctx)
+		fz_drop_font(ctx, font);
+	fz_catch(ctx)
+		result = sal_fail(d);
+	return result;
+}
+
 /* Helvetica width; see salpdf_text_width_styled. */
 SAL_API int salpdf_text_width(sal_doc *d, const char *text_utf8, float size, int style, float *width)
 {
@@ -1632,7 +1670,7 @@ SAL_API int salpdf_text_width(sal_doc *d, const char *text_utf8, float size, int
 /* ------------------------------------------------------------------------------------------------------------------ */
 /* text in the page's own fonts                                                                                       */
 
-#define SAL_MAX_SET_FONTS 64
+#define SAL_MAX_SET_FONTS 128
 
 /* An embedded font of a page and the glyph its text uses for each character. */
 typedef struct
@@ -1846,10 +1884,109 @@ SAL_API int salpdf_font_text_width(sal_doc *d, sal_fontset *set, const char *nam
 	return result;
 }
 
+/* As salpdf_text_ink_styled, in the font `name` of `set`; SAL_NO_FONT when that font lacks a character. */
+SAL_API int salpdf_font_text_ink(sal_doc *d, sal_fontset *set, const char *name, const char *text_utf8, float *x0, float *y0, float *x1, float *y1)
+{
+	fz_context *ctx = d->ctx;
+	int result = SAL_OK;
+	fz_try(ctx)
+	{
+		const sal_font_map *map = font_for_text(ctx, set, name, text_utf8);
+		const char *s = text_utf8;
+		fz_rect ink = fz_empty_rect;
+		float w = 0;
+		if (!map)
+			result = SAL_NO_FONT;
+		while (map && *s)
+		{
+			int rune, gid;
+			s += fz_chartorune(&rune, s);
+			gid = map_glyph(map, rune);
+			if (gid >= 0 && rune != ' ') ink = fz_union_rect(ink, fz_bound_glyph(ctx, map->font, gid, fz_translate(w, 0)));
+			w += gid < 0 ? SAL_GAP_SPACE : fz_advance_glyph(ctx, map->font, gid, 0);
+		}
+		*x0 = ink.x0; *y0 = ink.y0; *x1 = ink.x1; *y1 = ink.y1;
+	}
+	fz_catch(ctx)
+		result = sal_fail(d);
+	return result;
+}
+
+/* Adds the glyphs of `text_utf8` from a font file (one face) to `set` under `name`, after the page's own fonts. Only those
+   glyphs are kept, so that is all a document embeds. SAL_NO_FONT when the file lacks one of the characters. */
+SAL_API int salpdf_fontset_add_file(sal_doc *d, sal_fontset *set, const char *name, const unsigned char *data, size_t length,
+	const char *text_utf8)
+{
+	fz_context *ctx = d->ctx;
+	fz_font *whole = NULL;
+	fz_buffer *file = NULL, *part = NULL;
+	sal_font_map map = { 0 };
+	int *gids = NULL;
+	int result = SAL_OK;
+	fz_var(whole); fz_var(file); fz_var(part); fz_var(map); fz_var(gids);
+	fz_try(ctx)
+	{
+		const char *s = text_utf8;
+		int i, j, n = 0, cap = (int)strlen(text_utf8) + 2;
+		if (set->count >= SAL_MAX_SET_FONTS)
+		{
+			result = SAL_NO_FONT;
+			break;
+		}
+		file = fz_new_buffer_from_copied_data(ctx, data, length);
+		whole = fz_new_font_from_buffer(ctx, name, file, 0, 1);
+		map.ucs = fz_malloc_array(ctx, cap, int);
+		map.gid = fz_malloc_array(ctx, cap, int);
+		map.cap = cap;
+		gids = fz_malloc_array(ctx, cap, int);
+		gids[n++] = 0;
+		while (*s && result == SAL_OK)
+		{
+			int rune, gid;
+			s += fz_chartorune(&rune, s);
+			if (map_glyph(&map, rune) >= 0) continue;
+			gid = fz_encode_character(ctx, whole, rune);
+			if (gid <= 0)
+			{
+				if (rune != ' ') result = SAL_NO_FONT;
+				continue;
+			}
+			map.ucs[map.count] = rune;
+			map.gid[map.count++] = gid;
+			for (i = 0; i < n && gids[i] != gid; i++) ;
+			if (i == n) gids[n++] = gid;
+		}
+		if (result != SAL_OK) break;
+		/* in ascending order, as the subsetter expects them */
+		for (i = 1; i < n; i++)
+		{
+			int gid = gids[i];
+			for (j = i; j > 0 && gids[j - 1] > gid; j--) gids[j] = gids[j - 1];
+			gids[j] = gid;
+		}
+		part = fz_subset_ttf_for_gids(ctx, file, gids, n, 0, 1);
+		map.font = fz_new_font_from_buffer(ctx, name, part, 0, 1);
+		set->fonts[set->count++] = map;
+		memset(&map, 0, sizeof map);
+	}
+	fz_always(ctx)
+	{
+		fz_free(ctx, gids);
+		fz_free(ctx, map.ucs);
+		fz_free(ctx, map.gid);
+		fz_drop_font(ctx, whole);
+		fz_drop_buffer(ctx, part);
+		fz_drop_buffer(ctx, file);
+	}
+	fz_catch(ctx)
+		result = sal_fail(d);
+	return result;
+}
+
 /* Like salpdf_add_text_styled (opaque, not rotated) in the page font `name` from `set`, embedded again as a Type 0
    font with the glyphs the page used. SAL_NO_FONT, writing nothing, when that font lacks a character of the text. */
 SAL_API int salpdf_add_text_font(sal_doc *d, int page_number, sal_fontset *set, const char *name, const char *text_utf8,
-	float x, float y, float size, float r, float g, float b)
+	float x, float y, float size, float r, float g, float b, float stretch)
 {
 	fz_context *ctx = d->ctx;
 	pdf_page *page = NULL;
@@ -1876,7 +2013,7 @@ SAL_API int salpdf_add_text_font(sal_doc *d, int page_number, sal_fontset *set, 
 		page_obj = pdf_lookup_page_obj(ctx, doc, page_number);
 		page = pdf_load_page(ctx, doc, page_number);
 		pdf_page_transform(ctx, page, &mediabox, &ctm);
-		tm = fz_concat(fz_make_matrix(1, 0, 0, -1, x, y), fz_invert_matrix(ctm));
+		tm = fz_concat(fz_make_matrix(stretch, 0, 0, -1, x, y), fz_invert_matrix(ctm));
 		resources = page_resources(ctx, page_obj);
 
 		/* The font program is embedded once per document (MuPDF keeps it as a resource); this page gets its own

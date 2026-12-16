@@ -4,6 +4,7 @@
 using Avalonia.Headless.XUnit;
 using Avalonia.Platform;
 using SalPDF.Core.Editing;
+using SalPDF.Core.Fonts;
 using SalPDF.Engine;
 using SalPDF.Engine.MuPdf;
 using SkiaSharp;
@@ -23,11 +24,7 @@ public sealed class OriginalFontEditTests(ITestOutputHelper output)
     /// <summary>A PDF made by Skia with an embedded subset of the Inter font (OFL, shipped with Avalonia).</summary>
     private static string EmbeddedFontPdf(TempFolder temp)
     {
-        var fonts = AssetLoader.GetAssets(new Uri("avares://Avalonia.Fonts.Inter/Assets"), null)
-            .Where(u => u.AbsolutePath.EndsWith(".ttf", StringComparison.OrdinalIgnoreCase) || u.AbsolutePath.EndsWith(".otf", StringComparison.OrdinalIgnoreCase))
-            .ToList();
-        var asset = fonts.FirstOrDefault(u => u.AbsolutePath.Contains("Regular", StringComparison.OrdinalIgnoreCase)) ?? fonts[0];
-        using var data = SKData.Create(AssetLoader.Open(asset));
+        using var data = SKData.Create(AssetLoader.Open(InterRegular()));
         using var typeface = SKTypeface.FromData(data);
         var path = Path.Combine(temp.Path, "embedded.pdf");
         using (var stream = File.Create(path))
@@ -42,6 +39,14 @@ public sealed class OriginalFontEditTests(ITestOutputHelper output)
             document.Close();
         }
         return path;
+    }
+
+    private static Uri InterRegular()
+    {
+        var fonts = AssetLoader.GetAssets(new Uri("avares://Avalonia.Fonts.Inter/Assets"), null)
+            .Where(u => u.AbsolutePath.EndsWith(".ttf", StringComparison.OrdinalIgnoreCase) || u.AbsolutePath.EndsWith(".otf", StringComparison.OrdinalIgnoreCase))
+            .ToList();
+        return fonts.FirstOrDefault(u => u.AbsolutePath.Contains("Regular", StringComparison.OrdinalIgnoreCase)) ?? fonts[0];
     }
 
     [AvaloniaFact]
@@ -92,6 +97,22 @@ public sealed class OriginalFontEditTests(ITestOutputHelper output)
         Assert.Contains("Zona 05-12", fallback, StringComparison.Ordinal);
         Assert.Equal("Helvetica", fallbackChars.First(c => c.Text == "Z").FontName); // the standard face closest to Inter
         Assert.NotEqual(run.FontName, fallbackChars.First(c => c.Text == "Z").FontName);
+
+        // With the same font installed on this computer its missing characters come from there.
+        var folder = Directory.CreateDirectory(Path.Combine(temp.Path, "fonts")).FullName;
+        using (var data = SKData.Create(AssetLoader.Open(InterRegular())))
+            File.WriteAllBytes(Path.Combine(folder, "inter.ttf"), data.ToArray());
+        var before = FontCatalog.Current;
+        try
+        {
+            FontCatalog.Current = new FontCatalog([folder]);
+            Assert.Contains("Zona 05‑12", Edited("Zona 05‑12", out var installedChars), StringComparison.Ordinal);
+            Assert.All(installedChars.Where(c => c.Text.Trim().Length > 0), c => Assert.Equal(FontNames.Family(run.FontName!), FontNames.Family(c.FontName)));
+        }
+        finally
+        {
+            FontCatalog.Current = before;
+        }
     }
 
     [AvaloniaFact]

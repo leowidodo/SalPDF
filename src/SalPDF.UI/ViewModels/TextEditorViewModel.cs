@@ -133,7 +133,11 @@ public sealed partial class TextEditorViewModel : ObservableObject
     /// <summary>The first baseline sits about 0.8 em below the top of a line of text.</summary>
     public double Top => (Start.Baseline - FontSize * 0.9 + OffsetY) * K - 2;
 
-    public double EditorWidth => Math.Max(Start.Area.Width * K, (Text.Split('\n').Max(l => l.Length) + 2) * FontSize * 0.55 * K) + 6;
+    /// <summary>Widening of the letters (<see cref="TextEdit.Stretch"/>): the text box is drawn that much wider.</summary>
+    public double Stretch => Start.Stretch;
+
+    /// <summary>Width of the text box before it is widened by <see cref="Stretch"/>.</summary>
+    public double EditorWidth => Math.Max(Start.Area.Width * K / Stretch, (Text.Split('\n').Max(l => l.Length) + 2) * FontSize * 0.55 * K) + 6;
 
     public double EditorHeight => (Text.Split('\n').Length * Pitch + FontSize * 0.4) * K + 6;
 
@@ -232,11 +236,17 @@ public sealed partial class TextEditorViewModel : ObservableObject
             Font = (StandardFont)Math.Clamp(FontIndex, 0, 2),
             OriginalFont = UsesOriginalFont ? Start.OriginalFont : null,
             Style = style,
+            KeepsLook = KeepsLook,
             Alignment = (Core.Editing.TextAlignment)Math.Clamp(AlignmentIndex, 0, 2),
             OffsetX = OffsetX,
             OffsetY = OffsetY,
         };
     }
+
+    /// <summary>Only the words were changed, not how they look (<see cref="TextEdit.KeepsLook"/>).</summary>
+    private bool KeepsLook => Start.KeepsLook && FontSize == Start.FontSize && AlignmentIndex == (int)Start.Alignment &&
+        OffsetX == Start.OffsetX && OffsetY == Start.OffsetY && Bold == Start.Style.HasFlag(TextStyle.Bold) &&
+        Italic == Start.Style.HasFlag(TextStyle.Italic) && (OriginalFamily is null ? FontIndex == (int)Start.Font : UsesOriginalFont);
 
     [RelayCommand]
     private void Finish() => _owner.CommitTextEdit(this);

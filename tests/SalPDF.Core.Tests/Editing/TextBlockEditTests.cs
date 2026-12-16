@@ -159,19 +159,4 @@ public sealed class TextBlockEditTests : IDisposable
         Assert.Equal(60, d.Bounds.X, 0.5);
         Assert.Equal(78, d.Baseline, 0.5);
     }
-
-    [Fact]
-    public void RunIn_TakesTheWordsUnderTheDraggedArea()
-    {
-        static List<TextChar> Chars(string text, double x, double y) =>
-            [.. text.Select((c, i) => new TextChar(c.ToString(), new PdfRect(x + i * 6, y, 6, 10), "Helvetica", 10, TextStyle.None, PdfColor.Black))];
-        var page = new PageText(new StructuredTextPage(new PdfSize(600, 800),
-            [new TextBlock(default, [new TextLine(default, Chars("one two", 50, 100)), new TextLine(default, Chars("three", 50, 115))])]));
-        var run = Assert.IsType<TextRun>(page.RunIn(new PdfRect(72, 98, 60, 14)));
-        Assert.Equal("two", run.Text);
-        var edit = run.ToEdit(isScan: true);
-        Assert.Equal(new PdfRect(74, 100, 18, 10), Assert.Single(edit.Lines).Area);
-        Assert.Null(edit.Glyphs);
-        Assert.Null(page.RunIn(new PdfRect(300, 300, 10, 10)));
-    }
 }

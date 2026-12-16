@@ -47,7 +47,7 @@ public static class ScanColors
 
     /// <summary>
     /// The rows of the word in <paramref name="area"/> that have ink (points): from the middle up and down to the first empty
-    /// row, so parts of the lines above and below are left out. Null when nothing stands out from the paper.
+    /// row, dots and accents included, so parts of the lines above and below are left out. Null when nothing stands out from the paper.
     /// </summary>
     public static (double Top, double Height)? InkRows(PdfBitmap bitmap, PdfRect area, double pixelsPerPoint)
     {
@@ -68,10 +68,64 @@ public static class ScanColors
         }
         var middle = (y0 + y1) / 2;
         if (y1 - y0 < 3 || !HasInk(middle)) return null;
+        // The box may cut the letters off a little. Ink that goes on further is joined to another line: then the box counts.
+        var beyond = (y1 - y0) * 3 / 10;
+        var (first, last) = (Math.Max(0, y0 - beyond), Math.Min(bitmap.Height, y1 + beyond));
         var (top, bottom) = (middle, middle + 1);
-        while (top > y0 && HasInk(top - 1)) top--;
-        while (bottom < y1 && HasInk(bottom)) bottom++;
+        while (top > first && HasInk(top - 1)) top--;
+        while (bottom < last && HasInk(bottom)) bottom++;
+        if (top == first) top = y0;
+        if (bottom == last) bottom = y1;
+        // Dots and accents stand a little apart. Ink that comes in through the edge belongs to the line above.
+        var (dot, reach) = (top - 1, Math.Max(2, (bottom - top) * 3 / 10));
+        while (dot > first && top - dot <= reach && !HasInk(dot)) dot--;
+        if (dot > first && top - dot <= reach)
+        {
+            while (dot > first && HasInk(dot - 1)) dot--;
+            if (dot > first) top = dot;
+        }
         return (top / pixelsPerPoint, (bottom - top) / pixelsPerPoint);
+    }
+
+    /// <summary>The box around the ink of the word in <paramref name="area"/>; null when nothing stands out from the paper.</summary>
+    public static PdfRect? InkBox(PdfBitmap bitmap, PdfRect area, double pixelsPerPoint)
+    {
+        ArgumentNullException.ThrowIfNull(bitmap);
+        // OCR gives a dash no width at all, only where it begins.
+        if (area.Width < 2) area = new PdfRect(area.X - 0.5, area.Y, area.Width + 2.5, area.Height);
+        if (InkRows(bitmap, area, pixelsPerPoint) is not var (top, height)) return null;
+        var (paper, ink) = Sample(bitmap, area, pixelsPerPoint);
+        var limit = Difference(paper, ink.R, ink.G, ink.B) * 0.4;
+        int y0 = (int)Math.Round(top * pixelsPerPoint), y1 = (int)Math.Round((top + height) * pixelsPerPoint);
+        int x0 = Math.Clamp((int)(area.X * pixelsPerPoint), 0, bitmap.Width), x1 = Math.Clamp((int)Math.Ceiling(area.Right * pixelsPerPoint), x0, bitmap.Width);
+        bool HasInk(int x)
+        {
+            for (var y = y0; y < y1; y++)
+            {
+                var i = y * bitmap.Stride + x * 4;
+                if (Difference(paper, bitmap.Pixels[i + 2], bitmap.Pixels[i + 1], bitmap.Pixels[i]) > limit) return true;
+            }
+            return false;
+        }
+        while (x0 < x1 && !HasInk(x0)) x0++;
+        while (x1 > x0 && !HasInk(x1 - 1)) x1--;
+        if (x1 <= x0) return null;
+        // The box may cut off the ends of the word: they belong to it up to the first gap wider than one between letters.
+        var gap = Math.Max(1, (int)(height * 0.15 * pixelsPerPoint));
+        var far = (int)(Math.Max(height * 1.5, 30) * pixelsPerPoint); // not along a ruled line
+        for (int x = x0 - 1, stop = Math.Max(0, x0 - far); x >= stop && x0 - x <= gap; x--) if (HasInk(x)) x0 = x;
+        for (int x = x1, stop = Math.Min(bitmap.Width, x1 + far); x < stop && x - x1 < gap; x++) if (HasInk(x)) x1 = x + 1;
+        return x1 > x0 ? new PdfRect(x0 / pixelsPerPoint, top, (x1 - x0) / pixelsPerPoint, height) : null;
+    }
+
+    /// <summary>A piece of a bitmap (pixels), as a picture of its own.</summary>
+    internal static PdfBitmap Crop(PdfBitmap bitmap, int x0, int y0, int x1, int y1)
+    {
+        var stride = (x1 - x0) * 4;
+        var pixels = new byte[stride * (y1 - y0)];
+        for (var y = y0; y < y1; y++) bitmap.Pixels.AsSpan(y * bitmap.Stride + x0 * 4, stride).CopyTo(pixels.AsSpan((y - y0) * stride));
+        for (var i = 3; i < pixels.Length; i += 4) pixels[i] = 255;
+        return new PdfBitmap(x1 - x0, y1 - y0, stride, pixels);
     }
 
     /// <summary>

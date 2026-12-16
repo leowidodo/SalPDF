@@ -107,3 +107,6 @@ Contoh (bukan entri):
   teks; tidak dipakai konversi). Skor sama, tidak ada dokumen × metrik yang turun.
 - 2026-12-15 — toolchain `shim` → hash baru (`salpdf_redact_mode` mode 3: hanya piksel gambar, untuk edit tulisan di dalam
   gambar; tidak dipakai konversi). Hanya entri itu yang diganti, tanpa skor. Tidak ada dokumen × metrik yang turun.
+- 2026-12-15 — toolchain `shim` → hash baru (edit tulisan di dalam gambar: kotak tinta huruf, lebar huruf, font terpasang lewat
+  `salpdf_fontset_add_file`; huruf di luar ASCII pada font standar tidak lagi tertulis "%o"). Hanya entri itu yang diganti,
+  tanpa skor. Tidak ada dokumen × metrik yang turun.

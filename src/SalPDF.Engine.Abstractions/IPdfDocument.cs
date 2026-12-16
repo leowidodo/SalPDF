@@ -66,12 +66,15 @@ public interface IPdfDocument : IDisposable
     void Redact(int pageIndex, PdfRect area);
 
     /// <summary>Like <see cref="AddText"/>, in one of the standard Latin faces (<paramref name="font"/>, Bold/Italic
-    /// <paramref name="style"/>).</summary>
+    /// <paramref name="style"/>). <paramref name="stretch"/> widens the letters along the line (1 = as designed).</summary>
     void AddText(int pageIndex, string text, double x, double y, double fontSize, PdfColor color, double opacity,
-        double rotation, StandardFont font, TextStyle style) => throw new NotSupportedException();
+        double rotation, StandardFont font, TextStyle style, double stretch = 1) => throw new NotSupportedException();
 
-    /// <summary>Width in points of <paramref name="text"/> as the styled <see cref="AddText(int, string, double, double, double, PdfColor, double, double, StandardFont, TextStyle)"/> sets it.</summary>
+    /// <summary>Width in points of <paramref name="text"/> as the styled <see cref="AddText(int, string, double, double, double, PdfColor, double, double, StandardFont, TextStyle, double)"/> sets it.</summary>
     double MeasureText(string text, double fontSize, StandardFont font, TextStyle style) => throw new NotSupportedException();
+
+    /// <summary>Where <paramref name="text"/> has ink in a standard face; see <see cref="IPageFonts.Ink"/>.</summary>
+    PdfRect? MeasureInk(string text, StandardFont font, TextStyle style) => null;
 
     /// <summary>
     /// The embedded fonts of the text on page <paramref name="pageIndex"/>, so new text can be set in the same font as
