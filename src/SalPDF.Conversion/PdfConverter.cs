@@ -90,7 +90,8 @@ public static partial class PdfConverter
             switch (format)
             {
                 case OfficeFormat.Word when wordLayout == WordLayout.Flowing:
-                    new PdfExcelConversionService(files, renderer, reader) { PageStarted = pageStarted, Rules = rules }.ConvertToFlowingWord(snapshot, destination);
+                    new PdfExcelConversionService(files, renderer, reader) { PageStarted = pageStarted, Rules = rules }.ConvertToFlowingWord(snapshot, destination,
+                        rules.WordFlowLinks ? Places(engine, pages, cancellationToken).Links : null);
                     break;
                 case OfficeFormat.Word:
                     new PdfConversionService(files, renderer, reader) { PageStarted = pageStarted, Rules = rules }.ConvertToWord(snapshot, destination);

@@ -29,7 +29,14 @@ internal sealed record ExcelPageLayout(double Width, double Height, RenderedPage
 internal sealed record ExcelDrawing(double X, double Y, double Width, double Height, bool Curved, bool Filled);
 
 internal sealed record ExcelText(string Text, double X, double Y, double Width, double Height,
-    string FontFamily, double FontSize, bool Bold, bool Italic, string ColorHex);
+    string FontFamily, double FontSize, bool Bold, bool Italic, string ColorHex)
+{
+    /// <summary>Where the letters stand, or not a number when it is not known (OCR).</summary>
+    public double Baseline { get; init; } = double.NaN;
+
+    /// <summary>Where a next letter would stand, or not a number when it is not known.</summary>
+    public double Advance { get; init; } = double.NaN;
+}
 
 internal sealed record ExcelImage(byte[] PngBytes, double X, double Y, double Width, double Height,
     bool IsForegroundObject = false);

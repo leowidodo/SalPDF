@@ -3,6 +3,7 @@
 
 using System.Text;
 using System.Text.RegularExpressions;
+using SalPDF.Conversion.Epub;
 using SalPDF.Conversion.Exact.Excel;
 using SalPDF.Conversion.Exact.Support;
 
@@ -25,29 +26,34 @@ internal static partial class FlowLayout
 {
     /// <param name="book">For an e-book: list markers are never a column of their own, and a longer first column is read
     /// to its end (<see cref="FinishColumns"/>). Off for Word, whose results the regression gate holds as they are.</param>
-    public static FlowPage Build(ExcelPageLayout page, bool book = false)
+    /// <param name="rules">Switches for flowing Word; without them the page is laid out as in 0.29.</param>
+    public static FlowPage Build(ExcelPageLayout page, bool book = false, ConversionRules? rules = null, IReadOnlyList<BookLink>? links = null)
     {
+        var switches = rules ?? ConversionRules.None;
         ArgumentNullException.ThrowIfNull(page);
         double width = page.Width, height = page.Height;
         var words = page.Text
             .Select(text => new FlowWord(text.Text.Trim(), text.X * width, text.Y * height, text.Width * width, text.Height * height,
-                text.FontFamily, text.FontSize, text.Bold, text.Italic, text.ColorHex))
+                text.FontFamily, text.FontSize, text.Bold, text.Italic, text.ColorHex) { Baseline = switches.WordFlowTextFits ? text.Baseline * height : double.NaN, Advance = switches.WordFlowTextFits ? text.Advance * width : double.NaN })
             .Where(word => word.Text.Length > 0 && word.Width > 0 && word.Height > 0)
             .ToList();
-        var rules = page.Rulings
+        var lines = page.Rulings
             .Select(ruling => ruling.Horizontal
                 ? new Rule(true, ruling.Coordinate * height, ruling.Start * width, ruling.End * width)
                 : new Rule(false, ruling.Coordinate * width, ruling.Start * height, ruling.End * height))
             .ToList();
+        if (switches.WordFlowLinks && links is { Count: > 0 })
+            for (var index = 0; index < words.Count; index++)
+                if (links.FirstOrDefault(link => Holds(link, (words[index].X + words[index].Width / 2) / width, words[index].Middle / height)) is { } link) words[index] = words[index] with { Uri = link.Uri, Place = link.Place };
         var pictures = page.Images.Where(image => image.PngBytes.Length > 0)
             .Select(image => new FlowPicture(image.PngBytes, image.X * width, image.Y * height, image.Width * width, image.Height * height))
             .Where(picture => picture.Width >= 3 && picture.Height >= 3)
             .ToList();
-        var context = new Context(page.Rendered, width, height, book);
+        var context = new Context(page.Rendered, width, height, book, switches.WordFlowTextFits);
 
         var items = new List<Item>();
         var tableRules = new HashSet<Rule>(ReferenceEqualityComparer.Instance);
-        foreach (var grid in FindTables(rules, width, height))
+        foreach (var grid in FindTables(lines, width, height))
         {
             var inside = words.Where(word => grid.Contains(word.X + word.Width / 2, word.Middle)).ToHashSet();
             var inPictures = pictures.Where(picture => grid.Contains(picture.X + picture.Width / 2, picture.Y + picture.Height / 2)).ToList();
@@ -56,14 +62,19 @@ internal static partial class FlowLayout
             items.Add(Item.Of(BuildTable(grid, [.. inside], inPictures, context)));
             tableRules.UnionWith(grid.Rules);
         }
-        foreach (var rule in rules.Where(rule => rule.Horizontal && !tableRules.Contains(rule) && rule.Length >= Math.Max(36, width * 0.2)))
+        if (switches.WordFlowDecoration)
+            lines.RemoveAll(rule => rule.Horizontal && !tableRules.Contains(rule) && Underlines(rule, words));
+        foreach (var rule in lines.Where(rule => rule.Horizontal && !tableRules.Contains(rule) &&
+                     (rule.Length >= Math.Max(36, width * 0.2) || switches.WordFlowNotes && StandsOverNotes(rule, words, height))))
             items.Add(Item.Of(new FlowRule(rule.Start, rule.End, rule.Coordinate)));
+        var text = TextItems(words);
+        var floating = switches.WordFlowPictures ? TakeFloating(pictures, [.. items, .. text]) : [];
         items.AddRange(pictures.Select(Item.Of));
-        items.AddRange(TextItems(words));
+        items.AddRange(text);
         if (items.Count == 0) return new FlowPage(width, height, [], 0, width, 0, height);
 
         double left = items.Min(item => item.Left), right = items.Max(item => item.Right);
-        var units = Order(items, left, right, allowColumns: true, book);
+        var units = Order(items, left, right, allowColumns: true, context);
         var blocks = Blocks(book ? FinishColumns(units) : units, context, shade: true);
         // Word columns fill the text width: the first starts at the left margin and the last ends at the right one.
         for (var index = 0; index < blocks.Count; index++)
@@ -75,8 +86,68 @@ internal static partial class FlowLayout
                 blocks[index] = new FlowColumns(columns);
             }
         var top = blocks.Min(block => block.TopEdge);
-        Space(blocks, top);
-        return new FlowPage(width, height, blocks, left, right, top, blocks.Max(block => block.BottomEdge));
+        Space(blocks, top, switches.WordFlowTextFits);
+        // A floating picture moves with the block that starts beside or below its top.
+        foreach (var group in floating.GroupBy(picture => blocks.FirstOrDefault(block => block is FlowParagraph && block.TopEdge >= picture.Y - 2)
+                     ?? blocks.LastOrDefault(block => block is FlowParagraph) ?? blocks[0]))
+            group.Key.Floating = [.. group];
+        return new FlowPage(width, height, blocks, left, right, top, blocks.Max(block => block.BottomEdge)) { KeepGaps = switches.WordFlowTextFits };
+    }
+
+    /// <summary>A short line low on the page at the left of the text, with nothing but small text below it.</summary>
+    private static bool StandsOverNotes(Rule rule, List<FlowWord> words, double height)
+    {
+        if (rule.Length < 36 || rule.Coordinate < 0.4 * height || words.Count == 0 || Math.Abs(rule.Start - words.Min(word => word.X)) > 4) return false;
+        var body = Median(words.SelectMany(word => Enumerable.Repeat(word.FontSize, word.Text.Length)));
+        var next = words.Where(word => word.Middle > rule.Coordinate && word.Middle < rule.Coordinate + 3 * body).ToList();
+        return next.Count > 0 && next.All(word => word.FontSize <= 0.93 * body);
+    }
+
+    private static bool Holds(BookLink link, double x, double y) => x >= link.X && x <= link.X + link.Width && y >= link.Y && y <= link.Y + link.Height;
+
+    /// <summary>Whether the rule is the underline of words: it runs from the start of one to the end of another, right below
+    /// where they stand. They are marked then.</summary>
+    private static bool Underlines(Rule rule, List<FlowWord> words)
+    {
+        var over = new List<int>();
+        for (var index = 0; index < words.Count; index++)
+        {
+            var word = words[index];
+            var below = rule.Coordinate - (double.IsNaN(word.Baseline) ? word.Bottom - 0.2 * word.FontSize : word.Baseline);
+            if (below >= -0.02 * word.FontSize && below <= 0.25 * word.FontSize && word.X + word.Width / 2 > rule.Start && word.X + word.Width / 2 < rule.End) over.Add(index);
+        }
+        if (over.Count == 0 || Math.Abs(over.Min(index => words[index].X) - rule.Start) > 3 || Math.Abs(over.Max(index => words[index].Right) - rule.End) > 3) return false;
+        foreach (var index in over) words[index] = words[index] with { Underline = true };
+        return true;
+    }
+
+    /// <summary>
+    /// Takes the pictures out of the flow that stand beside, behind or on other content of the page: one after the other,
+    /// they would push everything below them down.
+    /// </summary>
+    private static List<FlowPicture> TakeFloating(List<FlowPicture> pictures, IReadOnlyList<Item> others)
+    {
+        var all = others.Concat(pictures.Select(Item.Of)).ToList();
+        var floating = new List<FlowPicture>();
+        foreach (var picture in pictures.ToArray())
+        {
+            double top = picture.Y, bottom = picture.Y + picture.Height, left = picture.X, right = picture.X + picture.Width;
+            var beside = all.Where(item => !ReferenceEquals(item.Block, picture) && item.Block is not FlowRule &&
+                Math.Min(bottom, item.Bottom) - Math.Max(top, item.Top) > 0.25 * Math.Min(picture.Height, item.Bottom - item.Top)).ToList();
+            if (beside.Count == 0) continue;
+            pictures.Remove(picture);
+            floating.Add(new FlowPicture(picture.Png, picture.X, picture.Y, picture.Width, picture.Height)
+            {
+                Behind = beside.Any(item => item.Block is not FlowPicture && Math.Min(right, item.Right) - Math.Max(left, item.Left) > 2),
+            });
+        }
+        // The flow needs something to hold on to.
+        if (floating.Count > 0 && others.Count == 0 && pictures.Count == 0)
+        {
+            pictures.Add(floating[^1]);
+            floating.RemoveAt(floating.Count - 1);
+        }
+        return floating;
     }
 
     /// <summary>
@@ -116,7 +187,7 @@ internal static partial class FlowLayout
         {
             FlowParagraph paragraph => [paragraph],
             FlowColumns columns => columns.Columns.SelectMany(column => Paragraphs(column.Blocks, cells)),
-            FlowTable table when cells => table.Cells.SelectMany(cell => Paragraphs(cell.Content, cells)),
+            FlowTable table when cells || table.Beside => table.Cells.SelectMany(cell => Paragraphs(cell.Content, cells)),
             _ => [],
         });
     }
@@ -187,7 +258,11 @@ internal static partial class FlowLayout
 
     private sealed record BlockUnit(FlowBlock Block) : Unit;
 
-    private sealed record ColumnsUnit(IReadOnlyList<(double Left, double Right, IReadOnlyList<Unit> Units)> Columns) : Unit;
+    private sealed record ColumnsUnit(IReadOnlyList<(double Left, double Right, IReadOnlyList<Unit> Units)> Columns) : Unit
+    {
+        /// <summary>Written as a table of one row without lines instead of Word columns.</summary>
+        public bool InTable { get; init; }
+    }
 
     /// <summary>Lines of the words, split into pieces where the gap is much wider than a space.</summary>
     private static List<Item> TextItems(IEnumerable<FlowWord> words)
@@ -244,7 +319,7 @@ internal static partial class FlowLayout
 
     /// <summary>Recursive XY-cut (see the class summary). <paramref name="left"/>..<paramref name="right"/> is the
     /// column the items are in.</summary>
-    private static List<Unit> Order(List<Item> items, double left, double right, bool allowColumns, bool book)
+    private static List<Unit> Order(List<Item> items, double left, double right, bool allowColumns, Context context)
     {
         if (items.Count == 0) return [];
         var text = items.Where(item => item.Kind == ItemKind.Text).ToList();
@@ -257,20 +332,26 @@ internal static partial class FlowLayout
         if (xGaps.Count > 0)
         {
             var parts = Split(items, xGaps, item => item.Left);
-            if (yGaps.Count == 0 || AreColumns(parts, size, book))
+            if (yGaps.Count == 0 || AreColumns(parts, size, context.Book))
             {
                 var columns = parts.Select(part => (Left: part.Min(item => item.Left), Right: part.Max(item => item.Right), Items: part)).ToList();
                 var height = items.Max(item => item.Bottom) - items.Min(item => item.Top);
-                if (allowColumns && columns.Count <= 4 && height >= 2.5 * size && columns.All(column => column.Right - column.Left >= 36))
+                // Only running text goes on from one column into the next; other things side by side (boxes, a label and an
+                // address) keep their places in a table without lines.
+                if (allowColumns && columns.Count <= 4 && height >= 2.5 * size && columns.All(column => column.Right - column.Left >= 36) &&
+                    (!context.TextFits || parts.All(IsProse)))
                     return [new ColumnsUnit([.. columns.Select(column => (column.Left, column.Right,
-                        (IReadOnlyList<Unit>)Order(column.Items, column.Left, column.Right, false, book)))])];
-                return [.. columns.SelectMany(column => Order(column.Items, column.Left, column.Right, false, book))];
+                        (IReadOnlyList<Unit>)Order(column.Items, column.Left, column.Right, false, context)))])];
+                if (context.TextFits && columns.Count <= 12)
+                    return [new ColumnsUnit([.. columns.Select((column, index) => (column.Left, Right: index + 1 < columns.Count ? columns[index + 1].Left : right,
+                        (IReadOnlyList<Unit>)Order(column.Items, column.Left, column.Right, false, context)))]) { InTable = true }];
+                return [.. columns.SelectMany(column => Order(column.Items, column.Left, column.Right, false, context))];
             }
         }
         if (yGaps.Count == 0) return Overlapping(items, left, right);
         var widest = yGaps.Max(gap => gap.End - gap.Start);
         var cuts = yGaps.Where(gap => gap.End - gap.Start >= widest - Math.Max(0.5, 0.15 * widest)).ToList();
-        return [.. Split(items, cuts, item => item.CoreTop).SelectMany(part => Order(part, left, right, allowColumns, book))];
+        return [.. Split(items, cuts, item => item.CoreTop).SelectMany(part => Order(part, left, right, allowColumns, context))];
     }
 
     /// <summary>
@@ -335,11 +416,12 @@ internal static partial class FlowLayout
         static List<double> LineMiddles(List<Item> part) => [.. part.Where(item => item.Kind == ItemKind.Text)
             .GroupBy(item => item.LineId).Select(line => Median(line.SelectMany(item => item.Words).Select(word => word.Middle)))];
 
-        static bool IsProse(List<Item> part)
-        {
-            var lines = part.Where(item => item.Kind == ItemKind.Text).GroupBy(item => item.LineId).ToList();
-            return lines.Count >= 3 && lines.Sum(line => line.Sum(item => item.Words.Count)) >= 4.0 * lines.Count;
-        }
+    }
+
+    private static bool IsProse(List<Item> part)
+    {
+        var lines = part.Where(item => item.Kind == ItemKind.Text).GroupBy(item => item.LineId).ToList();
+        return lines.Count >= 3 && lines.Sum(line => line.Sum(item => item.Words.Count)) >= 4.0 * lines.Count;
     }
 
     /// <summary>Items that overlap without a gap to cut at: pictures and tables by their top, each text line as one.</summary>
@@ -424,19 +506,35 @@ internal static partial class FlowLayout
 
     // ---- Paragraphs --------------------------------------------------------------------------------------------------
 
-    private sealed record Context(RenderedPage Rendered, double Width, double Height, bool Book);
+    private sealed record Context(RenderedPage Rendered, double Width, double Height, bool Book, bool TextFits)
+    {
+        /// <summary>Every line of the cell being read ends at the same right edge.</summary>
+        public bool RightAligned { get; init; }
+    }
 
     private static List<FlowBlock> Blocks(IReadOnlyList<Unit> units, Context context, bool shade)
     {
         var blocks = new List<FlowBlock>();
         List<FlowLine>? lines = null;
+        double? until = null;
         double left = 0, right = 0;
-        foreach (var unit in units)
+        for (var at = 0; at < units.Count; at++)
         {
+            var unit = units[at];
             switch (unit)
             {
                 case LineUnit line:
-                    if (lines is not null && Math.Abs(left - line.Left) < 1 && Math.Abs(right - line.Right) < 1 && Continues(lines, line.Line, right))
+                    // Text beside a picture ends before the column does: its own longest line is its edge.
+                    if (context.TextFits && lines is not null && right == line.Right && Edge(at) is var edge && edge < right - 12 &&
+                        lines[^1].Words.Count() >= 6 && (lines.Count > 1 || MarkerTextStart(lines[0]) is not null) | char.IsLower(line.Line.Words.First().Text[0]) &&
+                        !IsValue(line.Line) && Continues(lines, line.Line, edge, true))
+                    {
+                        lines.Add(line.Line);
+                        until = edge;
+                        continue;
+                    }
+                    if (lines is not null && Math.Abs(left - line.Left) < 1 && Math.Abs(right - line.Right) < 1 &&
+                        !(context.TextFits && (context.RightAligned || IsValue(lines[^1]) || IsValue(line.Line))) && Continues(lines, line.Line, right, context.TextFits))
                     {
                         lines.Add(line.Line);
                         continue;
@@ -447,6 +545,10 @@ internal static partial class FlowLayout
                 case BlockUnit block:
                     Flush();
                     blocks.Add(block.Block);
+                    break;
+                case ColumnsUnit { InTable: true } beside:
+                    Flush();
+                    blocks.Add(SideBySide(beside, context, shade));
                     break;
                 case ColumnsUnit columns:
                     Flush();
@@ -460,16 +562,68 @@ internal static partial class FlowLayout
 
         void Flush()
         {
-            if (lines is not null) blocks.Add(MakeParagraph(lines, left, right, context, shade));
-            lines = null;
+            if (lines is not null) blocks.Add(MakeParagraph(lines, left, until ?? right, context, shade));
+            (lines, until) = (null, null);
+        }
+
+        // Where the longest line around the one at this place ends.
+        double Edge(int at)
+        {
+            var own = (LineUnit)units[at];
+            double result = 0;
+            int first = at, last = at;
+            while (first > 0 && Beside(units[first - 1])) first--;
+            while (last + 1 < units.Count && Beside(units[last + 1])) last++;
+            for (var index = first; index <= last; index++) result = Math.Max(result, ((LineUnit)units[index]).Line.Right);
+            return last - first >= 2 ? result : double.MaxValue;
+
+            bool Beside(Unit other) => other is LineUnit line && line.Left == own.Left && line.Right == own.Right;
+        }
+    }
+
+    /// <summary>A number, an amount or a date without words: one value under the other, never one sentence.</summary>
+    private static bool IsValue(FlowLine line) => line.Text.Any(char.IsDigit) && !line.Text.Any(char.IsLetter);
+
+    /// <summary>The parts of the page that stand beside each other, as a table of one row without lines.</summary>
+    private static FlowTable SideBySide(ColumnsUnit unit, Context context, bool shade)
+    {
+        var contents = unit.Columns.Select(column => Blocks(column.Units, context with { RightAligned = false }, shade)).ToList();
+        var top = contents.SelectMany(content => content).Min(block => block.TopEdge);
+        var bottom = contents.SelectMany(content => content).Max(block => block.BottomEdge);
+        foreach (var content in contents) Space(content, top, fits: true);
+        return new FlowTable([.. unit.Columns.Select(column => column.Left), Math.Max(unit.Columns[^1].Right, unit.Columns[^1].Left + 1)], [top, bottom],
+            [.. contents.Select((content, index) => new FlowCell(0, index, 1, 1, content, false, false, false, false, null, FlowVerticalAlignment.Top, 0, 0))]) { Beside = true };
+    }
+
+    /// <summary>Makes the content of a cell as low as the cell, so that Word does not make the row taller: less space
+    /// between the lines first, then lower lines.</summary>
+    internal static void Squeeze(IReadOnlyList<FlowBlock> content, double room)
+    {
+        var excess = content.Sum(block => block.SpaceBefore + block.BottomEdge - block.TopEdge) + content[^1].SpaceAfter - room;
+        if (excess <= 0) return;
+        Take(content[^1].SpaceAfter, left => content[^1].SpaceAfter = left);
+        foreach (var block in content.Reverse())
+            Take(block.SpaceBefore, left => block.SpaceBefore = left);
+        var lines = content.OfType<FlowParagraph>().ToList();
+        var height = lines.Sum(line => line.BottomEdge - line.TopEdge);
+        if (excess > 0 && height > 0)
+            foreach (var line in lines) line.Squeezed *= Math.Max(0.75, 1 - excess / height);
+
+        void Take(double space, Action<double> set)
+        {
+            var taken = Math.Min(space, Math.Max(0, excess));
+            excess -= taken;
+            set(space - taken);
         }
     }
 
     /// <summary>Whether <paramref name="next"/> continues the paragraph of <paramref name="lines"/> (see the class summary).</summary>
-    private static bool Continues(IReadOnlyList<FlowLine> lines, FlowLine next, double right)
+    /// <param name="hanging">A list marker may stand far from its text.</param>
+    private static bool Continues(IReadOnlyList<FlowLine> lines, FlowLine next, double right, bool hanging = false)
     {
         var last = lines[^1];
-        if (last.Fragments.Count > 1 || next.Fragments.Count > 1) return false;
+        var marked = hanging && lines.Count == 1 && last.Fragments is [{ Count: 1 }, _] && MarkerTextStart(last) is not null;
+        if (last.Fragments.Count > (marked ? 2 : 1) || next.Fragments.Count > 1) return false;
         var size = last.FontSize;
         if (next.FontSize < size * 0.87 || next.FontSize > size * 1.15 || next.Bold != last.Bold) return false;
         var pitch = next.Middle - last.Middle;
@@ -501,8 +655,10 @@ internal static partial class FlowLayout
         var spacing = 1.0;
         if (lines.Count >= 2)
         {
-            var pitch = Median(lines.Skip(1).Select((line, index) => line.Middle - lines[index].Middle));
-            spacing = Math.Clamp(pitch / (FlowParagraph.LineBox * size), 0.8, 3);
+            if (context.TextFits)
+                spacing = Math.Clamp((lines[^1].Baseline - first.Baseline) / lines.Skip(1).Sum(line => line.Box.Above + line.Box.Below), 0.6, 3);
+            else
+                spacing = Math.Clamp(Median(lines.Skip(1).Select((line, index) => line.Middle - lines[index].Middle)) / (FlowParagraph.LineBox * size), 0.8, 3);
         }
         string? fill = null;
         if (shade)
@@ -515,11 +671,12 @@ internal static partial class FlowLayout
         }
         return new FlowParagraph(lines, left, right)
         {
-            Alignment = Alignment(lines, left, right),
+            Alignment = context.RightAligned && lines.Count == 1 && first.Fragments.Count == 1 ? FlowAlignment.Right : Alignment(lines, left, right),
             BodyLeft = body,
             FirstLeft = first.Left,
             Marker = markerStart is not null,
             LineSpacing = spacing,
+            Tight = context.TextFits,
             Fill = fill,
         };
     }
@@ -555,16 +712,24 @@ internal static partial class FlowLayout
     private static partial Regex ListMarker();
 
     /// <summary>The gaps above each block, from <paramref name="top"/> for the first one; columns and their blocks too.</summary>
-    private static void Space(IReadOnlyList<FlowBlock> blocks, double top)
+    /// <param name="fits">Where a block starts above the end of the one before it, its line gets lower; the gaps below
+    /// make up for what is left of the difference.</param>
+    internal static void Space(IReadOnlyList<FlowBlock> blocks, double top, bool fits = false)
     {
         var previous = top;
         foreach (var block in blocks)
         {
+            if (fits && block is FlowParagraph { Lines.Count: 1 } line)
+            {
+                line.Squeezed = 1;
+                if (line.TopEdge < previous)
+                    line.Squeezed = Math.Clamp((line.Lines[0].Baseline - previous) / line.Lines[0].Box.Above, 0.7, 1);
+            }
             block.SpaceBefore = Math.Max(0, block.TopEdge - previous);
-            previous = block.BottomEdge;
+            previous = fits ? Math.Max(previous, block.TopEdge) + block.BottomEdge - block.TopEdge : block.BottomEdge;
             if (block is FlowColumns columns)
                 foreach (var column in columns.Columns)
-                    Space(column.Blocks, columns.TopEdge);
+                    Space(column.Blocks, columns.TopEdge, fits);
         }
     }
 
@@ -673,24 +838,47 @@ internal static partial class FlowLayout
             var cellPictures = pictures.Where(picture => Inside(picture.X + picture.Width / 2, picture.Y + picture.Height / 2)).ToList();
             var padding = cellWords.Count > 0 ? Math.Clamp(cellWords.Min(word => word.X) - left, 1, 6) : 2;
             var items = TextItems(cellWords);
+            var ends = items.GroupBy(item => item.LineId).Select(line => (Left: line.Min(item => item.Left), Right: line.Max(item => item.Right))).ToList();
+            var cellContext = context with
+            {
+                RightAligned = context.TextFits && ends.Count >= 2 && ends.Max(line => line.Right) - ends.Min(line => line.Right) <= 1.5 &&
+                    ends.Max(line => line.Left) - ends.Min(line => line.Left) > 3,
+            };
             items.AddRange(cellPictures.Select(Item.Of));
-            var content = Blocks(Order(items, left + padding, right - padding, false, context.Book), context, shade: false);
+            // Numbers often stand right at the border: the room on the right is what the text leaves, not what is on the left.
+            var rightPadding = context.TextFits && cellWords.Count > 0 ? Math.Clamp(right - cellWords.Max(word => word.Right), 0, padding) : padding;
+            var content = Blocks(Order(items, left + padding, right - rightPadding, false, cellContext), cellContext, shade: false);
             var alignment = FlowVerticalAlignment.Top;
             if (content.Count > 0)
             {
-                Space(content, content[0].TopEdge);
+                Space(content, content[0].TopEdge, context.TextFits);
                 var inkTop = cellWords.Select(word => word.Y).Concat(cellPictures.Select(picture => picture.Y)).Min();
                 var inkBottom = cellWords.Select(word => word.Bottom).Concat(cellPictures.Select(picture => picture.Y + picture.Height)).Max();
                 double above = inkTop - top, below = bottom - inkBottom;
                 if (below < above - 4) alignment = FlowVerticalAlignment.Bottom;
                 else if (above > 3 && Math.Abs(above - below) <= Math.Max(3, 0.15 * (bottom - top))) alignment = FlowVerticalAlignment.Center;
+                if (context.TextFits)
+                {
+                    // Text that only happens to end near the bottom of a tall cell stays where it starts.
+                    if (alignment == FlowVerticalAlignment.Bottom && inkBottom - inkTop > 0.5 * (bottom - top)) alignment = FlowVerticalAlignment.Top;
+                    if (alignment == FlowVerticalAlignment.Center && inkBottom - inkTop > 0.6 * (bottom - top)) alignment = FlowVerticalAlignment.Top;
+                    if (alignment == FlowVerticalAlignment.Center)
+                    {
+                        // Word centres the line boxes, not the ink.
+                        var lower = content[0].TopEdge - top - (bottom - content[^1].BottomEdge);
+                        (content[0].SpaceBefore, content[^1].SpaceAfter) = (Math.Max(0, lower), Math.Max(0, -lower));
+                    }
+                    if (alignment == FlowVerticalAlignment.Top) Space(content, top, fits: true);
+                    else if (alignment == FlowVerticalAlignment.Bottom) content[^1].SpaceAfter = Math.Max(0, bottom - content[^1].BottomEdge);
+                    Squeeze(content, bottom - top - 0.5);
+                }
             }
             cells.Add(new FlowCell(row, column, rowSpan, span, content,
                 grid.HasEdge(true, top, left, right), grid.HasEdge(false, left, top, bottom),
                 grid.HasEdge(true, bottom, left, right), grid.HasEdge(false, right, top, bottom),
                 ExcelTableGrid.SampleFill(context.Rendered, (left + 1) / context.Width, (top + 1) / context.Height,
                     (right - 1) / context.Width, (bottom - 1) / context.Height),
-                alignment, padding));
+                alignment, padding, context.TextFits ? 0 : padding));
         }
         return new FlowTable(xs, ys, cells);
     }
@@ -703,7 +891,7 @@ internal static partial class FlowLayout
         var builder = new StringBuilder();
         for (var index = 0; index < words.Count; index++)
         {
-            if (index > 0 && words[index].X - words[index - 1].Right > 0.1 * words[index].FontSize) builder.Append(' ');
+            if (index > 0 && words[index - 1].IsApart(words[index])) builder.Append(' ');
             builder.Append(words[index].Text);
         }
         return builder.ToString();
