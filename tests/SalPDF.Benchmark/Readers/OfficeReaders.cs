@@ -206,9 +206,11 @@ public static class DocxReader
         if (box is { } b) state.Block(b);
     }
 
-    /// <summary>One row without any line only puts parts of the page beside each other.</summary>
+    /// <summary>One row without any line of its own only puts parts of the page beside each other (a table with lines
+    /// inside one of them is read as a table of its own).</summary>
     private static bool IsLayout(XElement table) => table.Elements(W + "tr").Count() == 1 &&
-        table.Descendants().Where(element => element.Name == W + "tblBorders" || element.Name == W + "tcBorders").ToList() is { Count: > 0 } borders &&
+        table.Elements(W + "tblPr").Elements(W + "tblBorders")
+            .Concat(table.Elements(W + "tr").Elements(W + "tc").Elements(W + "tcPr").Elements(W + "tcBorders")).ToList() is { Count: > 0 } borders &&
         borders.Elements().All(border => (string?)border.Attribute(W + "val") is "nil" or "none");
 
     private static void Table(XElement table, State state)
@@ -232,11 +234,20 @@ public static class DocxReader
                 var text = string.Join(' ', cell.Elements(W + "p").Select(p => state.Furniture.Runs(p, nested: true)).Select(Text).Where(t => t.Length > 0));
                 if (!continues)
                 {
-                    state.Paragraphs.Add(text);
+                    // In the order Word shows it: the cell's text before and after a table in it, whose cells are read one
+                    // by one, as those of any table.
+                    var before = new List<string>();
+                    foreach (var element in cell.Elements())
+                    {
+                        if (element.Name == W + "p" && Text(state.Furniture.Runs(element, nested: true)) is { Length: > 0 } line) before.Add(line);
+                        if (element.Name != W + "tbl") continue;
+                        if (before.Count > 0) state.Paragraphs.Add(string.Join(' ', before));
+                        before.Clear();
+                        foreach (var inner in element.Descendants(W + "tc"))
+                            state.Paragraphs.Add(string.Join(' ', inner.Elements(W + "p").Select(p => state.Furniture.Runs(p, nested: true)).Select(Text).Where(t => t.Length > 0)));
+                    }
+                    if (before.Count > 0 || !cell.Elements(W + "tbl").Any()) state.Paragraphs.Add(string.Join(' ', before));
                     state.Spans.AddRange(Spans(cell.Descendants(W + "r").ToList()));
-                    // The cells of a table in a cell are read one by one, as those of any table.
-                    foreach (var inner in cell.Elements(W + "tbl").Descendants(W + "tc"))
-                        state.Paragraphs.Add(string.Join(' ', inner.Elements(W + "p").Select(p => state.Furniture.Runs(p, nested: true)).Select(Text).Where(t => t.Length > 0)));
                 }
                 cells.Add((new BenchCell(text, 1, span), continues, column));
                 column += span;

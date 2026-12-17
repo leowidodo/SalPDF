@@ -80,6 +80,22 @@ public sealed class ReaderTests : IDisposable
     }
 
     [Fact]
+    public void DocxCellsAreReadInTheOrderWordShowsThem()
+    {
+        static string P(string text) => $"<w:p>{Run(text)}</w:p>";
+        static string Borders(string value) => $"<w:tblPr><w:tblBorders><w:top w:val=\"{value}\"/><w:insideV w:val=\"{value}\"/></w:tblBorders></w:tblPr>";
+        // A box with lines inside the right part of a row that only puts two parts side by side; text around it.
+        var box = $"<w:tbl>{Borders("single")}<w:tr><w:tc>{P("in")}</w:tc><w:tc>{P("box")}</w:tc></w:tr></w:tbl>";
+        var layout = $"<w:tbl>{Borders("nil")}<w:tr><w:tc>{P("Left one")}{P("Left two")}</w:tc><w:tc>{P("Above")}{box}{P("Below")}</w:tc></w:tr></w:tbl>";
+        // A real table (two rows) with a table in a cell: the text after the inner table comes after it.
+        var grid = $"<w:tbl>{Borders("single")}<w:tr><w:tc>{P("Head")}{box}{P("Tail")}</w:tc></w:tr><w:tr><w:tc>{P("Next")}</w:tc></w:tr></w:tbl>";
+        var path = Zip("c.docx", ("word/document.xml", $"<w:document xmlns:w=\"{WNs}\"><w:body>{layout}{grid}</w:body></w:document>"));
+
+        var doc = DocxReader.Read(path);
+        Assert.Equal(["Left one", "Left two", "Above", "in", "box", "Below", "Head", "in", "box", "Tail", "Next"], doc.Paragraphs);
+    }
+
+    [Fact]
     public void DocxTablesKeepSpans()
     {
         static string Cell(string text, string props = "") => $"<w:tc><w:tcPr>{props}</w:tcPr><w:p>{Run(text)}</w:p></w:tc>";
