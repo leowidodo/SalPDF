@@ -59,7 +59,7 @@ public static class PdfComposer
 
     /// <summary>
     /// Writes <paramref name="pages"/> to <paramref name="destination"/> as a copy to read (conversion, text extraction):
-    /// edits applied, but of the annotations only the objects SalPDF put on the pages, as conversion always read them.
+    /// edits applied, and stamps, signatures, text boxes, drawings and filled form fields part of the pages' content.
     /// </summary>
     public static Task WriteForReadingAsync(IPdfEngine engine, IReadOnlyList<PageReference> pages, string destination,
         IProgress<double>? progress = null, CancellationToken cancellationToken = default)
@@ -73,7 +73,7 @@ public static class PdfComposer
             using var sources = new SourceCache(engine);
             Write(engine, sources, snapshot, destination, null,
                 progress is null ? null : done => progress.Report((double)done / snapshot.Length), cancellationToken,
-                annotations: PdfAnnotationCopy.Objects);
+                annotations: PdfAnnotationCopy.Visible);
         }, cancellationToken);
     }
 
@@ -212,6 +212,8 @@ public static class PdfComposer
                     pageWritten?.Invoke(i + 1);
                 }
                 cancellationToken.ThrowIfCancellationRequested();
+                if (annotations == PdfAnnotationCopy.Visible)
+                    output.FlattenAnnotations();
                 if (compression is not null)
                 {
                     output.Compress(compression);

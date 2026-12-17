@@ -48,6 +48,9 @@ public interface IPdfDocument : IDisposable
     void InsertPageFrom(IPdfDocument source, int sourcePageIndex, int destinationIndex, PdfAnnotationCopy annotations) =>
         InsertPageFrom(source, sourcePageIndex, destinationIndex);
 
+    /// <summary>Makes the visible annotations of every page part of its content, as text, pictures and drawings.</summary>
+    void FlattenAnnotations() => throw new NotSupportedException();
+
     // --- content ------------------------------------------------------------------------
     /// <summary>Adds text using a built-in Helvetica font (characters outside Windows-1252 become '?').
     /// (<paramref name="x"/>, <paramref name="y"/>) is the start of the baseline in points from the top-left corner of
