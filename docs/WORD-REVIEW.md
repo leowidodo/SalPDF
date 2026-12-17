@@ -28,6 +28,17 @@ dotnet tests/SalPDF.Benchmark/bin/Release/net10.0/SalPDF.Benchmark.dll word-revi
 | `ringkasan.md`, `nilai.json` | Ringkasan teks dan nilai untuk ronde berikutnya |
 | `catatan.md` | Tempat pemilik menulis catatan |
 
+## Riwayat ronde
+
+Nilai rata-rata contoh yang ada (3 dokumen privat + 7 contoh sintetis). Rincian per dokumen ada di `ringkasan.md` tiap ronde.
+
+| Ronde | Mengalir | Persis | Yang diperbaiki |
+|---|---|---|---|
+| 1 | 79,7% | 91,7% | – (engine seperti 0.29.2) |
+| 2 | 93,0% | 94,4% | Teks terpotong dan halaman membengkak, letak garis dasar, warna dan garis tabel, simbol, header/footer, paragraf antarhalaman, tabel tanpa garis, daftar, catatan kaki, link, tanda tangan dan stempel |
+
+Yang belum: scan miring (perlu diluruskan sebelum OCR) dan slide di mode mengalir (cocoknya mode persis).
+
 ## Yang diukur
 
 | Nilai | Arti |

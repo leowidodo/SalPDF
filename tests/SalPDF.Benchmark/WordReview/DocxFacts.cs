@@ -3,6 +3,7 @@
 
 using System.IO.Compression;
 using System.Xml.Linq;
+using SalPDF.Benchmark.Readers;
 
 namespace SalPDF.Benchmark.WordReview;
 
@@ -50,10 +51,13 @@ internal sealed record DocxFacts
         var paragraphs = all.Where(element => element.Name == W + "p").ToList();
         var free = paragraphs.Where(p => !p.Ancestors().Any(a => a.Name == W + "txbxContent" || a.Name == W + "tbl") && !Framed(p)).ToList();
         var flowing = free.Select(Plain).Where(text => text.Trim().Length > 0).ToList();
+        // What Word writes around the text counts where it shows: header, footer, list markers and footnotes.
+        var around = zip.Entries.Any(entry => entry.FullName.StartsWith("word/header", StringComparison.Ordinal) || entry.FullName.StartsWith("word/footer", StringComparison.Ordinal) ||
+            entry.FullName is "word/footnotes.xml" or "word/numbering.xml");
         return new DocxFacts
         {
             Paragraphs = flowing,
-            Text = string.Join('\n', paragraphs.Select(Plain)),
+            Text = string.Join('\n', around ? DocxReader.Read(path).Paragraphs : paragraphs.Select(Plain)),
             Letters = texts.Sum(Count),
             BoxedLetters = texts.Where(t => t.Ancestors(W + "txbxContent").Any() || Framed(t.Ancestors(W + "p").First())).Sum(Count),
             TextBoxes = all.Count(element => element.Name == W + "txbxContent") + paragraphs.Count(Framed),

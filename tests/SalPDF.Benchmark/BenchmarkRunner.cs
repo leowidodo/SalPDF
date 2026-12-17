@@ -96,7 +96,7 @@ public sealed class BenchmarkRunner(IReadOnlyList<IBenchConverter> converters, M
 public static class Toolchain
 {
     /// <summary>Bump when a metric or the scoring changes; the PR then records the new toolchain.</summary>
-    public const string ScoringVersion = "2";
+    public const string ScoringVersion = "3";
 
     public static SortedDictionary<string, string> Describe(IPdfEngine engine, string repositoryRoot)
     {

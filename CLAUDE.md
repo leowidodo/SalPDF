@@ -153,7 +153,7 @@ dotnet run --project tests/SalPDF.Benchmark -c Release -- word-review --input te
   di `SalPDF.Core.Editing` (undo/redo, diterapkan saat simpan), OCR Tesseract di dalam MuPDF (`tesseract=yes`), tessdata_fast
   4.1.0 ind+eng diunduh `packaging/fetch-tessdata.sh` (SHA-256 dikunci, juga di `OcrData`), gambar → PDF, Office → PDF
   (`IOfficeToPdfConverter`: Office COM/LibreOffice). Tes OCR butuh `SALPDF_TESSDATA`. Aturan konversi per kategori di
-  `src/SalPDF.Conversion/Rules/rules.json` (v6, semua aktif: garis tabel utuh & tegas, teks formulir bersih, logo/gambar
+  `src/SalPDF.Conversion/Rules/rules.json` (v7, semua aktif: garis tabel utuh & tegas, teks formulir bersih, logo/gambar
   jadi objek terpisah dan dipisah per bagian; v6 `WordScanText`: scan OCR ke Word tanpa baris terpecah, bullet/ikon/tanda tangan tetap); metrik benchmark `rules` (garis tetap terlihat di Word) dan `objects`
   (gambar = objek terpisah), di luar komposit. Corpus privat lokal: `lab/lab-01` (dokumen nyata pengguna, berizin). Kompres PDF (preset + patch MuPDF
   `native/patches/0001`). Wizard instalasi Windows `src/SalPDF.Setup` (Avalonia, keputusan pemilik: wizard sendiri) membungkus
@@ -204,5 +204,7 @@ dotnet run --project tests/SalPDF.Benchmark -c Release -- word-review --input te
   `EpubWriter`. Rumus rumit dan scan tanpa OCR menjadi gambar. Benchmark format `epub`, kategori `book`. Belum: cek W3C EPUBCheck
   (butuh izin unduh/CI), fixed layout, rumus sebagai teks, deteksi layout dengan model AI (opsional, nanti).
 - **Engine PDF → Word** di branch `feat/word-engine`: alat `word-review` (`tests/SalPDF.Benchmark/WordReview`) membandingkan hasil Word seperti yang
-  digambar Word sungguhan dengan PDF-nya. Rencana: perbaiki engine per ronde sampai akurat, satukan dua mode Word menjadi pilihan otomatis, baru
+  digambar Word sungguhan dengan PDF-nya. Ronde 2 (rules v7): mode persis menaruh teks tepat di garis dasarnya; mode mengalir memakai fitur asli Word
+  (`FlowDocument`/`FlowParts`: header/footer dengan nomor hidup, paragraf antarhalaman, tabel tanpa garis, daftar, catatan kaki, link,
+  tanda hubung lunak). Anotasi yang terlihat (stempel, tanda tangan, isian) ikut semua konversi (`IPdfDocument.FlattenAnnotations`). Rencana: perbaiki engine per ronde sampai akurat, satukan dua mode Word menjadi pilihan otomatis, baru
   dipasang di SalPDF setelah pemilik setuju.
