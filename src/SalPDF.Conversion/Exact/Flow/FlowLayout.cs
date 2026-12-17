@@ -332,7 +332,9 @@ internal static partial class FlowLayout
         if (xGaps.Count > 0)
         {
             var parts = Split(items, xGaps, item => item.Left);
-            if (yGaps.Count == 0 || AreColumns(parts, size, context.Book))
+            // Bullets and numbers belong to the text beside them: a column of markers only goes with the next one.
+            if (context.TextFits) parts = WithMarkers(parts);
+            if (parts.Count >= 2 && (yGaps.Count == 0 || AreColumns(parts, size, context.Book)))
             {
                 var columns = parts.Select(part => (Left: part.Min(item => item.Left), Right: part.Max(item => item.Right), Items: part)).ToList();
                 var height = items.Max(item => item.Bottom) - items.Min(item => item.Top);
@@ -417,6 +419,25 @@ internal static partial class FlowLayout
             .GroupBy(item => item.LineId).Select(line => Median(line.SelectMany(item => item.Words).Select(word => word.Middle)))];
 
     }
+
+    /// <summary>Puts a part that holds nothing but list markers together with the part after it.</summary>
+    private static List<List<Item>> WithMarkers(List<List<Item>> parts)
+    {
+        var result = new List<List<Item>>();
+        for (var index = 0; index < parts.Count; index++)
+        {
+            if (index + 1 < parts.Count && parts[index].Count > 0 &&
+                parts[index].All(item => item.Kind == ItemKind.Text && item.Words.All(word => IsBullet(word.Text) || IsMarker(word.Text, true))))
+                parts[index + 1] = [.. parts[index], .. parts[index + 1]];
+            else result.Add(parts[index]);
+        }
+        return result;
+    }
+
+    /// <summary>A bullet of any shape, also from a symbol font (private use area).</summary>
+    private static bool IsBullet(string text) =>
+        text.Length == 1 && (text[0] is '❑' or '❒' or '➢' or '➤' or '►' or '▶' or '◆' or '◇' or '✓' or '✔' or '❖' or '♦' or '\u2219' ||
+                             text[0] is >= '\uF000' and <= '\uF0FF');
 
     private static bool IsProse(List<Item> part)
     {
