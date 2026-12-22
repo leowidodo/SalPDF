@@ -24,7 +24,8 @@ Build uji tetap **draft** dan tidak bisa diunduh umum (keputusan pemilik 2026-12
    Hanya 10 build `-ci.` terbaru yang disimpan; yang lebih lama dihapus otomatis. Engine native di-cache per RID dan hanya dibangun ulang jika tag MuPDF,
    lapisan C, atau script build berubah. Test UI dijalankan dengan engine asli sebelum dipaketkan.
 2. **Rilis resmi:** naikkan `<Version>` di `Directory.Build.props`, merge ke `main`, lalu buat tag `v<versi>`
-   (misalnya `v0.29.0`). Workflow menandatangani installer Windows (jika SignPath aktif) dan langsung menerbitkan rilisnya.
+   (misalnya `v0.29.0`). Push dulu branch yang berisi commit itu, baru tag-nya: GitHub menolak membuat rilis (403) jika file workflow di commit
+   bertag belum ada di branch mana pun. Workflow menandatangani installer Windows (jika SignPath aktif) dan langsung menerbitkan rilisnya.
    Tag dengan tanda `-` (misalnya `v0.30.0-beta.1`) menjadi pre-release. Rilis yang perlu ditarik bisa dihapus atau dijadikan
    draft lagi di halaman Releases.
 3. Aplikasi memeriksa versi baru sekali saat dibuka (keputusan pemilik 2026-12-22; bisa dimatikan) dan saat pengguna menekan "Periksa pembaruan".
