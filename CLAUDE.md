@@ -159,7 +159,7 @@ dotnet run --project tests/SalPDF.Benchmark -c Release -- word-review --input te
   (gambar = objek terpisah), di luar komposit. Corpus privat lokal: `lab/lab-01` (dokumen nyata pengguna, berizin). Kompres PDF (preset + patch MuPDF
   `native/patches/0001`). Wizard instalasi Windows `src/SalPDF.Setup` (Avalonia, keputusan pemilik: wizard sendiri) membungkus
   Setup.exe Velopack: hapus 0.28/versi lama, pilih folder, slide fitur, opsi aplikasi PDF bawaan (asosiasi .pdf didaftarkan hook
-  Velopack di `SalPDF.Desktop`); `pack.sh` membuat `SalPDF-<rid>-Installer.exe`. Belum: uji Office/LibreOffice sungguhan,
+  Velopack di `SalPDF.Desktop`); `pack.sh` membuat `SalPDF-<rid>-<versi>-Installer.exe`. Belum: uji Office/LibreOffice sungguhan,
   kategori scan di benchmark, uji instalasi nyata wizard.
 - **Fase 7 (alat) di branch `feat/phase7-tools`**: petunjuk shortcut di semua ikon, geser halaman di mode presentasi,
   **Perbaiki scan** (`SalPDF.Core.Imaging`: deskew, latar, bintik, pertajam, kontras, B/W/abu/warna → PDF baru siap OCR),

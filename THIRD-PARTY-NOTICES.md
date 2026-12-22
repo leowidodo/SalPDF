@@ -7,7 +7,7 @@ It uses the third-party components below. Each stays the property of its copyrig
 ## Distributed with the application
 
 These files are shipped with every installer (`LICENSE`, `THIRD-PARTY-NOTICES.md` next to the executable).
-The Windows setup wizard (`SalPDF-<rid>-Installer.exe`, `src/SalPDF.Setup`) is one file made of the components listed
+The Windows setup wizard (`SalPDF-<rid>-<version>-Installer.exe`, `src/SalPDF.Setup`) is one file made of the components listed
 below (Avalonia, SkiaSharp, HarfBuzzSharp, ANGLE, Inter, CommunityToolkit.Mvvm, .NET) plus the Velopack Setup.exe it installs.
 
 ### Native PDF engine `salpdf_mupdf` (one library per RID, built from source in CI)

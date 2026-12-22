@@ -5,9 +5,12 @@ Resep per RID ada di `packaging/pack.sh`.
 
 | RID | Hasil | Auto-update |
 |---|---|---|
-| win-x64, win-arm64 | `SalPDF-<rid>-Setup.exe` (per pengguna, tanpa admin) + portable zip | Ya |
-| linux-x64, linux-arm64 | `SalPDF-<rid>.AppImage` | Ya |
-| osx-x64, osx-arm64 | `SalPDF-<rid>.dmg` (seret ke Applications) + `.pkg` + portable zip | Ya |
+| win-x64, win-arm64 | `SalPDF-<rid>-<versi>-Installer.exe` (wizard) dan `SalPDF-<rid>-<versi>-Setup.exe` (per pengguna, tanpa admin) + portable zip | Ya |
+| linux-x64, linux-arm64 | `SalPDF-<rid>-<versi>.AppImage` | Ya |
+| osx-x64, osx-arm64 | `SalPDF-<rid>-<versi>.dmg` (seret ke Applications) + `.pkg` + portable zip | Ya |
+
+Nama unduhan memuat versi sejak 0.29.3 (keputusan pemilik 2026-12-22). `pack.sh` menggantinya setelah `vpk pack`, juga di `assets.<rid>.json` yang
+dibaca `vpk upload`. Website (ProfileWebLeo) mencari file menurut nama, jadi harus mengenali nama berversi ini.
 
 Setiap RID adalah satu *channel* Velopack, sehingga aplikasi yang terpasang hanya menerima pembaruan untuk OS dan
 arsitekturnya sendiri.

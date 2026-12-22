@@ -3,8 +3,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # Publishes SalPDF.Desktop self-contained for one RID and packs it with Velopack (vpk, pinned in dotnet-tools.json):
-#   Windows: SalPDF-<rid>-Setup.exe (+ portable zip)   Linux: SalPDF.AppImage   macOS: .pkg + portable zip, plus a .dmg
-# Windows also gets SalPDF-<rid>-Installer.exe: the setup wizard (src/SalPDF.Setup) with that Setup.exe inside. It removes
+#   Windows: SalPDF-<rid>-<version>-Setup.exe (+ portable zip)   Linux: .AppImage   macOS: .pkg + portable zip, plus a .dmg
+# Windows also gets SalPDF-<rid>-<version>-Installer.exe: the setup wizard (src/SalPDF.Setup) with that Setup.exe inside. It removes
 # 0.28 and older copies, lets the user pick the folder and offers to make SalPDF the default PDF app.
 # Each RID is its own Velopack channel, so an installed app only receives updates for its own OS/architecture.
 #
@@ -85,4 +85,12 @@ if [[ "$RID" == osx-* ]]; then
   hdiutil create -volname "SalPDF" -srcfolder "$stage" -ov -format UDZO "$OUT/SalPDF-$RID.dmg"
   rm -rf "$stage"
 fi
+# The version in the name of every download (SalPDF-win-x64-0.29.3-Installer.exe). vpk has no option for it; what it uploads
+# is listed in assets.<rid>.json, so the names change there too. Update packages (.nupkg) have the version already.
+for file in "$OUT/$PACK_ID-$RID"[-.]*; do
+  [ -f "$file" ] || continue
+  old="$(basename "$file")"; new="$PACK_ID-$RID-$VERSION${old#"$PACK_ID-$RID"}"
+  mv "$file" "$OUT/$new"
+  sed "s|\"$old\"|\"$new\"|g" "$OUT/assets.$RID.json" > "$OUT/assets.tmp" && mv "$OUT/assets.tmp" "$OUT/assets.$RID.json"
+done
 ls -la "$OUT"

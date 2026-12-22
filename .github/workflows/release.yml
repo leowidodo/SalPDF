@@ -142,7 +142,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $wizard = (Resolve-Path "artifacts/releases/${{ matrix.rid }}/SalPDF-${{ matrix.rid }}-Installer.exe").Path
+          $wizard = (Resolve-Path "artifacts/releases/${{ matrix.rid }}/SalPDF-${{ matrix.rid }}-${{ needs.version.outputs.version }}-Installer.exe").Path
           $work = Join-Path $env:RUNNER_TEMP 'salpdf-setup'
           $folder = Join-Path $env:ProgramFiles 'SalPDF'
           $exe = Join-Path $folder 'current\SalPDF.exe'
@@ -199,7 +199,7 @@ jobs:
         if: startsWith(matrix.rid, 'win-')
         shell: pwsh
         run: |
-          $p = Start-Process -FilePath (Resolve-Path "artifacts/releases/${{ matrix.rid }}/SalPDF-${{ matrix.rid }}-Installer.exe").Path -PassThru
+          $p = Start-Process -FilePath (Resolve-Path "artifacts/releases/${{ matrix.rid }}/SalPDF-${{ matrix.rid }}-${{ needs.version.outputs.version }}-Installer.exe").Path -PassThru
           for ($i = 0; $i -lt 60 -and -not $p.HasExited -and $p.MainWindowHandle -eq 0; $i++) { Start-Sleep 1; $p.Refresh() }
           Start-Sleep 3; $p.Refresh()
           if ($p.HasExited -or $p.MainWindowHandle -eq 0 -or -not $p.Responding) { throw "the wizard showed no window (exited: $($p.HasExited))" }
