@@ -644,6 +644,16 @@
       </StackPanel>
     </DataTemplate>
 
+    <DataTemplate DataType="vm:RotatePagesDialogViewModel">
+      <StackPanel Classes="form" Width="440">
+        <StackPanel>
+          <TextBlock Classes="field" Text="{x:Static res:Strings.RotateDirection}" />
+          <ComboBox x:Name="RotateDirection" ItemsSource="{Binding Directions}" SelectedItem="{Binding Direction}" HorizontalAlignment="Stretch" />
+        </StackPanel>
+        <ContentControl Content="{Binding Pages}" />
+      </StackPanel>
+    </DataTemplate>
+
     <DataTemplate DataType="vm:PrintDialogViewModel">
       <StackPanel Classes="form" Width="460">
         <StackPanel>

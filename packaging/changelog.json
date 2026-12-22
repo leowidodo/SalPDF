@@ -18,6 +18,10 @@
               "id": "Buka dokumen di jendela sendiri: klik dua kali tab-nya, atau klik kanan lalu pilih Buka di jendela baru (Ctrl+M). Perubahan yang belum disimpan, undo, dan halaman yang sedang dibaca ikut pindah."
             },
             {
+              "en": "Rotate pages (Pages tab, Ctrl+K): turn all pages, the current one or the ones you type (e.g. 1-3, 5) to the right, to the left or upside down, in one step that one undo takes back.",
+              "id": "Putar halaman (tab Halaman, Ctrl+K): putar semua halaman, halaman aktif, atau halaman yang Anda ketik (misalnya 1-3, 5) ke kanan, ke kiri, atau terbalik, dalam satu langkah yang bisa dibatalkan sekali undo."
+            },
+            {
               "en": "Printer properties in the print window (Alt+P, Windows): paper, tray, both sides, colour and quality from the printer's own settings. They count for that document only; the defaults in Windows stay as they are.",
               "id": "Properties printer di jendela cetak (Alt+P, Windows): kertas, baki, cetak dua sisi, warna, dan kualitas dari pengaturan milik printer. Hanya berlaku untuk dokumen itu; pengaturan bawaan di Windows tidak berubah."
             },
@@ -62,6 +66,14 @@
         {
           "type": "fixed",
           "items": [
+            {
+              "en": "Rotate turns the page you are on, every time: in documents of several pages it could turn another page, or seem to do nothing after a few clicks. A click on a page makes it the current one, pages picked in the thumbnails stay picked, and the view stays on the page that was turned.",
+              "id": "Putar selalu memutar halaman yang sedang dibuka: pada dokumen dengan beberapa halaman, yang berputar bisa halaman lain, atau seolah tidak bekerja setelah beberapa klik. Klik pada halaman menjadikannya halaman aktif, halaman yang dipilih di thumbnail tetap terpilih, dan tampilan tetap di halaman yang diputar."
+            },
+            {
+              "en": "The page number is right in documents with pages of different sizes, also after undoing a rotation.",
+              "id": "Nomor halaman tepat pada dokumen dengan ukuran halaman berbeda-beda, juga setelah rotasi dibatalkan."
+            },
             {
               "en": "Switching between tabs comes back to the page you were reading in each document.",
               "id": "Berpindah tab kembali ke halaman yang sedang dibaca di setiap dokumen."

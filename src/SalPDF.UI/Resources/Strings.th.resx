@@ -88,9 +88,17 @@
   <data name="InsertPdfTip" xml:space="preserve"><value>แทรกหน้าจาก PDF อื่น</value></data>
   <data name="SearchNoHits" xml:space="preserve"><value>ไม่พบข้อความ</value></data>
   <data name="RotateLeft" xml:space="preserve"><value>หมุนซ้าย</value></data>
-  <data name="RotateLeftTip" xml:space="preserve"><value>หมุนหน้าที่เลือกทวนเข็มนาฬิกา 90°</value></data>
+  <data name="RotateLeftTip" xml:space="preserve"><value>หมุนหน้าปัจจุบัน (หรือหน้าที่เลือกในภาพย่อ) ทวนเข็มนาฬิกา 90°</value></data>
   <data name="RotateRight" xml:space="preserve"><value>หมุนขวา</value></data>
-  <data name="RotateRightTip" xml:space="preserve"><value>หมุนหน้าที่เลือกตามเข็มนาฬิกา 90°</value></data>
+  <data name="RotateRightTip" xml:space="preserve"><value>หมุนหน้าปัจจุบัน (หรือหน้าที่เลือกในภาพย่อ) ตามเข็มนาฬิกา 90°</value></data>
+  <data name="RotatePages" xml:space="preserve"><value>หมุนหน้า…</value></data>
+  <data name="RotatePagesTip" xml:space="preserve"><value>หมุนทุกหน้าหรือเฉพาะหน้าที่เลือก</value></data>
+  <data name="RotatePagesTitle" xml:space="preserve"><value>หมุนหน้า</value></data>
+  <data name="RotatePagesAccept" xml:space="preserve"><value>หมุน</value></data>
+  <data name="RotateDirection" xml:space="preserve"><value>ทิศทาง</value></data>
+  <data name="RotateHalf" xml:space="preserve"><value>กลับหัว (180°)</value></data>
+  <data name="StatusRotatedPage" xml:space="preserve"><value>หมุนหน้า {0} แล้ว</value></data>
+  <data name="StatusRotatedPages" xml:space="preserve"><value>หมุนแล้ว {0} หน้า</value></data>
   <data name="DeletePage" xml:space="preserve"><value>ลบหน้า</value></data>
   <data name="MoveUp" xml:space="preserve"><value>เลื่อนขึ้น</value></data>
   <data name="MoveDown" xml:space="preserve"><value>เลื่อนลง</value></data>

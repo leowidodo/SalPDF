@@ -88,9 +88,17 @@
   <data name="InsertPdfTip" xml:space="preserve"><value>从另一个 PDF 插入页面</value></data>
   <data name="SearchNoHits" xml:space="preserve"><value>未找到文本。</value></data>
   <data name="RotateLeft" xml:space="preserve"><value>向左旋转</value></data>
-  <data name="RotateLeftTip" xml:space="preserve"><value>将所选页面逆时针旋转 90°</value></data>
+  <data name="RotateLeftTip" xml:space="preserve"><value>将当前页面(或缩略图中选中的页面)逆时针旋转 90°</value></data>
   <data name="RotateRight" xml:space="preserve"><value>向右旋转</value></data>
-  <data name="RotateRightTip" xml:space="preserve"><value>将所选页面顺时针旋转 90°</value></data>
+  <data name="RotateRightTip" xml:space="preserve"><value>将当前页面(或缩略图中选中的页面)顺时针旋转 90°</value></data>
+  <data name="RotatePages" xml:space="preserve"><value>旋转页面…</value></data>
+  <data name="RotatePagesTip" xml:space="preserve"><value>旋转所有页面或指定页面</value></data>
+  <data name="RotatePagesTitle" xml:space="preserve"><value>旋转页面</value></data>
+  <data name="RotatePagesAccept" xml:space="preserve"><value>旋转</value></data>
+  <data name="RotateDirection" xml:space="preserve"><value>方向</value></data>
+  <data name="RotateHalf" xml:space="preserve"><value>上下颠倒 (180°)</value></data>
+  <data name="StatusRotatedPage" xml:space="preserve"><value>已旋转第 {0} 页。</value></data>
+  <data name="StatusRotatedPages" xml:space="preserve"><value>已旋转 {0} 页。</value></data>
   <data name="DeletePage" xml:space="preserve"><value>删除页面</value></data>
   <data name="MoveUp" xml:space="preserve"><value>上移</value></data>
   <data name="MoveDown" xml:space="preserve"><value>下移</value></data>

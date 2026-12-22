@@ -90,11 +90,17 @@ public sealed class EditSession
         await LoadAsync(new PdfSource(path, OpenPassword, layout), OpenPassword, Restriction, cancellationToken).ConfigureAwait(true);
     }
 
-    public void Rotate(int index, bool clockwise)
+    public void Rotate(int index, bool clockwise) => Rotate([index], clockwise ? 90 : -90);
+
+    /// <summary>Turns pages by <paramref name="degrees"/> (clockwise, a multiple of 90) as one change: one undo takes it back.</summary>
+    public void Rotate(IReadOnlyCollection<int> indices, int degrees)
     {
-        EnsureIndex(index);
+        ArgumentNullException.ThrowIfNull(indices);
+        if (degrees % 90 != 0) throw new ArgumentOutOfRangeException(nameof(degrees), degrees, "Pages turn by quarter turns.");
+        foreach (var index in indices) EnsureIndex(index);
+        if (indices.Count == 0 || degrees % 360 == 0) return;
         Record();
-        _pages[index] = clockwise ? _pages[index].RotateClockwise() : _pages[index].RotateCounterClockwise();
+        foreach (var index in indices.Distinct()) _pages[index] = _pages[index].Rotate(degrees);
         MarkModified();
     }
 

@@ -88,9 +88,17 @@
   <data name="InsertPdfTip" xml:space="preserve"><value>Insert pages from another PDF</value></data>
   <data name="SearchNoHits" xml:space="preserve"><value>Text not found.</value></data>
   <data name="RotateLeft" xml:space="preserve"><value>Rotate left</value></data>
-  <data name="RotateLeftTip" xml:space="preserve"><value>Rotate the selected pages 90° counter-clockwise</value></data>
+  <data name="RotateLeftTip" xml:space="preserve"><value>Rotate the current page (or the pages picked in the thumbnails) 90° counter-clockwise</value></data>
   <data name="RotateRight" xml:space="preserve"><value>Rotate right</value></data>
-  <data name="RotateRightTip" xml:space="preserve"><value>Rotate the selected pages 90° clockwise</value></data>
+  <data name="RotateRightTip" xml:space="preserve"><value>Rotate the current page (or the pages picked in the thumbnails) 90° clockwise</value></data>
+  <data name="RotatePages" xml:space="preserve"><value>Rotate pages…</value></data>
+  <data name="RotatePagesTip" xml:space="preserve"><value>Rotate all pages or the ones you choose</value></data>
+  <data name="RotatePagesTitle" xml:space="preserve"><value>Rotate pages</value></data>
+  <data name="RotatePagesAccept" xml:space="preserve"><value>Rotate</value></data>
+  <data name="RotateDirection" xml:space="preserve"><value>Direction</value></data>
+  <data name="RotateHalf" xml:space="preserve"><value>Upside down (180°)</value></data>
+  <data name="StatusRotatedPage" xml:space="preserve"><value>Page {0} rotated.</value></data>
+  <data name="StatusRotatedPages" xml:space="preserve"><value>{0} pages rotated.</value></data>
   <data name="DeletePage" xml:space="preserve"><value>Delete page</value></data>
   <data name="MoveUp" xml:space="preserve"><value>Move up</value></data>
   <data name="MoveDown" xml:space="preserve"><value>Move down</value></data>

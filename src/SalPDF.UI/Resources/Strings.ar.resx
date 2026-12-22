@@ -88,9 +88,17 @@
   <data name="InsertPdfTip" xml:space="preserve"><value>إدراج صفحات من ملف PDF آخر</value></data>
   <data name="SearchNoHits" xml:space="preserve"><value>لم يُعثر على النص.</value></data>
   <data name="RotateLeft" xml:space="preserve"><value>تدوير لليسار</value></data>
-  <data name="RotateLeftTip" xml:space="preserve"><value>تدوير الصفحات المحددة 90° عكس اتجاه عقارب الساعة</value></data>
+  <data name="RotateLeftTip" xml:space="preserve"><value>تدوير الصفحة الحالية (أو الصفحات المحددة في المصغّرات) 90° عكس اتجاه عقارب الساعة</value></data>
   <data name="RotateRight" xml:space="preserve"><value>تدوير لليمين</value></data>
-  <data name="RotateRightTip" xml:space="preserve"><value>تدوير الصفحات المحددة 90° باتجاه عقارب الساعة</value></data>
+  <data name="RotateRightTip" xml:space="preserve"><value>تدوير الصفحة الحالية (أو الصفحات المحددة في المصغّرات) 90° باتجاه عقارب الساعة</value></data>
+  <data name="RotatePages" xml:space="preserve"><value>تدوير الصفحات…</value></data>
+  <data name="RotatePagesTip" xml:space="preserve"><value>تدوير كل الصفحات أو الصفحات التي تختارها</value></data>
+  <data name="RotatePagesTitle" xml:space="preserve"><value>تدوير الصفحات</value></data>
+  <data name="RotatePagesAccept" xml:space="preserve"><value>تدوير</value></data>
+  <data name="RotateDirection" xml:space="preserve"><value>الاتجاه</value></data>
+  <data name="RotateHalf" xml:space="preserve"><value>رأسًا على عقب (180°)</value></data>
+  <data name="StatusRotatedPage" xml:space="preserve"><value>تم تدوير الصفحة {0}.</value></data>
+  <data name="StatusRotatedPages" xml:space="preserve"><value>عدد الصفحات التي تم تدويرها: {0}.</value></data>
   <data name="DeletePage" xml:space="preserve"><value>حذف الصفحة</value></data>
   <data name="MoveUp" xml:space="preserve"><value>نقل لأعلى</value></data>
   <data name="MoveDown" xml:space="preserve"><value>نقل لأسفل</value></data>

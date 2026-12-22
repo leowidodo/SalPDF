@@ -74,9 +74,12 @@ public sealed record PageReference(PdfSource Source, int SourcePageIndex, int Ro
 
     public bool HasEdits => TextEdits.Count > 0 || AreaEdits.Count > 0 || Objects is not null;
 
-    public PageReference RotateClockwise() => this with { Rotation = Normalize(Rotation + 90) };
+    public PageReference RotateClockwise() => Rotate(90);
 
-    public PageReference RotateCounterClockwise() => this with { Rotation = Normalize(Rotation - 90) };
+    public PageReference RotateCounterClockwise() => Rotate(-90);
+
+    /// <summary>Turned by <paramref name="degrees"/> clockwise.</summary>
+    public PageReference Rotate(int degrees) => this with { Rotation = Normalize(Rotation + degrees) };
 
     public PageReference Duplicate() => this with { Id = Guid.NewGuid() };
 

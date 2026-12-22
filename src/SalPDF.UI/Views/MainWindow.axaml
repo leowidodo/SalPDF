@@ -192,6 +192,7 @@
     <KeyBinding Gesture="Ctrl+Shift+C" Command="{Binding SelectedDocument.RemoveBackgroundCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+OemMinus" Command="{Binding SelectedDocument.RotateLeftCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+OemPlus" Command="{Binding SelectedDocument.RotateRightCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+K" Command="{Binding SelectedDocument.RotatePagesCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+D" Command="{Binding SelectedDocument.DeleteCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+Up" Command="{Binding SelectedDocument.MoveUpCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+Down" Command="{Binding SelectedDocument.MoveDownCommand, FallbackValue={x:Null}}" />
@@ -583,6 +584,9 @@
               </Button>
               <Button Classes="rb" Command="{Binding RotateRightCommand}" v:Hint.Keys="Ctrl+Shift+OemPlus" ToolTip.Tip="{x:Static res:Strings.RotateRightTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.RotateRight}" Text="{x:Static res:Strings.RotateRight}" Orientation="Vertical" />
+              </Button>
+              <Button x:Name="RotatePagesButton" Classes="rb" Command="{Binding RotatePagesCommand}" v:Hint.Keys="Ctrl+K" ToolTip.Tip="{x:Static res:Strings.RotatePagesTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.RotatePages}" Text="{x:Static res:Strings.RotatePages}" Orientation="Vertical" />
               </Button>
               <Button Classes="rb" Command="{Binding DeleteCommand}" v:Hint.Keys="Ctrl+Shift+D">
                 <v:IconLabel Icon="{x:Static v:Icons.Delete}" Text="{x:Static res:Strings.DeletePage}" Orientation="Vertical" />

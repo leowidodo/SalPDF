@@ -88,9 +88,17 @@
   <data name="InsertPdfTip" xml:space="preserve"><value>Insertar páginas de otro PDF</value></data>
   <data name="SearchNoHits" xml:space="preserve"><value>No se encontró el texto.</value></data>
   <data name="RotateLeft" xml:space="preserve"><value>Girar a la izquierda</value></data>
-  <data name="RotateLeftTip" xml:space="preserve"><value>Girar las páginas seleccionadas 90° en sentido antihorario</value></data>
+  <data name="RotateLeftTip" xml:space="preserve"><value>Girar la página actual (o las seleccionadas en las miniaturas) 90° en sentido antihorario</value></data>
   <data name="RotateRight" xml:space="preserve"><value>Girar a la derecha</value></data>
-  <data name="RotateRightTip" xml:space="preserve"><value>Girar las páginas seleccionadas 90° en sentido horario</value></data>
+  <data name="RotateRightTip" xml:space="preserve"><value>Girar la página actual (o las seleccionadas en las miniaturas) 90° en sentido horario</value></data>
+  <data name="RotatePages" xml:space="preserve"><value>Girar páginas…</value></data>
+  <data name="RotatePagesTip" xml:space="preserve"><value>Girar todas las páginas o las que elija</value></data>
+  <data name="RotatePagesTitle" xml:space="preserve"><value>Girar páginas</value></data>
+  <data name="RotatePagesAccept" xml:space="preserve"><value>Girar</value></data>
+  <data name="RotateDirection" xml:space="preserve"><value>Dirección</value></data>
+  <data name="RotateHalf" xml:space="preserve"><value>Boca abajo (180°)</value></data>
+  <data name="StatusRotatedPage" xml:space="preserve"><value>Página {0} girada.</value></data>
+  <data name="StatusRotatedPages" xml:space="preserve"><value>{0} páginas giradas.</value></data>
   <data name="DeletePage" xml:space="preserve"><value>Eliminar página</value></data>
   <data name="MoveUp" xml:space="preserve"><value>Subir</value></data>
   <data name="MoveDown" xml:space="preserve"><value>Bajar</value></data>

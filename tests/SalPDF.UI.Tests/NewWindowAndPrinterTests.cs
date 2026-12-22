@@ -78,7 +78,7 @@ public sealed class NewWindowAndPrinterTests
         // Undo still works there, and the first window's end does not take the document with it.
         moved.UndoCommand.Execute(null);
         Assert.False(moved.Session.IsModified);
-        Assert.Equal(zoom, moved.Zoom, 2);
+        Assert.True(moved.Zoom > zoom, "no wide page any more: the width fits the upright pages again");
         window.Close();
         Dispatcher.UIThread.RunJobs();
         moved.GoToPageNumber("6");

@@ -88,9 +88,17 @@
   <data name="InsertPdfTip" xml:space="preserve"><value>Вставить страницы из другого PDF</value></data>
   <data name="SearchNoHits" xml:space="preserve"><value>Текст не найден.</value></data>
   <data name="RotateLeft" xml:space="preserve"><value>Повернуть влево</value></data>
-  <data name="RotateLeftTip" xml:space="preserve"><value>Повернуть выбранные страницы на 90° против часовой стрелки</value></data>
+  <data name="RotateLeftTip" xml:space="preserve"><value>Повернуть текущую страницу (или выбранные на эскизах) на 90° против часовой стрелки</value></data>
   <data name="RotateRight" xml:space="preserve"><value>Повернуть вправо</value></data>
-  <data name="RotateRightTip" xml:space="preserve"><value>Повернуть выбранные страницы на 90° по часовой стрелке</value></data>
+  <data name="RotateRightTip" xml:space="preserve"><value>Повернуть текущую страницу (или выбранные на эскизах) на 90° по часовой стрелке</value></data>
+  <data name="RotatePages" xml:space="preserve"><value>Повернуть страницы…</value></data>
+  <data name="RotatePagesTip" xml:space="preserve"><value>Повернуть все страницы или только выбранные</value></data>
+  <data name="RotatePagesTitle" xml:space="preserve"><value>Поворот страниц</value></data>
+  <data name="RotatePagesAccept" xml:space="preserve"><value>Повернуть</value></data>
+  <data name="RotateDirection" xml:space="preserve"><value>Направление</value></data>
+  <data name="RotateHalf" xml:space="preserve"><value>Вверх ногами (180°)</value></data>
+  <data name="StatusRotatedPage" xml:space="preserve"><value>Страница {0} повёрнута.</value></data>
+  <data name="StatusRotatedPages" xml:space="preserve"><value>Повёрнуто страниц: {0}.</value></data>
   <data name="DeletePage" xml:space="preserve"><value>Удалить страницу</value></data>
   <data name="MoveUp" xml:space="preserve"><value>Вверх</value></data>
   <data name="MoveDown" xml:space="preserve"><value>Вниз</value></data>

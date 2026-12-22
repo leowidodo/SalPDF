@@ -35,10 +35,13 @@ public sealed partial class PageViewModel : ObservableObject, IDisposable
         UpdateLayout();
     }
 
-    public PageReference Page { get; }
+    public PageReference Page { get; private set; }
 
     /// <summary>Displayed size in points.</summary>
     public PdfSize Size { get; private set; }
+
+    /// <summary>The size was read from the file (until then it is a guess).</summary>
+    internal bool SizeKnown { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Number))]
@@ -102,9 +105,24 @@ public sealed partial class PageViewModel : ObservableObject, IDisposable
 
     internal void SetSize(PdfSize size)
     {
+        SizeKnown = true;
         if (size == Size) return;
         Size = size;
         UpdateLayout();
+    }
+
+    /// <summary>
+    /// The same page turned: it keeps its place in the lists (so it stays picked in the thumbnails) and is drawn again.
+    /// </summary>
+    internal void Turn(PageReference page)
+    {
+        Size = PageGeometry.Rotate(Size, page.Rotation - Page.Rotation);
+        Page = page;
+        Text = null;
+        var shown = _realized;
+        Unrealize();
+        _realized = shown; // the layout update then draws it
+        RefreshThumbnail();
     }
 
     internal void UpdateLayout()

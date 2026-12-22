@@ -88,9 +88,17 @@
   <data name="InsertPdfTip" xml:space="preserve"><value>किसी दूसरे PDF से पेज डालें</value></data>
   <data name="SearchNoHits" xml:space="preserve"><value>टेक्स्ट नहीं मिला।</value></data>
   <data name="RotateLeft" xml:space="preserve"><value>बाएँ घुमाएँ</value></data>
-  <data name="RotateLeftTip" xml:space="preserve"><value>चुने गए पेजों को 90° वामावर्त घुमाएँ</value></data>
+  <data name="RotateLeftTip" xml:space="preserve"><value>मौजूदा पेज (या थंबनेल में चुने गए पेज) को 90° वामावर्त घुमाएँ</value></data>
   <data name="RotateRight" xml:space="preserve"><value>दाएँ घुमाएँ</value></data>
-  <data name="RotateRightTip" xml:space="preserve"><value>चुने गए पेजों को 90° दक्षिणावर्त घुमाएँ</value></data>
+  <data name="RotateRightTip" xml:space="preserve"><value>मौजूदा पेज (या थंबनेल में चुने गए पेज) को 90° दक्षिणावर्त घुमाएँ</value></data>
+  <data name="RotatePages" xml:space="preserve"><value>पेज घुमाएँ…</value></data>
+  <data name="RotatePagesTip" xml:space="preserve"><value>सभी पेज या चुने हुए पेज घुमाएँ</value></data>
+  <data name="RotatePagesTitle" xml:space="preserve"><value>पेज घुमाएँ</value></data>
+  <data name="RotatePagesAccept" xml:space="preserve"><value>घुमाएँ</value></data>
+  <data name="RotateDirection" xml:space="preserve"><value>दिशा</value></data>
+  <data name="RotateHalf" xml:space="preserve"><value>उल्टा (180°)</value></data>
+  <data name="StatusRotatedPage" xml:space="preserve"><value>पेज {0} घुमाया गया।</value></data>
+  <data name="StatusRotatedPages" xml:space="preserve"><value>{0} पेज घुमाए गए।</value></data>
   <data name="DeletePage" xml:space="preserve"><value>पेज हटाएँ</value></data>
   <data name="MoveUp" xml:space="preserve"><value>ऊपर ले जाएँ</value></data>
   <data name="MoveDown" xml:space="preserve"><value>नीचे ले जाएँ</value></data>

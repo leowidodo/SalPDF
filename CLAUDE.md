@@ -203,3 +203,6 @@ dotnet run --project tests/SalPDF.Benchmark -c Release -- generate-corpus       
 - **Cetak & jendela** di branch `feat/print-and-windows`: tombol Properties di dialog cetak (`IPrintService.ShowPropertiesAsync`, Windows `PrinterProperties` lewat
   `DocumentPropertiesW`; DEVMODE hanya untuk dokumen itu, bawaan Windows tidak diubah; CUPS belum punya), dan dokumen dari tab ke jendela sendiri
   (`MoveToNewWindowCommand`: klik ganda/klik kanan tab, Ctrl+M; `DocumentViewModel` yang sama berpindah pemilik lewat `MoveTo`).
+  **Rotasi**: daftar halaman memakai `PageListPanel` (tinggi tiap halaman pasti dari view model, bukan perkiraan `VirtualizingStackPanel`, sehingga posisi =
+  `DocumentViewModel.PageTop`); halaman yang diklik/dituju tetap halaman aktif sampai layar digulir (`_chosenAt`); halaman yang hanya diputar memakai `PageViewModel` yang
+  sama (`Turn`); **Putar halaman…** (Ctrl+K, `RotatePagesDialogViewModel`): semua/aktif/rentang, satu langkah undo.

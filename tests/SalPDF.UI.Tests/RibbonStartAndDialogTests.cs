@@ -192,6 +192,7 @@ public sealed class RibbonStartAndDialogTests
             ("print", new PrintDialogViewModel([new PrinterInfo("Kantor", true)], 5, 0)),
             ("convert", new ConvertDialogViewModel(ConvertTarget.Excel, 5, 0, [])),
             ("split", new SplitDialogViewModel(5)),
+            ("rotate-pages", new RotatePagesDialogViewModel(5, 1, [])),
             ("compress", new CompressDialogViewModel(4_404_019)),
             ("extract-text", new ExtractTextDialogViewModel(5, 0, [], ocrAvailable: false)),
             ("ebook", new EbookPdfDialogViewModel("Buku contoh.epub", 12)),

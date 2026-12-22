@@ -39,6 +39,12 @@ public sealed partial class DocumentView : UserControl
         Track(PageList, p => p.Realize(), p => p.Unrealize());
         Track(Thumbnails, p => p.RealizeThumbnail(), p => p.UnrealizeThumbnail());
         Thumbnails.SelectionChanged += OnThumbnailSelectionChanged;
+        // A click on the thumbnail that is picked already goes back to its page.
+        Thumbnails.Tapped += (_, e) =>
+        {
+            if (e.KeyModifiers == KeyModifiers.None && _document is { } d && (e.Source as StyledElement)?.DataContext is PageViewModel page
+                && d.CurrentIndex != page.Index) d.GoToPage(page.Index);
+        };
         Scroller.ScrollChanged += (_, _) => ReportScroll();
         Scroller.SizeChanged += (_, _) => ReportScroll();
         Scroller.AddHandler(PointerWheelChangedEvent, OnWheel, RoutingStrategies.Tunnel);
@@ -151,6 +157,7 @@ public sealed partial class DocumentView : UserControl
             new Separator(),
             new MenuItem { Header = Strings.RotateLeft, Command = d.RotateLeftCommand },
             new MenuItem { Header = Strings.RotateRight, Command = d.RotateRightCommand },
+            new MenuItem { Header = Strings.RotatePages, Command = d.RotatePagesCommand, InputGesture = new KeyGesture(Key.K, KeyModifiers.Control) },
             new MenuItem { Header = Strings.DuplicatePage, Command = d.DuplicateCommand },
             new MenuItem { Header = Strings.DeletePage, Command = d.DeleteCommand },
         },
@@ -387,8 +394,15 @@ public sealed partial class DocumentView : UserControl
                 return;
             }
             var page = document.Pages[request.PageIndex];
-            var y = document.PageTop(request.PageIndex) + (request.PageY is { } py ? Math.Max(0, py - Scroller.Viewport.Height / 3) : request.Fraction * page.Height);
+            var y = document.PageTop(request.PageIndex) + (request.PageY is { } py ? Math.Max(0, py - Scroller.Viewport.Height / 3) : request.Fraction * page.Height - request.Above * document.Zoom);
             var target = request.Offset ?? Math.Max(0, y - (request.PageY is null ? DocumentViewModel.PageGap / 2 : 0));
+            if (request.OnlyIfHidden)
+            {
+                var (top, shown) = (document.PageTop(request.PageIndex), Scroller.Offset.Y);
+                var room = Scroller.Viewport.Height - DocumentViewModel.PageGap; // half a gap above and below
+                // Only as far as needed, so that the pages around it stay where they were.
+                if (page.Height <= room) target = Math.Max(0, Math.Clamp(shown, top + page.Height + DocumentViewModel.PageGap / 2 - Scroller.Viewport.Height, target));
+            }
             Scroller.Offset = new Vector(Scroller.Offset.X, target);
             if (Math.Abs(Scroller.Offset.Y - target) > 1 && attempt < 10)
             {
@@ -409,6 +423,10 @@ public sealed partial class DocumentView : UserControl
             foreach (var removed in e.RemovedItems.OfType<PageViewModel>()) d.SelectedThumbnails.Remove(removed);
             foreach (var added in e.AddedItems.OfType<PageViewModel>()) if (!d.SelectedThumbnails.Contains(added)) d.SelectedThumbnails.Add(added);
             if (e.AddedItems.Count == 1 && e.AddedItems[0] is PageViewModel page) d.GoToPage(page.Index);
+            // The page being read was taken out of the pages picked: go to one that still is.
+            else if (e.AddedItems.Count == 0 && d.SelectedThumbnails.Count > 1 && d.CurrentPage is { } current && e.RemovedItems.Contains(current)
+                     && d.Pages.Contains(current))
+                d.GoToPage(d.SelectedThumbnails.MinBy(p => Math.Abs(p.Index - current.Index))!.Index);
         }
         finally
         {
@@ -432,6 +450,8 @@ public sealed partial class DocumentView : UserControl
     {
         if (_document is not { } d) return;
         var point = e.GetCurrentPoint(PageList);
+        // Left or right: the page clicked is the one the commands and the menu are about.
+        if (!InPopup(e.Source) && PageAt(e) is { } clicked) d.ChoosePage(clicked.Page);
         // A list opened from a format bar (font, colour) shows over the page in a popup. Its clicks come by here too, and
         // are not clicks on the page: taken as such they ended the edit or the selection before the choice was made.
         if (!point.Properties.IsLeftButtonPressed || InEditor(e) || InPopup(e.Source)) return;

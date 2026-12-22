@@ -28,7 +28,7 @@ Status: ✅ selesai · 🟡 sebagian · ⬜ belum
 
 | Fitur 0.28 | Fase | Status | Catatan |
 |---|---|---|---|
-| Putar kiri/kanan, hapus, pindah naik/turun, duplikat | 2/4 | ✅ | |
+| Putar kiri/kanan, hapus, pindah naik/turun, duplikat | 2/4 | ✅ | berlaku untuk halaman aktif (yang diklik, dituju, atau dibaca) atau halaman yang dipilih di thumbnail; **Putar halaman…** (Ctrl+K) untuk semua halaman, halaman aktif, atau rentang: kanan, kiri, atau terbalik, satu langkah undo |
 | Ekstrak halaman terpilih | 2/4 | ✅ | |
 | Sisipkan PDF (sebelum/sesudah/akhir) | 2/4 | ✅ | |
 | Gabung beberapa PDF | 2/4 | ✅ | |

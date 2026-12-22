@@ -88,9 +88,17 @@
   <data name="InsertPdfTip" xml:space="preserve"><value>別の PDF からページを挿入</value></data>
   <data name="SearchNoHits" xml:space="preserve"><value>テキストが見つかりません。</value></data>
   <data name="RotateLeft" xml:space="preserve"><value>左に回転</value></data>
-  <data name="RotateLeftTip" xml:space="preserve"><value>選択したページを反時計回りに 90° 回転</value></data>
+  <data name="RotateLeftTip" xml:space="preserve"><value>現在のページ(またはサムネイルで選択したページ)を反時計回りに 90° 回転</value></data>
   <data name="RotateRight" xml:space="preserve"><value>右に回転</value></data>
-  <data name="RotateRightTip" xml:space="preserve"><value>選択したページを時計回りに 90° 回転</value></data>
+  <data name="RotateRightTip" xml:space="preserve"><value>現在のページ(またはサムネイルで選択したページ)を時計回りに 90° 回転</value></data>
+  <data name="RotatePages" xml:space="preserve"><value>ページを回転…</value></data>
+  <data name="RotatePagesTip" xml:space="preserve"><value>すべてのページまたは指定したページを回転</value></data>
+  <data name="RotatePagesTitle" xml:space="preserve"><value>ページを回転</value></data>
+  <data name="RotatePagesAccept" xml:space="preserve"><value>回転</value></data>
+  <data name="RotateDirection" xml:space="preserve"><value>方向</value></data>
+  <data name="RotateHalf" xml:space="preserve"><value>上下反転 (180°)</value></data>
+  <data name="StatusRotatedPage" xml:space="preserve"><value>{0} ページを回転しました。</value></data>
+  <data name="StatusRotatedPages" xml:space="preserve"><value>{0} ページ分を回転しました。</value></data>
   <data name="DeletePage" xml:space="preserve"><value>ページを削除</value></data>
   <data name="MoveUp" xml:space="preserve"><value>上へ移動</value></data>
   <data name="MoveDown" xml:space="preserve"><value>下へ移動</value></data>

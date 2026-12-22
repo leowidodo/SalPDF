@@ -63,6 +63,13 @@ public sealed record ScrollRequest(int PageIndex, double Fraction = 0, double? P
 {
     /// <summary>Stay at this offset of the page list (DIPs), whatever the pages that were replaced did to it.</summary>
     public double? Offset { get; init; }
+
+    /// <summary>How far above the page the viewport's top goes instead (DIPs at 100 %): other pages show there, which do
+    /// not change with this one's height.</summary>
+    public double Above { get; init; }
+
+    /// <summary>Scroll only when the page is not wholly on screen already.</summary>
+    public bool OnlyIfHidden { get; init; }
 }
 
 /// <summary>
@@ -306,10 +313,16 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     private void OnSessionChanged()
     {
         CancelTextEdit(); // the page it was editing may have been replaced (undo, delete, ...)
-        // A changed page gets a new view model; the list then forgets how tall it was and may jump to another place.
-        var (offset, heights) = (_offset.Y, Pages.Select(p => p.Height).ToList());
+        // Pages above that got taller or shorter must not carry the page being read away.
+        var place = Place();
+        var heights = Pages.Select(p => p.Height).ToList();
         SyncPages();
-        if (offset > 0 && Pages.Select(p => p.Height).SequenceEqual(heights)) RequestScroll(new ScrollRequest(CurrentIndex) { Offset = offset });
+        if (!Pages.Select(p => p.Height).SequenceEqual(heights))
+        {
+            if (ZoomMode != ZoomMode.Custom) ApplyZoomMode(); // a turned page may be wider than the window
+            _chosenAt = double.NaN;
+            RequestScroll(place);
+        }
         if (AreaSelection is { } area && !Pages.Contains(area.Page)) SetArea(null);
         if (ObjectSelection is { } chosen && !Pages.Contains(chosen.Page)) ObjectSelection = null;
         OnPropertyChanged(nameof(Header));
@@ -321,6 +334,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         RemovePasswordCommand.NotifyCanExecuteChanged();
         RemoveRestrictionCommand.NotifyCanExecuteChanged();
         DeleteCommand.NotifyCanExecuteChanged();
+        RotatePagesCommand.NotifyCanExecuteChanged();
         OnReadingChanged();
         _owner.OnDocumentChanged(this);
         _ = Renderer.RetainAsync(Session.Pages.Select(p => p.Source).Distinct());
@@ -329,14 +343,17 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     /// <summary>Brings <see cref="Pages"/> in line with the session, reusing the view model of every unchanged page.</summary>
     private void SyncPages()
     {
+        TurnPages();
         var existing = Pages.ToDictionary(p => p.Page);
         var fallback = Pages.Count > 0 ? Pages[0].Size : new PdfSize(595, 842);
         var wanted = Session.Pages.Select((page, i) =>
         {
             if (existing.Remove(page, out var vm)) return vm;
             var known = Pages.FirstOrDefault(p => p.Page.Source == page.Source && p.Page.SourcePageIndex == page.SourcePageIndex);
-            var size = known is null ? fallback : PageGeometry.Rotate(PageGeometry.Rotate(known.Size, -known.Page.Rotation), page.Rotation);
-            return new PageViewModel(this, page, i, size);
+            // Saved: the same pages from the new file, at the size they were shown.
+            var guess = Pages.Count == Session.Pages.Count ? Pages[i].Size : fallback;
+            var size = known is null ? guess : PageGeometry.Rotate(PageGeometry.Rotate(known.Size, -known.Page.Rotation), page.Rotation);
+            return new PageViewModel(this, page, i, size) { SizeKnown = known?.SizeKnown == true };
         }).ToList();
 
         // A page that only changed takes its place in the list: removing it first would scroll to its neighbour.
@@ -373,7 +390,22 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         CurrentIndex = Math.Clamp(CurrentIndex, 0, Math.Max(0, Pages.Count - 1));
         UpdateCurrentFlags();
         OnPropertyChanged(nameof(PageLabel));
-        if (Pages.Any(p => p.Size == fallback && p.Page.Rotation == 0)) _ = LoadSizesAsync();
+        if (Pages.Any(p => !p.SizeKnown)) _ = LoadSizesAsync();
+    }
+
+    /// <summary>Pages that were only turned keep their view model: still picked in the thumbnails, at their place in the list.</summary>
+    private void TurnPages()
+    {
+        var wanted = Session.Pages.ToDictionary(p => p.Id);
+        foreach (var vm in Pages)
+        {
+            if (!wanted.TryGetValue(vm.Page.Id, out var page) || page == vm.Page || vm.Page with { Rotation = page.Rotation } != page) continue;
+            vm.Turn(page);
+            // What was marked on it lies elsewhere now.
+            if (_selection?.Page == vm) ClearSelection();
+            if (AreaSelection?.Page == vm) SetArea(null);
+            if (ObjectSelection?.Page == vm) ObjectSelection = null;
+        }
     }
 
     /// <summary>Reads every page's real size in the background (pages show at the first page's size until then).</summary>
@@ -383,10 +415,20 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         var cts = _sizes = new CancellationTokenSource();
         try
         {
-            foreach (var page in Pages.ToList())
+            foreach (var page in Pages.Where(p => !p.SizeKnown).ToList())
             {
-                var size = await Renderer.GetPageSizeAsync(page.Page, cts.Token);
+                var reference = page.Page;
+                var size = await Renderer.GetPageSizeAsync(reference, cts.Token);
+                // Turned while its size was read.
+                size = PageGeometry.Rotate(size, page.Page.Rotation - reference.Rotation);
+                if (size == page.Size)
+                {
+                    page.SizeKnown = true;
+                    continue;
+                }
+                var place = Place();
                 page.SetSize(size);
+                if (page.Index < place.PageIndex) RequestScroll(place);
             }
             if (ZoomMode != ZoomMode.Custom) ApplyZoomMode();
         }
@@ -411,7 +453,15 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         _viewport = viewport;
         if (refit && ZoomMode != ZoomMode.Custom) ApplyZoomMode();
         if (_scrollsPending > 0) return;
-        var probe = offsetY + viewport.Height / 3;
+        // A page gone to or clicked stays the current one until the view is scrolled: at the end of the document, or
+        // with several pages on screen, it is not always the one the position alone would tell.
+        if (_chosenAt is { } chosen)
+        {
+            if (double.IsNaN(chosen)) _chosenAt = offsetY;
+            if (double.IsNaN(chosen) || Math.Abs(offsetY - chosen) <= 1) return;
+            _chosenAt = null;
+        }
+        var probe = offsetY + viewport.Height * ReadingLine(offsetY, viewport.Height);
         var y = PageGap;
         for (var i = 0; i < Pages.Count; i++)
         {
@@ -426,6 +476,32 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
                 return;
             }
         }
+    }
+
+    /// <summary>The scroll position at which the current page was chosen (gone to, clicked); NaN until the view got there.</summary>
+    private double? _chosenAt;
+
+    /// <summary>A click on a page makes it the current one, wherever it is on screen.</summary>
+    public void ChoosePage(PageViewModel page)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        if (page.Index >= Pages.Count || Pages[page.Index] != page) return;
+        _chosenAt = _scrollsPending > 0 ? double.NaN : _offset.Y;
+        if (CurrentIndex == page.Index) return;
+        CurrentIndex = page.Index;
+        UpdateCurrentFlags();
+    }
+
+    /// <summary>
+    /// How far down the viewport the page being read is looked for: a third, but the top edge at the document's start and
+    /// the bottom edge at its end, so that the first and the last page are reached however short they are.
+    /// </summary>
+    private double ReadingLine(double offsetY, double viewport)
+    {
+        var end = PageTop(Pages.Count) - viewport;
+        if (end <= 0 || viewport <= 0) return 0;
+        var near = Math.Min(end, viewport);
+        return Math.Clamp(offsetY / near, 0, 1) / 3 + (1 - Math.Clamp((end - offsetY) / near, 0, 1)) * 2 / 3;
     }
 
     /// <summary>
@@ -486,10 +562,19 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     public void ResumeView()
     {
         if (Pages.Count == 0) return;
-        var index = Math.Clamp(CurrentIndex, 0, Pages.Count - 1);
+        _chosenAt = double.NaN;
+        RequestScroll(Place());
+    }
+
+    /// <summary>The current page and how far down it the view is, to come back to after the pages changed.</summary>
+    private ScrollRequest Place()
+    {
+        var index = Math.Clamp(CurrentIndex, 0, Math.Max(0, Pages.Count - 1));
         // The offset is only known once the view has finished scrolling; before that the page it was going to counts.
-        var seen = _scrollsPending == 0 && _viewport.Width > 0 && Pages[index].Height > 0;
-        RequestScroll(new ScrollRequest(index, seen ? (_offset.Y + PageGap / 2 - PageTop(index)) / Pages[index].Height : 0));
+        var seen = index < Pages.Count && _scrollsPending == 0 && _viewport.Width > 0 && Pages[index].Height > 0;
+        if (!seen) return new ScrollRequest(index);
+        var down = _offset.Y + PageGap / 2 - PageTop(index);
+        return down >= 0 ? new ScrollRequest(index, down / Pages[index].Height) : new ScrollRequest(index) { Above = -down / Zoom };
     }
 
     /// <summary>The view finished (or gave up) a scroll it was asked for.</summary>
@@ -503,6 +588,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         if (Pages.Count == 0) return;
         CurrentIndex = Math.Clamp(index, 0, Pages.Count - 1);
         UpdateCurrentFlags();
+        _chosenAt = double.NaN;
         RequestScroll(new ScrollRequest(CurrentIndex, fraction));
     }
 
@@ -564,7 +650,8 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         var fitWidth = (_viewport.Width - 2 * PageGap - scrollbar) / widest;
         var zoom = ZoomMode switch
         {
-            ZoomMode.FitPage when CurrentPage is { } page => Math.Min(fitWidth, (_viewport.Height - 2 * PageGap) / (page.Size.Height * 96 / 72)),
+            // Like the width, for the largest page: every page fits, and turning one does not change the zoom of the page after it.
+            ZoomMode.FitPage => Math.Min(fitWidth, (_viewport.Height - 2 * PageGap) / (Pages.Max(p => p.Size.Height) * 96 / 72)),
             _ => fitWidth,
         };
         SetZoom(zoom, ZoomMode);
@@ -578,6 +665,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         var index = CurrentIndex;
         Zoom = zoom;
         foreach (var page in Pages) page.UpdateLayout();
+        _chosenAt = double.NaN;
         RequestScroll(new ScrollRequest(index));
     }
 
@@ -882,9 +970,12 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
 
     // ---------------------------------------------------------------- page operations
 
-    /// <summary>The pages an operation applies to: the thumbnails picked when there are several, otherwise the current page.</summary>
+    /// <summary>
+    /// The pages an operation applies to: the thumbnails picked when there are several and the current page is one of
+    /// them, otherwise the current page (after moving on in the document, pages picked before are not meant).
+    /// </summary>
     private IReadOnlyList<int> TargetIndices() =>
-        SelectedThumbnails.Count > 1 ? [.. SelectedThumbnails.Select(p => p.Index).Order()] : CurrentPage is null ? [] : [CurrentIndex];
+        SelectedThumbnails.Count > 1 && CurrentPage is { } shown && SelectedThumbnails.Contains(shown) ? [.. SelectedThumbnails.Select(p => p.Index).Order()] : CurrentPage is null ? [] : [CurrentIndex];
 
     [RelayCommand(CanExecute = nameof(CanEdit))]
     private void RotateLeft() => Rotate(clockwise: false);
@@ -892,11 +983,30 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     [RelayCommand(CanExecute = nameof(CanEdit))]
     private void RotateRight() => Rotate(clockwise: true);
 
-    private void Rotate(bool clockwise)
+    private void Rotate(bool clockwise) => Rotate(TargetIndices(), clockwise ? 90 : -90);
+
+    private void Rotate(IReadOnlyList<int> indices, int degrees)
     {
+        if (indices.Count == 0) return;
         var current = CurrentIndex;
-        foreach (var index in TargetIndices()) Session.Rotate(index, clockwise);
-        GoToPage(current);
+        Session.Rotate(indices, degrees);
+        _chosenAt = double.NaN; // the page turned stays the current one, also when the pages below move up
+        RequestScroll(new ScrollRequest(current) { OnlyIfHidden = true });
+        Status = indices.Count == 1
+            ? string.Format(CultureInfo.CurrentCulture, Strings.StatusRotatedPage, indices[0] + 1)
+            : string.Format(CultureInfo.CurrentCulture, Strings.StatusRotatedPages, indices.Count);
+    }
+
+    private bool CanRotatePages() => CanEdit && Pages.Count > 1;
+
+    /// <summary>Turns all pages, or the ones asked for, in one step.</summary>
+    [RelayCommand(CanExecute = nameof(CanRotatePages))]
+    private async Task RotatePagesAsync()
+    {
+        if (Ui is not { } ui) return;
+        var picked = TargetIndices();
+        var dialog = new RotatePagesDialogViewModel(Pages.Count, CurrentIndex, picked);
+        if (await ui.ShowDialogAsync(dialog)) Rotate(dialog.Pages.Indices(), dialog.Direction.Value);
     }
 
     private bool CanDelete() => CanEdit && Pages.Count > 1;

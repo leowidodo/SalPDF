@@ -73,7 +73,7 @@ public sealed partial class DocumentViewModel
         OnPropertyChanged(nameof(ReaderFontSizeLabel));
         foreach (var command in new IRelayCommand[]
         {
-            UseEditToolCommand, UseAreaToolCommand, RotateLeftCommand, RotateRightCommand, DuplicateCommand, InsertCommand,
+            UseEditToolCommand, UseAreaToolCommand, RotateLeftCommand, RotateRightCommand, RotatePagesCommand, DuplicateCommand, InsertCommand,
             CompressCommand, EnhanceScanCommand, RestructureScanCommand, WatermarkCommand, PasswordSecurityCommand, RestrictCommand, MoveUpCommand,
             MoveDownCommand, LargerTextCommand, SmallerTextCommand, SetReaderThemeCommand, NextReaderThemeCommand,
         })

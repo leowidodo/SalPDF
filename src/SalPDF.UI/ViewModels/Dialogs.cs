@@ -443,6 +443,32 @@ public sealed partial class ExtractDialogViewModel : DialogViewModel
     public override string? Problem => Pages.Problem;
 }
 
+/// <summary>Turn all pages or some of them, to the left, to the right or upside down.</summary>
+public sealed partial class RotatePagesDialogViewModel : DialogViewModel
+{
+    public RotatePagesDialogViewModel(int pageCount, int current, IReadOnlyList<int> selected)
+    {
+        Pages = new PageScopeViewModel(pageCount, current, PageScope.All, selected);
+        Pages.PropertyChanged += (_, _) => Revalidate();
+        Direction = Directions[0];
+    }
+
+    public override string Title => Strings.RotatePagesTitle;
+
+    public override string AcceptText => Strings.RotatePagesAccept;
+
+    /// <summary>Degrees clockwise.</summary>
+    public IReadOnlyList<Choice<int>> Directions { get; } =
+        [new(90, $"{Strings.RotateRight} (90°)"), new(-90, $"{Strings.RotateLeft} (90°)"), new(180, Strings.RotateHalf)];
+
+    [ObservableProperty]
+    public partial Choice<int> Direction { get; set; }
+
+    public PageScopeViewModel Pages { get; }
+
+    public override string? Problem => Pages.Problem;
+}
+
 public enum ConvertTarget
 {
     Word,
