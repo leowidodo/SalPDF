@@ -47,6 +47,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
         Log = log ?? NullLog.Instance;
         Settings = settings ?? new SettingsStore(null, Log);
         _ribbonExpanded = !Settings.Current.RibbonCollapsed;
+        Documents.CollectionChanged += (_, _) => MoveToNewWindowCommand.NotifyCanExecuteChanged();
         RefreshRecent();
     }
 
@@ -285,6 +286,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
             else Status = string.Format(CultureInfo.CurrentCulture, Strings.NotAPdf, Path.GetFileName(path));
         }
     }
+
+    /// <summary>A tab of this window has the file open.</summary>
+    internal bool Shows(string path) => Documents.Any(d => SettingsStore.SamePath(d.FilePath, path));
 
     /// <summary>Opens a PDF or an e-book (EPUB, for reading) in a new tab; a file that is already open selects its tab.</summary>
     public async Task OpenPathAsync(string path)
@@ -562,6 +566,35 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
             Status = string.Format(CultureInfo.CurrentCulture, Strings.OperationFailed, ex.Message);
             await ui.ShowMessageAsync(Status);
         }
+    }
+
+    /// <summary>A window with one document already shows it on its own.</summary>
+    private bool CanMoveToNewWindow(DocumentViewModel? document) => Documents.Count > 1;
+
+    /// <summary>
+    /// Takes a document (the selected one without a parameter) out of the tabs into a SalPDF window of its own. It is
+    /// the same open document: unsaved changes, undo, page and zoom come along, and nothing is asked or read again.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanMoveToNewWindow))]
+    private void MoveToNewWindow(DocumentViewModel? document)
+    {
+        document ??= SelectedDocument;
+        // A running operation reports to the window it was started in.
+        if (document is null || document.IsBusy || Documents.Count < 2 || Interactions is not { } ui) return;
+        var index = Documents.IndexOf(document);
+        if (index < 0) return;
+        if (SelectedDocument == document) SelectedDocument = Documents[index == Documents.Count - 1 ? index - 1 : index + 1];
+        Documents.RemoveAt(index);
+        ui.ShowInNewWindow(document);
+        Log.Info($"Moved {ErrorReport.LogName(document.FilePath)} to a window of its own.");
+    }
+
+    /// <summary>Shows a document that was open in another window.</summary>
+    internal void Adopt(DocumentViewModel document)
+    {
+        document.MoveTo(this);
+        Documents.Add(document);
+        SelectedDocument = document;
     }
 
     [RelayCommand]

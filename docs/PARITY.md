@@ -11,7 +11,7 @@ Status: ✅ selesai · 🟡 sebagian · ⬜ belum
 |---|---|---|---|
 | Buka PDF dari dialog, argumen baris perintah, daftar terakhir, drag-and-drop | 4 | ✅ | drag-and-drop di mana saja di jendela (juga di atas kontrol yang menangani seret sendiri), dengan petunjuk "Lepaskan file PDF di sini" |
 | Satu jendela per pengguna; file yang sama memilih tab-nya (single instance) | 4 | ✅ | mutex + named pipe per pengguna |
-| Tab per dokumen, jendela baru | 4 | ✅ | |
+| Tab per dokumen, jendela baru | 4 | ✅ | klik ganda atau klik kanan di tab (Ctrl+M) memindahkan dokumen ke jendela sendiri, lengkap dengan perubahan yang belum disimpan, undo, dan posisinya |
 | Kata sandi saat membuka | 2/4 | ✅ | |
 | Scroll kontinu, thumbnail, halaman berikut/sebelumnya | 4 | ✅ | virtualisasi, ukuran thumbnail bisa diubah |
 | Zoom, fit page, fit width, Ctrl+scroll | 4 | ✅ | |
@@ -22,7 +22,7 @@ Status: ✅ selesai · 🟡 sebagian · ⬜ belum
 | Layar sambutan: dokumen terakhir, cari, urut nama | 4 | ✅ | |
 | Prompt simpan saat dokumen berubah | 4 | ✅ | |
 | Pengaturan lokal, log harian, pintasan keyboard | 4 | ✅ | impor satu arah settings 0.28 (Q12); log sendiri, bukan Serilog. Home/End = halaman pertama/terakhir; setiap fungsi ribbon punya pintasan (tampil di petunjuk ikon) |
-| Cetak (dialog sendiri, Q9) | 4 | 🟡 | Windows spooler + CUPS; belum diuji di printer fisik |
+| Cetak (dialog sendiri, Q9) | 4 | 🟡 | Windows spooler + CUPS; tombol Properties membuka pengaturan milik driver printer (Windows, Alt+P), berlaku untuk dokumen itu saja; belum diuji di printer fisik |
 
 ## Operasi halaman & file
 

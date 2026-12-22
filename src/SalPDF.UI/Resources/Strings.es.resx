@@ -52,6 +52,7 @@
   <data name="PrintTip" xml:space="preserve"><value>Imprimir el documento</value></data>
   <data name="CloseDocument" xml:space="preserve"><value>Cerrar documento</value></data>
   <data name="NewWindow" xml:space="preserve"><value>Nueva ventana</value></data>
+  <data name="MoveToNewWindow" xml:space="preserve"><value>Abrir en una ventana nueva</value></data>
   <data name="Exit" xml:space="preserve"><value>Salir</value></data>
   <data name="TabHome" xml:space="preserve"><value>Inicio</value></data>
   <data name="TabPages" xml:space="preserve"><value>Páginas</value></data>
@@ -189,6 +190,10 @@
   <data name="Printer" xml:space="preserve"><value>Impresora</value></data>
   <data name="Copies" xml:space="preserve"><value>Copias</value></data>
   <data name="FitToPaper" xml:space="preserve"><value>Ajustar al papel</value></data>
+  <data name="PrinterProperties" xml:space="preserve"><value>Propiedades</value></data>
+  <data name="PrinterPropertiesTip" xml:space="preserve"><value>Papel, bandeja, doble cara, color y calidad: los ajustes propios de la impresora</value></data>
+  <data name="PrinterPropertiesSet" xml:space="preserve"><value>Se usan los ajustes propios de la impresora para este documento. Los predeterminados de Windows no cambian.</value></data>
+  <data name="PrinterPropertiesFailed" xml:space="preserve"><value>No se pudieron abrir las propiedades de la impresora: {0}</value></data>
   <data name="PrintNoPrinter" xml:space="preserve"><value>No hay ninguna impresora instalada.</value></data>
   <data name="PrintNotSupported" xml:space="preserve"><value>La impresión no está disponible en este sistema.</value></data>
   <data name="PrintFailed" xml:space="preserve"><value>La impresión falló: {0}</value></data>

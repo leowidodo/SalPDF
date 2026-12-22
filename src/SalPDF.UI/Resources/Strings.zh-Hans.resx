@@ -52,6 +52,7 @@
   <data name="PrintTip" xml:space="preserve"><value>打印文档</value></data>
   <data name="CloseDocument" xml:space="preserve"><value>关闭文档</value></data>
   <data name="NewWindow" xml:space="preserve"><value>新窗口</value></data>
+  <data name="MoveToNewWindow" xml:space="preserve"><value>在新窗口中打开</value></data>
   <data name="Exit" xml:space="preserve"><value>退出</value></data>
   <data name="TabHome" xml:space="preserve"><value>开始</value></data>
   <data name="TabPages" xml:space="preserve"><value>页面</value></data>
@@ -189,6 +190,10 @@
   <data name="Printer" xml:space="preserve"><value>打印机</value></data>
   <data name="Copies" xml:space="preserve"><value>份数</value></data>
   <data name="FitToPaper" xml:space="preserve"><value>适合纸张</value></data>
+  <data name="PrinterProperties" xml:space="preserve"><value>属性</value></data>
+  <data name="PrinterPropertiesTip" xml:space="preserve"><value>纸张、纸盒、双面、颜色和质量:打印机自身的设置</value></data>
+  <data name="PrinterPropertiesSet" xml:space="preserve"><value>此文档将使用打印机自身的设置。Windows 中的默认设置保持不变。</value></data>
+  <data name="PrinterPropertiesFailed" xml:space="preserve"><value>无法打开打印机属性:{0}</value></data>
   <data name="PrintNoPrinter" xml:space="preserve"><value>未安装打印机。</value></data>
   <data name="PrintNotSupported" xml:space="preserve"><value>此系统无法打印。</value></data>
   <data name="PrintFailed" xml:space="preserve"><value>打印失败：{0}</value></data>

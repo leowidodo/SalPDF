@@ -38,6 +38,34 @@ internal sealed class WindowsPrintService(Func<IPdfEngine> createEngine) : IPrin
         return Task.Run(() => Print(request, progress, cancellationToken), cancellationToken);
     }
 
+    public bool HasProperties => true;
+
+    public Task<PrinterSetup?> ShowPropertiesAsync(string printerName, PrinterSetup? current, int copies, nint owner) =>
+        PrinterProperties.ShowAsync(printerName, current, copies, owner);
+
+    /// <summary>
+    /// Uses what was chosen in the driver's window. The orientation follows each page, unless the one chosen differs from
+    /// the printer's default: then it was picked on purpose and is returned.
+    /// </summary>
+    internal static bool? Apply(PrinterSetup setup, PrintDocument document)
+    {
+        var settings = setup.Settings;
+        if (!PrinterProperties.IsValid(settings)) return null;
+        var handle = Marshal.AllocHGlobal(settings.Length); // GMEM_FIXED: the handle is the address
+        try
+        {
+            Marshal.Copy(settings, 0, handle, settings.Length);
+            document.PrinterSettings.SetHdevmode(handle);
+            document.DefaultPageSettings.SetHdevmode(handle);
+        }
+        finally
+        {
+            Marshal.FreeHGlobal(handle);
+        }
+        var landscape = PrinterProperties.IsLandscape(settings);
+        return landscape == PrinterProperties.IsLandscape(PrinterProperties.Defaults(document.PrinterSettings.PrinterName)) ? null : landscape;
+    }
+
     private void Print(PrintRequest request, IProgress<double>? progress, CancellationToken cancellationToken)
     {
         using var engine = createEngine();
@@ -49,6 +77,7 @@ internal sealed class WindowsPrintService(Func<IPdfEngine> createEngine) : IPrin
         };
         printDocument.PrinterSettings.PrinterName = request.PrinterName;
         if (!printDocument.PrinterSettings.IsValid) throw new InvalidOperationException($"Printer not found: {request.PrinterName}");
+        var landscape = request.Setup is { } setup ? Apply(setup, printDocument) : null;
         printDocument.PrinterSettings.Copies = (short)Math.Clamp(request.Copies, 1, short.MaxValue);
         printDocument.PrinterSettings.Collate = true;
 
@@ -58,7 +87,7 @@ internal sealed class WindowsPrintService(Func<IPdfEngine> createEngine) : IPrin
         {
             if (next >= request.Pages.Count) return;
             var size = pdf.GetPageSize(request.Pages[next] - 1);
-            e.PageSettings.Landscape = size.Width > size.Height;
+            e.PageSettings.Landscape = landscape ?? size.Width > size.Height;
         };
         printDocument.PrintPage += (_, e) =>
         {

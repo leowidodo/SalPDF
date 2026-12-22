@@ -267,7 +267,7 @@ public sealed partial class ChatMessageViewModel(AiRole role, string text, bool 
 /// </summary>
 public sealed partial class AssistantViewModel : ObservableObject, IDisposable
 {
-    private readonly AssistantService _service;
+    private AssistantService _service;
     private readonly Func<CancellationToken, Task<DocumentContext>> _readDocument;
     private readonly Func<Task<bool>> _openSettings;
     private readonly Func<string, Task>? _copy;
@@ -289,6 +289,9 @@ public sealed partial class AssistantViewModel : ObservableObject, IDisposable
         _copy = copy;
         Messages.CollectionChanged += (_, _) => OnPropertyChanged(nameof(IsEmpty));
     }
+
+    /// <summary>The document moved to another window, whose service answers from now on (the old one closes with its window).</summary>
+    internal void MoveTo(AssistantService service) => _service = service;
 
     public ObservableCollection<ChatMessageViewModel> Messages { get; } = [];
 

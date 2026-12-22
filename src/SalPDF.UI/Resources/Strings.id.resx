@@ -52,6 +52,7 @@
   <data name="PrintTip" xml:space="preserve"><value>Cetak dokumen</value></data>
   <data name="CloseDocument" xml:space="preserve"><value>Tutup dokumen</value></data>
   <data name="NewWindow" xml:space="preserve"><value>Jendela baru</value></data>
+  <data name="MoveToNewWindow" xml:space="preserve"><value>Buka di jendela baru</value></data>
   <data name="Exit" xml:space="preserve"><value>Keluar</value></data>
   <data name="TabHome" xml:space="preserve"><value>Beranda</value></data>
   <data name="TabPages" xml:space="preserve"><value>Halaman</value></data>
@@ -189,6 +190,10 @@
   <data name="Printer" xml:space="preserve"><value>Printer</value></data>
   <data name="Copies" xml:space="preserve"><value>Salinan</value></data>
   <data name="FitToPaper" xml:space="preserve"><value>Sesuaikan dengan kertas</value></data>
+  <data name="PrinterProperties" xml:space="preserve"><value>Properties</value></data>
+  <data name="PrinterPropertiesTip" xml:space="preserve"><value>Kertas, baki, cetak dua sisi, warna, dan kualitas: pengaturan milik printer</value></data>
+  <data name="PrinterPropertiesSet" xml:space="preserve"><value>Pengaturan printer dipakai untuk dokumen ini. Pengaturan bawaan di Windows tidak berubah.</value></data>
+  <data name="PrinterPropertiesFailed" xml:space="preserve"><value>Properties printer tidak bisa dibuka: {0}</value></data>
   <data name="PrintNoPrinter" xml:space="preserve"><value>Tidak ada printer yang terpasang.</value></data>
   <data name="PrintNotSupported" xml:space="preserve"><value>Pencetakan tidak tersedia di sistem ini.</value></data>
   <data name="PrintFailed" xml:space="preserve"><value>Pencetakan gagal: {0}</value></data>

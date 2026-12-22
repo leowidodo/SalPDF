@@ -14,6 +14,14 @@
           "type": "added",
           "items": [
             {
+              "en": "Open a document in a window of its own: double-click its tab, or right-click it and choose Open in new window (Ctrl+M). Unsaved changes, undo and the page you were on come along.",
+              "id": "Buka dokumen di jendela sendiri: klik dua kali tab-nya, atau klik kanan lalu pilih Buka di jendela baru (Ctrl+M). Perubahan yang belum disimpan, undo, dan halaman yang sedang dibaca ikut pindah."
+            },
+            {
+              "en": "Printer properties in the print window (Alt+P, Windows): paper, tray, both sides, colour and quality from the printer's own settings. They count for that document only; the defaults in Windows stay as they are.",
+              "id": "Properties printer di jendela cetak (Alt+P, Windows): kertas, baki, cetak dua sisi, warna, dan kualitas dari pengaturan milik printer. Hanya berlaku untuk dokumen itu; pengaturan bawaan di Windows tidak berubah."
+            },
+            {
               "en": "E-book reader: open EPUB files like PDFs (Open, drag-and-drop, recent files, Open with on Windows). Smaller/Larger text (Ctrl+[ and Ctrl+]) and the Light, Sepia and Dark themes (Ctrl+Shift+Y) lay the pages out again at the same place. A book opens where it was left.",
               "id": "Pembaca e-book: buka file EPUB seperti PDF (Buka, drag-and-drop, dokumen terakhir, Open with di Windows). Teks lebih kecil/besar (Ctrl+[ dan Ctrl+]) serta tema Terang, Sepia, dan Gelap (Ctrl+Shift+Y) menata ulang halaman di posisi yang sama. Buku terbuka di posisi terakhir dibaca."
             },
@@ -54,6 +62,10 @@
         {
           "type": "fixed",
           "items": [
+            {
+              "en": "Switching between tabs comes back to the page you were reading in each document.",
+              "id": "Berpindah tab kembali ke halaman yang sedang dibaca di setiap dokumen."
+            },
             {
               "en": "Saving no longer drops a PDF's comments, highlights and other annotations.",
               "id": "Menyimpan tidak lagi membuang komentar, sorotan, dan anotasi lain di PDF."

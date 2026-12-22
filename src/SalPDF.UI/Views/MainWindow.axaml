@@ -222,6 +222,7 @@
     <KeyBinding Gesture="F4" Command="{Binding SelectedDocument.ToggleThumbnailsCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+OemComma" Command="{Binding SelectedDocument.SmallerThumbnailsCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+OemPeriod" Command="{Binding SelectedDocument.LargerThumbnailsCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+M" Command="{Binding MoveToNewWindowCommand}" />
     <KeyBinding Gesture="Ctrl+Shift+M" Command="{Binding MergeCommand}" />
     <KeyBinding Gesture="Ctrl+Shift+K" Command="{Binding AssistantSettingsCommand}" />
     <KeyBinding Gesture="F1" Command="{Binding AboutCommand}" />
@@ -269,6 +270,7 @@
             <Separator />
             <MenuItem Header="{x:Static res:Strings.CloseDocument}" Command="{Binding CloseDocumentCommand}" InputGesture="Ctrl+W" />
             <MenuItem Header="{x:Static res:Strings.NewWindow}" Command="{Binding NewWindowCommand}" InputGesture="Ctrl+N" />
+            <MenuItem Header="{x:Static res:Strings.MoveToNewWindow}" Command="{Binding MoveToNewWindowCommand}" InputGesture="Ctrl+M" />
             <Separator />
             <MenuItem Header="{x:Static res:Strings.Exit}" Click="OnExit" />
           </MenuItem>
@@ -848,6 +850,15 @@
                 <v:IconLabel Icon="{x:Static v:Icons.Close}" IconSize="12" />
               </Button>
               <TextBlock Text="{Binding Header}" VerticalAlignment="Center" FontSize="13" TextTrimming="CharacterEllipsis" />
+              <DockPanel.ContextMenu>
+                <ContextMenu>
+                  <MenuItem x:Name="MoveToNewWindowItem" Header="{x:Static res:Strings.MoveToNewWindow}" InputGesture="Ctrl+M"
+                            Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).MoveToNewWindowCommand}" CommandParameter="{Binding}" />
+                  <Separator />
+                  <MenuItem Header="{x:Static res:Strings.CloseDocument}" InputGesture="Ctrl+W"
+                            Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CloseTabCommand}" CommandParameter="{Binding}" />
+                </ContextMenu>
+              </DockPanel.ContextMenu>
             </DockPanel>
           </DataTemplate>
         </TabControl.ItemTemplate>

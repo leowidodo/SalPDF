@@ -75,7 +75,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     /// <summary>Gap between pages in the page list, in DIPs.</summary>
     public const double PageGap = 12;
 
-    private readonly MainWindowViewModel _owner;
+    private MainWindowViewModel _owner;
     private readonly IPdfEngine _engine;
     private IPdfDocument? _measurer; // created on first watermark preview
     private (PageViewModel Page, int Anchor, int Focus)? _selection;
@@ -105,13 +105,23 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
             _ => ZoomMode.FitWidth,
         };
         session.Changed += (_, _) => OnSessionChanged();
-        Assistant = new AssistantViewModel(owner.Assistant, ReadForAssistantAsync, owner.OpenAssistantSettingsAsync,
+        Assistant = new AssistantViewModel(owner.Assistant, ReadForAssistantAsync, () => _owner.OpenAssistantSettingsAsync(),
             text => Ui?.SetClipboardTextAsync(text) ?? Task.CompletedTask);
         session.Changed += (_, _) => Assistant.DocumentChanged();
         SyncPages();
         _ = LoadSizesAsync();
         _ = LoadSignaturesAsync();
         _ = LoadOutlineAsync();
+    }
+
+    /// <summary>The window that shows this document.</summary>
+    internal MainWindowViewModel Owner => _owner;
+
+    /// <summary>Another window shows this document from now on: its dialogs, messages and settings are that window's.</summary>
+    internal void MoveTo(MainWindowViewModel owner)
+    {
+        _owner = owner;
+        Assistant.MoveTo(owner.Assistant);
     }
 
     /// <summary>The AI assistant of this document (floating button and chat panel).</summary>
@@ -467,6 +477,19 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         if (ScrollRequested is not { } handler) return;
         _scrollsPending++;
         handler(this, request);
+    }
+
+    /// <summary>
+    /// A view shows this document (its tab was picked, or it moved to another window): back to where it was read. The
+    /// tabs of a window share one view, which is still at the place of the document shown before.
+    /// </summary>
+    public void ResumeView()
+    {
+        if (Pages.Count == 0) return;
+        var index = Math.Clamp(CurrentIndex, 0, Pages.Count - 1);
+        // The offset is only known once the view has finished scrolling; before that the page it was going to counts.
+        var seen = _scrollsPending == 0 && _viewport.Width > 0 && Pages[index].Height > 0;
+        RequestScroll(new ScrollRequest(index, seen ? (_offset.Y + PageGap / 2 - PageTop(index)) / Pages[index].Height : 0));
     }
 
     /// <summary>The view finished (or gave up) a scroll it was asked for.</summary>
@@ -1345,6 +1368,9 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         return saved;
     }
 
+    /// <summary>What was chosen in the printers' properties at the last print: kept until the document is closed.</summary>
+    private IReadOnlyDictionary<string, PrinterSetup>? _printerSetups;
+
     [RelayCommand(CanExecute = nameof(NotBusy))]
     private async Task PrintAsync()
     {
@@ -1362,8 +1388,9 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
             await ui.ShowMessageAsync(string.Format(CultureInfo.CurrentCulture, Strings.PrintFailed, ex.Message));
             return;
         }
-        var dialog = new PrintDialogViewModel(printers, Pages.Count, CurrentIndex);
+        var dialog = new PrintDialogViewModel(printers, Pages.Count, CurrentIndex, printing, _printerSetups);
         if (!await ui.ShowDialogAsync(dialog)) return;
+        _printerSetups = dialog.Setups;
         var pages = dialog.Pages.Indices().Select(i => i + 1).ToList();
         await RunAsync(Strings.StatusPrinting, async (progress, token) =>
         {
@@ -1372,7 +1399,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
             try
             {
                 await PdfComposer.WriteAsync(_engine, Session.Pages, temporary, null, null, token);
-                await printing.PrintAsync(new PrintRequest(temporary, dialog.Printer!.Name, (int)dialog.Copies, pages, dialog.FitToPage), progress, token);
+                await printing.PrintAsync(new PrintRequest(temporary, dialog.Printer!.Name, (int)dialog.Copies, pages, dialog.FitToPage, dialog.Setup), progress, token);
                 Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusPrinted, pages.Count, dialog.Printer.Name);
             }
             finally

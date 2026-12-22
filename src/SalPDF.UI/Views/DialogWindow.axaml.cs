@@ -23,6 +23,7 @@ public sealed partial class DialogWindow : Window
         InitializeComponent();
         HeaderIcon.Icon = IconFor(dialog);
         if (dialog is RestructureScanDialogViewModel) MaxWidth = 1040; // two pages side by side
+        if (dialog is PrintDialogViewModel print) Opened += (_, _) => print.OwnerHandle = TryGetPlatformHandle()?.Handle ?? 0;
         // Focus the first input of the dialog once its template is applied.
         Opened += (_, _) => Dispatcher.UIThread.Post(() =>
             this.GetVisualDescendants().OfType<TextBox>().FirstOrDefault(t => t.Name == "FirstInput")?.Focus(), DispatcherPriority.Loaded);

@@ -648,16 +648,25 @@
       <StackPanel Classes="form" Width="460">
         <StackPanel>
           <TextBlock Classes="field" Text="{x:Static res:Strings.Printer}" />
-          <ComboBox ItemsSource="{Binding Printers}" SelectedItem="{Binding Printer}">
-            <ComboBox.ItemTemplate>
-              <DataTemplate x:DataType="svc:PrinterInfo">
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                  <v:IconLabel Icon="{x:Static v:Icons.Print}" IconSize="16" />
-                  <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
-                </StackPanel>
-              </DataTemplate>
-            </ComboBox.ItemTemplate>
-          </ComboBox>
+          <DockPanel>
+            <Button x:Name="PrinterProperties" DockPanel.Dock="Right" Classes="dlg" Margin="8,0,0,0" HotKey="Alt+P"
+                    Content="{x:Static res:Strings.PrinterProperties}" Command="{Binding PropertiesCommand}"
+                    IsVisible="{Binding HasProperties}" ToolTip.Tip="{x:Static res:Strings.PrinterPropertiesTip}" v:Hint.Keys="Alt+P" />
+            <ComboBox ItemsSource="{Binding Printers}" SelectedItem="{Binding Printer}" HorizontalAlignment="Stretch">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="svc:PrinterInfo">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <v:IconLabel Icon="{x:Static v:Icons.Print}" IconSize="16" />
+                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </DockPanel>
+          <TextBlock Classes="muted" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap" IsVisible="{Binding HasSetup}"
+                     Text="{x:Static res:Strings.PrinterPropertiesSet}" />
+          <TextBlock Foreground="#C92A2A" FontSize="12.5" Margin="0,6,0,0" TextWrapping="Wrap" Text="{Binding PropertiesProblem}"
+                     IsVisible="{Binding PropertiesProblem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
         </StackPanel>
         <Grid ColumnDefinitions="140,*" ColumnSpacing="14">
           <StackPanel>

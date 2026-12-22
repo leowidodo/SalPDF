@@ -200,3 +200,6 @@ dotnet run --project tests/SalPDF.Benchmark -c Release -- generate-corpus       
   `BookLists`/`BookTables`/`BookFigures`/`ContentsRows` → `BookBuilder` (gabung paragraf & kata terpotong, bab dari bookmark atau heading) →
   `EpubWriter`. Rumus rumit dan scan tanpa OCR menjadi gambar. Benchmark format `epub`, kategori `book`. Belum: cek W3C EPUBCheck
   (butuh izin unduh/CI), fixed layout, rumus sebagai teks, deteksi layout dengan model AI (opsional, nanti).
+- **Cetak & jendela** di branch `feat/print-and-windows`: tombol Properties di dialog cetak (`IPrintService.ShowPropertiesAsync`, Windows `PrinterProperties` lewat
+  `DocumentPropertiesW`; DEVMODE hanya untuk dokumen itu, bawaan Windows tidak diubah; CUPS belum punya), dan dokumen dari tab ke jendela sendiri
+  (`MoveToNewWindowCommand`: klik ganda/klik kanan tab, Ctrl+M; `DocumentViewModel` yang sama berpindah pemilik lewat `MoveTo`).

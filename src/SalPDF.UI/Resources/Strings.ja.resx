@@ -52,6 +52,7 @@
   <data name="PrintTip" xml:space="preserve"><value>ドキュメントを印刷</value></data>
   <data name="CloseDocument" xml:space="preserve"><value>ドキュメントを閉じる</value></data>
   <data name="NewWindow" xml:space="preserve"><value>新しいウィンドウ</value></data>
+  <data name="MoveToNewWindow" xml:space="preserve"><value>新しいウィンドウで開く</value></data>
   <data name="Exit" xml:space="preserve"><value>終了</value></data>
   <data name="TabHome" xml:space="preserve"><value>ホーム</value></data>
   <data name="TabPages" xml:space="preserve"><value>ページ</value></data>
@@ -189,6 +190,10 @@
   <data name="Printer" xml:space="preserve"><value>プリンター</value></data>
   <data name="Copies" xml:space="preserve"><value>部数</value></data>
   <data name="FitToPaper" xml:space="preserve"><value>用紙に合わせる</value></data>
+  <data name="PrinterProperties" xml:space="preserve"><value>プロパティ</value></data>
+  <data name="PrinterPropertiesTip" xml:space="preserve"><value>用紙、トレイ、両面、カラー、品質など、プリンター固有の設定</value></data>
+  <data name="PrinterPropertiesSet" xml:space="preserve"><value>この文書にはプリンター固有の設定を使用します。Windows の既定の設定は変わりません。</value></data>
+  <data name="PrinterPropertiesFailed" xml:space="preserve"><value>プリンターのプロパティを開けませんでした: {0}</value></data>
   <data name="PrintNoPrinter" xml:space="preserve"><value>プリンターがインストールされていません。</value></data>
   <data name="PrintNotSupported" xml:space="preserve"><value>このシステムでは印刷を利用できません。</value></data>
   <data name="PrintFailed" xml:space="preserve"><value>印刷に失敗しました: {0}</value></data>

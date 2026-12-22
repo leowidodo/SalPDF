@@ -27,6 +27,12 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
     /// <summary>The top row's width under which the language and Show/Hide buttons show only icons.</summary>
     private double _compactBelow;
 
+    /// <summary>How far a document's own window opens from the window it came from, in DIPs.</summary>
+    private const double DetachedOffset = 36;
+
+    /// <summary>A window made for one document: its size is not the one the next start uses.</summary>
+    private bool _detached;
+
     /// <summary>Room under the ribbon for its horizontal scroll bar, when it has one.</summary>
     internal const double RibbonScrollBarSpace = 12;
 
@@ -78,6 +84,15 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
         RecentList.KeyDown += async (_, e) =>
         {
             if (e.Key == Key.Enter && RecentList.SelectedItem is RecentItemViewModel item) await _viewModel.OpenRecentCommand.ExecuteAsync(item);
+        };
+        // A double click on a document's tab moves it to a window of its own (not on the tab's close button).
+        DocumentTabs.DoubleTapped += (_, e) =>
+        {
+            if (e.Source is not Visual source || source.FindAncestorOfType<Button>(includeSelf: true) is not null
+                || source.FindAncestorOfType<TabItem>(includeSelf: true) is not { DataContext: DocumentViewModel document }) return;
+            e.Handled = true;
+            // After the click is done with: the tab goes away.
+            Avalonia.Threading.Dispatcher.UIThread.Post(() => _viewModel.MoveToNewWindowCommand.Execute(document));
         };
         RibbonTabs.SelectionChanged += (_, _) => ShowRibbonPage();
         // A window too narrow for the tabs makes the language and Show/Hide buttons icons only; they get their labels
@@ -282,7 +297,7 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
             Close();
             return;
         }
-        if (WindowState is WindowState.Normal or WindowState.Maximized)
+        if (!_detached && WindowState is (WindowState.Normal or WindowState.Maximized))
         {
             _viewModel.Settings.Current.WindowMaximized = WindowState == WindowState.Maximized;
             if (WindowState == WindowState.Normal)
@@ -397,6 +412,31 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
     public void ShowPresentation(DocumentViewModel document) => new PresentationWindow(document).Show(this);
 
     public void OpenNewWindow() => App.OpenWindow([]);
+
+    /// <summary>
+    /// The window opens a little lower and to the right of this one, at the normal size even from a maximized window,
+    /// so both can be seen.
+    /// </summary>
+    public void ShowInNewWindow(DocumentViewModel document)
+    {
+        var viewModel = new MainWindowViewModel(_viewModel.Services with { StartupFiles = [] }, _viewModel.Settings, _viewModel.Log)
+        {
+            RenderScaling = RenderScaling, // the first pages are drawn before the window reports its own
+        };
+        var next = new MainWindow(viewModel) { _detached = true };
+        if (WindowState == WindowState.Normal) (next.Width, next.Height) = (Width, Height);
+        next.WindowState = WindowState.Normal;
+        next.FitToScreen();
+        var step = (int)(DetachedOffset * RenderScaling);
+        var corner = WindowState == WindowState.Normal ? Position : Screens.ScreenFromWindow(this)?.WorkingArea.Position ?? Position;
+        next.WindowStartupLocation = WindowStartupLocation.Manual;
+        next.Position = new PixelPoint(corner.X + step, corner.Y + step);
+        next.RibbonTabs.SelectedIndex = RibbonTabs.SelectedIndex;
+        App.Track(next);
+        viewModel.Adopt(document);
+        next.Show();
+        next.Activate();
+    }
 
     public void Reveal(string path)
     {

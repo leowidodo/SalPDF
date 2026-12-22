@@ -52,6 +52,7 @@
   <data name="PrintTip" xml:space="preserve"><value>พิมพ์เอกสาร</value></data>
   <data name="CloseDocument" xml:space="preserve"><value>ปิดเอกสาร</value></data>
   <data name="NewWindow" xml:space="preserve"><value>หน้าต่างใหม่</value></data>
+  <data name="MoveToNewWindow" xml:space="preserve"><value>เปิดในหน้าต่างใหม่</value></data>
   <data name="Exit" xml:space="preserve"><value>ออก</value></data>
   <data name="TabHome" xml:space="preserve"><value>หน้าแรก</value></data>
   <data name="TabPages" xml:space="preserve"><value>หน้า</value></data>
@@ -189,6 +190,10 @@
   <data name="Printer" xml:space="preserve"><value>เครื่องพิมพ์</value></data>
   <data name="Copies" xml:space="preserve"><value>จำนวนชุด</value></data>
   <data name="FitToPaper" xml:space="preserve"><value>พอดีกระดาษ</value></data>
+  <data name="PrinterProperties" xml:space="preserve"><value>คุณสมบัติ</value></data>
+  <data name="PrinterPropertiesTip" xml:space="preserve"><value>กระดาษ ถาด สองหน้า สี และคุณภาพ: การตั้งค่าของเครื่องพิมพ์เอง</value></data>
+  <data name="PrinterPropertiesSet" xml:space="preserve"><value>ใช้การตั้งค่าของเครื่องพิมพ์เองกับเอกสารนี้ ค่าเริ่มต้นใน Windows ยังคงเดิม</value></data>
+  <data name="PrinterPropertiesFailed" xml:space="preserve"><value>เปิดคุณสมบัติของเครื่องพิมพ์ไม่ได้: {0}</value></data>
   <data name="PrintNoPrinter" xml:space="preserve"><value>ไม่ได้ติดตั้งเครื่องพิมพ์</value></data>
   <data name="PrintNotSupported" xml:space="preserve"><value>ระบบนี้พิมพ์ไม่ได้</value></data>
   <data name="PrintFailed" xml:space="preserve"><value>พิมพ์ไม่สำเร็จ: {0}</value></data>

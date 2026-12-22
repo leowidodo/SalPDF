@@ -61,6 +61,9 @@ public interface IMainWindowInteractions
 
     void OpenNewWindow();
 
+    /// <summary>Shows a document taken out of this window's tabs in a new window.</summary>
+    void ShowInNewWindow(DocumentViewModel document);
+
     /// <summary>Opens a folder or file with the OS (for "show in folder" after a conversion).</summary>
     void Reveal(string path);
 

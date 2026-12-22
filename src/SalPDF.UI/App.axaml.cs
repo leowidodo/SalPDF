@@ -81,7 +81,7 @@ public sealed partial class App : Application
         return window;
     }
 
-    private static void Track(MainWindow window)
+    internal static void Track(MainWindow window)
     {
         window.Activated += (_, _) => s_lastActive = window;
         window.Closed += (_, _) => { if (s_lastActive == window) s_lastActive = null; };
@@ -107,8 +107,8 @@ public sealed partial class App : Application
     }
 
     /// <summary>
-    /// Files passed to a second start of SalPDF (single instance): they open as tabs of the window used last, which is
-    /// brought to the front. Safe to call from any thread.
+    /// Files passed to a second start of SalPDF (single instance): a file that is open already is shown in its window,
+    /// the others open as tabs of the window used last. Safe to call from any thread.
     /// </summary>
     public static void OpenFromOtherInstance(IReadOnlyList<string> files) => Dispatcher.UIThread.Post(async () =>
     {
@@ -119,8 +119,22 @@ public sealed partial class App : Application
             OpenWindow(files);
             return;
         }
+        // A document moved to a window of its own must not open a second time in another window.
+        var windows = (Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.Windows.OfType<MainWindow>().ToList() ?? [];
+        MainWindow WindowOf(string file) =>
+            window.ViewModel.Shows(file) ? window : windows.FirstOrDefault(w => w.ViewModel.Shows(file)) ?? window;
+        var targets = files.GroupBy(WindowOf).ToList();
+        if (targets.Count == 0) BringToFront(window);
+        foreach (var target in targets)
+        {
+            BringToFront(target.Key);
+            await target.Key.ViewModel.OpenPathsAsync(target);
+        }
+    });
+
+    private static void BringToFront(MainWindow window)
+    {
         if (window.WindowState == WindowState.Minimized) window.WindowState = WindowState.Normal;
         window.Activate();
-        await window.ViewModel.OpenPathsAsync(files);
-    });
+    }
 }

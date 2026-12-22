@@ -161,6 +161,10 @@ internal sealed class FakeInteractions : IMainWindowInteractions
 
     public void OpenNewWindow() { }
 
+    public List<DocumentViewModel> NewWindows { get; } = [];
+
+    public void ShowInNewWindow(DocumentViewModel document) => NewWindows.Add(document);
+
     public List<string> Revealed { get; } = [];
 
     public void Reveal(string path) => Revealed.Add(path);

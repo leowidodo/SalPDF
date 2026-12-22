@@ -105,6 +105,7 @@ public sealed partial class DocumentView : UserControl
         PageList.ContextMenu = BuildContextMenu(document);
         UpdateCursor();
         UpdatePanelColumn();
+        document.ResumeView();
     }
 
     /// <summary>A panel dragged narrower than this closes when the drag ends.</summary>

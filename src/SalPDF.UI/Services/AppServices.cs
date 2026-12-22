@@ -76,7 +76,13 @@ public sealed record PrinterInfo(string Name, bool IsDefault);
 /// <param name="PdfPath">A PDF holding exactly what is shown (the print service never sees unsaved edits otherwise).</param>
 /// <param name="Pages">One-based page numbers of <paramref name="PdfPath"/> to print, in order.</param>
 /// <param name="FitToPage">Scale each page to the paper's printable area (otherwise actual size, centred).</param>
-public sealed record PrintRequest(string PdfPath, string PrinterName, int Copies, IReadOnlyList<int> Pages, bool FitToPage);
+/// <param name="Setup">What was chosen in the printer's own properties window, or <c>null</c> for the printer's defaults.</param>
+public sealed record PrintRequest(string PdfPath, string PrinterName, int Copies, IReadOnlyList<int> Pages, bool FitToPage, PrinterSetup? Setup = null);
+
+/// <summary>The choices of a printer's own properties window (paper, tray, both sides, colour), for one print only.</summary>
+/// <param name="Settings">The driver's settings, readable only by the print service that made them.</param>
+/// <param name="Copies">The number of copies set there, when the driver counts copies.</param>
+public sealed record PrinterSetup(byte[] Settings, int? Copies);
 
 /// <summary>Printing through the OS (decision Q9): Windows spooler, CUPS on Linux/macOS.</summary>
 public interface IPrintService
@@ -86,6 +92,16 @@ public interface IPrintService
     Task<IReadOnlyList<PrinterInfo>> GetPrintersAsync(CancellationToken cancellationToken = default);
 
     Task PrintAsync(PrintRequest request, IProgress<double>? progress = null, CancellationToken cancellationToken = default);
+
+    /// <summary>The OS has a properties window of the printer's driver (Windows; CUPS has none).</summary>
+    bool HasProperties => false;
+
+    /// <summary>
+    /// Shows the driver's properties window over the window <paramref name="owner"/> (its OS handle), starting from
+    /// <paramref name="current"/> or the printer's defaults; <c>null</c> when it was cancelled.
+    /// </summary>
+    Task<PrinterSetup?> ShowPropertiesAsync(string printerName, PrinterSetup? current, int copies, nint owner) =>
+        throw new NotSupportedException();
 }
 
 public sealed class NoPrintService : IPrintService
