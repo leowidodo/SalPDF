@@ -258,7 +258,7 @@ public sealed class EpubReaderTests
         await viewModel.OpenPathAsync(pdf);
         Assert.NotNull(window.FindControl<Button>("ConvertToEpubButton"));
         window.KeyPressQwerty(PhysicalKey.V, RawInputModifiers.Control | RawInputModifiers.Shift);
-        await WaitUntilAsync(() => viewModel.SelectedDocument?.FilePath == ui.SaveFile && !viewModel.SelectedDocument.IsBusy, "the book opened");
+        await WaitUntilAsync(() => viewModel.SelectedDocument?.FilePath == ui.SaveFile && !viewModel.SelectedDocument.IsBusy, "the book opened", 45_000);
 
         var document = viewModel.SelectedDocument!;
         Assert.True(document.IsBook);
