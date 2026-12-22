@@ -35,6 +35,7 @@
   <data name="UpdateInstall" xml:space="preserve"><value>Обновить и перезапустить</value></data>
   <data name="UpdateTitle" xml:space="preserve"><value>Доступна новая версия</value></data>
   <data name="UpdateLater" xml:space="preserve"><value>Не сейчас</value></data>
+  <data name="UpdateNews" xml:space="preserve"><value>Что нового</value></data>
   <data name="UpdateNote" xml:space="preserve"><value>SalPDF загрузит обновление и перезапустится с вашими документами. Перед этим будет предложено сохранить изменения.</value></data>
   <data name="UpdateShowAtStart" xml:space="preserve"><value>Показывать это окно при каждом запуске SalPDF, если есть новая версия</value></data>
   <data name="UpdateAtStartMenu" xml:space="preserve"><value>Проверять новую версию при запуске</value></data>

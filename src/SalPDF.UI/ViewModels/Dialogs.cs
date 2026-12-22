@@ -445,8 +445,8 @@ public sealed partial class ExtractDialogViewModel : DialogViewModel
     public override string? Problem => Pages.Problem;
 }
 
-/// <summary>A new version is there: install it or not, and whether this window comes up by itself at every start.</summary>
-public sealed partial class UpdateDialogViewModel(string message, bool showAtStart) : DialogViewModel
+/// <summary>A new version is there: what is new in it, install it or not, and whether this window comes up by itself at every start.</summary>
+public sealed partial class UpdateDialogViewModel(string message, bool showAtStart, IReadOnlyList<string>? news = null) : DialogViewModel
 {
     public override string Title => Strings.UpdateTitle;
 
@@ -455,6 +455,11 @@ public sealed partial class UpdateDialogViewModel(string message, bool showAtSta
     public override string CancelText => Strings.UpdateLater;
 
     public string Message { get; } = message;
+
+    /// <summary>What is new, in a few short points; empty when the package says nothing.</summary>
+    public IReadOnlyList<string> News { get; } = news ?? [];
+
+    public bool HasNews => News.Count > 0;
 
     [ObservableProperty]
     public partial bool ShowAtStart { get; set; } = showAtStart;

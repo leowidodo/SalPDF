@@ -22,7 +22,7 @@ namespace SalPDF.UI.Tests;
 /// </summary>
 public sealed class UpdateTests
 {
-    private static readonly UpdateCheckResult Newer = new(UpdateCheckStatus.Available, "9.9.9");
+    private static readonly UpdateCheckResult Newer = new(UpdateCheckStatus.Available, "9.9.9", "<!-- en -->\n- First\n- Second\n\n<!-- id -->\n- Pertama\n- Kedua\n");
 
     /// <summary>What App does for the first window of a start: the check runs when the window opens.</summary>
     private static async Task<MainWindowViewModel> StartAsync(FakeUpdates updates, FakeInteractions ui, SettingsStore settings, bool first = true)
@@ -217,6 +217,9 @@ public sealed class UpdateTests
         await WaitUntilAsync(() => window.OwnedWindows.OfType<DialogWindow>().Any(), "the update window");
         var dialog = window.OwnedWindows.OfType<DialogWindow>().Single();
         Capture(dialog, "update-window");
+        var news = dialog.GetVisualDescendants().OfType<ItemsControl>().Single(i => i.Name == "UpdateNews");
+        Assert.True(news.IsEffectivelyVisible);
+        Assert.Equal(2, news.ItemCount);
         var box = dialog.GetVisualDescendants().OfType<CheckBox>().Single(c => c.Name == "UpdateShowAtStart");
         Assert.True(box.IsChecked);
         Assert.Contains(dialog.GetVisualDescendants().OfType<Button>(), b => Equals(b.Content, Strings.UpdateInstall));
@@ -228,6 +231,33 @@ public sealed class UpdateTests
         Assert.Equal(0, updates.Downloads);
         window.Close();
         await viewModel.DisposeAsync();
+    }
+
+    [Fact]
+    public void News_ComeInTheLanguageOfTheMenus_ElseInEnglish()
+    {
+        const string notes = "<!-- en -->\r\n- One\r\n- Two\r\n\r\n<!-- id -->\r\n- Satu\r\n\r\n<!-- zh-Hans -->\r\n- 一\r\n";
+        IReadOnlyList<string> In(string language, string? text = notes) => ReleaseNotes.Points(text, CultureInfo.GetCultureInfo(language));
+        Assert.Equal(["One", "Two"], In("en-US"));
+        Assert.Equal(["Satu"], In("id-ID"));
+        Assert.Equal(["一"], In("zh-CN"));
+        Assert.Equal(["One", "Two"], In("ja"));
+        Assert.Equal(["Plain"], In("id", "### Added\n* Plain\nother text")); // notes without languages
+        Assert.Empty(In("en", null));
+        Assert.Empty(In("en", "nothing listed"));
+        Assert.Equal(8, In("en", string.Concat(Enumerable.Repeat("- x\n", 40))).Count);
+        Assert.True(In("en", "- " + new string('x', 5000))[0].Length < 400);
+    }
+
+    /// <summary>A package without news (or a feed made before they were added) only leaves them out.</summary>
+    [AvaloniaFact]
+    public void WithoutNews_TheWindowHasNoListOfThem()
+    {
+        var window = new DialogWindow(new UpdateDialogViewModel("message", true));
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        Assert.DoesNotContain(window.GetVisualDescendants().OfType<ItemsControl>(), i => i.Name == "UpdateNews" && i.IsEffectivelyVisible);
+        window.Close();
     }
 
     [Fact]

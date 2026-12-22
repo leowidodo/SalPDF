@@ -4,7 +4,11 @@
 # Prints the GitHub release notes (Markdown, English) of one version from packaging/changelog.json.
 # Exit 1 when the changelog has no entry for that version. "0.29" and "0.29.0" are the same release; a build suffix
 # ("-beta.1", "+abc") is ignored.
-# Usage: python packaging/release-notes.py packaging/changelog.json 0.29.1
+# Usage: python packaging/release-notes.py packaging/changelog.json 0.29.1 [--short]
+#
+# --short: the few points ("highlights") the app shows in its window about a new version, for the update package
+# (vpk --releaseNotes, carried in the update feed). Every language the entry has, each after a <!-- language --> line,
+# read by src/SalPDF.UI/Services/ReleaseNotes.cs. An entry without highlights gives its summary.
 import json
 import re
 import sys
@@ -33,6 +37,13 @@ wanted = normalize(sys.argv[2])
 release = next((r for r in changelog.get("releases", []) if normalize(str(r.get("version", ""))) == wanted), None)
 if release is None:
     sys.exit(1)
+
+if "--short" in sys.argv[3:]:
+    points = release.get("highlights") or {k: [v] for k, v in (release.get("summary") or {}).items()}
+    points = {k: [" ".join(p.split()) for p in v if p.strip()] for k, v in points.items()}
+    sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+    print("\n".join(line for k, v in points.items() if v for line in [f"<!-- {k} -->", *(f"- {p}" for p in v), ""]))
+    sys.exit(0 if any(points.values()) else 1)
 
 lines = []
 summary = text(release.get("summary"))

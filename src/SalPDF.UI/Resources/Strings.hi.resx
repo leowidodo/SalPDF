@@ -35,6 +35,7 @@
   <data name="UpdateInstall" xml:space="preserve"><value>अपडेट करें और फिर से शुरू करें</value></data>
   <data name="UpdateTitle" xml:space="preserve"><value>नया संस्करण उपलब्ध है</value></data>
   <data name="UpdateLater" xml:space="preserve"><value>अभी नहीं</value></data>
+  <data name="UpdateNews" xml:space="preserve"><value>नया क्या है</value></data>
   <data name="UpdateNote" xml:space="preserve"><value>SalPDF अपडेट डाउनलोड करके आपके दस्तावेज़ों के साथ फिर से शुरू होता है। पहले आपसे बदलाव सहेजने के लिए पूछा जाएगा।</value></data>
   <data name="UpdateShowAtStart" xml:space="preserve"><value>जब भी SalPDF शुरू हो और नया संस्करण उपलब्ध हो, यह विंडो दिखाएँ</value></data>
   <data name="UpdateAtStartMenu" xml:space="preserve"><value>शुरू होने पर नया संस्करण जाँचें</value></data>

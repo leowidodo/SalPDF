@@ -652,7 +652,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
             {
                 var free = await ui.WhenFreeAsync();
                 if (!ReferenceEquals(ui, Interactions)) continue;
-                if (free && !_updateOffered) await OfferUpdateAsync(ui, result.Version);
+                if (free && !_updateOffered) await OfferUpdateAsync(ui, result);
                 return;
             }
         }
@@ -666,11 +666,12 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
 
     private bool _updateOffered;
 
-    /// <summary>The window about a new version: update now or not, and whether it comes up by itself at the next starts.</summary>
-    private async Task OfferUpdateAsync(IMainWindowInteractions ui, string? version)
+    /// <summary>The window about a new version: what is new in it, update now or not, and whether it comes up by itself at the next starts.</summary>
+    private async Task OfferUpdateAsync(IMainWindowInteractions ui, UpdateCheckResult found)
     {
         _updateOffered = true;
-        var dialog = new UpdateDialogViewModel(UpdateMessage(version, ask: true), UpdateCheckAtStart);
+        var dialog = new UpdateDialogViewModel(UpdateMessage(found.Version, ask: true), UpdateCheckAtStart,
+            ReleaseNotes.Points(found.Notes, CultureInfo.CurrentUICulture));
         var update = await ui.ShowDialogAsync(dialog);
         UpdateCheckAtStart = dialog.ShowAtStart; // also when it is not installed now
         if (update) await InstallUpdateAsync();
@@ -715,7 +716,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
             Log.Info($"Update check: {result.Status} {result.Version}");
             if (result.Status == UpdateCheckStatus.Available)
             {
-                if (Interactions is { } ui) await OfferUpdateAsync(ui, result.Version);
+                if (Interactions is { } ui) await OfferUpdateAsync(ui, result);
                 return;
             }
             message = result.Status == UpdateCheckStatus.UpToDate

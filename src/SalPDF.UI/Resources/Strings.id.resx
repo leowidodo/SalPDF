@@ -35,6 +35,7 @@
   <data name="UpdateInstall" xml:space="preserve"><value>Perbarui dan mulai ulang</value></data>
   <data name="UpdateTitle" xml:space="preserve"><value>Versi baru tersedia</value></data>
   <data name="UpdateLater" xml:space="preserve"><value>Jangan sekarang</value></data>
+  <data name="UpdateNews" xml:space="preserve"><value>Yang baru</value></data>
   <data name="UpdateNote" xml:space="preserve"><value>SalPDF mengunduh pembaruan lalu terbuka lagi dengan dokumen Anda. Anda akan ditanya dulu untuk menyimpan perubahan.</value></data>
   <data name="UpdateShowAtStart" xml:space="preserve"><value>Tampilkan jendela ini setiap kali SalPDF dibuka dan ada versi baru</value></data>
   <data name="UpdateAtStartMenu" xml:space="preserve"><value>Cek versi baru saat SalPDF dibuka</value></data>

@@ -35,6 +35,7 @@
   <data name="UpdateInstall" xml:space="preserve"><value>Actualizar y reiniciar</value></data>
   <data name="UpdateTitle" xml:space="preserve"><value>Nueva versión disponible</value></data>
   <data name="UpdateLater" xml:space="preserve"><value>Ahora no</value></data>
+  <data name="UpdateNews" xml:space="preserve"><value>Novedades</value></data>
   <data name="UpdateNote" xml:space="preserve"><value>SalPDF descarga la actualización y se reinicia con sus documentos abiertos. Antes le preguntará si desea guardar los cambios.</value></data>
   <data name="UpdateShowAtStart" xml:space="preserve"><value>Mostrar esta ventana cada vez que se inicie SalPDF y haya una versión nueva</value></data>
   <data name="UpdateAtStartMenu" xml:space="preserve"><value>Buscar una versión nueva al iniciar</value></data>

@@ -208,4 +208,5 @@ dotnet run --project tests/SalPDF.Benchmark -c Release -- generate-corpus       
   `DocumentViewModel.PageTop`); halaman yang diklik/dituju tetap halaman aktif sampai layar digulir (`_chosenAt`); halaman yang hanya diputar memakai `PageViewModel` yang
   sama (`Turn`); **Putar halaman…** (Ctrl+K, `RotatePagesDialogViewModel`): semua/aktif/rentang, satu langkah undo.
   **Versi baru**: jendela pertama mengecek versi baru saat dibuka (`OfferUpdateAtStart` → `UpdateDialogViewModel`; `AppSettings.UpdateCheckAtStart`, bawaan aktif, dimatikan lewat centang
-  di jendela itu atau menu Bantuan; offline = diam). Urutan pasang: unduh → tanya simpan di semua jendela → mulai ulang dengan dokumen yang sama.
+  di jendela itu atau menu Bantuan; offline = diam). Ringkasan isi rilis: `highlights` per bahasa di `packaging/changelog.json` → `release-notes.py --short` →
+  `vpk --releaseNotes` → `ReleaseNotes.Points`; perbarui `highlights` setiap kali isi rilis berubah. Urutan pasang: unduh → tanya simpan di semua jendela → mulai ulang dengan dokumen yang sama.

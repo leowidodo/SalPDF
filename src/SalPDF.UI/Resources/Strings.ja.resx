@@ -35,6 +35,7 @@
   <data name="UpdateInstall" xml:space="preserve"><value>更新して再起動</value></data>
   <data name="UpdateTitle" xml:space="preserve"><value>新しいバージョンがあります</value></data>
   <data name="UpdateLater" xml:space="preserve"><value>今はしない</value></data>
+  <data name="UpdateNews" xml:space="preserve"><value>新機能</value></data>
   <data name="UpdateNote" xml:space="preserve"><value>SalPDF は更新をダウンロードし、文書を開いた状態で再起動します。その前に変更を保存するか確認します。</value></data>
   <data name="UpdateShowAtStart" xml:space="preserve"><value>SalPDF の起動時に新しいバージョンがあれば毎回このウィンドウを表示する</value></data>
   <data name="UpdateAtStartMenu" xml:space="preserve"><value>起動時に新しいバージョンを確認</value></data>

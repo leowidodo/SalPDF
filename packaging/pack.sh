@@ -54,6 +54,13 @@ case "$RID" in
   linux-*) args+=(--categories "Office;Viewer" --icon src/SalPDF.UI/Assets/salpdf-256.png) ;;
   osx-*)   args+=(--bundleId "$BUNDLE_ID" --icon packaging/icons/salpdf.icns) ;;
 esac
+# What is new, in a few points: the app shows them in its window about this version (it reads them from the update feed).
+NOTES="artifacts/publish/$RID-notes.md"
+for python in python3 python; do
+  "$python" packaging/release-notes.py packaging/changelog.json "$VERSION" --short > "$NOTES" 2> /dev/null && break
+done || true
+if [ -s "$NOTES" ]; then args+=(--releaseNotes "$NOTES")
+else echo "::warning title=no highlights::packaging/changelog.json has no entry for $VERSION: the update window shows no news"; fi
 dotnet tool restore
 dotnet vpk "${args[@]}"
 

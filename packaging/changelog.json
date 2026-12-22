@@ -9,13 +9,96 @@
         "en": "Read e-books (EPUB) in SalPDF and convert them to PDF, and put text, pictures and shapes on PDF pages that stay editable after saving. Scanned pages can be rebuilt as native PDF pages.",
         "id": "Baca e-book (EPUB) di SalPDF dan konversi ke PDF, serta sisipkan teks, gambar, dan bentuk ke halaman PDF yang tetap bisa diedit setelah disimpan. Halaman hasil scan bisa disusun ulang menjadi halaman PDF native."
       },
+      "highlights": {
+        "en": [
+          "Rotate all pages or only the ones you choose",
+          "Open a document in a window of its own",
+          "Printer properties in the print window",
+          "Read e-books (EPUB)",
+          "Insert text, pictures and shapes that stay editable",
+          "Rebuild scanned pages as real text",
+          "Fixes for rotating pages and editing text"
+        ],
+        "id": [
+          "Putar semua halaman atau halaman tertentu saja",
+          "Buka dokumen di jendela sendiri",
+          "Properties printer di jendela cetak",
+          "Baca e-book (EPUB)",
+          "Sisipkan teks, gambar, dan bentuk yang tetap bisa diedit",
+          "Susun ulang halaman scan menjadi teks asli",
+          "Perbaikan putar halaman dan edit teks"
+        ],
+        "zh-Hans": [
+          "旋转所有页面或仅旋转所选页面",
+          "在单独的窗口中打开文档",
+          "打印窗口中可设置打印机属性",
+          "阅读电子书 (EPUB)",
+          "插入可继续编辑的文字、图片和形状",
+          "将扫描页面重建为真正的文字",
+          "修复页面旋转和文字编辑的问题"
+        ],
+        "ja": [
+          "すべてのページまたは指定したページだけを回転",
+          "文書を別のウィンドウで開く",
+          "印刷ウィンドウでプリンターのプロパティを設定",
+          "電子書籍 (EPUB) の閲覧",
+          "後から編集できるテキスト、画像、図形の挿入",
+          "スキャンしたページを本物のテキストに再構成",
+          "ページの回転とテキスト編集の修正"
+        ],
+        "es": [
+          "Girar todas las páginas o solo las que elija",
+          "Abrir un documento en su propia ventana",
+          "Propiedades de la impresora en la ventana de impresión",
+          "Leer libros electrónicos (EPUB)",
+          "Insertar texto, imágenes y formas que siguen siendo editables",
+          "Reconstruir páginas escaneadas como texto real",
+          "Correcciones al girar páginas y editar texto"
+        ],
+        "ru": [
+          "Поворот всех страниц или только выбранных",
+          "Открытие документа в отдельном окне",
+          "Свойства принтера в окне печати",
+          "Чтение электронных книг (EPUB)",
+          "Вставка текста, картинок и фигур, которые можно править и дальше",
+          "Восстановление отсканированных страниц в виде настоящего текста",
+          "Исправления поворота страниц и правки текста"
+        ],
+        "ar": [
+          "تدوير كل الصفحات أو الصفحات التي تختارها فقط",
+          "فتح مستند في نافذة مستقلة",
+          "خصائص الطابعة في نافذة الطباعة",
+          "قراءة الكتب الإلكترونية (EPUB)",
+          "إدراج نصوص وصور وأشكال تبقى قابلة للتحرير",
+          "إعادة بناء الصفحات الممسوحة ضوئيًا كنص حقيقي",
+          "إصلاحات في تدوير الصفحات وتحرير النص"
+        ],
+        "hi": [
+          "सभी पेज या केवल चुने हुए पेज घुमाएँ",
+          "दस्तावेज़ को अलग विंडो में खोलें",
+          "प्रिंट विंडो में प्रिंटर की प्रॉपर्टीज़",
+          "ई-बुक (EPUB) पढ़ें",
+          "ऐसे टेक्स्ट, चित्र और आकृतियाँ डालें जो बाद में भी संपादित हो सकें",
+          "स्कैन किए गए पेजों को असली टेक्स्ट में बदलें",
+          "पेज घुमाने और टेक्स्ट संपादन में सुधार"
+        ],
+        "th": [
+          "หมุนทุกหน้าหรือเฉพาะหน้าที่เลือก",
+          "เปิดเอกสารในหน้าต่างแยก",
+          "คุณสมบัติเครื่องพิมพ์ในหน้าต่างพิมพ์",
+          "อ่านอีบุ๊ก (EPUB)",
+          "แทรกข้อความ รูปภาพ และรูปร่างที่ยังแก้ไขได้",
+          "สร้างหน้าที่สแกนใหม่เป็นข้อความจริง",
+          "แก้ไขการหมุนหน้าและการแก้ไขข้อความ"
+        ]
+      },
       "changes": [
         {
           "type": "added",
           "items": [
             {
-              "en": "A window tells you when a new version is available as SalPDF starts: update now or not. Clear its box, or the item in the Help menu, and SalPDF no longer looks for new versions at startup. After the update your documents open again.",
-              "id": "Jendela pemberitahuan saat SalPDF dibuka dan ada versi baru: perbarui sekarang atau tidak. Hapus centangnya, atau matikan di menu Bantuan, agar SalPDF tidak lagi mencari versi baru saat dibuka. Setelah pembaruan, dokumen Anda terbuka kembali."
+              "en": "A window tells you when a new version is available as SalPDF starts, with a short list of what is new: update now or not. Clear its box, or the item in the Help menu, and SalPDF no longer looks for new versions at startup. After the update your documents open again.",
+              "id": "Jendela pemberitahuan saat SalPDF dibuka dan ada versi baru, lengkap dengan ringkasan isinya: perbarui sekarang atau tidak. Hapus centangnya, atau matikan di menu Bantuan, agar SalPDF tidak lagi mencari versi baru saat dibuka. Setelah pembaruan, dokumen Anda terbuka kembali."
             },
             {
               "en": "Open a document in a window of its own: double-click its tab, or right-click it and choose Open in new window (Ctrl+M). Unsaved changes, undo and the page you were on come along.",

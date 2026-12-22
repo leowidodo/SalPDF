@@ -34,7 +34,7 @@ internal sealed class VelopackUpdateService : IUpdateService
         _pending = await _manager.CheckForUpdatesAsync().WaitAsync(cancellationToken).ConfigureAwait(false);
         return _pending is null
             ? new UpdateCheckResult(UpdateCheckStatus.UpToDate)
-            : new UpdateCheckResult(UpdateCheckStatus.Available, _pending.TargetFullRelease.Version.ToString());
+            : new UpdateCheckResult(UpdateCheckStatus.Available, _pending.TargetFullRelease.Version.ToString(), _pending.TargetFullRelease.NotesMarkdown);
     }
 
     public async Task DownloadAsync(IProgress<int> progress, CancellationToken cancellationToken = default)

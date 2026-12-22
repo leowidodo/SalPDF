@@ -62,7 +62,8 @@ public enum UpdateCheckStatus
     Available,
 }
 
-public sealed record UpdateCheckResult(UpdateCheckStatus Status, string? Version = null);
+/// <param name="Notes">What is new in that version, as its package carries it (see <see cref="ReleaseNotes"/>).</param>
+public sealed record UpdateCheckResult(UpdateCheckStatus Status, string? Version = null, string? Notes = null);
 
 /// <summary>Used where no updater exists (tests, IDE runs, platforms updated by their store).</summary>
 public sealed class NoUpdateService : IUpdateService

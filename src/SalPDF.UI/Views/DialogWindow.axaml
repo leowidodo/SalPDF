@@ -647,6 +647,23 @@
     <DataTemplate DataType="vm:UpdateDialogViewModel">
       <StackPanel Classes="form" Width="460">
         <TextBlock x:Name="UpdateMessage" Text="{Binding Message}" TextWrapping="Wrap" />
+        <Border Classes="option" IsVisible="{Binding HasNews}">
+          <StackPanel>
+            <TextBlock Classes="field" Text="{x:Static res:Strings.UpdateNews}" />
+            <ScrollViewer MaxHeight="220" HorizontalScrollBarVisibility="Disabled">
+              <ItemsControl x:Name="UpdateNews" ItemsSource="{Binding News}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="x:String">
+                    <DockPanel Margin="0,3,12,0">
+                      <TextBlock DockPanel.Dock="Left" Text="•" Margin="0,0,8,0" Foreground="{StaticResource BrandRedBrush}" />
+                      <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+                    </DockPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </StackPanel>
+        </Border>
         <TextBlock Classes="muted" FontSize="12.5" Text="{x:Static res:Strings.UpdateNote}" TextWrapping="Wrap" />
         <CheckBox x:Name="UpdateShowAtStart" IsChecked="{Binding ShowAtStart}">
           <TextBlock Text="{x:Static res:Strings.UpdateShowAtStart}" TextWrapping="Wrap" />
