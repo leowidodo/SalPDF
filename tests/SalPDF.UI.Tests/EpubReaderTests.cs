@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
+using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using SalPDF.Core.Reading;
@@ -62,7 +63,7 @@ public sealed class EpubReaderTests
 
         Assert.True(document.IsBook);
         Assert.False(document.CanEdit);
-        Assert.Equal(string.Format(System.Globalization.CultureInfo.CurrentCulture, Strings.StatusBookOpened, document.Pages.Count), viewModel.Status);
+        Assert.Equal(string.Format(System.Globalization.CultureInfo.CurrentCulture, Strings.StatusBookReading, document.Pages.Count), viewModel.Status);
         Assert.Equal(12, document.ReaderFontSize);
         // Page edits wait until the book is saved as a PDF.
         Assert.False(document.RotateRightCommand.CanExecute(null));
@@ -135,7 +136,7 @@ public sealed class EpubReaderTests
         using var temp = new TempFolder();
         var path = SyntheticEpub.Write(temp.Path);
         var ui = new FakeInteractions { SaveFile = Path.Combine(temp.Path, "book.pdf") };
-        var (_, viewModel) = Show(() => new MuPdfEngine(), ui);
+        var (_, viewModel) = Show(() => new MuPdfEngine(), ui, configure: s => s with { EbookConversion = true });
         await viewModel.OpenPathAsync(path);
         var document = viewModel.SelectedDocument!;
         var pages = document.Pages.Count;
@@ -208,7 +209,7 @@ public sealed class EpubReaderTests
             ebook.PageSize = ebook.PageSizes.Single(p => p.Value == EbookPageSize.A4);
             return true;
         };
-        var (window, viewModel) = Show(() => new MuPdfEngine(), ui);
+        var (window, viewModel) = Show(() => new MuPdfEngine(), ui, configure: s => s with { EbookConversion = true });
 
         // Convert tab: Ctrl+Shift+0 with no book open asks for one.
         Assert.NotNull(window.FindControl<Button>("EbookToPdfButton"));
@@ -254,7 +255,7 @@ public sealed class EpubReaderTests
             Assert.True(book.CanAccept);
             return true;
         };
-        var (window, viewModel) = Show(() => new MuPdfEngine(), ui);
+        var (window, viewModel) = Show(() => new MuPdfEngine(), ui, configure: s => s with { EbookConversion = true });
         await viewModel.OpenPathAsync(pdf);
         Assert.NotNull(window.FindControl<Button>("ConvertToEpubButton"));
         window.KeyPressQwerty(PhysicalKey.V, RawInputModifiers.Control | RawInputModifiers.Shift);
@@ -270,13 +271,74 @@ public sealed class EpubReaderTests
         await viewModel.DisposeAsync();
     }
 
+    /// <summary>As released (owner's decision 2026-12-22): e-books are for reading, no way turns one into a PDF or back.</summary>
+    [AvaloniaFact]
+    public async Task ConvertingBetweenPdfAndEpub_IsHidden_AndCannotBeUsed()
+    {
+        SkipWithoutMuPdf();
+        using var temp = new TempFolder();
+        var book = SyntheticEpub.Write(temp.Path);
+        var pdf = Path.Combine(temp.Path, "made.pdf");
+        await EbookToPdf.ConvertAsync(new MuPdfEngine(), book, pdf, new EbookPdfOptions(), null, TestContext.Current.CancellationToken);
+        var made = Path.Combine(temp.Path, "new.pdf");
+        var ui = new FakeInteractions { SaveFile = made, Dialog = _ => true };
+        var (window, viewModel) = Show(() => new MuPdfEngine(), ui);
+        Assert.False(new AppServices(() => new MuPdfEngine(), new NoUpdateService(), [], Source).EbookConversion);
+        Assert.False(window.FindControl<Button>("ConvertToEpubButton")!.IsVisible);
+        Assert.False(window.FindControl<Button>("EbookToPdfButton")!.IsVisible);
+        // The Create PDF menu: what it shows is known once it is open.
+        var create = window.GetLogicalDescendants().OfType<DropDownButton>()
+            .Single(b => b.Flyout is MenuFlyout f && f.Items.OfType<MenuItem>().Any(i => Equals(i.Header, Strings.FromEbook)));
+        create.Flyout!.ShowAt(create);
+        Dispatcher.UIThread.RunJobs();
+        var items = ((MenuFlyout)create.Flyout).Items.OfType<MenuItem>().ToList();
+        Assert.False(items.Single(i => Equals(i.Header, Strings.FromEbook)).IsVisible);
+        Assert.True(items.Single(i => Equals(i.Header, Strings.FromImages)).IsVisible);
+        create.Flyout.Hide();
+        const RawInputModifiers keys = RawInputModifiers.Control | RawInputModifiers.Shift;
+
+        await viewModel.OpenPathAsync(pdf);
+        Assert.True(viewModel.SelectedDocument!.SaveCommand.CanExecute(null)); // a PDF is saved as always
+        Assert.True(viewModel.SelectedDocument.ExtractCommand.CanExecute(null));
+        Assert.False(viewModel.SelectedDocument.ConvertToEpubCommand.CanExecute(null));
+        window.KeyPressQwerty(PhysicalKey.V, keys);
+        window.KeyPressQwerty(PhysicalKey.Digit0, keys);
+
+        await viewModel.OpenPathAsync(book);
+        var document = viewModel.SelectedDocument!;
+        Assert.True(document.IsBook);
+        foreach (var command in new System.Windows.Input.ICommand[] { document.SaveCommand, document.SaveAsCommand, document.ExtractCommand, document.SplitCommand, viewModel.EbookToPdfCommand })
+            Assert.False(command.CanExecute(null));
+        foreach (var key in new[] { PhysicalKey.V, PhysicalKey.Digit0, PhysicalKey.S, PhysicalKey.E, PhysicalKey.X }) window.KeyPressQwerty(key, keys);
+        window.KeyPressQwerty(PhysicalKey.S, RawInputModifiers.Control);
+        Assert.False(await document.SaveAsync());
+        Dispatcher.UIThread.RunJobs();
+        Assert.Empty(ui.Dialogs);
+
+        // Merge neither starts with the open book nor takes one that is picked.
+        ui.Dialog = dialog =>
+        {
+            var merge = Assert.IsType<MergeDialogViewModel>(dialog);
+            Assert.Empty(merge.Files);
+            ui.PickedFiles.Enqueue([book, pdf]);
+            merge.AddCommand.Execute(null);
+            Assert.Equal([pdf], merge.Files);
+            return false;
+        };
+        await viewModel.MergeCommand.ExecuteAsync(null);
+        Assert.Single(ui.Dialogs);
+        Assert.False(File.Exists(made));
+        Assert.True(document.PrintCommand.CanExecute(null));
+        await viewModel.DisposeAsync();
+    }
+
     [AvaloniaFact]
     public async Task EbookToPdf_ExplainsABookLockedWithDrm()
     {
         SkipWithoutMuPdf();
         using var temp = new TempFolder();
         var ui = new FakeInteractions { SaveFile = Path.Combine(temp.Path, "drm.pdf") };
-        var (_, viewModel) = Show(() => new MuPdfEngine(), ui);
+        var (_, viewModel) = Show(() => new MuPdfEngine(), ui, configure: s => s with { EbookConversion = true });
         ui.PickedFiles.Enqueue([SyntheticEpub.Write(temp.Path, "drm.epub", drm: true)]);
         await viewModel.EbookToPdfCommand.ExecuteAsync(null);
 

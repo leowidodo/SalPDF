@@ -587,6 +587,7 @@
   <data name="EpubFiles" xml:space="preserve"><value>Электронные книги (EPUB)</value></data>
   <data name="EpubDrm" xml:space="preserve"><value>«{0}» защищён DRM (защитой от копирования магазина электронных книг). SalPDF не может показать его текст: откройте его в приложении для чтения того магазина, где вы его получили.</value></data>
   <data name="StatusBookOpened" xml:space="preserve"><value>Страниц: {0}. Электронная книга открыта для чтения; чтобы редактировать страницы, сохраните её как PDF.</value></data>
+  <data name="StatusBookReading" xml:space="preserve"><value>Страниц: {0}. Электронная книга открыта для чтения.</value></data>
   <data name="StatusLayingOut" xml:space="preserve"><value>Перекомпоновка книги…</value></data>
   <data name="TextSizeLabel" xml:space="preserve"><value>{0:0.#} pt</value></data>
   <data name="SmallerText" xml:space="preserve"><value>Мельче</value></data>

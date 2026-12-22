@@ -587,6 +587,7 @@
   <data name="EpubFiles" xml:space="preserve"><value>كتب إلكترونية (EPUB)</value></data>
   <data name="EpubDrm" xml:space="preserve"><value>«{0}» مقفل بإدارة الحقوق الرقمية (DRM)، وهي حماية النسخ لمتجر الكتب الإلكترونية. لا يستطيع SalPDF عرض نصه: افتحه في تطبيق القراءة الخاص بالمتجر الذي حصلت عليه منه.</value></data>
   <data name="StatusBookOpened" xml:space="preserve"><value>{0} صفحة. هذا الكتاب الإلكتروني مفتوح للقراءة؛ احفظه بصيغة PDF لتعديل صفحاته.</value></data>
+  <data name="StatusBookReading" xml:space="preserve"><value>{0} صفحة. هذا الكتاب الإلكتروني مفتوح للقراءة.</value></data>
   <data name="StatusLayingOut" xml:space="preserve"><value>جارٍ تنسيق صفحات الكتاب…</value></data>
   <data name="TextSizeLabel" xml:space="preserve"><value>{0:0.#} pt</value></data>
   <data name="SmallerText" xml:space="preserve"><value>نص أصغر</value></data>

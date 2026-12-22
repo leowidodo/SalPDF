@@ -585,6 +585,7 @@
   <data name="EpubFiles" xml:space="preserve"><value>E-books (EPUB)</value></data>
   <data name="EpubDrm" xml:space="preserve"><value>"{0}" is locked with DRM (the copy protection of an e-book store). SalPDF cannot show its text: open it in the reading app of the store where you got it.</value></data>
   <data name="StatusBookOpened" xml:space="preserve"><value>{0} pages. This e-book is open for reading; save it as a PDF to edit its pages.</value></data>
+  <data name="StatusBookReading" xml:space="preserve"><value>{0} pages. This e-book is open for reading.</value></data>
   <data name="StatusLayingOut" xml:space="preserve"><value>Laying out the book…</value></data>
   <data name="TextSizeLabel" xml:space="preserve"><value>{0:0.#} pt</value></data>
   <data name="SmallerText" xml:space="preserve"><value>Smaller text</value></data>

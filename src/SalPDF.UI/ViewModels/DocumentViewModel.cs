@@ -1068,7 +1068,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     private async Task InsertAsync()
     {
         if (Ui is not { } ui) return;
-        var dialog = new InsertDialogViewModel(() => ui.PickFilesAsync(FileKind.Pdf, multiple: false));
+        var dialog = new InsertDialogViewModel(() => _owner.PickPdfsAsync(ui, multiple: false));
         if (!await ui.ShowDialogAsync(dialog) || dialog.FilePath is not { } path) return;
         var position = dialog.Position switch
         {
@@ -1085,7 +1085,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         });
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(MayWritePdf))]
     private async Task ExtractAsync()
     {
         if (Ui is not { } ui || !await PermittedAsync(PdfPermissions.Copy)) return;
@@ -1101,7 +1101,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         });
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(MayWritePdf))]
     private async Task SplitAsync()
     {
         if (Ui is not { } ui || !await PermittedAsync(PdfPermissions.Copy)) return;
@@ -1269,7 +1269,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         }, window: true, detail: $"{FileName} → {Path.GetFileName(destination)}");
     }
 
-    private bool CanMakeEpub() => !IsBook;
+    private bool CanMakeEpub() => !IsBook && _owner.CanConvertEbooks;
 
     /// <summary>The chosen pages as they are shown as an e-book (EPUB), which can open here when it is done.</summary>
     [RelayCommand(CanExecute = nameof(CanMakeEpub))]
@@ -1444,16 +1444,21 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
 
     private bool NotBusy() => !IsBusy;
 
+    /// <summary>Pages of an e-book become a PDF only when that conversion is offered.</summary>
+    private bool MayWritePdf() => !IsBook || _owner.CanConvertEbooks;
+
+    private bool CanSave() => NotBusy() && MayWritePdf();
+
     /// <summary>Saves over the file; an e-book is never overwritten: it is saved as a new PDF (Save as).</summary>
-    [RelayCommand(CanExecute = nameof(NotBusy))]
+    [RelayCommand(CanExecute = nameof(CanSave))]
     public async Task<bool> SaveAsync() => IsBook ? await SaveAsPdfAsync() : await SaveToAsync(FilePath);
 
-    [RelayCommand(CanExecute = nameof(NotBusy))]
+    [RelayCommand(CanExecute = nameof(CanSave))]
     private Task<bool> SaveAsAsync() => SaveAsPdfAsync();
 
     private async Task<bool> SaveAsPdfAsync()
     {
-        if (Ui is not { } ui) return false;
+        if (Ui is not { } ui || !MayWritePdf()) return false;
         var path = await ui.PickSaveFileAsync(FileKind.Pdf, IsBook ? Path.ChangeExtension(FileName, ".pdf") : FileName);
         return path is not null && await SaveToAsync(path);
     }

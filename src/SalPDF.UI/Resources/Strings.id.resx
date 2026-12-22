@@ -585,6 +585,7 @@
   <data name="EpubFiles" xml:space="preserve"><value>E-book (EPUB)</value></data>
   <data name="EpubDrm" xml:space="preserve"><value>"{0}" dikunci dengan DRM (proteksi salinan dari toko e-book). SalPDF tidak dapat menampilkan isinya: buka dengan aplikasi baca dari toko tempat Anda mendapatkannya.</value></data>
   <data name="StatusBookOpened" xml:space="preserve"><value>{0} halaman. E-book ini dibuka untuk dibaca; simpan sebagai PDF untuk mengedit halamannya.</value></data>
+  <data name="StatusBookReading" xml:space="preserve"><value>{0} halaman. E-book ini dibuka untuk dibaca.</value></data>
   <data name="StatusLayingOut" xml:space="preserve"><value>Menata ulang halaman buku…</value></data>
   <data name="TextSizeLabel" xml:space="preserve"><value>{0:0.#} pt</value></data>
   <data name="SmallerText" xml:space="preserve"><value>Teks lebih kecil</value></data>

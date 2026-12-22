@@ -6,11 +6,12 @@
       "version": "0.29.2",
       "date": "unreleased",
       "summary": {
-        "en": "Read e-books (EPUB) in SalPDF and convert them to PDF, and put text, pictures and shapes on PDF pages that stay editable after saving. Scanned pages can be rebuilt as native PDF pages.",
-        "id": "Baca e-book (EPUB) di SalPDF dan konversi ke PDF, serta sisipkan teks, gambar, dan bentuk ke halaman PDF yang tetap bisa diedit setelah disimpan. Halaman hasil scan bisa disusun ulang menjadi halaman PDF native."
+        "en": "Word documents that look much more like the PDF, rotating the pages you choose, documents in windows of their own, and an e-book (EPUB) reader. Put text, pictures and shapes on PDF pages that stay editable after saving, and rebuild scanned pages as native PDF pages.",
+        "id": "Hasil Word yang jauh lebih mirip PDF, putar halaman yang Anda pilih, dokumen di jendela sendiri, dan pembaca e-book (EPUB). Sisipkan teks, gambar, dan bentuk ke halaman PDF yang tetap bisa diedit setelah disimpan, dan susun ulang halaman scan menjadi halaman PDF native."
       },
       "highlights": {
         "en": [
+          "Word documents that look much more like the PDF",
           "Rotate all pages or only the ones you choose",
           "Open a document in a window of its own",
           "Printer properties in the print window",
@@ -20,6 +21,7 @@
           "Fixes for rotating pages and editing text"
         ],
         "id": [
+          "Hasil konversi Word jauh lebih mirip PDF",
           "Putar semua halaman atau halaman tertentu saja",
           "Buka dokumen di jendela sendiri",
           "Properties printer di jendela cetak",
@@ -29,6 +31,7 @@
           "Perbaikan putar halaman dan edit teks"
         ],
         "zh-Hans": [
+          "转换出的 Word 文档更接近原 PDF",
           "旋转所有页面或仅旋转所选页面",
           "在单独的窗口中打开文档",
           "打印窗口中可设置打印机属性",
@@ -38,6 +41,7 @@
           "修复页面旋转和文字编辑的问题"
         ],
         "ja": [
+          "変換した Word 文書がより PDF に近い見た目に",
           "すべてのページまたは指定したページだけを回転",
           "文書を別のウィンドウで開く",
           "印刷ウィンドウでプリンターのプロパティを設定",
@@ -47,6 +51,7 @@
           "ページの回転とテキスト編集の修正"
         ],
         "es": [
+          "Documentos de Word mucho más parecidos al PDF",
           "Girar todas las páginas o solo las que elija",
           "Abrir un documento en su propia ventana",
           "Propiedades de la impresora en la ventana de impresión",
@@ -56,6 +61,7 @@
           "Correcciones al girar páginas y editar texto"
         ],
         "ru": [
+          "Документы Word гораздо больше похожи на PDF",
           "Поворот всех страниц или только выбранных",
           "Открытие документа в отдельном окне",
           "Свойства принтера в окне печати",
@@ -65,6 +71,7 @@
           "Исправления поворота страниц и правки текста"
         ],
         "ar": [
+          "مستندات Word أقرب بكثير إلى ملف PDF",
           "تدوير كل الصفحات أو الصفحات التي تختارها فقط",
           "فتح مستند في نافذة مستقلة",
           "خصائص الطابعة في نافذة الطباعة",
@@ -74,6 +81,7 @@
           "إصلاحات في تدوير الصفحات وتحرير النص"
         ],
         "hi": [
+          "Word दस्तावेज़ अब PDF से कहीं अधिक मिलते-जुलते",
           "सभी पेज या केवल चुने हुए पेज घुमाएँ",
           "दस्तावेज़ को अलग विंडो में खोलें",
           "प्रिंट विंडो में प्रिंटर की प्रॉपर्टीज़",
@@ -83,6 +91,7 @@
           "पेज घुमाने और टेक्स्ट संपादन में सुधार"
         ],
         "th": [
+          "เอกสาร Word ที่ใกล้เคียงกับ PDF มากขึ้น",
           "หมุนทุกหน้าหรือเฉพาะหน้าที่เลือก",
           "เปิดเอกสารในหน้าต่างแยก",
           "คุณสมบัติเครื่องพิมพ์ในหน้าต่างพิมพ์",
@@ -113,24 +122,12 @@
               "id": "Properties printer di jendela cetak (Alt+P, Windows): kertas, baki, cetak dua sisi, warna, dan kualitas dari pengaturan milik printer. Hanya berlaku untuk dokumen itu; pengaturan bawaan di Windows tidak berubah."
             },
             {
-              "en": "E-book reader: open EPUB files like PDFs (Open, drag-and-drop, recent files, Open with on Windows). Smaller/Larger text (Ctrl+[ and Ctrl+]) and the Light, Sepia and Dark themes (Ctrl+Shift+Y) lay the pages out again at the same place. A book opens where it was left.",
-              "id": "Pembaca e-book: buka file EPUB seperti PDF (Buka, drag-and-drop, dokumen terakhir, Open with di Windows). Teks lebih kecil/besar (Ctrl+[ dan Ctrl+]) serta tema Terang, Sepia, dan Gelap (Ctrl+Shift+Y) menata ulang halaman di posisi yang sama. Buku terbuka di posisi terakhir dibaca."
+              "en": "E-book reader: open EPUB files like PDFs (Open, drag-and-drop, recent files, Open with on Windows). Smaller/Larger text (Ctrl+[ and Ctrl+]) and the Light, Sepia and Dark themes (Ctrl+Shift+Y) lay the pages out again at the same place. A book opens where it was left. A book locked with DRM is refused with a clear message.",
+              "id": "Pembaca e-book: buka file EPUB seperti PDF (Buka, drag-and-drop, dokumen terakhir, Open with di Windows). Teks lebih kecil/besar (Ctrl+[ dan Ctrl+]) serta tema Terang, Sepia, dan Gelap (Ctrl+Shift+Y) menata ulang halaman di posisi yang sama. Buku terbuka di posisi terakhir dibaca. Buku yang dikunci DRM ditolak dengan pesan yang jelas."
             },
             {
               "en": "Contents panel (Ctrl+Shift+O) with the table of contents of an e-book or the bookmarks of a PDF; a click goes to that chapter.",
               "id": "Panel Daftar isi (Ctrl+Shift+O) berisi daftar isi e-book atau bookmark PDF; klik untuk menuju bab tersebut."
-            },
-            {
-              "en": "Save an e-book as a PDF (Save or Save as) to edit, convert or protect its pages. A book locked with DRM is refused with a clear message.",
-              "id": "Simpan e-book sebagai PDF (Save atau Save as) untuk mengedit, mengonversi, atau memproteksi halamannya. Buku yang dikunci DRM ditolak dengan pesan yang jelas."
-            },
-            {
-              "en": "E-book to PDF (Convert tab, From EPUB, Ctrl+Shift+0): choose the paper (A5, A4, Letter or 6 × 9 in), margins and text size; the table of contents becomes PDF bookmarks, links keep working (inside the book and to the web), and the title and author are kept. It shows progress and can be cancelled. Saving an open e-book as a PDF keeps its bookmarks and links too.",
-              "id": "E-book ke PDF (tab Konversi, Dari EPUB, Ctrl+Shift+0): pilih kertas (A5, A4, Letter, atau 6 × 9 inci), margin, dan ukuran teks; daftar isi menjadi bookmark PDF, link tetap berfungsi (di dalam buku dan ke web), serta judul dan penulis tetap tercatat. Ada progres dan bisa dibatalkan. Menyimpan e-book yang sedang dibuka sebagai PDF juga mempertahankan bookmark dan link-nya."
-            },
-            {
-              "en": "PDF to e-book (Convert tab, To EPUB, Ctrl+Shift+V): makes an EPUB whose text adapts to the screen of a phone or e-reader. Paragraphs, chapters and the table of contents, lists, tables, pictures, links and footnotes are kept; page headers, page numbers and words cut at the line end go. Scanned pages are read with OCR. Choose the pages, title, author, language, cover and pictures. Check books with many formulas or a very complex layout after converting.",
-              "id": "PDF ke e-book (tab Konversi, Ke EPUB, Ctrl+Shift+V): membuat EPUB yang teksnya menyesuaikan layar ponsel atau e-reader. Paragraf, bab dan daftar isi, daftar, tabel, gambar, tautan, dan catatan kaki tetap ada; header, nomor halaman, dan kata yang terpotong di ujung baris dirapikan. Halaman hasil scan dibaca dengan OCR. Pilih halaman, judul, penulis, bahasa, sampul, dan gambar. Periksa hasilnya untuk buku dengan banyak rumus atau tata letak yang sangat rumit."
             },
             {
               "en": "Insert tab: text (Ctrl+T), click on the page and type, with font, size, bold, italic, underline, strikethrough, alignment, colour, fill and outline; pictures from your PC (Ctrl+G); and 12 shapes like in Word (Ctrl+Shift+F): rectangle, rounded rectangle, ellipse, triangles, diamond, pentagon, hexagon, octagon, star, line and arrow.",
@@ -153,6 +150,10 @@
         {
           "type": "fixed",
           "items": [
+            {
+              "en": "Stamps, signatures, text boxes and filled form fields are no longer left out when a PDF is converted.",
+              "id": "Stempel, tanda tangan, kotak teks, dan isian formulir tidak lagi hilang saat PDF dikonversi."
+            },
             {
               "en": "Rotate turns the page you are on, every time: in documents of several pages it could turn another page, or seem to do nothing after a few clicks. A click on a page makes it the current one, pages picked in the thumbnails stay picked, and the view stays on the page that was turned.",
               "id": "Putar selalu memutar halaman yang sedang dibuka: pada dokumen dengan beberapa halaman, yang berputar bisa halaman lain, atau seolah tidak bekerja setelah beberapa klik. Klik pada halaman menjadikannya halaman aktif, halaman yang dipilih di thumbnail tetap terpilih, dan tampilan tetap di halaman yang diputar."
@@ -214,6 +215,14 @@
         {
           "type": "improved",
           "items": [
+            {
+              "en": "PDF to Word, flowing text: the document uses Word's own headers and footers with live page numbers, lists, footnotes, links and tables without lines, and a paragraph cut by the end of a page goes on as one. Text that was missing is there. For slides, the exact layout suits better.",
+              "id": "PDF ke Word, teks mengalir: dokumennya memakai fitur asli Word, yaitu header dan footer dengan nomor halaman hidup, daftar, catatan kaki, tautan, dan tabel tanpa garis; paragraf yang terpotong pergantian halaman tersambung kembali. Teks yang dulu hilang kini ada. Untuk slide, tata letak persis lebih cocok."
+            },
+            {
+              "en": "PDF to Word, exact layout: text stands exactly where it is in the PDF, letters and spaces keep their width, and tables keep the colours of their lines and cells.",
+              "id": "PDF ke Word, tata letak persis: teks berada tepat di posisinya di PDF, lebar huruf dan spasi tetap, dan tabel mempertahankan warna garis dan selnya."
+            },
             {
               "en": "Edit text: drag over text to mark exactly what to change, from one letter to several lines; only that text opens in the editor. The rest of the line moves along when the new text is longer or shorter. On scans, drag a rectangle around the text. A click still takes the whole line.",
               "id": "Edit teks: blok teks dengan menyeret mouse untuk memilih persis yang ingin diubah, dari satu huruf sampai beberapa baris; hanya teks itu yang terbuka di editor. Sisa barisnya ikut bergeser jika teks baru lebih panjang atau lebih pendek. Pada hasil scan, seret kotak di sekeliling teks. Klik tetap mengambil satu baris."

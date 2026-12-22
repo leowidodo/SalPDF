@@ -587,6 +587,7 @@
   <data name="EpubFiles" xml:space="preserve"><value>ई-पुस्तकें (EPUB)</value></data>
   <data name="EpubDrm" xml:space="preserve"><value>“{0}” DRM (ई-पुस्तक स्टोर की कॉपी सुरक्षा) से लॉक है। SalPDF इसका पाठ नहीं दिखा सकता: इसे उस स्टोर के पठन ऐप में खोलें जहाँ से आपने इसे पाया।</value></data>
   <data name="StatusBookOpened" xml:space="preserve"><value>{0} पृष्ठ। यह ई-पुस्तक पढ़ने के लिए खुली है; इसके पृष्ठ संपादित करने के लिए इसे PDF के रूप में सहेजें।</value></data>
+  <data name="StatusBookReading" xml:space="preserve"><value>{0} पृष्ठ। यह ई-पुस्तक पढ़ने के लिए खुली है।</value></data>
   <data name="StatusLayingOut" xml:space="preserve"><value>पुस्तक के पृष्ठ व्यवस्थित किए जा रहे हैं…</value></data>
   <data name="TextSizeLabel" xml:space="preserve"><value>{0:0.#} pt</value></data>
   <data name="SmallerText" xml:space="preserve"><value>छोटा पाठ</value></data>

@@ -587,6 +587,7 @@
   <data name="EpubFiles" xml:space="preserve"><value>電子書籍 (EPUB)</value></data>
   <data name="EpubDrm" xml:space="preserve"><value>「{0}」は DRM（電子書籍ストアのコピー保護）でロックされています。SalPDF では内容を表示できません。入手したストアの閲覧アプリで開いてください。</value></data>
   <data name="StatusBookOpened" xml:space="preserve"><value>{0} ページ。この電子書籍は閲覧用に開かれています。ページを編集するには PDF として保存してください。</value></data>
+  <data name="StatusBookReading" xml:space="preserve"><value>{0} ページ。この電子書籍は閲覧用に開かれています。</value></data>
   <data name="StatusLayingOut" xml:space="preserve"><value>ページを組み直しています…</value></data>
   <data name="TextSizeLabel" xml:space="preserve"><value>{0:0.#} pt</value></data>
   <data name="SmallerText" xml:space="preserve"><value>文字を小さく</value></data>

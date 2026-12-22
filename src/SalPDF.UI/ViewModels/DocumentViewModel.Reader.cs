@@ -76,6 +76,7 @@ public sealed partial class DocumentViewModel
             UseEditToolCommand, UseAreaToolCommand, RotateLeftCommand, RotateRightCommand, RotatePagesCommand, DuplicateCommand, InsertCommand,
             CompressCommand, EnhanceScanCommand, RestructureScanCommand, WatermarkCommand, PasswordSecurityCommand, RestrictCommand, MoveUpCommand,
             MoveDownCommand, LargerTextCommand, SmallerTextCommand, SetReaderThemeCommand, NextReaderThemeCommand,
+            SaveCommand, SaveAsCommand, ExtractCommand, SplitCommand, ConvertToEpubCommand,
         })
             command.NotifyCanExecuteChanged();
         if (MainSource() != _outlineSource) _ = LoadOutlineAsync();

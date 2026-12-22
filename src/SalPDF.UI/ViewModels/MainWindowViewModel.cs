@@ -338,7 +338,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
             RefreshRecent();
             // A file that forbids copying or printing says so at once; a book says it opened for reading.
             Status = document.RestrictionNotice ?? (document.IsBook
-                ? string.Format(CultureInfo.CurrentCulture, Strings.StatusBookOpened, outcome.Result.Pages.Count)
+                ? string.Format(CultureInfo.CurrentCulture, CanConvertEbooks ? Strings.StatusBookOpened : Strings.StatusBookReading, outcome.Result.Pages.Count)
                 : string.Format(CultureInfo.CurrentCulture, Strings.StatusPages, outcome.Result.Pages.Count));
             if (document.IsBook) await document.RestoreReadingPositionAsync();
             Log.Info($"Opened {ErrorReport.LogName(path)} ({outcome.Result.Pages.Count} pages) in {System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds:F0} ms.");
@@ -433,8 +433,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
     private async Task MergeAsync()
     {
         if (Interactions is not { } ui) return;
-        var initial = SelectedDocument is { } d && !d.Session.IsModified ? [d.FilePath] : Array.Empty<string>();
-        var dialog = new MergeDialogViewModel(() => ui.PickFilesAsync(FileKind.Pdf, multiple: true), initial);
+        var initial = SelectedDocument is { } d && !d.Session.IsModified && MayBecomePdf(d.FilePath) ? [d.FilePath] : Array.Empty<string>();
+        var dialog = new MergeDialogViewModel(() => PickPdfsAsync(ui, multiple: true), initial);
         if (!await ui.ShowDialogAsync(dialog)) return;
         var destination = await ui.PickSaveFileAsync(FileKind.Pdf, Strings.MergedFileName + ".pdf");
         if (destination is null) return;
@@ -528,11 +528,20 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
         }
     }
 
+    /// <summary>Whether PDFs and e-books can be converted into each other (<see cref="AppServices.EbookConversion"/>).</summary>
+    public bool CanConvertEbooks => Services.EbookConversion;
+
+    /// <summary>PDFs to put into another PDF; e-books only when they may become one.</summary>
+    internal async Task<IReadOnlyList<string>> PickPdfsAsync(IMainWindowInteractions ui, bool multiple) =>
+        [.. (await ui.PickFilesAsync(FileKind.Pdf, multiple)).Where(MayBecomePdf)];
+
+    private bool MayBecomePdf(string path) => CanConvertEbooks || !EpubFile.IsBook(path);
+
     /// <summary>
     /// E-book → PDF (Convert tab): the e-book open in the selected tab, or one picked. Its paper, margins and text
     /// size are asked for; its contents become bookmarks and its links stay links.
     /// </summary>
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanConvertEbooks))]
     private async Task EbookToPdfAsync()
     {
         if (Interactions is not { } ui) return;

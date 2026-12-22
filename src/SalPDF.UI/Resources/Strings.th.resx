@@ -587,6 +587,7 @@
   <data name="EpubFiles" xml:space="preserve"><value>อีบุ๊ก (EPUB)</value></data>
   <data name="EpubDrm" xml:space="preserve"><value>“{0}” ถูกล็อกด้วย DRM (การป้องกันการคัดลอกของร้านอีบุ๊ก) SalPDF แสดงเนื้อหาไม่ได้ โปรดเปิดด้วยแอปอ่านของร้านที่คุณได้รับไฟล์นี้มา</value></data>
   <data name="StatusBookOpened" xml:space="preserve"><value>{0} หน้า อีบุ๊กนี้เปิดเพื่ออ่าน บันทึกเป็น PDF เพื่อแก้ไขหน้า</value></data>
+  <data name="StatusBookReading" xml:space="preserve"><value>{0} หน้า อีบุ๊กนี้เปิดเพื่ออ่าน</value></data>
   <data name="StatusLayingOut" xml:space="preserve"><value>กำลังจัดหน้าหนังสือ…</value></data>
   <data name="TextSizeLabel" xml:space="preserve"><value>{0:0.#} pt</value></data>
   <data name="SmallerText" xml:space="preserve"><value>ตัวอักษรเล็กลง</value></data>

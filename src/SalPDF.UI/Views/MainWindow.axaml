@@ -360,7 +360,7 @@
                     <MenuItem Header="{x:Static res:Strings.FromExcel}" Command="{Binding CreatePdfCommand}" CommandParameter="excel" InputGesture="Ctrl+Shift+D8" />
                     <MenuItem Header="{x:Static res:Strings.FromImages}" Command="{Binding CreatePdfCommand}" CommandParameter="images" InputGesture="Ctrl+Shift+D9"
                               ToolTip.Tip="{x:Static res:Strings.FromImagesTip}" />
-                    <MenuItem Header="{x:Static res:Strings.FromEbook}" Command="{Binding EbookToPdfCommand}" InputGesture="Ctrl+Shift+D0"
+                    <MenuItem Header="{x:Static res:Strings.FromEbook}" IsVisible="{Binding CanConvertEbooks}" Command="{Binding EbookToPdfCommand}" InputGesture="Ctrl+Shift+D0"
                               ToolTip.Tip="{x:Static res:Strings.EbookToPdfTip}" />
                   </MenuFlyout>
                 </DropDownButton.Flyout>
@@ -653,7 +653,7 @@
               <Button Classes="rb" Command="{Binding ConvertToImagesCommand}" v:Hint.Keys="Ctrl+Shift+D4" ToolTip.Tip="{x:Static res:Strings.ConvertToImagesTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.Images}" Text="{x:Static res:Strings.ConvertToImages}" Orientation="Vertical" />
               </Button>
-              <Button x:Name="ConvertToEpubButton" Classes="rb" Command="{Binding ConvertToEpubCommand}" v:Hint.Keys="Ctrl+Shift+V" ToolTip.Tip="{x:Static res:Strings.ConvertToEpubTip}">
+              <Button x:Name="ConvertToEpubButton" Classes="rb" IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CanConvertEbooks}" Command="{Binding ConvertToEpubCommand}" v:Hint.Keys="Ctrl+Shift+V" ToolTip.Tip="{x:Static res:Strings.ConvertToEpubTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.Ebook}" Text="{x:Static res:Strings.ConvertToEpub}" Orientation="Vertical" />
               </Button>
               <Button x:Name="ExtractTextButton" Classes="rb" Command="{Binding ExtractTextCommand}" v:Hint.Keys="Ctrl+Shift+D5" ToolTip.Tip="{x:Static res:Strings.ExtractTextTip}">
@@ -676,7 +676,7 @@
               <Button Classes="rb" Command="{Binding CreatePdfCommand}" CommandParameter="images" v:Hint.Keys="Ctrl+Shift+D9" ToolTip.Tip="{x:Static res:Strings.ImagesToPdfTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.Images}" Text="{x:Static res:Strings.FromImages}" Orientation="Vertical" />
               </Button>
-              <Button x:Name="EbookToPdfButton" Classes="rb" Command="{Binding EbookToPdfCommand}" v:Hint.Keys="Ctrl+Shift+D0" ToolTip.Tip="{x:Static res:Strings.EbookToPdfTip}">
+              <Button x:Name="EbookToPdfButton" Classes="rb" IsVisible="{Binding CanConvertEbooks}" Command="{Binding EbookToPdfCommand}" v:Hint.Keys="Ctrl+Shift+D0" ToolTip.Tip="{x:Static res:Strings.EbookToPdfTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.Ebook}" Text="{x:Static res:Strings.FromEbook}" Orientation="Vertical" />
               </Button>
               </StackPanel>

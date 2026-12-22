@@ -338,6 +338,7 @@ public sealed class PanelsTabsAndPresentationTests
         Assert.Equal(["word", "powerpoint", "excel", "images", null], buttons.Select(b => (string?)b.CommandParameter));
         Assert.All(buttons[..^1], b => Assert.Same(viewModel.CreatePdfCommand, b.Command));
         Assert.Same(viewModel.EbookToPdfCommand, buttons[^1].Command); // From EPUB has options of its own
+        Assert.False(buttons[^1].IsVisible); // hidden for now (AppServices.EbookConversion)
         Assert.True(createFrom.IsEffectivelyEnabled, "Create PDF works without an open document");
         await viewModel.DisposeAsync();
     }
