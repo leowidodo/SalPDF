@@ -71,7 +71,7 @@ internal sealed class PdfExcelConversionService
     /// pictures as the page shows them), made into paragraphs in reading order (<see cref="Flow.FlowLayout"/>). Each page
     /// is reduced to its flow as soon as it is analysed, so its rendering is not kept.
     /// </summary>
-    public void ConvertToFlowingWord(IReadOnlyList<PageReference> pages, string destination)
+    public void ConvertToFlowingWord(IReadOnlyList<PageReference> pages, string destination, IReadOnlyList<IReadOnlyList<Epub.BookLink>>? links = null)
     {
         ArgumentNullException.ThrowIfNull(pages);
         if (pages.Count == 0) throw new ArgumentException("At least one page is required.", nameof(pages));
@@ -82,8 +82,8 @@ internal sealed class PdfExcelConversionService
             try
             {
                 _files.SavePages(pages, snapshot);
-                var flow = EnumerateLayouts(snapshot, rulings: true).Select(layout => Flow.FlowLayout.Build(layout)).ToList();
-                Flow.FlowWordWriter.Write(flow, path);
+                var flow = EnumerateLayouts(snapshot, rulings: true).Select((layout, index) => Flow.FlowLayout.Build(layout, rules: Rules, links: links?[index])).ToList();
+                Flow.FlowWordWriter.Write(Flow.FlowDocument.Finish(flow, Rules), path);
             }
             finally
             {
@@ -311,7 +311,11 @@ internal sealed class PdfExcelConversionService
             NormalizeFont(rawFont), Math.Clamp(size, 4.5, 72),
             rawFont.Contains("Bold", StringComparison.OrdinalIgnoreCase) || rawFont.Contains("Black", StringComparison.OrdinalIgnoreCase),
             rawFont.Contains("Italic", StringComparison.OrdinalIgnoreCase) || rawFont.Contains("Oblique", StringComparison.OrdinalIgnoreCase),
-            color);
+            color)
+        {
+            Baseline = first is not null && word.TextOrientation == TextOrientation.Horizontal ? 1 - first.StartBaseLine.Y / pageHeight : double.NaN,
+            Advance = first is not null && word.TextOrientation == TextOrientation.Horizontal ? word.Letters[^1].EndBaseLine.X / pageWidth : double.NaN,
+        };
 
         static byte ToByte(double value) => (byte)Math.Clamp((int)Math.Round(value * 255), 0, 255);
     }

@@ -59,6 +59,48 @@ public sealed record ConversionRules
     /// letters, and only the text's own ink is erased from the background, so the marks next to it stay.</summary>
     public bool WordScanText { get; init; }
 
+    /// <summary>Word: the letters of text boxes and cells stand exactly where they stand in the PDF.</summary>
+    public bool WordBaselines { get; init; }
+
+    /// <summary>Word: words start where they start in the PDF (justified lines, sizes Word rounds).</summary>
+    public bool WordTrueWidths { get; init; }
+
+    /// <summary>Word: a table keeps the colours of its lines and cells, the weight of its text and the height of its rows.</summary>
+    public bool WordTableLook { get; init; }
+
+    /// <summary>Word: signs of Wingdings and Symbol stay signs of that font.</summary>
+    public bool WordSymbols { get; init; }
+
+    /// <summary>Flowing Word: text keeps the room it has in the PDF (cells, lines), so nothing wraps or grows.</summary>
+    public bool WordFlowTextFits { get; init; }
+
+    /// <summary>Flowing Word: a picture beside or behind other content floats at its place.</summary>
+    public bool WordFlowPictures { get; init; }
+
+    /// <summary>Flowing Word: what returns at the top or bottom of the pages is the header or footer, with live page numbers.</summary>
+    public bool WordFlowHeaders { get; init; }
+
+    /// <summary>Flowing Word: a paragraph cut by the end of a page goes on as one paragraph.</summary>
+    public bool WordFlowPages { get; init; }
+
+    /// <summary>Flowing Word: successive lines whose pieces stand in the same columns become a table without vertical lines.</summary>
+    public bool WordFlowTables { get; init; }
+
+    /// <summary>Flowing Word: bullets, and numbers or letters that count on, become Word lists.</summary>
+    public bool WordFlowLists { get; init; }
+
+    /// <summary>Flowing Word: small paragraphs at the foot of a page that start with a number raised in the text become footnotes.</summary>
+    public bool WordFlowNotes { get; init; }
+
+    /// <summary>Flowing Word: links of the PDF stay links: to the web, and to bookmarks at their places in the document.</summary>
+    public bool WordFlowLinks { get; init; }
+
+    /// <summary>Flowing Word: a word cut at the end of a line gets a soft hyphen, which shows only where Word ends the line there too.</summary>
+    public bool WordFlowHyphens { get; init; }
+
+    /// <summary>Flowing Word: underlined words are underlined text, and raised or lowered words stand as high as in the PDF.</summary>
+    public bool WordFlowDecoration { get; init; }
+
     /// <summary>Excel: the look of the page (colours, lines, shapes, photos) without its text becomes pictures under the
     /// editable text, cut around the tables so their cells stay free to click.</summary>
     public bool ExcelPageBackground { get; init; }
@@ -134,6 +176,20 @@ public sealed record ConversionRules
                 nameof(WordBottomText) => rules with { WordBottomText = on },
                 nameof(WordReadingOrder) => rules with { WordReadingOrder = on },
                 nameof(WordScanText) => rules with { WordScanText = on },
+                nameof(WordBaselines) => rules with { WordBaselines = on },
+                nameof(WordTrueWidths) => rules with { WordTrueWidths = on },
+                nameof(WordTableLook) => rules with { WordTableLook = on },
+                nameof(WordSymbols) => rules with { WordSymbols = on },
+                nameof(WordFlowTextFits) => rules with { WordFlowTextFits = on },
+                nameof(WordFlowHeaders) => rules with { WordFlowHeaders = on },
+                nameof(WordFlowTables) => rules with { WordFlowTables = on },
+                nameof(WordFlowLists) => rules with { WordFlowLists = on },
+                nameof(WordFlowNotes) => rules with { WordFlowNotes = on },
+                nameof(WordFlowLinks) => rules with { WordFlowLinks = on },
+                nameof(WordFlowHyphens) => rules with { WordFlowHyphens = on },
+                nameof(WordFlowDecoration) => rules with { WordFlowDecoration = on },
+                nameof(WordFlowPages) => rules with { WordFlowPages = on },
+                nameof(WordFlowPictures) => rules with { WordFlowPictures = on },
                 nameof(ExcelPageBackground) => rules with { ExcelPageBackground = on },
                 nameof(ExcelStackedPages) => rules with { ExcelStackedPages = on },
                 _ => throw new FormatException($"rules.json: unknown rule '{rule.Name}'."),

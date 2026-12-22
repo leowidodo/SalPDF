@@ -122,6 +122,26 @@ public sealed class FlowLayoutTests : IDisposable
     }
 
     [Fact]
+    public void BulletsSetFarFromTheirText_StayWithIt()
+    {
+        // Three items of a slide: the bullets stand well apart from text that wraps onto more lines.
+        var words = new List<ExcelText>();
+        var top = 100.0;
+        foreach (var item in new[] { Prose[..14], Prose[14..30], Prose[30..44] })
+        {
+            words.Add(Word("•", 72, top));
+            words.AddRange(Wrapped(item, 100, 330, top));
+            top = words.Max(word => word.Y) * PageHeight + 16;
+        }
+        var page = FlowLayout.Build(Page(words), rules: ConversionRules.None with { WordFlowTextFits = true });
+        Assert.DoesNotContain(page.Blocks, block => block is FlowTable or FlowColumns);
+        var paragraphs = Paragraphs(page.Blocks).ToList();
+        Assert.Equal(3, paragraphs.Count);
+        Assert.All(paragraphs, paragraph => Assert.StartsWith("•", paragraph.Text, StringComparison.Ordinal));
+        Assert.EndsWith(string.Join(' ', Prose[14..30]), paragraphs[1].Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void LabelsAndValues_StayOnTheirRow()
     {
         var page = FlowLayout.Build(Page(

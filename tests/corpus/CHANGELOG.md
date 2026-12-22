@@ -114,3 +114,8 @@ Contoh (bukan entri):
   dari `generate-corpus`, 4 jenis × bahasa Indonesia/Inggris × dengan/tanpa bookmark; tanpa data pribadi) dengan metrik baru
   `notes` serta `bookmarks`, `links`, `objects`. Dokumen lama identik byte. Entri baru masuk baseline lewat `ratchet`. Toolchain
   `shim` → hash baru (`salpdf_encode_jpeg` untuk gambar buku); hanya entri itu yang diganti, tanpa skor.
+- 2026-12-17 — engine PDF → Word: hanya entri toolchain yang diganti, tanpa skor. `conversion` → `rules 7` (aturan Word baru, lihat
+  `rules.json`), `shim` → hash baru (`salpdf_bake`: stempel, tanda tangan, kotak teks dan isian formulir ikut dikonversi), `scoring`
+  → 3 (pembaca docx membaca yang terlihat di Word: header/footer, nomor halaman, penanda daftar, catatan kaki, tabel di dalam
+  sel; tabel satu baris tanpa garis dibaca sebagai susunan halaman). Tidak ada dokumen × format × metrik yang turun.
+- 2026-12-22 — toolchain `shim` → hash baru: hanya baris hak cipta `native/shim/salpdf_mupdf.c` yang berganti (SalSoftware), kodenya sama; tanpa skor.

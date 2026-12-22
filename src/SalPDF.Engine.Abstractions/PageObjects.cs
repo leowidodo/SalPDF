@@ -70,7 +70,10 @@ public enum PdfAnnotationCopy
     /// <summary>All but form fields and links to places inside the source file (a saved edit).</summary>
     All = 1,
 
-    /// <summary>Only the objects SalPDF put on the page (text boxes, pictures, shapes): a copy to read, as conversion
-    /// does, where the file's other annotations were never part of the page.</summary>
+    /// <summary>Only the objects SalPDF put on the page (text boxes, pictures, shapes).</summary>
     Objects = 2,
+
+    /// <summary>What a reader sees on the page (stamps, signatures, text boxes, drawings) without links and note icons;
+    /// form fields become part of the page's content. A copy to read, as conversion does.</summary>
+    Visible = 3,
 }

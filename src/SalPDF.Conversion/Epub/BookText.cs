@@ -24,18 +24,21 @@ internal sealed class BookText
     public void Learn(BookParagraph paragraph)
     {
         ArgumentNullException.ThrowIfNull(paragraph);
-        for (var i = 0; i < paragraph.Lines.Count; i++)
-        {
-            var words = paragraph.Lines[i].Words.ToList();
-            for (var w = 0; w < words.Count; w++)
+        Learn([.. paragraph.Lines.Select(line => line.Words.Select(word => word.Text).ToList())]);
+    }
+
+    /// <param name="lines">The words of every line of a paragraph.</param>
+    internal void Learn(IReadOnlyList<IReadOnlyList<string>> lines)
+    {
+        for (var i = 0; i < lines.Count; i++)
+            for (var w = 0; w < lines[i].Count; w++)
             {
-                if (w == 0 && i > 0 && EndsCut(paragraph.Lines[i - 1]) || w == words.Count - 1 && EndsCut(paragraph.Lines[i])) continue;
-                var bare = Bare(words[w].Text);
+                if (w == 0 && i > 0 && EndsCut(lines[i - 1]) || w == lines[i].Count - 1 && EndsCut(lines[i])) continue;
+                var bare = Bare(lines[i][w]);
                 if (bare.Length >= 2) _words.Add(bare);
             }
-        }
 
-        static bool EndsCut(BookLine line) => line.Words.LastOrDefault()?.Text is { Length: > 1 } text && IsHyphen(text[^1]);
+        static bool EndsCut(IReadOnlyList<string> line) => line.Count > 0 && line[^1] is { Length: > 1 } text && IsHyphen(text[^1]);
     }
 
     public static bool IsHyphen(char c) => c is '-' or '‐' or '­';

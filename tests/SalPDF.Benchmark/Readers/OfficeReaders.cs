@@ -81,7 +81,9 @@ public static class OfficeReader
 /// <summary>
 /// Word: paragraphs and tables of the body in order, text boxes (VML <c>v:shape</c> or DrawingML <c>wps:txbx</c>) with
 /// their page position as layout blocks, anchored pictures as image blocks, and run formatting as spans. A page ends at
-/// a section break or an explicit page break; page sizes come from the sections.
+/// a section break, an explicit page break or where Word last ended it; page sizes come from the sections. What Word shows
+/// without it standing in the body is read where it shows: header and footer with the number of the page, list markers,
+/// and footnotes at the foot of their page.
 /// </summary>
 public static class DocxReader
 {
@@ -105,13 +107,16 @@ public static class DocxReader
 
         var state = new State(sizes)
         {
+            Furniture = new DocxFurniture(zip, sections),
             EndsPage = section => sections.IndexOf(section) is var index && (index < 0 || index + 1 >= sections.Count || !Continuous(sections[index + 1])),
         };
+        state.Furniture.Begin(Band(state));
         foreach (var element in body.Elements())
         {
             if (element.Name == W + "p") Paragraph(element, state);
             else if (element.Name == W + "tbl") Table(element, state);
         }
+        state.Furniture.End(Band(state));
         return new BenchDocument
         {
             Paragraphs = state.Paragraphs,
@@ -119,6 +124,23 @@ public static class DocxReader
             Tables = state.Tables,
             Spans = state.Spans,
         };
+    }
+
+    private static Action<XElement> Band(State state) => part =>
+    {
+        foreach (var element in part.Elements())
+        {
+            if (element.Name == W + "p") Paragraph(element, state);
+            else if (element.Name == W + "tbl") Table(element, state);
+        }
+    };
+
+    private static void NextPage(State state, bool section)
+    {
+        state.Furniture.End(Band(state));
+        state.NextPage();
+        state.Furniture.Next(section);
+        state.Furniture.Begin(Band(state));
     }
 
     private static void Paragraph(XElement paragraph, State state)
@@ -136,15 +158,31 @@ public static class DocxReader
         }
 
         // Text of the paragraph itself (outside text boxes) flows: text and spans, no position.
-        var runs = paragraph.Elements(W + "r").Concat(paragraph.Elements(W + "hyperlink").Elements(W + "r")).ToList();
-        var text = Text(runs);
-        if (text.Length > 0)
+        var runs = state.Furniture.Runs(paragraph);
+        // A paragraph that goes on over the end of a page is read page by page, as the pages show it.
+        while (runs.FindIndex(run => run.Element(W + "lastRenderedPageBreak") is not null) is var cut and >= 0 && state.Furniture.HasBands)
         {
-            state.Paragraphs.Add(text);
-            state.Spans.AddRange(Spans(runs));
+            Add(runs[..cut]);
+            NextPage(state, section: false);
+            var rest = new XElement(runs[cut]);
+            rest.Elements(W + "lastRenderedPageBreak").Remove();
+            runs = [rest, .. runs[(cut + 1)..]];
         }
-        if (runs.Descendants(W + "br").Any(b => (string?)b.Attribute(W + "type") == "page")) state.NextPage();
-        if (paragraph.Element(W + "pPr")?.Element(W + "sectPr") is { } section && state.EndsPage(section)) state.NextPage();
+        Add(runs);
+        if (runs.Descendants(W + "br").Any(b => (string?)b.Attribute(W + "type") == "page")) NextPage(state, section: false);
+        if (paragraph.Element(W + "pPr")?.Element(W + "sectPr") is { } section)
+        {
+            if (state.EndsPage(section)) NextPage(state, section: true);
+            else state.Furniture.Continue();
+        }
+
+        void Add(List<XElement> part)
+        {
+            var text = Text(part);
+            if (text.Length == 0) return;
+            state.Paragraphs.Add(text);
+            state.Spans.AddRange(Spans(part));
+        }
     }
 
     private static bool Primary(XElement element) => !element.Ancestors(MC + "Fallback").Any();
@@ -168,8 +206,20 @@ public static class DocxReader
         if (box is { } b) state.Block(b);
     }
 
+    /// <summary>One row without any line of its own only puts parts of the page beside each other (a table with lines
+    /// inside one of them is read as a table of its own).</summary>
+    private static bool IsLayout(XElement table) => table.Elements(W + "tr").Count() == 1 &&
+        table.Elements(W + "tblPr").Elements(W + "tblBorders")
+            .Concat(table.Elements(W + "tr").Elements(W + "tc").Elements(W + "tcPr").Elements(W + "tcBorders")).ToList() is { Count: > 0 } borders &&
+        borders.Elements().All(border => (string?)border.Attribute(W + "val") is "nil" or "none");
+
     private static void Table(XElement table, State state)
     {
+        if (IsLayout(table))
+        {
+            foreach (var cell in table.Elements(W + "tr").Elements(W + "tc")) Band(state)(cell);
+            return;
+        }
         var rows = new List<List<(BenchCell Cell, bool Continue, int Column)>>();
         foreach (var row in table.Elements(W + "tr"))
         {
@@ -181,10 +231,22 @@ public static class DocxReader
                 var span = Math.Max(1, (int)OfficeReader.Number((string?)properties?.Element(W + "gridSpan")?.Attribute(W + "val")));
                 var merge = properties?.Element(W + "vMerge");
                 var continues = merge is not null && (string?)merge.Attribute(W + "val") != "restart";
-                var text = string.Join(' ', cell.Elements(W + "p").Select(p => Text(p.Descendants(W + "r").ToList())).Where(t => t.Length > 0));
+                var text = string.Join(' ', cell.Elements(W + "p").Select(p => state.Furniture.Runs(p, nested: true)).Select(Text).Where(t => t.Length > 0));
                 if (!continues)
                 {
-                    state.Paragraphs.Add(text);
+                    // In the order Word shows it: the cell's text before and after a table in it, whose cells are read one
+                    // by one, as those of any table.
+                    var before = new List<string>();
+                    foreach (var element in cell.Elements())
+                    {
+                        if (element.Name == W + "p" && Text(state.Furniture.Runs(element, nested: true)) is { Length: > 0 } line) before.Add(line);
+                        if (element.Name != W + "tbl") continue;
+                        if (before.Count > 0) state.Paragraphs.Add(string.Join(' ', before));
+                        before.Clear();
+                        foreach (var inner in element.Descendants(W + "tc"))
+                            state.Paragraphs.Add(string.Join(' ', inner.Elements(W + "p").Select(p => state.Furniture.Runs(p, nested: true)).Select(Text).Where(t => t.Length > 0)));
+                    }
+                    if (before.Count > 0 || !cell.Elements(W + "tbl").Any()) state.Paragraphs.Add(string.Join(' ', before));
                     state.Spans.AddRange(Spans(cell.Descendants(W + "r").ToList()));
                 }
                 cells.Add((new BenchCell(text, 1, span), continues, column));
@@ -281,6 +343,8 @@ public static class DocxReader
         public List<BenchTable> Tables { get; } = [];
         public List<List<LayoutBlock>> Pages { get; } = [[]];
         public int Page => Pages.Count - 1;
+
+        public required DocxFurniture Furniture { get; init; }
 
         public (double Width, double Height) Size(int page) => sizes[Math.Min(page, sizes.Count - 1)];
 

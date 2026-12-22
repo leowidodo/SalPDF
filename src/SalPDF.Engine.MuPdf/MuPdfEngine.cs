@@ -392,6 +392,15 @@ internal sealed unsafe class MuPdfDocument(IntPtr handle) : IPdfDocument
 
     public void RemoveText(int pageIndex, PdfRect area) => RedactMode(pageIndex, area, 1);
 
+    public void FlattenAnnotations()
+    {
+        lock (_gate)
+        {
+            Check(Native.Bake(Handle));
+            Changed();
+        }
+    }
+
     public void RemoveGlyphs(int pageIndex, IReadOnlyList<PdfRect> origins)
     {
         ArgumentNullException.ThrowIfNull(origins);
@@ -1199,6 +1208,7 @@ internal static unsafe partial class Native
     internal static partial int AddImage(IntPtr doc, int page, float x0, float y0, float x1, float y1, byte* rgb, int width, int height);
     [LibraryImport(Lib, EntryPoint = "salpdf_redact_mode")]
     internal static partial int RedactMode(IntPtr doc, int page, float x0, float y0, float x1, float y1, int mode);
+    [LibraryImport(Lib, EntryPoint = "salpdf_bake")] internal static partial int Bake(IntPtr doc);
     [LibraryImport(Lib, EntryPoint = "salpdf_remove_glyphs")]
     internal static partial int RemoveGlyphs(IntPtr doc, int page, float[] boxes, int count);
     internal const int NoFont = 4;

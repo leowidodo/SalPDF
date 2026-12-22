@@ -1,4 +1,4 @@
-// Copyright (C) 2026 Leo R Widodo
+// Copyright (C) 2026 SalSoftware
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
 // salpdf_mupdf: the thin C layer between SalPDF (.NET, LibraryImport) and the MuPDF C API (AGPL-3.0).
@@ -56,6 +56,7 @@ typedef struct sal_doc
 	pdf_document *pdf; /* NULL for non-PDF documents (images, ...) */
 	/* import cache (pages from another document) */
 	unsigned long long import_key;
+	int import_baked; /* import_doc has its form fields in its pages (SAL_ANNOTS_VISIBLE) */
 	pdf_document *import_doc;
 	pdf_graft_map *import_map;
 	/* set by salpdf_abort (any thread) to stop a running OCR */
@@ -1232,11 +1233,51 @@ static void strip_annot_pages(fz_context *ctx, pdf_document *doc)
 #define SAL_ANNOTS_NONE 0
 #define SAL_ANNOTS_ALL 1     /* all but form fields and links inside the file (see copyable_annot) */
 #define SAL_ANNOTS_OBJECTS 2 /* only the objects SalPDF put on the page (text boxes, pictures, shapes) */
+#define SAL_ANNOTS_VISIBLE 3 /* what a reader sees: stamps, signatures, text boxes, drawings; form fields become part of
+                                the page's content */
+
+/* Note icons, pop-ups, attachments and hidden annotations are no part of what the page says. */
+static int visible_annot(fz_context *ctx, pdf_obj *annot)
+{
+	pdf_obj *subtype = pdf_dict_get(ctx, annot, PDF_NAME(Subtype));
+	return pdf_is_dict(ctx, annot) && subtype != PDF_NAME(Link) && subtype != PDF_NAME(Text) && subtype != PDF_NAME(Popup) &&
+		subtype != PDF_NAME(FileAttachment) &&
+		!(pdf_dict_get_int(ctx, annot, PDF_NAME(F)) & (PDF_ANNOT_IS_INVISIBLE | PDF_ANNOT_IS_HIDDEN | PDF_ANNOT_IS_NO_VIEW));
+}
+
+/* Makes form fields (widgets) or the other visible annotations part of the content of their pages. A broken one must not
+   stop the copy: the pages themselves are fine. */
+static void bake(fz_context *ctx, pdf_document *doc, int widgets)
+{
+	int i, n = pdf_count_pages(ctx, doc), found = 0;
+	for (i = 0; i < n; i++)
+	{
+		pdf_obj *annots = pdf_dict_get(ctx, pdf_lookup_page_obj(ctx, doc, i), PDF_NAME(Annots));
+		int k;
+		for (k = pdf_array_len(ctx, annots) - 1; k >= 0; k--)
+		{
+			pdf_obj *annot = pdf_array_get(ctx, annots, k);
+			pdf_obj *subtype = pdf_dict_get(ctx, annot, PDF_NAME(Subtype));
+			if ((subtype == PDF_NAME(Widget)) != widgets || subtype == PDF_NAME(Link)) continue;
+			if (visible_annot(ctx, annot)) found = 1;
+			else pdf_array_delete(ctx, annots, k);
+		}
+	}
+	if (!found) return;
+	fz_try(ctx)
+		pdf_bake_document(ctx, doc, !widgets, widgets);
+	fz_catch(ctx)
+	{
+		fz_rethrow_if(ctx, FZ_ERROR_SYSTEM);
+		fz_report_error(ctx);
+	}
+}
 
 static int copyable_annot(fz_context *ctx, pdf_obj *annot, int which)
 {
 	pdf_obj *subtype = pdf_dict_get(ctx, annot, PDF_NAME(Subtype));
 	if (!pdf_is_dict(ctx, annot) || subtype == PDF_NAME(Widget)) return 0;
+	if (which == SAL_ANNOTS_VISIBLE) return visible_annot(ctx, annot);
 	if (which == SAL_ANNOTS_OBJECTS) return pdf_is_string(ctx, pdf_dict_gets(ctx, annot, "SalPDFObject"));
 	if (subtype == PDF_NAME(Link))
 		return !pdf_dict_get(ctx, annot, PDF_NAME(Dest)) &&
@@ -1294,7 +1335,7 @@ SAL_API int salpdf_import_page(sal_doc *d, unsigned long long source_key, const 
 	fz_var(stm);
 	fz_try(ctx)
 	{
-		if (!d->import_doc || d->import_key != source_key)
+		if (!d->import_doc || d->import_key != source_key || d->import_baked != (annots == SAL_ANNOTS_VISIBLE))
 		{
 			sal_drop_import(d);
 			buf = fz_new_buffer_from_copied_data(ctx, data, length);
@@ -1302,6 +1343,8 @@ SAL_API int salpdf_import_page(sal_doc *d, unsigned long long source_key, const 
 			d->import_doc = pdf_open_document_with_stream(ctx, stm);
 			d->import_map = pdf_new_graft_map(ctx, d->pdf);
 			d->import_key = source_key;
+			d->import_baked = annots == SAL_ANNOTS_VISIBLE;
+			if (d->import_baked) bake(ctx, d->import_doc, 1);
 			strip_annot_pages(ctx, d->import_doc);
 		}
 		pdf_graft_mapped_page(ctx, d->import_map, to, d->import_doc, source_page);
@@ -1318,6 +1361,19 @@ SAL_API int salpdf_import_page(sal_doc *d, unsigned long long source_key, const 
 		sal_drop_import(d);
 		result = sal_fail(d);
 	}
+	return result;
+}
+
+/* Makes the visible annotations of every page part of its content, as text, pictures and drawings. */
+SAL_API int salpdf_bake(sal_doc *d)
+{
+	fz_context *ctx = d->ctx;
+	int result = SAL_OK;
+	if (!sal_require_pdf(d)) return SAL_NOT_PDF;
+	fz_try(ctx)
+		bake(ctx, d->pdf, 0);
+	fz_catch(ctx)
+		result = sal_fail(d);
 	return result;
 }
 

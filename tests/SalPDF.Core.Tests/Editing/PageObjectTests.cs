@@ -235,13 +235,14 @@ public sealed class PageObjectTests : IDisposable
     }
 
     [Fact]
-    public async Task ACopyToRead_KeepsTheObjects_ButNotTheFilesOwnAnnotations()
+    public async Task ACopyToRead_HasTheObjectsAndTheFilesOwnAnnotations_AsContent()
     {
         using var engine = CreateEngine();
         var source = BlankPdf("annotated.pdf", p => p.Text("Page text", 50, 500).Annotation(400, 700, 50, 50));
         var withObjects = Path.Combine(_dir, "with-objects.pdf");
         var session = await EditSession.OpenAsync(engine, source, cancellationToken: Ct);
-        session.SetPageObjects(0, [Box(50, 50, 100, 60, fill: Red)]);
+        session.SetPageObjects(0, [Box(50, 50, 100, 60, fill: Red),
+            new PageObject { Kind = PageObjectKind.Text, Bounds = new PdfRect(100, 300, 300, 20), Text = "Boxed words" }]);
         await session.SaveAsync(withObjects, cancellationToken: Ct);
 
         // As conversion reads it: the file opened again, unedited; and the edit itself.
@@ -253,8 +254,9 @@ public sealed class PageObjectTests : IDisposable
             using var document = engine.Open(copy, null);
             var page = document.Render(0, 72, Ct);
             Assert.True(Near(At(page, 100, 80), Red), $"{name}: the object is there");
-            Assert.True(Near(At(page, 425, 725), new PdfColor(255, 255, 255)), $"{name}: the file's own annotation is left out");
-            Assert.Single(PageObjectWriter.Read(document, 0));
+            Assert.True(Near(At(page, 425, 725), new PdfColor(0, 0, 255), 60), $"{name}: the file's own annotation (a stamp, a signature) is there");
+            Assert.Empty(PageObjectWriter.Read(document, 0));
+            Assert.True(document.ExtractText(0).GetText().Contains("Boxed words", StringComparison.Ordinal), $"{name}: the words of a text box are text");
         }
     }
 

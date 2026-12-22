@@ -17,7 +17,7 @@ Baca file ini di awal setiap sesi. Rencana lengkap ada di `docs/MIGRATION_PLAN.m
 ## 2. Keputusan yang sudah diambil
 
 - Produk gratis untuk umum, open source, lisensi **AGPL-3.0** (`LICENSE`). Nama pada info hak cipta: **SalSoftware, 2026** (keputusan pemilik
-  2026-12-22, sebelumnya Leo R Widodo; `native/shim/salpdf_mupdf.c` menyusul saat isinya berubah, karena hash-nya tercatat di toolchain baseline).
+  2026-12-22, sebelumnya Leo R Widodo).
   Pemegang hak cipta sudah setuju kode lama dirilis ulang sebagai AGPL-3.0 (Q2).
 - Header wajib untuk setiap file sumber baru (Q14: `AGPL-3.0-or-later`):
   ```csharp
@@ -116,6 +116,9 @@ bash packaging/pack.sh <rid> <versi>                          # installer Velopa
 dotnet run --project tests/SalPDF.Benchmark -c Release -- --gate                      # corpus publik, seperti CI
 dotnet run --project tests/SalPDF.Benchmark -c Release -- --gate --corpus private     # corpus privat (lokal)
 dotnet run --project tests/SalPDF.Benchmark -c Release -- generate-corpus             # tulis ulang corpus sintetis
+
+# Memperbaiki PDF → Word di luar aplikasi (docs/WORD-REVIEW.md): Word tersembunyi, laporan di artifacts/review/ronde-N
+dotnet run --project tests/SalPDF.Benchmark -c Release -- word-review --input tests/corpus-private/_quarantine
 ```
 
 `baseline.json` hanya ditulis oleh `ratchet` di workflow `baseline-ratchet.yml` (dan sekali saat baseline pertama dibuat).
@@ -151,7 +154,7 @@ dotnet run --project tests/SalPDF.Benchmark -c Release -- generate-corpus       
   di `SalPDF.Core.Editing` (undo/redo, diterapkan saat simpan), OCR Tesseract di dalam MuPDF (`tesseract=yes`), tessdata_fast
   4.1.0 ind+eng diunduh `packaging/fetch-tessdata.sh` (SHA-256 dikunci, juga di `OcrData`), gambar → PDF, Office → PDF
   (`IOfficeToPdfConverter`: Office COM/LibreOffice). Tes OCR butuh `SALPDF_TESSDATA`. Aturan konversi per kategori di
-  `src/SalPDF.Conversion/Rules/rules.json` (v6, semua aktif: garis tabel utuh & tegas, teks formulir bersih, logo/gambar
+  `src/SalPDF.Conversion/Rules/rules.json` (v7, semua aktif: garis tabel utuh & tegas, teks formulir bersih, logo/gambar
   jadi objek terpisah dan dipisah per bagian; v6 `WordScanText`: scan OCR ke Word tanpa baris terpecah, bullet/ikon/tanda tangan tetap); metrik benchmark `rules` (garis tetap terlihat di Word) dan `objects`
   (gambar = objek terpisah), di luar komposit. Corpus privat lokal: `lab/lab-01` (dokumen nyata pengguna, berizin). Kompres PDF (preset + patch MuPDF
   `native/patches/0001`). Wizard instalasi Windows `src/SalPDF.Setup` (Avalonia, keputusan pemilik: wizard sendiri) membungkus
@@ -210,3 +213,10 @@ dotnet run --project tests/SalPDF.Benchmark -c Release -- generate-corpus       
   **Versi baru**: jendela pertama mengecek versi baru saat dibuka (`OfferUpdateAtStart` → `UpdateDialogViewModel`; `AppSettings.UpdateCheckAtStart`, bawaan aktif, dimatikan lewat centang
   di jendela itu atau menu Bantuan; offline = diam). Ringkasan isi rilis: `highlights` per bahasa di `packaging/changelog.json` → `release-notes.py --short` →
   `vpk --releaseNotes` → `ReleaseNotes.Points`; perbarui `highlights` setiap kali isi rilis berubah. Urutan pasang: unduh → tanya simpan di semua jendela → mulai ulang dengan dokumen yang sama.
+- **Engine PDF → Word** di branch `feat/word-engine`: alat `word-review` (`tests/SalPDF.Benchmark/WordReview`) membandingkan hasil Word seperti yang
+  digambar Word sungguhan dengan PDF-nya. Ronde 2 (rules v7): mode persis menaruh teks tepat di garis dasarnya; mode mengalir memakai fitur asli Word
+  (`FlowDocument`/`FlowParts`: header/footer dengan nomor hidup, paragraf antarhalaman, tabel tanpa garis, daftar, catatan kaki, link,
+  tanda hubung lunak). Anotasi yang terlihat (stempel, tanda tangan, isian) ikut semua konversi (`IPdfDocument.FlattenAnnotations`). Rencana: perbaiki engine per ronde sampai akurat, satukan dua mode Word menjadi pilihan otomatis, ronde 2 ikut rilis 0.29.2 (pemilik setuju 2026-12-22).
+- **Rilis 0.29.2** di branch `release/0.29.2` (keputusan pemilik 2026-12-22): semua perbaikan termasuk engine PDF → Word, tetapi konversi PDF ↔ EPUB
+  disembunyikan lewat `AppServices.EbookConversion` (bawaan mati: tombol, menu, pintasan, serta simpan/ekstrak/pisah/gabung e-book menjadi PDF; membaca EPUB
+  tetap ada). Menyalakannya lagi: ubah bawaannya, kembalikan entri catatan rilisnya, dan sesuaikan tes `ConvertingBetweenPdfAndEpub_IsHidden`.

@@ -54,6 +54,48 @@ public sealed class ReaderTests : IDisposable
     }
 
     [Fact]
+    public void DocxIsReadAsWordShowsIt_WithHeadersNumbersListsAndNotes()
+    {
+        static string Paragraph(string content, string properties = "") => $"<w:p><w:pPr>{properties}</w:pPr>{content}</w:p>";
+        static string Section(string content) => $"<w:sectPr>{content}<w:pgSz w:w=\"11900\" w:h=\"16840\"/><w:pgNumType w:start=\"5\"/></w:sectPr>";
+        const string item = "<w:numPr><w:ilvl w:val=\"0\"/><w:numId w:val=\"1\"/></w:numPr>";
+        const string nil = "<w:tblBorders><w:top w:val=\"nil\"/><w:insideV w:val=\"nil\"/></w:tblBorders>";
+        var body = Paragraph(Run("First"), item) + Paragraph(Run("Second") + "<w:r><w:footnoteReference w:id=\"3\"/></w:r>", item) +
+            $"<w:tbl><w:tblPr>{nil}</w:tblPr><w:tr><w:tc>{Paragraph(Run("left one"))}{Paragraph(Run("left two"))}</w:tc><w:tc>{Paragraph(Run("right"))}</w:tc></w:tr></w:tbl>" +
+            Paragraph(Run("goes on and infor").Replace("</w:r>", "<w:softHyphen/><w:t>mation</w:t></w:r>", StringComparison.Ordinal) + Run("next").Replace("<w:t ", "<w:lastRenderedPageBreak/><w:t ", StringComparison.Ordinal)) +
+            Section("<w:headerReference w:type=\"default\" r:id=\"h\"/><w:footerReference w:type=\"default\" r:id=\"f\"/>");
+        const string r = "xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"";
+        var path = Zip("w.docx",
+            ("word/document.xml", $"<w:document xmlns:w=\"{WNs}\" {r}><w:body>{body}</w:body></w:document>"),
+            ("word/_rels/document.xml.rels", "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"h\" Type=\"x\" Target=\"header1.xml\"/><Relationship Id=\"f\" Type=\"x\" Target=\"/word/footer1.xml\"/></Relationships>"),
+            ("word/header1.xml", $"<w:hdr xmlns:w=\"{WNs}\">{Paragraph(Run("Report"))}</w:hdr>"),
+            ("word/footer1.xml", $"<w:ftr xmlns:w=\"{WNs}\"><w:p>{Run("Page ")}<w:fldSimple w:instr=\" PAGE \">{Run("1")}</w:fldSimple></w:p></w:ftr>"),
+            ("word/footnotes.xml", $"<w:footnotes xmlns:w=\"{WNs}\"><w:footnote w:type=\"separator\" w:id=\"-1\">{Paragraph("")}</w:footnote><w:footnote w:id=\"3\"><w:p><w:r><w:footnoteRef/></w:r>{Run(" The note")}</w:p></w:footnote></w:footnotes>"),
+            ("word/numbering.xml", $"<w:numbering xmlns:w=\"{WNs}\"><w:abstractNum w:abstractNumId=\"0\"><w:lvl w:ilvl=\"0\"><w:start w:val=\"3\"/><w:numFmt w:val=\"decimal\"/><w:lvlText w:val=\"%1.\"/></w:lvl></w:abstractNum><w:num w:numId=\"1\"><w:abstractNumId w:val=\"0\"/></w:num></w:numbering>"));
+
+        var doc = DocxReader.Read(path);
+        Assert.Equal(["Report", "3. First", "4. Second1", "left one", "left two", "right", "goes on and information", "1 The note", "Page 5", "Report", "next", "Page 6"], doc.Paragraphs);
+        Assert.Empty(doc.Tables!);
+        Assert.Equal(2, doc.Layout!.Count);
+    }
+
+    [Fact]
+    public void DocxCellsAreReadInTheOrderWordShowsThem()
+    {
+        static string P(string text) => $"<w:p>{Run(text)}</w:p>";
+        static string Borders(string value) => $"<w:tblPr><w:tblBorders><w:top w:val=\"{value}\"/><w:insideV w:val=\"{value}\"/></w:tblBorders></w:tblPr>";
+        // A box with lines inside the right part of a row that only puts two parts side by side; text around it.
+        var box = $"<w:tbl>{Borders("single")}<w:tr><w:tc>{P("in")}</w:tc><w:tc>{P("box")}</w:tc></w:tr></w:tbl>";
+        var layout = $"<w:tbl>{Borders("nil")}<w:tr><w:tc>{P("Left one")}{P("Left two")}</w:tc><w:tc>{P("Above")}{box}{P("Below")}</w:tc></w:tr></w:tbl>";
+        // A real table (two rows) with a table in a cell: the text after the inner table comes after it.
+        var grid = $"<w:tbl>{Borders("single")}<w:tr><w:tc>{P("Head")}{box}{P("Tail")}</w:tc></w:tr><w:tr><w:tc>{P("Next")}</w:tc></w:tr></w:tbl>";
+        var path = Zip("c.docx", ("word/document.xml", $"<w:document xmlns:w=\"{WNs}\"><w:body>{layout}{grid}</w:body></w:document>"));
+
+        var doc = DocxReader.Read(path);
+        Assert.Equal(["Left one", "Left two", "Above", "in", "box", "Below", "Head", "in", "box", "Tail", "Next"], doc.Paragraphs);
+    }
+
+    [Fact]
     public void DocxTablesKeepSpans()
     {
         static string Cell(string text, string props = "") => $"<w:tc><w:tcPr>{props}</w:tcPr><w:p>{Run(text)}</w:p></w:tc>";
