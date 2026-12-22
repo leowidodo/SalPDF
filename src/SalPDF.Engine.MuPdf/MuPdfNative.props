@@ -1,6 +1,6 @@
 <Project>
   <!--
-    Copyright (C) 2026 Leo R Widodo
+    Copyright (C) 2026 SalSoftware
     SPDX-License-Identifier: AGPL-3.0-or-later
 
     Locates the native MuPDF build (MuPDF + native/shim/salpdf_mupdf.c linked into one library per RID, see

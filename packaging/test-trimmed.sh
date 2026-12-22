@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copyright (C) 2026 Leo R Widodo
+# Copyright (C) 2026 SalSoftware
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # Runs tests on libraries trimmed as in the published application (src/SalPDF.Desktop: PublishTrimmed, partial): code the

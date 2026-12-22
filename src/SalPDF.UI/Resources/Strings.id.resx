@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Copyright (C) 2026 Leo R Widodo
+<!-- Copyright (C) 2026 SalSoftware
      SPDX-License-Identifier: AGPL-3.0-or-later -->
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
@@ -37,7 +37,7 @@
   <data name="UpdateFailed" xml:space="preserve"><value>Pembaruan gagal: {0}</value></data>
   <data name="AboutVersion" xml:space="preserve"><value>SalPDF {0}</value></data>
   <data name="AboutLicense" xml:space="preserve"><value>Perangkat lunak bebas dan sumber terbuka di bawah GNU Affero General Public License v3.0 atau yang lebih baru. Diberikan TANPA JAMINAN APA PUN.</value></data>
-  <data name="AboutCopyright" xml:space="preserve"><value>Hak cipta (C) 2026 Leo R Widodo</value></data>
+  <data name="AboutCopyright" xml:space="preserve"><value>Hak cipta (C) 2026 SalSoftware</value></data>
   <data name="AboutThirdParty" xml:space="preserve"><value>Memakai MuPDF (AGPL-3.0, Artifex Software), Avalonia UI (MIT), Velopack (MIT), dan font Inter (OFL-1.1). Lihat THIRD-PARTY-NOTICES.md.</value></data>
   <data name="AboutSource" xml:space="preserve"><value>Kode sumber</value></data>
   <data name="AboutPrivacy" xml:space="preserve"><value>SalPDF bekerja offline. Tidak ada data yang dikirim; jaringan hanya dipakai saat Anda memeriksa pembaruan.</value></data>

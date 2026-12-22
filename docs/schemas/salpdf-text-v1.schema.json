@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "salpdf-text/1",
   "title": "SalPDF Extract text (JSON)",
-  "description": "Output of SalPDF 'Extract text' (UI) and 'SalPDF extract-text --format json' (command line). Positions are in points (1/72 inch) with the origin at the top-left corner of the page as displayed; a box is [left, top, right, bottom]. Copyright (C) 2026 Leo R Widodo, SPDX-License-Identifier: AGPL-3.0-or-later.",
+  "description": "Output of SalPDF 'Extract text' (UI) and 'SalPDF extract-text --format json' (command line). Positions are in points (1/72 inch) with the origin at the top-left corner of the page as displayed; a box is [left, top, right, bottom]. Copyright (C) 2026 SalSoftware, SPDX-License-Identifier: AGPL-3.0-or-later.",
   "type": "object",
   "required": ["schema", "generator", "source", "units", "origin", "pages", "keyValues"],
   "properties": {

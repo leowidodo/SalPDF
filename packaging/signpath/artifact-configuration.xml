@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Copyright (C) 2026 Leo R Widodo
+  Copyright (C) 2026 SalSoftware
   SPDX-License-Identifier: AGPL-3.0-or-later
 
   SignPath artifact configuration for the Windows release (docs/SIGNING.md). Paste it into the SignPath project as the

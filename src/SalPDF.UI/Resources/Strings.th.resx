@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Copyright (C) 2026 Leo R Widodo
+<!-- Copyright (C) 2026 SalSoftware
      SPDX-License-Identifier: AGPL-3.0-or-later -->
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
@@ -37,7 +37,7 @@
   <data name="UpdateFailed" xml:space="preserve"><value>อัปเดตไม่สำเร็จ: {0}</value></data>
   <data name="AboutVersion" xml:space="preserve"><value>SalPDF {0}</value></data>
   <data name="AboutLicense" xml:space="preserve"><value>ซอฟต์แวร์ฟรีและโอเพนซอร์สภายใต้ GNU Affero General Public License v3.0 หรือใหม่กว่า โดยไม่มีการรับประกันใด ๆ ทั้งสิ้น</value></data>
-  <data name="AboutCopyright" xml:space="preserve"><value>Copyright (C) 2026 Leo R Widodo</value></data>
+  <data name="AboutCopyright" xml:space="preserve"><value>Copyright (C) 2026 SalSoftware</value></data>
   <data name="AboutThirdParty" xml:space="preserve"><value>ใช้ MuPDF (AGPL-3.0, Artifex Software), Avalonia UI (MIT), Velopack (MIT) และฟอนต์ Inter (OFL-1.1) ดู THIRD-PARTY-NOTICES.md</value></data>
   <data name="AboutSource" xml:space="preserve"><value>ซอร์สโค้ด</value></data>
   <data name="AboutPrivacy" xml:space="preserve"><value>SalPDF ทำงานแบบออฟไลน์ ไม่ส่งข้อมูลใดไปที่ใดเลย และใช้เครือข่ายเฉพาะตอนตรวจหาการอัปเดตเท่านั้น</value></data>

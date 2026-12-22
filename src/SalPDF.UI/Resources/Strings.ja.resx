@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Copyright (C) 2026 Leo R Widodo
+<!-- Copyright (C) 2026 SalSoftware
      SPDX-License-Identifier: AGPL-3.0-or-later -->
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
@@ -37,7 +37,7 @@
   <data name="UpdateFailed" xml:space="preserve"><value>更新に失敗しました: {0}</value></data>
   <data name="AboutVersion" xml:space="preserve"><value>SalPDF {0}</value></data>
   <data name="AboutLicense" xml:space="preserve"><value>GNU Affero General Public License v3.0 以降に基づく無料のオープンソース ソフトウェアです。一切の保証はありません。</value></data>
-  <data name="AboutCopyright" xml:space="preserve"><value>Copyright (C) 2026 Leo R Widodo</value></data>
+  <data name="AboutCopyright" xml:space="preserve"><value>Copyright (C) 2026 SalSoftware</value></data>
   <data name="AboutThirdParty" xml:space="preserve"><value>MuPDF (AGPL-3.0, Artifex Software)、Avalonia UI (MIT)、Velopack (MIT)、Inter フォント (OFL-1.1) を使用しています。THIRD-PARTY-NOTICES.md を参照してください。</value></data>
   <data name="AboutSource" xml:space="preserve"><value>ソースコード</value></data>
   <data name="AboutPrivacy" xml:space="preserve"><value>SalPDF はオフラインで動作し、どこにも何も送信しません。ネットワークを使うのは更新を確認するときだけです。</value></data>

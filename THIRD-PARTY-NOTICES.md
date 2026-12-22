@@ -1,6 +1,6 @@
 # Third-party notices
 
-SalPDF itself is Copyright (C) 2026 Leo R Widodo and licensed under AGPL-3.0-or-later (see `LICENSE`).
+SalPDF itself is Copyright (C) 2026 SalSoftware and licensed under AGPL-3.0-or-later (see `LICENSE`).
 It uses the third-party components below. Each stays the property of its copyright holders and keeps its own license.
 `tools/LicenseCheck` verifies in CI that every NuGet package (direct and transitive) is on the AGPL-compatible allowlist.
 

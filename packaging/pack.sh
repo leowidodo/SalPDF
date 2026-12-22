@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copyright (C) 2026 Leo R Widodo
+# Copyright (C) 2026 SalSoftware
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # Publishes SalPDF.Desktop self-contained for one RID and packs it with Velopack (vpk, pinned in dotnet-tools.json):
@@ -46,7 +46,7 @@ cp "$NATIVE/BUILDINFO.txt" "$PUBLISH/salpdf_mupdf.BUILDINFO.txt"
 bash packaging/fetch-tessdata.sh "$PUBLISH/tessdata"
 
 args=(pack --packId "$PACK_ID" --packVersion "$VERSION" --packDir "$PUBLISH" --mainExe "$EXE"
-      --packTitle "SalPDF" --packAuthors "Leo R Widodo" --runtime "$RID" --channel "$RID" --outputDir "$OUT")
+      --packTitle "SalPDF" --packAuthors "SalSoftware" --runtime "$RID" --channel "$RID" --outputDir "$OUT")
 # Icons are made from the vector logo by tools/SalPDF.IconGen (one format per OS).
 case "$RID" in
   win-*)   args+=(--icon src/SalPDF.UI/Assets/salpdf.ico)

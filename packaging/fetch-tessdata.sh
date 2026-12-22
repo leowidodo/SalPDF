@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copyright (C) 2026 Leo R Widodo
+# Copyright (C) 2026 SalSoftware
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # Downloads the Tesseract language files SalPDF ships for OCR on scanned pages: tessdata_fast 4.1.0 (Apache-2.0),

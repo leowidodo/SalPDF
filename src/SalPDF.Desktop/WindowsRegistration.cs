@@ -1,4 +1,4 @@
-// Copyright (C) 2026 Leo R Widodo
+// Copyright (C) 2026 SalSoftware
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Runtime.InteropServices;
@@ -42,7 +42,7 @@ internal static partial class WindowsRegistration
     /// </summary>
     private const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\SalPDF";
 
-    private const string Publisher = "Leo R Widodo";
+    private const string Publisher = "SalSoftware";
 
     /// <summary>Where a registration goes: the current user (HKCU) or the computer (HKLM, for all users).</summary>
     internal static RegistryKey Hive(bool allUsers) => allUsers ? Registry.LocalMachine : Registry.CurrentUser;

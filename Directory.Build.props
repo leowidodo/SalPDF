@@ -1,4 +1,4 @@
-<!-- Copyright (C) 2026 Leo R Widodo
+<!-- Copyright (C) 2026 SalSoftware
      SPDX-License-Identifier: AGPL-3.0-or-later -->
 <Project>
   <PropertyGroup>
@@ -17,8 +17,8 @@
     <RestoreLockedMode Condition="'$(CI)' == 'true'">true</RestoreLockedMode>
 
     <Version>0.29.2</Version>
-    <Authors>Leo R Widodo</Authors>
-    <Copyright>Copyright (C) 2026 Leo R Widodo</Copyright>
+    <Authors>SalSoftware</Authors>
+    <Copyright>Copyright (C) 2026 SalSoftware</Copyright>
     <PackageLicenseExpression>AGPL-3.0-or-later</PackageLicenseExpression>
     <Product>SalPDF</Product>
   </PropertyGroup>

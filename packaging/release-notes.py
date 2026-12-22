@@ -1,4 +1,4 @@
-# Copyright (C) 2026 Leo R Widodo
+# Copyright (C) 2026 SalSoftware
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # Prints the GitHub release notes (Markdown, English) of one version from packaging/changelog.json.

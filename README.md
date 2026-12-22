@@ -36,7 +36,7 @@ Tidak ada telemetri. Dokumen diproses di komputer Anda. Koneksi jaringan hanya u
 
 ## Lisensi
 
-Copyright (C) 2026 Leo R Widodo.
+Copyright (C) 2026 SalSoftware.
 
 Program ini adalah perangkat lunak bebas di bawah [GNU Affero General Public License v3.0](LICENSE).
 Hanya dependency dengan lisensi yang kompatibel dengan AGPL-3.0 yang dipakai. Program ini didistribusikan dengan harapan bermanfaat,

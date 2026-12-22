@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Copyright (C) 2026 Leo R Widodo
+<!-- Copyright (C) 2026 SalSoftware
      SPDX-License-Identifier: AGPL-3.0-or-later -->
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
@@ -37,7 +37,7 @@
   <data name="UpdateFailed" xml:space="preserve"><value>La actualización falló: {0}</value></data>
   <data name="AboutVersion" xml:space="preserve"><value>SalPDF {0}</value></data>
   <data name="AboutLicense" xml:space="preserve"><value>Software libre y de código abierto bajo la GNU Affero General Public License v3.0 o posterior. Se ofrece SIN NINGUNA GARANTÍA.</value></data>
-  <data name="AboutCopyright" xml:space="preserve"><value>Copyright (C) 2026 Leo R Widodo</value></data>
+  <data name="AboutCopyright" xml:space="preserve"><value>Copyright (C) 2026 SalSoftware</value></data>
   <data name="AboutThirdParty" xml:space="preserve"><value>Usa MuPDF (AGPL-3.0, Artifex Software), Avalonia UI (MIT), Velopack (MIT) y la fuente Inter (OFL-1.1). Consulte THIRD-PARTY-NOTICES.md.</value></data>
   <data name="AboutSource" xml:space="preserve"><value>Código fuente</value></data>
   <data name="AboutPrivacy" xml:space="preserve"><value>SalPDF funciona sin conexión. No envía nada a ninguna parte; la red solo se usa cuando busca actualizaciones.</value></data>

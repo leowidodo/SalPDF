@@ -18,7 +18,7 @@ Tidak ada CLA.
 
 - Kerjakan di branch, dengan commit kecil dan jelas. PR ke `main` wajib lolos CI dan **regression gate**: tidak ada dokumen yang skornya memburuk.
 - Setiap file sumber baru memakai header:
-  `// Copyright (C) 2026 Leo R Widodo` dan `// SPDX-License-Identifier: AGPL-3.0-or-later`
+  `// Copyright (C) 2026 SalSoftware` dan `// SPDX-License-Identifier: AGPL-3.0-or-later`
   (atau nama Anda sebagai pemegang hak cipta kontribusi Anda).
 - Dependency baru: hanya lisensi pada allowlist (`tools/LicenseCheck/allowlist.json`). Versi dikunci di
   `Directory.Packages.props`, dan dicatat di `THIRD-PARTY-NOTICES.md`.
