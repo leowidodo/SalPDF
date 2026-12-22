@@ -397,63 +397,6 @@ public sealed class PanelsTabsAndPresentationTests
         Assert.Equal(Strings.Cancelling, progress.Detail);
     }
 
-    [AvaloniaTheory]
-    [InlineData(UpdateCheckStatus.UpToDate, false)]
-    [InlineData(UpdateCheckStatus.Available, true)]
-    public async Task UpdateCheck_AnswersInAMessage(UpdateCheckStatus status, bool asks)
-    {
-        var ui = new FakeInteractions { Confirm = false };
-        var updates = new FakeUpdates(new UpdateCheckResult(status, status == UpdateCheckStatus.Available ? "9.9.9" : null));
-        var (_, viewModel) = Show(() => new FakeEngine(1), ui, configure: s => s with { Updates = updates });
-        await viewModel.CheckForUpdatesCommand.ExecuteAsync(null);
-        var message = Assert.Single(ui.Messages);
-        if (asks)
-        {
-            Assert.Equal(string.Format(CultureInfo.CurrentCulture, Strings.UpdateAvailableAsk, "9.9.9", MainWindowViewModel.AppVersion), message);
-            Assert.True(viewModel.IsUpdateAvailable);
-            Assert.Equal(0, updates.Installs); // declined
-        }
-        else Assert.Equal(string.Format(CultureInfo.CurrentCulture, Strings.UpdateUpToDateVersion, MainWindowViewModel.AppVersion), message);
-        await viewModel.DisposeAsync();
-    }
-
-    [AvaloniaFact]
-    public void UpdateMessage_NamesNoNumber_WhenBothReadTheSame()
-    {
-        // A newer test build of this release reads the same ("0.29"), so the message only says a new version is there.
-        var sameRelease = MainWindowViewModel.AppFullVersion.Split('-')[0] + "-ci.99999";
-        Assert.Equal(Strings.UpdateAvailableNewAsk, MainWindowViewModel.UpdateMessage(sameRelease, ask: true));
-        Assert.Equal(Strings.UpdateAvailableNew, MainWindowViewModel.UpdateMessage(sameRelease, ask: false));
-        Assert.Equal(string.Format(CultureInfo.CurrentCulture, Strings.UpdateAvailableAsk, "9.9", MainWindowViewModel.AppVersion),
-            MainWindowViewModel.UpdateMessage("9.9.0-ci.3", ask: true));
-        Assert.Equal(string.Format(CultureInfo.CurrentCulture, Strings.UpdateAvailable, "9.9"), MainWindowViewModel.UpdateMessage("9.9.0", ask: false));
-    }
-
-    [AvaloniaFact]
-    public async Task UpdateCheck_FailureIsExplained()
-    {
-        var ui = new FakeInteractions();
-        var (_, viewModel) = Show(() => new FakeEngine(1), ui, configure: s => s with { Updates = new FakeUpdates(null) });
-        await viewModel.CheckForUpdatesCommand.ExecuteAsync(null);
-        Assert.Equal(string.Format(CultureInfo.CurrentCulture, Strings.UpdateCheckFailed, "offline"), Assert.Single(ui.Messages));
-        await viewModel.DisposeAsync();
-    }
-
-    private sealed class FakeUpdates(UpdateCheckResult? result) : IUpdateService
-    {
-        public int Installs { get; private set; }
-        public bool IsInstalled => true;
-
-        public Task<UpdateCheckResult> CheckAsync(CancellationToken cancellationToken = default) =>
-            result is null ? throw new HttpRequestException("offline") : Task.FromResult(result);
-
-        public Task DownloadAndRestartAsync(IProgress<int> progress, CancellationToken cancellationToken = default)
-        {
-            Installs++;
-            return Task.CompletedTask;
-        }
-    }
-
     private static DockPanel Panel(Window window) =>
         window.GetVisualDescendants().OfType<DockPanel>().First(p => p.Name == "SidePanelHost");
 

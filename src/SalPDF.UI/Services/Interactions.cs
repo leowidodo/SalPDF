@@ -53,6 +53,12 @@ public interface IMainWindowInteractions
 
     Task<bool> ConfirmAsync(string message);
 
+    /// <summary>
+    /// Waits until nothing else is open over the window (a dialog, the presentation), for a window that comes up by
+    /// itself. <c>false</c>: this window is gone.
+    /// </summary>
+    Task<bool> WhenFreeAsync() => Task.FromResult(true);
+
     Task SetClipboardTextAsync(string text);
 
     Task ShowAboutAsync();

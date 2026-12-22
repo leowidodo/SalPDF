@@ -257,6 +257,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
             OfferReportAfterCrash = false;
             await SendReportAsync(afterCrash: true);
         }
+        if (OfferUpdateAtStart)
+        {
+            OfferUpdateAtStart = false;
+            await CheckForUpdatesAtStartAsync();
+        }
     }
 
     [RelayCommand]
@@ -607,6 +612,71 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
     public static string AppFullVersion { get; } = ProductVersion.FullOf(typeof(MainWindowViewModel).Assembly);
 
     /// <summary>
+    /// Set for the first window of a start: it looks for a new version, unless the user turned that off.
+    /// </summary>
+    public bool OfferUpdateAtStart { get; set; }
+
+    /// <summary>Help › Look for new versions at the start; also the check box of the update window.</summary>
+    public bool UpdateCheckAtStart
+    {
+        get => Settings.Current.UpdateCheckAtStart;
+        set
+        {
+            if (value == Settings.Current.UpdateCheckAtStart) return;
+            Settings.Current.UpdateCheckAtStart = value;
+            Settings.Save();
+            foreach (var window in App.AllWindows(this)) window.OnPropertyChanged(nameof(UpdateCheckAtStart));
+        }
+    }
+
+    /// <summary>How long the check at the start may take; after that it is given up until the next start.</summary>
+    private static readonly TimeSpan StartCheckTimeout = TimeSpan.FromSeconds(20);
+
+    /// <summary>
+    /// The check at the start: it runs in the background and only speaks up when there is a new version. Without a
+    /// connection nothing is shown, as the user did not ask for anything.
+    /// </summary>
+    private async Task CheckForUpdatesAtStartAsync()
+    {
+        if (!UpdateCheckAtStart || !Services.Updates.IsInstalled) return;
+        try
+        {
+            using var timeout = new CancellationTokenSource(StartCheckTimeout);
+            var token = timeout.Token;
+            var result = await Task.Run(() => Services.Updates.CheckAsync(token), token);
+            Log.Info($"Update check at the start: {result.Status} {result.Version}");
+            if (result.Status != UpdateCheckStatus.Available) return;
+            IsUpdateAvailable = true;
+            // Not over a dialog or a presentation; the window may be built again meanwhile (another language).
+            while (Interactions is { } ui)
+            {
+                var free = await ui.WhenFreeAsync();
+                if (!ReferenceEquals(ui, Interactions)) continue;
+                if (free && !_updateOffered) await OfferUpdateAsync(ui, result.Version);
+                return;
+            }
+        }
+#pragma warning disable CA1031 // Offline, or the feed is down: not worth a word at the start.
+        catch (Exception ex)
+#pragma warning restore CA1031
+        {
+            Log.Warn($"Update check at the start failed: {ex.Message}");
+        }
+    }
+
+    private bool _updateOffered;
+
+    /// <summary>The window about a new version: update now or not, and whether it comes up by itself at the next starts.</summary>
+    private async Task OfferUpdateAsync(IMainWindowInteractions ui, string? version)
+    {
+        _updateOffered = true;
+        var dialog = new UpdateDialogViewModel(UpdateMessage(version, ask: true), UpdateCheckAtStart);
+        var update = await ui.ShowDialogAsync(dialog);
+        UpdateCheckAtStart = dialog.ShowAtStart; // also when it is not installed now
+        if (update) await InstallUpdateAsync();
+    }
+
+    /// <summary>
     /// "SalPDF 0.30 is available (you have 0.29)"; when both read the same (a newer test build of 0.29) the message
     /// names no number, as "0.29 is available (you have 0.29)" would read like nothing changed.
     /// </summary>
@@ -645,9 +715,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
             Log.Info($"Update check: {result.Status} {result.Version}");
             if (result.Status == UpdateCheckStatus.Available)
             {
-                if (Interactions is { } ui &&
-                    await ui.ConfirmAsync(UpdateMessage(result.Version, ask: true)))
-                    await InstallUpdateAsync();
+                if (Interactions is { } ui) await OfferUpdateAsync(ui, result.Version);
                 return;
             }
             message = result.Status == UpdateCheckStatus.UpToDate
@@ -668,17 +736,34 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
     [RelayCommand]
     private async Task InstallUpdateAsync()
     {
-        if (Documents.Any(d => d.Session.IsModified) && !await CanCloseWindowAsync()) return;
+        if (Interactions is not { } ui) return;
+        using var cancel = new CancellationTokenSource();
         try
         {
-            var progress = new Progress<int>(percent => Status = string.Format(CultureInfo.CurrentCulture, Strings.UpdateDownloading, percent));
-            await Services.Updates.DownloadAndRestartAsync(progress);
+            var shown = new ProgressViewModel(Strings.UpdateDownloadingTitle, Strings.UpdateDownloadingNote, cancel.Cancel);
+            using (ui.ShowProgress(shown))
+            {
+                await Services.Updates.DownloadAsync(new Progress<int>(percent => shown.Report(percent / 100.0)), cancel.Token);
+            }
+            // Only now, as the documents could be edited until here; SalPDF ends at once, with the windows of all documents.
+            var windows = App.AllWindows(this);
+            var files = windows.SelectMany(w => w.Documents).Select(d => d.FilePath).Where(File.Exists).Distinct().ToList();
+            foreach (var window in windows)
+                if (!await window.CanCloseWindowAsync()) return;
+            Log.Info("Installing the update and restarting.");
+            Services.Updates.InstallAndRestart(files);
+        }
+        catch (OperationCanceledException) when (cancel.IsCancellationRequested)
+        {
+            Status = Strings.StatusCancelled;
         }
 #pragma warning disable CA1031 // Any updater/network failure is reported to the user, never fatal.
         catch (Exception ex)
 #pragma warning restore CA1031
         {
             Status = string.Format(CultureInfo.CurrentCulture, Strings.UpdateFailed, ex.Message);
+            Log.Warn($"Update failed: {ex.Message}");
+            await ui.ShowMessageAsync(Status);
         }
     }
 

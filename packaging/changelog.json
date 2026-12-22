@@ -14,6 +14,10 @@
           "type": "added",
           "items": [
             {
+              "en": "A window tells you when a new version is available as SalPDF starts: update now or not. Clear its box, or the item in the Help menu, and SalPDF no longer looks for new versions at startup. After the update your documents open again.",
+              "id": "Jendela pemberitahuan saat SalPDF dibuka dan ada versi baru: perbarui sekarang atau tidak. Hapus centangnya, atau matikan di menu Bantuan, agar SalPDF tidak lagi mencari versi baru saat dibuka. Setelah pembaruan, dokumen Anda terbuka kembali."
+            },
+            {
               "en": "Open a document in a window of its own: double-click its tab, or right-click it and choose Open in new window (Ctrl+M). Unsaved changes, undo and the page you were on come along.",
               "id": "Buka dokumen di jendela sendiri: klik dua kali tab-nya, atau klik kanan lalu pilih Buka di jendela baru (Ctrl+M). Perubahan yang belum disimpan, undo, dan halaman yang sedang dibaca ikut pindah."
             },

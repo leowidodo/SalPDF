@@ -33,14 +33,20 @@
   <data name="UpdateUpToDate" xml:space="preserve"><value>SalPDF は最新です。</value></data>
   <data name="UpdateAvailable" xml:space="preserve"><value>バージョン {0} が利用できます。</value></data>
   <data name="UpdateInstall" xml:space="preserve"><value>更新して再起動</value></data>
-  <data name="UpdateDownloading" xml:space="preserve"><value>更新をダウンロードしています… {0} %</value></data>
+  <data name="UpdateTitle" xml:space="preserve"><value>新しいバージョンがあります</value></data>
+  <data name="UpdateLater" xml:space="preserve"><value>今はしない</value></data>
+  <data name="UpdateNote" xml:space="preserve"><value>SalPDF は更新をダウンロードし、文書を開いた状態で再起動します。その前に変更を保存するか確認します。</value></data>
+  <data name="UpdateShowAtStart" xml:space="preserve"><value>SalPDF の起動時に新しいバージョンがあれば毎回このウィンドウを表示する</value></data>
+  <data name="UpdateAtStartMenu" xml:space="preserve"><value>起動時に新しいバージョンを確認</value></data>
+  <data name="UpdateDownloadingTitle" xml:space="preserve"><value>更新をダウンロードしています…</value></data>
+  <data name="UpdateDownloadingNote" xml:space="preserve"><value>ダウンロードが終わると SalPDF が再起動します。</value></data>
   <data name="UpdateFailed" xml:space="preserve"><value>更新に失敗しました: {0}</value></data>
   <data name="AboutVersion" xml:space="preserve"><value>SalPDF {0}</value></data>
   <data name="AboutLicense" xml:space="preserve"><value>GNU Affero General Public License v3.0 以降に基づく無料のオープンソース ソフトウェアです。一切の保証はありません。</value></data>
   <data name="AboutCopyright" xml:space="preserve"><value>Copyright (C) 2026 SalSoftware</value></data>
   <data name="AboutThirdParty" xml:space="preserve"><value>MuPDF (AGPL-3.0, Artifex Software)、Avalonia UI (MIT)、Velopack (MIT)、Inter フォント (OFL-1.1) を使用しています。THIRD-PARTY-NOTICES.md を参照してください。</value></data>
   <data name="AboutSource" xml:space="preserve"><value>ソースコード</value></data>
-  <data name="AboutPrivacy" xml:space="preserve"><value>SalPDF はオフラインで動作し、どこにも何も送信しません。ネットワークを使うのは更新を確認するときだけです。</value></data>
+  <data name="AboutPrivacy" xml:space="preserve"><value>SalPDF はオフラインで動作し、文書をどこにも送信しません。ネットワークは新しいバージョンの確認にだけ使います。起動時の確認はヘルプメニューでオフにできます。</value></data>
   <data name="MenuFile" xml:space="preserve"><value>ファイル(_F)</value></data>
   <data name="MenuHelp" xml:space="preserve"><value>ヘルプ(_H)</value></data>
   <data name="RecentDocuments" xml:space="preserve"><value>最近使ったドキュメント</value></data>

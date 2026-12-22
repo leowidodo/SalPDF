@@ -25,6 +25,8 @@ public abstract partial class DialogViewModel : ObservableObject
 
     public virtual string AcceptText => Strings.Ok;
 
+    public virtual string CancelText => Strings.Cancel;
+
     /// <summary>Why the dialog cannot be accepted yet, or <c>null</c> when it can.</summary>
     public virtual string? Problem => null;
 
@@ -441,6 +443,21 @@ public sealed partial class ExtractDialogViewModel : DialogViewModel
     public PageScopeViewModel Pages { get; }
 
     public override string? Problem => Pages.Problem;
+}
+
+/// <summary>A new version is there: install it or not, and whether this window comes up by itself at every start.</summary>
+public sealed partial class UpdateDialogViewModel(string message, bool showAtStart) : DialogViewModel
+{
+    public override string Title => Strings.UpdateTitle;
+
+    public override string AcceptText => Strings.UpdateInstall;
+
+    public override string CancelText => Strings.UpdateLater;
+
+    public string Message { get; } = message;
+
+    [ObservableProperty]
+    public partial bool ShowAtStart { get; set; } = showAtStart;
 }
 
 /// <summary>Turn all pages or some of them, to the left, to the right or upside down.</summary>

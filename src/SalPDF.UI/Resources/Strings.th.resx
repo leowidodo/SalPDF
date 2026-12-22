@@ -33,14 +33,20 @@
   <data name="UpdateUpToDate" xml:space="preserve"><value>SalPDF เป็นเวอร์ชันล่าสุดแล้ว</value></data>
   <data name="UpdateAvailable" xml:space="preserve"><value>มีเวอร์ชัน {0} แล้ว</value></data>
   <data name="UpdateInstall" xml:space="preserve"><value>อัปเดตและรีสตาร์ต</value></data>
-  <data name="UpdateDownloading" xml:space="preserve"><value>กำลังดาวน์โหลดการอัปเดต… {0} %</value></data>
+  <data name="UpdateTitle" xml:space="preserve"><value>มีเวอร์ชันใหม่</value></data>
+  <data name="UpdateLater" xml:space="preserve"><value>ไว้ทีหลัง</value></data>
+  <data name="UpdateNote" xml:space="preserve"><value>SalPDF จะดาวน์โหลดการอัปเดตแล้วเปิดใหม่พร้อมเอกสารของคุณ โดยจะถามให้บันทึกการเปลี่ยนแปลงก่อน</value></data>
+  <data name="UpdateShowAtStart" xml:space="preserve"><value>แสดงหน้าต่างนี้ทุกครั้งที่เปิด SalPDF และมีเวอร์ชันใหม่</value></data>
+  <data name="UpdateAtStartMenu" xml:space="preserve"><value>ตรวจหาเวอร์ชันใหม่เมื่อเปิดโปรแกรม</value></data>
+  <data name="UpdateDownloadingTitle" xml:space="preserve"><value>กำลังดาวน์โหลดการอัปเดต…</value></data>
+  <data name="UpdateDownloadingNote" xml:space="preserve"><value>SalPDF จะเริ่มใหม่เมื่อดาวน์โหลดเสร็จ</value></data>
   <data name="UpdateFailed" xml:space="preserve"><value>อัปเดตไม่สำเร็จ: {0}</value></data>
   <data name="AboutVersion" xml:space="preserve"><value>SalPDF {0}</value></data>
   <data name="AboutLicense" xml:space="preserve"><value>ซอฟต์แวร์ฟรีและโอเพนซอร์สภายใต้ GNU Affero General Public License v3.0 หรือใหม่กว่า โดยไม่มีการรับประกันใด ๆ ทั้งสิ้น</value></data>
   <data name="AboutCopyright" xml:space="preserve"><value>Copyright (C) 2026 SalSoftware</value></data>
   <data name="AboutThirdParty" xml:space="preserve"><value>ใช้ MuPDF (AGPL-3.0, Artifex Software), Avalonia UI (MIT), Velopack (MIT) และฟอนต์ Inter (OFL-1.1) ดู THIRD-PARTY-NOTICES.md</value></data>
   <data name="AboutSource" xml:space="preserve"><value>ซอร์สโค้ด</value></data>
-  <data name="AboutPrivacy" xml:space="preserve"><value>SalPDF ทำงานแบบออฟไลน์ ไม่ส่งข้อมูลใดไปที่ใดเลย และใช้เครือข่ายเฉพาะตอนตรวจหาการอัปเดตเท่านั้น</value></data>
+  <data name="AboutPrivacy" xml:space="preserve"><value>SalPDF ทำงานแบบออฟไลน์และไม่ส่งเอกสารของคุณไปที่ใด เครือข่ายใช้เพื่อตรวจหาเวอร์ชันใหม่เท่านั้น และปิดการตรวจตอนเปิดโปรแกรมได้ในเมนูวิธีใช้</value></data>
   <data name="MenuFile" xml:space="preserve"><value>_ไฟล์</value></data>
   <data name="MenuHelp" xml:space="preserve"><value>_วิธีใช้</value></data>
   <data name="RecentDocuments" xml:space="preserve"><value>เอกสารล่าสุด</value></data>

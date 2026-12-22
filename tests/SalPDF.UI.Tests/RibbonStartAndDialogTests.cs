@@ -193,6 +193,7 @@ public sealed class RibbonStartAndDialogTests
             ("convert", new ConvertDialogViewModel(ConvertTarget.Excel, 5, 0, [])),
             ("split", new SplitDialogViewModel(5)),
             ("rotate-pages", new RotatePagesDialogViewModel(5, 1, [])),
+            ("update", new UpdateDialogViewModel(MainWindowViewModel.UpdateMessage("9.9.0", ask: true), true)),
             ("compress", new CompressDialogViewModel(4_404_019)),
             ("extract-text", new ExtractTextDialogViewModel(5, 0, [], ocrAvailable: false)),
             ("ebook", new EbookPdfDialogViewModel("Buku contoh.epub", 12)),

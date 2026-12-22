@@ -33,14 +33,20 @@
   <data name="UpdateUpToDate" xml:space="preserve"><value>SalPDF محدَّث.</value></data>
   <data name="UpdateAvailable" xml:space="preserve"><value>الإصدار {0} متوفر.</value></data>
   <data name="UpdateInstall" xml:space="preserve"><value>التحديث وإعادة التشغيل</value></data>
-  <data name="UpdateDownloading" xml:space="preserve"><value>جارٍ تنزيل التحديث… {0} %</value></data>
+  <data name="UpdateTitle" xml:space="preserve"><value>يتوفر إصدار جديد</value></data>
+  <data name="UpdateLater" xml:space="preserve"><value>ليس الآن</value></data>
+  <data name="UpdateNote" xml:space="preserve"><value>ينزّل SalPDF التحديث ثم يُعاد تشغيله مع فتح مستنداتك. وسيُطلب منك حفظ التغييرات أولاً.</value></data>
+  <data name="UpdateShowAtStart" xml:space="preserve"><value>إظهار هذه النافذة في كل مرة يبدأ فيها SalPDF ويتوفر إصدار جديد</value></data>
+  <data name="UpdateAtStartMenu" xml:space="preserve"><value>البحث عن إصدار جديد عند بدء التشغيل</value></data>
+  <data name="UpdateDownloadingTitle" xml:space="preserve"><value>جارٍ تنزيل التحديث…</value></data>
+  <data name="UpdateDownloadingNote" xml:space="preserve"><value>يُعاد تشغيل SalPDF بعد اكتمال التنزيل.</value></data>
   <data name="UpdateFailed" xml:space="preserve"><value>فشل التحديث: {0}</value></data>
   <data name="AboutVersion" xml:space="preserve"><value>SalPDF {0}</value></data>
   <data name="AboutLicense" xml:space="preserve"><value>برنامج حر ومفتوح المصدر بموجب رخصة GNU Affero العمومية الإصدار 3.0 أو أحدث. يُقدَّم دون أي ضمان على الإطلاق.</value></data>
   <data name="AboutCopyright" xml:space="preserve"><value>Copyright (C) 2026 SalSoftware</value></data>
   <data name="AboutThirdParty" xml:space="preserve"><value>يستخدم MuPDF (AGPL-3.0، Artifex Software) وAvalonia UI (MIT) وVelopack (MIT) وخط Inter (OFL-1.1). راجع THIRD-PARTY-NOTICES.md.</value></data>
   <data name="AboutSource" xml:space="preserve"><value>الشيفرة المصدرية</value></data>
-  <data name="AboutPrivacy" xml:space="preserve"><value>يعمل SalPDF دون اتصال. لا يرسل أي شيء إلى أي مكان؛ ولا تُستخدم الشبكة إلا عند التحقق من التحديثات.</value></data>
+  <data name="AboutPrivacy" xml:space="preserve"><value>يعمل SalPDF دون اتصال ولا يرسل مستنداتك إلى أي مكان. تُستخدم الشبكة فقط للبحث عن إصدار جديد، ويمكن إيقاف الفحص عند بدء التشغيل من قائمة المساعدة.</value></data>
   <data name="MenuFile" xml:space="preserve"><value>_ملف</value></data>
   <data name="MenuHelp" xml:space="preserve"><value>_مساعدة</value></data>
   <data name="RecentDocuments" xml:space="preserve"><value>المستندات الأخيرة</value></data>

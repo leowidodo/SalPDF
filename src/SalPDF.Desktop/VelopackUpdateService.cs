@@ -8,8 +8,8 @@ using Velopack.Sources;
 namespace SalPDF.Desktop;
 
 /// <summary>
-/// Updates from the GitHub Releases of the public repository. Nothing is contacted until the user asks to check
-/// (offline by default); no data other than the HTTP request itself is sent.
+/// Updates from the GitHub Releases of the public repository. It is contacted when the user asks, and once at the start
+/// of SalPDF unless the user turned that off; no data other than the HTTP request itself is sent.
 /// </summary>
 internal sealed class VelopackUpdateService : IUpdateService
 {
@@ -37,11 +37,17 @@ internal sealed class VelopackUpdateService : IUpdateService
             : new UpdateCheckResult(UpdateCheckStatus.Available, _pending.TargetFullRelease.Version.ToString());
     }
 
-    public async Task DownloadAndRestartAsync(IProgress<int> progress, CancellationToken cancellationToken = default)
+    public async Task DownloadAsync(IProgress<int> progress, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(progress);
         var update = _pending ?? throw new InvalidOperationException("Check for updates first.");
         await _manager.DownloadUpdatesAsync(update, progress.Report, cancellationToken).ConfigureAwait(false);
-        _manager.ApplyUpdatesAndRestart(update);
+    }
+
+    public void InstallAndRestart(IReadOnlyList<string> files)
+    {
+        ArgumentNullException.ThrowIfNull(files);
+        var update = _pending ?? throw new InvalidOperationException("Check for updates first.");
+        _manager.ApplyUpdatesAndRestart(update, [.. files]);
     }
 }

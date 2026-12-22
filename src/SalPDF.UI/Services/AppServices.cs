@@ -42,11 +42,17 @@ public interface IUpdateService
     /// <summary>Whether this copy was installed by the updater (a build run from the IDE is not).</summary>
     bool IsInstalled { get; }
 
-    /// <summary>Asks the update feed for a newer version. Only called when the user asks (offline by default).</summary>
+    /// <summary>
+    /// Asks the update feed for a newer version: when the user asks, and once at the start of SalPDF unless that was
+    /// turned off (<see cref="AppSettings.UpdateCheckAtStart"/>).
+    /// </summary>
     Task<UpdateCheckResult> CheckAsync(CancellationToken cancellationToken = default);
 
-    /// <summary>Downloads the version found by the last check, then restarts into it.</summary>
-    Task DownloadAndRestartAsync(IProgress<int> progress, CancellationToken cancellationToken = default);
+    /// <summary>Downloads the version found by the last check. SalPDF keeps running.</summary>
+    Task DownloadAsync(IProgress<int> progress, CancellationToken cancellationToken = default);
+
+    /// <summary>Ends SalPDF at once, installs what was downloaded and starts it again with <paramref name="files"/> open.</summary>
+    void InstallAndRestart(IReadOnlyList<string> files);
 }
 
 public enum UpdateCheckStatus
@@ -66,8 +72,10 @@ public sealed class NoUpdateService : IUpdateService
     public Task<UpdateCheckResult> CheckAsync(CancellationToken cancellationToken = default) =>
         Task.FromResult(new UpdateCheckResult(UpdateCheckStatus.NotInstalled));
 
-    public Task DownloadAndRestartAsync(IProgress<int> progress, CancellationToken cancellationToken = default) =>
+    public Task DownloadAsync(IProgress<int> progress, CancellationToken cancellationToken = default) =>
         throw new NotSupportedException();
+
+    public void InstallAndRestart(IReadOnlyList<string> files) => throw new NotSupportedException();
 }
 
 /// <summary>A printer the OS offers.</summary>

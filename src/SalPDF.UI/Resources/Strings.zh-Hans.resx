@@ -33,14 +33,20 @@
   <data name="UpdateUpToDate" xml:space="preserve"><value>SalPDF 已是最新版本。</value></data>
   <data name="UpdateAvailable" xml:space="preserve"><value>版本 {0} 可用。</value></data>
   <data name="UpdateInstall" xml:space="preserve"><value>更新并重启</value></data>
-  <data name="UpdateDownloading" xml:space="preserve"><value>正在下载更新… {0} %</value></data>
+  <data name="UpdateTitle" xml:space="preserve"><value>有新版本</value></data>
+  <data name="UpdateLater" xml:space="preserve"><value>暂不更新</value></data>
+  <data name="UpdateNote" xml:space="preserve"><value>SalPDF 会下载更新，然后重新启动并打开您的文档。更新前会先询问是否保存更改。</value></data>
+  <data name="UpdateShowAtStart" xml:space="preserve"><value>每次启动 SalPDF 且有新版本时显示此窗口</value></data>
+  <data name="UpdateAtStartMenu" xml:space="preserve"><value>启动时检查新版本</value></data>
+  <data name="UpdateDownloadingTitle" xml:space="preserve"><value>正在下载更新…</value></data>
+  <data name="UpdateDownloadingNote" xml:space="preserve"><value>下载完成后 SalPDF 将重新启动。</value></data>
   <data name="UpdateFailed" xml:space="preserve"><value>更新失败：{0}</value></data>
   <data name="AboutVersion" xml:space="preserve"><value>SalPDF {0}</value></data>
   <data name="AboutLicense" xml:space="preserve"><value>依据 GNU Affero 通用公共许可证 v3.0 或更高版本发布的免费开源软件。不提供任何担保。</value></data>
   <data name="AboutCopyright" xml:space="preserve"><value>Copyright (C) 2026 SalSoftware</value></data>
   <data name="AboutThirdParty" xml:space="preserve"><value>使用了 MuPDF (AGPL-3.0, Artifex Software)、Avalonia UI (MIT)、Velopack (MIT) 和 Inter 字体 (OFL-1.1)。详见 THIRD-PARTY-NOTICES.md。</value></data>
   <data name="AboutSource" xml:space="preserve"><value>源代码</value></data>
-  <data name="AboutPrivacy" xml:space="preserve"><value>SalPDF 离线工作，不向任何地方发送任何内容；只有检查更新时才会使用网络。</value></data>
+  <data name="AboutPrivacy" xml:space="preserve"><value>SalPDF 离线工作，不会把您的文档发送到任何地方。网络仅用于检查新版本；可在“帮助”菜单中关闭启动时的检查。</value></data>
   <data name="MenuFile" xml:space="preserve"><value>文件(_F)</value></data>
   <data name="MenuHelp" xml:space="preserve"><value>帮助(_H)</value></data>
   <data name="RecentDocuments" xml:space="preserve"><value>最近的文档</value></data>

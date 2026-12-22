@@ -29,6 +29,7 @@ public static class Icons
     public static Geometry Up { get; } = P("M12,19 V5 M6,11 L12,5 L18,11");
     public static Geometry Down { get; } = P("M12,5 V19 M6,13 L12,19 L18,13");
     public static Geometry RotateLeft { get; } = P("M4,4 V9 H9 M4.6,9 A8,8 0 1 1 6.3,17.7");
+    public static Geometry Update { get; } = P("M12,3 V15 M7,10.5 L12,15.5 L17,10.5 M4,16 V20.5 H20 V16");
     public static Geometry RotatePages { get; } = P("M21,3 V8 H16 M20.4,8 A9,9 0 0 0 4,8.5 M8,11 H16 V21 H8 Z M5,13 V19 M19,13 V19");
     public static Geometry RotateRight { get; } = P("M20,4 V9 H15 M19.4,9 A8,8 0 1 0 17.7,17.7");
     public static Geometry Delete { get; } = P("M4,7 H20 M9,7 V4.5 A0.5,0.5 0 0 1 9.5,4 H14.5 A0.5,0.5 0 0 1 15,4.5 V7 M6,7 L7,20 H17 L18,7 M10,11 V16 M14,11 V16");

@@ -33,14 +33,20 @@
   <data name="UpdateUpToDate" xml:space="preserve"><value>SalPDF is up to date.</value></data>
   <data name="UpdateAvailable" xml:space="preserve"><value>Version {0} is available.</value></data>
   <data name="UpdateInstall" xml:space="preserve"><value>Update and restart</value></data>
-  <data name="UpdateDownloading" xml:space="preserve"><value>Downloading update… {0} %</value></data>
+  <data name="UpdateTitle" xml:space="preserve"><value>New version available</value></data>
+  <data name="UpdateLater" xml:space="preserve"><value>Not now</value></data>
+  <data name="UpdateNote" xml:space="preserve"><value>SalPDF downloads the update and starts again with your documents open. You are asked to save changes first.</value></data>
+  <data name="UpdateShowAtStart" xml:space="preserve"><value>Show this window every time SalPDF starts and a new version is available</value></data>
+  <data name="UpdateAtStartMenu" xml:space="preserve"><value>Look for a new version at startup</value></data>
+  <data name="UpdateDownloadingTitle" xml:space="preserve"><value>Downloading the update…</value></data>
+  <data name="UpdateDownloadingNote" xml:space="preserve"><value>SalPDF restarts when the download is done.</value></data>
   <data name="UpdateFailed" xml:space="preserve"><value>Update failed: {0}</value></data>
   <data name="AboutVersion" xml:space="preserve"><value>SalPDF {0}</value></data>
   <data name="AboutLicense" xml:space="preserve"><value>Free and open-source software under the GNU Affero General Public License v3.0 or later. It comes with ABSOLUTELY NO WARRANTY.</value></data>
   <data name="AboutCopyright" xml:space="preserve"><value>Copyright (C) 2026 SalSoftware</value></data>
   <data name="AboutThirdParty" xml:space="preserve"><value>Uses MuPDF (AGPL-3.0, Artifex Software), Avalonia UI (MIT), Velopack (MIT) and the Inter font (OFL-1.1). See THIRD-PARTY-NOTICES.md.</value></data>
   <data name="AboutSource" xml:space="preserve"><value>Source code</value></data>
-  <data name="AboutPrivacy" xml:space="preserve"><value>SalPDF works offline. It sends nothing anywhere; the network is used only when you check for updates.</value></data>
+  <data name="AboutPrivacy" xml:space="preserve"><value>SalPDF works offline and sends your documents nowhere. The network is used only to look for a new version; the check at startup can be turned off in the Help menu.</value></data>
   <data name="MenuFile" xml:space="preserve"><value>_File</value></data>
   <data name="MenuHelp" xml:space="preserve"><value>_Help</value></data>
   <data name="RecentDocuments" xml:space="preserve"><value>Recent documents</value></data>

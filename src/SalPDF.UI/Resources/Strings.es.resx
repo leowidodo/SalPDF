@@ -33,14 +33,20 @@
   <data name="UpdateUpToDate" xml:space="preserve"><value>SalPDF está actualizado.</value></data>
   <data name="UpdateAvailable" xml:space="preserve"><value>La versión {0} está disponible.</value></data>
   <data name="UpdateInstall" xml:space="preserve"><value>Actualizar y reiniciar</value></data>
-  <data name="UpdateDownloading" xml:space="preserve"><value>Descargando la actualización… {0} %</value></data>
+  <data name="UpdateTitle" xml:space="preserve"><value>Nueva versión disponible</value></data>
+  <data name="UpdateLater" xml:space="preserve"><value>Ahora no</value></data>
+  <data name="UpdateNote" xml:space="preserve"><value>SalPDF descarga la actualización y se reinicia con sus documentos abiertos. Antes le preguntará si desea guardar los cambios.</value></data>
+  <data name="UpdateShowAtStart" xml:space="preserve"><value>Mostrar esta ventana cada vez que se inicie SalPDF y haya una versión nueva</value></data>
+  <data name="UpdateAtStartMenu" xml:space="preserve"><value>Buscar una versión nueva al iniciar</value></data>
+  <data name="UpdateDownloadingTitle" xml:space="preserve"><value>Descargando la actualización…</value></data>
+  <data name="UpdateDownloadingNote" xml:space="preserve"><value>SalPDF se reiniciará cuando termine la descarga.</value></data>
   <data name="UpdateFailed" xml:space="preserve"><value>La actualización falló: {0}</value></data>
   <data name="AboutVersion" xml:space="preserve"><value>SalPDF {0}</value></data>
   <data name="AboutLicense" xml:space="preserve"><value>Software libre y de código abierto bajo la GNU Affero General Public License v3.0 o posterior. Se ofrece SIN NINGUNA GARANTÍA.</value></data>
   <data name="AboutCopyright" xml:space="preserve"><value>Copyright (C) 2026 SalSoftware</value></data>
   <data name="AboutThirdParty" xml:space="preserve"><value>Usa MuPDF (AGPL-3.0, Artifex Software), Avalonia UI (MIT), Velopack (MIT) y la fuente Inter (OFL-1.1). Consulte THIRD-PARTY-NOTICES.md.</value></data>
   <data name="AboutSource" xml:space="preserve"><value>Código fuente</value></data>
-  <data name="AboutPrivacy" xml:space="preserve"><value>SalPDF funciona sin conexión. No envía nada a ninguna parte; la red solo se usa cuando busca actualizaciones.</value></data>
+  <data name="AboutPrivacy" xml:space="preserve"><value>SalPDF funciona sin conexión y no envía sus documentos a ninguna parte. La red solo se usa para buscar una versión nueva; la comprobación al iniciar se puede desactivar en el menú Ayuda.</value></data>
   <data name="MenuFile" xml:space="preserve"><value>_Archivo</value></data>
   <data name="MenuHelp" xml:space="preserve"><value>A_yuda</value></data>
   <data name="RecentDocuments" xml:space="preserve"><value>Documentos recientes</value></data>

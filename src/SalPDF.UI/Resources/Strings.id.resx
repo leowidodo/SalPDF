@@ -33,14 +33,20 @@
   <data name="UpdateUpToDate" xml:space="preserve"><value>SalPDF sudah versi terbaru.</value></data>
   <data name="UpdateAvailable" xml:space="preserve"><value>Versi {0} tersedia.</value></data>
   <data name="UpdateInstall" xml:space="preserve"><value>Perbarui dan mulai ulang</value></data>
-  <data name="UpdateDownloading" xml:space="preserve"><value>Mengunduh pembaruan… {0} %</value></data>
+  <data name="UpdateTitle" xml:space="preserve"><value>Versi baru tersedia</value></data>
+  <data name="UpdateLater" xml:space="preserve"><value>Jangan sekarang</value></data>
+  <data name="UpdateNote" xml:space="preserve"><value>SalPDF mengunduh pembaruan lalu terbuka lagi dengan dokumen Anda. Anda akan ditanya dulu untuk menyimpan perubahan.</value></data>
+  <data name="UpdateShowAtStart" xml:space="preserve"><value>Tampilkan jendela ini setiap kali SalPDF dibuka dan ada versi baru</value></data>
+  <data name="UpdateAtStartMenu" xml:space="preserve"><value>Cek versi baru saat SalPDF dibuka</value></data>
+  <data name="UpdateDownloadingTitle" xml:space="preserve"><value>Mengunduh pembaruan…</value></data>
+  <data name="UpdateDownloadingNote" xml:space="preserve"><value>SalPDF dimulai ulang setelah unduhan selesai.</value></data>
   <data name="UpdateFailed" xml:space="preserve"><value>Pembaruan gagal: {0}</value></data>
   <data name="AboutVersion" xml:space="preserve"><value>SalPDF {0}</value></data>
   <data name="AboutLicense" xml:space="preserve"><value>Perangkat lunak bebas dan sumber terbuka di bawah GNU Affero General Public License v3.0 atau yang lebih baru. Diberikan TANPA JAMINAN APA PUN.</value></data>
   <data name="AboutCopyright" xml:space="preserve"><value>Hak cipta (C) 2026 SalSoftware</value></data>
   <data name="AboutThirdParty" xml:space="preserve"><value>Memakai MuPDF (AGPL-3.0, Artifex Software), Avalonia UI (MIT), Velopack (MIT), dan font Inter (OFL-1.1). Lihat THIRD-PARTY-NOTICES.md.</value></data>
   <data name="AboutSource" xml:space="preserve"><value>Kode sumber</value></data>
-  <data name="AboutPrivacy" xml:space="preserve"><value>SalPDF bekerja offline. Tidak ada data yang dikirim; jaringan hanya dipakai saat Anda memeriksa pembaruan.</value></data>
+  <data name="AboutPrivacy" xml:space="preserve"><value>SalPDF bekerja offline dan tidak mengirim dokumen Anda ke mana pun. Jaringan hanya dipakai untuk mencari versi baru; pemeriksaan saat SalPDF dibuka bisa dimatikan di menu Bantuan.</value></data>
   <data name="MenuFile" xml:space="preserve"><value>_Berkas</value></data>
   <data name="MenuHelp" xml:space="preserve"><value>_Bantuan</value></data>
   <data name="RecentDocuments" xml:space="preserve"><value>Dokumen terakhir</value></data>

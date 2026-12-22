@@ -280,6 +280,8 @@
         <Menu x:Name="HelpMenu" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,8,0">
           <MenuItem x:Name="HelpMenuItem" Header="{x:Static res:Strings.MenuHelp}">
             <MenuItem Header="{x:Static res:Strings.CheckForUpdates}" Command="{Binding CheckForUpdatesCommand}" />
+            <MenuItem x:Name="UpdateAtStartItem" Header="{x:Static res:Strings.UpdateAtStartMenu}" ToggleType="CheckBox"
+                      IsChecked="{Binding UpdateCheckAtStart, Mode=TwoWay}" />
             <MenuItem Header="{x:Static res:Strings.ReportProblem}" Command="{Binding ReportProblemCommand}" />
             <MenuItem Header="{x:Static res:Strings.About}" Command="{Binding AboutCommand}" InputGesture="F1" />
           </MenuItem>

@@ -644,6 +644,16 @@
       </StackPanel>
     </DataTemplate>
 
+    <DataTemplate DataType="vm:UpdateDialogViewModel">
+      <StackPanel Classes="form" Width="460">
+        <TextBlock x:Name="UpdateMessage" Text="{Binding Message}" TextWrapping="Wrap" />
+        <TextBlock Classes="muted" FontSize="12.5" Text="{x:Static res:Strings.UpdateNote}" TextWrapping="Wrap" />
+        <CheckBox x:Name="UpdateShowAtStart" IsChecked="{Binding ShowAtStart}">
+          <TextBlock Text="{x:Static res:Strings.UpdateShowAtStart}" TextWrapping="Wrap" />
+        </CheckBox>
+      </StackPanel>
+    </DataTemplate>
+
     <DataTemplate DataType="vm:RotatePagesDialogViewModel">
       <StackPanel Classes="form" Width="440">
         <StackPanel>
@@ -703,7 +713,7 @@
             Padding="24,14">
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" Margin="16,0,0,0">
-          <Button Classes="dlg" Content="{x:Static res:Strings.Cancel}" Click="OnCancel" IsCancel="True" />
+          <Button Classes="dlg" Content="{Binding CancelText}" Click="OnCancel" IsCancel="True" />
           <Button Classes="dlg accent" Content="{Binding AcceptText}" Click="OnAccept" IsDefault="True" IsEnabled="{Binding CanAccept}" />
         </StackPanel>
         <TextBlock Text="{Binding Problem}" Foreground="#C92A2A" TextWrapping="Wrap" VerticalAlignment="Center" FontSize="12.5"

@@ -62,6 +62,7 @@ public sealed partial class App : Application
             desktop.ShutdownMode = ShutdownMode.OnLastWindowClose;
             desktop.MainWindow = CreateWindow(services.StartupFiles);
             if (crashedLastTime) ((MainWindow)desktop.MainWindow).ViewModel.OfferReportAfterCrash = true;
+            ((MainWindow)desktop.MainWindow).ViewModel.OfferUpdateAtStart = true; // the first window only, once per start
             desktop.Exit += (_, _) =>
             {
                 MainWindowViewModel.ShutdownEngine();
@@ -94,6 +95,14 @@ public sealed partial class App : Application
         Track(next);
         if (ReferenceEquals(desktop.MainWindow, previous)) desktop.MainWindow = next;
         if (ReferenceEquals(s_lastActive, previous)) s_lastActive = next;
+    }
+
+    /// <summary>The view models of every open window (only <paramref name="own"/> where there is no window list).</summary>
+    internal static IReadOnlyList<MainWindowViewModel> AllWindows(MainWindowViewModel own)
+    {
+        var windows = Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop
+            ? desktop.Windows.OfType<MainWindow>().Select(w => w.ViewModel).Distinct().ToList() : [];
+        return windows.Contains(own) ? windows : [own];
     }
 
     /// <summary>Opens another main window (File → New Window).</summary>

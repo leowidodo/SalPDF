@@ -386,6 +386,12 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
         public void Dispose() => window.Finish();
     }
 
+    public async Task<bool> WhenFreeAsync()
+    {
+        while (IsVisible && (OwnedWindows.Count > 0 || WindowState == WindowState.Minimized)) await Task.Delay(500);
+        return IsVisible;
+    }
+
     public Task<bool> ConfirmAsync(string message) =>
         MessageWindow.AskAsync(this, message, [(Strings.Ok, true, true), (Strings.Cancel, false, false)], false);
 

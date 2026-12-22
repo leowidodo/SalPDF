@@ -16,11 +16,12 @@ Baca file ini di awal setiap sesi. Rencana lengkap ada di `docs/MIGRATION_PLAN.m
 
 ## 2. Keputusan yang sudah diambil
 
-- Produk gratis untuk umum, open source, lisensi **AGPL-3.0** (`LICENSE`). Pemegang hak cipta: **Leo R Widodo, 2026**.
+- Produk gratis untuk umum, open source, lisensi **AGPL-3.0** (`LICENSE`). Nama pada info hak cipta: **SalSoftware, 2026** (keputusan pemilik
+  2026-12-22, sebelumnya Leo R Widodo; `native/shim/salpdf_mupdf.c` menyusul saat isinya berubah, karena hash-nya tercatat di toolchain baseline).
   Pemegang hak cipta sudah setuju kode lama dirilis ulang sebagai AGPL-3.0 (Q2).
 - Header wajib untuk setiap file sumber baru (Q14: `AGPL-3.0-or-later`):
   ```csharp
-  // Copyright (C) 2026 Leo R Widodo
+  // Copyright (C) 2026 SalSoftware
   // SPDX-License-Identifier: AGPL-3.0-or-later
   ```
 - **Jangan menyalin dari project lama:** `LICENSE`/`installer/License.rtf` (EULA proprietary) dan WiX `WixToolset.UI.wixext` (MS-RL,
@@ -122,7 +123,7 @@ dotnet run --project tests/SalPDF.Benchmark -c Release -- generate-corpus       
 ## 6. Status
 
 - Fase 0/1 (analisis & perencanaan) selesai: `docs/MIGRATION_PLAN.md` (revisi 2).
-- Diputuskan: Q1 (spike engine), Q2 (relisensi AGPL, © Leo R Widodo), Q3/Q4 (corpus dua tingkat), Q8 (regresi relatif 0,995 + 1,0 tetap 1,0).
+- Diputuskan: Q1 (spike engine), Q2 (relisensi AGPL, © SalSoftware), Q3/Q4 (corpus dua tingkat), Q8 (regresi relatif 0,995 + 1,0 tetap 1,0).
 - Rekomendasi Q5–Q7 dan Q9–Q15 disetujui (2026-12-03). Satu hal masih terbuka: konfirmasi asal gambar brand (Q13).
 - SPIKE-001 selesai, **ADR-0001 diterima**: MuPDF 1.28.7 lewat lapisan C sendiri (`native/shim`), satu library statis per RID,
   lolos gerbang 1–3, 5, 6 di 6 RID. Gerbang 4 paralel (≥ 2,5×) belum terbukti di runner CI; ukur di mesin fisik.
@@ -206,3 +207,5 @@ dotnet run --project tests/SalPDF.Benchmark -c Release -- generate-corpus       
   **Rotasi**: daftar halaman memakai `PageListPanel` (tinggi tiap halaman pasti dari view model, bukan perkiraan `VirtualizingStackPanel`, sehingga posisi =
   `DocumentViewModel.PageTop`); halaman yang diklik/dituju tetap halaman aktif sampai layar digulir (`_chosenAt`); halaman yang hanya diputar memakai `PageViewModel` yang
   sama (`Turn`); **Putar halaman…** (Ctrl+K, `RotatePagesDialogViewModel`): semua/aktif/rentang, satu langkah undo.
+  **Versi baru**: jendela pertama mengecek versi baru saat dibuka (`OfferUpdateAtStart` → `UpdateDialogViewModel`; `AppSettings.UpdateCheckAtStart`, bawaan aktif, dimatikan lewat centang
+  di jendela itu atau menu Bantuan; offline = diam). Urutan pasang: unduh → tanya simpan di semua jendela → mulai ulang dengan dokumen yang sama.

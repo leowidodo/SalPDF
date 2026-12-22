@@ -27,7 +27,8 @@ Build uji tetap **draft** dan tidak bisa diunduh umum (keputusan pemilik 2026-12
    (misalnya `v0.29.0`). Workflow menandatangani installer Windows (jika SignPath aktif) dan langsung menerbitkan rilisnya.
    Tag dengan tanda `-` (misalnya `v0.30.0-beta.1`) menjadi pre-release. Rilis yang perlu ditarik bisa dihapus atau dijadikan
    draft lagi di halaman Releases.
-3. Aplikasi hanya memeriksa pembaruan saat pengguna menekan "Periksa pembaruan" (offline secara default):
+3. Aplikasi memeriksa versi baru sekali saat dibuka (keputusan pemilik 2026-12-22; bisa dimatikan) dan saat pengguna menekan "Periksa pembaruan".
+   Jika ada versi baru, muncul jendela dengan pilihan memperbarui atau tidak:
    - instalasi rilis resmi hanya menerima rilis resmi (bukan pre-release);
    - instalasi build uji (`-ci.`, `-beta.`) juga menerima pre-release, tetapi tidak menemukan draft: build uji berikutnya
      dipasang manual dari draft.
