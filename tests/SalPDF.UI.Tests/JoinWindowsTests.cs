@@ -168,7 +168,9 @@ public sealed class JoinWindowsTests
         Assert.True(firstModel.JoinWindowsCommand.CanExecute(null));
         firstModel.JoinWindowsCommand.Execute(null);
         Dispatcher.UIThread.RunJobs();
-        Assert.Equal(all, firstModel.Documents);
+        // Windows that other tests left open in this process are joined too: they are none of this test's.
+        Assert.Equal(all, firstModel.Documents.Where(d => d.FilePath.StartsWith(temp.Path, StringComparison.OrdinalIgnoreCase)));
+        Assert.All(all, d => Assert.Same(firstModel, d.Owner));
         Assert.False(second.IsVisible);
         Assert.False(third.IsVisible);
         Assert.False(firstModel.JoinWindowsCommand.CanExecute(null));
