@@ -13,6 +13,8 @@ using Avalonia.Media.Imaging;
 //   src/SalPDF.UI/Assets/salpdf.ico      Windows executable, installer and window icon (16–256 px)
 //   src/SalPDF.UI/Assets/salpdf-256.png  Linux window and AppImage icon
 //   packaging/icons/salpdf.icns          macOS application icon (16–1024 px)
+//   packaging/msix/Assets/*.png          Microsoft Store package: Start menu tile, taskbar and file icons
+//   packaging/msix/listing/*.png         the logo for the Store page (uploaded in Partner Center)
 // Usage: dotnet run --project tools/SalPDF.IconGen -- <repository root>
 var root = Path.GetFullPath(args.Length > 0 ? args[0] : ".");
 AppBuilder.Configure<Application>()
@@ -23,10 +25,10 @@ AppBuilder.Configure<Application>()
 var brand = (ResourceDictionary)AvaloniaXamlLoader.Load(new Uri("avares://SalPDF.UI/Assets/Brand.axaml"));
 var logo = (IImage)brand["Logo"]!;
 
-byte[] Png(int size)
+// The drawing's bounds are the tile (16–240 of 256 units): by default that margin is kept around it.
+byte[] Png(int size, double marginShare = 1 / 16.0)
 {
-    // The drawing's bounds are the tile (16–240 of 256 units): keep that margin around it.
-    var margin = size / 16.0;
+    var margin = size * marginShare;
     var frame = new Border { Width = size, Height = size, Padding = new Thickness(margin), Child = new Image { Source = logo, Stretch = Stretch.Uniform } };
     frame.Measure(new Size(size, size));
     frame.Arrange(new Rect(0, 0, size, size));
@@ -39,7 +41,7 @@ byte[] Png(int size)
 
 // ICO with PNG entries (Windows Vista and later).
 int[] icoSizes = [16, 20, 24, 32, 40, 48, 64, 96, 128, 256];
-var images = icoSizes.Select(Png).ToList();
+var images = icoSizes.Select(size => Png(size)).ToList();
 using (var ico = new MemoryStream())
 {
     var header = new byte[6 + 16 * images.Count];
@@ -62,6 +64,23 @@ using (var ico = new MemoryStream())
 }
 
 Write(Path.Combine(root, "src", "SalPDF.UI", "Assets", "salpdf-256.png"), Png(256));
+
+// Microsoft Store package. Windows picks the file by its qualifiers (resources.pri, packaging/msix.sh): scale for the
+// display, targetsize for the taskbar and Explorer; "unplated" is the logo without a coloured plate behind it.
+var msix = Path.Combine(root, "packaging", "msix");
+foreach (var scale in new[] { 100, 125, 150, 200, 400 })
+{
+    Write(Path.Combine(msix, "Assets", $"StoreLogo.scale-{scale}.png"), Png((int)Math.Round(50 * scale / 100.0)));
+    Write(Path.Combine(msix, "Assets", $"Square44x44Logo.scale-{scale}.png"), Png((int)Math.Round(44 * scale / 100.0)));
+    // On a tile the logo is about half as wide as the tile, like the tiles of Windows' own apps.
+    Write(Path.Combine(msix, "Assets", $"Square150x150Logo.scale-{scale}.png"), Png((int)Math.Round(150 * scale / 100.0), 0.22));
+}
+foreach (var size in new[] { 16, 24, 32, 48, 256 })
+{
+    foreach (var form in new[] { "", "_altform-unplated", "_altform-lightunplated" })
+        Write(Path.Combine(msix, "Assets", $"Square44x44Logo.targetsize-{size}{form}.png"), Png(size));
+}
+Write(Path.Combine(msix, "listing", "logo-300.png"), Png(300));
 
 // ICNS with PNG entries: (type, pixel size).
 (string Type, int Size)[] icns = [("icp4", 16), ("icp5", 32), ("icp6", 64), ("ic07", 128), ("ic08", 256), ("ic09", 512), ("ic10", 1024),
