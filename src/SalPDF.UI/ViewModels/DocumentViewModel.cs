@@ -334,6 +334,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         RemovePasswordCommand.NotifyCanExecuteChanged();
         RemoveRestrictionCommand.NotifyCanExecuteChanged();
         DeleteCommand.NotifyCanExecuteChanged();
+        CutPagesCommand.NotifyCanExecuteChanged();
         RotatePagesCommand.NotifyCanExecuteChanged();
         OnReadingChanged();
         _owner.OnDocumentChanged(this);
@@ -1024,7 +1025,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         if (targets.Count > 1 && Ui is { } confirm &&
             !await confirm.ConfirmAsync(string.Format(CultureInfo.CurrentCulture, Strings.ConfirmDeletePages, targets.Count)))
             return;
-        foreach (var index in targets.OrderDescending()) Session.Delete(index);
+        Session.Delete(targets);
         GoToPage(Math.Min(targets[0], Pages.Count - 1));
     }
 
@@ -1133,6 +1134,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         if (destination is null) return;
         await RunAsync(Strings.StatusCompressing, async (progress, token) =>
         {
+            await PageClipboard.BeforeOverwriteAsync(_engine, destination, token);
             await Session.SaveCompressedAsync(destination, options, progress, token);
             var after = new FileInfo(destination).Length;
             var name = Path.GetFileName(destination);
@@ -1472,6 +1474,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         await RunAsync(Strings.StatusSaving, async (progress, token) =>
         {
             ClearSelection();
+            await PageClipboard.BeforeOverwriteAsync(_engine, path, token);
             // Our own open handles on the file would block replacing it on Windows.
             await Renderer.ReleaseAsync(path);
             await Session.SaveAsync(path, progress, token);

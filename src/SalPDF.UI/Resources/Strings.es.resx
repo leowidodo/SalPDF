@@ -60,6 +60,8 @@
   <data name="CloseDocument" xml:space="preserve"><value>Cerrar documento</value></data>
   <data name="NewWindow" xml:space="preserve"><value>Nueva ventana</value></data>
   <data name="MoveToNewWindow" xml:space="preserve"><value>Abrir en una ventana nueva</value></data>
+  <data name="JoinWindows" xml:space="preserve"><value>Unir todas las ventanas</value></data>
+  <data name="JoinWindowsHint" xml:space="preserve"><value>Suelte para mostrar estos documentos como pestañas de la otra ventana</value></data>
   <data name="Exit" xml:space="preserve"><value>Salir</value></data>
   <data name="TabHome" xml:space="preserve"><value>Inicio</value></data>
   <data name="TabPages" xml:space="preserve"><value>Páginas</value></data>
@@ -110,6 +112,15 @@
   <data name="MoveUp" xml:space="preserve"><value>Subir</value></data>
   <data name="MoveDown" xml:space="preserve"><value>Bajar</value></data>
   <data name="DuplicatePage" xml:space="preserve"><value>Duplicar página</value></data>
+  <data name="CopyPage" xml:space="preserve"><value>Copiar página</value></data>
+  <data name="CutPage" xml:space="preserve"><value>Cortar página</value></data>
+  <data name="PastePage" xml:space="preserve"><value>Pegar página</value></data>
+  <data name="StatusPagesCopied" xml:space="preserve"><value>Páginas copiadas: {0}. Péguelas con Ctrl+V.</value></data>
+  <data name="StatusPagesCut" xml:space="preserve"><value>Páginas cortadas: {0}. Péguelas con Ctrl+V.</value></data>
+  <data name="StatusPagesPasted" xml:space="preserve"><value>Páginas pegadas: {0}.</value></data>
+  <data name="StatusPagesMoved" xml:space="preserve"><value>Páginas movidas: {0}.</value></data>
+  <data name="StatusPastingPages" xml:space="preserve"><value>Pegando páginas…</value></data>
+  <data name="NoPagesToPaste" xml:space="preserve"><value>No hay páginas copiadas para pegar.</value></data>
   <data name="InsertPdf" xml:space="preserve"><value>Insertar PDF</value></data>
   <data name="SplitPdf" xml:space="preserve"><value>Dividir PDF</value></data>
   <data name="Extract" xml:space="preserve"><value>Extraer</value></data>

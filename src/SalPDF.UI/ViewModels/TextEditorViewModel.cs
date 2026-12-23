@@ -6,6 +6,7 @@ using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SalPDF.Core.Editing;
+using SalPDF.Core.Viewing;
 using SalPDF.Engine;
 using SalPDF.UI.Resources;
 
@@ -81,11 +82,11 @@ public sealed partial class TextEditorViewModel : ObservableObject
     public static IReadOnlyList<double> Sizes { get; } = [8, 9, 10, 11, 12, 14, 16, 18, 24, 36];
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(EditorHeight), nameof(EditorWidth))]
+    [NotifyPropertyChangedFor(nameof(EditorHeight), nameof(EditorWidth), nameof(ToolbarLeft), nameof(ToolbarTop))]
     public partial string Text { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(FontSizeDip), nameof(EditorHeight), nameof(EditorWidth), nameof(Top), nameof(ToolbarTop), nameof(FontSizeText), nameof(LineHeightDip))]
+    [NotifyPropertyChangedFor(nameof(FontSizeDip), nameof(EditorHeight), nameof(EditorWidth), nameof(Top), nameof(ToolbarTop), nameof(ToolbarLeft), nameof(FontSizeText), nameof(LineHeightDip))]
     public partial double FontSize { get; set; }
 
     /// <summary>Size typed in the editable box (invariant or local decimal), clamped to 4–144 pt like 0.28.</summary>
@@ -117,16 +118,32 @@ public sealed partial class TextEditorViewModel : ObservableObject
     public partial int AlignmentIndex { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Left), nameof(ToolbarLeft))]
+    [NotifyPropertyChangedFor(nameof(Left), nameof(ToolbarLeft), nameof(ToolbarTop))]
     public partial double OffsetX { get; private set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Top))]
+    [NotifyPropertyChangedFor(nameof(Top), nameof(ToolbarLeft), nameof(ToolbarTop))]
     public partial double OffsetY { get; private set; }
 
     // ------------------------------------------------------------- placement on the page (DIPs)
 
     private double K => Page.PointsToDip;
+
+    /// <summary>
+    /// Which way the text runs (<see cref="TextEdit.Direction"/>): the layer with the text box is turned by it, so the text is
+    /// typed as it stands on the page. <see cref="Left"/>, <see cref="Top"/> and the box's size are on that layer.
+    /// </summary>
+    public double Direction => Start.Direction;
+
+    private bool IsSideways => Start.Direction is 90 or 270;
+
+    /// <summary>Size of the turned layer: once turned it covers the page.</summary>
+    public double LayerWidth => IsSideways ? Page.Height : Page.Width;
+
+    public double LayerHeight => IsSideways ? Page.Width : Page.Height;
+
+    /// <summary>The text box as it lies on the page.</summary>
+    private PdfRect OnPage => PageGeometry.Rotate(new PdfRect(Left, Top, EditorWidth * Stretch, EditorHeight), new PdfSize(LayerWidth, LayerHeight), Start.Direction);
 
     public double Left => (Start.Area.X + OffsetX) * K - 2;
 
@@ -151,11 +168,10 @@ public sealed partial class TextEditorViewModel : ObservableObject
     internal const double ToolbarHeight = 40;
 
     /// <summary>Where the format bar goes: under the text box, or above it near the bottom of the page.</summary>
-    public double ToolbarTop =>
-        Top + EditorHeight + 6 + ToolbarHeight <= Page.Height ? Top + EditorHeight + 6 : Math.Max(0, Top - ToolbarHeight - 6);
+    public double ToolbarTop => OnPage is var box && box.Bottom + 6 + ToolbarHeight <= Page.Height ? box.Bottom + 6 : Math.Max(0, box.Y - ToolbarHeight - 6);
 
     /// <summary>The bar's left edge, pulled back so its right end stays on the page where there is room.</summary>
-    public double ToolbarLeft => Math.Max(0, Math.Min(Left, Page.Width - 620));
+    public double ToolbarLeft => Math.Max(0, Math.Min(OnPage.X, Page.Width - 620));
 
     public double FontSizeDip => FontSize * K;
 
@@ -213,6 +229,8 @@ public sealed partial class TextEditorViewModel : ObservableObject
     /// <summary>Called by the page after a zoom change.</summary>
     internal void Relayout()
     {
+        OnPropertyChanged(nameof(LayerWidth));
+        OnPropertyChanged(nameof(LayerHeight));
         OnPropertyChanged(nameof(Left));
         OnPropertyChanged(nameof(Top));
         OnPropertyChanged(nameof(EditorWidth));
@@ -222,8 +240,6 @@ public sealed partial class TextEditorViewModel : ObservableObject
         OnPropertyChanged(nameof(FontSizeDip));
         OnPropertyChanged(nameof(LineHeightDip));
     }
-
-    partial void OnTextChanged(string value) => OnPropertyChanged(nameof(ToolbarTop));
 
     /// <summary>The edit to record: the original area and look, with what was changed in the editor.</summary>
     public TextEdit Build()
@@ -257,13 +273,10 @@ public sealed partial class TextEditorViewModel : ObservableObject
     [RelayCommand]
     private void Nudge(string? direction)
     {
-        switch (direction)
-        {
-            case "left": OffsetX -= 1; break;
-            case "right": OffsetX += 1; break;
-            case "up": OffsetY -= 1; break;
-            case "down": OffsetY += 1; break;
-        }
-        OnPropertyChanged(nameof(ToolbarTop));
+        var (dx, dy) = direction switch { "left" => (-1, 0), "right" => (1, 0), "up" => (0, -1), "down" => (0, 1), _ => (0, 0) };
+        // As seen on the page, also for text that does not run from left to right.
+        var (x, y) = Start.Direction switch { 90 => (dy, -dx), 180 => (-dx, -dy), 270 => (-dy, dx), _ => (dx, dy) };
+        OffsetX += x;
+        OffsetY += y;
     }
 }

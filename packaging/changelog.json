@@ -3,6 +3,111 @@
   "schemaVersion": 2,
   "releases": [
     {
+      "version": "0.29.3",
+      "date": "2026-12-23",
+      "summary": {
+        "en": "Arrange pages as you would slides: drag them to another place, or copy and paste them, also between documents. Two SalPDF windows become one when you hold one over the tabs of the other, and vertical text stays vertical when you edit it.",
+        "id": "Atur halaman seperti slide: seret ke posisi lain, atau salin dan tempel, juga antar dokumen. Dua jendela SalPDF menjadi satu dengan menempelkan salah satunya ke area tab jendela lain, dan teks vertikal tetap vertikal setelah diedit."
+      },
+      "highlights": {
+        "en": [
+          "Drag pages to another place, and copy and paste them",
+          "Two windows become one: hold one over the other's tabs",
+          "Vertical text stays vertical when you edit it",
+          "Watermark: Once is now the first choice"
+        ],
+        "id": [
+          "Seret halaman ke posisi lain, serta salin dan tempel halaman",
+          "Dua jendela menjadi satu: tempelkan ke area tab jendela lain",
+          "Teks vertikal tetap vertikal setelah diedit",
+          "Watermark: Sekali kini menjadi pilihan pertama"
+        ],
+        "zh-Hans": [
+          "拖动页面到其他位置，并可复制和粘贴页面",
+          "两个窗口合并为一个：将窗口拖到另一窗口的标签栏上",
+          "编辑竖排文字后仍保持竖排",
+          "水印：“仅一处”现为首选项"
+        ],
+        "ja": [
+          "ページをドラッグして移動、コピーと貼り付けも可能に",
+          "ウィンドウを別のウィンドウのタブに重ねて 1 つに結合",
+          "縦向きのテキストは編集後も縦向きのまま",
+          "透かし: 「1 か所のみ」が最初の選択肢に"
+        ],
+        "es": [
+          "Arrastrar páginas a otro lugar, copiarlas y pegarlas",
+          "Dos ventanas se unen en una: lleve una sobre las pestañas de la otra",
+          "El texto vertical sigue vertical al editarlo",
+          "Marca de agua: «una vez» es ahora la primera opción"
+        ],
+        "ru": [
+          "Перетаскивание страниц на другое место, копирование и вставка",
+          "Два окна в одно: наведите окно на вкладки другого",
+          "Вертикальный текст остаётся вертикальным после правки",
+          "Водяной знак: «один раз» теперь первый вариант"
+        ],
+        "ar": [
+          "سحب الصفحات إلى مكان آخر ونسخها ولصقها",
+          "نافذتان تصبحان واحدة: ضع نافذة فوق علامات تبويب الأخرى",
+          "النص العمودي يبقى عموديًا بعد تحريره",
+          "العلامة المائية: «مرة واحدة» هي الخيار الأول الآن"
+        ],
+        "hi": [
+          "पेजों को खींचकर दूसरी जगह रखें, कॉपी करें और चिपकाएँ",
+          "दो विंडो एक हो जाती हैं: एक को दूसरी के टैब पर ले जाएँ",
+          "खड़ा टेक्स्ट संपादन के बाद भी खड़ा रहता है",
+          "वॉटरमार्क: अब “एक बार” पहला विकल्प है"
+        ],
+        "th": [
+          "ลากหน้าไปยังตำแหน่งอื่น รวมถึงคัดลอกและวางหน้า",
+          "รวมสองหน้าต่างเป็นหนึ่ง: ลากไปวางบนแท็บของอีกหน้าต่าง",
+          "ข้อความแนวตั้งยังคงเป็นแนวตั้งหลังแก้ไข",
+          "ลายน้ำ: “ครั้งเดียว” เป็นตัวเลือกแรกแล้ว"
+        ]
+      },
+      "changes": [
+        {
+          "type": "added",
+          "items": [
+            {
+              "en": "Drag pages in the Pages panel to another place, one or several at a time (pick them with Ctrl or Shift). A red line shows where they go; hold Ctrl to drop copies, press Esc to give up.",
+              "id": "Seret halaman di panel Halaman ke posisi lain, satu atau beberapa sekaligus (pilih dengan Ctrl atau Shift). Garis merah menunjukkan tempatnya; tahan Ctrl untuk menaruh salinan, tekan Esc untuk batal."
+            },
+            {
+              "en": "Copy, cut and paste pages with Ctrl+C, Ctrl+X and Ctrl+V in the Pages panel, or from the right-click menu, in the same document or into another one.",
+              "id": "Salin, potong, dan tempel halaman dengan Ctrl+C, Ctrl+X, dan Ctrl+V di panel Halaman, atau lewat menu klik kanan, di dokumen yang sama atau ke dokumen lain."
+            },
+            {
+              "en": "Join two windows (Windows): drag one by its title bar onto the row of tabs of the other and let go. Its documents become tabs there, with their unsaved changes. On every system, File > Join all windows does it for all windows.",
+              "id": "Gabungkan dua jendela (Windows): seret salah satu lewat bilah judulnya ke area tab jendela lain, lalu lepaskan. Dokumennya menjadi tab di sana, lengkap dengan perubahan yang belum disimpan. Di semua sistem, File > Gabungkan semua jendela melakukannya untuk semua jendela."
+            }
+          ]
+        },
+        {
+          "type": "improved",
+          "items": [
+            {
+              "en": "Watermark: Once is the first choice and the default, before Repeat.",
+              "id": "Watermark: Sekali menjadi pilihan pertama dan bawaan, sebelum Berulang."
+            },
+            {
+              "en": "Deleting several pages is undone in one step.",
+              "id": "Menghapus beberapa halaman dibatalkan dalam satu langkah undo."
+            }
+          ]
+        },
+        {
+          "type": "fixed",
+          "items": [
+            {
+              "en": "Text that runs up or down the page, as in narrow table columns, stays that way when you edit it; before, it came out horizontal.",
+              "id": "Teks yang ditulis ke atas atau ke bawah, seperti di kolom tabel yang sempit, tetap seperti itu setelah diedit; sebelumnya menjadi horizontal."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "0.29.2",
       "date": "2026-12-22",
       "summary": {

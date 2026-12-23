@@ -26,7 +26,11 @@ public sealed partial class DocumentViewModel
         public Point Focus { get; set; } = start;
         public bool Moved { get; set; }
 
-        /// <summary>The text to mark, or null on a scan: an area is marked there and read afterwards.</summary>
+        /// <summary>Which way the text runs that is marked (<see cref="TextDirections"/>), known with <see cref="Text"/>.</summary>
+        public int Direction { get; set; }
+
+        /// <summary>The text to mark, on the page turned back by <see cref="Direction"/>, or null on a scan: an area is
+        /// marked there and read afterwards.</summary>
         public Task<PageText?> Text { get; set; } = Task.FromResult<PageText?>(null);
 
         public Rect Area => new Rect(Start, Focus).Normalize();
@@ -68,17 +72,18 @@ public sealed partial class DocumentViewModel
             drag.Page.SelectionRects = [];
             return;
         }
-        var (area, start, end) = (ToPoints(drag.Area, drag.Page), ToPoints(drag.Page, drag.Start), ToPoints(drag.Page, drag.Focus));
+        var area = ToPoints(drag.Area, drag.Page);
         var text = await drag.Text;
+        var (start, end) = (ToUpright(drag.Page, drag.Start, drag.Direction), ToUpright(drag.Page, drag.Focus, drag.Direction));
         ShowBlock(drag);
         try
         {
             if (Tool != ViewerTool.EditText || IsBusy || Editor is not null || !Pages.Contains(drag.Page)) return;
             if (text is null) await BeginScanEditAsync(drag.Page, lines => SeenText.In(lines, area));
             else if (BlockRange(drag, text) is var (from, to) && text.Run(from, to) is { } run)
-                await OpenRunAsync(drag.Page, run, lines => SeenText.Between(lines, (start.X, start.Y), (end.X, end.Y)));
+                await OpenRunAsync(drag.Page, run, drag.Direction, lines => SeenText.Between(lines, (start.X, start.Y), (end.X, end.Y)));
             else if (await Renderer.HasImageAsync(drag.Page.Page, area))
-                await BeginPictureEditAsync(drag.Page, null, lines => SeenText.In(lines, area));
+                await BeginPictureEditAsync(drag.Page, null, 0, lines => SeenText.In(lines, area));
             else Status = Strings.EditNoText;
         }
         finally
@@ -98,9 +103,12 @@ public sealed partial class DocumentViewModel
     {
         try
         {
-            var text = new PageText(TextRuns.JoinLines(await Renderer.GetTextAsync(drag.Page.Page)));
-            var at = ToPoints(drag.Area, drag.Page);
-            if (!text.IsOnText(at.X, at.Y, tolerance: 4) && await Renderer.IsScannedAsync(drag.Page.Page)) text = null;
+            var all = await Renderer.GetTextAsync(drag.Page.Page);
+            var at = ToPoints(drag.Page, drag.Start);
+            drag.Direction = TextDirections.At(all, at.X, at.Y, tolerance: 4);
+            var text = new PageText(TextRuns.JoinLines(TextDirections.Upright(all, drag.Direction)));
+            var upright = ToUpright(drag.Page, drag.Start, drag.Direction);
+            if (!text.IsOnText(upright.X, upright.Y, tolerance: 4) && await Renderer.IsScannedAsync(drag.Page.Page)) text = null;
             if (_block == drag) Avalonia.Threading.Dispatcher.UIThread.Post(() => { if (_block == drag) ShowBlock(drag); });
             return text;
         }
@@ -115,20 +123,36 @@ public sealed partial class DocumentViewModel
     {
         if (!drag.Moved || !drag.Text.IsCompletedSuccessfully || drag.Page.Page.Rotation != 0) return;
         if (drag.Text.Result is not { } text) drag.Page.SelectionRects = [drag.Area];
-        else drag.Page.SelectionRects = BlockRange(drag, text) is var (from, to) ? [.. text.Range(from, to).Rects.Select(r => ToDip(r, drag.Page))] : [];
+        else drag.Page.SelectionRects = BlockRange(drag, text) is var (from, to) ? [.. text.Range(from, to).Rects.Select(r => ToDip(FromUpright(r, drag.Page, drag.Direction), drag.Page))] : [];
     }
 
     /// <summary>The characters between the two ends of the drag; null when it touches no line of text.</summary>
     private static (int From, int To)? BlockRange(TextBlockDrag drag, PageText text)
     {
-        var k = drag.Page.PointsToDip;
-        var from = text.HitTest(drag.Start.X / k, drag.Start.Y / k);
-        var to = text.HitTest(drag.Focus.X / k, drag.Focus.Y / k);
+        var (start, focus) = (ToUpright(drag.Page, drag.Start, drag.Direction), ToUpright(drag.Page, drag.Focus, drag.Direction));
+        var from = text.HitTest(start.X, start.Y);
+        var to = text.HitTest(focus.X, focus.Y);
         if (from < 0 || to < 0) return null;
-        var area = ToPoints(drag.Area, drag.Page);
+        var area = PageGeometry.Rotate(ToPoints(drag.Area, drag.Page), drag.Page.Size, -drag.Direction);
         var touched = text.Range(from, to).Rects.Any(r => r.X <= area.Right && r.Right >= area.X && r.Y <= area.Bottom && r.Bottom >= area.Y);
         return touched ? (from, to) : null;
     }
+
+    /// <summary>A point of the page (DIPs) on the page turned back by <paramref name="direction"/>, in points: where text
+    /// that runs that way is edited (<see cref="TextEdit.Direction"/>).</summary>
+    private static Point ToUpright(PageViewModel page, Point dip, int direction)
+    {
+        var (x, y) = PageGeometry.Rotate(dip.X / page.PointsToDip, dip.Y / page.PointsToDip, page.Size, -direction);
+        return new Point(x, y);
+    }
+
+    /// <summary>Back from the turned page to the page as it shows.</summary>
+    private static PdfRect FromUpright(PdfRect r, PageViewModel page, int direction) =>
+        PageGeometry.Rotate(r, PageGeometry.Rotate(page.Size, -direction), direction);
+
+    /// <summary>The page turned back so that text running in <paramref name="direction"/> stands upright.</summary>
+    private static PageReference Upright(PageViewModel page, int direction) =>
+        direction == 0 ? page.Page : page.Page.Rotate(-direction);
 
     private static PdfRect ToPoints(Rect r, PageViewModel page)
     {
@@ -157,7 +181,8 @@ public sealed partial class DocumentViewModel
         if (edits.Count > 0)
         {
             var b = TextEditor.Bounds(_measurer ??= _engine.CreateEmpty(), edits[^1]);
-            if (x >= b.X && x <= b.Right && y >= b.Y && y <= b.Bottom)
+            var (ex, ey) = PageGeometry.Rotate(x, y, page.Size, -edits[^1].Direction);
+            if (ex >= b.X && ex <= b.Right && ey >= b.Y && ey <= b.Bottom)
             {
                 await OpenEditorAsync(page, edits[^1], edits.Count - 1);
                 return;
@@ -165,16 +190,20 @@ public sealed partial class DocumentViewModel
         }
         try
         {
-            if (TextRuns.At(TextRuns.JoinLines(await Renderer.GetTextAsync(page.Page)), x, y) is { } run)
+            // Text that runs down or up the page (narrow table columns) is edited standing upright, and stays as it was.
+            var text = await Renderer.GetTextAsync(page.Page);
+            var direction = TextDirections.At(text, x, y);
+            var (ux, uy) = PageGeometry.Rotate(x, y, page.Size, -direction);
+            if (TextRuns.At(TextRuns.JoinLines(TextDirections.Upright(text, direction)), ux, uy) is { } run)
             {
-                await OpenRunAsync(page, run, lines => SeenText.At(lines, x, y));
+                await OpenRunAsync(page, run, direction, lines => SeenText.At(lines, ux, uy));
                 return;
             }
             if (!await Renderer.IsScannedAsync(page.Page))
             {
                 if (await Renderer.HasImageAsync(page.Page, new PdfRect(x - 1, y - 1, 2, 2)))
                 {
-                    await BeginPictureEditAsync(page, null, lines => SeenText.At(lines, x, y));
+                    await BeginPictureEditAsync(page, null, 0, lines => SeenText.At(lines, x, y));
                     return;
                 }
                 Status = Strings.EditNoText;
@@ -192,16 +221,20 @@ public sealed partial class DocumentViewModel
     /// Opens the editor on text of the page, unless it cannot be seen: what shows there is then a picture of words
     /// (<see cref="PageRenderService.IsHiddenAsync"/>), and those are read and replaced.
     /// </summary>
-    private async Task OpenRunAsync(PageViewModel page, TextRun run, Func<IReadOnlyList<SeenLine>, IReadOnlyList<SeenLine>> pick)
+    /// <param name="page">The page.</param>
+    /// <param name="run">The text, on the page turned back by <paramref name="direction"/>.</param>
+    /// <param name="direction">Which way it runs (<see cref="TextDirections"/>).</param>
+    /// <param name="pick">Finds the words when they are a picture, on the turned page too.</param>
+    private async Task OpenRunAsync(PageViewModel page, TextRun run, int direction, Func<IReadOnlyList<SeenLine>, IReadOnlyList<SeenLine>> pick)
     {
         bool hidden;
-        try { hidden = run.Glyphs is { } glyphs && await Renderer.IsHiddenAsync(page.Page, glyphs, run.Bounds); }
+        try { hidden = run.Glyphs is { } glyphs && await Renderer.IsHiddenAsync(Upright(page, direction), glyphs, run.Bounds); }
         catch (Exception ex) when (ex is ObjectDisposedException or PdfEngineException or OperationCanceledException or NotSupportedException)
         {
             hidden = false;
         }
-        if (hidden) await BeginPictureEditAsync(page, run, pick);
-        else await OpenEditorAsync(page, run.ToEdit(), null);
+        if (hidden) await BeginPictureEditAsync(page, run, direction, pick);
+        else await OpenEditorAsync(page, run.ToEdit() with { Direction = direction }, null);
     }
 
     /// <summary>Resolution at which words that are pixels are read and measured.</summary>
@@ -211,19 +244,20 @@ public sealed partial class DocumentViewModel
     /// Opens the editor on words that are part of a picture on a page of text, read with OCR. <paramref name="under"/> is
     /// the real text hidden below them, if any: it gives the font, and goes with the words.
     /// </summary>
-    private async Task BeginPictureEditAsync(PageViewModel page, TextRun? under, Func<IReadOnlyList<SeenLine>, IReadOnlyList<SeenLine>> pick)
+    private async Task BeginPictureEditAsync(PageViewModel page, TextRun? under, int direction, Func<IReadOnlyList<SeenLine>, IReadOnlyList<SeenLine>> pick)
     {
+        var upright = Upright(page, direction);
         TextEdit? edit = null;
         await RunAsync(Strings.EditReadingScan, async (_, token) =>
         {
-            var bitmap = await Renderer.RenderAsync(page.Page, SeenDpi, token);
-            var seen = OcrOptions is { } ocr ? pick(SeenText.Lines(await Renderer.ReadVisibleTextAsync(page.Page, ocr, token), bitmap, SeenDpi / 72)) : [];
+            var bitmap = await Renderer.RenderAsync(upright, SeenDpi, token);
+            var seen = OcrOptions is { } ocr ? pick(SeenText.Lines(await Renderer.ReadVisibleTextAsync(upright, ocr, token), bitmap, SeenDpi / 72)) : [];
             if (seen.Count == 0 && under is null)
             {
                 Status = OcrOptions is null ? Strings.EditOcrUnavailable : Strings.EditNoText;
                 return;
             }
-            var text = await Renderer.GetTextAsync(page.Page, token);
+            var text = await Renderer.GetTextAsync(upright, token);
             var found = seen.Count > 0 ? SeenText.ToEdit(seen, text.GetText()) : under!.ToEdit();
             var (paper, ink) = ScanColors.Sample(bitmap, found.Area, SeenDpi / 72);
             // The same colour as the old text, as far as reading pixels tells: then exactly that one.
@@ -236,6 +270,7 @@ public sealed partial class DocumentViewModel
             edit = found with
             {
                 InPicture = true,
+                Direction = direction,
                 Background = paper,
                 Color = ink,
                 Glyphs = glyphs,
@@ -244,7 +279,7 @@ public sealed partial class DocumentViewModel
                 Style = (under?.Style ?? TextStyle.None) & (TextStyle.Bold | TextStyle.Italic),
                 OriginalFont = under?.FontName,
             };
-            if (seen.Count > 0) edit = await Renderer.FitLookAsync(page.Page, edit, bitmap, SeenDpi / 72, token);
+            if (seen.Count > 0) edit = await Renderer.FitLookAsync(upright, edit, bitmap, SeenDpi / 72, token);
             Status = seen.Count == 0 ? "" : Strings.EditReviewOcr;
         });
         if (edit is not null) await OpenEditorAsync(page, edit, null);
@@ -294,7 +329,7 @@ public sealed partial class DocumentViewModel
         const double dpi = 96;
         try
         {
-            return ScanColors.Sample(await Renderer.RenderAsync(page.Page, dpi), edit.Area, dpi / 72).Background;
+            return ScanColors.Sample(await Renderer.RenderAsync(Upright(page, edit.Direction), dpi), edit.Area, dpi / 72).Background;
         }
         catch (Exception ex) when (ex is ObjectDisposedException or PdfEngineException or OperationCanceledException or NotSupportedException)
         {

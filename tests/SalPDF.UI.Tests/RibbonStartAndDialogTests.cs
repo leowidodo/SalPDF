@@ -470,14 +470,28 @@ public sealed class RibbonStartAndDialogTests
     }
 
     [AvaloniaFact]
-    public void WatermarkDialog_RepeatsOverThePageAndFlattensByDefault()
+    public void WatermarkDialog_StandsOnceInTheMiddleAndFlattensByDefault()
     {
         var dialog = new WatermarkDialogViewModel(3, 0);
         var watermark = dialog.Build();
-        Assert.True(watermark.Tiled);
+        Assert.False(watermark.Tiled);
+        Assert.Equal(WatermarkPosition.Center, watermark.Position);
         Assert.True(watermark.Flatten);
-        dialog.UsesPosition = true;
-        Assert.False(dialog.Build().Tiled);
+
+        // "Once" comes first and is chosen, with its position ready to be picked.
+        var window = new DialogWindow(dialog);
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        Capture(window, "watermark");
+        var layout = window.GetVisualDescendants().OfType<RadioButton>().Where(r => r.GroupName == "layout")
+            .OrderBy(r => r.TranslatePoint(default, window)!.Value.Y).ToList();
+        Assert.Equal(Strings.WatermarkSingle, layout[0].Content);
+        Assert.Equal([true, false], layout.Select(r => r.IsChecked));
+        Assert.True(((DockPanel)layout[0].Parent!).Children.OfType<ComboBox>().Single().IsEnabled);
+
+        layout[1].IsChecked = true;
+        Assert.True(dialog.Build().Tiled);
+        window.Close();
     }
 
     [AvaloniaFact]

@@ -59,6 +59,7 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
             _viewModel.RenderScaling = RenderScaling;
             await _viewModel.StartAsync();
         };
+        WatchForJoining();
         ScalingChanged += (_, _) => _viewModel.RenderScaling = RenderScaling;
         _viewModel.PropertyChanged += OnViewModelChanged;
         // Built again for another language: follow the document already open.

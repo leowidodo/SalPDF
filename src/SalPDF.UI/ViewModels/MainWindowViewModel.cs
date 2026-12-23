@@ -611,6 +611,36 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
         SelectedDocument = document;
     }
 
+    /// <summary>Lets go of every document, for another window to show; returns them with the one that was selected.</summary>
+    internal (IReadOnlyList<DocumentViewModel> Documents, DocumentViewModel? Selected) HandOver()
+    {
+        var (documents, selected) = (Documents.ToList(), SelectedDocument);
+        SelectedDocument = null;
+        Documents.Clear();
+        return (documents, selected);
+    }
+
+    /// <summary>The documents of another window become tabs after this window's own.</summary>
+    internal void AdoptAll(IReadOnlyList<DocumentViewModel> documents, DocumentViewModel? selected)
+    {
+        foreach (var document in documents)
+        {
+            document.MoveTo(this);
+            Documents.Add(document);
+        }
+        if (selected is not null) SelectedDocument = selected;
+        Log.Info($"Joined a window with {documents.Count} document(s) to this one.");
+    }
+
+    /// <summary>Set by the window: there are other windows whose documents can become tabs here.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(JoinWindowsCommand))]
+    public partial bool HasOtherWindows { get; set; }
+
+    /// <summary>File › Join all windows: the documents of the other windows become tabs of this one.</summary>
+    [RelayCommand(CanExecute = nameof(HasOtherWindows))]
+    private void JoinWindows() => Interactions?.JoinWindows();
+
     [RelayCommand]
     private void NewWindow() => Interactions?.OpenNewWindow();
 

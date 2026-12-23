@@ -189,17 +189,17 @@
           <TextBlock Classes="field" Text="{x:Static res:Strings.WatermarkLayoutLabel}" />
           <Border Classes="option">
             <StackPanel Spacing="6">
+              <DockPanel>
+                <RadioButton IsChecked="{Binding UsesPosition}" GroupName="layout" VerticalAlignment="Center" Margin="0,0,10,0"
+                             Content="{x:Static res:Strings.WatermarkSingle}" />
+                <ComboBox ItemsSource="{Binding Positions}" SelectedItem="{Binding Position}" IsEnabled="{Binding UsesPosition}" MinHeight="30" />
+              </DockPanel>
               <RadioButton IsChecked="{Binding Tiled}" GroupName="layout">
                 <StackPanel Spacing="1">
                   <TextBlock Text="{x:Static res:Strings.WatermarkTiled}" />
                   <TextBlock Text="{x:Static res:Strings.WatermarkTiledHint}" Classes="note" FontSize="12" />
                 </StackPanel>
               </RadioButton>
-              <DockPanel>
-                <RadioButton IsChecked="{Binding UsesPosition}" GroupName="layout" VerticalAlignment="Center" Margin="0,0,10,0"
-                             Content="{x:Static res:Strings.WatermarkSingle}" />
-                <ComboBox ItemsSource="{Binding Positions}" SelectedItem="{Binding Position}" IsEnabled="{Binding UsesPosition}" MinHeight="30" />
-              </DockPanel>
             </StackPanel>
           </Border>
         </StackPanel>

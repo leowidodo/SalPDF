@@ -33,6 +33,7 @@ public sealed partial class DocumentView : UserControl
     {
         InitializeComponent();
         InitializeAssistant();
+        InitializePageDrag();
         // A recycled container may already show another page, and ContainerClearing does not always see the page it
         // showed: remember which page each container holds, so a page that left the screen always frees its bitmap
         // (otherwise every page visited keeps one, and a zoom re-renders all of them).
@@ -101,14 +102,17 @@ public sealed partial class DocumentView : UserControl
         if (_document is not null)
         {
             _document.ScrollRequested -= OnScrollRequested;
+            _document.PagesPicked -= OnPagesPicked;
             _document.PropertyChanged -= OnDocumentPropertyChanged;
         }
         _document = document;
         AttachAssistant(document);
         if (document is null) return;
         document.ScrollRequested += OnScrollRequested;
+        document.PagesPicked += OnPagesPicked;
         document.PropertyChanged += OnDocumentPropertyChanged;
         PageList.ContextMenu = BuildContextMenu(document);
+        Thumbnails.ContextMenu = BuildThumbnailMenu(document);
         UpdateCursor();
         UpdatePanelColumn();
         document.ResumeView();
@@ -148,7 +152,15 @@ public sealed partial class DocumentView : UserControl
         RailQuickActions.IsVisible = !inPanel && d.CanEdit;
     }
 
-    private static ContextMenu BuildContextMenu(DocumentViewModel d) => new()
+    private static ContextMenu BuildContextMenu(DocumentViewModel d)
+    {
+        var menu = BuildTextMenu(d);
+        var at = menu.Items.OfType<Separator>().First();
+        foreach (var item in PageClipboardItems(d).Reverse()) menu.Items.Insert(menu.Items.IndexOf(at) + 1, item);
+        return menu;
+    }
+
+    private static ContextMenu BuildTextMenu(DocumentViewModel d) => new()
     {
         Items =
         {
@@ -201,8 +213,13 @@ public sealed partial class DocumentView : UserControl
     {
         if (_cursor == type) return;
         _cursor = type;
+        PageList.Cursor = CursorOf(type);
+    }
+
+    private Cursor CursorOf(StandardCursorType type)
+    {
         if (!_cursors.TryGetValue(type, out var cursor)) _cursors[type] = cursor = new Cursor(type);
-        PageList.Cursor = cursor;
+        return cursor;
     }
 
     /// <summary>The pointer over the objects tool's page: a resize arrow on a handle, the move cross on an object.</summary>

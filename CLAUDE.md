@@ -220,3 +220,7 @@ dotnet run --project tests/SalPDF.Benchmark -c Release -- word-review --input te
 - **Rilis 0.29.2** di branch `release/0.29.2` (keputusan pemilik 2026-12-22): semua perbaikan termasuk engine PDF → Word, tetapi konversi PDF ↔ EPUB
   disembunyikan lewat `AppServices.EbookConversion` (bawaan mati: tombol, menu, pintasan, serta simpan/ekstrak/pisah/gabung e-book menjadi PDF; membaca EPUB
   tetap ada). Menyalakannya lagi: ubah bawaannya, kembalikan entri catatan rilisnya, dan sesuaikan tes `ConvertingBetweenPdfAndEpub_IsHidden`.
+- **0.29.3** di branch `feat/pages-tabs-vertical-text`: watermark bawaan Sekali; edit teks vertikal (`TextEdit.Direction`: posisi edit di halaman yang diputar balik
+  oleh arah teks, `/Rotate` diubah hanya selama edit diterapkan); gabung dua jendela (`MainWindow.Join`, `IWindowDrags`: hanya Windows yang memberi tahu jendela
+  digeser, OS lain lewat File → Gabungkan semua jendela); seret urutan halaman (`DocumentView.PageDrag`) dan salin/potong/tempel halaman (`PageClipboard`:
+  panggil `BeforeOverwriteAsync` sebelum menimpa file sumber).

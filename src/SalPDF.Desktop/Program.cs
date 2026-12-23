@@ -82,6 +82,7 @@ internal static class Program
                 ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SalPDF", "settings.json")
                 : null,
             Printing = OperatingSystem.IsWindows() ? new WindowsPrintService(createEngine) : new CupsPrintService(),
+            WindowDrags = OperatingSystem.IsWindows() ? new WindowsWindowDrags() : new NoWindowDrags(),
             // Microsoft Office first (0.28 behaviour), LibreOffice otherwise.
             OfficeConverters = OperatingSystem.IsWindows()
                 ? [new OfficeComConverter(), new LibreOfficeConverter()]

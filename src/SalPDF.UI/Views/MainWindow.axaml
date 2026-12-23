@@ -159,7 +159,7 @@
     <KeyBinding Gesture="Ctrl+Y" Command="{Binding SelectedDocument.RedoCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+C" Command="{Binding SelectedDocument.CopyCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+X" Command="{Binding SelectedDocument.CutAreaCommand, FallbackValue={x:Null}}" />
-    <KeyBinding Gesture="Ctrl+V" Command="{Binding SelectedDocument.PasteAreaCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+V" Command="{Binding SelectedDocument.PasteCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Delete" Command="{Binding SelectedDocument.DeleteKeyCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+A" Command="{Binding SelectedDocument.SelectAllCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="PageDown" Command="{Binding SelectedDocument.NextPageCommand, FallbackValue={x:Null}}" />
@@ -272,6 +272,7 @@
             <MenuItem Header="{x:Static res:Strings.CloseDocument}" Command="{Binding CloseDocumentCommand}" InputGesture="Ctrl+W" />
             <MenuItem Header="{x:Static res:Strings.NewWindow}" Command="{Binding NewWindowCommand}" InputGesture="Ctrl+N" />
             <MenuItem Header="{x:Static res:Strings.MoveToNewWindow}" Command="{Binding MoveToNewWindowCommand}" InputGesture="Ctrl+M" />
+            <MenuItem x:Name="JoinWindowsItem" Header="{x:Static res:Strings.JoinWindows}" Command="{Binding JoinWindowsCommand}" />
             <Separator />
             <MenuItem Header="{x:Static res:Strings.Exit}" Click="OnExit" />
           </MenuItem>
@@ -1017,6 +1018,17 @@
     <Border HorizontalAlignment="Center" VerticalAlignment="Center" Padding="22,14" CornerRadius="8"
             Background="{DynamicResource ChromeBrush}" BoxShadow="0 4 18 0 #40000000">
       <v:IconLabel Icon="{x:Static v:Icons.Open}" Text="{x:Static res:Strings.DropToOpen}" IconSize="22" TextElement.FontSize="15" Spacing="10" Orientation="Horizontal" />
+    </Border>
+  </Border>
+  <!-- Another SalPDF window is held over the tabs: this row takes its documents when it is let go. -->
+  <Border x:Name="JoinHint" IsVisible="False" IsHitTestVisible="False" HorizontalAlignment="Left" VerticalAlignment="Top" CornerRadius="6"
+          Background="#40C62828" BorderBrush="{StaticResource BrandRedBrush}" BorderThickness="2" />
+  <!-- On the window that is held: what letting go does. -->
+  <Border x:Name="JoinReleaseHint" IsVisible="False" IsHitTestVisible="False" Margin="10" CornerRadius="10"
+          Background="#30C62828" BorderBrush="{StaticResource BrandRedBrush}" BorderThickness="2">
+    <Border HorizontalAlignment="Center" VerticalAlignment="Center" Padding="22,14" CornerRadius="8" Margin="16"
+            Background="{DynamicResource ChromeBrush}" BoxShadow="0 4 18 0 #40000000">
+      <TextBlock Text="{x:Static res:Strings.JoinWindowsHint}" FontSize="15" TextWrapping="Wrap" TextAlignment="Center" />
     </Border>
   </Border>
   </Panel>

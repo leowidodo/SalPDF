@@ -113,6 +113,53 @@ public sealed class EditSession
         MarkModified();
     }
 
+    /// <summary>Deletes several pages as one change: one undo brings them all back.</summary>
+    public void Delete(IReadOnlyCollection<int> indices)
+    {
+        ArgumentNullException.ThrowIfNull(indices);
+        foreach (var index in indices) EnsureIndex(index);
+        var gone = indices.ToHashSet();
+        if (gone.Count == 0) return;
+        if (gone.Count == _pages.Count) throw new InvalidOperationException("The last page cannot be deleted.");
+        Record();
+        foreach (var index in gone.OrderDescending()) _pages.RemoveAt(index);
+        MarkModified();
+    }
+
+    /// <summary>
+    /// Moves pages, in their order, to before the page now at <paramref name="position"/> (the number of pages: to the
+    /// end) as one change. Returns <c>false</c> (no change) when they are there already.
+    /// </summary>
+    public bool MovePages(IReadOnlyCollection<int> indices, int position)
+    {
+        ArgumentNullException.ThrowIfNull(indices);
+        foreach (var index in indices) EnsureIndex(index);
+        if (position < 0 || position > _pages.Count) throw new ArgumentOutOfRangeException(nameof(position));
+        var moving = indices.ToHashSet();
+        List<PageReference> next = [.. Except(0, position), .. moving.Order().Select(i => _pages[i]), .. Except(position, _pages.Count)];
+        if (next.SequenceEqual(_pages)) return false;
+        Record();
+        _pages.Clear();
+        _pages.AddRange(next);
+        MarkModified();
+        return true;
+
+        IEnumerable<PageReference> Except(int from, int to) => Enumerable.Range(from, to - from).Where(i => !moving.Contains(i)).Select(i => _pages[i]);
+    }
+
+    /// <summary>Inserts pages (copies of pages of this or another document) at <paramref name="position"/> as one change.</summary>
+    public void InsertPages(int position, IReadOnlyCollection<PageReference> pages)
+    {
+        ArgumentNullException.ThrowIfNull(pages);
+        if (position < 0 || position > _pages.Count) throw new ArgumentOutOfRangeException(nameof(position));
+        if (pages.Concat(_pages).DistinctBy(p => p.Id).Count() != pages.Count + _pages.Count)
+            throw new ArgumentException("Each page needs its own id: insert duplicates.", nameof(pages));
+        if (pages.Count == 0) return;
+        Record();
+        _pages.InsertRange(position, pages);
+        MarkModified();
+    }
+
     /// <summary>Moves a page by <paramref name="offset"/> positions. Returns <c>false</c> (no change) at either end.</summary>
     public bool Move(int index, int offset)
     {

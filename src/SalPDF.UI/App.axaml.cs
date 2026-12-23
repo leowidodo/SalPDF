@@ -66,6 +66,7 @@ public sealed partial class App : Application
             desktop.Exit += (_, _) =>
             {
                 MainWindowViewModel.ShutdownEngine();
+                DocumentViewModel.PageClipboard.Dispose();
                 s_log.Info("SalPDF stopped.");
             };
         }

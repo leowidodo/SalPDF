@@ -49,6 +49,10 @@ public sealed partial class PageViewModel : ObservableObject, IDisposable
 
     public int Number => Index + 1;
 
+    /// <summary>Being dragged to another place in the thumbnails.</summary>
+    [ObservableProperty]
+    public partial bool IsDragged { get; internal set; }
+
     /// <summary>Size on screen in device-independent pixels at the document's zoom.</summary>
     [ObservableProperty]
     public partial double Width { get; private set; }

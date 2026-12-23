@@ -31,6 +31,9 @@ public sealed record AppServices(Func<IPdfEngine> CreateEngine, IUpdateService U
 
     public IPrintService Printing { get; init; } = new NoPrintService();
 
+    /// <summary>Tells when a window is moved by its title bar, so it can be joined to another one.</summary>
+    public IWindowDrags WindowDrags { get; init; } = new NoWindowDrags();
+
     /// <summary>Installed applications that turn Office documents into PDF, in order of preference (decision Q5).</summary>
     public IReadOnlyList<IOfficeToPdfConverter> OfficeConverters { get; init; } = [];
 

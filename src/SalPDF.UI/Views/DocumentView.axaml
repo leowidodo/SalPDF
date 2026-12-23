@@ -56,6 +56,9 @@
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="BorderBrush" Value="#55000000" />
     </Style>
+    <Style Selector="Border.thumb.dragged">
+      <Setter Property="Opacity" Value="0.4" />
+    </Style>
     <!-- The page in view is outlined in the accent colour. -->
     <Style Selector="Border.thumb.current">
       <Setter Property="BorderThickness" Value="2" />
@@ -234,6 +237,11 @@
       <Panel>
         <ListBox x:Name="Thumbnails" ItemsSource="{Binding Pages}" SelectionMode="Multiple" Background="Transparent"
                  IsVisible="{Binding IsPagesPanel}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+          <ListBox.KeyBindings>
+            <KeyBinding Gesture="Ctrl+C" Command="{Binding CopyPagesCommand}" />
+            <KeyBinding Gesture="Ctrl+X" Command="{Binding CutPagesCommand}" />
+            <KeyBinding Gesture="Ctrl+V" Command="{Binding PastePagesCommand}" />
+          </ListBox.KeyBindings>
           <ListBox.ItemsPanel>
             <ItemsPanelTemplate>
               <VirtualizingStackPanel />
@@ -242,7 +250,7 @@
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="vm:PageViewModel">
               <StackPanel Spacing="4" HorizontalAlignment="Center" Margin="0,4">
-                <Border Classes="thumb" Classes.current="{Binding IsCurrent}" Background="White" BoxShadow="0 1 4 0 #33000000"
+                <Border Classes="thumb" Classes.current="{Binding IsCurrent}" Classes.dragged="{Binding IsDragged}" Background="White" BoxShadow="0 1 4 0 #33000000"
                         Width="{Binding ThumbnailWidth}" Height="{Binding ThumbnailHeight}">
                   <Image Source="{Binding Thumbnail}" Stretch="Fill" />
                 </Border>
@@ -251,6 +259,9 @@
             </DataTemplate>
           </ListBox.ItemTemplate>
         </ListBox>
+        <!-- Where dragged pages go when they are dropped. -->
+        <Border x:Name="PageDropLine" IsVisible="False" IsHitTestVisible="False" Height="3" CornerRadius="1.5" VerticalAlignment="Top"
+                Background="{StaticResource BrandRedBrush}" />
         <ListBox x:Name="SearchList" ItemsSource="{Binding SearchResults}" Background="Transparent" IsVisible="{Binding IsSearchPanel}"
                  ScrollViewer.HorizontalScrollBarVisibility="Disabled">
           <ListBox.ItemTemplate>
@@ -403,16 +414,24 @@
                   <ContentControl.ContentTemplate>
                     <DataTemplate x:DataType="vm:TextEditorViewModel">
                       <Canvas Name="EditorLayer">
-                        <LayoutTransformControl Canvas.Left="{Binding Left}" Canvas.Top="{Binding Top}">
+                        <!-- Turned with the text: a column heading written from top to bottom is typed that way. -->
+                        <LayoutTransformControl>
                           <LayoutTransformControl.LayoutTransform>
-                            <ScaleTransform ScaleX="{Binding Stretch}" />
+                            <RotateTransform Angle="{Binding Direction}" />
                           </LayoutTransformControl.LayoutTransform>
-                          <TextBox Name="EditorBox" Classes="onpage" LineHeight="{Binding LineHeightDip}" Text="{Binding Text}" AcceptsReturn="True" TextWrapping="NoWrap"
-                                   Width="{Binding EditorWidth}" MinHeight="{Binding EditorHeight}"
-                                   FontSize="{Binding FontSizeDip}" FontFamily="{Binding FontFamily}" FontWeight="{Binding FontWeight}"
-                                   FontStyle="{Binding FontStyle}" TextAlignment="{Binding TextAlignment}" Foreground="{Binding Foreground}"
-                                   Background="{Binding Background}" Padding="2,0" BorderThickness="1" BorderBrush="#1e6fd9"
-                                   Cursor="Ibeam" Loaded="OnEditorLoaded" />
+                          <Canvas Width="{Binding LayerWidth}" Height="{Binding LayerHeight}">
+                            <LayoutTransformControl Canvas.Left="{Binding Left}" Canvas.Top="{Binding Top}">
+                              <LayoutTransformControl.LayoutTransform>
+                                <ScaleTransform ScaleX="{Binding Stretch}" />
+                              </LayoutTransformControl.LayoutTransform>
+                              <TextBox Name="EditorBox" Classes="onpage" LineHeight="{Binding LineHeightDip}" Text="{Binding Text}" AcceptsReturn="True" TextWrapping="NoWrap"
+                                       Width="{Binding EditorWidth}" MinHeight="{Binding EditorHeight}"
+                                       FontSize="{Binding FontSizeDip}" FontFamily="{Binding FontFamily}" FontWeight="{Binding FontWeight}"
+                                       FontStyle="{Binding FontStyle}" TextAlignment="{Binding TextAlignment}" Foreground="{Binding Foreground}"
+                                       Background="{Binding Background}" Padding="2,0" BorderThickness="1" BorderBrush="#1e6fd9"
+                                       Cursor="Ibeam" Loaded="OnEditorLoaded" />
+                            </LayoutTransformControl>
+                          </Canvas>
                         </LayoutTransformControl>
                         <Border Canvas.Left="{Binding ToolbarLeft}" Canvas.Top="{Binding ToolbarTop}" Cursor="Arrow" Padding="4" CornerRadius="4"
                                 Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}" BoxShadow="0 2 6 0 #44000000">

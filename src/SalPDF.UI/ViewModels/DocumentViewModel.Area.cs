@@ -185,6 +185,7 @@ public sealed partial class DocumentViewModel
             if (await TakeAsync(area.Page, area.Area, fill: false) is not { } taken) return;
             AreaClipboard = new AreaPiece(taken.Piece, area.Area);
         }
+        s_pagesCopiedLast = false;
         Status = Strings.StatusAreaCopied;
     }
 

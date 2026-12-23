@@ -290,7 +290,8 @@ public static class TextRuns
     {
         ArgumentNullException.ThrowIfNull(c);
         var b = c.Bounds;
-        if (double.IsNaN(c.Baseline) || b.Height <= c.FontSize * 1.4 || b.Height <= b.Width) return b;
+        if (double.IsNaN(c.Baseline) || b.Height <= c.FontSize * 1.4 || b.Height <= b.Width ||
+            c.OriginX > b.X + b.Width / 2) return b; // upside down: the letter hangs below its baseline
         var top = Math.Max(b.Y, c.Baseline - c.FontSize * 0.95);
         var bottom = Math.Min(b.Bottom, c.Baseline + c.FontSize * 0.3);
         return bottom > top ? new PdfRect(b.X, top, b.Width, bottom - top) : b;

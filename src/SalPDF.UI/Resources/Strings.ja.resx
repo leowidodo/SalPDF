@@ -60,6 +60,8 @@
   <data name="CloseDocument" xml:space="preserve"><value>ドキュメントを閉じる</value></data>
   <data name="NewWindow" xml:space="preserve"><value>新しいウィンドウ</value></data>
   <data name="MoveToNewWindow" xml:space="preserve"><value>新しいウィンドウで開く</value></data>
+  <data name="JoinWindows" xml:space="preserve"><value>すべてのウィンドウを結合</value></data>
+  <data name="JoinWindowsHint" xml:space="preserve"><value>放すと、これらの文書がもう一方のウィンドウのタブになります</value></data>
   <data name="Exit" xml:space="preserve"><value>終了</value></data>
   <data name="TabHome" xml:space="preserve"><value>ホーム</value></data>
   <data name="TabPages" xml:space="preserve"><value>ページ</value></data>
@@ -110,6 +112,15 @@
   <data name="MoveUp" xml:space="preserve"><value>上へ移動</value></data>
   <data name="MoveDown" xml:space="preserve"><value>下へ移動</value></data>
   <data name="DuplicatePage" xml:space="preserve"><value>ページを複製</value></data>
+  <data name="CopyPage" xml:space="preserve"><value>ページをコピー</value></data>
+  <data name="CutPage" xml:space="preserve"><value>ページを切り取り</value></data>
+  <data name="PastePage" xml:space="preserve"><value>ページを貼り付け</value></data>
+  <data name="StatusPagesCopied" xml:space="preserve"><value>{0} ページをコピーしました。Ctrl+V で貼り付けます。</value></data>
+  <data name="StatusPagesCut" xml:space="preserve"><value>{0} ページを切り取りました。Ctrl+V で貼り付けます。</value></data>
+  <data name="StatusPagesPasted" xml:space="preserve"><value>{0} ページを貼り付けました。</value></data>
+  <data name="StatusPagesMoved" xml:space="preserve"><value>{0} ページを移動しました。</value></data>
+  <data name="StatusPastingPages" xml:space="preserve"><value>ページを貼り付けています…</value></data>
+  <data name="NoPagesToPaste" xml:space="preserve"><value>貼り付けるコピー済みページがありません。</value></data>
   <data name="InsertPdf" xml:space="preserve"><value>PDF を挿入</value></data>
   <data name="SplitPdf" xml:space="preserve"><value>PDF を分割</value></data>
   <data name="Extract" xml:space="preserve"><value>抽出</value></data>

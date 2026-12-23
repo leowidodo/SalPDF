@@ -32,7 +32,8 @@ public sealed record FollowingText(string Text, double X, double Baseline, doubl
 
 /// <summary>
 /// Replaces a piece of text on a page. Positions are in points of the source page as the engine shows it (its own
-/// <c>/Rotate</c> applied, the rotation added in the edit not).
+/// <c>/Rotate</c> applied, the rotation added in the edit not), turned back for text that does not run from left to right
+/// (<see cref="Direction"/>).
 /// <para>Native text: the original glyphs (<see cref="Glyphs"/>) are removed from the content (true removal, not a
 /// cover) and the new text is set in a standard font. Scanned text (<see cref="IsScan"/>): the area is painted with
 /// <see cref="Background"/>, the new text is drawn on it, and the page is flattened to a new image when saved, so the
@@ -40,6 +41,12 @@ public sealed record FollowingText(string Text, double X, double Baseline, doubl
 /// </summary>
 public sealed record TextEdit
 {
+    /// <summary>
+    /// Which way the text runs on the page (<see cref="TextDirections"/>): 0, 90, 180 or 270 degrees clockwise. Every position in
+    /// the edit is on the page turned back by that, where the text stands upright; it is written in the same direction again.
+    /// </summary>
+    public int Direction { get; init; }
+
     /// <summary>The original text's box: what is removed (native) or painted over (scan).</summary>
     public required PdfRect Area { get; init; }
 
@@ -166,7 +173,8 @@ public static class TextEditor
     private static double? OriginalWidth(IPageFonts? fonts, TextEdit edit, string text) =>
         fonts is not null && edit.OriginalFont is { } name ? fonts.Measure(name, text, edit.FontSize) * edit.Stretch : null;
 
-    /// <summary>The box covering both what the edit removes and the new text: where clicking edits it again.</summary>
+    /// <summary>The box covering both what the edit removes and the new text: where clicking edits it again (on the page
+    /// turned back by <see cref="TextEdit.Direction"/>, like the edit itself).</summary>
     public static PdfRect Bounds(IPdfDocument measure, TextEdit edit)
     {
         ArgumentNullException.ThrowIfNull(edit);
@@ -192,8 +200,22 @@ public static class TextEditor
         // The original fonts are read before their text is removed: afterwards the page may no longer use them.
         using var fonts = edits.Any(e => e.OriginalFont is not null || e.Following.Count > 0) ? document.OpenPageFonts(pageIndex) : null;
         // One after the other: a later edit was made on the page as the earlier ones left it.
-        foreach (var edit in edits) Apply(document, pageIndex, edit, fonts);
+        foreach (var edit in edits) ApplyUpright(document, pageIndex, edit, fonts);
         if (flatten && edits.Any(e => e.IsScan)) document.FlattenPage(pageIndex, ScanDpi(document.GetPageSize(pageIndex)));
+    }
+
+    /// <summary>Turns the page while the edit is applied, so text that runs down or up the page is handled like any other.</summary>
+    private static void ApplyUpright(IPdfDocument document, int pageIndex, TextEdit edit, IPageFonts? fonts)
+    {
+        if (edit.Direction == 0)
+        {
+            Apply(document, pageIndex, edit, fonts);
+            return;
+        }
+        var rotation = document.GetPageRotation(pageIndex);
+        document.SetPageRotation(pageIndex, PageReference.Normalize(rotation - edit.Direction));
+        try { Apply(document, pageIndex, edit, fonts); }
+        finally { document.SetPageRotation(pageIndex, rotation); }
     }
 
     private static void Apply(IPdfDocument document, int pageIndex, TextEdit edit, IPageFonts? fonts)

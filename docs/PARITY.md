@@ -11,7 +11,7 @@ Status: ✅ selesai · 🟡 sebagian · ⬜ belum
 |---|---|---|---|
 | Buka PDF dari dialog, argumen baris perintah, daftar terakhir, drag-and-drop | 4 | ✅ | drag-and-drop di mana saja di jendela (juga di atas kontrol yang menangani seret sendiri), dengan petunjuk "Lepaskan file PDF di sini" |
 | Satu jendela per pengguna; file yang sama memilih tab-nya (single instance) | 4 | ✅ | mutex + named pipe per pengguna |
-| Tab per dokumen, jendela baru | 4 | ✅ | klik ganda atau klik kanan di tab (Ctrl+M) memindahkan dokumen ke jendela sendiri, lengkap dengan perubahan yang belum disimpan, undo, dan posisinya |
+| Tab per dokumen, jendela baru | 4 | ✅ | klik ganda atau klik kanan di tab (Ctrl+M) memindahkan dokumen ke jendela sendiri, lengkap dengan perubahan yang belum disimpan, undo, dan posisinya. **Gabung jendela** (0.29.3): seret jendela lewat bilah judul ke area tab jendela lain lalu lepas (Windows, `IWindowDrags`/`WindowsWindowDrags`), atau File → Gabungkan semua jendela (semua OS) |
 | Kata sandi saat membuka | 2/4 | ✅ | |
 | Scroll kontinu, thumbnail, halaman berikut/sebelumnya | 4 | ✅ | virtualisasi, ukuran thumbnail bisa diubah |
 | Zoom, fit page, fit width, Ctrl+scroll | 4 | ✅ | |
@@ -29,6 +29,8 @@ Status: ✅ selesai · 🟡 sebagian · ⬜ belum
 | Fitur 0.28 | Fase | Status | Catatan |
 |---|---|---|---|
 | Putar kiri/kanan, hapus, pindah naik/turun, duplikat | 2/4 | ✅ | berlaku untuk halaman aktif (yang diklik, dituju, atau dibaca) atau halaman yang dipilih di thumbnail; **Putar halaman…** (Ctrl+K) untuk semua halaman, halaman aktif, atau rentang: kanan, kiri, atau terbalik, satu langkah undo |
+| **Seret urutan halaman, salin/potong/tempel halaman** seperti slide PowerPoint: seret satu atau beberapa thumbnail (garis merah = tempatnya, Ctrl = salinan, Esc = batal, daftar ikut bergulir); Ctrl+C/X/V di panel Halaman atau menu klik kanan, juga antar dokumen dan jendela | 0.29.3 | ✅ | `EditSession.MovePages`/`InsertPages`, `PageClipboard`: hanya referensi; ditulis ke file sementara (AES-256, kata sandi acak, dihapus saat SalPDF ditutup) bila ditempel ke dokumen lain atau file asalnya akan ditimpa. Tidak lewat clipboard sistem, jadi tidak bisa ditempel ke aplikasi lain |
+| **Edit teks vertikal** (ditulis ke atas, ke bawah, atau terbalik): editor tampil searah teks dan hasilnya tetap searah | 0.29.3 | ✅ | `TextDirections`, `TextEdit.Direction`: posisi edit ada di halaman yang diputar balik. Batas: teks miring (mis. 45°) dan teks vertikal pada scan (OCR) belum |
 | Ekstrak halaman terpilih | 2/4 | ✅ | |
 | Sisipkan PDF (sebelum/sesudah/akhir) | 2/4 | ✅ | |
 | Gabung beberapa PDF | 2/4 | ✅ | |
@@ -36,7 +38,7 @@ Status: ✅ selesai · 🟡 sebagian · ⬜ belum
 | Simpan / Simpan sebagai (aman, file sementara) | 2/4 | ✅ | |
 | Kata sandi AES-256, hapus kata sandi | 2/4 | ✅ | |
 | Versi tampil sebagai "SalPDF 0.29" (build uji: "SalPDF 0.29 (build 26)") | 7 | ✅ | `SalPDF.Core.ProductVersion`, juga di wizard; versi dasar 0.29.0 di `Directory.Build.props` |
-| Watermark teks (flatten), hapus watermark | 2/4 | ✅ | |
+| Watermark teks (flatten), hapus watermark | 2/4 | ✅ | tata letak bawaan: Sekali (0.29.3) |
 
 ## Konversi
 

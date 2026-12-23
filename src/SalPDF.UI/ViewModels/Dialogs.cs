@@ -262,9 +262,9 @@ public sealed partial class WatermarkDialogViewModel : DialogViewModel
     /// <summary>The text repeated over the whole page (the position is then not used).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(UsesPosition))]
-    public partial bool Tiled { get; set; } = true;
+    public partial bool Tiled { get; set; }
 
-    /// <summary>One copy at <see cref="Position"/> (the other choice of the layout).</summary>
+    /// <summary>One copy at <see cref="Position"/>: the first choice of the layout, and the one chosen at the start.</summary>
     public bool UsesPosition { get => !Tiled; set => Tiled = !value; }
 
     public IReadOnlyList<Choice<WatermarkPosition>> Positions { get; } =

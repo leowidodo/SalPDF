@@ -124,9 +124,11 @@ public sealed class PageRenderService : IAsyncDisposable
         return UseAsync(page.Source, (document, source, token) =>
         {
             var (shown, index) = Target(document, source, page);
-            if (glyphs.Count == 0 || !HasImage(shown, index, area)) return false;
+            if (glyphs.Count == 0 || !HasImage(shown, index, OnSource(area, shown.GetPageSize(index), page.Rotation))) return false;
             using var copy = _engine.CreateEmpty();
             copy.InsertPageFrom(shown, index, 0);
+            // The positions are on the page as displayed in the edit.
+            if (page.Rotation != 0) copy.SetPageRotation(0, PageReference.Normalize(copy.GetPageRotation(0) + page.Rotation));
             const double dpi = 96;
             var before = copy.Render(0, dpi, token);
             copy.RemoveGlyphs(0, glyphs);
@@ -152,9 +154,13 @@ public sealed class PageRenderService : IAsyncDisposable
         return UseAsync(page.Source, (document, source, _) =>
         {
             var (shown, index) = Target(document, source, page);
-            return HasImage(shown, index, area);
+            return HasImage(shown, index, OnSource(area, shown.GetPageSize(index), page.Rotation));
         }, cancellationToken);
     }
+
+    /// <summary>A rectangle of the page as displayed in the edit (turned by <paramref name="rotation"/>), on the page as its file has it.</summary>
+    private static PdfRect OnSource(PdfRect area, PdfSize source, int rotation) =>
+        PageGeometry.Rotate(area, PageGeometry.Rotate(source, rotation), -rotation);
 
     private static bool HasImage(IPdfDocument document, int index, PdfRect area) => document.ExtractImages(index).Any(i =>
         i.Bounds.X < area.Right && i.Bounds.Right > area.X && i.Bounds.Y < area.Bottom && i.Bounds.Bottom > area.Y);
@@ -189,6 +195,7 @@ public sealed class PageRenderService : IAsyncDisposable
             var (shown, index) = Target(document, source, page);
             using var picture = _engine.CreateEmpty();
             picture.InsertPageFrom(shown, index, 0);
+            if (page.Rotation != 0) picture.SetPageRotation(0, PageReference.Normalize(picture.GetPageRotation(0) + page.Rotation));
             picture.FlattenPage(0, options.Dpi);
             return picture.RecognizeText(0, options, token);
         }, cancellationToken);
@@ -215,6 +222,7 @@ public sealed class PageRenderService : IAsyncDisposable
             {
                 using var scratch = _engine.CreateEmpty();
                 scratch.InsertPageFrom(shown, index, 0);
+                if (page.Rotation != 0) scratch.SetPageRotation(0, PageReference.Normalize(scratch.GetPageRotation(0) + page.Rotation));
                 edit = FontMatcher.Match(edit, scratch, picture, pixelsPerPoint, token);
             }
             using var fonts = shown.OpenPageFonts(index);
@@ -418,13 +426,29 @@ public static class PageGeometry
         _ => r,
     };
 
+    /// <summary>A point of a <paramref name="page"/>-sized page, after the page turned <paramref name="degrees"/> clockwise.</summary>
+    public static (double X, double Y) Rotate(double x, double y, PdfSize page, int degrees) => PageReference.Normalize(degrees) switch
+    {
+        90 => (page.Height - y, x),
+        180 => (page.Width - x, page.Height - y),
+        270 => (y, page.Width - x),
+        _ => (x, y),
+    };
+
     public static StructuredTextPage Rotate(StructuredTextPage page, int degrees)
     {
         ArgumentNullException.ThrowIfNull(page);
         var size = page.PageSize;
+        if (PageReference.Normalize(degrees) == 0) return page;
         PdfRect R(PdfRect r) => Rotate(r, size, degrees);
+        TextChar C(TextChar c)
+        {
+            var (x, y) = Rotate(c.OriginX, c.Baseline, size, degrees); // NaN stays NaN
+            var known = !double.IsNaN(x) && !double.IsNaN(y);
+            return c with { Bounds = R(c.Bounds), OriginX = known ? x : double.NaN, Baseline = known ? y : double.NaN };
+        }
         return new StructuredTextPage(Rotate(size, degrees), [.. page.Blocks.Select(b => new TextBlock(R(b.Bounds),
-            [.. b.Lines.Select(l => new TextLine(R(l.Bounds), [.. l.Chars.Select(c => c with { Bounds = R(c.Bounds), Baseline = double.NaN, OriginX = double.NaN })]))]))]);
+            [.. b.Lines.Select(l => new TextLine(R(l.Bounds), [.. l.Chars.Select(C)]))]))]);
     }
 
     /// <summary>A new bitmap turned <paramref name="degrees"/> clockwise (0 returns the same instance).</summary>

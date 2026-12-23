@@ -101,6 +101,8 @@ internal sealed class FakeInteractions : IMainWindowInteractions
 
     public Task<string?> PickFolderAsync() => Task.FromResult(Folder);
 
+    public void JoinWindows() => throw new NotSupportedException();
+
     public Task<bool> ShowDialogAsync(DialogViewModel dialog)
     {
         Dialogs.Add(dialog);
