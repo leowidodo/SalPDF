@@ -272,6 +272,11 @@
   <data name="EditText" xml:space="preserve"><value>编辑文本</value></data>
   <data name="EditTextTip" xml:space="preserve"><value>拖动选择要修改的文本，或单击一行；扫描页面通过 OCR 识别</value></data>
   <data name="EditHint" xml:space="preserve"><value>拖动选择要修改的文本，或单击一行。只会编辑该文本。</value></data>
+  <data name="TypingHint" xml:space="preserve"><value>直接输入即可修改文本。完成后点击其他位置或按 Esc。</value></data>
+  <data name="TypingNotHere" xml:space="preserve"><value>此文本属于图片或扫描件。请选择“编辑文本”(Ctrl+E) 进行修改。</value></data>
+  <data name="TypingCut" xml:space="preserve"><value>剪切</value></data>
+  <data name="TypingCopy" xml:space="preserve"><value>复制</value></data>
+  <data name="TypingPaste" xml:space="preserve"><value>粘贴</value></data>
   <data name="EditRotatedPage" xml:space="preserve"><value>请将页面转回原始方向后再编辑其文本。</value></data>
   <data name="EditNoText" xml:space="preserve"><value>此处没有可编辑的文本。请拖动选择文本，或单击一行文本。</value></data>
   <data name="EditReadingScan" xml:space="preserve"><value>正在用 OCR 识别扫描件…</value></data>

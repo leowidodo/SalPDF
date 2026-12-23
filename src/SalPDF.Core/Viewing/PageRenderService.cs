@@ -230,6 +230,38 @@ public sealed class PageRenderService : IAsyncDisposable
         }, cancellationToken);
     }
 
+    /// <summary>How wide characters are in the fonts of the page (as it is in the edit), for typing in it.</summary>
+    public Task<TextWidths> MeasureAsync(PageReference page, IReadOnlyList<TextLook> looks, string text, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(looks);
+        ArgumentNullException.ThrowIfNull(text);
+        return UseAsync(page.Source, (document, source, _) =>
+        {
+            var (shown, index) = Target(document, source, page);
+            using var fonts = shown.OpenPageFonts(index);
+            using var scratch = _engine.CreateEmpty(); // measures the standard faces
+            return TextWidths.Measure(scratch, fonts, looks, text);
+        }, cancellationToken);
+    }
+
+    /// <summary>The page as it shows without the characters at <paramref name="glyphs"/> (<see cref="TextEdit.Glyphs"/>, on the page as
+    /// displayed in the edit): what is behind a paragraph while it is typed in.</summary>
+    public Task<PdfBitmap> RenderWithoutAsync(PageReference page, IReadOnlyList<PdfRect> glyphs, double dpi, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        ArgumentNullException.ThrowIfNull(glyphs);
+        return UseAsync(page.Source, (document, source, token) =>
+        {
+            var (shown, index) = Target(document, source, page);
+            using var copy = _engine.CreateEmpty();
+            copy.InsertPageFrom(shown, index, 0);
+            if (page.Rotation != 0) copy.SetPageRotation(0, PageReference.Normalize(copy.GetPageRotation(0) + page.Rotation));
+            copy.RemoveGlyphs(0, glyphs);
+            return copy.Render(0, dpi, token);
+        }, cancellationToken);
+    }
+
     /// <summary>A place in a reflowable source that survives another layout and reopening (see <see cref="IPdfDocument.MakeBookmark"/>).</summary>
     public Task<long> MakeBookmarkAsync(PageReference page, CancellationToken cancellationToken = default)
     {
@@ -268,6 +300,36 @@ public sealed class PageRenderService : IAsyncDisposable
         {
             await entry.CloseAsync().ConfigureAwait(false);
             _cache.RemoveWhere(k => ReferenceEquals(k.Source, source));
+        }
+    }
+
+    /// <summary>
+    /// <see cref="ReleaseAsync"/>, and the file stays closed until the result is disposed: what is asked of it meanwhile waits.
+    /// Without that, a page drawn just then would open the file again before it is replaced, which Windows then refuses.
+    /// </summary>
+    public async Task<IDisposable> HoldAsync(string path)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(path);
+        var hold = new Hold(this, Path.GetFullPath(path));
+        lock (_lock) _held.Add(hold);
+        await ReleaseAsync(path).ConfigureAwait(false);
+        return hold;
+    }
+
+    private readonly List<Hold> _held = [];
+
+    private sealed class Hold(PageRenderService owner, string path) : IDisposable
+    {
+        private readonly TaskCompletionSource _over = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public Task Over => _over.Task;
+
+        public bool Holds(string file) => string.Equals(path, Path.GetFullPath(file), StringComparison.OrdinalIgnoreCase);
+
+        public void Dispose()
+        {
+            lock (owner._lock) owner._held.Remove(this);
+            _over.TrySetResult();
         }
     }
 
@@ -345,11 +407,17 @@ public sealed class PageRenderService : IAsyncDisposable
     private async Task<T> UseAsync<T>(PdfSource key, Func<IPdfDocument, Source, CancellationToken, T> work, RenderPriority priority,
         CancellationToken cancellationToken)
     {
-        Source source;
-        lock (_lock)
+        Source? source = null;
+        while (source is null)
         {
-            ObjectDisposedException.ThrowIf(_disposed, this);
-            if (!_sources.TryGetValue(key, out source!)) _sources[key] = source = new Source();
+            Hold? hold;
+            lock (_lock)
+            {
+                ObjectDisposedException.ThrowIf(_disposed, this);
+                hold = _held.Find(h => h.Holds(key.Path));
+                if (hold is null && !_sources.TryGetValue(key, out source)) _sources[key] = source = new Source();
+            }
+            if (hold is not null) await hold.Over.WaitAsync(cancellationToken).ConfigureAwait(false);
         }
         await source.Gate.WaitAsync(priority, cancellationToken).ConfigureAwait(false);
         try

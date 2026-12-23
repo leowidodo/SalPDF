@@ -402,6 +402,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
     public async Task<bool> CloseAsync(DocumentViewModel document)
     {
         ArgumentNullException.ThrowIfNull(document);
+        document.FinishTyping();
         if (document.Session.IsModified && Interactions is { } ui)
         {
             SelectedDocument = document;

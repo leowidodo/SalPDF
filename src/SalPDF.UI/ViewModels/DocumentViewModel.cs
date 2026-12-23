@@ -127,6 +127,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     /// <summary>Another window shows this document from now on: its dialogs, messages and settings are that window's.</summary>
     internal void MoveTo(MainWindowViewModel owner)
     {
+        FinishTyping();
         _owner = owner;
         Assistant.MoveTo(owner.Assistant);
     }
@@ -256,6 +257,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
             Status = Strings.EditHint;
         }
         else CancelTextEdit();
+        FinishTyping();
         if (value == ViewerTool.Area)
         {
             ClearSelection();
@@ -312,7 +314,9 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
 
     private void OnSessionChanged()
     {
+        DropTyping();
         CancelTextEdit(); // the page it was editing may have been replaced (undo, delete, ...)
+        PastePosition = null;
         // Pages above that got taller or shorter must not carry the page being read away.
         var place = Place();
         var heights = Pages.Select(p => p.Height).ToList();
@@ -364,6 +368,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
                 {
                     var old = Pages[i];
                     wanted[i].Index = i;
+                    if (old.Page.Id == wanted[i].Page.Id) wanted[i].TakeOver(old, _settling);
                     Pages[i] = wanted[i];
                     existing.Remove(old.Page);
                     old.ReleaseAll();
@@ -487,6 +492,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     {
         ArgumentNullException.ThrowIfNull(page);
         if (page.Index >= Pages.Count || Pages[page.Index] != page) return;
+        PastePosition = null;
         _chosenAt = _scrollsPending > 0 ? double.NaN : _offset.Y;
         if (CurrentIndex == page.Index) return;
         CurrentIndex = page.Index;
@@ -1058,12 +1064,20 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     private bool CanUndo() => CanEdit && Session.CanUndo;
 
     [RelayCommand(CanExecute = nameof(CanUndo))]
-    private void Undo() => Session.Undo();
+    private void Undo()
+    {
+        FinishTyping();
+        Session.Undo();
+    }
 
     private bool CanRedo() => CanEdit && Session.CanRedo;
 
     [RelayCommand(CanExecute = nameof(CanRedo))]
-    private void Redo() => Session.Redo();
+    private void Redo()
+    {
+        FinishTyping();
+        Session.Redo();
+    }
 
     [RelayCommand(CanExecute = nameof(CanEdit))]
     private async Task InsertAsync()
@@ -1469,6 +1483,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     public async Task<bool> SaveToAsync(string path)
     {
         FinishObjectText();
+        FinishTyping();
         if (!await MaySaveOverSignaturesAsync(path)) return false;
         var saved = false;
         await RunAsync(Strings.StatusSaving, async (progress, token) =>
@@ -1476,7 +1491,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
             ClearSelection();
             await PageClipboard.BeforeOverwriteAsync(_engine, path, token);
             // Our own open handles on the file would block replacing it on Windows.
-            await Renderer.ReleaseAsync(path);
+            using var closed = await Renderer.HoldAsync(path);
             await Session.SaveAsync(path, progress, token);
             _owner.Settings.AddRecent(path);
             Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusSaved, Path.GetFileName(path));
@@ -1537,6 +1552,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     internal async Task RunAsync(string status, Func<IProgress<double>, CancellationToken, Task> work, bool window = false, string? detail = null)
     {
         if (IsBusy) return;
+        FinishTyping();
         IsBusy = true;
         Status = status;
         Progress = 0;
@@ -1582,6 +1598,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         if (_disposed) return;
         await SaveReadingPositionAsync();
         _disposed = true;
+        DropTyping();
         _search?.Cancel();
         _sizes?.Cancel();
         Assistant.Dispose();

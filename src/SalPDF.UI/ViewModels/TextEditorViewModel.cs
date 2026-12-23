@@ -181,7 +181,14 @@ public sealed partial class TextEditorViewModel : ObservableObject
         ? $"{OriginalFamily}, {FontNames.RawFamily(Start.OriginalFont!)}, {StandardFamily}"
         : StandardFamily);
 
-    private string StandardFamily => FontIndex switch
+    private string StandardFamily => StandardFamilies(FontIndex);
+
+    /// <summary>What a font of the page is drawn with here: the same one when it is installed, else the closest standard face.</summary>
+    internal static FontFamily FamilyOf(string fontName, StandardFont standard) => new(fontName.Length == 0
+        ? StandardFamilies((int)standard)
+        : $"{FontNames.Family(fontName)}, {FontNames.RawFamily(fontName)}, {StandardFamilies((int)standard)}");
+
+    private static string StandardFamilies(int index) => index switch
     {
         1 => "Times New Roman, Liberation Serif, Tinos, serif",
         2 => "Courier New, Liberation Mono, Cousine, monospace",

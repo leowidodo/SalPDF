@@ -111,6 +111,13 @@ public sealed record TextEdit
     /// <summary>Widening of the original font's letters along the line (1 = as designed); pictures of text are often stretched.</summary>
     public double Stretch { get; init; } = 1;
 
+    /// <summary>
+    /// The new text of a paragraph typed in place (<see cref="ParagraphText"/>), every piece where it goes and in its own look;
+    /// <see cref="Glyphs"/> are removed and nothing else is laid out. An empty font name stands for the standard face. Null for
+    /// other edits.
+    /// </summary>
+    public IReadOnlyList<FollowingText>? Placed { get; init; }
+
     /// <summary>Paint for the area of a scan edit, or of words in a picture.</summary>
     public PdfColor Background { get; init; } = new(255, 255, 255);
 
@@ -179,7 +186,15 @@ public static class TextEditor
     {
         ArgumentNullException.ThrowIfNull(edit);
         double x0 = edit.Area.X, y0 = edit.Area.Y, x1 = edit.Area.Right, y1 = edit.Area.Bottom;
-        foreach (var line in Layout(measure, edit))
+        if (edit.Placed is { } placed)
+            foreach (var piece in placed)
+            {
+                x0 = Math.Min(x0, piece.X);
+                x1 = Math.Max(x1, piece.X + measure.MeasureText(piece.Text, piece.FontSize, piece.Font, piece.Style) * edit.Stretch);
+                y0 = Math.Min(y0, piece.Baseline - piece.FontSize * 0.8);
+                y1 = Math.Max(y1, piece.Baseline + piece.FontSize * 0.25);
+            }
+        else foreach (var line in Layout(measure, edit))
         {
             var width = measure.MeasureText(line.Text, edit.FontSize, edit.Font, edit.Style) * edit.Stretch;
             x0 = Math.Min(x0, line.X);
@@ -198,7 +213,7 @@ public static class TextEditor
         ArgumentNullException.ThrowIfNull(edits);
         if (edits.Count == 0) return;
         // The original fonts are read before their text is removed: afterwards the page may no longer use them.
-        using var fonts = edits.Any(e => e.OriginalFont is not null || e.Following.Count > 0) ? document.OpenPageFonts(pageIndex) : null;
+        using var fonts = edits.Any(e => e.OriginalFont is not null || e.Following.Count > 0 || e.Placed is not null) ? document.OpenPageFonts(pageIndex) : null;
         // One after the other: a later edit was made on the page as the earlier ones left it.
         foreach (var edit in edits) ApplyUpright(document, pageIndex, edit, fonts);
         if (flatten && edits.Any(e => e.IsScan)) document.FlattenPage(pageIndex, ScanDpi(document.GetPageSize(pageIndex)));
@@ -223,6 +238,11 @@ public static class TextEditor
         if (edit.KeepsLook && edit.Lines.Any(l => l.Words is not null))
         {
             PictureTextEditor.Apply(document, pageIndex, edit, fonts);
+            return;
+        }
+        if (edit.Placed is { } placed)
+        {
+            Place(document, pageIndex, edit, placed, fonts);
             return;
         }
         // One font for the whole edit: the original when it has every character of every line.
@@ -254,6 +274,19 @@ public static class TextEditor
             if (fonts is not null && fonts.TryAddText(pageIndex, word.FontName, word.Text, word.X + shift, word.Baseline, word.FontSize, word.Color)) continue;
             document.AddText(pageIndex, word.Text, word.X + shift, word.Baseline, word.FontSize, word.Color, 1, 0, word.Font, word.Style);
         }
+    }
+
+    private static void Place(IPdfDocument document, int pageIndex, TextEdit edit, IReadOnlyList<FollowingText> placed, IPageFonts? fonts)
+    {
+        // All characters of a font at once: a font installed here is then added once, not for every piece.
+        if (fonts is not null)
+            foreach (var look in placed.Where(p => p.FontName.Length > 0).GroupBy(p => (p.FontName, p.Style)))
+                if (look.Any(p => fonts.Measure(p.FontName, p.Text, 1) is null))
+                    TextFit.CanSet(fonts, look.Key.FontName, look.Key.Style, string.Concat(look.Select(p => p.Text)));
+        document.RemoveGlyphs(pageIndex, edit.Glyphs ?? []);
+        foreach (var p in placed)
+            if (p.FontName.Length == 0 || fonts is null || !fonts.TryAddText(pageIndex, p.FontName, p.Text, p.X, p.Baseline, p.FontSize, p.Color, edit.Stretch))
+                document.AddText(pageIndex, p.Text, p.X, p.Baseline, p.FontSize, p.Color, 1, 0, p.Font, p.Style, edit.Stretch);
     }
 
     /// <summary>

@@ -272,6 +272,11 @@
   <data name="EditText" xml:space="preserve"><value>टेक्स्ट संपादित करें</value></data>
   <data name="EditTextTip" xml:space="preserve"><value>जिस टेक्स्ट को बदलना है उसे खींचकर चुनें, या किसी पंक्ति पर क्लिक करें; स्कैन किए गए पेज OCR से पढ़े जाते हैं</value></data>
   <data name="EditHint" xml:space="preserve"><value>जिस टेक्स्ट को बदलना है उसे खींचकर चुनें, या किसी पंक्ति पर क्लिक करें। केवल वही टेक्स्ट संपादित होगा।</value></data>
+  <data name="TypingHint" xml:space="preserve"><value>पाठ बदलने के लिए टाइप करें। पूरा होने पर कहीं और क्लिक करें या Esc दबाएँ।</value></data>
+  <data name="TypingNotHere" xml:space="preserve"><value>यह पाठ किसी चित्र या स्कैन का हिस्सा है। इसे बदलने के लिए “टेक्स्ट संपादित करें” (Ctrl+E) चुनें।</value></data>
+  <data name="TypingCut" xml:space="preserve"><value>काटें</value></data>
+  <data name="TypingCopy" xml:space="preserve"><value>कॉपी करें</value></data>
+  <data name="TypingPaste" xml:space="preserve"><value>चिपकाएँ</value></data>
   <data name="EditRotatedPage" xml:space="preserve"><value>टेक्स्ट संपादित करने के लिए पेज को उसकी मूल दिशा में वापस घुमाएँ।</value></data>
   <data name="EditNoText" xml:space="preserve"><value>यहाँ संपादित करने के लिए कोई टेक्स्ट नहीं है। टेक्स्ट को खींचकर चुनें, या किसी पंक्ति पर क्लिक करें।</value></data>
   <data name="EditReadingScan" xml:space="preserve"><value>स्कैन को OCR से पढ़ा जा रहा है…</value></data>

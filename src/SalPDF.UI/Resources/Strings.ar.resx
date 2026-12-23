@@ -272,6 +272,11 @@
   <data name="EditText" xml:space="preserve"><value>تحرير النص</value></data>
   <data name="EditTextTip" xml:space="preserve"><value>اسحب فوق النص الذي تريد تغييره أو انقر على سطر؛ تُقرأ الصفحات الممسوحة ضوئيًا بالتعرّف الضوئي (OCR)</value></data>
   <data name="EditHint" xml:space="preserve"><value>اسحب فوق النص الذي تريد تغييره أو انقر على سطر. يُحرَّر ذلك النص فقط.</value></data>
+  <data name="TypingHint" xml:space="preserve"><value>اكتب لتغيير النص. انقر في مكان آخر أو اضغط Esc عند الانتهاء.</value></data>
+  <data name="TypingNotHere" xml:space="preserve"><value>هذا النص جزء من صورة أو مسح ضوئي. اختر «تحرير النص» (Ctrl+E) لتغييره.</value></data>
+  <data name="TypingCut" xml:space="preserve"><value>قص</value></data>
+  <data name="TypingCopy" xml:space="preserve"><value>نسخ</value></data>
+  <data name="TypingPaste" xml:space="preserve"><value>لصق</value></data>
   <data name="EditRotatedPage" xml:space="preserve"><value>أعد الصفحة إلى اتجاهها الأصلي لتحرير نصها.</value></data>
   <data name="EditNoText" xml:space="preserve"><value>لا يوجد نص لتحريره هنا. اسحب فوق نص أو انقر على سطر نصي.</value></data>
   <data name="EditReadingScan" xml:space="preserve"><value>جارٍ قراءة المسح الضوئي بـ OCR…</value></data>

@@ -92,6 +92,10 @@ public sealed partial class PageViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial TextEditorViewModel? Editor { get; internal set; }
 
+    /// <summary>The paragraph being typed in when it is on this page.</summary>
+    [ObservableProperty]
+    public partial TypingViewModel? Typing { get; internal set; }
+
     /// <summary>The area tool's selection or floating piece when it is on this page.</summary>
     [ObservableProperty]
     public partial AreaSelectionViewModel? AreaSelection { get; internal set; }
@@ -102,6 +106,9 @@ public sealed partial class PageViewModel : ObservableObject, IDisposable
 
     /// <summary>The page's characters once read (for selection and search).</summary>
     internal PageText? Text { get; set; }
+
+    /// <summary>The text was asked for because the pointer is over the page.</summary>
+    internal bool TextAsked { get; set; }
 
     public double ThumbnailWidth => _owner.ThumbnailWidth;
 
@@ -123,6 +130,7 @@ public sealed partial class PageViewModel : ObservableObject, IDisposable
         Size = PageGeometry.Rotate(Size, page.Rotation - Page.Rotation);
         Page = page;
         Text = null;
+        TextAsked = false;
         var shown = _realized;
         Unrealize();
         _realized = shown; // the layout update then draws it
@@ -139,6 +147,7 @@ public sealed partial class PageViewModel : ObservableObject, IDisposable
         Watermark = Page.Watermark is { } w ? WatermarkPreview.Create(w, Size, PointsToDip, _owner.MeasureWatermark) : null;
         RefreshOverlays();
         Editor?.Relayout();
+        Typing?.Relayout();
         AreaSelection?.Relayout();
         ObjectSelection?.Relayout();
         if (_realized && Math.Abs(_imageZoom - _owner.Zoom) > 1e-9) Realize();
@@ -165,12 +174,37 @@ public sealed partial class PageViewModel : ObservableObject, IDisposable
         Image = null;
         image?.Dispose();
         _imageZoom = 0;
+        if (Typing is { IsFinished: true } typed) EndTyping(typed);
     }
+
+    internal void EndTyping(TypingViewModel typing)
+    {
+        if (Typing == typing) Typing = null;
+        typing.Dispose();
+    }
+
+    /// <summary>
+    /// This page takes the place of <paramref name="old"/>, which was changed: it shows that one's pictures, and what was typed on
+    /// top of them, until its own are drawn. Otherwise the page would be blank for a moment after every change.
+    /// </summary>
+    internal void TakeOver(PageViewModel old, TypingViewModel? typed)
+    {
+        if (old.Size != Size) return;
+        (Image, old.Image) = (old.Image, null);
+        (Thumbnail, old.Thumbnail) = (old.Thumbnail, null);
+        _thumbnailIsOld = Thumbnail is not null;
+        if (typed is null || old.Typing != typed || Image is null) return;
+        old.Typing = null;
+        typed.Page = this;
+        Typing = typed;
+    }
+
+    private bool _thumbnailIsOld;
 
     public void RealizeThumbnail()
     {
         _thumbnailRealized = true;
-        if (Thumbnail is not null) return;
+        if (Thumbnail is not null && !_thumbnailIsOld) return;
         Cancel(ref _thumbnailRender);
         var cts = _thumbnailRender = new CancellationTokenSource();
         _ = LoadThumbnailAsync(cts.Token);
@@ -221,6 +255,7 @@ public sealed partial class PageViewModel : ObservableObject, IDisposable
             Image = image;
             _imageZoom = zoom;
             previous?.Dispose();
+            if (Typing is { IsFinished: true } typed) EndTyping(typed);
         }
         catch (OperationCanceledException)
         {
@@ -241,7 +276,10 @@ public sealed partial class PageViewModel : ObservableObject, IDisposable
             var dpi = _owner.ThumbnailWidth * _owner.RenderScaling / Size.Width * 72;
             var bitmap = await _owner.Renderer.RenderAsync(Page, dpi, RenderPriority.Background, token);
             if (token.IsCancellationRequested || !_thumbnailRealized) return;
+            var previous = Thumbnail;
             Thumbnail = BitmapConvert.ToAvalonia(bitmap);
+            _thumbnailIsOld = false;
+            previous?.Dispose();
         }
         catch (OperationCanceledException)
         {

@@ -224,3 +224,6 @@ dotnet run --project tests/SalPDF.Benchmark -c Release -- word-review --input te
   oleh arah teks, `/Rotate` diubah hanya selama edit diterapkan); gabung dua jendela (`MainWindow.Join`, `IWindowDrags`: hanya Windows yang memberi tahu jendela
   digeser, OS lain lewat File → Gabungkan semua jendela); seret urutan halaman (`DocumentView.PageDrag`) dan salin/potong/tempel halaman (`PageClipboard`:
   panggil `BeforeOverwriteAsync` sebelum menimpa file sumber).
+  Thumbnail bergerak lewat `Motion`/`DocumentView.PageMotion` (hanya gambar yang bergerak; data langsung final), garis merah = `DocumentViewModel.PasteLine`.
+  **Ketik langsung di halaman** (`TextParagraph` → `ParagraphText` → `TextEdit.Placed`; UI `TypingViewModel`/`ParagraphEditor`): panggil `FinishTyping()` sebelum apa pun yang membaca atau
+  mengubah dokumen. Menimpa file yang terbuka: `PageRenderService.HoldAsync` (bukan hanya `ReleaseAsync`), agar render tidak membukanya lagi.

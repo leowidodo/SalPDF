@@ -56,8 +56,29 @@
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="BorderBrush" Value="#55000000" />
     </Style>
-    <Style Selector="Border.thumb.dragged">
-      <Setter Property="Opacity" Value="0.4" />
+    <!-- Pages in the hand while they are dragged to another place. -->
+    <Style Selector="Border.carried">
+      <Setter Property="Background" Value="White" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="BorderBrush" Value="{StaticResource BrandRedBrush}" />
+      <Setter Property="BoxShadow" Value="0 8 22 0 #55000000" />
+    </Style>
+    <Style Selector="Border.count">
+      <Setter Property="Background" Value="{StaticResource BrandRedBrush}" />
+      <Setter Property="CornerRadius" Value="11" />
+      <Setter Property="MinWidth" Value="22" />
+      <Setter Property="Height" Value="22" />
+      <Setter Property="Padding" Value="6,0" />
+      <Setter Property="Margin" Value="0,-9,-9,0" />
+      <Setter Property="HorizontalAlignment" Value="Right" />
+      <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
+    <Style Selector="Border.count > TextBlock">
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <!-- The page in view is outlined in the accent colour. -->
     <Style Selector="Border.thumb.current">
@@ -250,7 +271,7 @@
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="vm:PageViewModel">
               <StackPanel Spacing="4" HorizontalAlignment="Center" Margin="0,4">
-                <Border Classes="thumb" Classes.current="{Binding IsCurrent}" Classes.dragged="{Binding IsDragged}" Background="White" BoxShadow="0 1 4 0 #33000000"
+                <Border Classes="thumb" Classes.current="{Binding IsCurrent}" Background="White" BoxShadow="0 1 4 0 #33000000"
                         Width="{Binding ThumbnailWidth}" Height="{Binding ThumbnailHeight}">
                   <Image Source="{Binding Thumbnail}" Stretch="Fill" />
                 </Border>
@@ -259,7 +280,9 @@
             </DataTemplate>
           </ListBox.ItemTemplate>
         </ListBox>
-        <!-- Where dragged pages go when they are dropped. -->
+        <!-- Between which pages a paste goes; the fainter line is the place under the pointer. -->
+        <Border x:Name="PageGapHint" IsVisible="False" IsHitTestVisible="False" Height="3" CornerRadius="1.5" VerticalAlignment="Top"
+                Background="{StaticResource BrandRedBrush}" Opacity="0.35" />
         <Border x:Name="PageDropLine" IsVisible="False" IsHitTestVisible="False" Height="3" CornerRadius="1.5" VerticalAlignment="Top"
                 Background="{StaticResource BrandRedBrush}" />
         <ListBox x:Name="SearchList" ItemsSource="{Binding SearchResults}" Background="Transparent" IsVisible="{Binding IsSearchPanel}"
@@ -452,6 +475,29 @@
                           </StackPanel>
                         </Border>
                       </Canvas>
+                    </DataTemplate>
+                  </ContentControl.ContentTemplate>
+                </ContentControl>
+                <!-- Typing right in the page's text: a click puts the caret there. The bar shows with a selection. -->
+                <ContentControl Content="{Binding Typing}">
+                  <ContentControl.ContentTemplate>
+                    <DataTemplate x:DataType="vm:TypingViewModel">
+                      <Panel Name="TypingLayer">
+                        <v:ParagraphEditor Name="ParagraphEditor" Typing="{Binding}" Loaded="OnParagraphEditorLoaded" />
+                        <Canvas>
+                          <Border Name="TypingBar" IsVisible="{Binding ShowsBar}" Canvas.Left="{Binding BarLeft}" Canvas.Top="{Binding BarTop}" Cursor="Arrow" Padding="3"
+                                  CornerRadius="6" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}" BoxShadow="0 2 8 0 #44000000">
+                            <StackPanel Orientation="Horizontal" Spacing="3">
+                              <ToggleButton Content="B" FontWeight="Bold" Focusable="False" IsChecked="{Binding IsBold, Mode=OneWay}" Command="{Binding ToggleBoldCommand}"
+                                            ToolTip.Tip="{x:Static res:Strings.Bold}" v:Hint.Keys="Ctrl+B" />
+                              <ToggleButton Content="I" FontStyle="Italic" Focusable="False" IsChecked="{Binding IsItalic, Mode=OneWay}" Command="{Binding ToggleItalicCommand}"
+                                            ToolTip.Tip="{x:Static res:Strings.Italic}" v:Hint.Keys="Ctrl+I" />
+                              <RepeatButton Content="A−" Focusable="False" Command="{Binding SmallerCommand}" ToolTip.Tip="{x:Static res:Strings.SmallerText}" />
+                              <RepeatButton Content="A+" Focusable="False" Command="{Binding LargerCommand}" ToolTip.Tip="{x:Static res:Strings.LargerText}" />
+                            </StackPanel>
+                          </Border>
+                        </Canvas>
+                      </Panel>
                     </DataTemplate>
                   </ContentControl.ContentTemplate>
                 </ContentControl>
@@ -748,5 +794,7 @@
     </Border>
     </Panel>
     </DockPanel>
+    <!-- The page in the hand while it is dragged to another place, above everything. -->
+    <Canvas x:Name="PageGhostLayer" Grid.ColumnSpan="4" IsHitTestVisible="False" />
   </Grid>
 </UserControl>

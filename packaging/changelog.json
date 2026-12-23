@@ -6,63 +6,63 @@
       "version": "0.29.3",
       "date": "2026-12-23",
       "summary": {
-        "en": "Arrange pages as you would slides: drag them to another place, or copy and paste them, also between documents. Two SalPDF windows become one when you hold one over the tabs of the other, and vertical text stays vertical when you edit it.",
-        "id": "Atur halaman seperti slide: seret ke posisi lain, atau salin dan tempel, juga antar dokumen. Dua jendela SalPDF menjadi satu dengan menempelkan salah satunya ke area tab jendela lain, dan teks vertikal tetap vertikal setelah diedit."
+        "en": "Click in the text of a PDF and type, as in a word processor. Arrange pages as you would slides: drag them to another place and the others make room, or copy them and paste them where the red line is. Two SalPDF windows become one when you hold one over the tabs of the other, and vertical text stays vertical when you edit it.",
+        "id": "Klik teks di PDF lalu langsung ketik, seperti di pengolah kata. Atur halaman seperti slide: seret ke posisi lain dan halaman lain memberi ruang, atau salin lalu tempel di garis merah. Dua jendela SalPDF menjadi satu dengan menempelkan salah satunya ke area tab jendela lain, dan teks vertikal tetap vertikal setelah diedit."
       },
       "highlights": {
         "en": [
-          "Drag pages to another place, and copy and paste them",
+          "Click in the text of a page and type, without choosing a tool",
+          "Drag pages smoothly to another place; a red line shows where a paste goes",
           "Two windows become one: hold one over the other's tabs",
-          "Vertical text stays vertical when you edit it",
-          "Watermark: Once is now the first choice"
+          "Vertical text stays vertical when you edit it"
         ],
         "id": [
-          "Seret halaman ke posisi lain, serta salin dan tempel halaman",
+          "Klik teks di halaman dan langsung ketik, tanpa memilih alat",
+          "Seret halaman dengan mulus; garis merah menunjukkan tempat menempel",
           "Dua jendela menjadi satu: tempelkan ke area tab jendela lain",
-          "Teks vertikal tetap vertikal setelah diedit",
-          "Watermark: Sekali kini menjadi pilihan pertama"
+          "Teks vertikal tetap vertikal setelah diedit"
         ],
         "zh-Hans": [
-          "拖动页面到其他位置，并可复制和粘贴页面",
+          "点击页面中的文字即可直接输入，无需选择工具",
+          "流畅拖动页面到其他位置；红线标示粘贴的位置",
           "两个窗口合并为一个：将窗口拖到另一窗口的标签栏上",
-          "编辑竖排文字后仍保持竖排",
-          "水印：“仅一处”现为首选项"
+          "编辑竖排文字后仍保持竖排"
         ],
         "ja": [
-          "ページをドラッグして移動、コピーと貼り付けも可能に",
+          "ページの文字をクリックしてそのまま入力、ツールの選択は不要",
+          "ページを滑らかにドラッグして移動、赤い線が貼り付け位置を表示",
           "ウィンドウを別のウィンドウのタブに重ねて 1 つに結合",
-          "縦向きのテキストは編集後も縦向きのまま",
-          "透かし: 「1 か所のみ」が最初の選択肢に"
+          "縦向きのテキストは編集後も縦向きのまま"
         ],
         "es": [
-          "Arrastrar páginas a otro lugar, copiarlas y pegarlas",
+          "Haga clic en el texto de una página y escriba, sin elegir herramienta",
+          "Arrastre páginas con fluidez; una línea roja muestra dónde se pegan",
           "Dos ventanas se unen en una: lleve una sobre las pestañas de la otra",
-          "El texto vertical sigue vertical al editarlo",
-          "Marca de agua: «una vez» es ahora la primera opción"
+          "El texto vertical sigue vertical al editarlo"
         ],
         "ru": [
-          "Перетаскивание страниц на другое место, копирование и вставка",
+          "Щёлкните текст на странице и печатайте, не выбирая инструмент",
+          "Плавное перетаскивание страниц; красная линия показывает место вставки",
           "Два окна в одно: наведите окно на вкладки другого",
-          "Вертикальный текст остаётся вертикальным после правки",
-          "Водяной знак: «один раз» теперь первый вариант"
+          "Вертикальный текст остаётся вертикальным после правки"
         ],
         "ar": [
-          "سحب الصفحات إلى مكان آخر ونسخها ولصقها",
+          "انقر على النص في الصفحة واكتب مباشرة دون اختيار أداة",
+          "اسحب الصفحات بسلاسة؛ خط أحمر يبيّن مكان اللصق",
           "نافذتان تصبحان واحدة: ضع نافذة فوق علامات تبويب الأخرى",
-          "النص العمودي يبقى عموديًا بعد تحريره",
-          "العلامة المائية: «مرة واحدة» هي الخيار الأول الآن"
+          "النص العمودي يبقى عموديًا بعد تحريره"
         ],
         "hi": [
-          "पेजों को खींचकर दूसरी जगह रखें, कॉपी करें और चिपकाएँ",
+          "पेज के टेक्स्ट पर क्लिक करें और सीधे टाइप करें, कोई टूल चुने बिना",
+          "पेजों को आसानी से खींचें; लाल रेखा चिपकाने की जगह दिखाती है",
           "दो विंडो एक हो जाती हैं: एक को दूसरी के टैब पर ले जाएँ",
-          "खड़ा टेक्स्ट संपादन के बाद भी खड़ा रहता है",
-          "वॉटरमार्क: अब “एक बार” पहला विकल्प है"
+          "खड़ा टेक्स्ट संपादन के बाद भी खड़ा रहता है"
         ],
         "th": [
-          "ลากหน้าไปยังตำแหน่งอื่น รวมถึงคัดลอกและวางหน้า",
+          "คลิกข้อความในหน้าแล้วพิมพ์ได้ทันที โดยไม่ต้องเลือกเครื่องมือ",
+          "ลากหน้าได้อย่างลื่นไหล เส้นสีแดงแสดงตำแหน่งที่จะวาง",
           "รวมสองหน้าต่างเป็นหนึ่ง: ลากไปวางบนแท็บของอีกหน้าต่าง",
-          "ข้อความแนวตั้งยังคงเป็นแนวตั้งหลังแก้ไข",
-          "ลายน้ำ: “ครั้งเดียว” เป็นตัวเลือกแรกแล้ว"
+          "ข้อความแนวตั้งยังคงเป็นแนวตั้งหลังแก้ไข"
         ]
       },
       "changes": [
@@ -70,12 +70,16 @@
           "type": "added",
           "items": [
             {
-              "en": "Drag pages in the Pages panel to another place, one or several at a time (pick them with Ctrl or Shift). A red line shows where they go; hold Ctrl to drop copies, press Esc to give up.",
-              "id": "Seret halaman di panel Halaman ke posisi lain, satu atau beberapa sekaligus (pilih dengan Ctrl atau Shift). Garis merah menunjukkan tempatnya; tahan Ctrl untuk menaruh salinan, tekan Esc untuk batal."
+              "en": "Edit text right on the page: click in it with the hand or the select tool and type. The lines of the paragraph wrap again as you type, in the page's own font, and bold words stay bold. With text selected, a small bar offers bold, italic and size. Click elsewhere or press Esc when you are done. Words in pictures and scans still need Edit text.",
+              "id": "Edit teks langsung di halaman: klik teksnya dengan alat tangan atau alat pilih, lalu ketik. Baris paragraf tersusun ulang saat Anda mengetik, dengan font halaman itu sendiri, dan kata tebal tetap tebal. Saat teks dipilih, bilah kecil menyediakan tebal, miring, dan ukuran. Klik di tempat lain atau tekan Esc jika sudah selesai. Tulisan di gambar dan hasil scan tetap memakai Edit teks."
             },
             {
-              "en": "Copy, cut and paste pages with Ctrl+C, Ctrl+X and Ctrl+V in the Pages panel, or from the right-click menu, in the same document or into another one.",
-              "id": "Salin, potong, dan tempel halaman dengan Ctrl+C, Ctrl+X, dan Ctrl+V di panel Halaman, atau lewat menu klik kanan, di dokumen yang sama atau ke dokumen lain."
+              "en": "Drag pages in the Pages panel to another place, one or several at a time (pick them with Ctrl or Shift). The page follows the pointer and the others slide aside to make room; hold Ctrl to drop copies, press Esc to give up.",
+              "id": "Seret halaman di panel Halaman ke posisi lain, satu atau beberapa sekaligus (pilih dengan Ctrl atau Shift). Halaman mengikuti penunjuk dan halaman lain bergeser memberi ruang; tahan Ctrl untuk menaruh salinan, tekan Esc untuk batal."
+            },
+            {
+              "en": "Copy, cut and paste pages with Ctrl+C, Ctrl+X and Ctrl+V in the Pages panel, or from the right-click menu, in the same document or into another one. A red line shows where they go; click between two pages to choose another place.",
+              "id": "Salin, potong, dan tempel halaman dengan Ctrl+C, Ctrl+X, dan Ctrl+V di panel Halaman, atau lewat menu klik kanan, di dokumen yang sama atau ke dokumen lain. Garis merah menunjukkan tempatnya; klik di antara dua halaman untuk memilih tempat lain."
             },
             {
               "en": "Join two windows (Windows): drag one by its title bar onto the row of tabs of the other and let go. Its documents become tabs there, with their unsaved changes. On every system, File > Join all windows does it for all windows.",
@@ -102,6 +106,10 @@
             {
               "en": "Text that runs up or down the page, as in narrow table columns, stays that way when you edit it; before, it came out horizontal.",
               "id": "Teks yang ditulis ke atas atau ke bawah, seperti di kolom tabel yang sempit, tetap seperti itu setelah diedit; sebelumnya menjadi horizontal."
+            },
+            {
+              "en": "Saving right after a change no longer fails now and then because a page was still being drawn from the file.",
+              "id": "Menyimpan tepat setelah perubahan tidak lagi sesekali gagal karena halaman masih digambar dari file itu."
             }
           ]
         }

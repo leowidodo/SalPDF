@@ -272,6 +272,11 @@
   <data name="EditText" xml:space="preserve"><value>Editar texto</value></data>
   <data name="EditTextTip" xml:space="preserve"><value>Arrastre sobre el texto que desea cambiar o haga clic en una línea; las páginas escaneadas se leen con OCR</value></data>
   <data name="EditHint" xml:space="preserve"><value>Arrastre sobre el texto que desea cambiar o haga clic en una línea. Solo se edita ese texto.</value></data>
+  <data name="TypingHint" xml:space="preserve"><value>Escriba para cambiar el texto. Haga clic en otro lugar o pulse Esc al terminar.</value></data>
+  <data name="TypingNotHere" xml:space="preserve"><value>Este texto forma parte de una imagen o un escaneo. Elija «Editar texto» (Ctrl+E) para cambiarlo.</value></data>
+  <data name="TypingCut" xml:space="preserve"><value>Cortar</value></data>
+  <data name="TypingCopy" xml:space="preserve"><value>Copiar</value></data>
+  <data name="TypingPaste" xml:space="preserve"><value>Pegar</value></data>
   <data name="EditRotatedPage" xml:space="preserve"><value>Devuelva la página a su orientación original para editar su texto.</value></data>
   <data name="EditNoText" xml:space="preserve"><value>Aquí no hay texto que editar. Arrastre sobre un texto o haga clic en una línea.</value></data>
   <data name="EditReadingScan" xml:space="preserve"><value>Leyendo el escaneo con OCR…</value></data>

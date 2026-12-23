@@ -272,6 +272,11 @@
   <data name="EditText" xml:space="preserve"><value>Edit text</value></data>
   <data name="EditTextTip" xml:space="preserve"><value>Drag over text to mark what to change, or click a line; scanned pages are read with OCR</value></data>
   <data name="EditHint" xml:space="preserve"><value>Drag over the text you want to change, or click a line. Only that text is edited.</value></data>
+  <data name="TypingHint" xml:space="preserve"><value>Type to change the text. Click elsewhere or press Esc when you are done.</value></data>
+  <data name="TypingNotHere" xml:space="preserve"><value>This text is part of a picture or scan. Choose Edit text (Ctrl+E) to change it.</value></data>
+  <data name="TypingCut" xml:space="preserve"><value>Cut</value></data>
+  <data name="TypingCopy" xml:space="preserve"><value>Copy</value></data>
+  <data name="TypingPaste" xml:space="preserve"><value>Paste</value></data>
   <data name="EditRotatedPage" xml:space="preserve"><value>Turn the page back to its original orientation to edit its text.</value></data>
   <data name="EditNoText" xml:space="preserve"><value>There is no text to edit here. Drag over text, or click a line of text.</value></data>
   <data name="EditReadingScan" xml:space="preserve"><value>Reading the scan with OCR…</value></data>

@@ -18,6 +18,27 @@ public sealed partial class DocumentViewModel
     /// <summary>What Ctrl+V means outside the thumbnails: pages when they were copied after the last piece of a page.</summary>
     private static bool s_pagesCopiedLast;
 
+    /// <summary>Pages were copied and not pasted yet: the thumbnails show where they would go.</summary>
+    private static bool s_pasteAwaited;
+
+    /// <summary>The place between two pages chosen for pasting: the index of the page below it. Null when none was chosen.</summary>
+    public int? PastePosition { get; private set; }
+
+    /// <summary>Where the line for pasting is shown: the place chosen, or once pages were copied where they go otherwise.</summary>
+    public int? PasteLine => PastePosition ?? (s_pasteAwaited && PageClipboard.Count > 0 ? PlaceAfterPicked() : null);
+
+    internal void ChoosePastePosition(int? position) => PastePosition = position is { } at ? Math.Clamp(at, 0, Pages.Count) : null;
+
+    /// <summary>Esc: no line any more; what was copied can still be pasted.</summary>
+    internal void ForgetPasteLine()
+    {
+        PastePosition = null;
+        s_pasteAwaited = false;
+    }
+
+    /// <summary>After the last of the pages picked, or after the current page.</summary>
+    private int PlaceAfterPicked() => TargetIndices() is { Count: > 0 } targets ? targets[^1] + 1 : Pages.Count;
+
     /// <summary>Asks the view to pick these pages in the thumbnails (pasted or moved pages).</summary>
     public event EventHandler<IReadOnlyList<PageViewModel>>? PagesPicked;
 
@@ -27,7 +48,8 @@ public sealed partial class DocumentViewModel
         var targets = TargetIndices();
         if (targets.Count == 0 || !await PermittedAsync(PdfPermissions.Copy)) return false;
         PageClipboard.Copy(Session, targets);
-        s_pagesCopiedLast = true;
+        s_pagesCopiedLast = s_pasteAwaited = true;
+        PastePosition = null;
         Status = Counted(Strings.StatusPagesCopied, targets.Count);
         return true;
     }
@@ -47,7 +69,7 @@ public sealed partial class DocumentViewModel
         Status = Counted(Strings.StatusPagesCut, targets.Count);
     }
 
-    /// <summary>The copied pages go in after the current page, or after the last of the pages picked.</summary>
+    /// <summary>The copied pages go in at the place chosen between two pages, or else after the last of the pages picked.</summary>
     [RelayCommand(CanExecute = nameof(CanEdit))]
     internal async Task PastePagesAsync()
     {
@@ -64,8 +86,8 @@ public sealed partial class DocumentViewModel
                 Status = Strings.NoPagesToPaste;
                 return;
             }
-            var targets = TargetIndices();
-            var position = targets.Count == 0 ? Pages.Count : targets[^1] + 1;
+            var position = PastePosition ?? PlaceAfterPicked();
+            s_pasteAwaited = false;
             Session.InsertPages(position, pages);
             Pick(pages, 0);
             Status = Counted(Strings.StatusPagesPasted, pages.Count);

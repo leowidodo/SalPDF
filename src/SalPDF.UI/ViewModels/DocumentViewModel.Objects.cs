@@ -83,24 +83,25 @@ public sealed partial class DocumentViewModel
             Status = Strings.ObjectsHint;
             return;
         }
-        _returnToEditText = false;
+        _returnTo = null;
         FinishObjectText();
         ObjectSelection = null;
         SetPending(null);
     }
 
-    /// <summary>A text was opened with the edit tool: that tool is back when typing ends.</summary>
-    private bool _returnToEditText;
+    /// <summary>A text was opened with another tool: that tool is back when typing ends.</summary>
+    private ViewerTool? _returnTo;
 
-    /// <summary>The edit tool on an inserted text: types in it, like on any other text. False when there is none at
+    /// <summary>A click on an inserted text with another tool: types in it, like on any other text. False when there is none at
     /// <paramref name="point"/> (points).</summary>
     private async Task<bool> EditInsertedTextAsync(PageViewModel page, Point point)
     {
-        if (page.Page.Rotation != 0 || await ObjectsOfAsync(page) is not { } objects || Tool != ViewerTool.EditText || !Pages.Contains(page)) return false;
+        var tool = Tool;
+        if (page.Page.Rotation != 0 || await ObjectsOfAsync(page) is not { } objects || Tool != tool || !Pages.Contains(page)) return false;
         if (HitObject(objects, point, page.PointsToDip) is not { Kind: PageObjectKind.Text } hit) return false;
         Tool = ViewerTool.Objects;
         ObjectSelection = new ObjectSelectionViewModel(this, page, hit, editing: true);
-        _returnToEditText = true;
+        _returnTo = tool;
         Status = Strings.ObjectTypeHint;
         return true;
     }
@@ -567,9 +568,9 @@ public sealed partial class DocumentViewModel
             o = FitText(o, keepHeight: false);
             CommitObjects(s.Page, list => Replace(list, o), o.Id, Strings.StatusObjectChanged);
         }
-        if (!_returnToEditText) return;
-        _returnToEditText = false;
-        Tool = ViewerTool.EditText;
+        if (_returnTo is not { } tool) return;
+        _returnTo = null;
+        Tool = tool;
     }
 
     /// <summary>Esc: stops typing (the text stays), or drops the selection, or the object waiting to be drawn.</summary>
@@ -606,11 +607,11 @@ public sealed partial class DocumentViewModel
     private void DeleteObject()
     {
         if (ObjectSelection is not { IsNew: false } s) return;
-        var again = _returnToEditText;
-        _returnToEditText = false;
+        var again = _returnTo;
+        _returnTo = null;
         if (s.OnPage is null) ObjectSelection = null; // a new text, not on the page yet
         else CommitObjects(s.Page, list => [.. list.Where(o => o.Id != s.Item.Id)], null, Strings.StatusObjectDeleted);
-        if (again) Tool = ViewerTool.EditText;
+        if (again is { } tool) Tool = tool;
     }
 
     /// <summary>Ctrl+D with an object selected: a copy a little down and to the right, selected.</summary>

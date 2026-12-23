@@ -276,7 +276,7 @@ public static class TextRuns
     }
 
     /// <summary>A small box around the pen position of a character, too small to hold that of a neighbour.</summary>
-    private static PdfRect OriginBox(TextChar c)
+    internal static PdfRect OriginBox(TextChar c)
     {
         var reach = Math.Max(c.FontSize, 1) * 0.06;
         return new PdfRect(c.OriginX - reach, c.Baseline - reach, 2 * reach, 2 * reach);

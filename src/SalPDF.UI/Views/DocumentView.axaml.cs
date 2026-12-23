@@ -22,6 +22,10 @@ public sealed partial class DocumentView : UserControl
     private DocumentViewModel? _document;
     private bool _syncingThumbnails;
     private (Point Start, Vector Offset)? _pan;
+
+    /// <summary>How far the pointer may move and still be a click, in DIPs.</summary>
+    private const double ClickReach = 4;
+
     private PageViewModel? _selectingPage;
     private PageViewModel? _areaPage;
     private PageViewModel? _objectPage;
@@ -33,12 +37,13 @@ public sealed partial class DocumentView : UserControl
     {
         InitializeComponent();
         InitializeAssistant();
+        InitializePageMotion();
         InitializePageDrag();
         // A recycled container may already show another page, and ContainerClearing does not always see the page it
         // showed: remember which page each container holds, so a page that left the screen always frees its bitmap
         // (otherwise every page visited keeps one, and a zoom re-renders all of them).
         Track(PageList, p => p.Realize(), p => p.Unrealize());
-        Track(Thumbnails, p => p.RealizeThumbnail(), p => p.UnrealizeThumbnail());
+        Track(Thumbnails, p => p.RealizeThumbnail(), p => p.UnrealizeThumbnail(), lingers: true);
         Thumbnails.SelectionChanged += OnThumbnailSelectionChanged;
         // A click on the thumbnail that is picked already goes back to its page.
         Thumbnails.Tapped += (_, e) =>
@@ -53,6 +58,7 @@ public sealed partial class DocumentView : UserControl
         PageList.AddHandler(PointerMovedEvent, OnPointerMoved, RoutingStrategies.Tunnel);
         PageList.AddHandler(PointerReleasedEvent, OnPointerReleased, RoutingStrategies.Tunnel);
         PageList.AddHandler(KeyDownEvent, OnEditorKeyDown, RoutingStrategies.Tunnel);
+        PageList.AddHandler(KeyDownEvent, OnTypingKeyDown, RoutingStrategies.Tunnel);
         Scroller.AddHandler(KeyDownEvent, OnAreaKeyDown, RoutingStrategies.Tunnel);
         Scroller.AddHandler(KeyDownEvent, OnObjectKeyDown, RoutingStrategies.Tunnel);
         // Dragging the panel's edge sizes the thumbnails (rendered again once, when the drag ends).
@@ -78,9 +84,18 @@ public sealed partial class DocumentView : UserControl
         DataContextChanged += (_, _) => Attach(DataContext as DocumentViewModel);
     }
 
-    private static void Track(ItemsControl list, Action<PageViewModel> realize, Action<PageViewModel> unrealize)
+    /// <param name="list">The list.</param>
+    /// <param name="realize">A page came on screen.</param>
+    /// <param name="unrealize">It left the screen.</param>
+    /// <param name="lingers">A page moved in the list leaves its container and gets another one at once: it keeps its picture.</param>
+    private static void Track(ItemsControl list, Action<PageViewModel> realize, Action<PageViewModel> unrealize, bool lingers = false)
     {
         var shown = new Dictionary<Control, PageViewModel>();
+        if (lingers)
+        {
+            var gone = unrealize;
+            unrealize = page => Dispatcher.UIThread.Post(() => { if (!shown.ContainsValue(page)) gone(page); }, DispatcherPriority.Loaded);
+        }
         list.ContainerPrepared += (_, e) =>
         {
             var page = (list.ItemFromContainer(e.Container) ?? e.Container.DataContext) as PageViewModel;
@@ -105,6 +120,7 @@ public sealed partial class DocumentView : UserControl
             _document.PagesPicked -= OnPagesPicked;
             _document.PropertyChanged -= OnDocumentPropertyChanged;
         }
+        WatchPages(_document, document);
         _document = document;
         AttachAssistant(document);
         if (document is null) return;
@@ -362,8 +378,42 @@ public sealed partial class DocumentView : UserControl
     /// <summary>Whether an event comes from a list opened from a format bar, not from the pages themselves.</summary>
     private bool InPopup(object? source) => source is Visual v && !ReferenceEquals(v, Scroller) && !Scroller.IsVisualAncestorOf(v);
 
+    /// <summary>The caret stands in the text of a page (see <see cref="ParagraphEditor"/>).</summary>
+    private void OnParagraphEditorLoaded(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not ParagraphEditor { Typing: { IsFinished: false } typing } editor) return;
+        editor.Ended += (_, _) => { if (!typing.IsFinished) typing.Finish(); };
+        editor.Left += async (_, step) => { if (_document is { } d) await d.TypeBesideAsync(typing, step); };
+        var menu = new ContextMenu();
+        foreach (var (header, key, action) in ((string, Key, Func<Task>)[])[(Strings.TypingCut, Key.X, () => editor.CopyAsync(cut: true)),
+            (Strings.TypingCopy, Key.C, () => editor.CopyAsync(cut: false)), (Strings.TypingPaste, Key.V, editor.PasteAsync)])
+        {
+            var item = new MenuItem { Header = header, InputGesture = new KeyGesture(key, KeyModifiers.Control) };
+            item.Click += async (_, _) => { await action(); editor.Focus(); };
+            menu.Items.Add(item);
+        }
+        menu.Closed += (_, _) => Dispatcher.UIThread.Post(() => { if (!typing.IsFinished) editor.Focus(); });
+        editor.ContextMenu = menu;
+        editor.Focus();
+    }
+
+    /// <summary>
+    /// Keys while typing: Esc ends it, and a shortcut of the window (save, print, a page command) is about the document with what
+    /// was typed in it, so that is taken over first.
+    /// </summary>
+    private void OnTypingKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Source is not ParagraphEditor || _document is not { Typing: not null } d) return;
+        if (e.Key == Key.Escape)
+        {
+            d.FinishTyping();
+            Scroller.Focus();
+            e.Handled = true;
+        }
+    }
+
     private static bool InEditor(PointerEventArgs e) =>
-        (e.Source as Visual)?.GetSelfAndVisualAncestors().Any(v => v is Canvas { Name: "EditorLayer" }) == true;
+        (e.Source as Visual)?.GetSelfAndVisualAncestors().Any(v => v is Canvas { Name: "EditorLayer" } or ParagraphEditor or Border { Name: "TypingBar" }) == true;
 
     private static bool On(PointerEventArgs e, string name) =>
         (e.Source as Visual)?.GetSelfAndVisualAncestors().Any(v => v is Control c && c.Name == name) == true;
@@ -439,7 +489,12 @@ public sealed partial class DocumentView : UserControl
         {
             foreach (var removed in e.RemovedItems.OfType<PageViewModel>()) d.SelectedThumbnails.Remove(removed);
             foreach (var added in e.AddedItems.OfType<PageViewModel>()) if (!d.SelectedThumbnails.Contains(added)) d.SelectedThumbnails.Add(added);
-            if (e.AddedItems.Count == 1 && e.AddedItems[0] is PageViewModel page) d.GoToPage(page.Index);
+            if (e.AddedItems.Count > 0) d.ChoosePastePosition(null);
+            if (e.AddedItems.Count == 1 && e.AddedItems[0] is PageViewModel page)
+            {
+                SlidePagesIn(d.CurrentIndex, page.Index);
+                d.GoToPage(page.Index);
+            }
             // The page being read was taken out of the pages picked: go to one that still is.
             else if (e.AddedItems.Count == 0 && d.SelectedThumbnails.Count > 1 && d.CurrentPage is { } current && e.RemovedItems.Contains(current)
                      && d.Pages.Contains(current))
@@ -471,13 +526,17 @@ public sealed partial class DocumentView : UserControl
         if (!InPopup(e.Source) && PageAt(e) is { } clicked) d.ChoosePage(clicked.Page);
         // A list opened from a format bar (font, colour) shows over the page in a popup. Its clicks come by here too, and
         // are not clicks on the page: taken as such they ended the edit or the selection before the choice was made.
-        if (!point.Properties.IsLeftButtonPressed || InEditor(e) || InPopup(e.Source)) return;
+        if (InEditor(e) || InPopup(e.Source)) return;
+        // A click elsewhere ends typing and keeps what was typed; the page may be a new one then.
+        d.FinishTyping();
+        if (!point.Properties.IsLeftButtonPressed) return;
         // The objects tool's format bar and the text box being typed in take their own clicks.
         if (d.Tool == ViewerTool.Objects && (On(e, "ObjectToolbar") || On(e, "ObjectEditorBox"))) return;
         Scroller.Focus();
         if (d.Tool == ViewerTool.Hand)
         {
             _pan = (e.GetPosition(Scroller), Scroller.Offset);
+            PressForTyping(d, e);
             e.Pointer.Capture(PageList);
             e.Handled = true;
             return;
@@ -528,21 +587,41 @@ public sealed partial class DocumentView : UserControl
             }
             return;
         }
+        PressForTyping(d, e);
         if (PageAt(e) is not { } hit)
         {
             d.ClearSelection();
             return;
         }
-        _selectingPage = hit.Page;
+        var selecting = d.Pages.Contains(hit.Page) ? hit.Page : d.Pages.ElementAtOrDefault(hit.Page.Index);
+        if (selecting is null) return;
+        _selectingPage = selecting;
         e.Pointer.Capture(PageList);
-        await d.BeginSelectionAsync(hit.Page, e.GetPosition(hit.Surface));
+        await d.BeginSelectionAsync(selecting, e.GetPosition(hit.Surface));
+    }
+
+    /// <summary>A press on a page with the hand or the select tool: when it stays a click, it is one into the text.</summary>
+    private (int Page, Point OnPage, Point At)? _typingPress;
+
+    private void PressForTyping(DocumentViewModel d, PointerPressedEventArgs e) =>
+        _typingPress = d.TypesOnClick && e.KeyModifiers == KeyModifiers.None && e.ClickCount == 1 && PageAt(e) is { } spot
+            ? (spot.Page.Index, e.GetPosition(spot.Surface), e.GetPosition(Scroller)) : null;
+
+    /// <summary>With the hand tool the pointer turns into a text cursor over text.</summary>
+    private void UpdateTypingCursor(DocumentViewModel d, PointerEventArgs e)
+    {
+        if (d.Tool == ViewerTool.Hand && !InEditor(e) && !InPopup(e.Source))
+            SetCursor(PageAt(e) is { } over && d.IsOverText(over.Page, e.GetPosition(over.Surface)) ? StandardCursorType.Ibeam : StandardCursorType.Hand);
     }
 
     private void OnPointerMoved(object? sender, PointerEventArgs e)
     {
         if (_document is not { } d) return;
+        if (_typingPress is { } press && e.GetPosition(Scroller) - press.At is var moved && Math.Max(Math.Abs(moved.X), Math.Abs(moved.Y)) >= ClickReach) _typingPress = null;
         if (_pan is { } pan)
         {
+            if (_typingPress is not null) return; // still a click
+            SetCursor(StandardCursorType.Hand);
             var delta = e.GetPosition(Scroller) - pan.Start;
             Scroller.Offset = new Vector(Math.Max(0, pan.Offset.X - delta.X), Math.Max(0, pan.Offset.Y - delta.Y));
             return;
@@ -567,7 +646,11 @@ public sealed partial class DocumentView : UserControl
             UpdateObjectCursor(e);
             return;
         }
-        if (_selectingPage is not { } page) return;
+        if (_selectingPage is not { } page)
+        {
+            UpdateTypingCursor(d, e);
+            return;
+        }
         var surface = PageList.GetVisualDescendants().OfType<Border>().FirstOrDefault(b => b.Name == "PageSurface" && b.DataContext == page);
         if (surface is not null) d.ExtendSelection(page, e.GetPosition(surface));
     }
@@ -596,6 +679,12 @@ public sealed partial class DocumentView : UserControl
             _document?.ObjectReleased();
         }
         if (ReferenceEquals(e.Pointer.Captured, PageList)) e.Pointer.Capture(null);
+        if (_typingPress is { } press && _document is { } typed)
+        {
+            _typingPress = null;
+            if (typed.Pages.ElementAtOrDefault(press.Page) is { } target) await typed.BeginTypingAsync(target, press.OnPage);
+            return;
+        }
         if (_editPage is null) return;
         _editPage = null;
         if (_document is { } d) await d.TextEditReleasedAsync();

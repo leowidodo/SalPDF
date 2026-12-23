@@ -72,6 +72,27 @@ public sealed class PageRenderServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task AFileThatIsHeld_StaysClosed_AndWhatIsAskedOfItWaits()
+    {
+        var engine = new FakeFileEngine();
+        var path = FakeFileEngine.Write(Path.Combine(_dir, "a.pdf"), "A");
+        var page = new PageReference(new PdfSource(path), 0);
+        await using var service = new PageRenderService(engine);
+        await service.RenderAsync(page, 7.2, Token);
+
+        Task<PdfBitmap> drawn;
+        using (await service.HoldAsync(path))
+        {
+            drawn = service.RenderAsync(page, 7.2, Token);
+            await Task.Delay(50, Token);
+            Assert.Equal(0, engine.OpenDocuments);
+            Assert.False(drawn.IsCompleted);
+        }
+        await drawn;
+        Assert.Equal(1, engine.OpenDocuments);
+    }
+
+    [Fact]
     public async Task RetainClosesSourcesNoPageUses()
     {
         var engine = new FakeFileEngine();

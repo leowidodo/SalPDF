@@ -73,9 +73,14 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
         // While a text box has the keyboard, the window's shortcuts for keys a text box uses itself (Delete, Home,
         // Ctrl+A, Ctrl+Z, ...) are set aside: the window's key bindings come before the text box, so Ctrl+A selected the
         // page's text and Delete erased instead of editing what is typed.
-        AddHandler(GotFocusEvent, (_, e) => SetTextKeysAside(e.Source is TextBox), RoutingStrategies.Bubble);
+        AddHandler(GotFocusEvent, (_, e) => SetTextKeysAside(e.Source is TextBox or ParagraphEditor), RoutingStrategies.Bubble);
         AddHandler(LostFocusEvent, (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(
-            () => SetTextKeysAside(FocusManager?.GetFocusedElement() is TextBox)), RoutingStrategies.Bubble);
+            () => SetTextKeysAside(FocusManager?.GetFocusedElement() is TextBox or ParagraphEditor)), RoutingStrategies.Bubble);
+        // Any other shortcut (save, print, a page command) is about the document with what is being typed in it.
+        AddHandler(KeyDownEvent, (_, e) =>
+        {
+            if (e.Source is ParagraphEditor && KeyBindings.Any(b => b.Gesture?.Matches(e) == true)) _viewModel.SelectedDocument?.FinishTyping();
+        }, RoutingStrategies.Tunnel);
         PageBox.KeyDown += OnPageBoxKeyDown;
         PageBox.LostFocus += (_, _) => _observed?.GoToPageNumber(PageBox.Text?.Split('/')[0].Trim() ?? "");
         RecentList.DoubleTapped += async (_, _) =>
@@ -290,6 +295,7 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
         ArgumentNullException.ThrowIfNull(e);
         base.OnClosing(e);
         if (_closeConfirmed || _replaced) return;
+        foreach (var document in _viewModel.Documents) document.FinishTyping();
         if (_viewModel.Documents.Any(d => d.Session.IsModified))
         {
             e.Cancel = true;

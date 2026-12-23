@@ -272,6 +272,11 @@
   <data name="EditText" xml:space="preserve"><value>Изменить текст</value></data>
   <data name="EditTextTip" xml:space="preserve"><value>Выделите мышью текст, который нужно изменить, или щёлкните строку; отсканированные страницы читаются с помощью OCR</value></data>
   <data name="EditHint" xml:space="preserve"><value>Выделите мышью текст, который хотите изменить, или щёлкните строку. Изменится только этот текст.</value></data>
+  <data name="TypingHint" xml:space="preserve"><value>Печатайте, чтобы изменить текст. Закончив, щёлкните в другом месте или нажмите Esc.</value></data>
+  <data name="TypingNotHere" xml:space="preserve"><value>Этот текст — часть изображения или скана. Чтобы изменить его, выберите «Изменить текст» (Ctrl+E).</value></data>
+  <data name="TypingCut" xml:space="preserve"><value>Вырезать</value></data>
+  <data name="TypingCopy" xml:space="preserve"><value>Копировать</value></data>
+  <data name="TypingPaste" xml:space="preserve"><value>Вставить</value></data>
   <data name="EditRotatedPage" xml:space="preserve"><value>Верните странице исходную ориентацию, чтобы изменить её текст.</value></data>
   <data name="EditNoText" xml:space="preserve"><value>Здесь нет текста для изменения. Выделите текст мышью или щёлкните строку.</value></data>
   <data name="EditReadingScan" xml:space="preserve"><value>Чтение скана с помощью OCR…</value></data>
