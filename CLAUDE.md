@@ -224,3 +224,7 @@ dotnet run --project tests/SalPDF.Benchmark -c Release -- word-review --input te
   oleh arah teks, `/Rotate` diubah hanya selama edit diterapkan); gabung dua jendela (`MainWindow.Join`, `IWindowDrags`: hanya Windows yang memberi tahu jendela
   digeser, OS lain lewat File → Gabungkan semua jendela); seret urutan halaman (`DocumentView.PageDrag`) dan salin/potong/tempel halaman (`PageClipboard`:
   panggil `BeforeOverwriteAsync` sebelum menimpa file sumber).
+- **Microsoft Store** di branch `feat/msix-store`: paket MSIX (`packaging/msix.sh`, manifest & logo di `packaging/msix`) dari hasil `packaging/publish.sh` yang juga dipakai `pack.sh`.
+  Versi Store = angka pertama + 1 (`0.29.3` → `1.29.3.0`). Salinan dari Store (`StorePackage`): tanpa Velopack/registrasi sendiri/menu cek versi (`AppServices.UpdatesFromStore`), data di
+  `LocalState`/`TempState` paket. CI memasang dan menghapusnya sungguhan (`packaging/test-msix.ps1`). Identitas dari variabel repo `MSIX_*`; langkah pemilik, teks listing, dan
+  hal terbuka (AGPL vs syarat lisensi Store) di `docs/MICROSOFT-STORE.md`; kebijakan privasi `docs/PRIVACY.md`.
