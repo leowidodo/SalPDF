@@ -2,7 +2,7 @@
 # Copyright (C) 2026 SalSoftware
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# Publishes SalPDF.Desktop self-contained for one RID and packs it with Velopack (vpk, pinned in dotnet-tools.json):
+# Publishes SalPDF.Desktop self-contained for one RID (packaging/publish.sh) and packs it with Velopack (vpk, pinned in dotnet-tools.json):
 #   Windows: SalPDF-<rid>-<version>-Setup.exe (+ portable zip)   Linux: .AppImage   macOS: .pkg + portable zip, plus a .dmg
 # Windows also gets SalPDF-<rid>-<version>-Installer.exe: the setup wizard (src/SalPDF.Setup) with that Setup.exe inside. It removes
 # 0.28 and older copies, lets the user pick the folder and offers to make SalPDF the default PDF app.
@@ -18,7 +18,6 @@ set -euo pipefail
 RID="${1:?rid}"; VERSION="${2:?version}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
-NATIVE="native/build/$RID"
 PUBLISH="artifacts/publish/$RID"
 OUT="artifacts/releases/$RID"
 PACK_ID="SalPDF"
@@ -26,24 +25,13 @@ PACK_ID="SalPDF"
 BUNDLE_ID="io.github.leowidodo.salpdf"
 
 case "$RID" in
-  win-*)   EXE="SalPDF.exe"; NATIVE_LIB="salpdf_mupdf.dll" ;;
-  linux-*) EXE="SalPDF";     NATIVE_LIB="libsalpdf_mupdf.so" ;;
-  osx-*)   EXE="SalPDF";     NATIVE_LIB="libsalpdf_mupdf.dylib" ;;
+  win-*)   EXE="SalPDF.exe" ;;
+  linux-*) EXE="SalPDF" ;;
+  osx-*)   EXE="SalPDF" ;;
   *) echo "unsupported rid $RID" >&2; exit 2 ;;
 esac
-[ -f "$NATIVE/$NATIVE_LIB" ] || { echo "missing $NATIVE/$NATIVE_LIB - build the native engine first" >&2; exit 1; }
-
-rm -rf "$PUBLISH" "$OUT"
-# ReadyToRun: the app code is compiled ahead of time, so the window (and a double-clicked PDF) opens much sooner.
-# Only for what starting needs, and trimmed: see src/SalPDF.Desktop/SalPDF.Desktop.csproj.
-dotnet publish src/SalPDF.Desktop -c Release -r "$RID" --self-contained true \
-  -p:Version="$VERSION" -p:SalPdfMuPdfDir="$ROOT/$NATIVE" -p:PublishReadyToRun=true -o "$PUBLISH"
-for f in "$EXE" "$NATIVE_LIB" LICENSE.txt THIRD-PARTY-NOTICES.md; do
-  [ -f "$PUBLISH/$f" ] || { echo "publish output lacks $f" >&2; exit 1; }
-done
-cp "$NATIVE/BUILDINFO.txt" "$PUBLISH/salpdf_mupdf.BUILDINFO.txt"
-# OCR language files (verified SHA-256), next to the executable as SalPDF.Desktop expects (tessdata/).
-bash packaging/fetch-tessdata.sh "$PUBLISH/tessdata"
+rm -rf "$OUT"
+bash packaging/publish.sh "$RID" "$VERSION"
 
 args=(pack --packId "$PACK_ID" --packVersion "$VERSION" --packDir "$PUBLISH" --mainExe "$EXE"
       --packTitle "SalPDF" --packAuthors "SalSoftware" --runtime "$RID" --channel "$RID" --outputDir "$OUT")
