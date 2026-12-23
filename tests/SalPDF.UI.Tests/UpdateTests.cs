@@ -181,6 +181,20 @@ public sealed class UpdateTests
         await viewModel.DisposeAsync();
     }
 
+    /// <summary>The Microsoft Store updates its copy: nothing in SalPDF looks for new versions.</summary>
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task HelpMenu_LooksForNewVersions_UnlessTheStoreDoes(bool fromStore)
+    {
+        var (window, viewModel) = Show(() => new FakeEngine(1), new FakeInteractions(), configure: s => s with { UpdatesFromStore = fromStore });
+        window.FindControl<MenuItem>("HelpMenuItem")!.Open();
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(!fromStore, window.FindControl<MenuItem>("CheckForUpdatesItem")!.IsVisible);
+        Assert.Equal(!fromStore, window.FindControl<MenuItem>("UpdateAtStartItem")!.IsVisible);
+        await viewModel.DisposeAsync();
+    }
+
     [AvaloniaFact]
     public void UpdateMessage_NamesNoNumber_WhenBothReadTheSame()
     {

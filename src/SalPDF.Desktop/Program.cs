@@ -38,10 +38,19 @@ internal static class Program
     public static void Main(string[] args)
     {
         App.LaunchTimestamp = System.Diagnostics.Stopwatch.GetTimestamp(); // the log says how long the window took to show
-        // Must run first: handles install/update/uninstall hooks and exits early when Velopack invokes the app.
-        var velopack = VelopackApp.Build();
-        if (OperatingSystem.IsWindows()) AddWindowsHooks(velopack);
-        velopack.Run();
+        // The copy from the Microsoft Store: the Store installs and updates it, and it has its own folders.
+        var storeFolder = OperatingSystem.IsWindows() ? StorePackage.DataFolder() : null;
+        if (OperatingSystem.IsWindows() && storeFolder is not null)
+        {
+            StorePackage.UseTemporaryFolder(storeFolder);
+        }
+        else
+        {
+            // Must run first: handles install/update/uninstall hooks and exits early when Velopack invokes the app.
+            var velopack = VelopackApp.Build();
+            if (OperatingSystem.IsWindows()) AddWindowsHooks(velopack);
+            velopack.Run();
+        }
         // "SalPDF register": the setup wizard makes sure the installed SalPDF can be found (Open with, search);
         // "SalPDF register --all-users" (as administrator) registers an installation for all users.
         if (OperatingSystem.IsWindows() && args is [WindowsRegistration.CommandName] or [WindowsRegistration.CommandName, WindowsRegistration.AllUsersOption])
@@ -68,14 +77,17 @@ internal static class Program
         if (instance is null) return; // handed to the running SalPDF
 
         Func<IPdfEngine> createEngine = () => new MuPdfEngine();
-        var dataDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.Create), "SalPDF");
+        var dataDirectory = OperatingSystem.IsWindows() && storeFolder is not null
+            ? StorePackage.Settings(storeFolder)
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.Create), "SalPDF");
         App.Services = new AppServices(
             CreateEngine: createEngine,
-            Updates: new VelopackUpdateService(RepositoryUrl),
+            Updates: storeFolder is null ? new VelopackUpdateService(RepositoryUrl) : new NoUpdateService(),
             StartupFiles: files,
             SourceCodeUrl: RepositoryUrl)
         {
             DataDirectory = dataDirectory,
+            UpdatesFromStore = storeFolder is not null,
             // The AI API key: DPAPI, Keychain or the Secret Service; memory only without one.
             Secrets = SecretStores.Create(dataDirectory),
             LegacySettingsFile = OperatingSystem.IsWindows()
