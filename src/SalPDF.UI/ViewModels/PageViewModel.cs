@@ -156,6 +156,36 @@ public sealed partial class PageViewModel : ObservableObject, IDisposable
     /// <summary>Scales the selection and search rectangles after a zoom change.</summary>
     internal void RefreshOverlays() => _owner.RefreshOverlays(this);
 
+    // Which list shows the page, and which its thumbnail. A document moved to another window is shown there before the list
+    // of the window it left lets go of it: that one must not take the pictures away from the new one.
+    private object? _shownBy, _thumbnailShownBy;
+
+    internal void ShowIn(object list)
+    {
+        _shownBy = list;
+        Realize();
+    }
+
+    internal void LeaveFrom(object list)
+    {
+        if (!ReferenceEquals(_shownBy, list)) return;
+        _shownBy = null;
+        Unrealize();
+    }
+
+    internal void ShowThumbnailIn(object list)
+    {
+        _thumbnailShownBy = list;
+        RealizeThumbnail();
+    }
+
+    internal void LeaveThumbnailFrom(object list)
+    {
+        if (!ReferenceEquals(_thumbnailShownBy, list)) return;
+        _thumbnailShownBy = null;
+        UnrealizeThumbnail();
+    }
+
     /// <summary>The page came on screen: render it at the current zoom (cancelled if it scrolls away first).</summary>
     public void Realize()
     {

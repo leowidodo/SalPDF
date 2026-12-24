@@ -42,8 +42,8 @@ public sealed partial class DocumentView : UserControl
         // A recycled container may already show another page, and ContainerClearing does not always see the page it
         // showed: remember which page each container holds, so a page that left the screen always frees its bitmap
         // (otherwise every page visited keeps one, and a zoom re-renders all of them).
-        Track(PageList, p => p.Realize(), p => p.Unrealize());
-        Track(Thumbnails, p => p.RealizeThumbnail(), p => p.UnrealizeThumbnail(), lingers: true);
+        Track(PageList, p => p.ShowIn(PageList), p => p.LeaveFrom(PageList));
+        Track(Thumbnails, p => p.ShowThumbnailIn(Thumbnails), p => p.LeaveThumbnailFrom(Thumbnails), lingers: true);
         Thumbnails.SelectionChanged += OnThumbnailSelectionChanged;
         // A click on the thumbnail that is picked already goes back to its page.
         Thumbnails.Tapped += (_, e) =>

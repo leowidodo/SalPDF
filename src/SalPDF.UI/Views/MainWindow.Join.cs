@@ -89,7 +89,7 @@ public sealed partial class MainWindow
     /// The same open documents go on as tabs of <paramref name="target"/>: unsaved changes, undo, page and zoom come
     /// along and nothing is asked. This window, empty then, closes.
     /// </summary>
-    private void JoinInto(MainWindow target)
+    internal void JoinInto(MainWindow target)
     {
         var (documents, selected) = _viewModel.HandOver();
         Close();

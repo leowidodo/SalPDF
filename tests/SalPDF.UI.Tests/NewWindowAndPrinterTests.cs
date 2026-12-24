@@ -87,6 +87,52 @@ public sealed class NewWindowAndPrinterTests
         Dispatcher.UIThread.RunJobs();
     }
 
+    /// <summary>The panel of the window left lets go of the thumbnails only after the new window shows them.</summary>
+    [AvaloniaFact]
+    public async Task TheThumbnails_ComeAlongToAnotherWindow_AndBack()
+    {
+        using var temp = new TempFolder();
+        var (window, viewModel, documents) = await OpenAsync(temp, 2);
+        var moved = documents[1];
+        viewModel.SelectedDocument = moved;
+        await WaitUntilAsync(() => moved.Pages[0].Thumbnail is not null && moved.Pages[1].Thumbnail is not null, "the thumbnails");
+
+        viewModel.MoveToNewWindowCommand.Execute(moved);
+        var next = Assert.IsType<MainWindow>(moved.Owner.Interactions);
+        Assert.NotSame(window, next);
+        await ShowsThumbnailsAsync(next, moved);
+        await ShowsThumbnailsAsync(window, documents[0]);
+        Capture(next, "new-window-thumbnails");
+
+        next.JoinInto(window);
+        Assert.Same(viewModel, moved.Owner);
+        await ShowsThumbnailsAsync(window, moved);
+        Capture(window, "joined-window-thumbnails");
+
+        // And the other tab, there and back.
+        viewModel.SelectedDocument = documents[0];
+        await ShowsThumbnailsAsync(window, documents[0]);
+        viewModel.SelectedDocument = moved;
+        await ShowsThumbnailsAsync(window, moved);
+        window.Close();
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    private static async Task ShowsThumbnailsAsync(Window window, DocumentViewModel document)
+    {
+        // Long enough for whatever the other panel still does.
+        for (var i = 0; i < 10; i++)
+        {
+            Dispatcher.UIThread.RunJobs();
+            await Task.Delay(20, TestContext.Current.CancellationToken);
+        }
+        var list = window.GetVisualDescendants().OfType<ListBox>().First(l => l.Name == "Thumbnails" && l.IsEffectivelyVisible);
+        var pages = list.GetRealizedContainers().Select(c => c.DataContext).OfType<PageViewModel>().ToList();
+        Assert.NotEmpty(pages);
+        Assert.All(pages, p => Assert.Contains(p, document.Pages));
+        await WaitUntilAsync(() => pages.All(p => p.Thumbnail is not null), $"the thumbnails of {document.Header}", 3000);
+    }
+
     [AvaloniaFact]
     public async Task SwitchingTabs_ComesBackToThePageThatWasShown()
     {
