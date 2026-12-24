@@ -2,7 +2,7 @@
 
 Tanggal: 2026-12-03 · Status: **Revisi 3: semua keputusan §13 disetujui (2026-12-03). Fase 1 (Fondasi + SPIKE-001) berjalan**
 Project lama (READ-ONLY): `D:\Project\Codex\PDFSoftware` · Project baru: `D:\Project\ClaudeCode\SalPDF`
-Hak cipta: © 2026 Leo R Widodo · Lisensi: AGPL-3.0
+Hak cipta: © 2026 SalSoftware (sebelumnya ditulis Leo R Widodo) · Lisensi: AGPL-3.0
 
 > Dokumen ini hanya berisi analisis dan rencana. Belum ada kode aplikasi yang ditulis.
 > Keputusan dan rekomendasi ada di [§13](#13-keputusan-dan-rekomendasi). Kriteria uji coba engine ada di
@@ -620,7 +620,7 @@ yang tidak membawa native. Karena itu spike praktis dimulai dari **binding C# re
 
 ### ✅ Q2 — Hak relisensi
 Leo R Widodo adalah pemegang hak cipta seluruh kode lama dan setuju merilisnya ulang sebagai AGPL-3.0.
-Header file baru memakai: `Copyright (C) 2026 Leo R Widodo` + `SPDX-License-Identifier: AGPL-3.0-or-later`
+Header file baru memakai: `Copyright (C) 2026 SalSoftware` + `SPDX-License-Identifier: AGPL-3.0-or-later`
 (Q14: `-or-later`). Audit kode/aset pihak ketiga ada di [§2.4](#24-audit-lisensi-kode--aset-pihak-ketiga-di-project-lama-untuk-relisensi-ke-agpl-30).
 
 ### ✅ Q3/Q4 — Corpus dua tingkat

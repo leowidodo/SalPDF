@@ -1,4 +1,4 @@
-// Copyright (C) 2026 Leo R Widodo
+// Copyright (C) 2026 SalSoftware
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using SalPDF.Benchmark.Scoring;
@@ -43,6 +43,11 @@ public sealed class Typesetter
     }
 
     public CorpusPdfWriter Pdf { get; } = new();
+
+    /// <summary>Sets the text in Times instead of Helvetica (Courier stays).</summary>
+    public bool Serif { get; init; }
+
+    private CorpusFont Face(CorpusFont font) => Serif && font < CorpusFont.Courier ? font + (int)CorpusFont.TimesRoman : font;
 
     public double PageWidth { get; }
 
@@ -176,7 +181,7 @@ public sealed class Typesetter
     private List<List<Word>> Lines(IReadOnlyList<Run> runs, double width, double size)
     {
         var words = runs.SelectMany(r => r.Text.Split(' ', StringSplitOptions.RemoveEmptyEntries)
-            .Select(w => new Word(w, r.Font, r.Color ?? PdfColor.Black))).ToList();
+            .Select(w => new Word(w, Face(r.Font), r.Color ?? PdfColor.Black))).ToList();
         var lines = new List<List<Word>>();
         var current = new List<Word>();
         foreach (var word in words)
@@ -202,10 +207,10 @@ public sealed class Typesetter
 
     private static TextSpan Span(string text, CorpusFont font, double size, PdfColor color) => new(
         text,
-        font == CorpusFont.Courier ? "Courier" : "Helvetica",
+        font == CorpusFont.Courier ? "Courier" : font >= CorpusFont.TimesRoman ? "Times" : "Helvetica",
         size,
-        font is CorpusFont.HelveticaBold or CorpusFont.HelveticaBoldOblique,
-        font is CorpusFont.HelveticaOblique or CorpusFont.HelveticaBoldOblique,
+        font is CorpusFont.HelveticaBold or CorpusFont.HelveticaBoldOblique or CorpusFont.TimesBold or CorpusFont.TimesBoldItalic,
+        font is CorpusFont.HelveticaOblique or CorpusFont.HelveticaBoldOblique or CorpusFont.TimesItalic or CorpusFont.TimesBoldItalic,
         $"#{color.R:x2}{color.G:x2}{color.B:x2}");
 
     private static LayoutBlock Block(BlockType type, double x, double y, double width, double height) =>

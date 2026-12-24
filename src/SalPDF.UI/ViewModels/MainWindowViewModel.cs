@@ -1,4 +1,4 @@
-// Copyright (C) 2026 Leo R Widodo
+// Copyright (C) 2026 SalSoftware
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Collections.ObjectModel;
@@ -9,6 +9,7 @@ using CommunityToolkit.Mvvm.Input;
 using SalPDF.Conversion;
 using SalPDF.Core;
 using SalPDF.Core.Editing;
+using SalPDF.Core.Reading;
 using SalPDF.Engine;
 using SalPDF.UI.Resources;
 using SalPDF.UI.Services;
@@ -46,6 +47,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
         Log = log ?? NullLog.Instance;
         Settings = settings ?? new SettingsStore(null, Log);
         _ribbonExpanded = !Settings.Current.RibbonCollapsed;
+        Documents.CollectionChanged += (_, _) => MoveToNewWindowCommand.NotifyCanExecuteChanged();
         RefreshRecent();
     }
 
@@ -174,6 +176,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
 
     public bool HasDocument => SelectedDocument is not null;
 
+    /// <summary>File → Print using system dialog: only where the OS has one.</summary>
+    public bool HasSystemPrintDialog => Services.Printing.HasSystemDialog;
+
     public bool ShowStartPage => SelectedDocument is null;
 
     public string Title => SelectedDocument is { } d ? $"{d.Header} - {ProductName}" : ProductName;
@@ -255,13 +260,18 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
             OfferReportAfterCrash = false;
             await SendReportAsync(afterCrash: true);
         }
+        if (OfferUpdateAtStart)
+        {
+            OfferUpdateAtStart = false;
+            await CheckForUpdatesAtStartAsync();
+        }
     }
 
     [RelayCommand]
     private async Task OpenAsync()
     {
         if (Interactions is null) return;
-        foreach (var path in await Interactions.PickFilesAsync(FileKind.Pdf, multiple: true)) await OpenPathAsync(path);
+        foreach (var path in await Interactions.PickFilesAsync(FileKind.Readable, multiple: true)) await OpenPathAsync(path);
     }
 
     [RelayCommand]
@@ -275,17 +285,20 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
         RefreshRecent();
     }
 
-    /// <summary>Several files at once (drag-and-drop, another instance): PDFs open in tabs, anything else is reported.</summary>
+    /// <summary>Several files at once (drag-and-drop, another instance): PDFs and e-books open in tabs, anything else is reported.</summary>
     public async Task OpenPathsAsync(IEnumerable<string> paths)
     {
         foreach (var path in paths)
         {
-            if (string.Equals(Path.GetExtension(path), ".pdf", StringComparison.OrdinalIgnoreCase)) await OpenPathAsync(path);
+            if (string.Equals(Path.GetExtension(path), ".pdf", StringComparison.OrdinalIgnoreCase) || EpubFile.IsBook(path)) await OpenPathAsync(path);
             else Status = string.Format(CultureInfo.CurrentCulture, Strings.NotAPdf, Path.GetFileName(path));
         }
     }
 
-    /// <summary>Opens a PDF in a new tab; a file that is already open selects its tab.</summary>
+    /// <summary>A tab of this window has the file open.</summary>
+    internal bool Shows(string path) => Documents.Any(d => SettingsStore.SamePath(d.FilePath, path));
+
+    /// <summary>Opens a PDF or an e-book (EPUB, for reading) in a new tab; a file that is already open selects its tab.</summary>
     public async Task OpenPathAsync(string path)
     {
         var existing = Documents.FirstOrDefault(d => SettingsStore.SamePath(d.FilePath, path));
@@ -301,12 +314,21 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
             RefreshRecent();
             return;
         }
+        var book = EpubFile.IsBook(path);
+        if (book && EpubFile.IsDrmProtected(path))
+        {
+            Status = string.Format(CultureInfo.CurrentCulture, Strings.EpubDrm, Path.GetFileName(path));
+            Log.Warn($"Open {ErrorReport.LogName(path)}: the e-book is locked with DRM.");
+            if (Interactions is { } locked) await locked.ShowMessageAsync(Status);
+            return;
+        }
         Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusOpening, Path.GetFileName(path));
         var started = System.Diagnostics.Stopwatch.GetTimestamp();
         try
         {
             var engine = Engine();
-            var outcome = await WithPasswordAsync(path, password => EditSession.OpenAsync(engine, path, password));
+            var layout = book ? ReadingLayout() : null;
+            var outcome = await WithPasswordAsync(path, password => EditSession.OpenAsync(engine, path, password, layout));
             if (outcome.Cancelled)
             {
                 Status = "";
@@ -317,8 +339,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
             SelectedDocument = document;
             Settings.AddRecent(path);
             RefreshRecent();
-            // A file that forbids copying or printing says so at once.
-            Status = document.RestrictionNotice ?? string.Format(CultureInfo.CurrentCulture, Strings.StatusPages, outcome.Result.Pages.Count);
+            // A file that forbids copying or printing says so at once; a book says it opened for reading.
+            Status = document.RestrictionNotice ?? (document.IsBook
+                ? string.Format(CultureInfo.CurrentCulture, CanConvertEbooks ? Strings.StatusBookOpened : Strings.StatusBookReading, outcome.Result.Pages.Count)
+                : string.Format(CultureInfo.CurrentCulture, Strings.StatusPages, outcome.Result.Pages.Count));
+            if (document.IsBook) await document.RestoreReadingPositionAsync();
             Log.Info($"Opened {ErrorReport.LogName(path)} ({outcome.Result.Pages.Count} pages) in {System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds:F0} ms.");
         }
         catch (Exception ex) when (ex is PlatformNotSupportedException or DllNotFoundException or TypeInitializationException)
@@ -332,6 +357,14 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
             Log.Warn($"Open {ErrorReport.LogName(path)} failed: {ex.Message}");
             if (Interactions is { } ui) await ui.ShowMessageAsync(Status);
         }
+    }
+
+    /// <summary>How books are laid out: the reader's text size and theme from the settings.</summary>
+    internal ReflowLayout ReadingLayout()
+    {
+        var reader = Settings.Current.Reader;
+        var theme = Enum.TryParse<ReaderTheme>(reader.Theme, out var named) ? named : ReaderTheme.Light;
+        return Core.Reading.ReadingLayout.Create(reader.FontSize, theme);
     }
 
     /// <summary>Runs <paramref name="action"/> without a password, then asks for one as long as the file says it is needed or wrong.</summary>
@@ -372,6 +405,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
     public async Task<bool> CloseAsync(DocumentViewModel document)
     {
         ArgumentNullException.ThrowIfNull(document);
+        document.FinishTyping();
         if (document.Session.IsModified && Interactions is { } ui)
         {
             SelectedDocument = document;
@@ -403,8 +437,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
     private async Task MergeAsync()
     {
         if (Interactions is not { } ui) return;
-        var initial = SelectedDocument is { } d && !d.Session.IsModified ? [d.FilePath] : Array.Empty<string>();
-        var dialog = new MergeDialogViewModel(() => ui.PickFilesAsync(FileKind.Pdf, multiple: true), initial);
+        var initial = SelectedDocument is { } d && !d.Session.IsModified && MayBecomePdf(d.FilePath) ? [d.FilePath] : Array.Empty<string>();
+        var dialog = new MergeDialogViewModel(() => PickPdfsAsync(ui, multiple: true), initial);
         if (!await ui.ShowDialogAsync(dialog)) return;
         var destination = await ui.PickSaveFileAsync(FileKind.Pdf, Strings.MergedFileName + ".pdf");
         if (destination is null) return;
@@ -498,6 +532,119 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
         }
     }
 
+    /// <summary>Whether PDFs and e-books can be converted into each other (<see cref="AppServices.EbookConversion"/>).</summary>
+    public bool CanConvertEbooks => Services.EbookConversion;
+
+    /// <summary>PDFs to put into another PDF; e-books only when they may become one.</summary>
+    internal async Task<IReadOnlyList<string>> PickPdfsAsync(IMainWindowInteractions ui, bool multiple) =>
+        [.. (await ui.PickFilesAsync(FileKind.Pdf, multiple)).Where(MayBecomePdf)];
+
+    private bool MayBecomePdf(string path) => CanConvertEbooks || !EpubFile.IsBook(path);
+
+    /// <summary>
+    /// E-book → PDF (Convert tab): the e-book open in the selected tab, or one picked. Its paper, margins and text
+    /// size are asked for; its contents become bookmarks and its links stay links.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanConvertEbooks))]
+    private async Task EbookToPdfAsync()
+    {
+        if (Interactions is not { } ui) return;
+        var source = SelectedDocument is { IsBook: true, FilePath: { } open } ? open : (await ui.PickFilesAsync(FileKind.Epub, false)) is [var picked, ..] ? picked : null;
+        if (source is null) return;
+        if (EpubFile.IsDrmProtected(source))
+        {
+            await ui.ShowMessageAsync(string.Format(CultureInfo.CurrentCulture, Strings.EpubDrm, Path.GetFileName(source)));
+            return;
+        }
+        var dialog = new EbookPdfDialogViewModel(Path.GetFileName(source), Settings.Current.Reader.FontSize);
+        if (!await ui.ShowDialogAsync(dialog)) return;
+        var destination = await ui.PickSaveFileAsync(FileKind.Pdf, Path.GetFileNameWithoutExtension(source) + ".pdf");
+        if (destination is null) return;
+        Status = Strings.StatusCreatingPdf;
+        using var cancel = new CancellationTokenSource();
+        var progress = new ProgressViewModel(Strings.StatusCreatingPdf, $"{Path.GetFileName(source)} → {Path.GetFileName(destination)}", cancel.Cancel);
+        try
+        {
+            using (ui.ShowProgress(progress))
+                await EbookToPdf.ConvertAsync(Engine(), source, destination, dialog.Options, new Progress<double>(progress.Report), cancel.Token);
+            Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusCreatedPdf, Path.GetFileName(destination));
+            if (dialog.OpenWhenDone)
+            {
+                await OpenPathAsync(destination);
+                Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusCreatedPdf, Path.GetFileName(destination));
+            }
+        }
+        catch (OperationCanceledException) when (cancel.IsCancellationRequested)
+        {
+            Status = Strings.StatusCancelled;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or PdfEngineException or NotSupportedException)
+        {
+            Log.Fail("E-book to PDF failed", ex);
+            Status = string.Format(CultureInfo.CurrentCulture, Strings.OperationFailed, ex.Message);
+            await ui.ShowMessageAsync(Status);
+        }
+    }
+
+    /// <summary>A window with one document already shows it on its own.</summary>
+    private bool CanMoveToNewWindow(DocumentViewModel? document) => Documents.Count > 1;
+
+    /// <summary>
+    /// Takes a document (the selected one without a parameter) out of the tabs into a SalPDF window of its own. It is
+    /// the same open document: unsaved changes, undo, page and zoom come along, and nothing is asked or read again.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanMoveToNewWindow))]
+    private void MoveToNewWindow(DocumentViewModel? document)
+    {
+        document ??= SelectedDocument;
+        // A running operation reports to the window it was started in.
+        if (document is null || document.IsBusy || Documents.Count < 2 || Interactions is not { } ui) return;
+        var index = Documents.IndexOf(document);
+        if (index < 0) return;
+        if (SelectedDocument == document) SelectedDocument = Documents[index == Documents.Count - 1 ? index - 1 : index + 1];
+        Documents.RemoveAt(index);
+        ui.ShowInNewWindow(document);
+        Log.Info($"Moved {ErrorReport.LogName(document.FilePath)} to a window of its own.");
+    }
+
+    /// <summary>Shows a document that was open in another window.</summary>
+    internal void Adopt(DocumentViewModel document)
+    {
+        document.MoveTo(this);
+        Documents.Add(document);
+        SelectedDocument = document;
+    }
+
+    /// <summary>Lets go of every document, for another window to show; returns them with the one that was selected.</summary>
+    internal (IReadOnlyList<DocumentViewModel> Documents, DocumentViewModel? Selected) HandOver()
+    {
+        var (documents, selected) = (Documents.ToList(), SelectedDocument);
+        SelectedDocument = null;
+        Documents.Clear();
+        return (documents, selected);
+    }
+
+    /// <summary>The documents of another window become tabs after this window's own.</summary>
+    internal void AdoptAll(IReadOnlyList<DocumentViewModel> documents, DocumentViewModel? selected)
+    {
+        foreach (var document in documents)
+        {
+            document.MoveTo(this);
+            Documents.Add(document);
+        }
+        if (selected is not null) SelectedDocument = selected;
+        Log.Info($"Joined a window with {documents.Count} document(s) to this one.");
+    }
+
+    /// <summary>Set by the window: there are other windows whose documents can become tabs here.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(JoinWindowsCommand))]
+    public partial bool HasOtherWindows { get; set; }
+
+    /// <summary>File › Join all windows: the documents of the other windows become tabs of this one.</summary>
+    [RelayCommand(CanExecute = nameof(HasOtherWindows))]
+    private void JoinWindows() => Interactions?.JoinWindows();
+
     [RelayCommand]
     private void NewWindow() => Interactions?.OpenNewWindow();
 
@@ -506,6 +653,75 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
 
     /// <summary>The full version ("0.29.0-ci.28"): error reports and the log, where the exact build matters.</summary>
     public static string AppFullVersion { get; } = ProductVersion.FullOf(typeof(MainWindowViewModel).Assembly);
+
+    /// <summary>
+    /// Set for the first window of a start: it looks for a new version, unless the user turned that off.
+    /// </summary>
+    public bool OfferUpdateAtStart { get; set; }
+
+    /// <summary>Whether the Help menu has the check for new versions: not in a copy its store updates.</summary>
+    public bool CanCheckForUpdates => !Services.UpdatesFromStore;
+
+    /// <summary>Help › Look for new versions at the start; also the check box of the update window.</summary>
+    public bool UpdateCheckAtStart
+    {
+        get => Settings.Current.UpdateCheckAtStart;
+        set
+        {
+            if (value == Settings.Current.UpdateCheckAtStart) return;
+            Settings.Current.UpdateCheckAtStart = value;
+            Settings.Save();
+            foreach (var window in App.AllWindows(this)) window.OnPropertyChanged(nameof(UpdateCheckAtStart));
+        }
+    }
+
+    /// <summary>How long the check at the start may take; after that it is given up until the next start.</summary>
+    private static readonly TimeSpan StartCheckTimeout = TimeSpan.FromSeconds(20);
+
+    /// <summary>
+    /// The check at the start: it runs in the background and only speaks up when there is a new version. Without a
+    /// connection nothing is shown, as the user did not ask for anything.
+    /// </summary>
+    private async Task CheckForUpdatesAtStartAsync()
+    {
+        if (!UpdateCheckAtStart || !Services.Updates.IsInstalled) return;
+        try
+        {
+            using var timeout = new CancellationTokenSource(StartCheckTimeout);
+            var token = timeout.Token;
+            var result = await Task.Run(() => Services.Updates.CheckAsync(token), token);
+            Log.Info($"Update check at the start: {result.Status} {result.Version}");
+            if (result.Status != UpdateCheckStatus.Available) return;
+            IsUpdateAvailable = true;
+            // Not over a dialog or a presentation; the window may be built again meanwhile (another language).
+            while (Interactions is { } ui)
+            {
+                var free = await ui.WhenFreeAsync();
+                if (!ReferenceEquals(ui, Interactions)) continue;
+                if (free && !_updateOffered) await OfferUpdateAsync(ui, result);
+                return;
+            }
+        }
+#pragma warning disable CA1031 // Offline, or the feed is down: not worth a word at the start.
+        catch (Exception ex)
+#pragma warning restore CA1031
+        {
+            Log.Warn($"Update check at the start failed: {ex.Message}");
+        }
+    }
+
+    private bool _updateOffered;
+
+    /// <summary>The window about a new version: what is new in it, update now or not, and whether it comes up by itself at the next starts.</summary>
+    private async Task OfferUpdateAsync(IMainWindowInteractions ui, UpdateCheckResult found)
+    {
+        _updateOffered = true;
+        var dialog = new UpdateDialogViewModel(UpdateMessage(found.Version, ask: true), UpdateCheckAtStart,
+            ReleaseNotes.Points(found.Notes, CultureInfo.CurrentUICulture));
+        var update = await ui.ShowDialogAsync(dialog);
+        UpdateCheckAtStart = dialog.ShowAtStart; // also when it is not installed now
+        if (update) await InstallUpdateAsync();
+    }
 
     /// <summary>
     /// "SalPDF 0.30 is available (you have 0.29)"; when both read the same (a newer test build of 0.29) the message
@@ -546,9 +762,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
             Log.Info($"Update check: {result.Status} {result.Version}");
             if (result.Status == UpdateCheckStatus.Available)
             {
-                if (Interactions is { } ui &&
-                    await ui.ConfirmAsync(UpdateMessage(result.Version, ask: true)))
-                    await InstallUpdateAsync();
+                if (Interactions is { } ui) await OfferUpdateAsync(ui, result);
                 return;
             }
             message = result.Status == UpdateCheckStatus.UpToDate
@@ -569,17 +783,34 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
     [RelayCommand]
     private async Task InstallUpdateAsync()
     {
-        if (Documents.Any(d => d.Session.IsModified) && !await CanCloseWindowAsync()) return;
+        if (Interactions is not { } ui) return;
+        using var cancel = new CancellationTokenSource();
         try
         {
-            var progress = new Progress<int>(percent => Status = string.Format(CultureInfo.CurrentCulture, Strings.UpdateDownloading, percent));
-            await Services.Updates.DownloadAndRestartAsync(progress);
+            var shown = new ProgressViewModel(Strings.UpdateDownloadingTitle, Strings.UpdateDownloadingNote, cancel.Cancel);
+            using (ui.ShowProgress(shown))
+            {
+                await Services.Updates.DownloadAsync(new Progress<int>(percent => shown.Report(percent / 100.0)), cancel.Token);
+            }
+            // Only now, as the documents could be edited until here; SalPDF ends at once, with the windows of all documents.
+            var windows = App.AllWindows(this);
+            var files = windows.SelectMany(w => w.Documents).Select(d => d.FilePath).Where(File.Exists).Distinct().ToList();
+            foreach (var window in windows)
+                if (!await window.CanCloseWindowAsync()) return;
+            Log.Info("Installing the update and restarting.");
+            Services.Updates.InstallAndRestart(files);
+        }
+        catch (OperationCanceledException) when (cancel.IsCancellationRequested)
+        {
+            Status = Strings.StatusCancelled;
         }
 #pragma warning disable CA1031 // Any updater/network failure is reported to the user, never fatal.
         catch (Exception ex)
 #pragma warning restore CA1031
         {
             Status = string.Format(CultureInfo.CurrentCulture, Strings.UpdateFailed, ex.Message);
+            Log.Warn($"Update failed: {ex.Message}");
+            await ui.ShowMessageAsync(Status);
         }
     }
 

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Copyright (C) 2026 Leo R Widodo
+<!-- Copyright (C) 2026 SalSoftware
      SPDX-License-Identifier: AGPL-3.0-or-later -->
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
@@ -33,14 +33,21 @@
   <data name="UpdateUpToDate" xml:space="preserve"><value>SalPDF नवीनतम है।</value></data>
   <data name="UpdateAvailable" xml:space="preserve"><value>संस्करण {0} उपलब्ध है।</value></data>
   <data name="UpdateInstall" xml:space="preserve"><value>अपडेट करें और फिर से शुरू करें</value></data>
-  <data name="UpdateDownloading" xml:space="preserve"><value>अपडेट डाउनलोड हो रहा है… {0} %</value></data>
+  <data name="UpdateTitle" xml:space="preserve"><value>नया संस्करण उपलब्ध है</value></data>
+  <data name="UpdateLater" xml:space="preserve"><value>अभी नहीं</value></data>
+  <data name="UpdateNews" xml:space="preserve"><value>नया क्या है</value></data>
+  <data name="UpdateNote" xml:space="preserve"><value>SalPDF अपडेट डाउनलोड करके आपके दस्तावेज़ों के साथ फिर से शुरू होता है। पहले आपसे बदलाव सहेजने के लिए पूछा जाएगा।</value></data>
+  <data name="UpdateShowAtStart" xml:space="preserve"><value>जब भी SalPDF शुरू हो और नया संस्करण उपलब्ध हो, यह विंडो दिखाएँ</value></data>
+  <data name="UpdateAtStartMenu" xml:space="preserve"><value>शुरू होने पर नया संस्करण जाँचें</value></data>
+  <data name="UpdateDownloadingTitle" xml:space="preserve"><value>अपडेट डाउनलोड हो रहा है…</value></data>
+  <data name="UpdateDownloadingNote" xml:space="preserve"><value>डाउनलोड पूरा होने पर SalPDF फिर से शुरू होगा।</value></data>
   <data name="UpdateFailed" xml:space="preserve"><value>अपडेट विफल: {0}</value></data>
   <data name="AboutVersion" xml:space="preserve"><value>SalPDF {0}</value></data>
   <data name="AboutLicense" xml:space="preserve"><value>GNU Affero General Public License v3.0 या बाद के संस्करण के तहत मुफ़्त और ओपन-सोर्स सॉफ़्टवेयर। इसके साथ कोई भी वारंटी नहीं है।</value></data>
-  <data name="AboutCopyright" xml:space="preserve"><value>Copyright (C) 2026 Leo R Widodo</value></data>
+  <data name="AboutCopyright" xml:space="preserve"><value>Copyright (C) 2026 SalSoftware</value></data>
   <data name="AboutThirdParty" xml:space="preserve"><value>MuPDF (AGPL-3.0, Artifex Software), Avalonia UI (MIT), Velopack (MIT) और Inter फ़ॉन्ट (OFL-1.1) का उपयोग करता है। THIRD-PARTY-NOTICES.md देखें।</value></data>
   <data name="AboutSource" xml:space="preserve"><value>सोर्स कोड</value></data>
-  <data name="AboutPrivacy" xml:space="preserve"><value>SalPDF ऑफ़लाइन काम करता है। यह कहीं कुछ नहीं भेजता; नेटवर्क का उपयोग केवल अपडेट जाँचते समय होता है।</value></data>
+  <data name="AboutPrivacy" xml:space="preserve"><value>SalPDF ऑफ़लाइन काम करता है और आपके दस्तावेज़ कहीं नहीं भेजता। नेटवर्क का उपयोग केवल नया संस्करण खोजने के लिए होता है; शुरू होने पर होने वाली जाँच सहायता मेनू में बंद की जा सकती है।</value></data>
   <data name="MenuFile" xml:space="preserve"><value>_फ़ाइल</value></data>
   <data name="MenuHelp" xml:space="preserve"><value>_सहायता</value></data>
   <data name="RecentDocuments" xml:space="preserve"><value>हाल के दस्तावेज़</value></data>
@@ -52,6 +59,9 @@
   <data name="PrintTip" xml:space="preserve"><value>दस्तावेज़ प्रिंट करें</value></data>
   <data name="CloseDocument" xml:space="preserve"><value>दस्तावेज़ बंद करें</value></data>
   <data name="NewWindow" xml:space="preserve"><value>नई विंडो</value></data>
+  <data name="MoveToNewWindow" xml:space="preserve"><value>नई विंडो में खोलें</value></data>
+  <data name="JoinWindows" xml:space="preserve"><value>सभी विंडो मिलाएँ</value></data>
+  <data name="JoinWindowsHint" xml:space="preserve"><value>इन दस्तावेज़ों को दूसरी विंडो के टैब के रूप में दिखाने के लिए छोड़ें</value></data>
   <data name="Exit" xml:space="preserve"><value>बाहर निकलें</value></data>
   <data name="TabHome" xml:space="preserve"><value>होम</value></data>
   <data name="TabPages" xml:space="preserve"><value>पेज</value></data>
@@ -66,7 +76,7 @@
   <data name="RedoTip" xml:space="preserve"><value>फिर से करें</value></data>
   <data name="SelectText" xml:space="preserve"><value>टेक्स्ट चुनें</value></data>
   <data name="Hand" xml:space="preserve"><value>हाथ</value></data>
-  <data name="HandTip" xml:space="preserve"><value>पेज स्क्रॉल करने के लिए खींचें</value></data>
+  <data name="HandTip" xml:space="preserve"><value>पेज स्क्रॉल करने के लिए खींचें, या टेक्स्ट पर क्लिक करके टाइप करें</value></data>
   <data name="CopyText" xml:space="preserve"><value>टेक्स्ट कॉपी करें</value></data>
   <data name="StatusTextCopied" xml:space="preserve"><value>{0} अक्षर कॉपी किए गए।</value></data>
   <data name="CopyFailed" xml:space="preserve"><value>टेक्स्ट कॉपी नहीं हो सका: कोई दूसरा प्रोग्राम क्लिपबोर्ड का उपयोग कर रहा है। फिर से कोशिश करें।</value></data>
@@ -87,13 +97,30 @@
   <data name="InsertPdfTip" xml:space="preserve"><value>किसी दूसरे PDF से पेज डालें</value></data>
   <data name="SearchNoHits" xml:space="preserve"><value>टेक्स्ट नहीं मिला।</value></data>
   <data name="RotateLeft" xml:space="preserve"><value>बाएँ घुमाएँ</value></data>
-  <data name="RotateLeftTip" xml:space="preserve"><value>चुने गए पेजों को 90° वामावर्त घुमाएँ</value></data>
+  <data name="RotateLeftTip" xml:space="preserve"><value>मौजूदा पेज (या थंबनेल में चुने गए पेज) को 90° वामावर्त घुमाएँ</value></data>
   <data name="RotateRight" xml:space="preserve"><value>दाएँ घुमाएँ</value></data>
-  <data name="RotateRightTip" xml:space="preserve"><value>चुने गए पेजों को 90° दक्षिणावर्त घुमाएँ</value></data>
+  <data name="RotateRightTip" xml:space="preserve"><value>मौजूदा पेज (या थंबनेल में चुने गए पेज) को 90° दक्षिणावर्त घुमाएँ</value></data>
+  <data name="RotatePages" xml:space="preserve"><value>पेज घुमाएँ…</value></data>
+  <data name="RotatePagesTip" xml:space="preserve"><value>सभी पेज या चुने हुए पेज घुमाएँ</value></data>
+  <data name="RotatePagesTitle" xml:space="preserve"><value>पेज घुमाएँ</value></data>
+  <data name="RotatePagesAccept" xml:space="preserve"><value>घुमाएँ</value></data>
+  <data name="RotateDirection" xml:space="preserve"><value>दिशा</value></data>
+  <data name="RotateHalf" xml:space="preserve"><value>उल्टा (180°)</value></data>
+  <data name="StatusRotatedPage" xml:space="preserve"><value>पेज {0} घुमाया गया।</value></data>
+  <data name="StatusRotatedPages" xml:space="preserve"><value>{0} पेज घुमाए गए।</value></data>
   <data name="DeletePage" xml:space="preserve"><value>पेज हटाएँ</value></data>
   <data name="MoveUp" xml:space="preserve"><value>ऊपर ले जाएँ</value></data>
   <data name="MoveDown" xml:space="preserve"><value>नीचे ले जाएँ</value></data>
   <data name="DuplicatePage" xml:space="preserve"><value>पेज की प्रति बनाएँ</value></data>
+  <data name="CopyPage" xml:space="preserve"><value>पेज कॉपी करें</value></data>
+  <data name="CutPage" xml:space="preserve"><value>पेज काटें</value></data>
+  <data name="PastePage" xml:space="preserve"><value>पेज चिपकाएँ</value></data>
+  <data name="StatusPagesCopied" xml:space="preserve"><value>{0} पेज कॉपी किए गए। Ctrl+V से चिपकाएँ।</value></data>
+  <data name="StatusPagesCut" xml:space="preserve"><value>{0} पेज काटे गए। Ctrl+V से चिपकाएँ।</value></data>
+  <data name="StatusPagesPasted" xml:space="preserve"><value>{0} पेज चिपकाए गए।</value></data>
+  <data name="StatusPagesMoved" xml:space="preserve"><value>{0} पेज दूसरी जगह रखे गए।</value></data>
+  <data name="StatusPastingPages" xml:space="preserve"><value>पेज चिपकाए जा रहे हैं…</value></data>
+  <data name="NoPagesToPaste" xml:space="preserve"><value>चिपकाने के लिए कोई कॉपी किया हुआ पेज नहीं है।</value></data>
   <data name="InsertPdf" xml:space="preserve"><value>PDF डालें</value></data>
   <data name="SplitPdf" xml:space="preserve"><value>PDF विभाजित करें</value></data>
   <data name="Extract" xml:space="preserve"><value>निकालें</value></data>
@@ -189,6 +216,32 @@
   <data name="Printer" xml:space="preserve"><value>प्रिंटर</value></data>
   <data name="Copies" xml:space="preserve"><value>प्रतियाँ</value></data>
   <data name="FitToPaper" xml:space="preserve"><value>काग़ज़ में फ़िट करें</value></data>
+  <data name="PrinterProperties" xml:space="preserve"><value>गुण</value></data>
+  <data name="PrinterPropertiesTip" xml:space="preserve"><value>काग़ज़, ट्रे, दोनों तरफ़, रंग और गुणवत्ता: प्रिंटर की अपनी सेटिंग</value></data>
+  <data name="PrinterPropertiesSet" xml:space="preserve"><value>इस दस्तावेज़ के लिए प्रिंटर की अपनी सेटिंग इस्तेमाल होती है। Windows की डिफ़ॉल्ट सेटिंग नहीं बदलती।</value></data>
+  <data name="PrinterPropertiesFailed" xml:space="preserve"><value>प्रिंटर के गुण नहीं खुल सके: {0}</value></data>
+  <data name="PrintSize" xml:space="preserve"><value>आकार</value></data>
+  <data name="PrintActualSize" xml:space="preserve"><value>वास्तविक आकार (100%)</value></data>
+  <data name="PrintActualSizeTip" xml:space="preserve"><value>हाशिए और टेक्स्ट का आकार दस्तावेज़ जैसा ही रहता है</value></data>
+  <data name="PrintScale" xml:space="preserve"><value>स्केल (%)</value></data>
+  <data name="PrintOddAndEven" xml:space="preserve"><value>विषम और सम पेज</value></data>
+  <data name="PrintOddPages" xml:space="preserve"><value>केवल विषम पेज</value></data>
+  <data name="PrintEvenPages" xml:space="preserve"><value>केवल सम पेज</value></data>
+  <data name="PrintReverse" xml:space="preserve"><value>आख़िरी पेज पहले</value></data>
+  <data name="PrintSidesLabel" xml:space="preserve"><value>काग़ज़ की तरफ़ें</value></data>
+  <data name="PrintAsPrinter" xml:space="preserve"><value>प्रिंटर की सेटिंग के अनुसार</value></data>
+  <data name="PrintOneSide" xml:space="preserve"><value>एक तरफ़</value></data>
+  <data name="PrintLongEdge" xml:space="preserve"><value>दोनों तरफ़, किताब की तरह</value></data>
+  <data name="PrintShortEdge" xml:space="preserve"><value>दोनों तरफ़, नोटपैड की तरह</value></data>
+  <data name="PrintInColor" xml:space="preserve"><value>रंगीन</value></data>
+  <data name="PrintGrayscale" xml:space="preserve"><value>ब्लैक एंड व्हाइट</value></data>
+  <data name="PrintSystemDialog" xml:space="preserve"><value>सिस्टम डायलॉग से प्रिंट करें…</value></data>
+  <data name="PrintSystemDialogTip" xml:space="preserve"><value>आपके कंप्यूटर की अपनी प्रिंट विंडो, जैसी दूसरे प्रोग्राम में</value></data>
+  <data name="PrintSystemDialogFailed" xml:space="preserve"><value>सिस्टम का प्रिंट डायलॉग नहीं खुल सका: {0}</value></data>
+  <data name="PrintNoPages" xml:space="preserve"><value>इन विकल्पों के साथ प्रिंट करने के लिए कोई पेज नहीं बचता।</value></data>
+  <data name="PrintCutOff" xml:space="preserve"><value>काग़ज़ से बड़ा है, किनारे कट जाएँगे: पेज {0}</value></data>
+  <data name="PrintPrintableHint" xml:space="preserve"><value>प्रिंटर बिंदीदार रेखा के बाहर प्रिंट नहीं कर सकता।</value></data>
+  <data name="PrintPaperUnknown" xml:space="preserve"><value>प्रिंटर के काग़ज़ का आकार पता नहीं है।</value></data>
   <data name="PrintNoPrinter" xml:space="preserve"><value>कोई प्रिंटर इंस्टॉल नहीं है।</value></data>
   <data name="PrintNotSupported" xml:space="preserve"><value>इस सिस्टम पर प्रिंटिंग उपलब्ध नहीं है।</value></data>
   <data name="PrintFailed" xml:space="preserve"><value>प्रिंट विफल: {0}</value></data>
@@ -220,7 +273,7 @@
   <data name="Convert" xml:space="preserve"><value>बदलें</value></data>
   <data name="ExcelWorksheets" xml:space="preserve"><value>वर्कशीट</value></data>
   <data name="ExcelOneWorksheetPerPage" xml:space="preserve"><value>सटीक लेआउट, हर पेज की एक वर्कशीट</value></data>
-  <data name="ExcelSingleWorksheet" xml:space="preserve"><value>सटीक लेआउट, सभी पेज एक वर्कशीट पर</value></data>
+  <data name="ExcelSingleWorksheet" xml:space="preserve"><value>तालिका: हर सेल में एक मान, सभी पेज एक वर्कशीट पर</value></data>
   <data name="OpenWhenDone" xml:space="preserve"><value>पूरा होने पर परिणाम खोलें</value></data>
   <data name="StatusConverting" xml:space="preserve"><value>बदला जा रहा है…</value></data>
   <data name="StatusConverted" xml:space="preserve"><value>{0} में बदला गया।</value></data>
@@ -239,10 +292,17 @@
   <data name="OfficeConverterMissing" xml:space="preserve"><value>कोई भी इंस्टॉल किया गया ऐप {0} फ़ाइलों को नहीं बदल सकता। Microsoft Office या LibreOffice इंस्टॉल करें।</value></data>
   <data name="CreatePdfMixed" xml:space="preserve"><value>या तो एक Office दस्तावेज़ चुनें या एक अथवा अधिक चित्र।</value></data>
   <data name="EditText" xml:space="preserve"><value>टेक्स्ट संपादित करें</value></data>
-  <data name="EditTextTip" xml:space="preserve"><value>पेज पर किसी टेक्स्ट को बदलने के लिए उस पर क्लिक करें; स्कैन किए गए पेज OCR से पढ़े जाते हैं</value></data>
-  <data name="EditHint" xml:space="preserve"><value>जिस टेक्स्ट को बदलना है उस पर क्लिक करें।</value></data>
+  <data name="EditTextTip" xml:space="preserve"><value>जिस टेक्स्ट को बदलना है उसे खींचकर चुनें, या किसी पंक्ति पर क्लिक करें; स्कैन किए गए पेज OCR से पढ़े जाते हैं</value></data>
+  <data name="EditHint" xml:space="preserve"><value>जिस टेक्स्ट को बदलना है उसे खींचकर चुनें, या किसी पंक्ति पर क्लिक करें। केवल वही टेक्स्ट संपादित होगा। सीधे संपादन पर लौटने के लिए Esc दबाएँ।</value></data>
+  <data name="EditLeave" xml:space="preserve"><value>सीधे संपादन पर लौटें</value></data>
+  <data name="EditLeaveTip" xml:space="preserve"><value>दस्तावेज़ खुलने वाले मोड पर लौटें: पेज के टेक्स्ट पर क्लिक करें और टाइप करें</value></data>
+  <data name="TypingHint" xml:space="preserve"><value>पाठ बदलने के लिए टाइप करें। पूरा होने पर कहीं और क्लिक करें या Esc दबाएँ।</value></data>
+  <data name="TypingNotHere" xml:space="preserve"><value>यह पाठ किसी चित्र या स्कैन का हिस्सा है। इसे बदलने के लिए “टेक्स्ट संपादित करें” (Ctrl+E) चुनें।</value></data>
+  <data name="TypingCut" xml:space="preserve"><value>काटें</value></data>
+  <data name="TypingCopy" xml:space="preserve"><value>कॉपी करें</value></data>
+  <data name="TypingPaste" xml:space="preserve"><value>चिपकाएँ</value></data>
   <data name="EditRotatedPage" xml:space="preserve"><value>टेक्स्ट संपादित करने के लिए पेज को उसकी मूल दिशा में वापस घुमाएँ।</value></data>
-  <data name="EditNoText" xml:space="preserve"><value>यहाँ संपादित करने के लिए कोई टेक्स्ट नहीं है। टेक्स्ट की किसी पंक्ति पर क्लिक करें।</value></data>
+  <data name="EditNoText" xml:space="preserve"><value>यहाँ संपादित करने के लिए कोई टेक्स्ट नहीं है। टेक्स्ट को खींचकर चुनें, या किसी पंक्ति पर क्लिक करें।</value></data>
   <data name="EditReadingScan" xml:space="preserve"><value>स्कैन को OCR से पढ़ा जा रहा है…</value></data>
   <data name="EditOcrUnavailable" xml:space="preserve"><value>OCR भाषा फ़ाइलें मौजूद नहीं हैं, इसलिए स्कैन किया गया टेक्स्ट संपादित नहीं हो सकता। SalPDF फिर से इंस्टॉल करें।</value></data>
   <data name="EditReviewOcr" xml:space="preserve"><value>पहचाने गए टेक्स्ट की जाँच करें, फिर नया टेक्स्ट लिखें।</value></data>
@@ -520,4 +580,167 @@
   <data name="StatusAreaErased" xml:space="preserve"><value>क्षेत्र मिटाया गया।</value></data>
   <data name="StatusAreaPasted" xml:space="preserve"><value>टुकड़ा चिपकाया गया।</value></data>
   <data name="StatusAreaMoved" xml:space="preserve"><value>टुकड़ा खिसकाया गया।</value></data>
+  <data name="PanelSignatures" xml:space="preserve"><value>हस्ताक्षर</value></data>
+  <data name="SignaturesTip" xml:space="preserve"><value>इस दस्तावेज़ के डिजिटल हस्ताक्षर और उनकी वैधता दिखाएँ</value></data>
+  <data name="SignaturesNone" xml:space="preserve"><value>इस दस्तावेज़ में कोई डिजिटल हस्ताक्षर नहीं है।</value></data>
+  <data name="SignatureBannerValid" xml:space="preserve"><value>हस्ताक्षरित, और सभी हस्ताक्षर मान्य हैं।</value></data>
+  <data name="SignatureBannerWarning" xml:space="preserve"><value>हस्ताक्षरित। हस्ताक्षरित सामग्री अक्षुण्ण है, पर कुछ चेतावनियाँ हैं।</value></data>
+  <data name="SignatureBannerInvalid" xml:space="preserve"><value>कम से कम एक हस्ताक्षर अमान्य है: दस्तावेज़ में बदलाव किया गया हो सकता है।</value></data>
+  <data name="SignatureBannerUnknown" xml:space="preserve"><value>हस्ताक्षरित, पर एक हस्ताक्षर की जाँच नहीं हो सकी।</value></data>
+  <data name="SignatureBannerShow" xml:space="preserve"><value>हस्ताक्षर पैनल</value></data>
+  <data name="SignatureBannerHide" xml:space="preserve"><value>यह संदेश छिपाएँ</value></data>
+  <data name="SignatureValid" xml:space="preserve"><value>हस्ताक्षर मान्य है</value></data>
+  <data name="SignatureValidWarnings" xml:space="preserve"><value>हस्ताक्षर मान्य है, चेतावनियों के साथ</value></data>
+  <data name="SignatureInvalid" xml:space="preserve"><value>हस्ताक्षर अमान्य है</value></data>
+  <data name="SignatureUnknown" xml:space="preserve"><value>हस्ताक्षर की जाँच नहीं हो सकी</value></data>
+  <data name="SignatureSignedBy" xml:space="preserve"><value>{0} द्वारा हस्ताक्षरित</value></data>
+  <data name="SignatureSignedAt" xml:space="preserve"><value>हस्ताक्षर का समय: {0}</value></data>
+  <data name="SignatureField" xml:space="preserve"><value>फ़ील्ड: {0}</value></data>
+  <data name="SignatureReason" xml:space="preserve"><value>कारण: {0}</value></data>
+  <data name="SignatureLocation" xml:space="preserve"><value>स्थान: {0}</value></data>
+  <data name="SignatureContact" xml:space="preserve"><value>संपर्क: {0}</value></data>
+  <data name="SignatureIsCertification" xml:space="preserve"><value>प्रमाणन हस्ताक्षर: लेखक ने इस दस्तावेज़ को प्रमाणित किया है।</value></data>
+  <data name="SignatureIsTimestamp" xml:space="preserve"><value>दस्तावेज़ टाइमस्टैम्प: यह साबित करता है कि उस समय दस्तावेज़ इसी रूप में था।</value></data>
+  <data name="SignatureIntact" xml:space="preserve"><value>हस्ताक्षरित सामग्री अक्षुण्ण है और हस्ताक्षर से मेल खाती है।</value></data>
+  <data name="SignatureBroken" xml:space="preserve"><value>हस्ताक्षरित सामग्री बदली गई है, या हस्ताक्षर उससे मेल नहीं खाता।</value></data>
+  <data name="SignatureUnsupported" xml:space="preserve"><value>हस्ताक्षर डेटा की जाँच नहीं हो सकती (प्रारूप {0})।</value></data>
+  <data name="SignatureNotChanged" xml:space="preserve"><value>हस्ताक्षर के बाद से दस्तावेज़ नहीं बदला गया है।</value></data>
+  <data name="SignatureChangedAfter" xml:space="preserve"><value>हस्ताक्षर के बाद दस्तावेज़ बदला गया; हस्ताक्षरित संस्करण स्वयं अक्षुण्ण है।</value></data>
+  <data name="SignatureTrusted" xml:space="preserve"><value>हस्ताक्षरकर्ता की पहचान सत्यापित है: प्रमाणपत्र इस कंप्यूटर पर विश्वसनीय प्रमाणपत्र से जुड़ा है।</value></data>
+  <data name="SignatureSelfSigned" xml:space="preserve"><value>हस्ताक्षरकर्ता की पहचान सत्यापित नहीं है: प्रमाणपत्र स्व-हस्ताक्षरित है (हस्ताक्षरकर्ता द्वारा स्वयं जारी)।</value></data>
+  <data name="SignatureUntrusted" xml:space="preserve"><value>हस्ताक्षरकर्ता की पहचान सत्यापित नहीं है: प्रमाणपत्र इस कंप्यूटर पर किसी विश्वसनीय प्रमाणपत्र से नहीं जुड़ा है।</value></data>
+  <data name="SignatureExpired" xml:space="preserve"><value>हस्ताक्षर के समय हस्ताक्षरकर्ता का प्रमाणपत्र मान्य नहीं था।</value></data>
+  <data name="SignatureTimestamp" xml:space="preserve"><value>टाइमस्टैम्प: {0}, {1} द्वारा।</value></data>
+  <data name="SignatureTimestampInvalid" xml:space="preserve"><value>हस्ताक्षर का टाइमस्टैम्प अमान्य है।</value></data>
+  <data name="SignatureWeak" xml:space="preserve"><value>{0} का उपयोग करता है, जो एक कमज़ोर एल्गोरिद्म है: यह हस्ताक्षर जालसाज़ी से कम सुरक्षा देता है।</value></data>
+  <data name="SignatureOffline" xml:space="preserve"><value>ऑफ़लाइन जाँचा गया: प्रमाणपत्र के निरस्तीकरण की जाँच नहीं की गई।</value></data>
+  <data name="SignatureCertificate" xml:space="preserve"><value>प्रमाणपत्र</value></data>
+  <data name="CertIssuedTo" xml:space="preserve"><value>जारी किया गया: {0}</value></data>
+  <data name="CertIssuedBy" xml:space="preserve"><value>जारीकर्ता: {0}</value></data>
+  <data name="CertValidity" xml:space="preserve"><value>{0} से {1} तक मान्य</value></data>
+  <data name="CertSerial" xml:space="preserve"><value>क्रमांक: {0}</value></data>
+  <data name="CertFingerprint" xml:space="preserve"><value>SHA-256 फ़िंगरप्रिंट: {0}</value></data>
+  <data name="CertEmail" xml:space="preserve"><value>ईमेल: {0}</value></data>
+  <data name="CertOrganization" xml:space="preserve"><value>संगठन: {0}</value></data>
+  <data name="SignatureSaveConfirm" xml:space="preserve"><value>यह दस्तावेज़ डिजिटल रूप से हस्ताक्षरित है। SalPDF में सहेजने से फ़ाइल दोबारा लिखी जाती है और इसके हस्ताक्षर मान्य नहीं रहेंगे। फिर भी सहेजें?</value></data>
+  <data name="ReadableFiles" xml:space="preserve"><value>PDF दस्तावेज़ और ई-पुस्तकें</value></data>
+  <data name="EpubFiles" xml:space="preserve"><value>ई-पुस्तकें (EPUB)</value></data>
+  <data name="EpubDrm" xml:space="preserve"><value>“{0}” DRM (ई-पुस्तक स्टोर की कॉपी सुरक्षा) से लॉक है। SalPDF इसका पाठ नहीं दिखा सकता: इसे उस स्टोर के पठन ऐप में खोलें जहाँ से आपने इसे पाया।</value></data>
+  <data name="StatusBookOpened" xml:space="preserve"><value>{0} पृष्ठ। यह ई-पुस्तक पढ़ने के लिए खुली है; इसके पृष्ठ संपादित करने के लिए इसे PDF के रूप में सहेजें।</value></data>
+  <data name="StatusBookReading" xml:space="preserve"><value>{0} पृष्ठ। यह ई-पुस्तक पढ़ने के लिए खुली है।</value></data>
+  <data name="StatusLayingOut" xml:space="preserve"><value>पुस्तक के पृष्ठ व्यवस्थित किए जा रहे हैं…</value></data>
+  <data name="TextSizeLabel" xml:space="preserve"><value>{0:0.#} pt</value></data>
+  <data name="SmallerText" xml:space="preserve"><value>छोटा पाठ</value></data>
+  <data name="LargerText" xml:space="preserve"><value>बड़ा पाठ</value></data>
+  <data name="TextSizeTip" xml:space="preserve"><value>पुस्तक के पाठ का आकार: पृष्ठ उसी स्थान पर फिर से व्यवस्थित होते हैं</value></data>
+  <data name="ReaderTheme" xml:space="preserve"><value>थीम</value></data>
+  <data name="ReaderThemeTip" xml:space="preserve"><value>पुस्तक के पृष्ठों के रंग</value></data>
+  <data name="ThemeLight" xml:space="preserve"><value>हल्का</value></data>
+  <data name="ThemeSepia" xml:space="preserve"><value>सेपिया</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>गहरा</value></data>
+  <data name="PanelContents" xml:space="preserve"><value>विषय-सूची</value></data>
+  <data name="ContentsTip" xml:space="preserve"><value>इस दस्तावेज़ की विषय-सूची</value></data>
+  <data name="ContentsNone" xml:space="preserve"><value>इस दस्तावेज़ में कोई विषय-सूची नहीं है।</value></data>
+  <data name="TabInsert" xml:space="preserve"><value>सम्मिलित करें</value></data>
+  <data name="ObjectTool" xml:space="preserve"><value>ऑब्जेक्ट चुनें</value></data>
+  <data name="ObjectToolTip" xml:space="preserve"><value>पृष्ठ पर टेक्स्ट, चित्र और आकृतियाँ चुनें, खिसकाएँ और आकार बदलें</value></data>
+  <data name="InsertTextBox" xml:space="preserve"><value>टेक्स्ट</value></data>
+  <data name="InsertTextBoxTip" xml:space="preserve"><value>टेक्स्ट जोड़ें: पृष्ठ पर क्लिक करें और लिखें</value></data>
+  <data name="InsertImage" xml:space="preserve"><value>चित्र</value></data>
+  <data name="InsertImageTip" xml:space="preserve"><value>इस कंप्यूटर की किसी फ़ाइल से चित्र पृष्ठ पर रखें</value></data>
+  <data name="InsertShape" xml:space="preserve"><value>आकृतियाँ</value></data>
+  <data name="InsertShapeTip" xml:space="preserve"><value>आकृति बनाएँ: आयत, वृत्त, अष्टभुज, तारा, रेखा, तीर, ...</value></data>
+  <data name="ShapeRectangle" xml:space="preserve"><value>आयत</value></data>
+  <data name="ShapeRoundedRectangle" xml:space="preserve"><value>गोल कोनों वाला आयत</value></data>
+  <data name="ShapeEllipse" xml:space="preserve"><value>अंडाकार</value></data>
+  <data name="ShapeTriangle" xml:space="preserve"><value>त्रिभुज</value></data>
+  <data name="ShapeRightTriangle" xml:space="preserve"><value>समकोण त्रिभुज</value></data>
+  <data name="ShapeDiamond" xml:space="preserve"><value>समचतुर्भुज</value></data>
+  <data name="ShapePentagon" xml:space="preserve"><value>पंचभुज</value></data>
+  <data name="ShapeHexagon" xml:space="preserve"><value>षट्भुज</value></data>
+  <data name="ShapeOctagon" xml:space="preserve"><value>अष्टभुज</value></data>
+  <data name="ShapeStar" xml:space="preserve"><value>तारा</value></data>
+  <data name="ShapeLine" xml:space="preserve"><value>रेखा</value></data>
+  <data name="ShapeArrow" xml:space="preserve"><value>तीर</value></data>
+  <data name="BringToFront" xml:space="preserve"><value>आगे लाएँ</value></data>
+  <data name="BringToFrontTip" xml:space="preserve"><value>चुने गए ऑब्जेक्ट को बाकी के आगे रखें</value></data>
+  <data name="SendToBack" xml:space="preserve"><value>पीछे भेजें</value></data>
+  <data name="SendToBackTip" xml:space="preserve"><value>चुने गए ऑब्जेक्ट को बाकी के पीछे रखें</value></data>
+  <data name="DuplicateObject" xml:space="preserve"><value>डुप्लिकेट</value></data>
+  <data name="DeleteObject" xml:space="preserve"><value>हटाएँ</value></data>
+  <data name="RemoveBackground" xml:space="preserve"><value>पृष्ठभूमि हटाएँ</value></data>
+  <data name="RemoveBackgroundTip" xml:space="preserve"><value>चुने गए चित्र की सादी पृष्ठभूमि को पारदर्शी बनाएँ</value></data>
+  <data name="RemoveBackgroundTitle" xml:space="preserve"><value>चित्र की पृष्ठभूमि हटाएँ</value></data>
+  <data name="RemoveBackgroundTolerance" xml:space="preserve"><value>सहनशीलता</value></data>
+  <data name="RemoveBackgroundEverywhere" xml:space="preserve"><value>चित्र के अंदर भी (हर जगह वही रंग)</value></data>
+  <data name="RemoveBackgroundHint" xml:space="preserve"><value>सादी पृष्ठभूमि पर सबसे अच्छा काम करता है, जैसे सफ़ेद पर लोगो या हस्ताक्षर। चित्र केवल इस PDF में बदलता है।</value></data>
+  <data name="RemoveBackgroundNone" xml:space="preserve"><value>इस चित्र में हटाने लायक सादी पृष्ठभूमि नहीं है।</value></data>
+  <data name="ObjectFont" xml:space="preserve"><value>फ़ॉन्ट</value></data>
+  <data name="Underline" xml:space="preserve"><value>रेखांकन</value></data>
+  <data name="Strikethrough" xml:space="preserve"><value>काट-रेखा</value></data>
+  <data name="ObjectAlignment" xml:space="preserve"><value>संरेखण</value></data>
+  <data name="AlignJustify" xml:space="preserve"><value>दोनों ओर संरेखित</value></data>
+  <data name="ObjectTextColor" xml:space="preserve"><value>टेक्स्ट का रंग</value></data>
+  <data name="ObjectFill" xml:space="preserve"><value>भराव</value></data>
+  <data name="ObjectOutline" xml:space="preserve"><value>रूपरेखा</value></data>
+  <data name="ObjectLineWidth" xml:space="preserve"><value>रेखा की मोटाई</value></data>
+  <data name="ObjectOpacity" xml:space="preserve"><value>अपारदर्शिता</value></data>
+  <data name="ObjectEditTextTip" xml:space="preserve"><value>टेक्स्ट बदलें</value></data>
+  <data name="ObjectsHint" xml:space="preserve"><value>ऑब्जेक्ट चुनने के लिए क्लिक करें; चुने हुए टेक्स्ट पर फिर क्लिक करके लिखें।</value></data>
+  <data name="ObjectDrawTextHint" xml:space="preserve"><value>पृष्ठ पर जहाँ टेक्स्ट चाहिए वहाँ क्लिक करें, फिर लिखें (चौड़ाई के लिए खींचें)।</value></data>
+  <data name="ObjectDrawShapeHint" xml:space="preserve"><value>आकृति बनाने के लिए पृष्ठ पर खींचें (Shift: अनुपात बनाए रखें)।</value></data>
+  <data name="ObjectTextPlaceholder" xml:space="preserve"><value>यहाँ टेक्स्ट लिखें</value></data>
+  <data name="ObjectTypeHint" xml:space="preserve"><value>टेक्स्ट लिखें। फ़ॉन्ट, आकार और रंग बार से चुनें; Esc या बाहर क्लिक करने से समाप्त होता है।</value></data>
+  <data name="ObjectsRotatedPage" xml:space="preserve"><value>ऑब्जेक्ट जोड़ने या बदलने के लिए पृष्ठ को वापस 0° पर घुमाएँ।</value></data>
+  <data name="ImageNotRead" xml:space="preserve"><value>यह चित्र पढ़ा नहीं जा सका।</value></data>
+  <data name="StatusObjectAdded" xml:space="preserve"><value>जोड़ा गया। खिसकाने के लिए खींचें, आकार बदलने के लिए हैंडल खींचें।</value></data>
+  <data name="StatusObjectChanged" xml:space="preserve"><value>ऑब्जेक्ट बदला गया।</value></data>
+  <data name="StatusObjectDeleted" xml:space="preserve"><value>ऑब्जेक्ट हटाया गया।</value></data>
+  <data name="StatusBackgroundRemoved" xml:space="preserve"><value>पृष्ठभूमि हटाई गई।</value></data>
+  <data name="FromEbook" xml:space="preserve"><value>EPUB से</value></data>
+  <data name="EbookToPdfTip" xml:space="preserve"><value>ई-बुक (EPUB) को PDF बनाएँ: उसकी विषय-सूची बुकमार्क बन जाती है और लिंक काम करते रहते हैं</value></data>
+  <data name="EbookToPdfTitle" xml:space="preserve"><value>ई-बुक से PDF</value></data>
+  <data name="PaperSize" xml:space="preserve"><value>काग़ज़ का आकार</value></data>
+  <data name="PaperA5" xml:space="preserve"><value>A5 (148 × 210 मिमी), पेपरबैक जैसा</value></data>
+  <data name="PaperA4" xml:space="preserve"><value>A4 (210 × 297 मिमी)</value></data>
+  <data name="PaperLetter" xml:space="preserve"><value>लेटर (8.5 × 11 इंच)</value></data>
+  <data name="PaperBook" xml:space="preserve"><value>6 × 9 इंच, जैसा SalPDF में पढ़ते समय</value></data>
+  <data name="PageMargins" xml:space="preserve"><value>हाशिये</value></data>
+  <data name="MarginNarrow" xml:space="preserve"><value>संकरे (1 सेमी)</value></data>
+  <data name="MarginNormal" xml:space="preserve"><value>सामान्य (1.75 सेमी)</value></data>
+  <data name="MarginWide" xml:space="preserve"><value>चौड़े (2.5 सेमी)</value></data>
+  <data name="EbookTextSize" xml:space="preserve"><value>टेक्स्ट का आकार</value></data>
+  <data name="EbookBookmarks" xml:space="preserve"><value>विषय-सूची को बुकमार्क के रूप में</value></data>
+  <data name="EbookLinks" xml:space="preserve"><value>लिंक बनाए रखें (वेब पर और किताब के अंदर)</value></data>
+  <data name="RestructureScan" xml:space="preserve"><value>स्कैन फिर से बनाएँ</value></data>
+  <data name="RestructureScanTip" xml:space="preserve"><value>स्कैन किए पन्नों को असली टेक्स्ट, रेखाओं और चित्रों वाले मूल PDF पन्नों में बदलें, ताकि संपादन और रूपांतरण आसान हो</value></data>
+  <data name="RestructureScanTitle" xml:space="preserve"><value>स्कैन को मूल PDF के रूप में बनाएँ</value></data>
+  <data name="RestructureScanAccept" xml:space="preserve"><value>बनाएँ और सहेजें</value></data>
+  <data name="RestructureScanSuffix" xml:space="preserve"><value>native</value></data>
+  <data name="RestructureExplanation" xml:space="preserve"><value>टेक्स्ट, रेखाएँ और तालिकाएँ स्कैन वाली जगह पर ही सबसे मिलते-जुलते मानक फ़ॉन्ट में फिर से रखी जाती हैं। नतीजा नई फ़ाइल में सहेजा जाता है; मूल स्कैन चित्र उसमें नहीं रखा जाता।</value></data>
+  <data name="RestructureKeepPictures" xml:space="preserve"><value>लोगो, फ़ोटो, मुहर, हस्ताक्षर और हाथ की लिखावट को चित्र के रूप में रखें</value></data>
+  <data name="RestructureOnlyChosen" xml:space="preserve"><value>केवल चुने हुए पन्ने सहेजें</value></data>
+  <data name="RestructureCheckHint" xml:space="preserve"><value>टेक्स्ट पहचान अक्षरों और अंकों को ग़लत पढ़ सकती है। नतीजे को मूल से मिलाएँ, ख़ासकर रकम, तारीख़ और संदर्भ संख्या।</value></data>
+  <data name="RestructureResult" xml:space="preserve"><value>नतीजा</value></data>
+  <data name="RestructureUnchangedPage" xml:space="preserve"><value>यह पन्ना जैसा है वैसा ही रहेगा: इसमें पहले से असली टेक्स्ट है, या पढ़ने लायक टेक्स्ट नहीं मिला।</value></data>
+  <data name="RestructurePreviewFailed" xml:space="preserve"><value>इस पन्ने का पूर्वावलोकन नहीं बन सका।</value></data>
+  <data name="RestructureOcrUnavailable" xml:space="preserve"><value>OCR की भाषा फ़ाइलें नहीं हैं, इसलिए स्कैन फिर से नहीं बनाया जा सकता। SalPDF दोबारा इंस्टॉल करें।</value></data>
+  <data name="StatusRestructuring" xml:space="preserve"><value>स्कैन किए पन्ने फिर से बनाए जा रहे हैं…</value></data>
+  <data name="StatusRestructured" xml:space="preserve"><value>{0} पन्ने फिर से बनाए गए: {1}</value></data>
+  <data name="StatusRestructuredSome" xml:space="preserve"><value>{0} पन्ने फिर से बनाए गए, {2} जैसे थे वैसे ही रहे: {1}</value></data>
+  <data name="ConvertToEpub" xml:space="preserve"><value>EPUB में</value></data>
+  <data name="ConvertToEpubTip" xml:space="preserve"><value>ऐसी ई-बुक (EPUB) बनाएँ जिसका पाठ हर स्क्रीन में ढल जाए, अध्यायों, चित्रों और लिंक सहित</value></data>
+  <data name="PdfToEpubTitle" xml:space="preserve"><value>PDF से ई-बुक</value></data>
+  <data name="EpubBookTitle" xml:space="preserve"><value>पुस्तक का शीर्षक</value></data>
+  <data name="EpubAuthor" xml:space="preserve"><value>लेखक</value></data>
+  <data name="EpubLanguage" xml:space="preserve"><value>पुस्तक की भाषा</value></data>
+  <data name="EpubLanguageAuto" xml:space="preserve"><value>अपने-आप पहचानें</value></data>
+  <data name="EpubCover" xml:space="preserve"><value>पहला पेज कवर के रूप में</value></data>
+  <data name="EpubPictures" xml:space="preserve"><value>चित्र शामिल करें</value></data>
+  <data name="EpubNote" xml:space="preserve"><value>पाठ हर स्क्रीन में ढल जाता है, इसलिए पुस्तक हूबहू पेजों जैसी नहीं दिखती। हेडर, फ़ुटर और पेज संख्याएँ छोड़ दी जाती हैं।</value></data>
+  <data name="OpenInSalPdf" xml:space="preserve"><value>पूरा होने पर SalPDF में खोलें</value></data>
+  <data name="StatusMakingEpub" xml:space="preserve"><value>ई-बुक बनाई जा रही है…</value></data>
+  <data name="StatusEpubMade" xml:space="preserve"><value>ई-बुक सहेजी गई: {0} ({1} अध्याय)</value></data>
+  <data name="EpubOcrWarning" xml:space="preserve"><value>{0} पेज में पाठ नहीं था और उन्हें OCR से पढ़ा गया। पढ़ने की गलतियों के लिए पुस्तक जाँचें।</value></data>
+  <data name="EpubTitleMissing" xml:space="preserve"><value>पुस्तक का शीर्षक लिखें।</value></data>
 </root>

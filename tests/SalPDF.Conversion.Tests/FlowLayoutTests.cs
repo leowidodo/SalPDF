@@ -1,4 +1,4 @@
-// Copyright (C) 2026 Leo R Widodo
+// Copyright (C) 2026 SalSoftware
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using DocumentFormat.OpenXml.Packaging;
@@ -119,6 +119,26 @@ public sealed class FlowLayoutTests : IDisposable
         // The columns fill the text width.
         Assert.Equal(page.Left, columns.Columns[0].Left);
         Assert.Equal(page.Right, columns.Columns[^1].Right);
+    }
+
+    [Fact]
+    public void BulletsSetFarFromTheirText_StayWithIt()
+    {
+        // Three items of a slide: the bullets stand well apart from text that wraps onto more lines.
+        var words = new List<ExcelText>();
+        var top = 100.0;
+        foreach (var item in new[] { Prose[..14], Prose[14..30], Prose[30..44] })
+        {
+            words.Add(Word("•", 72, top));
+            words.AddRange(Wrapped(item, 100, 330, top));
+            top = words.Max(word => word.Y) * PageHeight + 16;
+        }
+        var page = FlowLayout.Build(Page(words), rules: ConversionRules.None with { WordFlowTextFits = true });
+        Assert.DoesNotContain(page.Blocks, block => block is FlowTable or FlowColumns);
+        var paragraphs = Paragraphs(page.Blocks).ToList();
+        Assert.Equal(3, paragraphs.Count);
+        Assert.All(paragraphs, paragraph => Assert.StartsWith("•", paragraph.Text, StringComparison.Ordinal));
+        Assert.EndsWith(string.Join(' ', Prose[14..30]), paragraphs[1].Text, StringComparison.Ordinal);
     }
 
     [Fact]

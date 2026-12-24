@@ -1,4 +1,4 @@
-// Copyright (C) 2026 Leo R Widodo
+// Copyright (C) 2026 SalSoftware
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Avalonia;
@@ -58,6 +58,8 @@ public static class Hint
         "OemMinus" or "Subtract" => "−",
         "OemComma" => ",",
         "OemPeriod" => ".",
+        "OemOpenBrackets" => "[",
+        "OemCloseBrackets" => "]",
         "Up" => "↑",
         "Down" => "↓",
         "PageDown" => "Page Down",

@@ -1,0 +1,268 @@
+{
+  "spans": [
+    {
+      "text": "Team data Sample Ltd",
+      "family": "Times",
+      "size": 18,
+      "bold": true,
+      "italic": false,
+      "color": "#1f3a93"
+    },
+    {
+      "text": "INVOICE",
+      "family": "Times",
+      "size": 20,
+      "bold": true,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Jl. Service or No. 101, Kota Contoh 77357",
+      "family": "Times",
+      "size": 9,
+      "bold": false,
+      "italic": false,
+      "color": "#606060"
+    },
+    {
+      "text": "Number: INV-2026006-929",
+      "family": "Times",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Date: 24 March 2026",
+      "family": "Times",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Bill to",
+      "family": "Times",
+      "size": 9.5,
+      "bold": true,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "New change Sample Ltd",
+      "family": "Times",
+      "size": 10,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Jl. Objective or No. 198, Exampleton 10084",
+      "family": "Times",
+      "size": 9,
+      "bold": false,
+      "italic": false,
+      "color": "#606060"
+    },
+    {
+      "text": "Description",
+      "family": "Times",
+      "size": 9.5,
+      "bold": true,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Qty",
+      "family": "Times",
+      "size": 9.5,
+      "bold": true,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Price",
+      "family": "Times",
+      "size": 9.5,
+      "bold": true,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Amount",
+      "family": "Times",
+      "size": 9.5,
+      "bold": true,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Document on change",
+      "family": "Times",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "2",
+      "family": "Times",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 65.000",
+      "family": "Times",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 130.000",
+      "family": "Times",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Office proposal region work",
+      "family": "Times",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "6",
+      "family": "Times",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 465.000",
+      "family": "Times",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 2.790.000",
+      "family": "Times",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "General indicator",
+      "family": "Times",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "3",
+      "family": "Times",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 240.000",
+      "family": "Times",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 720.000",
+      "family": "Times",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Integrated document policy or",
+      "family": "Times",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "12",
+      "family": "Times",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 1.335.000",
+      "family": "Times",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Rp 16.020.000",
+      "family": "Times",
+      "size": 9.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Subtotal: Rp 19.660.000",
+      "family": "Times",
+      "size": 10,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "VAT 11%: Rp 2.162.600",
+      "family": "Times",
+      "size": 10,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Total: Rp 21.822.600",
+      "family": "Times",
+      "size": 11,
+      "bold": true,
+      "italic": false,
+      "color": "#000000"
+    },
+    {
+      "text": "Will budget quality co\u00F6peration 774 for has, team effective unit proposal activity document.",
+      "family": "Times",
+      "size": 8.5,
+      "bold": false,
+      "italic": true,
+      "color": "#606060"
+    },
+    {
+      "text": "Ref: NMTHTPZY34B2",
+      "family": "Courier",
+      "size": 8.5,
+      "bold": false,
+      "italic": false,
+      "color": "#000000"
+    }
+  ]
+}

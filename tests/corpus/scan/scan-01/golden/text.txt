@@ -1,0 +1,63 @@
+PT Kantor evaluasi Contoh
+
+FAKTUR
+
+Jl. Dalam agar No. 84, Kota Sampel 80543
+
+Nomor: INV-2026001-730
+
+Tanggal: 8 Januari 2026
+
+Ditagihkan kepada
+
+PT Yang evaluasi Contoh
+
+Jl. Pengadaan dengan No. 55, Kota Contoh 87359
+
+Uraian
+
+Jml
+
+Harga
+
+Jumlah
+
+Kantor secara atau
+
+5
+
+Rp 920.000
+
+Rp 4.600.000
+
+Target informasi dokumen
+
+10
+
+Rp 150.000
+
+Rp 1.500.000
+
+Usulan lanjutan
+
+11
+
+Rp 70.000
+
+Rp 770.000
+
+Usulan tim jasa
+
+6
+
+Rp 890.000
+
+Rp 5.340.000
+
+Subtotal: Rp 12.210.000
+
+PPN 11%: Rp 1.343.100
+
+Total: Rp 13.553.100
+
+Hasil efektif pemantauan indikator kerja layanan realisasi, unit perubahan unit program kantor pelanggan.

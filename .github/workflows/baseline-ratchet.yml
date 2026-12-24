@@ -1,4 +1,4 @@
-# Copyright (C) 2026 Leo R Widodo
+# Copyright (C) 2026 SalSoftware
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # Ratchet (CLAUDE.md §4 rule 3, docs/MIGRATION_PLAN.md §10.4): after a merge to main, run the corpus again and open a bot
@@ -33,7 +33,7 @@ env:
 
 jobs:
   ratchet:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # the image release.yml builds the engine on: they share its cache
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-dotnet@v5
@@ -47,6 +47,10 @@ jobs:
       - name: Build native engine
         if: steps.native-cache.outputs.cache-hit != 'true'
         run: SALPDF_BUILD_ROOT="$RUNNER_TEMP/mupdf" bash native/build-mupdf.sh
+      - name: OCR language files (scan-pdf)
+        run: |
+          bash packaging/fetch-tessdata.sh "$RUNNER_TEMP/tessdata"
+          echo "SALPDF_TESSDATA=$RUNNER_TEMP/tessdata" >> "$GITHUB_ENV"
       - name: Restore (locked)
         run: dotnet restore tests/SalPDF.Benchmark/SalPDF.Benchmark.csproj --locked-mode
       - name: Build benchmark

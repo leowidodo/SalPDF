@@ -1,4 +1,4 @@
-// Copyright (C) 2026 Leo R Widodo
+// Copyright (C) 2026 SalSoftware
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Text.Json;
@@ -18,6 +18,18 @@ public static class Metrics
 
     /// <summary>Pictures of the golden that are separate objects in the output (<see cref="Scorer"/>); outside the composite.</summary>
     public const string Objects = "objects";
+
+    /// <summary>E-book → PDF: contents entries of the book that are bookmarks of the PDF with the same title, level and
+    /// page (<see cref="Converters.EbookPdfConverter"/>); outside the composite.</summary>
+    public const string Bookmarks = "bookmarks";
+
+    /// <summary>E-book → PDF: links of the book that are links of the PDF in the same place, to the same page or web
+    /// address (<see cref="Converters.EbookPdfConverter"/>); outside the composite.</summary>
+    public const string Links = "links";
+
+    /// <summary>PDF → e-book: footnotes of the book that are notes of the e-book (<see cref="Converters.EpubConverter"/>, which
+    /// also measures <see cref="Bookmarks"/>, <see cref="Links"/> and <see cref="Objects"/>); outside the composite.</summary>
+    public const string Notes = "notes";
 
     /// <summary>Reference score of SalPDF 0.28 (tools/LegacyBaseline); stored next to the metrics, never gated.</summary>
     public const string Legacy = "legacy";

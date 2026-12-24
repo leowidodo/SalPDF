@@ -1,8 +1,9 @@
-// Copyright (C) 2026 Leo R Widodo
+// Copyright (C) 2026 SalSoftware
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Runtime.InteropServices;
 using Avalonia;
+using SalPDF.Core.Fonts;
 using SalPDF.Engine;
 using SalPDF.Engine.MuPdf;
 using SalPDF.UI;
@@ -37,10 +38,19 @@ internal static class Program
     public static void Main(string[] args)
     {
         App.LaunchTimestamp = System.Diagnostics.Stopwatch.GetTimestamp(); // the log says how long the window took to show
-        // Must run first: handles install/update/uninstall hooks and exits early when Velopack invokes the app.
-        var velopack = VelopackApp.Build();
-        if (OperatingSystem.IsWindows()) AddWindowsHooks(velopack);
-        velopack.Run();
+        // The copy from the Microsoft Store: the Store installs and updates it, and it has its own folders.
+        var storeFolder = OperatingSystem.IsWindows() ? StorePackage.DataFolder() : null;
+        if (OperatingSystem.IsWindows() && storeFolder is not null)
+        {
+            StorePackage.UseTemporaryFolder(storeFolder);
+        }
+        else
+        {
+            // Must run first: handles install/update/uninstall hooks and exits early when Velopack invokes the app.
+            var velopack = VelopackApp.Build();
+            if (OperatingSystem.IsWindows()) AddWindowsHooks(velopack);
+            velopack.Run();
+        }
         // "SalPDF register": the setup wizard makes sure the installed SalPDF can be found (Open with, search);
         // "SalPDF register --all-users" (as administrator) registers an installation for all users.
         if (OperatingSystem.IsWindows() && args is [WindowsRegistration.CommandName] or [WindowsRegistration.CommandName, WindowsRegistration.AllUsersOption])
@@ -67,20 +77,24 @@ internal static class Program
         if (instance is null) return; // handed to the running SalPDF
 
         Func<IPdfEngine> createEngine = () => new MuPdfEngine();
-        var dataDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.Create), "SalPDF");
+        var dataDirectory = OperatingSystem.IsWindows() && storeFolder is not null
+            ? StorePackage.Settings(storeFolder)
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.Create), "SalPDF");
         App.Services = new AppServices(
             CreateEngine: createEngine,
-            Updates: new VelopackUpdateService(RepositoryUrl),
+            Updates: storeFolder is null ? new VelopackUpdateService(RepositoryUrl) : new NoUpdateService(),
             StartupFiles: files,
             SourceCodeUrl: RepositoryUrl)
         {
             DataDirectory = dataDirectory,
+            UpdatesFromStore = storeFolder is not null,
             // The AI API key: DPAPI, Keychain or the Secret Service; memory only without one.
             Secrets = SecretStores.Create(dataDirectory),
             LegacySettingsFile = OperatingSystem.IsWindows()
                 ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SalPDF", "settings.json")
                 : null,
-            Printing = OperatingSystem.IsWindows() ? new WindowsPrintService(createEngine) : new CupsPrintService(),
+            Printing = OperatingSystem.IsWindows() ? new WindowsPrintService(createEngine) : new CupsPrintService(createEngine),
+            WindowDrags = OperatingSystem.IsWindows() ? new WindowsWindowDrags() : new NoWindowDrags(),
             // Microsoft Office first (0.28 behaviour), LibreOffice otherwise.
             OfficeConverters = OperatingSystem.IsWindows()
                 ? [new OfficeComConverter(), new LibreOfficeConverter()]
@@ -88,9 +102,36 @@ internal static class Program
             // Installed copies carry tessdata/ (packaging/fetch-tessdata.sh); a development run may point SALPDF_TESSDATA at it.
             OcrDataDirectory = CommandLine.OcrDirectory(),
         };
+        // Fonts for text boxes: the system's own folders, read in the background so the font list is ready.
+        FontCatalog.Current = new FontCatalog(FontFolders());
+        _ = Task.Run(() => FontCatalog.Current.Families);
         instance.Listen(App.OpenFromOtherInstance);
         if (OperatingSystem.IsWindows()) RepairRegistrationLater();
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+    }
+
+    /// <summary>Where this system keeps installed fonts (for all users and for this user).</summary>
+    private static IEnumerable<string> FontFolders()
+    {
+        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        if (OperatingSystem.IsWindows())
+        {
+            yield return Environment.GetFolderPath(Environment.SpecialFolder.Fonts);
+            yield return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Microsoft", "Windows", "Fonts");
+        }
+        else if (OperatingSystem.IsMacOS())
+        {
+            yield return "/System/Library/Fonts";
+            yield return "/Library/Fonts";
+            yield return Path.Combine(home, "Library", "Fonts");
+        }
+        else
+        {
+            yield return "/usr/share/fonts";
+            yield return "/usr/local/share/fonts";
+            yield return Path.Combine(home, ".local", "share", "fonts");
+            yield return Path.Combine(home, ".fonts");
+        }
     }
 
     /// <summary>SalPDF in "Open with" and Settings > Default apps for PDF files; the setup wizard asks the user to choose it.</summary>

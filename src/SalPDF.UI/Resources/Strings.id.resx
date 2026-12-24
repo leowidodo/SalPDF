@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Copyright (C) 2026 Leo R Widodo
+<!-- Copyright (C) 2026 SalSoftware
      SPDX-License-Identifier: AGPL-3.0-or-later -->
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
@@ -33,14 +33,21 @@
   <data name="UpdateUpToDate" xml:space="preserve"><value>SalPDF sudah versi terbaru.</value></data>
   <data name="UpdateAvailable" xml:space="preserve"><value>Versi {0} tersedia.</value></data>
   <data name="UpdateInstall" xml:space="preserve"><value>Perbarui dan mulai ulang</value></data>
-  <data name="UpdateDownloading" xml:space="preserve"><value>Mengunduh pembaruan… {0} %</value></data>
+  <data name="UpdateTitle" xml:space="preserve"><value>Versi baru tersedia</value></data>
+  <data name="UpdateLater" xml:space="preserve"><value>Jangan sekarang</value></data>
+  <data name="UpdateNews" xml:space="preserve"><value>Yang baru</value></data>
+  <data name="UpdateNote" xml:space="preserve"><value>SalPDF mengunduh pembaruan lalu terbuka lagi dengan dokumen Anda. Anda akan ditanya dulu untuk menyimpan perubahan.</value></data>
+  <data name="UpdateShowAtStart" xml:space="preserve"><value>Tampilkan jendela ini setiap kali SalPDF dibuka dan ada versi baru</value></data>
+  <data name="UpdateAtStartMenu" xml:space="preserve"><value>Cek versi baru saat SalPDF dibuka</value></data>
+  <data name="UpdateDownloadingTitle" xml:space="preserve"><value>Mengunduh pembaruan…</value></data>
+  <data name="UpdateDownloadingNote" xml:space="preserve"><value>SalPDF dimulai ulang setelah unduhan selesai.</value></data>
   <data name="UpdateFailed" xml:space="preserve"><value>Pembaruan gagal: {0}</value></data>
   <data name="AboutVersion" xml:space="preserve"><value>SalPDF {0}</value></data>
   <data name="AboutLicense" xml:space="preserve"><value>Perangkat lunak bebas dan sumber terbuka di bawah GNU Affero General Public License v3.0 atau yang lebih baru. Diberikan TANPA JAMINAN APA PUN.</value></data>
-  <data name="AboutCopyright" xml:space="preserve"><value>Hak cipta (C) 2026 Leo R Widodo</value></data>
+  <data name="AboutCopyright" xml:space="preserve"><value>Hak cipta (C) 2026 SalSoftware</value></data>
   <data name="AboutThirdParty" xml:space="preserve"><value>Memakai MuPDF (AGPL-3.0, Artifex Software), Avalonia UI (MIT), Velopack (MIT), dan font Inter (OFL-1.1). Lihat THIRD-PARTY-NOTICES.md.</value></data>
   <data name="AboutSource" xml:space="preserve"><value>Kode sumber</value></data>
-  <data name="AboutPrivacy" xml:space="preserve"><value>SalPDF bekerja offline. Tidak ada data yang dikirim; jaringan hanya dipakai saat Anda memeriksa pembaruan.</value></data>
+  <data name="AboutPrivacy" xml:space="preserve"><value>SalPDF bekerja offline dan tidak mengirim dokumen Anda ke mana pun. Jaringan hanya dipakai untuk mencari versi baru; pemeriksaan saat SalPDF dibuka bisa dimatikan di menu Bantuan.</value></data>
   <data name="MenuFile" xml:space="preserve"><value>_Berkas</value></data>
   <data name="MenuHelp" xml:space="preserve"><value>_Bantuan</value></data>
   <data name="RecentDocuments" xml:space="preserve"><value>Dokumen terakhir</value></data>
@@ -52,6 +59,9 @@
   <data name="PrintTip" xml:space="preserve"><value>Cetak dokumen</value></data>
   <data name="CloseDocument" xml:space="preserve"><value>Tutup dokumen</value></data>
   <data name="NewWindow" xml:space="preserve"><value>Jendela baru</value></data>
+  <data name="MoveToNewWindow" xml:space="preserve"><value>Buka di jendela baru</value></data>
+  <data name="JoinWindows" xml:space="preserve"><value>Gabungkan semua jendela</value></data>
+  <data name="JoinWindowsHint" xml:space="preserve"><value>Lepaskan untuk menampilkan dokumen ini sebagai tab di jendela lain</value></data>
   <data name="Exit" xml:space="preserve"><value>Keluar</value></data>
   <data name="TabHome" xml:space="preserve"><value>Beranda</value></data>
   <data name="TabPages" xml:space="preserve"><value>Halaman</value></data>
@@ -66,7 +76,7 @@
   <data name="RedoTip" xml:space="preserve"><value>Ulangi</value></data>
   <data name="SelectText" xml:space="preserve"><value>Pilih teks</value></data>
   <data name="Hand" xml:space="preserve"><value>Tangan</value></data>
-  <data name="HandTip" xml:space="preserve"><value>Seret untuk menggulir halaman</value></data>
+  <data name="HandTip" xml:space="preserve"><value>Seret untuk menggulir halaman, atau klik teksnya lalu ketik</value></data>
   <data name="CopyText" xml:space="preserve"><value>Salin teks</value></data>
   <data name="StatusTextCopied" xml:space="preserve"><value>{0} karakter disalin.</value></data>
   <data name="CopyFailed" xml:space="preserve"><value>Teks tidak dapat disalin: clipboard sedang dipakai program lain. Coba lagi.</value></data>
@@ -87,13 +97,30 @@
   <data name="InsertPdfTip" xml:space="preserve"><value>Sisipkan halaman dari PDF lain</value></data>
   <data name="SearchNoHits" xml:space="preserve"><value>Teks tidak ditemukan.</value></data>
   <data name="RotateLeft" xml:space="preserve"><value>Putar kiri</value></data>
-  <data name="RotateLeftTip" xml:space="preserve"><value>Putar halaman terpilih 90° berlawanan arah jarum jam</value></data>
+  <data name="RotateLeftTip" xml:space="preserve"><value>Putar halaman aktif (atau halaman yang dipilih di thumbnail) 90° berlawanan arah jarum jam</value></data>
   <data name="RotateRight" xml:space="preserve"><value>Putar kanan</value></data>
-  <data name="RotateRightTip" xml:space="preserve"><value>Putar halaman terpilih 90° searah jarum jam</value></data>
+  <data name="RotateRightTip" xml:space="preserve"><value>Putar halaman aktif (atau halaman yang dipilih di thumbnail) 90° searah jarum jam</value></data>
+  <data name="RotatePages" xml:space="preserve"><value>Putar halaman…</value></data>
+  <data name="RotatePagesTip" xml:space="preserve"><value>Putar semua halaman atau halaman tertentu</value></data>
+  <data name="RotatePagesTitle" xml:space="preserve"><value>Putar halaman</value></data>
+  <data name="RotatePagesAccept" xml:space="preserve"><value>Putar</value></data>
+  <data name="RotateDirection" xml:space="preserve"><value>Arah</value></data>
+  <data name="RotateHalf" xml:space="preserve"><value>Terbalik (180°)</value></data>
+  <data name="StatusRotatedPage" xml:space="preserve"><value>Halaman {0} diputar.</value></data>
+  <data name="StatusRotatedPages" xml:space="preserve"><value>{0} halaman diputar.</value></data>
   <data name="DeletePage" xml:space="preserve"><value>Hapus halaman</value></data>
   <data name="MoveUp" xml:space="preserve"><value>Naikkan</value></data>
   <data name="MoveDown" xml:space="preserve"><value>Turunkan</value></data>
   <data name="DuplicatePage" xml:space="preserve"><value>Duplikat halaman</value></data>
+  <data name="CopyPage" xml:space="preserve"><value>Salin halaman</value></data>
+  <data name="CutPage" xml:space="preserve"><value>Potong halaman</value></data>
+  <data name="PastePage" xml:space="preserve"><value>Tempel halaman</value></data>
+  <data name="StatusPagesCopied" xml:space="preserve"><value>{0} halaman disalin. Tempel dengan Ctrl+V.</value></data>
+  <data name="StatusPagesCut" xml:space="preserve"><value>{0} halaman dipotong. Tempel dengan Ctrl+V.</value></data>
+  <data name="StatusPagesPasted" xml:space="preserve"><value>{0} halaman ditempel.</value></data>
+  <data name="StatusPagesMoved" xml:space="preserve"><value>{0} halaman dipindahkan.</value></data>
+  <data name="StatusPastingPages" xml:space="preserve"><value>Menempel halaman…</value></data>
+  <data name="NoPagesToPaste" xml:space="preserve"><value>Belum ada halaman yang disalin untuk ditempel.</value></data>
   <data name="InsertPdf" xml:space="preserve"><value>Sisipkan PDF</value></data>
   <data name="SplitPdf" xml:space="preserve"><value>Pisah PDF</value></data>
   <data name="Extract" xml:space="preserve"><value>Ekstrak</value></data>
@@ -189,6 +216,32 @@
   <data name="Printer" xml:space="preserve"><value>Printer</value></data>
   <data name="Copies" xml:space="preserve"><value>Salinan</value></data>
   <data name="FitToPaper" xml:space="preserve"><value>Sesuaikan dengan kertas</value></data>
+  <data name="PrinterProperties" xml:space="preserve"><value>Properties</value></data>
+  <data name="PrinterPropertiesTip" xml:space="preserve"><value>Kertas, baki, cetak dua sisi, warna, dan kualitas: pengaturan milik printer</value></data>
+  <data name="PrinterPropertiesSet" xml:space="preserve"><value>Pengaturan printer dipakai untuk dokumen ini. Pengaturan bawaan di Windows tidak berubah.</value></data>
+  <data name="PrinterPropertiesFailed" xml:space="preserve"><value>Properties printer tidak bisa dibuka: {0}</value></data>
+  <data name="PrintSize" xml:space="preserve"><value>Ukuran</value></data>
+  <data name="PrintActualSize" xml:space="preserve"><value>Ukuran asli (100%)</value></data>
+  <data name="PrintActualSizeTip" xml:space="preserve"><value>Margin dan ukuran teks tetap sama seperti di dokumen</value></data>
+  <data name="PrintScale" xml:space="preserve"><value>Skala (%)</value></data>
+  <data name="PrintOddAndEven" xml:space="preserve"><value>Halaman ganjil dan genap</value></data>
+  <data name="PrintOddPages" xml:space="preserve"><value>Hanya halaman ganjil</value></data>
+  <data name="PrintEvenPages" xml:space="preserve"><value>Hanya halaman genap</value></data>
+  <data name="PrintReverse" xml:space="preserve"><value>Mulai dari halaman terakhir</value></data>
+  <data name="PrintSidesLabel" xml:space="preserve"><value>Sisi kertas</value></data>
+  <data name="PrintAsPrinter" xml:space="preserve"><value>Sesuai pengaturan printer</value></data>
+  <data name="PrintOneSide" xml:space="preserve"><value>Satu sisi</value></data>
+  <data name="PrintLongEdge" xml:space="preserve"><value>Dua sisi, seperti buku</value></data>
+  <data name="PrintShortEdge" xml:space="preserve"><value>Dua sisi, seperti bloknot</value></data>
+  <data name="PrintInColor" xml:space="preserve"><value>Berwarna</value></data>
+  <data name="PrintGrayscale" xml:space="preserve"><value>Hitam putih</value></data>
+  <data name="PrintSystemDialog" xml:space="preserve"><value>Cetak lewat dialog sistem…</value></data>
+  <data name="PrintSystemDialogTip" xml:space="preserve"><value>Jendela cetak bawaan komputer, seperti di program lain</value></data>
+  <data name="PrintSystemDialogFailed" xml:space="preserve"><value>Dialog cetak sistem tidak bisa dibuka: {0}</value></data>
+  <data name="PrintNoPages" xml:space="preserve"><value>Tidak ada halaman yang cocok dengan pilihan ini.</value></data>
+  <data name="PrintCutOff" xml:space="preserve"><value>Lebih besar dari kertas sehingga tepinya terpotong: halaman {0}</value></data>
+  <data name="PrintPrintableHint" xml:space="preserve"><value>Printer tidak bisa mencetak di luar garis putus-putus.</value></data>
+  <data name="PrintPaperUnknown" xml:space="preserve"><value>Ukuran kertas printer tidak diketahui.</value></data>
   <data name="PrintNoPrinter" xml:space="preserve"><value>Tidak ada printer yang terpasang.</value></data>
   <data name="PrintNotSupported" xml:space="preserve"><value>Pencetakan tidak tersedia di sistem ini.</value></data>
   <data name="PrintFailed" xml:space="preserve"><value>Pencetakan gagal: {0}</value></data>
@@ -220,7 +273,7 @@
   <data name="Convert" xml:space="preserve"><value>Konversi</value></data>
   <data name="ExcelWorksheets" xml:space="preserve"><value>Lembar kerja</value></data>
   <data name="ExcelOneWorksheetPerPage" xml:space="preserve"><value>Tata letak persis, satu lembar kerja per halaman</value></data>
-  <data name="ExcelSingleWorksheet" xml:space="preserve"><value>Tata letak persis, semua halaman dalam satu lembar kerja</value></data>
+  <data name="ExcelSingleWorksheet" xml:space="preserve"><value>Tabel: satu nilai per sel, semua halaman dalam satu lembar kerja</value></data>
   <data name="OpenWhenDone" xml:space="preserve"><value>Buka hasilnya setelah selesai</value></data>
   <data name="StatusConverting" xml:space="preserve"><value>Mengonversi…</value></data>
   <data name="StatusConverted" xml:space="preserve"><value>Dikonversi ke {0}.</value></data>
@@ -239,10 +292,17 @@
   <data name="OfficeConverterMissing" xml:space="preserve"><value>Tidak ada aplikasi terpasang yang bisa mengonversi file {0}. Pasang Microsoft Office atau LibreOffice.</value></data>
   <data name="CreatePdfMixed" xml:space="preserve"><value>Pilih satu dokumen Office, atau satu gambar atau lebih.</value></data>
   <data name="EditText" xml:space="preserve"><value>Edit teks</value></data>
-  <data name="EditTextTip" xml:space="preserve"><value>Klik teks di halaman untuk mengubahnya; halaman hasil scan dibaca dengan OCR</value></data>
-  <data name="EditHint" xml:space="preserve"><value>Klik teks yang ingin diubah.</value></data>
+  <data name="EditTextTip" xml:space="preserve"><value>Blok teks yang ingin diubah dengan menyeret mouse, atau klik satu baris; halaman hasil scan dibaca dengan OCR</value></data>
+  <data name="EditHint" xml:space="preserve"><value>Blok teks yang ingin diubah dengan menyeret mouse, atau klik satu baris. Hanya teks itu yang diedit. Tekan Esc untuk kembali ke edit langsung.</value></data>
+  <data name="EditLeave" xml:space="preserve"><value>Kembali ke edit langsung</value></data>
+  <data name="EditLeaveTip" xml:space="preserve"><value>Kembali ke mode awal saat dokumen dibuka: klik teks di halaman lalu ketik</value></data>
+  <data name="TypingHint" xml:space="preserve"><value>Ketik untuk mengubah teks. Klik di tempat lain atau tekan Esc jika sudah selesai.</value></data>
+  <data name="TypingNotHere" xml:space="preserve"><value>Teks ini bagian dari gambar atau hasil scan. Pilih Edit teks (Ctrl+E) untuk mengubahnya.</value></data>
+  <data name="TypingCut" xml:space="preserve"><value>Potong</value></data>
+  <data name="TypingCopy" xml:space="preserve"><value>Salin</value></data>
+  <data name="TypingPaste" xml:space="preserve"><value>Tempel</value></data>
   <data name="EditRotatedPage" xml:space="preserve"><value>Putar halaman kembali ke posisi aslinya untuk mengedit teksnya.</value></data>
-  <data name="EditNoText" xml:space="preserve"><value>Tidak ada teks yang bisa diedit di sini. Klik pada baris teks.</value></data>
+  <data name="EditNoText" xml:space="preserve"><value>Tidak ada teks yang bisa diedit di sini. Blok teks dengan menyeret mouse, atau klik pada baris teks.</value></data>
   <data name="EditReadingScan" xml:space="preserve"><value>Membaca hasil scan dengan OCR…</value></data>
   <data name="EditOcrUnavailable" xml:space="preserve"><value>File bahasa OCR tidak ada, jadi teks hasil scan tidak bisa diedit. Pasang ulang SalPDF.</value></data>
   <data name="EditReviewOcr" xml:space="preserve"><value>Periksa teks hasil OCR, lalu ketik penggantinya.</value></data>
@@ -518,4 +578,167 @@
   <data name="StatusAreaErased" xml:space="preserve"><value>Area dihapus.</value></data>
   <data name="StatusAreaPasted" xml:space="preserve"><value>Potongan ditempel.</value></data>
   <data name="StatusAreaMoved" xml:space="preserve"><value>Potongan dipindahkan.</value></data>
+  <data name="PanelSignatures" xml:space="preserve"><value>Tanda tangan</value></data>
+  <data name="SignaturesTip" xml:space="preserve"><value>Tampilkan tanda tangan digital dokumen ini dan apakah masih sah</value></data>
+  <data name="SignaturesNone" xml:space="preserve"><value>Dokumen ini tidak memiliki tanda tangan digital.</value></data>
+  <data name="SignatureBannerValid" xml:space="preserve"><value>Ditandatangani, dan semua tanda tangan sah.</value></data>
+  <data name="SignatureBannerWarning" xml:space="preserve"><value>Ditandatangani. Isi yang ditandatangani utuh, tetapi ada peringatan.</value></data>
+  <data name="SignatureBannerInvalid" xml:space="preserve"><value>Setidaknya satu tanda tangan tidak sah: dokumen mungkin telah diubah.</value></data>
+  <data name="SignatureBannerUnknown" xml:space="preserve"><value>Ditandatangani, tetapi ada tanda tangan yang tidak dapat diperiksa.</value></data>
+  <data name="SignatureBannerShow" xml:space="preserve"><value>Panel tanda tangan</value></data>
+  <data name="SignatureBannerHide" xml:space="preserve"><value>Sembunyikan pesan ini</value></data>
+  <data name="SignatureValid" xml:space="preserve"><value>Tanda tangan sah</value></data>
+  <data name="SignatureValidWarnings" xml:space="preserve"><value>Tanda tangan sah, dengan peringatan</value></data>
+  <data name="SignatureInvalid" xml:space="preserve"><value>Tanda tangan tidak sah</value></data>
+  <data name="SignatureUnknown" xml:space="preserve"><value>Tanda tangan tidak dapat diperiksa</value></data>
+  <data name="SignatureSignedBy" xml:space="preserve"><value>Ditandatangani oleh {0}</value></data>
+  <data name="SignatureSignedAt" xml:space="preserve"><value>Ditandatangani pada {0}</value></data>
+  <data name="SignatureField" xml:space="preserve"><value>Kolom: {0}</value></data>
+  <data name="SignatureReason" xml:space="preserve"><value>Alasan: {0}</value></data>
+  <data name="SignatureLocation" xml:space="preserve"><value>Lokasi: {0}</value></data>
+  <data name="SignatureContact" xml:space="preserve"><value>Kontak: {0}</value></data>
+  <data name="SignatureIsCertification" xml:space="preserve"><value>Tanda tangan sertifikasi: penulis mensertifikasi dokumen ini.</value></data>
+  <data name="SignatureIsTimestamp" xml:space="preserve"><value>Timestamp dokumen: membuktikan dokumen sudah ada dalam bentuk ini pada waktu itu.</value></data>
+  <data name="SignatureIntact" xml:space="preserve"><value>Isi yang ditandatangani utuh dan cocok dengan tanda tangannya.</value></data>
+  <data name="SignatureBroken" xml:space="preserve"><value>Isi yang ditandatangani telah diubah, atau tanda tangannya tidak cocok.</value></data>
+  <data name="SignatureUnsupported" xml:space="preserve"><value>Data tanda tangan tidak dapat diperiksa (format {0}).</value></data>
+  <data name="SignatureNotChanged" xml:space="preserve"><value>Dokumen tidak diubah sejak ditandatangani.</value></data>
+  <data name="SignatureChangedAfter" xml:space="preserve"><value>Dokumen diubah setelah ditandatangani; versi yang ditandatangani tetap utuh.</value></data>
+  <data name="SignatureTrusted" xml:space="preserve"><value>Identitas penanda tangan terverifikasi: sertifikatnya berantai ke sertifikat tepercaya di komputer ini.</value></data>
+  <data name="SignatureSelfSigned" xml:space="preserve"><value>Identitas penanda tangan tidak terverifikasi: sertifikatnya self-signed (diterbitkan oleh penanda tangan sendiri).</value></data>
+  <data name="SignatureUntrusted" xml:space="preserve"><value>Identitas penanda tangan tidak terverifikasi: sertifikatnya tidak berantai ke sertifikat tepercaya di komputer ini.</value></data>
+  <data name="SignatureExpired" xml:space="preserve"><value>Sertifikat penanda tangan tidak berlaku pada waktu penandatanganan.</value></data>
+  <data name="SignatureTimestamp" xml:space="preserve"><value>Timestamp: {0}, oleh {1}.</value></data>
+  <data name="SignatureTimestampInvalid" xml:space="preserve"><value>Timestamp tanda tangan tidak sah.</value></data>
+  <data name="SignatureWeak" xml:space="preserve"><value>Memakai {0}, algoritme yang lemah: tanda tangan ini kurang melindungi dari pemalsuan.</value></data>
+  <data name="SignatureOffline" xml:space="preserve"><value>Diperiksa secara offline: status pencabutan sertifikat tidak diperiksa.</value></data>
+  <data name="SignatureCertificate" xml:space="preserve"><value>Sertifikat</value></data>
+  <data name="CertIssuedTo" xml:space="preserve"><value>Diterbitkan untuk: {0}</value></data>
+  <data name="CertIssuedBy" xml:space="preserve"><value>Diterbitkan oleh: {0}</value></data>
+  <data name="CertValidity" xml:space="preserve"><value>Berlaku {0} sampai {1}</value></data>
+  <data name="CertSerial" xml:space="preserve"><value>Nomor seri: {0}</value></data>
+  <data name="CertFingerprint" xml:space="preserve"><value>Sidik jari SHA-256: {0}</value></data>
+  <data name="CertEmail" xml:space="preserve"><value>Email: {0}</value></data>
+  <data name="CertOrganization" xml:space="preserve"><value>Organisasi: {0}</value></data>
+  <data name="SignatureSaveConfirm" xml:space="preserve"><value>Dokumen ini bertanda tangan digital. Menyimpannya di SalPDF menulis ulang file, sehingga tanda tangannya tidak lagi sah. Tetap simpan?</value></data>
+  <data name="ReadableFiles" xml:space="preserve"><value>Dokumen PDF dan e-book</value></data>
+  <data name="EpubFiles" xml:space="preserve"><value>E-book (EPUB)</value></data>
+  <data name="EpubDrm" xml:space="preserve"><value>"{0}" dikunci dengan DRM (proteksi salinan dari toko e-book). SalPDF tidak dapat menampilkan isinya: buka dengan aplikasi baca dari toko tempat Anda mendapatkannya.</value></data>
+  <data name="StatusBookOpened" xml:space="preserve"><value>{0} halaman. E-book ini dibuka untuk dibaca; simpan sebagai PDF untuk mengedit halamannya.</value></data>
+  <data name="StatusBookReading" xml:space="preserve"><value>{0} halaman. E-book ini dibuka untuk dibaca.</value></data>
+  <data name="StatusLayingOut" xml:space="preserve"><value>Menata ulang halaman buku…</value></data>
+  <data name="TextSizeLabel" xml:space="preserve"><value>{0:0.#} pt</value></data>
+  <data name="SmallerText" xml:space="preserve"><value>Teks lebih kecil</value></data>
+  <data name="LargerText" xml:space="preserve"><value>Teks lebih besar</value></data>
+  <data name="TextSizeTip" xml:space="preserve"><value>Ukuran teks buku: halaman ditata ulang di posisi yang sama</value></data>
+  <data name="ReaderTheme" xml:space="preserve"><value>Tema</value></data>
+  <data name="ReaderThemeTip" xml:space="preserve"><value>Warna halaman buku</value></data>
+  <data name="ThemeLight" xml:space="preserve"><value>Terang</value></data>
+  <data name="ThemeSepia" xml:space="preserve"><value>Sepia</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>Gelap</value></data>
+  <data name="PanelContents" xml:space="preserve"><value>Daftar isi</value></data>
+  <data name="ContentsTip" xml:space="preserve"><value>Daftar isi dokumen ini</value></data>
+  <data name="ContentsNone" xml:space="preserve"><value>Dokumen ini tidak memiliki daftar isi.</value></data>
+  <data name="TabInsert" xml:space="preserve"><value>Sisip</value></data>
+  <data name="ObjectTool" xml:space="preserve"><value>Pilih objek</value></data>
+  <data name="ObjectToolTip" xml:space="preserve"><value>Pilih, pindahkan, dan ubah ukuran teks, gambar, dan bentuk di halaman</value></data>
+  <data name="InsertTextBox" xml:space="preserve"><value>Teks</value></data>
+  <data name="InsertTextBoxTip" xml:space="preserve"><value>Tambah teks: klik di halaman, lalu ketik</value></data>
+  <data name="InsertImage" xml:space="preserve"><value>Gambar</value></data>
+  <data name="InsertImageTip" xml:space="preserve"><value>Tempatkan gambar dari file di komputer ini ke halaman</value></data>
+  <data name="InsertShape" xml:space="preserve"><value>Bentuk</value></data>
+  <data name="InsertShapeTip" xml:space="preserve"><value>Gambar bentuk: kotak, lingkaran, segi delapan, bintang, garis, panah, ...</value></data>
+  <data name="ShapeRectangle" xml:space="preserve"><value>Persegi panjang</value></data>
+  <data name="ShapeRoundedRectangle" xml:space="preserve"><value>Persegi panjang bersudut bulat</value></data>
+  <data name="ShapeEllipse" xml:space="preserve"><value>Oval</value></data>
+  <data name="ShapeTriangle" xml:space="preserve"><value>Segitiga</value></data>
+  <data name="ShapeRightTriangle" xml:space="preserve"><value>Segitiga siku-siku</value></data>
+  <data name="ShapeDiamond" xml:space="preserve"><value>Belah ketupat</value></data>
+  <data name="ShapePentagon" xml:space="preserve"><value>Segi lima</value></data>
+  <data name="ShapeHexagon" xml:space="preserve"><value>Segi enam</value></data>
+  <data name="ShapeOctagon" xml:space="preserve"><value>Segi delapan</value></data>
+  <data name="ShapeStar" xml:space="preserve"><value>Bintang</value></data>
+  <data name="ShapeLine" xml:space="preserve"><value>Garis</value></data>
+  <data name="ShapeArrow" xml:space="preserve"><value>Panah</value></data>
+  <data name="BringToFront" xml:space="preserve"><value>Ke depan</value></data>
+  <data name="BringToFrontTip" xml:space="preserve"><value>Letakkan objek yang dipilih di depan objek lain</value></data>
+  <data name="SendToBack" xml:space="preserve"><value>Ke belakang</value></data>
+  <data name="SendToBackTip" xml:space="preserve"><value>Letakkan objek yang dipilih di belakang objek lain</value></data>
+  <data name="DuplicateObject" xml:space="preserve"><value>Duplikat</value></data>
+  <data name="DeleteObject" xml:space="preserve"><value>Hapus</value></data>
+  <data name="RemoveBackground" xml:space="preserve"><value>Hapus latar</value></data>
+  <data name="RemoveBackgroundTip" xml:space="preserve"><value>Jadikan latar polos gambar yang dipilih transparan</value></data>
+  <data name="RemoveBackgroundTitle" xml:space="preserve"><value>Hapus latar gambar</value></data>
+  <data name="RemoveBackgroundTolerance" xml:space="preserve"><value>Toleransi</value></data>
+  <data name="RemoveBackgroundEverywhere" xml:space="preserve"><value>Juga di dalam gambar (warna yang sama di mana saja)</value></data>
+  <data name="RemoveBackgroundHint" xml:space="preserve"><value>Paling cocok untuk latar polos, misalnya logo atau tanda tangan di atas putih. Gambar hanya berubah di PDF ini.</value></data>
+  <data name="RemoveBackgroundNone" xml:space="preserve"><value>Gambar ini tidak punya latar polos untuk dihapus.</value></data>
+  <data name="ObjectFont" xml:space="preserve"><value>Font</value></data>
+  <data name="Underline" xml:space="preserve"><value>Garis bawah</value></data>
+  <data name="Strikethrough" xml:space="preserve"><value>Coret</value></data>
+  <data name="ObjectAlignment" xml:space="preserve"><value>Perataan</value></data>
+  <data name="AlignJustify" xml:space="preserve"><value>Rata kiri-kanan</value></data>
+  <data name="ObjectTextColor" xml:space="preserve"><value>Warna teks</value></data>
+  <data name="ObjectFill" xml:space="preserve"><value>Isi</value></data>
+  <data name="ObjectOutline" xml:space="preserve"><value>Garis tepi</value></data>
+  <data name="ObjectLineWidth" xml:space="preserve"><value>Tebal garis</value></data>
+  <data name="ObjectOpacity" xml:space="preserve"><value>Kepekatan</value></data>
+  <data name="ObjectEditTextTip" xml:space="preserve"><value>Ubah teksnya</value></data>
+  <data name="ObjectsHint" xml:space="preserve"><value>Klik objek untuk memilihnya; klik lagi teks yang terpilih untuk mengetik.</value></data>
+  <data name="ObjectDrawTextHint" xml:space="preserve"><value>Klik di halaman tempat teks diletakkan, lalu ketik (seret untuk mengatur lebarnya).</value></data>
+  <data name="ObjectDrawShapeHint" xml:space="preserve"><value>Seret di halaman untuk menggambar bentuk (Shift: jaga proporsinya).</value></data>
+  <data name="ObjectTextPlaceholder" xml:space="preserve"><value>Ketik teks di sini</value></data>
+  <data name="ObjectTypeHint" xml:space="preserve"><value>Ketik teksnya. Font, ukuran, dan warna diatur di bilah; Esc atau klik di luar untuk selesai.</value></data>
+  <data name="ObjectsRotatedPage" xml:space="preserve"><value>Putar halaman kembali ke 0° untuk menambah atau mengubah objek.</value></data>
+  <data name="ImageNotRead" xml:space="preserve"><value>Gambar ini tidak dapat dibaca.</value></data>
+  <data name="StatusObjectAdded" xml:space="preserve"><value>Ditambahkan. Seret untuk memindahkan, seret pegangan untuk mengubah ukuran.</value></data>
+  <data name="StatusObjectChanged" xml:space="preserve"><value>Objek diubah.</value></data>
+  <data name="StatusObjectDeleted" xml:space="preserve"><value>Objek dihapus.</value></data>
+  <data name="StatusBackgroundRemoved" xml:space="preserve"><value>Latar dihapus.</value></data>
+  <data name="FromEbook" xml:space="preserve"><value>Dari EPUB</value></data>
+  <data name="EbookToPdfTip" xml:space="preserve"><value>Jadikan e-book (EPUB) PDF: daftar isinya menjadi bookmark dan link-nya tetap berfungsi</value></data>
+  <data name="EbookToPdfTitle" xml:space="preserve"><value>E-book ke PDF</value></data>
+  <data name="PaperSize" xml:space="preserve"><value>Ukuran kertas</value></data>
+  <data name="PaperA5" xml:space="preserve"><value>A5 (148 × 210 mm), seperti buku saku</value></data>
+  <data name="PaperA4" xml:space="preserve"><value>A4 (210 × 297 mm)</value></data>
+  <data name="PaperLetter" xml:space="preserve"><value>Letter (8,5 × 11 inci)</value></data>
+  <data name="PaperBook" xml:space="preserve"><value>6 × 9 inci, seperti saat dibaca di SalPDF</value></data>
+  <data name="PageMargins" xml:space="preserve"><value>Margin</value></data>
+  <data name="MarginNarrow" xml:space="preserve"><value>Sempit (1 cm)</value></data>
+  <data name="MarginNormal" xml:space="preserve"><value>Normal (1,75 cm)</value></data>
+  <data name="MarginWide" xml:space="preserve"><value>Lebar (2,5 cm)</value></data>
+  <data name="EbookTextSize" xml:space="preserve"><value>Ukuran teks</value></data>
+  <data name="EbookBookmarks" xml:space="preserve"><value>Daftar isi sebagai bookmark</value></data>
+  <data name="EbookLinks" xml:space="preserve"><value>Pertahankan link (ke web dan di dalam buku)</value></data>
+  <data name="RestructureScan" xml:space="preserve"><value>Susun ulang scan</value></data>
+  <data name="RestructureScanTip" xml:space="preserve"><value>Ubah halaman hasil scan menjadi halaman PDF native berisi teks, garis, dan gambar asli, agar mudah diedit dan dikonversi</value></data>
+  <data name="RestructureScanTitle" xml:space="preserve"><value>Susun ulang scan menjadi PDF native</value></data>
+  <data name="RestructureScanAccept" xml:space="preserve"><value>Susun ulang dan simpan</value></data>
+  <data name="RestructureScanSuffix" xml:space="preserve"><value>native</value></data>
+  <data name="RestructureExplanation" xml:space="preserve"><value>Teks, garis, dan tabel disusun lagi di posisi yang sama dengan scan, memakai font standar yang paling mirip. Hasilnya disimpan ke file baru; gambar scan asli tidak ikut disimpan di dalamnya.</value></data>
+  <data name="RestructureKeepPictures" xml:space="preserve"><value>Pertahankan logo, foto, stempel, tanda tangan, dan tulisan tangan sebagai gambar</value></data>
+  <data name="RestructureOnlyChosen" xml:space="preserve"><value>Simpan hanya halaman yang dipilih</value></data>
+  <data name="RestructureCheckHint" xml:space="preserve"><value>Pengenalan teks bisa salah membaca huruf dan angka. Bandingkan hasilnya dengan aslinya, terutama jumlah uang, tanggal, dan nomor referensi.</value></data>
+  <data name="RestructureResult" xml:space="preserve"><value>Hasil</value></data>
+  <data name="RestructureUnchangedPage" xml:space="preserve"><value>Halaman ini tetap seperti semula: sudah berisi teks asli, atau tidak ada teks yang terbaca.</value></data>
+  <data name="RestructurePreviewFailed" xml:space="preserve"><value>Pratinjau halaman ini tidak bisa dibuat.</value></data>
+  <data name="RestructureOcrUnavailable" xml:space="preserve"><value>File bahasa OCR tidak ada, jadi scan tidak bisa disusun ulang. Instal ulang SalPDF.</value></data>
+  <data name="StatusRestructuring" xml:space="preserve"><value>Menyusun ulang halaman hasil scan…</value></data>
+  <data name="StatusRestructured" xml:space="preserve"><value>{0} halaman disusun ulang: {1}</value></data>
+  <data name="StatusRestructuredSome" xml:space="preserve"><value>{0} halaman disusun ulang, {2} dibiarkan seperti semula: {1}</value></data>
+  <data name="ConvertToEpub" xml:space="preserve"><value>Ke EPUB</value></data>
+  <data name="ConvertToEpubTip" xml:space="preserve"><value>Buat e-book (EPUB) yang teksnya menyesuaikan layar apa pun, lengkap dengan bab, gambar, dan link</value></data>
+  <data name="PdfToEpubTitle" xml:space="preserve"><value>PDF ke e-book</value></data>
+  <data name="EpubBookTitle" xml:space="preserve"><value>Judul buku</value></data>
+  <data name="EpubAuthor" xml:space="preserve"><value>Penulis</value></data>
+  <data name="EpubLanguage" xml:space="preserve"><value>Bahasa buku</value></data>
+  <data name="EpubLanguageAuto" xml:space="preserve"><value>Deteksi otomatis</value></data>
+  <data name="EpubCover" xml:space="preserve"><value>Halaman pertama sebagai sampul</value></data>
+  <data name="EpubPictures" xml:space="preserve"><value>Sertakan gambar</value></data>
+  <data name="EpubNote" xml:space="preserve"><value>Teks menyesuaikan layar apa pun, jadi tampilan buku tidak persis sama dengan halaman PDF. Header, footer, dan nomor halaman tidak disertakan.</value></data>
+  <data name="OpenInSalPdf" xml:space="preserve"><value>Buka di SalPDF setelah selesai</value></data>
+  <data name="StatusMakingEpub" xml:space="preserve"><value>Membuat e-book…</value></data>
+  <data name="StatusEpubMade" xml:space="preserve"><value>E-book disimpan: {0} ({1} bab)</value></data>
+  <data name="EpubOcrWarning" xml:space="preserve"><value>{0} halaman tidak memiliki teks dan dibaca dengan OCR. Periksa hasilnya, mungkin ada salah baca.</value></data>
+  <data name="EpubTitleMissing" xml:space="preserve"><value>Isi judul buku.</value></data>
 </root>

@@ -1,0 +1,586 @@
+{
+  "product": "SalPDF",
+  "schemaVersion": 2,
+  "releases": [
+    {
+      "version": "0.29.3",
+      "date": "2026-12-24",
+      "summary": {
+        "en": "Click in the text of a PDF and type, as in a word processor. Arrange pages as you would slides: drag them to another place and the others make room, or copy them and paste them where the red line is. Two SalPDF windows become one when you hold one over the tabs of the other, and vertical text stays vertical when you edit it. Printing keeps the margins of your document, and a preview shows where each page lands on the paper.",
+        "id": "Klik teks di PDF lalu langsung ketik, seperti di pengolah kata. Atur halaman seperti slide: seret ke posisi lain dan halaman lain memberi ruang, atau salin lalu tempel di garis merah. Dua jendela SalPDF menjadi satu dengan menempelkan salah satunya ke area tab jendela lain, dan teks vertikal tetap vertikal setelah diedit. Hasil cetak menjaga margin dokumen Anda, dan pratinjau menunjukkan letak setiap halaman di kertas."
+      },
+      "highlights": {
+        "en": [
+          "Click in the text of a page and type, without choosing a tool",
+          "Drag pages smoothly to another place; a red line shows where a paste goes",
+          "Two windows become one: hold one over the other's tabs",
+          "Vertical text stays vertical when you edit it",
+          "Print at actual size with a preview, odd or even pages, both sides, black and white"
+        ],
+        "id": [
+          "Klik teks di halaman dan langsung ketik, tanpa memilih alat",
+          "Seret halaman dengan mulus; garis merah menunjukkan tempat menempel",
+          "Dua jendela menjadi satu: tempelkan ke area tab jendela lain",
+          "Teks vertikal tetap vertikal setelah diedit",
+          "Cetak ukuran asli dengan pratinjau, halaman ganjil/genap, dua sisi, dan hitam putih"
+        ],
+        "zh-Hans": [
+          "点击页面中的文字即可直接输入，无需选择工具",
+          "流畅拖动页面到其他位置；红线标示粘贴的位置",
+          "两个窗口合并为一个：将窗口拖到另一窗口的标签栏上",
+          "编辑竖排文字后仍保持竖排",
+          "按实际大小打印并可预览，支持奇偶页、双面和黑白"
+        ],
+        "ja": [
+          "ページの文字をクリックしてそのまま入力、ツールの選択は不要",
+          "ページを滑らかにドラッグして移動、赤い線が貼り付け位置を表示",
+          "ウィンドウを別のウィンドウのタブに重ねて 1 つに結合",
+          "縦向きのテキストは編集後も縦向きのまま",
+          "実際のサイズで印刷、プレビュー、奇数・偶数ページ、両面、白黒に対応"
+        ],
+        "es": [
+          "Haga clic en el texto de una página y escriba, sin elegir herramienta",
+          "Arrastre páginas con fluidez; una línea roja muestra dónde se pegan",
+          "Dos ventanas se unen en una: lleve una sobre las pestañas de la otra",
+          "El texto vertical sigue vertical al editarlo",
+          "Imprima a tamaño real con vista previa, páginas pares o impares, dos caras y blanco y negro"
+        ],
+        "ru": [
+          "Щёлкните текст на странице и печатайте, не выбирая инструмент",
+          "Плавное перетаскивание страниц; красная линия показывает место вставки",
+          "Два окна в одно: наведите окно на вкладки другого",
+          "Вертикальный текст остаётся вертикальным после правки",
+          "Печать в реальном размере с предпросмотром, чётные и нечётные страницы, две стороны, чёрно-белая"
+        ],
+        "ar": [
+          "انقر على النص في الصفحة واكتب مباشرة دون اختيار أداة",
+          "اسحب الصفحات بسلاسة؛ خط أحمر يبيّن مكان اللصق",
+          "نافذتان تصبحان واحدة: ضع نافذة فوق علامات تبويب الأخرى",
+          "النص العمودي يبقى عموديًا بعد تحريره",
+          "اطبع بالحجم الفعلي مع معاينة، والصفحات الفردية أو الزوجية، وعلى الوجهين، وبالأبيض والأسود"
+        ],
+        "hi": [
+          "पेज के टेक्स्ट पर क्लिक करें और सीधे टाइप करें, कोई टूल चुने बिना",
+          "पेजों को आसानी से खींचें; लाल रेखा चिपकाने की जगह दिखाती है",
+          "दो विंडो एक हो जाती हैं: एक को दूसरी के टैब पर ले जाएँ",
+          "खड़ा टेक्स्ट संपादन के बाद भी खड़ा रहता है",
+          "पूर्वावलोकन के साथ वास्तविक आकार में प्रिंट करें: विषम या सम पेज, दोनों तरफ़, ब्लैक एंड व्हाइट"
+        ],
+        "th": [
+          "คลิกข้อความในหน้าแล้วพิมพ์ได้ทันที โดยไม่ต้องเลือกเครื่องมือ",
+          "ลากหน้าได้อย่างลื่นไหล เส้นสีแดงแสดงตำแหน่งที่จะวาง",
+          "รวมสองหน้าต่างเป็นหนึ่ง: ลากไปวางบนแท็บของอีกหน้าต่าง",
+          "ข้อความแนวตั้งยังคงเป็นแนวตั้งหลังแก้ไข",
+          "พิมพ์ขนาดจริงพร้อมตัวอย่าง เลือกหน้าคี่หรือหน้าคู่ สองด้าน และขาวดำได้"
+        ]
+      },
+      "changes": [
+        {
+          "type": "added",
+          "items": [
+            {
+              "en": "Edit text right on the page: click in it with the hand or the select tool and type. The lines of the paragraph wrap again as you type, in the page's own font, and bold words stay bold. With text selected, a small bar offers bold, italic and size. Click elsewhere or press Esc when you are done. Words in pictures and scans still need Edit text. A paragraph that grows does not move the text below it yet.",
+              "id": "Edit teks langsung di halaman: klik teksnya dengan alat tangan atau alat pilih, lalu ketik. Baris paragraf tersusun ulang saat Anda mengetik, dengan font halaman itu sendiri, dan kata tebal tetap tebal. Saat teks dipilih, bilah kecil menyediakan tebal, miring, dan ukuran. Klik di tempat lain atau tekan Esc jika sudah selesai. Tulisan di gambar dan hasil scan tetap memakai Edit teks. Paragraf yang bertambah panjang belum menggeser teks di bawahnya."
+            },
+            {
+              "en": "Drag pages in the Pages panel to another place, one or several at a time (pick them with Ctrl or Shift). The page follows the pointer and the others slide aside to make room; hold Ctrl to drop copies, press Esc to give up.",
+              "id": "Seret halaman di panel Halaman ke posisi lain, satu atau beberapa sekaligus (pilih dengan Ctrl atau Shift). Halaman mengikuti penunjuk dan halaman lain bergeser memberi ruang; tahan Ctrl untuk menaruh salinan, tekan Esc untuk batal."
+            },
+            {
+              "en": "Copy, cut and paste pages with Ctrl+C, Ctrl+X and Ctrl+V in the Pages panel, or from the right-click menu, in the same document or into another one. A red line shows where they go; click between two pages to choose another place.",
+              "id": "Salin, potong, dan tempel halaman dengan Ctrl+C, Ctrl+X, dan Ctrl+V di panel Halaman, atau lewat menu klik kanan, di dokumen yang sama atau ke dokumen lain. Garis merah menunjukkan tempatnya; klik di antara dua halaman untuk memilih tempat lain."
+            },
+            {
+              "en": "Join two windows (Windows): drag one by its title bar onto the row of tabs of the other and let go. Its documents become tabs there, with their unsaved changes. On every system, File > Join all windows does it for all windows.",
+              "id": "Gabungkan dua jendela (Windows): seret salah satu lewat bilah judulnya ke area tab jendela lain, lalu lepaskan. Dokumennya menjadi tab di sana, lengkap dengan perubahan yang belum disimpan. Di semua sistem, File > Gabungkan semua jendela melakukannya untuk semua jendela."
+            },
+            {
+              "en": "Print: choose the actual size (100%), fit to paper or a percentage. Pages as large as the paper now print at their actual size by default, so margins stay as measured. A preview shows each page on the paper, what the printer cannot print on, and which pages would be cut off. Also new: odd or even pages, last page first, one or both sides, and colour or black and white.",
+              "id": "Cetak: pilih ukuran asli (100%), sesuaikan dengan kertas, atau persentase. Halaman yang seukuran kertas kini dicetak dengan ukuran asli secara bawaan, sehingga margin tidak berubah. Pratinjau menunjukkan setiap halaman di kertas, bagian yang tidak bisa dicetak printer, dan halaman yang akan terpotong. Juga baru: halaman ganjil atau genap, mulai dari halaman terakhir, satu atau dua sisi, serta berwarna atau hitam putih."
+            },
+            {
+              "en": "Print with the print dialog of Windows, as in other programs: File > Print using system dialog, or Ctrl+Shift+P in the print window.",
+              "id": "Cetak lewat dialog cetak bawaan Windows, seperti di program lain: File > Cetak lewat dialog sistem, atau Ctrl+Shift+P di jendela cetak."
+            }
+          ]
+        },
+        {
+          "type": "improved",
+          "items": [
+            {
+              "en": "Edit text: a bar over the pages shows when the tool is in use and leads back to typing right in the page. Pressing its button or Ctrl+E again, or Esc, does the same, and an edit still open is kept when you choose another tool.",
+              "id": "Edit teks: bilah di atas halaman menunjukkan bahwa alat ini sedang dipakai dan membawa Anda kembali ke edit langsung. Menekan tombolnya atau Ctrl+E sekali lagi, atau Esc, juga bisa, dan teks yang masih diedit tetap tersimpan saat Anda memilih alat lain."
+            },
+            {
+              "en": "Watermark: Once is the first choice and the default, before Repeat.",
+              "id": "Watermark: Sekali menjadi pilihan pertama dan bawaan, sebelum Berulang."
+            },
+            {
+              "en": "Deleting several pages is undone in one step.",
+              "id": "Menghapus beberapa halaman dibatalkan dalam satu langkah undo."
+            }
+          ]
+        },
+        {
+          "type": "fixed",
+          "items": [
+            {
+              "en": "Text that runs up or down the page, as in narrow table columns, stays that way when you edit it; before, it came out horizontal.",
+              "id": "Teks yang ditulis ke atas atau ke bawah, seperti di kolom tabel yang sempit, tetap seperti itu setelah diedit; sebelumnya menjadi horizontal."
+            },
+            {
+              "en": "Saving right after a change no longer fails now and then because a page was still being drawn from the file.",
+              "id": "Menyimpan tepat setelah perubahan tidak lagi sesekali gagal karena halaman masih digambar dari file itu."
+            },
+            {
+              "en": "Pages on their side no longer print too small with Fit to paper (Windows).",
+              "id": "Halaman mendatar tidak lagi tercetak terlalu kecil dengan Sesuaikan dengan kertas (Windows)."
+            },
+            {
+              "en": "The thumbnails of a document stay when it moves to another window.",
+              "id": "Thumbnail dokumen tetap tampil setelah dokumen dipindahkan ke jendela lain."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.29.2",
+      "date": "2026-12-22",
+      "summary": {
+        "en": "Word documents that look much more like the PDF, rotating the pages you choose, documents in windows of their own, and an e-book (EPUB) reader. Put text, pictures and shapes on PDF pages that stay editable after saving, and rebuild scanned pages as native PDF pages.",
+        "id": "Hasil Word yang jauh lebih mirip PDF, putar halaman yang Anda pilih, dokumen di jendela sendiri, dan pembaca e-book (EPUB). Sisipkan teks, gambar, dan bentuk ke halaman PDF yang tetap bisa diedit setelah disimpan, dan susun ulang halaman scan menjadi halaman PDF native."
+      },
+      "highlights": {
+        "en": [
+          "Word documents that look much more like the PDF",
+          "Rotate all pages or only the ones you choose",
+          "Open a document in a window of its own",
+          "Printer properties in the print window",
+          "Read e-books (EPUB)",
+          "Insert text, pictures and shapes that stay editable",
+          "Rebuild scanned pages as real text",
+          "Fixes for rotating pages and editing text"
+        ],
+        "id": [
+          "Hasil konversi Word jauh lebih mirip PDF",
+          "Putar semua halaman atau halaman tertentu saja",
+          "Buka dokumen di jendela sendiri",
+          "Properties printer di jendela cetak",
+          "Baca e-book (EPUB)",
+          "Sisipkan teks, gambar, dan bentuk yang tetap bisa diedit",
+          "Susun ulang halaman scan menjadi teks asli",
+          "Perbaikan putar halaman dan edit teks"
+        ],
+        "zh-Hans": [
+          "转换出的 Word 文档更接近原 PDF",
+          "旋转所有页面或仅旋转所选页面",
+          "在单独的窗口中打开文档",
+          "打印窗口中可设置打印机属性",
+          "阅读电子书 (EPUB)",
+          "插入可继续编辑的文字、图片和形状",
+          "将扫描页面重建为真正的文字",
+          "修复页面旋转和文字编辑的问题"
+        ],
+        "ja": [
+          "変換した Word 文書がより PDF に近い見た目に",
+          "すべてのページまたは指定したページだけを回転",
+          "文書を別のウィンドウで開く",
+          "印刷ウィンドウでプリンターのプロパティを設定",
+          "電子書籍 (EPUB) の閲覧",
+          "後から編集できるテキスト、画像、図形の挿入",
+          "スキャンしたページを本物のテキストに再構成",
+          "ページの回転とテキスト編集の修正"
+        ],
+        "es": [
+          "Documentos de Word mucho más parecidos al PDF",
+          "Girar todas las páginas o solo las que elija",
+          "Abrir un documento en su propia ventana",
+          "Propiedades de la impresora en la ventana de impresión",
+          "Leer libros electrónicos (EPUB)",
+          "Insertar texto, imágenes y formas que siguen siendo editables",
+          "Reconstruir páginas escaneadas como texto real",
+          "Correcciones al girar páginas y editar texto"
+        ],
+        "ru": [
+          "Документы Word гораздо больше похожи на PDF",
+          "Поворот всех страниц или только выбранных",
+          "Открытие документа в отдельном окне",
+          "Свойства принтера в окне печати",
+          "Чтение электронных книг (EPUB)",
+          "Вставка текста, картинок и фигур, которые можно править и дальше",
+          "Восстановление отсканированных страниц в виде настоящего текста",
+          "Исправления поворота страниц и правки текста"
+        ],
+        "ar": [
+          "مستندات Word أقرب بكثير إلى ملف PDF",
+          "تدوير كل الصفحات أو الصفحات التي تختارها فقط",
+          "فتح مستند في نافذة مستقلة",
+          "خصائص الطابعة في نافذة الطباعة",
+          "قراءة الكتب الإلكترونية (EPUB)",
+          "إدراج نصوص وصور وأشكال تبقى قابلة للتحرير",
+          "إعادة بناء الصفحات الممسوحة ضوئيًا كنص حقيقي",
+          "إصلاحات في تدوير الصفحات وتحرير النص"
+        ],
+        "hi": [
+          "Word दस्तावेज़ अब PDF से कहीं अधिक मिलते-जुलते",
+          "सभी पेज या केवल चुने हुए पेज घुमाएँ",
+          "दस्तावेज़ को अलग विंडो में खोलें",
+          "प्रिंट विंडो में प्रिंटर की प्रॉपर्टीज़",
+          "ई-बुक (EPUB) पढ़ें",
+          "ऐसे टेक्स्ट, चित्र और आकृतियाँ डालें जो बाद में भी संपादित हो सकें",
+          "स्कैन किए गए पेजों को असली टेक्स्ट में बदलें",
+          "पेज घुमाने और टेक्स्ट संपादन में सुधार"
+        ],
+        "th": [
+          "เอกสาร Word ที่ใกล้เคียงกับ PDF มากขึ้น",
+          "หมุนทุกหน้าหรือเฉพาะหน้าที่เลือก",
+          "เปิดเอกสารในหน้าต่างแยก",
+          "คุณสมบัติเครื่องพิมพ์ในหน้าต่างพิมพ์",
+          "อ่านอีบุ๊ก (EPUB)",
+          "แทรกข้อความ รูปภาพ และรูปร่างที่ยังแก้ไขได้",
+          "สร้างหน้าที่สแกนใหม่เป็นข้อความจริง",
+          "แก้ไขการหมุนหน้าและการแก้ไขข้อความ"
+        ]
+      },
+      "changes": [
+        {
+          "type": "added",
+          "items": [
+            {
+              "en": "A window tells you when a new version is available as SalPDF starts, with a short list of what is new: update now or not. Clear its box, or the item in the Help menu, and SalPDF no longer looks for new versions at startup. After the update your documents open again.",
+              "id": "Jendela pemberitahuan saat SalPDF dibuka dan ada versi baru, lengkap dengan ringkasan isinya: perbarui sekarang atau tidak. Hapus centangnya, atau matikan di menu Bantuan, agar SalPDF tidak lagi mencari versi baru saat dibuka. Setelah pembaruan, dokumen Anda terbuka kembali."
+            },
+            {
+              "en": "Open a document in a window of its own: double-click its tab, or right-click it and choose Open in new window (Ctrl+M). Unsaved changes, undo and the page you were on come along.",
+              "id": "Buka dokumen di jendela sendiri: klik dua kali tab-nya, atau klik kanan lalu pilih Buka di jendela baru (Ctrl+M). Perubahan yang belum disimpan, undo, dan halaman yang sedang dibaca ikut pindah."
+            },
+            {
+              "en": "Rotate pages (Pages tab, Ctrl+K): turn all pages, the current one or the ones you type (e.g. 1-3, 5) to the right, to the left or upside down, in one step that one undo takes back.",
+              "id": "Putar halaman (tab Halaman, Ctrl+K): putar semua halaman, halaman aktif, atau halaman yang Anda ketik (misalnya 1-3, 5) ke kanan, ke kiri, atau terbalik, dalam satu langkah yang bisa dibatalkan sekali undo."
+            },
+            {
+              "en": "Printer properties in the print window (Alt+P, Windows): paper, tray, both sides, colour and quality from the printer's own settings. They count for that document only; the defaults in Windows stay as they are.",
+              "id": "Properties printer di jendela cetak (Alt+P, Windows): kertas, baki, cetak dua sisi, warna, dan kualitas dari pengaturan milik printer. Hanya berlaku untuk dokumen itu; pengaturan bawaan di Windows tidak berubah."
+            },
+            {
+              "en": "E-book reader: open EPUB files like PDFs (Open, drag-and-drop, recent files, Open with on Windows). Smaller/Larger text (Ctrl+[ and Ctrl+]) and the Light, Sepia and Dark themes (Ctrl+Shift+Y) lay the pages out again at the same place. A book opens where it was left. A book locked with DRM is refused with a clear message.",
+              "id": "Pembaca e-book: buka file EPUB seperti PDF (Buka, drag-and-drop, dokumen terakhir, Open with di Windows). Teks lebih kecil/besar (Ctrl+[ dan Ctrl+]) serta tema Terang, Sepia, dan Gelap (Ctrl+Shift+Y) menata ulang halaman di posisi yang sama. Buku terbuka di posisi terakhir dibaca. Buku yang dikunci DRM ditolak dengan pesan yang jelas."
+            },
+            {
+              "en": "Contents panel (Ctrl+Shift+O) with the table of contents of an e-book or the bookmarks of a PDF; a click goes to that chapter.",
+              "id": "Panel Daftar isi (Ctrl+Shift+O) berisi daftar isi e-book atau bookmark PDF; klik untuk menuju bab tersebut."
+            },
+            {
+              "en": "Insert tab: text (Ctrl+T), click on the page and type, with font, size, bold, italic, underline, strikethrough, alignment, colour, fill and outline; pictures from your PC (Ctrl+G); and 12 shapes like in Word (Ctrl+Shift+F): rectangle, rounded rectangle, ellipse, triangles, diamond, pentagon, hexagon, octagon, star, line and arrow.",
+              "id": "Tab Sisip: teks (Ctrl+T), klik di halaman lalu ketik, dengan font, ukuran, tebal, miring, garis bawah, coret, perataan, warna, isi, dan garis tepi; gambar dari PC (Ctrl+G); dan 12 bentuk seperti di Word (Ctrl+Shift+F): persegi, persegi bersudut bulat, elips, segitiga, belah ketupat, segi lima, segi enam, segi delapan, bintang, garis, dan panah."
+            },
+            {
+              "en": "Inserted objects stay editable after saving and opening again: select (Ctrl+Shift+J), move, resize, restyle, bring to front or send to back, duplicate (Ctrl+D) or delete them. Other PDF apps show them as they look in SalPDF.",
+              "id": "Objek yang disisipkan tetap bisa diedit setelah disimpan dan dibuka lagi: pilih (Ctrl+Shift+J), pindah, ubah ukuran, ubah gaya, bawa ke depan atau ke belakang, gandakan (Ctrl+D), atau hapus. Aplikasi PDF lain menampilkannya sama seperti di SalPDF."
+            },
+            {
+              "en": "Remove a picture's background (Ctrl+Shift+C): a plain background turns transparent, with a tolerance slider and a preview.",
+              "id": "Hapus latar gambar (Ctrl+Shift+C): latar polos menjadi transparan, dengan slider toleransi dan pratinjau."
+            },
+            {
+              "en": "Rebuild scan (Ctrl+R): turns scanned pages into native PDF pages with real text in the nearest standard font, ruled lines and tables, coloured areas, and logos, stamps and signatures as separate pictures, so they are easy to edit and convert. Choose the pages, compare the original and the result side by side, and save to a new file. Numbers OCR is unsure about stay pictures; still check amounts and dates.",
+              "id": "Susun ulang scan (Ctrl+R): mengubah halaman hasil scan menjadi halaman PDF native berisi teks asli dengan font standar yang paling mirip, garis dan tabel, area berwarna, serta logo, stempel, dan tanda tangan sebagai gambar terpisah, sehingga mudah diedit dan dikonversi. Pilih halamannya, bandingkan asli dan hasil berdampingan, lalu simpan ke file baru. Angka yang diragukan OCR tetap menjadi gambar; tetap periksa jumlah uang dan tanggal."
+            }
+          ]
+        },
+        {
+          "type": "fixed",
+          "items": [
+            {
+              "en": "Stamps, signatures, text boxes and filled form fields are no longer left out when a PDF is converted.",
+              "id": "Stempel, tanda tangan, kotak teks, dan isian formulir tidak lagi hilang saat PDF dikonversi."
+            },
+            {
+              "en": "Rotate turns the page you are on, every time: in documents of several pages it could turn another page, or seem to do nothing after a few clicks. A click on a page makes it the current one, pages picked in the thumbnails stay picked, and the view stays on the page that was turned.",
+              "id": "Putar selalu memutar halaman yang sedang dibuka: pada dokumen dengan beberapa halaman, yang berputar bisa halaman lain, atau seolah tidak bekerja setelah beberapa klik. Klik pada halaman menjadikannya halaman aktif, halaman yang dipilih di thumbnail tetap terpilih, dan tampilan tetap di halaman yang diputar."
+            },
+            {
+              "en": "The page number is right in documents with pages of different sizes, also after undoing a rotation.",
+              "id": "Nomor halaman tepat pada dokumen dengan ukuran halaman berbeda-beda, juga setelah rotasi dibatalkan."
+            },
+            {
+              "en": "Switching between tabs comes back to the page you were reading in each document.",
+              "id": "Berpindah tab kembali ke halaman yang sedang dibaca di setiap dokumen."
+            },
+            {
+              "en": "Saving no longer drops a PDF's comments, highlights and other annotations.",
+              "id": "Menyimpan tidak lagi membuang komentar, sorotan, dan anotasi lain di PDF."
+            },
+            {
+              "en": "Delete, Ctrl+A and other editing keys work again in text fields while a document is open.",
+              "id": "Delete, Ctrl+A, dan tombol edit lainnya kembali berfungsi di kolom teks saat dokumen terbuka."
+            },
+            {
+              "en": "An e-book stays at the same place when its text size changes, whatever the window size.",
+              "id": "E-book tetap di posisi yang sama saat ukuran teks diubah, berapa pun ukuran jendelanya."
+            },
+            {
+              "en": "Edit text no longer removes text that was not chosen. In fonts with very tall letter boxes (such as Cambria) the lines above and below could disappear; now exactly the chosen characters are replaced, and links and notes nearby stay.",
+              "id": "Edit teks tidak lagi menghapus teks yang tidak dipilih. Pada font dengan kotak huruf yang sangat tinggi (misalnya Cambria), baris di atas dan di bawahnya bisa ikut hilang; sekarang hanya huruf yang dipilih yang diganti, dan link serta catatan di sekitarnya tetap ada."
+            },
+            {
+              "en": "The text being edited is always readable: the editor takes the colour of the page, also in dark mode, and switches to a contrasting background when the text has nearly the same colour.",
+              "id": "Teks yang sedang diedit selalu terbaca: latar editor mengikuti warna halaman, juga di mode gelap, dan berganti ke latar yang kontras jika warnanya hampir sama dengan teks."
+            },
+            {
+              "en": "Edit text replaces words that are part of a picture lying over the old text. Before, the old words stayed visible behind the new ones.",
+              "id": "Edit teks mengganti tulisan yang menjadi bagian gambar di atas teks lama. Sebelumnya tulisan lama tetap terlihat di belakang tulisan baru."
+            },
+            {
+              "en": "Edit text on a scan or on words in a picture shows the lines exactly as they are on the page, and the new words get the original's font, weight, size, letter width, colour and position. Words you do not change stay untouched.",
+              "id": "Edit teks pada scan atau tulisan di dalam gambar menampilkan baris persis seperti di halaman, dan kata baru memakai font, ketebalan, ukuran, lebar huruf, warna, serta posisi aslinya. Kata yang tidak diubah tetap utuh."
+            },
+            {
+              "en": "Edited text keeps its font also when the page has only some of its characters, as long as the font is installed on your computer.",
+              "id": "Teks yang diedit tetap memakai fontnya walaupun halaman hanya menyimpan sebagian hurufnya, selama font itu terpasang di komputer Anda."
+            },
+            {
+              "en": "Accented letters, dashes and curly quotes in edited text and watermarks set in a standard font are no longer written as \"%o\".",
+              "id": "Huruf beraksen, tanda pisah, dan kutip lengkung pada teks edit dan watermark dengan font standar tidak lagi tertulis sebagai \"%o\"."
+            },
+            {
+              "en": "Text edited on a scanned page stands on the same line and in the same size as the original.",
+              "id": "Teks yang diedit di halaman scan berada di baris yang sama dan seukuran aslinya."
+            },
+            {
+              "en": "The screen stays where it is after editing a page that is scrolled down.",
+              "id": "Layar tetap di posisinya setelah mengedit halaman yang sedang digulir ke bawah."
+            }
+          ]
+        },
+        {
+          "type": "improved",
+          "items": [
+            {
+              "en": "PDF to Word, flowing text: the document uses Word's own headers and footers with live page numbers, lists, footnotes, links and tables without lines, and a paragraph cut by the end of a page goes on as one. Text that was missing is there. For slides, the exact layout suits better.",
+              "id": "PDF ke Word, teks mengalir: dokumennya memakai fitur asli Word, yaitu header dan footer dengan nomor halaman hidup, daftar, catatan kaki, tautan, dan tabel tanpa garis; paragraf yang terpotong pergantian halaman tersambung kembali. Teks yang dulu hilang kini ada. Untuk slide, tata letak persis lebih cocok."
+            },
+            {
+              "en": "PDF to Word, exact layout: text stands exactly where it is in the PDF, letters and spaces keep their width, and tables keep the colours of their lines and cells.",
+              "id": "PDF ke Word, tata letak persis: teks berada tepat di posisinya di PDF, lebar huruf dan spasi tetap, dan tabel mempertahankan warna garis dan selnya."
+            },
+            {
+              "en": "Edit text: drag over text to mark exactly what to change, from one letter to several lines; only that text opens in the editor. The rest of the line moves along when the new text is longer or shorter. On scans, drag a rectangle around the text. A click still takes the whole line.",
+              "id": "Edit teks: blok teks dengan menyeret mouse untuk memilih persis yang ingin diubah, dari satu huruf sampai beberapa baris; hanya teks itu yang terbuka di editor. Sisa barisnya ikut bergeser jika teks baru lebih panjang atau lebih pendek. Pada hasil scan, seret kotak di sekeliling teks. Klik tetap mengambil satu baris."
+            },
+            {
+              "en": "Much smaller download: parts of the libraries SalPDF does not use are left out. No feature was removed.",
+              "id": "Unduhan jauh lebih kecil: bagian library yang tidak dipakai SalPDF tidak lagi disertakan. Tidak ada fitur yang dihapus."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.29.1",
+      "date": "2026-12-11",
+      "summary": {
+        "en": "See who signed a PDF and whether the signature is still valid, cleaner Word output from scanned pages, and menus that fit in every language.",
+        "id": "Lihat siapa yang menandatangani PDF dan apakah tanda tangannya masih sah, hasil Word yang lebih rapi dari halaman scan, dan menu yang muat di semua bahasa."
+      },
+      "changes": [
+        {
+          "type": "added",
+          "items": [
+            {
+              "en": "Digital signatures: a signed PDF shows a bar above its pages (green when every signature is valid, amber with warnings, red when one is invalid), and the Signatures panel (Protect > Signatures, Ctrl+Shift+G) lists the signer, time, reason, whether the document changed after signing, certificate trust and details. Checked offline; certificate revocation is not checked.",
+              "id": "Tanda tangan digital: PDF bertanda tangan menampilkan bilah di atas halaman (hijau jika semua tanda tangan sah, kuning jika ada peringatan, merah jika ada yang tidak sah), dan panel Tanda tangan (Protect > Signatures, Ctrl+Shift+G) menampilkan penanda tangan, waktu, alasan, apakah dokumen diubah setelah ditandatangani, serta kepercayaan dan detail sertifikat. Diperiksa secara offline; status pencabutan sertifikat tidak dicek."
+            },
+            {
+              "en": "Saving over a signed PDF now asks first, because saving rewrites the file and its signatures stop being valid.",
+              "id": "Menyimpan di atas PDF bertanda tangan kini meminta konfirmasi dulu, karena penyimpanan menulis ulang file sehingga tanda tangannya tidak lagi sah."
+            }
+          ]
+        },
+        {
+          "type": "improved",
+          "items": [
+            {
+              "en": "PDF to Word (exact layout) on scanned pages: lines are no longer split into pieces, and bullets, icons and signatures stay in place.",
+              "id": "PDF ke Word (tata letak persis) untuk halaman scan: baris tidak lagi terpecah, dan bullet, ikon, serta tanda tangan tetap di tempatnya."
+            },
+            {
+              "en": "Ribbon labels show in full in every language, and Help moved to the far right.",
+              "id": "Label ribbon tampil utuh di semua bahasa, dan Help dipindah ke paling kanan."
+            }
+          ]
+        },
+        {
+          "type": "fixed",
+          "items": [
+            {
+              "en": "Selecting text by dragging right after opening a page no longer misses the selection.",
+              "id": "Memilih teks dengan menyeret tepat setelah halaman dibuka tidak lagi gagal."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.29.0",
+      "date": "2026-12-09",
+      "summary": {
+        "en": "Rebuilt from the ground up as open-source software for Windows, macOS, and Linux, with an AI assistant, a select area tool, menus in nine languages, PDF compression, scan enhancement, and more editable Word and Excel conversion.",
+        "id": "Dibangun ulang dari awal sebagai perangkat lunak open source untuk Windows, macOS, dan Linux, dengan asisten AI, alat pilih area, menu dalam sembilan bahasa, kompres PDF, peningkatan hasil scan, serta konversi Word dan Excel yang lebih mudah diedit."
+      },
+      "changes": [
+        {
+          "type": "added",
+          "items": [
+            {
+              "en": "Available for Windows, macOS, and Linux, on both x64 and ARM64. Windows has an installer and a portable ZIP, macOS has an installer package and a portable ZIP, and Linux runs as an AppImage. Installed copies update themselves through Check for updates.",
+              "id": "Tersedia untuk Windows, macOS, dan Linux, baik x64 maupun ARM64. Windows memiliki installer dan ZIP portable, macOS memiliki paket installer dan ZIP portable, dan Linux berjalan sebagai AppImage. Aplikasi yang sudah terpasang memperbarui diri lewat Periksa pembaruan."
+            },
+            {
+              "en": "Select area tool (Ctrl+Shift+M), like a photo editor: copy, cut, erase with the surrounding colour, paste, or move any part of a page, resize it from a corner, and apply it as one undo step.",
+              "id": "Alat Pilih area (Ctrl+Shift+M) seperti editor foto: salin, potong, hapus dengan warna sekitarnya, tempel, atau pindahkan bagian mana pun dari halaman, ubah ukurannya lewat sudut, lalu terapkan sebagai satu langkah undo."
+            },
+            {
+              "en": "Menus in nine languages: English, Indonesian, Chinese, Japanese, Spanish, Russian, Arabic, Hindi, and Thai. Choose one from the flag picker at the top right; the window switches at once and keeps your open documents.",
+              "id": "Menu dalam sembilan bahasa: Inggris, Indonesia, Mandarin, Jepang, Spanyol, Rusia, Arab, Hindi, dan Thai. Pilih lewat pemilih bendera di kanan atas; jendela langsung berganti tanpa menutup dokumen yang sedang terbuka."
+            },
+            {
+              "en": "AI assistant inside the document. Ask questions and get formatted answers with page numbers, using your own API key for OpenAI, Anthropic, Google Gemini, or a local OpenAI-compatible server. Document text is sent only after you approve that provider.",
+              "id": "Asisten AI di dalam dokumen. Ajukan pertanyaan dan dapatkan jawaban terformat beserta nomor halamannya, memakai API key Anda sendiri untuk OpenAI, Anthropic, Google Gemini, atau server lokal yang kompatibel OpenAI. Teks dokumen baru dikirim setelah Anda menyetujui penyedia tersebut."
+            },
+            {
+              "en": "Compress PDF with Lossless, High quality, Balanced, Smallest, or Custom presets. Images are replaced only when the result is smaller, and document passwords are kept.",
+              "id": "Kompres PDF dengan pilihan Tanpa kehilangan, Kualitas tinggi, Seimbang, Terkecil, atau Kustom. Gambar hanya diganti jika hasilnya lebih kecil, dan kata sandi dokumen tetap dipertahankan."
+            },
+            {
+              "en": "Enhance scans: straighten pages, clean the background and noise, remove specks, sharpen, and adjust contrast in black-and-white, grayscale, or color mode, with a before-and-after preview.",
+              "id": "Tingkatkan hasil scan: luruskan halaman, bersihkan latar dan noise, hilangkan bintik, pertajam, dan atur kontras dalam mode hitam-putih, abu-abu, atau warna, dengan pratinjau sebelum dan sesudah."
+            },
+            {
+              "en": "Extract text for AI and automation as JSON, Markdown, or plain text, per page with positions and label-value pairs. Also available from the command line with SalPDF.exe extract-text.",
+              "id": "Ekstrak teks untuk AI dan automasi dalam format JSON, Markdown, atau teks biasa, per halaman lengkap dengan posisi dan pasangan label-nilai. Juga tersedia lewat baris perintah SalPDF.exe extract-text."
+            },
+            {
+              "en": "Copy and print protection: prevent copying text and/or printing, lifted with a permissions password and combinable with an open password.",
+              "id": "Proteksi salin dan cetak: larang penyalinan teks dan/atau pencetakan, dibuka dengan kata sandi izin dan dapat digabung dengan kata sandi buka."
+            },
+            {
+              "en": "New Windows setup wizard: install only for yourself or for all users, choose the folder, remove SalPDF 0.28 automatically, and see which programs block the installation.",
+              "id": "Wizard instalasi Windows baru: pasang hanya untuk Anda atau untuk semua pengguna, pilih folder, hapus SalPDF 0.28 secara otomatis, dan lihat program yang menghalangi instalasi."
+            }
+          ]
+        },
+        {
+          "type": "improved",
+          "items": [
+            {
+              "en": "PDF to Word in Flowing paragraphs mode: text follows the reading order, with headings, columns, and editable tables. The exact-layout mode is still available.",
+              "id": "PDF ke Word dengan mode Paragraf mengalir: teks mengikuti urutan baca, lengkap dengan judul, kolom, dan tabel yang dapat diedit. Mode tata letak persis tetap tersedia."
+            },
+            {
+              "en": "PDF to Excel in Table mode: one value per cell and numbers stored as numbers, with table borders and fill colors kept.",
+              "id": "PDF ke Excel dengan mode Tabel: satu nilai per sel dan angka tersimpan sebagai angka, dengan garis dan warna tabel tetap terjaga."
+            },
+            {
+              "en": "Rebuilt on .NET 10, Avalonia, and the MuPDF engine, and released as open source under AGPL-3.0. Startup is faster, and every icon shows its keyboard shortcut.",
+              "id": "Dibangun ulang dengan .NET 10, Avalonia, dan engine MuPDF, serta dirilis sebagai open source dengan lisensi AGPL-3.0. Aplikasi terbuka lebih cepat, dan setiap ikon menampilkan pintasan keyboard-nya."
+            },
+            {
+              "en": "Presentation mode adds a laser pointer and lets you drag zoomed pages. PDF files can be dropped anywhere in the window.",
+              "id": "Mode presentasi kini memiliki penunjuk laser dan halaman yang di-zoom dapat digeser. File PDF dapat dilepas di mana saja di dalam jendela."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.28.0",
+      "date": "2026-11-21",
+      "summary": {
+        "en": "PDF text editing, local OCR, PDF creation, and improved Word and Excel conversion.",
+        "id": "Penyuntingan teks PDF, OCR lokal, pembuatan PDF, serta perbaikan konversi Word dan Excel."
+      },
+      "changes": [
+        {
+          "type": "added",
+          "items": [
+            {
+              "en": "Created PDFs from Word, PowerPoint, and Excel through the Microsoft Office desktop applications, as well as from one or more images.",
+              "id": "Membuat PDF dari Word, PowerPoint, dan Excel melalui aplikasi Microsoft Office desktop, serta dari satu atau beberapa gambar."
+            },
+            {
+              "en": "Selected PDF text when a document is open and copied it using Ctrl+C or the Copy Text menu.",
+              "id": "Memilih teks PDF saat dokumen dibuka dan menyalinnya melalui Ctrl+C atau menu Copy Text."
+            },
+            {
+              "en": "Recognized text locally with OCR when editing a word or line on supported scanned pages.",
+              "id": "Mengenali teks secara lokal dengan OCR saat menyunting kata atau baris pada halaman pindai yang didukung."
+            }
+          ]
+        },
+        {
+          "type": "fixed",
+          "items": [
+            {
+              "en": "Edited PDF text directly in its original position, including supported horizontal Type 3 font text. Clicking a page after Finish no longer fails on an empty selection.",
+              "id": "Mengedit teks PDF langsung di posisi aslinya, termasuk teks horizontal dengan font Type 3 yang didukung. Klik halaman setelah Finish dapat dilakukan tanpa galat pada seleksi kosong."
+            },
+            {
+              "en": "Removed duplicate name and total shadows in invoice-to-Word conversion. Columns detected from per-cell lines now become editable Word tables with right-aligned amounts.",
+              "id": "Menghilangkan bayangan nama dan total pada konversi invoice ke Word. Kolom yang dikenali dari garis per sel menjadi tabel Word yang dapat diedit, dengan nominal rata kanan."
+            },
+            {
+              "en": "Displayed Word, PowerPoint, Excel, and image icons fully on the Convert tab.",
+              "id": "Menampilkan ikon Word, PowerPoint, Excel, dan gambar secara utuh pada tab Convert."
+            }
+          ]
+        },
+        {
+          "type": "improved",
+          "items": [
+            {
+              "en": "Changed the font family, size, bold, and italic styling for supported PDF text.",
+              "id": "Mengubah jenis dan ukuran font, tebal, serta miring pada teks PDF yang didukung."
+            },
+            {
+              "en": "Opened multiple PDFs from Explorer in tabs within one window and activated an existing tab for the same file. Opening also reduces PDF structure reads.",
+              "id": "Membuka beberapa PDF dari Explorer dalam tab satu jendela dan mengaktifkan tab yang sudah terbuka untuk berkas yang sama. Proses pembukaan juga mengurangi pembacaan struktur PDF."
+            },
+            {
+              "en": "Preserved A4 or Letter sizing, image positions, and print areas when converting Excel one sheet per page.",
+              "id": "Mempertahankan ukuran A4 atau Letter, posisi gambar, dan area cetak pada konversi Excel satu lembar per halaman."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.2.7",
+      "date": "2026-10-02",
+      "summary": {
+        "en": "Improved Office conversion accuracy and release package consistency.",
+        "id": "Peningkatan akurasi konversi Office dan konsistensi paket rilis."
+      },
+      "changes": [
+        {
+          "type": "improved",
+          "items": [
+            {
+              "en": "Improved PDF-to-Word and PowerPoint conversion accuracy for documents containing tables, images, graphic elements, and complex layouts.",
+              "id": "Meningkatkan akurasi konversi PDF ke Word dan PowerPoint untuk dokumen dengan tabel, gambar, elemen grafis, dan tata letak kompleks."
+            },
+            {
+              "en": "Made text placement, colors, font sizes, and converted backgrounds more closely match the source document.",
+              "id": "Membuat penempatan teks, warna, ukuran huruf, serta latar belakang hasil konversi lebih mendekati dokumen sumber."
+            },
+            {
+              "en": "Aligned portable package and installer generation with the application version.",
+              "id": "Menyelaraskan proses pembuatan paket portable dan installer dengan versi aplikasi."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

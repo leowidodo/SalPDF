@@ -1,4 +1,4 @@
-// Copyright (C) 2026 Leo R Widodo
+// Copyright (C) 2026 SalSoftware
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Text.Json;
@@ -30,8 +30,27 @@ public sealed class AppSettings
     /// <summary>Set once the 0.28 settings were imported (or there were none), so the import never repeats.</summary>
     public bool LegacyImported { get; set; }
 
+    /// <summary>Look for a new version when SalPDF starts and show a window when there is one. Off: no network use at the start.</summary>
+    public bool UpdateCheckAtStart { get; set; } = true;
+
     /// <summary>The AI assistant: provider, model and the last four characters of the key (the key itself is in the OS key store).</summary>
     public AssistantSettings Assistant { get; set; } = new();
+
+    /// <summary>Reading e-books (EPUB): text size, theme and where each book was left.</summary>
+    public ReaderSettings Reader { get; set; } = new();
+}
+
+public sealed class ReaderSettings
+{
+    public const int MaxPositions = 100;
+
+    public double FontSize { get; set; } = SalPDF.Core.Reading.ReadingLayout.DefaultFontSize;
+
+    /// <summary><c>Light</c>, <c>Sepia</c> or <c>Dark</c>.</summary>
+    public string Theme { get; set; } = nameof(SalPDF.Core.Reading.ReaderTheme.Light);
+
+    /// <summary>Where each book was left: full path to a place that survives another layout (see IPdfDocument.MakeBookmark).</summary>
+    public Dictionary<string, long> Positions { get; set; } = [];
 }
 
 public sealed class AssistantSettings

@@ -1,4 +1,4 @@
-// Copyright (C) 2026 Leo R Widodo
+// Copyright (C) 2026 SalSoftware
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Net.Http.Headers;
@@ -70,9 +70,9 @@ public class OpenAiProvider(HttpClient http) : IAiProvider
 
     internal static string Body(AiRequest request)
     {
-        var messages = new JsonArray { new JsonObject { ["role"] = "system", ["content"] = request.SystemPrompt } };
+        var messages = new JsonArray((JsonNode)new JsonObject { ["role"] = "system", ["content"] = request.SystemPrompt });
         foreach (var message in request.Messages)
-            messages.Add(new JsonObject { ["role"] = message.Role == AiRole.User ? "user" : "assistant", ["content"] = message.Text });
+            messages.Add((JsonNode)new JsonObject { ["role"] = message.Role == AiRole.User ? "user" : "assistant", ["content"] = message.Text });
         return new JsonObject { ["model"] = request.Model, ["messages"] = messages }.ToJsonString();
     }
 

@@ -1,4 +1,4 @@
-// Copyright (C) 2026 Leo R Widodo
+// Copyright (C) 2026 SalSoftware
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using SalPDF.Benchmark;
@@ -8,6 +8,7 @@ using SalPDF.Benchmark.Gate;
 using SalPDF.Benchmark.Readers;
 using SalPDF.Benchmark.Report;
 using SalPDF.Benchmark.Scoring;
+using SalPDF.Benchmark.WordReview;
 using SalPDF.Conversion;
 using SalPDF.Engine;
 using SalPDF.Engine.MuPdf;
@@ -40,12 +41,17 @@ internal static class Cli
                                      [--html F] [--render changed|all|none] [--outputs DIR] [--base-outputs DIR]
           ratchet                    raise the baseline: max(old, new)   [--baseline F] [--results F]
           score                      score one output file per metric     --doc category/doc-id --file F [--format F]
+          word-review                PDF → Word, compared with its PDF   [--input PDF|DIR] [--out DIR] [--filter TEXT]
+                                     [--layout flow,exact] [--draw PAGES] [--word yes|no]
 
         --corpus accepts a folder or 'public' (tests/corpus, default) / 'private' (tests/corpus-private). The baseline,
         CHANGELOG.md and weights.json default to the corpus folder (weights fall back to tests/corpus/weights.json).
         The gate writes report.md (scores and IDs only) and report.html with side-by-side renders of the changed documents
         (--render; renders/ next to it). --base-outputs is the outputs/ folder of a run of the base branch: it adds a
         "baseline" panel and the diff becomes baseline → now (without it: golden → now).
+        word-review needs no golden files: an installed Microsoft Word draws the results without a window (a Word of its
+        own, never the one in use). It writes artifacts/review/ronde-N/report.html; the default input is the private
+        _quarantine folder.
         Exit codes: 0 ok, 1 gate failed, 2 usage error.
         """;
 
@@ -77,16 +83,12 @@ internal static class Cli
                 using (var engine = new MuPdfEngine())
                 using (var measurer = engine.CreateEmpty())
                 {
-                    var written = new CorpusGenerator((text, font, size) => font == CorpusFont.Courier
-                        ? 0.6 * size * text.Length
-                        : measurer.MeasureText(text, size, font switch
-                        {
-                            CorpusFont.HelveticaBold => TextStyle.Bold,
-                            CorpusFont.HelveticaOblique => TextStyle.Italic,
-                            CorpusFont.HelveticaBoldOblique => TextStyle.Bold | TextStyle.Italic,
-                            _ => TextStyle.None,
-                        })).Generate(corpus, perCategory);
-                    output.WriteLine($"Wrote {written.Count} documents to {corpus}");
+                    var generator = new CorpusGenerator(ScanGenerator.Measure(measurer));
+                    var written = generator.Generate(corpus, perCategory);
+                    var books = EbookGenerator.Generate(corpus, perCategory);
+                    var scans = ScanGenerator.Generate(engine, generator, corpus, perCategory);
+                    var pdfBooks = BookGenerator.Generate(ScanGenerator.Measure(measurer), corpus, perCategory);
+                    output.WriteLine($"Wrote {written.Count + books.Count + scans.Count + pdfBooks.Count} documents to {corpus}");
                 }
                 return 0;
             case "score":
@@ -116,6 +118,20 @@ internal static class Cli
                 merged.Save(baseline);
                 output.WriteLine($"Ratcheted {baseline}: {merged.Documents.Count} documents.");
                 return 0;
+            case "word-review":
+                var layouts = (options.Get("layout") ?? "flow,exact").Split(',');
+                if (!layouts.All(WordReviewReport.LayoutNames.ContainsKey)) throw new UsageException("--layout must be flow, exact or flow,exact.");
+                using (var engine = new MuPdfEngine())
+                    WordReviewCommand.Run(engine, new WordReviewOptions(
+                        Path.GetFullPath(options.Get("input") ?? Path.Combine(root, "tests", "corpus-private", "_quarantine")),
+                        Path.GetFullPath(options.Get("out") ?? Path.Combine(root, "artifacts", "review")))
+                    {
+                        Filter = options.Get("filter"),
+                        Layouts = layouts,
+                        MaxDrawn = int.Parse(options.Get("draw") ?? "30", System.Globalization.CultureInfo.InvariantCulture),
+                        Print = options.Get("word") != "no",
+                    }, output);
+                return 0;
             default:
                 throw new UsageException($"Unknown command '{args[0]}'.");
         }
@@ -141,7 +157,11 @@ internal static class Cli
             new OfficeConverter(engine, OfficeFormat.PowerPoint),
             new OfficeConverter(engine, OfficeFormat.Excel),
             new OfficeConverter(engine, OfficeFormat.Excel, ExcelLayout.DataTables),
+            new OfficeConverter(engine, OfficeFormat.Excel, ExcelLayout.SingleWorksheet),
             new TextExtractConverter(engine),
+            new EbookPdfConverter(engine),
+            new ScanPdfConverter(engine),
+            new EpubConverter(engine),
         ];
         var converters = all.Where(c => weights.Formats.Contains(c.Format) && (formats is null || formats.Contains(c.Format))).ToList();
         var documents = CorpusStore.List(corpus);

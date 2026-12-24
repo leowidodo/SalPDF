@@ -1,4 +1,4 @@
-// Copyright (C) 2026 Leo R Widodo
+// Copyright (C) 2026 SalSoftware
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using SalPDF.Core.Editing;
@@ -42,6 +42,24 @@ public sealed class EditSessionTests : IDisposable
         Assert.True(session.IsModified);
         session.Duplicate(0);           // a new edit drops what could still be redone
         Assert.False(session.CanRedo);
+    }
+
+    [Fact]
+    public async Task SeveralPagesTurnAsOneChange()
+    {
+        var session = await EditSession.OpenAsync(_engine, FakeFileEngine.Write(PathFor("in.pdf"), "1", "2", "3"), cancellationToken: Ct);
+        session.Rotate([0, 2, 2], 90);
+        session.Rotate([0, 1, 2], -180);
+        Assert.Equal([270, 180, 270], session.Pages.Select(p => p.Rotation));
+        session.Rotate([1], 360);
+        session.Rotate([], 90);
+        Assert.True(session.Undo());
+        Assert.Equal([90, 0, 90], session.Pages.Select(p => p.Rotation));
+        Assert.True(session.Undo());
+        Assert.False(session.IsModified);
+        Assert.Throws<ArgumentOutOfRangeException>(() => session.Rotate([0], 45));
+        Assert.Throws<ArgumentOutOfRangeException>(() => session.Rotate([0, 3], 90));
+        Assert.False(session.IsModified);
     }
 
     [Fact]

@@ -1,4 +1,4 @@
-// Copyright (C) 2026 Leo R Widodo
+// Copyright (C) 2026 SalSoftware
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Collections.ObjectModel;
@@ -11,6 +11,7 @@ using SalPDF.Conversion;
 using SalPDF.Conversion.Text;
 using SalPDF.Core.Editing;
 using SalPDF.Core.Imaging;
+using SalPDF.Core.Restructuring;
 using SalPDF.Core.Viewing;
 using SalPDF.Engine;
 using SalPDF.UI.Resources;
@@ -33,6 +34,9 @@ public enum ViewerTool
 
     /// <summary>Select an area to copy, cut, erase or move, as in a photo editor.</summary>
     Area,
+
+    /// <summary>Put text boxes, pictures and shapes on a page; select, move and size them.</summary>
+    Objects,
 }
 
 /// <summary>What the side panel beside the pages shows (0.28 navigation rail).</summary>
@@ -40,6 +44,10 @@ public enum SidePanel
 {
     Pages,
     Search,
+    Signatures,
+
+    /// <summary>The table of contents (EPUB navigation, PDF bookmarks).</summary>
+    Contents,
 }
 
 /// <summary>One page with search hits, in the search panel: its number, how many hits and the text around the first.</summary>
@@ -51,7 +59,18 @@ public sealed record SearchResultItem(int PageIndex, int HitIndex, int Count, st
 }
 
 /// <summary>Asks the view to bring a page into view; <see cref="Fraction"/> is how far down the page the viewport's top goes.</summary>
-public sealed record ScrollRequest(int PageIndex, double Fraction = 0, double? PageY = null);
+public sealed record ScrollRequest(int PageIndex, double Fraction = 0, double? PageY = null)
+{
+    /// <summary>Stay at this offset of the page list (DIPs), whatever the pages that were replaced did to it.</summary>
+    public double? Offset { get; init; }
+
+    /// <summary>How far above the page the viewport's top goes instead (DIPs at 100 %): other pages show there, which do
+    /// not change with this one's height.</summary>
+    public double Above { get; init; }
+
+    /// <summary>Scroll only when the page is not wholly on screen already.</summary>
+    public bool OnlyIfHidden { get; init; }
+}
 
 /// <summary>
 /// One open document (a tab): the edit session with its page list, the pages on screen, zoom, current page, text
@@ -63,15 +82,17 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     /// <summary>Gap between pages in the page list, in DIPs.</summary>
     public const double PageGap = 12;
 
-    private readonly MainWindowViewModel _owner;
+    private MainWindowViewModel _owner;
     private readonly IPdfEngine _engine;
     private IPdfDocument? _measurer; // created on first watermark preview
     private (PageViewModel Page, int Anchor, int Focus)? _selection;
+    private (PageViewModel Page, Point? Focus)? _selectionStart; // mouse down while the page's text is still read
     private List<(PageViewModel Page, TextRange Hit)> _hits = [];
     private int _hitIndex = -1;
     private CancellationTokenSource? _search;
     private CancellationTokenSource? _sizes;
     private Size _viewport;
+    private Point _offset; // what the view is scrolled to
     private Size _fitted; // the viewport the fit zoom was computed for
     private bool _disposed;
 
@@ -91,11 +112,24 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
             _ => ZoomMode.FitWidth,
         };
         session.Changed += (_, _) => OnSessionChanged();
-        Assistant = new AssistantViewModel(owner.Assistant, ReadForAssistantAsync, owner.OpenAssistantSettingsAsync,
+        Assistant = new AssistantViewModel(owner.Assistant, ReadForAssistantAsync, () => _owner.OpenAssistantSettingsAsync(),
             text => Ui?.SetClipboardTextAsync(text) ?? Task.CompletedTask);
         session.Changed += (_, _) => Assistant.DocumentChanged();
         SyncPages();
         _ = LoadSizesAsync();
+        _ = LoadSignaturesAsync();
+        _ = LoadOutlineAsync();
+    }
+
+    /// <summary>The window that shows this document.</summary>
+    internal MainWindowViewModel Owner => _owner;
+
+    /// <summary>Another window shows this document from now on: its dialogs, messages and settings are that window's.</summary>
+    internal void MoveTo(MainWindowViewModel owner)
+    {
+        FinishTyping();
+        _owner = owner;
+        Assistant.MoveTo(owner.Assistant);
     }
 
     /// <summary>The AI assistant of this document (floating button and chat panel).</summary>
@@ -170,7 +204,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
 
     /// <summary>Whether the side panel (pages or search) is open.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsPagesPanel), nameof(IsSearchPanel))]
+    [NotifyPropertyChangedFor(nameof(IsPagesPanel), nameof(IsSearchPanel), nameof(IsSignaturesPanel), nameof(IsContentsPanel), nameof(IsContentsEmpty))]
     public partial bool ThumbnailsVisible { get; set; }
 
     partial void OnThumbnailsVisibleChanged(bool value)
@@ -181,12 +215,14 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsPagesPanel), nameof(IsSearchPanel))]
+    [NotifyPropertyChangedFor(nameof(IsPagesPanel), nameof(IsSearchPanel), nameof(IsSignaturesPanel), nameof(IsContentsPanel), nameof(IsContentsEmpty))]
     public partial SidePanel Panel { get; private set; } = SidePanel.Pages;
 
     public bool IsPagesPanel => ThumbnailsVisible && Panel == SidePanel.Pages;
 
     public bool IsSearchPanel => ThumbnailsVisible && Panel == SidePanel.Search;
+
+    public bool IsSignaturesPanel => ThumbnailsVisible && Panel == SidePanel.Signatures;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ThumbnailPaneWidth))]
@@ -204,23 +240,47 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     public ObservableCollection<SearchResultItem> SearchResults { get; } = [];
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsSelectTool), nameof(IsHandTool), nameof(IsEditTool), nameof(IsAreaTool))]
+    [NotifyPropertyChangedFor(nameof(IsSelectTool), nameof(IsHandTool), nameof(IsEditTool), nameof(IsAreaTool), nameof(IsObjectTool))]
     public partial ViewerTool Tool { get; set; } = ViewerTool.Hand; // a document opens with the hand tool, like 0.28
 
-    public bool IsSelectTool { get => Tool == ViewerTool.SelectText; set { if (value) Tool = ViewerTool.SelectText; } }
+    public bool IsSelectTool { get => Tool == ViewerTool.SelectText; set => PressTool(ViewerTool.SelectText, value); }
 
-    public bool IsHandTool { get => Tool == ViewerTool.Hand; set { if (value) Tool = ViewerTool.Hand; } }
+    public bool IsHandTool { get => Tool == ViewerTool.Hand; set => PressTool(ViewerTool.Hand, value); }
 
-    public bool IsEditTool { get => Tool == ViewerTool.EditText; set { if (value) Tool = ViewerTool.EditText; } }
+    public bool IsEditTool { get => Tool == ViewerTool.EditText; set => PressTool(ViewerTool.EditText, value && CanEdit); }
+
+    /// <summary>The hand or the select tool, whichever was used last: a click on text types in it there.</summary>
+    private ViewerTool _readingTool = ViewerTool.Hand;
+
+    /// <summary>A tool's button went down or up. The button of the tool in use, pressed again, goes back to the hand or the
+    /// select tool; those two have nothing to go back to (the window keeps their buttons down).</summary>
+    private void PressTool(ViewerTool tool, bool down)
+    {
+        if (down) Tool = tool;
+        else if (Tool == tool) Tool = _readingTool;
+    }
+
+    /// <summary>From the edit tool (or another one) back to how a document opens: the hand or the select tool, where a click
+    /// on text types right in it. An edit still open is kept.</summary>
+    [RelayCommand]
+    private void LeaveTool() => Tool = _readingTool;
 
     partial void OnToolChanged(ViewerTool value)
     {
+        if (value is ViewerTool.Hand or ViewerTool.SelectText) _readingTool = value;
         if (value == ViewerTool.EditText)
         {
             ClearSelection();
             Status = Strings.EditHint;
         }
-        else CancelTextEdit();
+        else
+        {
+            if (Status == Strings.EditHint) Status = "";
+            // What was typed is kept, as by a click elsewhere.
+            if (Editor is { } open) CommitTextEdit(open);
+            CancelTextEdit();
+        }
+        FinishTyping();
         if (value == ViewerTool.Area)
         {
             ClearSelection();
@@ -232,6 +292,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
             ApplyArea();
             SetArea(null);
         }
+        OnObjectToolChanged(value);
     }
 
     /// <summary>The inline text editor while one is open (edit tool).</summary>
@@ -256,7 +317,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     public partial string SearchStatus { get; private set; } = "";
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(SaveCommand), nameof(SaveAsCommand), nameof(PrintCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand), nameof(SaveAsCommand), nameof(PrintCommand), nameof(PrintWithSystemDialogCommand))]
     public partial bool IsBusy { get; private set; }
 
     [ObservableProperty]
@@ -276,9 +337,21 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
 
     private void OnSessionChanged()
     {
+        DropTyping();
         CancelTextEdit(); // the page it was editing may have been replaced (undo, delete, ...)
+        PastePosition = null;
+        // Pages above that got taller or shorter must not carry the page being read away.
+        var place = Place();
+        var heights = Pages.Select(p => p.Height).ToList();
         SyncPages();
+        if (!Pages.Select(p => p.Height).SequenceEqual(heights))
+        {
+            if (ZoomMode != ZoomMode.Custom) ApplyZoomMode(); // a turned page may be wider than the window
+            _chosenAt = double.NaN;
+            RequestScroll(place);
+        }
         if (AreaSelection is { } area && !Pages.Contains(area.Page)) SetArea(null);
+        if (ObjectSelection is { } chosen && !Pages.Contains(chosen.Page)) ObjectSelection = null;
         OnPropertyChanged(nameof(Header));
         OnPropertyChanged(nameof(FilePath));
         OnPropertyChanged(nameof(FileName));
@@ -288,6 +361,9 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         RemovePasswordCommand.NotifyCanExecuteChanged();
         RemoveRestrictionCommand.NotifyCanExecuteChanged();
         DeleteCommand.NotifyCanExecuteChanged();
+        CutPagesCommand.NotifyCanExecuteChanged();
+        RotatePagesCommand.NotifyCanExecuteChanged();
+        OnReadingChanged();
         _owner.OnDocumentChanged(this);
         _ = Renderer.RetainAsync(Session.Pages.Select(p => p.Source).Distinct());
     }
@@ -295,16 +371,33 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     /// <summary>Brings <see cref="Pages"/> in line with the session, reusing the view model of every unchanged page.</summary>
     private void SyncPages()
     {
+        TurnPages();
         var existing = Pages.ToDictionary(p => p.Page);
         var fallback = Pages.Count > 0 ? Pages[0].Size : new PdfSize(595, 842);
         var wanted = Session.Pages.Select((page, i) =>
         {
             if (existing.Remove(page, out var vm)) return vm;
             var known = Pages.FirstOrDefault(p => p.Page.Source == page.Source && p.Page.SourcePageIndex == page.SourcePageIndex);
-            var size = known is null ? fallback : PageGeometry.Rotate(PageGeometry.Rotate(known.Size, -known.Page.Rotation), page.Rotation);
-            return new PageViewModel(this, page, i, size);
+            // Saved: the same pages from the new file, at the size they were shown.
+            var guess = Pages.Count == Session.Pages.Count ? Pages[i].Size : fallback;
+            var size = known is null ? guess : PageGeometry.Rotate(PageGeometry.Rotate(known.Size, -known.Page.Rotation), page.Rotation);
+            return new PageViewModel(this, page, i, size) { SizeKnown = known?.SizeKnown == true };
         }).ToList();
 
+        // A page that only changed takes its place in the list: removing it first would scroll to its neighbour.
+        if (Pages.Count == wanted.Count)
+            for (var i = 0; i < wanted.Count; i++)
+                if (existing.ContainsKey(Pages[i].Page) && !Pages.Contains(wanted[i]))
+                {
+                    var old = Pages[i];
+                    wanted[i].Index = i;
+                    if (old.Page.Id == wanted[i].Page.Id) wanted[i].TakeOver(old, _settling);
+                    Pages[i] = wanted[i];
+                    existing.Remove(old.Page);
+                    old.ReleaseAll();
+                    SelectedThumbnails.Remove(old);
+                    if (_selection?.Page == old) ClearSelection();
+                }
         foreach (var gone in existing.Values)
         {
             gone.ReleaseAll();
@@ -326,7 +419,22 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         CurrentIndex = Math.Clamp(CurrentIndex, 0, Math.Max(0, Pages.Count - 1));
         UpdateCurrentFlags();
         OnPropertyChanged(nameof(PageLabel));
-        if (Pages.Any(p => p.Size == fallback && p.Page.Rotation == 0)) _ = LoadSizesAsync();
+        if (Pages.Any(p => !p.SizeKnown)) _ = LoadSizesAsync();
+    }
+
+    /// <summary>Pages that were only turned keep their view model: still picked in the thumbnails, at their place in the list.</summary>
+    private void TurnPages()
+    {
+        var wanted = Session.Pages.ToDictionary(p => p.Id);
+        foreach (var vm in Pages)
+        {
+            if (!wanted.TryGetValue(vm.Page.Id, out var page) || page == vm.Page || vm.Page with { Rotation = page.Rotation } != page) continue;
+            vm.Turn(page);
+            // What was marked on it lies elsewhere now.
+            if (_selection?.Page == vm) ClearSelection();
+            if (AreaSelection?.Page == vm) SetArea(null);
+            if (ObjectSelection?.Page == vm) ObjectSelection = null;
+        }
     }
 
     /// <summary>Reads every page's real size in the background (pages show at the first page's size until then).</summary>
@@ -336,10 +444,20 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         var cts = _sizes = new CancellationTokenSource();
         try
         {
-            foreach (var page in Pages.ToList())
+            foreach (var page in Pages.Where(p => !p.SizeKnown).ToList())
             {
-                var size = await Renderer.GetPageSizeAsync(page.Page, cts.Token);
+                var reference = page.Page;
+                var size = await Renderer.GetPageSizeAsync(reference, cts.Token);
+                // Turned while its size was read.
+                size = PageGeometry.Rotate(size, page.Page.Rotation - reference.Rotation);
+                if (size == page.Size)
+                {
+                    page.SizeKnown = true;
+                    continue;
+                }
+                var place = Place();
                 page.SetSize(size);
+                if (page.Index < place.PageIndex) RequestScroll(place);
             }
             if (ZoomMode != ZoomMode.Custom) ApplyZoomMode();
         }
@@ -357,12 +475,22 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     // ---------------------------------------------------------------- viewport, zoom, navigation
 
     /// <summary>The view reports its scroll position: the current page is the one at a third of the viewport's height.</summary>
-    public void OnScrolled(double offsetY, Size viewport)
+    public void OnScrolled(double offsetY, Size viewport, double offsetX = 0)
     {
+        if (_scrollsPending == 0) _offset = new Point(offsetX, offsetY);
         var refit = NeedsRefit(_fitted, viewport, ZoomMode);
         _viewport = viewport;
         if (refit && ZoomMode != ZoomMode.Custom) ApplyZoomMode();
-        var probe = offsetY + viewport.Height / 3;
+        if (_scrollsPending > 0) return;
+        // A page gone to or clicked stays the current one until the view is scrolled: at the end of the document, or
+        // with several pages on screen, it is not always the one the position alone would tell.
+        if (_chosenAt is { } chosen)
+        {
+            if (double.IsNaN(chosen)) _chosenAt = offsetY;
+            if (double.IsNaN(chosen) || Math.Abs(offsetY - chosen) <= 1) return;
+            _chosenAt = null;
+        }
+        var probe = offsetY + viewport.Height * ReadingLine(offsetY, viewport.Height);
         var y = PageGap;
         for (var i = 0; i < Pages.Count; i++)
         {
@@ -377,6 +505,33 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
                 return;
             }
         }
+    }
+
+    /// <summary>The scroll position at which the current page was chosen (gone to, clicked); NaN until the view got there.</summary>
+    private double? _chosenAt;
+
+    /// <summary>A click on a page makes it the current one, wherever it is on screen.</summary>
+    public void ChoosePage(PageViewModel page)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        if (page.Index >= Pages.Count || Pages[page.Index] != page) return;
+        PastePosition = null;
+        _chosenAt = _scrollsPending > 0 ? double.NaN : _offset.Y;
+        if (CurrentIndex == page.Index) return;
+        CurrentIndex = page.Index;
+        UpdateCurrentFlags();
+    }
+
+    /// <summary>
+    /// How far down the viewport the page being read is looked for: a third, but the top edge at the document's start and
+    /// the bottom edge at its end, so that the first and the last page are reached however short they are.
+    /// </summary>
+    private double ReadingLine(double offsetY, double viewport)
+    {
+        var end = PageTop(Pages.Count) - viewport;
+        if (end <= 0 || viewport <= 0) return 0;
+        var near = Math.Min(end, viewport);
+        return Math.Clamp(offsetY / near, 0, 1) / 3 + (1 - Math.Clamp((end - offsetY) / near, 0, 1)) * 2 / 3;
     }
 
     /// <summary>
@@ -401,9 +556,61 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         return y;
     }
 
+    /// <summary>The part of a page that is on screen (page DIPs); the whole page when nothing is known of the view.</summary>
+    internal Rect VisiblePart(PageViewModel page)
+    {
+        var whole = new Rect(0, 0, page.Width, page.Height);
+        if (_viewport.Width <= 0 || _viewport.Height <= 0) return whole;
+        // Pages narrower than the widest one (or than the window) are centred.
+        var widest = Math.Max(Pages.Max(p => p.Width), _viewport.Width - 2 * PageGap);
+        var left = PageGap + (widest - page.Width) / 2;
+        var part = whole.Intersect(new Rect(_offset.X - left, _offset.Y - PageTop(Pages.IndexOf(page)), _viewport.Width, _viewport.Height));
+        return part.Width < 1 || part.Height < 1 ? whole : part;
+    }
+
     private void UpdateCurrentFlags()
     {
         for (var i = 0; i < Pages.Count; i++) Pages[i].IsCurrent = i == CurrentIndex;
+    }
+
+    /// <summary>Scroll requests the view has not finished yet: until then the page scrolled to stays the current
+    /// page, whatever offsets the view reports on the way (a page list laid out again starts at the top, and a zoom
+    /// fitted meanwhile would otherwise keep that top page).</summary>
+    private int _scrollsPending;
+
+    private void RequestScroll(ScrollRequest request)
+    {
+        if (ScrollRequested is not { } handler) return;
+        _scrollsPending++;
+        handler(this, request);
+    }
+
+    /// <summary>
+    /// A view shows this document (its tab was picked, or it moved to another window): back to where it was read. The
+    /// tabs of a window share one view, which is still at the place of the document shown before.
+    /// </summary>
+    public void ResumeView()
+    {
+        if (Pages.Count == 0) return;
+        _chosenAt = double.NaN;
+        RequestScroll(Place());
+    }
+
+    /// <summary>The current page and how far down it the view is, to come back to after the pages changed.</summary>
+    private ScrollRequest Place()
+    {
+        var index = Math.Clamp(CurrentIndex, 0, Math.Max(0, Pages.Count - 1));
+        // The offset is only known once the view has finished scrolling; before that the page it was going to counts.
+        var seen = index < Pages.Count && _scrollsPending == 0 && _viewport.Width > 0 && Pages[index].Height > 0;
+        if (!seen) return new ScrollRequest(index);
+        var down = _offset.Y + PageGap / 2 - PageTop(index);
+        return down >= 0 ? new ScrollRequest(index, down / Pages[index].Height) : new ScrollRequest(index) { Above = -down / Zoom };
+    }
+
+    /// <summary>The view finished (or gave up) a scroll it was asked for.</summary>
+    public void OnScrollSettled()
+    {
+        if (_scrollsPending > 0) _scrollsPending--;
     }
 
     public void GoToPage(int index, double fraction = 0)
@@ -411,7 +618,8 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         if (Pages.Count == 0) return;
         CurrentIndex = Math.Clamp(index, 0, Pages.Count - 1);
         UpdateCurrentFlags();
-        ScrollRequested?.Invoke(this, new ScrollRequest(CurrentIndex, fraction));
+        _chosenAt = double.NaN;
+        RequestScroll(new ScrollRequest(CurrentIndex, fraction));
     }
 
     /// <summary>Page number typed in the toolbar box.</summary>
@@ -472,13 +680,14 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         var fitWidth = (_viewport.Width - 2 * PageGap - scrollbar) / widest;
         var zoom = ZoomMode switch
         {
-            ZoomMode.FitPage when CurrentPage is { } page => Math.Min(fitWidth, (_viewport.Height - 2 * PageGap) / (page.Size.Height * 96 / 72)),
+            // Like the width, for the largest page: every page fits, and turning one does not change the zoom of the page after it.
+            ZoomMode.FitPage => Math.Min(fitWidth, (_viewport.Height - 2 * PageGap) / (Pages.Max(p => p.Size.Height) * 96 / 72)),
             _ => fitWidth,
         };
         SetZoom(zoom, ZoomMode);
     }
 
-    private void SetZoom(double zoom, ZoomMode mode)
+    internal void SetZoom(double zoom, ZoomMode mode)
     {
         zoom = Math.Clamp(zoom, ZoomMath.Min, ZoomMath.Max);
         ZoomMode = mode;
@@ -486,7 +695,8 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         var index = CurrentIndex;
         Zoom = zoom;
         foreach (var page in Pages) page.UpdateLayout();
-        ScrollRequested?.Invoke(this, new ScrollRequest(index));
+        _chosenAt = double.NaN;
+        RequestScroll(new ScrollRequest(index));
     }
 
     [RelayCommand]
@@ -499,14 +709,15 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     [RelayCommand]
     private void UseHandTool() => Tool = ViewerTool.Hand;
 
-    [RelayCommand]
-    private void UseEditTool() => Tool = ViewerTool.EditText;
+    /// <summary>Ctrl+E: the edit tool, and with it in use, back again.</summary>
+    [RelayCommand(CanExecute = nameof(CanEdit))]
+    private void UseEditTool() => Tool = Tool == ViewerTool.EditText ? _readingTool : ViewerTool.EditText;
 
     /// <summary>A button of the navigation rail: opens its panel, or closes the panel when it already shows.</summary>
     [RelayCommand]
     private void ShowPanel(string? which)
     {
-        var panel = which == nameof(SidePanel.Search) ? SidePanel.Search : SidePanel.Pages;
+        var panel = Enum.TryParse<SidePanel>(which, out var named) ? named : SidePanel.Pages;
         if (ThumbnailsVisible && Panel == panel)
         {
             ThumbnailsVisible = false;
@@ -547,13 +758,22 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     /// </summary>
     public async Task BeginSelectionAsync(PageViewModel page, Point dip)
     {
+        // The page's text may still be read while the mouse already moves: the drag is kept and applied once it is.
+        _selectionStart = (page, null);
         var text = await TextOfAsync(page);
+        var pending = _selectionStart is { } start && start.Page == page ? start.Focus : null;
+        _selectionStart = null;
         if (text is null) return;
         ClearSelection();
         var (x, y) = (dip.X / page.PointsToDip, dip.Y / page.PointsToDip);
         var index = text.HitTest(x, y);
         if (index < 0) return;
         _selection = (page, index, index);
+        if (pending is { } focus)
+        {
+            ExtendSelection(page, focus);
+            return;
+        }
         if (!text.IsOnText(x, y)) return;
         var word = text.Word(index);
         if (word.End >= word.Start) SetSelection(page, word);
@@ -561,6 +781,11 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
 
     public void ExtendSelection(PageViewModel page, Point dip)
     {
+        if (_selectionStart is { } start && start.Page == page)
+        {
+            _selectionStart = start with { Focus = dip };
+            return;
+        }
         if (_selection is not { } s || s.Page != page || page.Text is not { } text) return;
         var focus = text.HitTest(dip.X / page.PointsToDip, dip.Y / page.PointsToDip);
         if (focus < 0) return;
@@ -640,82 +865,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
             : [];
     }
 
-    // ---------------------------------------------------------------- text editing
-
-    /// <summary>
-    /// Click with the edit tool (point in page DIPs): opens the editor on an earlier edit, on the text run there, or —
-    /// on a scanned page — on the words OCR reads there (0.28 behaviour).
-    /// </summary>
-    public async Task BeginTextEditAsync(PageViewModel page, Point dip)
-    {
-        ArgumentNullException.ThrowIfNull(page);
-        if (IsBusy) return;
-        CancelTextEdit();
-        if (page.Page.Rotation != 0)
-        {
-            Status = Strings.EditRotatedPage;
-            return;
-        }
-        var (x, y) = (dip.X / page.PointsToDip, dip.Y / page.PointsToDip);
-        var measure = _measurer ??= _engine.CreateEmpty();
-        var edits = page.Page.TextEdits;
-        for (var i = edits.Count - 1; i >= 0; i--)
-        {
-            var b = TextEditor.Bounds(measure, edits[i]);
-            if (x >= b.X && x <= b.Right && y >= b.Y && y <= b.Bottom)
-            {
-                OpenEditor(page, edits[i], i);
-                return;
-            }
-        }
-        try
-        {
-            if (TextRuns.At(await Renderer.GetTextAsync(page.Page), x, y) is { } run)
-            {
-                OpenEditor(page, run.ToEdit(), null);
-                return;
-            }
-            if (!await Renderer.IsScannedAsync(page.Page))
-            {
-                Status = Strings.EditNoText;
-                return;
-            }
-        }
-        catch (Exception ex) when (ex is ObjectDisposedException or PdfEngineException or OperationCanceledException)
-        {
-            return;
-        }
-        if (OcrOptions is not { } ocr)
-        {
-            Status = Strings.EditOcrUnavailable;
-            if (Ui is { } ui) await ui.ShowMessageAsync(Status);
-            return;
-        }
-        TextEdit? scan = null;
-        await RunAsync(Strings.EditReadingScan, async (_, token) =>
-        {
-            var recognized = await Renderer.RecognizeTextAsync(page.Page, ocr, token);
-            if (TextRuns.At(recognized, x, y, tolerance: 4) is not { } found)
-            {
-                Status = Strings.EditNoText;
-                return;
-            }
-            const double dpi = 150;
-            var bitmap = await Renderer.RenderAsync(page.Page, dpi, token);
-            var (paper, ink) = ScanColors.Sample(bitmap, found.Bounds, dpi / 72);
-            scan = found.ToEdit(isScan: true, paper) with { Color = ink, Font = StandardFont.Helvetica, Style = TextStyle.None };
-            Status = Strings.EditReviewOcr;
-        });
-        if (scan is not null && Tool == ViewerTool.EditText && Pages.Contains(page)) OpenEditor(page, scan, null);
-    }
-
-    private void OpenEditor(PageViewModel page, TextEdit edit, int? replace)
-    {
-        ClearSelection();
-        var editor = new TextEditorViewModel(this, page, edit, replace);
-        page.Editor = editor;
-        Editor = editor;
-    }
+    // ---------------------------------------------------------------- text editing (see DocumentViewModel.EditText.cs)
 
     /// <summary>Finish in the editor: records the edit in the session (undoable), unless nothing changed.</summary>
     internal void CommitTextEdit(TextEditorViewModel editor)
@@ -739,6 +889,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
 
     public void CancelTextEdit()
     {
+        EndTextBlock();
         if (Editor is not { } editor) return;
         editor.Page.Editor = null;
         Editor = null;
@@ -770,7 +921,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         SearchStatus = string.Format(CultureInfo.CurrentCulture, Strings.SearchHitOf, _hitIndex + 1, _hits.Count);
         CurrentIndex = hitPage.Index;
         UpdateCurrentFlags();
-        ScrollRequested?.Invoke(this, new ScrollRequest(hitPage.Index, 0, hit.Rects[0].Y * hitPage.PointsToDip));
+        RequestScroll(new ScrollRequest(hitPage.Index, 0, hit.Rects[0].Y * hitPage.PointsToDip));
     }
 
     /// <summary>Reads every page's text (cached per page) and collects the hits; false when cancelled.</summary>
@@ -850,24 +1001,46 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
 
     // ---------------------------------------------------------------- page operations
 
-    /// <summary>The pages an operation applies to: the thumbnails picked when there are several, otherwise the current page.</summary>
+    /// <summary>
+    /// The pages an operation applies to: the thumbnails picked when there are several and the current page is one of
+    /// them, otherwise the current page (after moving on in the document, pages picked before are not meant).
+    /// </summary>
     private IReadOnlyList<int> TargetIndices() =>
-        SelectedThumbnails.Count > 1 ? [.. SelectedThumbnails.Select(p => p.Index).Order()] : CurrentPage is null ? [] : [CurrentIndex];
+        SelectedThumbnails.Count > 1 && CurrentPage is { } shown && SelectedThumbnails.Contains(shown) ? [.. SelectedThumbnails.Select(p => p.Index).Order()] : CurrentPage is null ? [] : [CurrentIndex];
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanEdit))]
     private void RotateLeft() => Rotate(clockwise: false);
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanEdit))]
     private void RotateRight() => Rotate(clockwise: true);
 
-    private void Rotate(bool clockwise)
+    private void Rotate(bool clockwise) => Rotate(TargetIndices(), clockwise ? 90 : -90);
+
+    private void Rotate(IReadOnlyList<int> indices, int degrees)
     {
+        if (indices.Count == 0) return;
         var current = CurrentIndex;
-        foreach (var index in TargetIndices()) Session.Rotate(index, clockwise);
-        GoToPage(current);
+        Session.Rotate(indices, degrees);
+        _chosenAt = double.NaN; // the page turned stays the current one, also when the pages below move up
+        RequestScroll(new ScrollRequest(current) { OnlyIfHidden = true });
+        Status = indices.Count == 1
+            ? string.Format(CultureInfo.CurrentCulture, Strings.StatusRotatedPage, indices[0] + 1)
+            : string.Format(CultureInfo.CurrentCulture, Strings.StatusRotatedPages, indices.Count);
     }
 
-    private bool CanDelete() => Pages.Count > 1;
+    private bool CanRotatePages() => CanEdit && Pages.Count > 1;
+
+    /// <summary>Turns all pages, or the ones asked for, in one step.</summary>
+    [RelayCommand(CanExecute = nameof(CanRotatePages))]
+    private async Task RotatePagesAsync()
+    {
+        if (Ui is not { } ui) return;
+        var picked = TargetIndices();
+        var dialog = new RotatePagesDialogViewModel(Pages.Count, CurrentIndex, picked);
+        if (await ui.ShowDialogAsync(dialog)) Rotate(dialog.Pages.Indices(), dialog.Direction.Value);
+    }
+
+    private bool CanDelete() => CanEdit && Pages.Count > 1;
 
     [RelayCommand(CanExecute = nameof(CanDelete))]
     private async Task DeleteAsync()
@@ -882,11 +1055,11 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         if (targets.Count > 1 && Ui is { } confirm &&
             !await confirm.ConfirmAsync(string.Format(CultureInfo.CurrentCulture, Strings.ConfirmDeletePages, targets.Count)))
             return;
-        foreach (var index in targets.OrderDescending()) Session.Delete(index);
+        Session.Delete(targets);
         GoToPage(Math.Min(targets[0], Pages.Count - 1));
     }
 
-    private bool CanMoveUp() => CurrentIndex > 0;
+    private bool CanMoveUp() => CanEdit && CurrentIndex > 0;
 
     [RelayCommand(CanExecute = nameof(CanMoveUp))]
     private void MoveUp()
@@ -895,7 +1068,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         if (Session.Move(index, -1)) GoToPage(index - 1);
     }
 
-    private bool CanMoveDown() => CurrentIndex < Pages.Count - 1;
+    private bool CanMoveDown() => CanEdit && CurrentIndex < Pages.Count - 1;
 
     [RelayCommand(CanExecute = nameof(CanMoveDown))]
     private void MoveDown()
@@ -904,7 +1077,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         if (Session.Move(index, 1)) GoToPage(index + 1);
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanEdit))]
     private void Duplicate()
     {
         var index = CurrentIndex;
@@ -912,21 +1085,29 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         GoToPage(index + 1);
     }
 
-    private bool CanUndo() => Session.CanUndo;
+    private bool CanUndo() => CanEdit && Session.CanUndo;
 
     [RelayCommand(CanExecute = nameof(CanUndo))]
-    private void Undo() => Session.Undo();
+    private void Undo()
+    {
+        FinishTyping();
+        Session.Undo();
+    }
 
-    private bool CanRedo() => Session.CanRedo;
+    private bool CanRedo() => CanEdit && Session.CanRedo;
 
     [RelayCommand(CanExecute = nameof(CanRedo))]
-    private void Redo() => Session.Redo();
+    private void Redo()
+    {
+        FinishTyping();
+        Session.Redo();
+    }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanEdit))]
     private async Task InsertAsync()
     {
         if (Ui is not { } ui) return;
-        var dialog = new InsertDialogViewModel(() => ui.PickFilesAsync(FileKind.Pdf, multiple: false));
+        var dialog = new InsertDialogViewModel(() => _owner.PickPdfsAsync(ui, multiple: false));
         if (!await ui.ShowDialogAsync(dialog) || dialog.FilePath is not { } path) return;
         var position = dialog.Position switch
         {
@@ -943,7 +1124,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         });
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(MayWritePdf))]
     private async Task ExtractAsync()
     {
         if (Ui is not { } ui || !await PermittedAsync(PdfPermissions.Copy)) return;
@@ -959,7 +1140,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         });
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(MayWritePdf))]
     private async Task SplitAsync()
     {
         if (Ui is not { } ui || !await PermittedAsync(PdfPermissions.Copy)) return;
@@ -978,7 +1159,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         });
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanEdit))]
     private async Task CompressAsync()
     {
         if (Ui is not { } ui) return;
@@ -991,6 +1172,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         if (destination is null) return;
         await RunAsync(Strings.StatusCompressing, async (progress, token) =>
         {
+            await PageClipboard.BeforeOverwriteAsync(_engine, destination, token);
             await Session.SaveCompressedAsync(destination, options, progress, token);
             var after = new FileInfo(destination).Length;
             var name = Path.GetFileName(destination);
@@ -1005,7 +1187,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     /// Enhance scan: a new PDF with the chosen pages cleaned up (white paper, no specks, sharper and straighter text),
     /// which reads better and gives OCR much better input. The open document is not changed.
     /// </summary>
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanEdit))]
     private async Task EnhanceScanAsync()
     {
         if (Ui is not { } ui || IsBusy) return;
@@ -1014,7 +1196,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         using var dialog = new EnhanceScanDialogViewModel(Pages.Count, CurrentIndex, [.. SelectedThumbnails.Select(p => p.Index).Order()],
             previewIndex, token => Task.Run(() =>
             {
-                using var document = _engine.Open(previewPage.Source.Path, previewPage.Source.Password);
+                using var document = _engine.Open(previewPage.Source);
                 return document.Render(previewPage.SourcePageIndex, EnhanceScanDialogViewModel.PreviewDpi, token);
             }, token));
         var accepted = await ui.ShowDialogAsync(dialog);
@@ -1032,6 +1214,44 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
             await ScanEnhancer.EnhanceAsync(_engine, pages, indices, options, destination, progress, token);
             Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusEnhancedScan, indices.Count, Path.GetFileName(destination));
             _owner.Log.Info($"Enhanced {indices.Count} scanned page(s) of {ErrorReport.LogName(FileName)} ({options.ColorMode}, {options.Dpi} dpi).");
+            done = true;
+        }, window: true, detail: $"{FileName} → {Path.GetFileName(destination)}");
+        if (done && dialog.OpenWhenDone) await _owner.OpenPathAsync(destination);
+    }
+
+    /// <summary>
+    /// Rebuild scan: a new PDF in which the chosen scanned pages are native ones (real text, lines and pictures set where
+    /// the scan has them), easy to edit and convert. The open document is not changed.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanEdit))]
+    private async Task RestructureScanAsync()
+    {
+        if (Ui is not { } ui || IsBusy) return;
+        if (OcrOptions is not { } ocr)
+        {
+            Status = Strings.RestructureOcrUnavailable;
+            await ui.ShowMessageAsync(Status);
+            return;
+        }
+        var pages = Session.Pages.ToList();
+        using var dialog = new RestructureScanDialogViewModel(pages.Count, CurrentIndex, [.. SelectedThumbnails.Select(p => p.Index).Order()],
+            (page, pictures, token) => ScanRestructurer.PreviewAsync(_engine, pages[page], new ScanRestructureOptions(ocr, pictures),
+                RestructureScanDialogViewModel.PreviewDpi, token));
+        var accepted = await ui.ShowDialogAsync(dialog);
+        dialog.Dispose();
+        if (!accepted) return;
+        var indices = dialog.Pages.Indices().ToList();
+        var options = new ScanRestructureOptions(ocr, dialog.KeepPictures, dialog.OnlyChosenPages);
+        var destination = await ui.PickSaveFileAsync(FileKind.Pdf,
+            Path.GetFileNameWithoutExtension(FilePath) + "-" + Strings.RestructureScanSuffix + ".pdf");
+        if (destination is null) return;
+        var done = false;
+        await RunAsync(Strings.StatusRestructuring, async (progress, token) =>
+        {
+            var result = await ScanRestructurer.RestructureAsync(_engine, pages, indices, options, destination, progress, token);
+            Status = string.Format(CultureInfo.CurrentCulture, result.Unchanged == 0 ? Strings.StatusRestructured : Strings.StatusRestructuredSome,
+                result.Rebuilt, Path.GetFileName(destination), result.Unchanged);
+            _owner.Log.Info($"Rebuilt {result.Rebuilt} scanned page(s) of {ErrorReport.LogName(FileName)}; {result.Unchanged} left as they were.");
             done = true;
         }, window: true, detail: $"{FileName} → {Path.GetFileName(destination)}");
         if (done && dialog.OpenWhenDone) await _owner.OpenPathAsync(destination);
@@ -1089,6 +1309,55 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         }, window: true, detail: $"{FileName} → {Path.GetFileName(destination)}");
     }
 
+    private bool CanMakeEpub() => !IsBook && _owner.CanConvertEbooks;
+
+    /// <summary>The chosen pages as they are shown as an e-book (EPUB), which can open here when it is done.</summary>
+    [RelayCommand(CanExecute = nameof(CanMakeEpub))]
+    private async Task ConvertToEpubAsync()
+    {
+        if (Ui is not { } ui || IsBusy || !await PermittedAsync(PdfPermissions.Copy)) return;
+        var (title, author) = await BookNameAsync();
+        var dialog = new PdfToEpubDialogViewModel(Pages.Count, CurrentIndex, [.. SelectedThumbnails.Select(p => p.Index).Order()], title, author);
+        if (!await ui.ShowDialogAsync(dialog)) return;
+        var pages = dialog.Pages.Indices().Select(i => Session.Pages[i]).ToList();
+        var destination = await ui.PickSaveFileAsync(FileKind.Epub, Path.GetFileNameWithoutExtension(FilePath) + ".epub");
+        if (destination is null) return;
+        Conversion.Epub.EpubSummary? made = null;
+        await RunAsync(Strings.StatusMakingEpub, async (progress, token) =>
+        {
+            made = await PdfConverter.ConvertToEpubAsync(_engine, pages, destination, dialog.Options, OcrOptions, progress, token);
+            Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusEpubMade, Path.GetFileName(destination), made.Chapters);
+            _owner.Log.Info($"Made an e-book of {made.Pages} page(s) of {ErrorReport.LogName(FileName)}; {made.OcrPages} read with OCR.");
+        }, window: true, detail: $"{FileName} → {Path.GetFileName(destination)}");
+        if (made is null) return;
+        if (dialog.OpenWhenDone) await _owner.OpenPathAsync(destination);
+        if (made.OcrPages > 0) await ui.ShowMessageAsync(string.Format(CultureInfo.CurrentCulture, Strings.EpubOcrWarning, made.OcrPages));
+    }
+
+    /// <summary>The title and author the PDF gives itself. Many programs put a file name there; the name of the file is
+    /// better then.</summary>
+    private async Task<(string Title, string? Author)> BookNameAsync()
+    {
+        var name = Path.GetFileNameWithoutExtension(FilePath);
+        var source = Session.Pages.Count > 0 ? Session.Pages[0].Source : null;
+        if (source is null) return (name, null);
+        try
+        {
+            var (title, author) = await Task.Run(() =>
+            {
+                using var document = _engine.Open(source);
+                return (document.GetMetadata("Title")?.Trim(), document.GetMetadata("Author")?.Trim());
+            });
+            var usable = title is { Length: > 2 } && !title.Contains("untitled", StringComparison.OrdinalIgnoreCase) &&
+                !title.StartsWith("Microsoft ", StringComparison.OrdinalIgnoreCase) && Path.GetExtension(title) is not { Length: >= 3 and <= 5 };
+            return (usable ? title! : name, string.IsNullOrEmpty(author) ? null : author);
+        }
+        catch (Exception ex) when (ex is IOException or PdfEngineException or NotSupportedException)
+        {
+            return (name, null);
+        }
+    }
+
     /// <summary>"Extract text" of the chosen pages as they are shown, for AI tools and automation.</summary>
     [RelayCommand]
     private async Task ExtractTextAsync()
@@ -1121,7 +1390,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
 
     // ---------------------------------------------------------------- protect
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanEdit))]
     private async Task WatermarkAsync()
     {
         if (Ui is not { } ui) return;
@@ -1131,12 +1400,12 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         Status = Strings.StatusWatermarkPending;
     }
 
-    private bool CanRemoveWatermark() => Session.HasWatermark;
+    private bool CanRemoveWatermark() => CanEdit && Session.HasWatermark;
 
     [RelayCommand(CanExecute = nameof(CanRemoveWatermark))]
     private void RemoveWatermark() => Session.RemoveWatermarks();
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanEdit))]
     private async Task PasswordSecurityAsync()
     {
         if (Ui is not { } ui) return;
@@ -1146,7 +1415,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         Status = Strings.StatusPasswordPending;
     }
 
-    private bool CanRemovePassword() => Session.HasPasswordSecurity;
+    private bool CanRemovePassword() => CanEdit && Session.HasPasswordSecurity;
 
     [RelayCommand(CanExecute = nameof(CanRemovePassword))]
     private void RemovePassword()
@@ -1155,7 +1424,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     }
 
     /// <summary>Copy &amp; print restriction: what the saved file forbids, lifted only by the permissions password.</summary>
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanEdit))]
     private async Task RestrictAsync()
     {
         if (Ui is not { } ui || !await UnlockedAsync()) return;
@@ -1165,7 +1434,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         Status = Strings.StatusRestrictPending;
     }
 
-    private bool CanRemoveRestriction() => Session.IsRestricted;
+    private bool CanRemoveRestriction() => CanEdit && Session.IsRestricted;
 
     [RelayCommand(CanExecute = nameof(CanRemoveRestriction))]
     private async Task RemoveRestrictionAsync()
@@ -1215,36 +1484,58 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
 
     private bool NotBusy() => !IsBusy;
 
-    [RelayCommand(CanExecute = nameof(NotBusy))]
-    public Task<bool> SaveAsync() => SaveToAsync(FilePath);
+    /// <summary>Pages of an e-book become a PDF only when that conversion is offered.</summary>
+    private bool MayWritePdf() => !IsBook || _owner.CanConvertEbooks;
 
-    [RelayCommand(CanExecute = nameof(NotBusy))]
-    private async Task SaveAsAsync()
+    private bool CanSave() => NotBusy() && MayWritePdf();
+
+    /// <summary>Saves over the file; an e-book is never overwritten: it is saved as a new PDF (Save as).</summary>
+    [RelayCommand(CanExecute = nameof(CanSave))]
+    public async Task<bool> SaveAsync() => IsBook ? await SaveAsPdfAsync() : await SaveToAsync(FilePath);
+
+    [RelayCommand(CanExecute = nameof(CanSave))]
+    private Task<bool> SaveAsAsync() => SaveAsPdfAsync();
+
+    private async Task<bool> SaveAsPdfAsync()
     {
-        if (Ui is not { } ui) return;
-        var path = await ui.PickSaveFileAsync(FileKind.Pdf, FileName);
-        if (path is not null) await SaveToAsync(path);
+        if (Ui is not { } ui || !MayWritePdf()) return false;
+        var path = await ui.PickSaveFileAsync(FileKind.Pdf, IsBook ? Path.ChangeExtension(FileName, ".pdf") : FileName);
+        return path is not null && await SaveToAsync(path);
     }
 
     /// <summary>Safe save (temporary file, then replace) to <paramref name="path"/>; true when it worked.</summary>
     public async Task<bool> SaveToAsync(string path)
     {
+        FinishObjectText();
+        FinishTyping();
+        if (!await MaySaveOverSignaturesAsync(path)) return false;
         var saved = false;
         await RunAsync(Strings.StatusSaving, async (progress, token) =>
         {
             ClearSelection();
+            await PageClipboard.BeforeOverwriteAsync(_engine, path, token);
             // Our own open handles on the file would block replacing it on Windows.
-            await Renderer.ReleaseAsync(path);
+            using var closed = await Renderer.HoldAsync(path);
             await Session.SaveAsync(path, progress, token);
             _owner.Settings.AddRecent(path);
             Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusSaved, Path.GetFileName(path));
             saved = true;
         });
+        if (saved) await LoadSignaturesAsync();
         return saved;
     }
 
+    /// <summary>What was chosen in the printers' properties at the last print: kept until the document is closed.</summary>
+    private IReadOnlyDictionary<string, PrinterSetup>? _printerSetups;
+
     [RelayCommand(CanExecute = nameof(NotBusy))]
-    private async Task PrintAsync()
+    private Task PrintAsync() => PrintAsync(systemDialog: false);
+
+    /// <summary>Straight to the print dialog of the OS, without SalPDF's own.</summary>
+    [RelayCommand(CanExecute = nameof(NotBusy))]
+    private Task PrintWithSystemDialogAsync() => PrintAsync(systemDialog: true);
+
+    private async Task PrintAsync(bool systemDialog)
     {
         if (Ui is not { } ui || !await PermittedAsync(PdfPermissions.Print)) return;
         var printing = _owner.Services.Printing;
@@ -1260,17 +1551,41 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
             await ui.ShowMessageAsync(string.Format(CultureInfo.CurrentCulture, Strings.PrintFailed, ex.Message));
             return;
         }
-        var dialog = new PrintDialogViewModel(printers, Pages.Count, CurrentIndex);
-        if (!await ui.ShowDialogAsync(dialog)) return;
-        var pages = dialog.Pages.Indices().Select(i => i + 1).ToList();
+        FinishTyping(); // the preview shows what is printed
+        using var dialog = new PrintDialogViewModel(printers, Pages.Count, CurrentIndex, printing, _printerSetups,
+            new PrintPages(i => Pages[i].Size, (i, dpi, token) => Renderer.RenderAsync(Pages[i].Page, dpi, token)));
+        if (systemDialog)
+        {
+            dialog.OwnerHandle = ui.WindowHandle;
+            if (dialog.Printer is not null) await dialog.SystemDialogAsync();
+            if (!dialog.IsAcceptedBySystem)
+            {
+                if ((dialog.PropertiesProblem ?? dialog.Problem) is { Length: > 0 } problem) await ui.ShowMessageAsync(problem);
+                return;
+            }
+        }
+        else if (!await ui.ShowDialogAsync(dialog))
+        {
+            return;
+        }
+        _printerSetups = dialog.Setups;
+        var pages = dialog.PagesToPrint.Select(i => Session.Pages[i]).ToList();
         await RunAsync(Strings.StatusPrinting, async (progress, token) =>
         {
+            await dialog.PaperTask.WaitAsync(token);
             // What is printed is what is shown, unsaved edits included: a private temporary copy, deleted afterwards.
             var temporary = Path.Combine(Path.GetTempPath(), $"salpdf-print-{Guid.NewGuid():N}.pdf");
             try
             {
-                await PdfComposer.WriteAsync(_engine, Session.Pages, temporary, null, null, token);
-                await printing.PrintAsync(new PrintRequest(temporary, dialog.Printer!.Name, (int)dialog.Copies, pages, dialog.FitToPage), progress, token);
+                await PdfComposer.WriteAsync(_engine, pages, temporary, null, null, token);
+                await printing.PrintAsync(new PrintRequest(temporary, dialog.Printer!.Name, (int)dialog.Copies, dialog.Setup)
+                {
+                    Sizing = dialog.Sizing,
+                    Percent = (double)dialog.Percent,
+                    Sides = dialog.Sides.Value,
+                    Color = dialog.Color.Value,
+                    Collate = dialog.Collate,
+                }, progress, token);
                 Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusPrinted, pages.Count, dialog.Printer.Name);
             }
             finally
@@ -1290,6 +1605,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     internal async Task RunAsync(string status, Func<IProgress<double>, CancellationToken, Task> work, bool window = false, string? detail = null)
     {
         if (IsBusy) return;
+        FinishTyping();
         IsBusy = true;
         Status = status;
         Progress = 0;
@@ -1333,7 +1649,9 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     public async ValueTask DisposeAsync()
     {
         if (_disposed) return;
+        await SaveReadingPositionAsync();
         _disposed = true;
+        DropTyping();
         _search?.Cancel();
         _sizes?.Cancel();
         Assistant.Dispose();

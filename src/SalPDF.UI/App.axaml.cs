@@ -1,4 +1,4 @@
-// Copyright (C) 2026 Leo R Widodo
+// Copyright (C) 2026 SalSoftware
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Globalization;
@@ -62,9 +62,11 @@ public sealed partial class App : Application
             desktop.ShutdownMode = ShutdownMode.OnLastWindowClose;
             desktop.MainWindow = CreateWindow(services.StartupFiles);
             if (crashedLastTime) ((MainWindow)desktop.MainWindow).ViewModel.OfferReportAfterCrash = true;
+            ((MainWindow)desktop.MainWindow).ViewModel.OfferUpdateAtStart = true; // the first window only, once per start
             desktop.Exit += (_, _) =>
             {
                 MainWindowViewModel.ShutdownEngine();
+                DocumentViewModel.PageClipboard.Dispose();
                 s_log.Info("SalPDF stopped.");
             };
         }
@@ -81,7 +83,7 @@ public sealed partial class App : Application
         return window;
     }
 
-    private static void Track(MainWindow window)
+    internal static void Track(MainWindow window)
     {
         window.Activated += (_, _) => s_lastActive = window;
         window.Closed += (_, _) => { if (s_lastActive == window) s_lastActive = null; };
@@ -96,6 +98,14 @@ public sealed partial class App : Application
         if (ReferenceEquals(s_lastActive, previous)) s_lastActive = next;
     }
 
+    /// <summary>The view models of every open window (only <paramref name="own"/> where there is no window list).</summary>
+    internal static IReadOnlyList<MainWindowViewModel> AllWindows(MainWindowViewModel own)
+    {
+        var windows = Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop
+            ? desktop.Windows.OfType<MainWindow>().Select(w => w.ViewModel).Distinct().ToList() : [];
+        return windows.Contains(own) ? windows : [own];
+    }
+
     /// <summary>Opens another main window (File → New Window).</summary>
     public static void OpenWindow(IReadOnlyList<string> files) => CreateWindow(files).Show();
 
@@ -107,8 +117,8 @@ public sealed partial class App : Application
     }
 
     /// <summary>
-    /// Files passed to a second start of SalPDF (single instance): they open as tabs of the window used last, which is
-    /// brought to the front. Safe to call from any thread.
+    /// Files passed to a second start of SalPDF (single instance): a file that is open already is shown in its window,
+    /// the others open as tabs of the window used last. Safe to call from any thread.
     /// </summary>
     public static void OpenFromOtherInstance(IReadOnlyList<string> files) => Dispatcher.UIThread.Post(async () =>
     {
@@ -119,8 +129,22 @@ public sealed partial class App : Application
             OpenWindow(files);
             return;
         }
+        // A document moved to a window of its own must not open a second time in another window.
+        var windows = (Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.Windows.OfType<MainWindow>().ToList() ?? [];
+        MainWindow WindowOf(string file) =>
+            window.ViewModel.Shows(file) ? window : windows.FirstOrDefault(w => w.ViewModel.Shows(file)) ?? window;
+        var targets = files.GroupBy(WindowOf).ToList();
+        if (targets.Count == 0) BringToFront(window);
+        foreach (var target in targets)
+        {
+            BringToFront(target.Key);
+            await target.Key.ViewModel.OpenPathsAsync(target);
+        }
+    });
+
+    private static void BringToFront(MainWindow window)
+    {
         if (window.WindowState == WindowState.Minimized) window.WindowState = WindowState.Normal;
         window.Activate();
-        await window.ViewModel.OpenPathsAsync(files);
-    });
+    }
 }

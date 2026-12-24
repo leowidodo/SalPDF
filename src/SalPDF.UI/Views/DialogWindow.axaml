@@ -1,4 +1,4 @@
-<!-- Copyright (C) 2026 Leo R Widodo
+<!-- Copyright (C) 2026 SalSoftware
      SPDX-License-Identifier: AGPL-3.0-or-later -->
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -189,17 +189,17 @@
           <TextBlock Classes="field" Text="{x:Static res:Strings.WatermarkLayoutLabel}" />
           <Border Classes="option">
             <StackPanel Spacing="6">
+              <DockPanel>
+                <RadioButton IsChecked="{Binding UsesPosition}" GroupName="layout" VerticalAlignment="Center" Margin="0,0,10,0"
+                             Content="{x:Static res:Strings.WatermarkSingle}" />
+                <ComboBox ItemsSource="{Binding Positions}" SelectedItem="{Binding Position}" IsEnabled="{Binding UsesPosition}" MinHeight="30" />
+              </DockPanel>
               <RadioButton IsChecked="{Binding Tiled}" GroupName="layout">
                 <StackPanel Spacing="1">
                   <TextBlock Text="{x:Static res:Strings.WatermarkTiled}" />
                   <TextBlock Text="{x:Static res:Strings.WatermarkTiledHint}" Classes="note" FontSize="12" />
                 </StackPanel>
               </RadioButton>
-              <DockPanel>
-                <RadioButton IsChecked="{Binding UsesPosition}" GroupName="layout" VerticalAlignment="Center" Margin="0,0,10,0"
-                             Content="{x:Static res:Strings.WatermarkSingle}" />
-                <ComboBox ItemsSource="{Binding Positions}" SelectedItem="{Binding Position}" IsEnabled="{Binding UsesPosition}" MinHeight="30" />
-              </DockPanel>
             </StackPanel>
           </Border>
         </StackPanel>
@@ -368,6 +368,55 @@
       </StackPanel>
     </DataTemplate>
 
+    <DataTemplate DataType="vm:PdfToEpubDialogViewModel">
+      <StackPanel Classes="form" Width="460">
+        <ContentControl Content="{Binding Pages}" />
+        <StackPanel>
+          <TextBlock Classes="field" Text="{x:Static res:Strings.EpubBookTitle}" />
+          <TextBox x:Name="EpubTitle" Text="{Binding BookTitle}" />
+        </StackPanel>
+        <StackPanel>
+          <TextBlock Classes="field" Text="{x:Static res:Strings.EpubAuthor}" />
+          <TextBox x:Name="EpubAuthor" Text="{Binding Author}" />
+        </StackPanel>
+        <StackPanel>
+          <TextBlock Classes="field" Text="{x:Static res:Strings.EpubLanguage}" />
+          <ComboBox x:Name="EpubLanguage" ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" HorizontalAlignment="Stretch" />
+        </StackPanel>
+        <CheckBox x:Name="EpubCover" Content="{x:Static res:Strings.EpubCover}" IsChecked="{Binding Cover}" />
+        <CheckBox x:Name="EpubPictures" Content="{x:Static res:Strings.EpubPictures}" IsChecked="{Binding Pictures}" />
+        <CheckBox Content="{x:Static res:Strings.OpenInSalPdf}" IsChecked="{Binding OpenWhenDone}" />
+        <TextBlock Text="{x:Static res:Strings.EpubNote}" Classes="note" TextWrapping="Wrap" />
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="vm:EbookPdfDialogViewModel">
+      <StackPanel Classes="form" Width="420">
+        <TextBlock Text="{Binding FileName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+        <StackPanel>
+          <TextBlock Classes="field" Text="{x:Static res:Strings.PaperSize}" />
+          <ComboBox x:Name="EbookPaper" ItemsSource="{Binding PageSizes}" SelectedItem="{Binding PageSize}" HorizontalAlignment="Stretch" />
+        </StackPanel>
+        <StackPanel>
+          <TextBlock Classes="field" Text="{x:Static res:Strings.PageMargins}" />
+          <ComboBox x:Name="EbookMargins" ItemsSource="{Binding Margins}" SelectedItem="{Binding Margin}" HorizontalAlignment="Stretch" />
+        </StackPanel>
+        <StackPanel>
+          <TextBlock Classes="field" Text="{x:Static res:Strings.EbookTextSize}" />
+          <ComboBox x:Name="EbookTextSize" ItemsSource="{Binding FontSizes}" SelectedItem="{Binding FontSize}" HorizontalAlignment="Stretch">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="x:Double">
+                <TextBlock Text="{Binding StringFormat={x:Static res:Strings.TextSizeLabel}}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+        </StackPanel>
+        <CheckBox x:Name="EbookBookmarks" Content="{x:Static res:Strings.EbookBookmarks}" IsChecked="{Binding Bookmarks}" />
+        <CheckBox x:Name="EbookLinks" Content="{x:Static res:Strings.EbookLinks}" IsChecked="{Binding Links}" />
+        <CheckBox Content="{x:Static res:Strings.OpenWhenDone}" IsChecked="{Binding OpenWhenDone}" />
+      </StackPanel>
+    </DataTemplate>
+
     <DataTemplate DataType="vm:ExtractTextDialogViewModel">
       <StackPanel Classes="form" Width="500">
         <ContentControl Content="{Binding Pages}" />
@@ -403,6 +452,24 @@
         </StackPanel>
         <CheckBox Content="{x:Static res:Strings.OpenWhenDone}" IsChecked="{Binding OpenWhenDone}" />
         <SelectableTextBlock Text="{x:Static res:Strings.ExtractCommandHint}" Classes="note" FontSize="11.5" FontFamily="Cascadia Mono,Consolas,Menlo,monospace" TextWrapping="Wrap" />
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="vm:RemoveBackgroundDialogViewModel">
+      <StackPanel Classes="form" Width="520">
+        <Border CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource HairlineBrush}" Background="{DynamicResource SubtleBrush}"
+                Padding="8" Height="320" ClipToBounds="True">
+          <Image x:Name="BackgroundPreview" Source="{Binding Preview}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
+        </Border>
+        <StackPanel>
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Right" Text="{Binding ToleranceLabel}" VerticalAlignment="Center" MinWidth="44" TextAlignment="Right" />
+            <TextBlock Classes="field" Text="{x:Static res:Strings.RemoveBackgroundTolerance}" VerticalAlignment="Center" Margin="0" />
+          </DockPanel>
+          <Slider x:Name="BackgroundTolerance" Minimum="0" Maximum="50" SmallChange="1" LargeChange="5" Value="{Binding Tolerance}" />
+        </StackPanel>
+        <CheckBox x:Name="BackgroundEverywhere" Content="{x:Static res:Strings.RemoveBackgroundEverywhere}" IsChecked="{Binding Everywhere}" />
+        <TextBlock Classes="note" TextWrapping="Wrap" Text="{x:Static res:Strings.RemoveBackgroundHint}" />
       </StackPanel>
     </DataTemplate>
 
@@ -479,6 +546,53 @@
       </Grid>
     </DataTemplate>
 
+    <DataTemplate DataType="vm:RestructureScanDialogViewModel">
+      <Grid ColumnDefinitions="300,*" ColumnSpacing="18" Width="960">
+        <StackPanel Classes="form">
+          <TextBlock Classes="note" Text="{x:Static res:Strings.RestructureExplanation}" />
+          <ContentControl Content="{Binding Pages}" />
+          <StackPanel Spacing="6">
+            <CheckBox x:Name="RestructurePictures" IsChecked="{Binding KeepPictures}">
+              <TextBlock Text="{x:Static res:Strings.RestructureKeepPictures}" TextWrapping="Wrap" />
+            </CheckBox>
+            <CheckBox IsChecked="{Binding OnlyChosenPages}" IsEnabled="{Binding !Pages.IsAll}">
+              <TextBlock Text="{x:Static res:Strings.RestructureOnlyChosen}" TextWrapping="Wrap" />
+            </CheckBox>
+            <CheckBox Content="{x:Static res:Strings.EnhanceOpenWhenDone}" IsChecked="{Binding OpenWhenDone}" />
+          </StackPanel>
+          <TextBlock Classes="note" FontSize="12" Text="{x:Static res:Strings.RestructureCheckHint}" />
+        </StackPanel>
+        <!-- The scan and the rebuilt page next to each other. -->
+        <DockPanel Grid.Column="1">
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4" IsVisible="{Binding HasSeveralPages}">
+              <Button x:Name="PreviewBack" Classes="small" Command="{Binding PreviousPageCommand}" Content="‹" Padding="10,2"
+                      ToolTip.Tip="{x:Static res:Strings.PreviousPage}" AutomationProperties.Name="{x:Static res:Strings.PreviousPage}" />
+              <Button x:Name="PreviewOn" Classes="small" Command="{Binding NextPageCommand}" Content="›" Padding="10,2"
+                      ToolTip.Tip="{x:Static res:Strings.NextPage}" AutomationProperties.Name="{x:Static res:Strings.NextPage}" />
+            </StackPanel>
+            <TextBlock Classes="field" Text="{Binding PreviewCaption}" VerticalAlignment="Center" Margin="0" />
+          </DockPanel>
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="10" RowDefinitions="Auto,*" RowSpacing="4">
+            <TextBlock Classes="note" FontSize="12" Text="{x:Static res:Strings.EnhanceShowOriginal}" />
+            <TextBlock Grid.Column="1" Classes="note" FontSize="12" Text="{x:Static res:Strings.RestructureResult}" />
+            <Border Grid.Row="1" CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource HairlineBrush}"
+                    Background="{DynamicResource SubtleBrush}" Padding="6" Height="460" ClipToBounds="True">
+              <Image x:Name="RestructureOriginal" Source="{Binding Original}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
+            </Border>
+            <Border Grid.Row="1" Grid.Column="1" CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource HairlineBrush}"
+                    Background="{DynamicResource SubtleBrush}" Padding="6" Height="460" ClipToBounds="True">
+              <Panel>
+                <Image x:Name="RestructureResultImage" Source="{Binding Result}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                <TextBlock Classes="note" Text="{Binding PreviewNote}" TextAlignment="Center" VerticalAlignment="Center" Margin="16" />
+                <ProgressBar IsIndeterminate="True" IsVisible="{Binding PreviewBusy}" VerticalAlignment="Bottom" Height="3" MinWidth="0" />
+              </Panel>
+            </Border>
+          </Grid>
+        </DockPanel>
+      </Grid>
+    </DataTemplate>
+
     <DataTemplate DataType="vm:AssistantSettingsDialogViewModel">
       <StackPanel Classes="form" Width="520">
         <StackPanel>
@@ -530,29 +644,131 @@
       </StackPanel>
     </DataTemplate>
 
-    <DataTemplate DataType="vm:PrintDialogViewModel">
+    <DataTemplate DataType="vm:UpdateDialogViewModel">
       <StackPanel Classes="form" Width="460">
-        <StackPanel>
-          <TextBlock Classes="field" Text="{x:Static res:Strings.Printer}" />
-          <ComboBox ItemsSource="{Binding Printers}" SelectedItem="{Binding Printer}">
-            <ComboBox.ItemTemplate>
-              <DataTemplate x:DataType="svc:PrinterInfo">
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                  <v:IconLabel Icon="{x:Static v:Icons.Print}" IconSize="16" />
-                  <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
-                </StackPanel>
-              </DataTemplate>
-            </ComboBox.ItemTemplate>
-          </ComboBox>
-        </StackPanel>
-        <Grid ColumnDefinitions="140,*" ColumnSpacing="14">
+        <TextBlock x:Name="UpdateMessage" Text="{Binding Message}" TextWrapping="Wrap" />
+        <Border Classes="option" IsVisible="{Binding HasNews}">
           <StackPanel>
-            <TextBlock Classes="field" Text="{x:Static res:Strings.Copies}" />
-            <NumericUpDown Value="{Binding Copies}" Minimum="1" Maximum="999" FormatString="0" />
+            <TextBlock Classes="field" Text="{x:Static res:Strings.UpdateNews}" />
+            <ScrollViewer MaxHeight="220" HorizontalScrollBarVisibility="Disabled">
+              <ItemsControl x:Name="UpdateNews" ItemsSource="{Binding News}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="x:String">
+                    <DockPanel Margin="0,3,12,0">
+                      <TextBlock DockPanel.Dock="Left" Text="•" Margin="0,0,8,0" Foreground="{StaticResource BrandRedBrush}" />
+                      <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+                    </DockPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
           </StackPanel>
-          <CheckBox Grid.Column="1" Content="{x:Static res:Strings.FitToPaper}" IsChecked="{Binding FitToPage}" VerticalAlignment="Bottom" Margin="0,0,0,4" />
-        </Grid>
+        </Border>
+        <TextBlock Classes="muted" FontSize="12.5" Text="{x:Static res:Strings.UpdateNote}" TextWrapping="Wrap" />
+        <CheckBox x:Name="UpdateShowAtStart" IsChecked="{Binding ShowAtStart}">
+          <TextBlock Text="{x:Static res:Strings.UpdateShowAtStart}" TextWrapping="Wrap" />
+        </CheckBox>
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="vm:RotatePagesDialogViewModel">
+      <StackPanel Classes="form" Width="440">
+        <StackPanel>
+          <TextBlock Classes="field" Text="{x:Static res:Strings.RotateDirection}" />
+          <ComboBox x:Name="RotateDirection" ItemsSource="{Binding Directions}" SelectedItem="{Binding Direction}" HorizontalAlignment="Stretch" />
+        </StackPanel>
         <ContentControl Content="{Binding Pages}" />
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="vm:PrintDialogViewModel">
+      <StackPanel Orientation="Horizontal" Spacing="18">
+        <StackPanel Classes="form" Width="430">
+          <StackPanel>
+            <TextBlock Classes="field" Text="{x:Static res:Strings.Printer}" />
+            <DockPanel>
+              <Button x:Name="PrinterProperties" DockPanel.Dock="Right" Classes="dlg" Margin="8,0,0,0" HotKey="Alt+P"
+                      Content="{x:Static res:Strings.PrinterProperties}" Command="{Binding PropertiesCommand}"
+                      IsVisible="{Binding HasProperties}" ToolTip.Tip="{x:Static res:Strings.PrinterPropertiesTip}" v:Hint.Keys="Alt+P" />
+              <ComboBox ItemsSource="{Binding Printers}" SelectedItem="{Binding Printer}" HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="svc:PrinterInfo">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <v:IconLabel Icon="{x:Static v:Icons.Print}" IconSize="16" />
+                      <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </DockPanel>
+            <TextBlock Classes="muted" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap" IsVisible="{Binding HasSetup}"
+                       Text="{x:Static res:Strings.PrinterPropertiesSet}" />
+            <TextBlock Foreground="#C92A2A" FontSize="12.5" Margin="0,6,0,0" TextWrapping="Wrap" Text="{Binding PropertiesProblem}"
+                       IsVisible="{Binding PropertiesProblem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          </StackPanel>
+          <StackPanel>
+            <TextBlock Classes="field" Text="{x:Static res:Strings.PrintSize}" />
+            <Border Classes="option">
+              <StackPanel Spacing="2">
+                <RadioButton x:Name="PrintActualSize" GroupName="size" IsChecked="{Binding IsActualSize}" Content="{x:Static res:Strings.PrintActualSize}"
+                             ToolTip.Tip="{x:Static res:Strings.PrintActualSizeTip}" />
+                <RadioButton x:Name="PrintFit" GroupName="size" IsChecked="{Binding IsFit}" Content="{x:Static res:Strings.FitToPaper}" />
+                <DockPanel>
+                  <RadioButton x:Name="PrintPercent" GroupName="size" IsChecked="{Binding IsPercent}" Content="{x:Static res:Strings.PrintScale}"
+                               VerticalAlignment="Center" Margin="0,0,10,0" />
+                  <NumericUpDown Value="{Binding Percent}" Minimum="10" Maximum="400" Increment="5" FormatString="0" IsEnabled="{Binding IsPercent}"
+                                 MinHeight="30" Width="130" HorizontalAlignment="Left" AutomationProperties.Name="{x:Static res:Strings.PrintScale}" />
+                </DockPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+          <ContentControl Content="{Binding Pages}" />
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="14" RowDefinitions="Auto,Auto" RowSpacing="12">
+            <ComboBox x:Name="PrintSubset" ItemsSource="{Binding Subsets}" SelectedItem="{Binding Subset}" AutomationProperties.Name="{x:Static res:Strings.Pages}" />
+            <CheckBox Grid.Column="1" x:Name="PrintReverse" IsChecked="{Binding Reverse}" Content="{x:Static res:Strings.PrintReverse}" />
+            <StackPanel Grid.Row="1">
+              <TextBlock Classes="field" Text="{x:Static res:Strings.PrintSidesLabel}" />
+              <ComboBox x:Name="PrintSides" ItemsSource="{Binding SideChoices}" SelectedItem="{Binding Sides}" IsEnabled="{Binding CanDuplex}" />
+            </StackPanel>
+            <StackPanel Grid.Row="1" Grid.Column="1">
+              <TextBlock Classes="field" Text="{x:Static res:Strings.Color}" />
+              <ComboBox x:Name="PrintColor" ItemsSource="{Binding ColorChoices}" SelectedItem="{Binding Color}" />
+            </StackPanel>
+          </Grid>
+          <Grid ColumnDefinitions="130,*" ColumnSpacing="14">
+            <StackPanel>
+              <TextBlock Classes="field" Text="{x:Static res:Strings.Copies}" />
+              <NumericUpDown Value="{Binding Copies}" Minimum="1" Maximum="999" FormatString="0" />
+            </StackPanel>
+            <Button Grid.Column="1" x:Name="SystemPrintDialog" Classes="dlg" VerticalAlignment="Bottom" HorizontalAlignment="Right" HotKey="Ctrl+Shift+P"
+                    Content="{x:Static res:Strings.PrintSystemDialog}" Command="{Binding SystemDialogCommand}" IsVisible="{Binding HasSystemDialog}"
+                    ToolTip.Tip="{x:Static res:Strings.PrintSystemDialogTip}" v:Hint.Keys="Ctrl+Shift+P" />
+          </Grid>
+        </StackPanel>
+        <!-- Where the page lands on the paper; the dashed line is the edge of what the printer can print on. -->
+        <DockPanel Width="280" IsVisible="{Binding HasPreview}">
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4">
+              <Button x:Name="PrintPreviewBack" Classes="small" Command="{Binding PreviousPreviewCommand}" Content="‹" Padding="10,2"
+                      ToolTip.Tip="{x:Static res:Strings.PreviousPage}" AutomationProperties.Name="{x:Static res:Strings.PreviousPage}" />
+              <TextBlock Text="{Binding PreviewPosition}" VerticalAlignment="Center" FontSize="12.5" />
+              <Button x:Name="PrintPreviewOn" Classes="small" Command="{Binding NextPreviewCommand}" Content="›" Padding="10,2"
+                      ToolTip.Tip="{x:Static res:Strings.NextPage}" AutomationProperties.Name="{x:Static res:Strings.NextPage}" />
+            </StackPanel>
+            <TextBlock Classes="field" Text="{Binding PreviewCaption}" VerticalAlignment="Center" Margin="0" TextTrimming="CharacterEllipsis" />
+          </DockPanel>
+          <StackPanel DockPanel.Dock="Bottom" Spacing="4" Margin="0,8,0,0">
+            <TextBlock x:Name="PrintPaperText" Text="{Binding PaperText}" FontSize="12.5" TextWrapping="Wrap" TextAlignment="Center" />
+            <TextBlock Classes="note" FontSize="12" Text="{x:Static res:Strings.PrintPrintableHint}" IsVisible="{Binding ShowPrintable}" />
+            <TextBlock x:Name="PrintCutOff" Classes="failed" FontSize="12.5" TextWrapping="Wrap" Text="{Binding CutOffWarning}"
+                       IsVisible="{Binding CutOffWarning, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          </StackPanel>
+          <Border CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource HairlineBrush}" Background="{DynamicResource SubtleBrush}"
+                  Padding="6" MinHeight="300" ClipToBounds="True">
+            <v:PrintPreview x:Name="PrintPreview" FlowDirection="LeftToRight" Paper="{Binding PreviewPaper}" Area="{Binding PreviewArea}"
+                            Page="{Binding PreviewImage}" ShowPrintable="{Binding ShowPrintable}" />
+          </Border>
+        </DockPanel>
       </StackPanel>
     </DataTemplate>
   </Window.DataTemplates>
@@ -570,7 +786,7 @@
             Padding="24,14">
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" Margin="16,0,0,0">
-          <Button Classes="dlg" Content="{x:Static res:Strings.Cancel}" Click="OnCancel" IsCancel="True" />
+          <Button Classes="dlg" Content="{Binding CancelText}" Click="OnCancel" IsCancel="True" />
           <Button Classes="dlg accent" Content="{Binding AcceptText}" Click="OnAccept" IsDefault="True" IsEnabled="{Binding CanAccept}" />
         </StackPanel>
         <TextBlock Text="{Binding Problem}" Foreground="#C92A2A" TextWrapping="Wrap" VerticalAlignment="Center" FontSize="12.5"

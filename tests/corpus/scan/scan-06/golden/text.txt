@@ -1,0 +1,65 @@
+Team data Sample Ltd
+
+INVOICE
+
+Jl. Service or No. 101, Kota Contoh 77357
+
+Number: INV-2026006-929
+
+Date: 24 March 2026
+
+Bill to
+
+New change Sample Ltd
+
+Jl. Objective or No. 198, Exampleton 10084
+
+Description
+
+Qty
+
+Price
+
+Amount
+
+Document on change
+
+2
+
+Rp 65.000
+
+Rp 130.000
+
+Office proposal region work
+
+6
+
+Rp 465.000
+
+Rp 2.790.000
+
+General indicator
+
+3
+
+Rp 240.000
+
+Rp 720.000
+
+Integrated document policy or
+
+12
+
+Rp 1.335.000
+
+Rp 16.020.000
+
+Subtotal: Rp 19.660.000
+
+VAT 11%: Rp 2.162.600
+
+Total: Rp 21.822.600
+
+Will budget quality coöperation 774 for has, team effective unit proposal activity document.
+
+Ref: NMTHTPZY34B2

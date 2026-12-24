@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copyright (C) 2026 Leo R Widodo
+# Copyright (C) 2026 SalSoftware
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # SPIKE-001 gate 6: reports the native MuPDF runtime size of one RID (gate: <= 40 MB) as a CI notice annotation.

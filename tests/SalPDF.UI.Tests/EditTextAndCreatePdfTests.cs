@@ -1,4 +1,4 @@
-// Copyright (C) 2026 Leo R Widodo
+// Copyright (C) 2026 SalSoftware
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Globalization;
@@ -217,10 +217,176 @@ public sealed class EditTextAndCreatePdfTests
         Assert.True(editor.IsScan);
         Assert.Contains("Keterangan", editor.Text, StringComparison.Ordinal);
         Assert.Equal(Strings.EditReviewOcr, document.Status);
+        Assert.Equal("Surat Keterangan Kerja", editor.Text); // the whole line, as for real text
+        Assert.Equal(100, editor.Build().Baseline, 1.0); // the new text stands where the old one stood, in its size
+        Assert.Equal(20, editor.Build().FontSize, 1.5);
         editor.Text = "Halo SalPDF";
         editor.FinishCommand.Execute(null);
         Assert.Equal(Strings.StatusScanEdited, document.Status);
         Assert.True(document.Session.Pages[0].TextEdits[0].IsScan);
+        Assert.True(document.Session.Undo());
+
+        // Dragging a rectangle around one word edits that word only: the words beside it are not painted over.
+        page = document.Pages[0];
+        document.TextEditPressed(page, Dip(page, 91, 82));
+        document.TextEditMoved(Dip(page, 150, 95));
+        document.TextEditMoved(Dip(page, 200, 106));
+        await document.TextEditReleasedAsync();
+        Assert.True(document.Editor is not null, document.Status);
+        Assert.Equal("Keterangan", document.Editor.Text);
+        document.Editor.Text = "Pengantar";
+        document.Editor.FinishCommand.Execute(null);
+        var area = Assert.Single(document.Session.Pages[0].TextEdits).Area;
+        Assert.InRange(area.X, 88, 98);
+        Assert.InRange(area.Right, 190, 201);
+        await viewModel.DisposeAsync();
+    }
+
+    /// <summary>
+    /// Another program changed the page by pasting a picture of the new words over the old text. Editing the text under the
+    /// picture left the picture: old and new words showed on top of each other.
+    /// </summary>
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task RealEngine_WordsInAPictureOverTheText_AreReplaced_NotDoubled(bool withOcr)
+    {
+        SkipWithoutMuPdf();
+        var data = Environment.GetEnvironmentVariable("SALPDF_TESSDATA");
+        if (withOcr && (string.IsNullOrEmpty(data) || OcrDataFor(data) is null)) Assert.Skip("SALPDF_TESSDATA has no verified Tesseract language files.");
+        using var temp = new TempFolder();
+        var covered = Path.Combine(temp.Path, "covered.pdf");
+        var saved = Path.Combine(temp.Path, "saved.pdf");
+        using var engine = new MuPdfEngine();
+        using (var picture = engine.Open(temp.File("picture.pdf", LetterPdf)))
+        using (var page = engine.Open(temp.File("text.pdf", LetterPdf.Replace("Keterangan Kerja", "Keterangan", StringComparison.Ordinal))))
+        {
+            page.AddImage(0, new PdfRect(0, 0, 400, 200), picture.Render(0, 200));
+            page.Save(covered, new PdfSaveOptions());
+        }
+        var (_, viewModel) = Show(() => new MuPdfEngine(), configure: s => s with { OcrDataDirectory = withOcr ? data : null });
+        await viewModel.OpenPathAsync(covered);
+        var document = viewModel.SelectedDocument!;
+        document.IsEditTool = true;
+        await document.BeginTextEditAsync(document.Pages[0], Dip(document.Pages[0], 120, 92));
+        Assert.True(document.Editor is not null, document.Status);
+        Assert.False(document.Editor.IsScan);
+        // What is seen is edited; without OCR only the text below is known.
+        Assert.Equal(withOcr ? "Surat Keterangan Kerja" : "Surat Keterangan", document.Editor.Text);
+        Assert.Equal(100, document.Editor.Build().Baseline, 1.0);
+        Assert.Equal(20, document.Editor.Build().FontSize, 0.1);
+        document.Editor.Text = "Halo";
+        document.Editor.FinishCommand.Execute(null);
+        Assert.True(Assert.Single(document.Session.Pages[0].TextEdits).InPicture);
+        Assert.True(await document.SaveToAsync(saved));
+
+        using var result = engine.Open(saved);
+        Assert.Equal("Halo", result.ExtractText(0).GetText().Trim()); // still a page of text, without the old one
+        var image = result.Render(0, 72);
+        int Dark(int x0, int x1)
+        {
+            var count = 0;
+            for (var y = 80; y < 108; y++)
+                for (var x = x0; x < x1; x++)
+                    if (image.Pixels[y * image.Stride + x * 4 + 1] < 128) count++;
+            return count;
+        }
+        Assert.True(Dark(38, 84) > 20); // the new word
+        Assert.Equal(0, Dark(90, withOcr ? 400 : 190)); // nothing left of the old ones
+        await viewModel.DisposeAsync();
+    }
+
+    /// <summary>
+    /// A title of several lines, pasted as a stretched picture over the old wording. Marking it showed other lines than the
+    /// page, and finishing set all of it again in another font and size.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task RealEngine_MarkingLinesOfAStretchedPicture_ShowsThemAsTheyAre_AndChangesOnlyTheNewWord()
+    {
+        SkipWithoutMuPdf();
+        var data = Environment.GetEnvironmentVariable("SALPDF_TESSDATA");
+        if (string.IsNullOrEmpty(data) || OcrDataFor(data) is null) Assert.Skip("SALPDF_TESSDATA has no verified Tesseract language files.");
+        using var temp = new TempFolder();
+        var blank = LetterPdf.Replace("(Surat Keterangan Kerja) Tj", "", StringComparison.Ordinal);
+        var path = Path.Combine(temp.Path, "title.pdf");
+        using (var engine = new MuPdfEngine())
+        using (var picture = engine.Open(temp.File("picture.pdf", blank)))
+        using (var page = engine.Open(temp.File("text.pdf", blank)))
+        {
+            string[] lines = ["Recipe collection and", "kitchen inventory — Data", "seasonal dishes —", "Requirements 314 27"];
+            for (var i = 0; i < lines.Length; i++)
+            {
+                picture.AddText(0, lines[i], 40, 50 + i * 24, 20, PdfColor.Black, 1, 0, StandardFont.Times, TextStyle.Bold);
+                page.AddText(0, lines[i].Replace(" 314 27", "", StringComparison.Ordinal), 40, 50 + i * 24, 20, new PdfColor(35, 31, 32), 1, 0, StandardFont.Times, TextStyle.Bold);
+            }
+            page.AddImage(0, new PdfRect(0, 10, 400, 160), picture.Render(0, 400));
+            page.Save(path, new PdfSaveOptions());
+        }
+        var (window, viewModel) = Show(() => new MuPdfEngine(), configure: s => s with { OcrDataDirectory = data });
+        await viewModel.OpenPathAsync(path);
+        var document = viewModel.SelectedDocument!;
+        document.IsEditTool = true;
+        var shown = document.Pages[0];
+        var before = await document.Renderer.RenderAsync(shown.Page, 144);
+
+        document.TextEditPressed(shown, Dip(shown, 42, 46));
+        document.TextEditMoved(Dip(shown, 100, 80));
+        document.TextEditMoved(Dip(shown, 215, 104));
+        await document.TextEditReleasedAsync();
+
+        var editor = document.Editor;
+        Assert.True(editor is not null, document.Status);
+        Assert.Equal("Recipe collection and\nkitchen inventory — Data\nseasonal dishes —\nRequirements 314 27", editor.Text);
+        Assert.Equal(16, editor.FontSize, 0.5); // 20 pt squeezed to 80 %
+        Assert.Equal(1.25, editor.Stretch, 0.04);
+        Assert.True(editor.Bold);
+        Assert.Equal(PdfColor.Black, editor.Start.Color); // as the picture shows it, not as the text below is
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        Capture(window, "edit-stretched-title");
+        editor.Text = editor.Text.Replace("314", "986", StringComparison.Ordinal);
+        editor.FinishCommand.Execute(null);
+
+        var edit = Assert.Single(document.Session.Pages[0].TextEdits);
+        Assert.True(edit.KeepsLook);
+        var after = await document.Renderer.RenderAsync(document.Pages[0].Page, 144);
+        var (left, right, top) = (after.Width, 0, after.Height);
+        for (var y = 0; y < after.Height; y++)
+            for (var x = 0; x < after.Width; x++)
+                if (Math.Abs(after.Pixels[y * after.Stride + x * 4] - before.Pixels[y * before.Stride + x * 4]) > 40)
+                    (left, right, top) = (Math.Min(left, x), Math.Max(right, x), Math.Min(top, y));
+        Assert.True(top > 92 * 2 - 1, $"only the last line changed, not {top / 2}"); // its digits begin at about 94
+        Assert.True(left > 155 * 2 && right < 200 * 2, $"only the number changed, not {left / 2}-{right / 2}");
+        await viewModel.DisposeAsync();
+    }
+
+    [AvaloniaFact]
+    public async Task RealEngine_RebuildScan_SavesANewPdfWithText_AndOpensIt()
+    {
+        SkipWithoutMuPdf();
+        var data = Environment.GetEnvironmentVariable("SALPDF_TESSDATA");
+        if (string.IsNullOrEmpty(data) || OcrDataFor(data) is null) Assert.Skip("SALPDF_TESSDATA has no verified Tesseract language files.");
+        using var temp = new TempFolder();
+        var scan = Path.Combine(temp.Path, "scan.pdf");
+        var rebuilt = Path.Combine(temp.Path, "scan-native.pdf");
+        using (var engine = new MuPdfEngine())
+        {
+            var session = await EditSession.OpenAsync(engine, temp.File("text.pdf", LetterPdf));
+            session.ApplyWatermark([0], new TextWatermark(".") { Opacity = 0.01 });
+            await session.SaveAsync(scan);
+        }
+        var ui = new FakeInteractions { SaveFile = rebuilt };
+        var (_, viewModel) = Show(() => new MuPdfEngine(), ui, configure: s => s with { OcrDataDirectory = data });
+        await viewModel.OpenPathAsync(scan);
+        var original = viewModel.SelectedDocument!;
+
+        await original.RestructureScanCommand.ExecuteAsync(null);
+
+        Assert.IsType<RestructureScanDialogViewModel>(ui.Dialogs[^1]);
+        Assert.False(original.Session.IsModified);
+        Assert.Equal(rebuilt, viewModel.SelectedDocument!.FilePath); // the new file is opened
+        using (var engine = new MuPdfEngine())
+        using (var result = engine.Open(rebuilt))
+            Assert.Contains("Surat Keterangan Kerja", result.ExtractText(0).GetText(), StringComparison.Ordinal);
         await viewModel.DisposeAsync();
     }
 

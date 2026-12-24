@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Copyright (C) 2026 Leo R Widodo
+<!-- Copyright (C) 2026 SalSoftware
      SPDX-License-Identifier: AGPL-3.0-or-later -->
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
@@ -33,14 +33,21 @@
   <data name="UpdateUpToDate" xml:space="preserve"><value>SalPDF เป็นเวอร์ชันล่าสุดแล้ว</value></data>
   <data name="UpdateAvailable" xml:space="preserve"><value>มีเวอร์ชัน {0} แล้ว</value></data>
   <data name="UpdateInstall" xml:space="preserve"><value>อัปเดตและรีสตาร์ต</value></data>
-  <data name="UpdateDownloading" xml:space="preserve"><value>กำลังดาวน์โหลดการอัปเดต… {0} %</value></data>
+  <data name="UpdateTitle" xml:space="preserve"><value>มีเวอร์ชันใหม่</value></data>
+  <data name="UpdateLater" xml:space="preserve"><value>ไว้ทีหลัง</value></data>
+  <data name="UpdateNews" xml:space="preserve"><value>มีอะไรใหม่</value></data>
+  <data name="UpdateNote" xml:space="preserve"><value>SalPDF จะดาวน์โหลดการอัปเดตแล้วเปิดใหม่พร้อมเอกสารของคุณ โดยจะถามให้บันทึกการเปลี่ยนแปลงก่อน</value></data>
+  <data name="UpdateShowAtStart" xml:space="preserve"><value>แสดงหน้าต่างนี้ทุกครั้งที่เปิด SalPDF และมีเวอร์ชันใหม่</value></data>
+  <data name="UpdateAtStartMenu" xml:space="preserve"><value>ตรวจหาเวอร์ชันใหม่เมื่อเปิดโปรแกรม</value></data>
+  <data name="UpdateDownloadingTitle" xml:space="preserve"><value>กำลังดาวน์โหลดการอัปเดต…</value></data>
+  <data name="UpdateDownloadingNote" xml:space="preserve"><value>SalPDF จะเริ่มใหม่เมื่อดาวน์โหลดเสร็จ</value></data>
   <data name="UpdateFailed" xml:space="preserve"><value>อัปเดตไม่สำเร็จ: {0}</value></data>
   <data name="AboutVersion" xml:space="preserve"><value>SalPDF {0}</value></data>
   <data name="AboutLicense" xml:space="preserve"><value>ซอฟต์แวร์ฟรีและโอเพนซอร์สภายใต้ GNU Affero General Public License v3.0 หรือใหม่กว่า โดยไม่มีการรับประกันใด ๆ ทั้งสิ้น</value></data>
-  <data name="AboutCopyright" xml:space="preserve"><value>Copyright (C) 2026 Leo R Widodo</value></data>
+  <data name="AboutCopyright" xml:space="preserve"><value>Copyright (C) 2026 SalSoftware</value></data>
   <data name="AboutThirdParty" xml:space="preserve"><value>ใช้ MuPDF (AGPL-3.0, Artifex Software), Avalonia UI (MIT), Velopack (MIT) และฟอนต์ Inter (OFL-1.1) ดู THIRD-PARTY-NOTICES.md</value></data>
   <data name="AboutSource" xml:space="preserve"><value>ซอร์สโค้ด</value></data>
-  <data name="AboutPrivacy" xml:space="preserve"><value>SalPDF ทำงานแบบออฟไลน์ ไม่ส่งข้อมูลใดไปที่ใดเลย และใช้เครือข่ายเฉพาะตอนตรวจหาการอัปเดตเท่านั้น</value></data>
+  <data name="AboutPrivacy" xml:space="preserve"><value>SalPDF ทำงานแบบออฟไลน์และไม่ส่งเอกสารของคุณไปที่ใด เครือข่ายใช้เพื่อตรวจหาเวอร์ชันใหม่เท่านั้น และปิดการตรวจตอนเปิดโปรแกรมได้ในเมนูวิธีใช้</value></data>
   <data name="MenuFile" xml:space="preserve"><value>_ไฟล์</value></data>
   <data name="MenuHelp" xml:space="preserve"><value>_วิธีใช้</value></data>
   <data name="RecentDocuments" xml:space="preserve"><value>เอกสารล่าสุด</value></data>
@@ -52,6 +59,9 @@
   <data name="PrintTip" xml:space="preserve"><value>พิมพ์เอกสาร</value></data>
   <data name="CloseDocument" xml:space="preserve"><value>ปิดเอกสาร</value></data>
   <data name="NewWindow" xml:space="preserve"><value>หน้าต่างใหม่</value></data>
+  <data name="MoveToNewWindow" xml:space="preserve"><value>เปิดในหน้าต่างใหม่</value></data>
+  <data name="JoinWindows" xml:space="preserve"><value>รวมทุกหน้าต่าง</value></data>
+  <data name="JoinWindowsHint" xml:space="preserve"><value>ปล่อยเพื่อแสดงเอกสารเหล่านี้เป็นแท็บของอีกหน้าต่างหนึ่ง</value></data>
   <data name="Exit" xml:space="preserve"><value>ออก</value></data>
   <data name="TabHome" xml:space="preserve"><value>หน้าแรก</value></data>
   <data name="TabPages" xml:space="preserve"><value>หน้า</value></data>
@@ -66,7 +76,7 @@
   <data name="RedoTip" xml:space="preserve"><value>ทำซ้ำ</value></data>
   <data name="SelectText" xml:space="preserve"><value>เลือกข้อความ</value></data>
   <data name="Hand" xml:space="preserve"><value>มือ</value></data>
-  <data name="HandTip" xml:space="preserve"><value>ลากเพื่อเลื่อนหน้า</value></data>
+  <data name="HandTip" xml:space="preserve"><value>ลากเพื่อเลื่อนหน้า หรือคลิกข้อความแล้วพิมพ์</value></data>
   <data name="CopyText" xml:space="preserve"><value>คัดลอกข้อความ</value></data>
   <data name="StatusTextCopied" xml:space="preserve"><value>คัดลอก {0} อักขระแล้ว</value></data>
   <data name="CopyFailed" xml:space="preserve"><value>คัดลอกข้อความไม่ได้ เพราะโปรแกรมอื่นกำลังใช้คลิปบอร์ด โปรดลองอีกครั้ง</value></data>
@@ -87,13 +97,30 @@
   <data name="InsertPdfTip" xml:space="preserve"><value>แทรกหน้าจาก PDF อื่น</value></data>
   <data name="SearchNoHits" xml:space="preserve"><value>ไม่พบข้อความ</value></data>
   <data name="RotateLeft" xml:space="preserve"><value>หมุนซ้าย</value></data>
-  <data name="RotateLeftTip" xml:space="preserve"><value>หมุนหน้าที่เลือกทวนเข็มนาฬิกา 90°</value></data>
+  <data name="RotateLeftTip" xml:space="preserve"><value>หมุนหน้าปัจจุบัน (หรือหน้าที่เลือกในภาพย่อ) ทวนเข็มนาฬิกา 90°</value></data>
   <data name="RotateRight" xml:space="preserve"><value>หมุนขวา</value></data>
-  <data name="RotateRightTip" xml:space="preserve"><value>หมุนหน้าที่เลือกตามเข็มนาฬิกา 90°</value></data>
+  <data name="RotateRightTip" xml:space="preserve"><value>หมุนหน้าปัจจุบัน (หรือหน้าที่เลือกในภาพย่อ) ตามเข็มนาฬิกา 90°</value></data>
+  <data name="RotatePages" xml:space="preserve"><value>หมุนหน้า…</value></data>
+  <data name="RotatePagesTip" xml:space="preserve"><value>หมุนทุกหน้าหรือเฉพาะหน้าที่เลือก</value></data>
+  <data name="RotatePagesTitle" xml:space="preserve"><value>หมุนหน้า</value></data>
+  <data name="RotatePagesAccept" xml:space="preserve"><value>หมุน</value></data>
+  <data name="RotateDirection" xml:space="preserve"><value>ทิศทาง</value></data>
+  <data name="RotateHalf" xml:space="preserve"><value>กลับหัว (180°)</value></data>
+  <data name="StatusRotatedPage" xml:space="preserve"><value>หมุนหน้า {0} แล้ว</value></data>
+  <data name="StatusRotatedPages" xml:space="preserve"><value>หมุนแล้ว {0} หน้า</value></data>
   <data name="DeletePage" xml:space="preserve"><value>ลบหน้า</value></data>
   <data name="MoveUp" xml:space="preserve"><value>เลื่อนขึ้น</value></data>
   <data name="MoveDown" xml:space="preserve"><value>เลื่อนลง</value></data>
   <data name="DuplicatePage" xml:space="preserve"><value>ทำสำเนาหน้า</value></data>
+  <data name="CopyPage" xml:space="preserve"><value>คัดลอกหน้า</value></data>
+  <data name="CutPage" xml:space="preserve"><value>ตัดหน้า</value></data>
+  <data name="PastePage" xml:space="preserve"><value>วางหน้า</value></data>
+  <data name="StatusPagesCopied" xml:space="preserve"><value>คัดลอกแล้ว {0} หน้า วางด้วย Ctrl+V</value></data>
+  <data name="StatusPagesCut" xml:space="preserve"><value>ตัดแล้ว {0} หน้า วางด้วย Ctrl+V</value></data>
+  <data name="StatusPagesPasted" xml:space="preserve"><value>วางแล้ว {0} หน้า</value></data>
+  <data name="StatusPagesMoved" xml:space="preserve"><value>ย้ายแล้ว {0} หน้า</value></data>
+  <data name="StatusPastingPages" xml:space="preserve"><value>กำลังวางหน้า…</value></data>
+  <data name="NoPagesToPaste" xml:space="preserve"><value>ไม่มีหน้าที่คัดลอกไว้ให้วาง</value></data>
   <data name="InsertPdf" xml:space="preserve"><value>แทรก PDF</value></data>
   <data name="SplitPdf" xml:space="preserve"><value>แยก PDF</value></data>
   <data name="Extract" xml:space="preserve"><value>ดึงออก</value></data>
@@ -189,6 +216,32 @@
   <data name="Printer" xml:space="preserve"><value>เครื่องพิมพ์</value></data>
   <data name="Copies" xml:space="preserve"><value>จำนวนชุด</value></data>
   <data name="FitToPaper" xml:space="preserve"><value>พอดีกระดาษ</value></data>
+  <data name="PrinterProperties" xml:space="preserve"><value>คุณสมบัติ</value></data>
+  <data name="PrinterPropertiesTip" xml:space="preserve"><value>กระดาษ ถาด สองหน้า สี และคุณภาพ: การตั้งค่าของเครื่องพิมพ์เอง</value></data>
+  <data name="PrinterPropertiesSet" xml:space="preserve"><value>ใช้การตั้งค่าของเครื่องพิมพ์เองกับเอกสารนี้ ค่าเริ่มต้นใน Windows ยังคงเดิม</value></data>
+  <data name="PrinterPropertiesFailed" xml:space="preserve"><value>เปิดคุณสมบัติของเครื่องพิมพ์ไม่ได้: {0}</value></data>
+  <data name="PrintSize" xml:space="preserve"><value>ขนาด</value></data>
+  <data name="PrintActualSize" xml:space="preserve"><value>ขนาดจริง (100%)</value></data>
+  <data name="PrintActualSizeTip" xml:space="preserve"><value>ระยะขอบและข้อความมีขนาดเท่ากับในเอกสาร</value></data>
+  <data name="PrintScale" xml:space="preserve"><value>มาตราส่วน (%)</value></data>
+  <data name="PrintOddAndEven" xml:space="preserve"><value>หน้าคี่และหน้าคู่</value></data>
+  <data name="PrintOddPages" xml:space="preserve"><value>เฉพาะหน้าคี่</value></data>
+  <data name="PrintEvenPages" xml:space="preserve"><value>เฉพาะหน้าคู่</value></data>
+  <data name="PrintReverse" xml:space="preserve"><value>เริ่มจากหน้าสุดท้าย</value></data>
+  <data name="PrintSidesLabel" xml:space="preserve"><value>ด้านของกระดาษ</value></data>
+  <data name="PrintAsPrinter" xml:space="preserve"><value>ตามการตั้งค่าเครื่องพิมพ์</value></data>
+  <data name="PrintOneSide" xml:space="preserve"><value>ด้านเดียว</value></data>
+  <data name="PrintLongEdge" xml:space="preserve"><value>สองด้าน พลิกแบบหนังสือ</value></data>
+  <data name="PrintShortEdge" xml:space="preserve"><value>สองด้าน พลิกแบบสมุดฉีก</value></data>
+  <data name="PrintInColor" xml:space="preserve"><value>สี</value></data>
+  <data name="PrintGrayscale" xml:space="preserve"><value>ขาวดำ</value></data>
+  <data name="PrintSystemDialog" xml:space="preserve"><value>พิมพ์ด้วยกล่องโต้ตอบของระบบ…</value></data>
+  <data name="PrintSystemDialogTip" xml:space="preserve"><value>หน้าต่างพิมพ์ของคอมพิวเตอร์ เหมือนในโปรแกรมอื่น</value></data>
+  <data name="PrintSystemDialogFailed" xml:space="preserve"><value>เปิดกล่องโต้ตอบการพิมพ์ของระบบไม่ได้: {0}</value></data>
+  <data name="PrintNoPages" xml:space="preserve"><value>ตัวเลือกเหล่านี้ไม่มีหน้าที่จะพิมพ์</value></data>
+  <data name="PrintCutOff" xml:space="preserve"><value>ใหญ่กว่ากระดาษ ขอบจะถูกตัด: หน้า {0}</value></data>
+  <data name="PrintPrintableHint" xml:space="preserve"><value>เครื่องพิมพ์พิมพ์นอกเส้นประไม่ได้</value></data>
+  <data name="PrintPaperUnknown" xml:space="preserve"><value>ไม่ทราบขนาดกระดาษของเครื่องพิมพ์</value></data>
   <data name="PrintNoPrinter" xml:space="preserve"><value>ไม่ได้ติดตั้งเครื่องพิมพ์</value></data>
   <data name="PrintNotSupported" xml:space="preserve"><value>ระบบนี้พิมพ์ไม่ได้</value></data>
   <data name="PrintFailed" xml:space="preserve"><value>พิมพ์ไม่สำเร็จ: {0}</value></data>
@@ -220,7 +273,7 @@
   <data name="Convert" xml:space="preserve"><value>แปลง</value></data>
   <data name="ExcelWorksheets" xml:space="preserve"><value>เวิร์กชีต</value></data>
   <data name="ExcelOneWorksheetPerPage" xml:space="preserve"><value>เค้าโครงตรงตามต้นฉบับ หนึ่งเวิร์กชีตต่อหนึ่งหน้า</value></data>
-  <data name="ExcelSingleWorksheet" xml:space="preserve"><value>เค้าโครงตรงตามต้นฉบับ ทุกหน้าในเวิร์กชีตเดียว</value></data>
+  <data name="ExcelSingleWorksheet" xml:space="preserve"><value>ตาราง: หนึ่งค่าต่อเซลล์ ทุกหน้าในเวิร์กชีตเดียว</value></data>
   <data name="OpenWhenDone" xml:space="preserve"><value>เปิดผลลัพธ์เมื่อเสร็จ</value></data>
   <data name="StatusConverting" xml:space="preserve"><value>กำลังแปลง…</value></data>
   <data name="StatusConverted" xml:space="preserve"><value>แปลงเป็น {0} แล้ว</value></data>
@@ -239,10 +292,17 @@
   <data name="OfficeConverterMissing" xml:space="preserve"><value>ไม่มีแอปที่ติดตั้งไว้ซึ่งแปลงไฟล์ {0} ได้ ติดตั้ง Microsoft Office หรือ LibreOffice</value></data>
   <data name="CreatePdfMixed" xml:space="preserve"><value>เลือกเอกสาร Office หนึ่งไฟล์ หรือรูปภาพตั้งแต่หนึ่งรูปขึ้นไป</value></data>
   <data name="EditText" xml:space="preserve"><value>แก้ไขข้อความ</value></data>
-  <data name="EditTextTip" xml:space="preserve"><value>คลิกข้อความบนหน้าเพื่อเปลี่ยน หน้าที่สแกนจะอ่านด้วย OCR</value></data>
-  <data name="EditHint" xml:space="preserve"><value>คลิกข้อความที่ต้องการเปลี่ยน</value></data>
+  <data name="EditTextTip" xml:space="preserve"><value>ลากคลุมข้อความที่ต้องการเปลี่ยน หรือคลิกบรรทัด หน้าที่สแกนจะอ่านด้วย OCR</value></data>
+  <data name="EditHint" xml:space="preserve"><value>ลากคลุมข้อความที่ต้องการเปลี่ยน หรือคลิกบรรทัด จะแก้ไขเฉพาะข้อความนั้น กด Esc เพื่อกลับไปแก้ไขโดยตรง</value></data>
+  <data name="EditLeave" xml:space="preserve"><value>กลับไปแก้ไขโดยตรง</value></data>
+  <data name="EditLeaveTip" xml:space="preserve"><value>กลับสู่โหมดเดิมตอนเปิดเอกสาร: คลิกข้อความในหน้าแล้วพิมพ์</value></data>
+  <data name="TypingHint" xml:space="preserve"><value>พิมพ์เพื่อแก้ไขข้อความ เมื่อเสร็จแล้วให้คลิกที่อื่นหรือกด Esc</value></data>
+  <data name="TypingNotHere" xml:space="preserve"><value>ข้อความนี้เป็นส่วนหนึ่งของรูปภาพหรือเอกสารสแกน เลือก “แก้ไขข้อความ” (Ctrl+E) เพื่อเปลี่ยน</value></data>
+  <data name="TypingCut" xml:space="preserve"><value>ตัด</value></data>
+  <data name="TypingCopy" xml:space="preserve"><value>คัดลอก</value></data>
+  <data name="TypingPaste" xml:space="preserve"><value>วาง</value></data>
   <data name="EditRotatedPage" xml:space="preserve"><value>หมุนหน้ากลับเป็นแนวเดิมก่อนแก้ไขข้อความ</value></data>
-  <data name="EditNoText" xml:space="preserve"><value>ตรงนี้ไม่มีข้อความให้แก้ไข คลิกบรรทัดข้อความ</value></data>
+  <data name="EditNoText" xml:space="preserve"><value>ตรงนี้ไม่มีข้อความให้แก้ไข ลากคลุมข้อความ หรือคลิกบรรทัดข้อความ</value></data>
   <data name="EditReadingScan" xml:space="preserve"><value>กำลังอ่านภาพสแกนด้วย OCR…</value></data>
   <data name="EditOcrUnavailable" xml:space="preserve"><value>ไม่มีไฟล์ภาษาของ OCR จึงแก้ไขข้อความที่สแกนไม่ได้ ติดตั้ง SalPDF ใหม่</value></data>
   <data name="EditReviewOcr" xml:space="preserve"><value>ตรวจสอบข้อความที่รู้จำได้ แล้วพิมพ์ข้อความใหม่</value></data>
@@ -520,4 +580,167 @@
   <data name="StatusAreaErased" xml:space="preserve"><value>ลบพื้นที่แล้ว</value></data>
   <data name="StatusAreaPasted" xml:space="preserve"><value>วางชิ้นส่วนแล้ว</value></data>
   <data name="StatusAreaMoved" xml:space="preserve"><value>ย้ายชิ้นส่วนแล้ว</value></data>
+  <data name="PanelSignatures" xml:space="preserve"><value>ลายเซ็น</value></data>
+  <data name="SignaturesTip" xml:space="preserve"><value>แสดงลายเซ็นดิจิทัลของเอกสารนี้และสถานะความถูกต้อง</value></data>
+  <data name="SignaturesNone" xml:space="preserve"><value>เอกสารนี้ไม่มีลายเซ็นดิจิทัล</value></data>
+  <data name="SignatureBannerValid" xml:space="preserve"><value>ลงนามแล้ว และลายเซ็นทั้งหมดถูกต้อง</value></data>
+  <data name="SignatureBannerWarning" xml:space="preserve"><value>ลงนามแล้ว เนื้อหาที่ลงนามยังสมบูรณ์ แต่มีคำเตือน</value></data>
+  <data name="SignatureBannerInvalid" xml:space="preserve"><value>มีลายเซ็นอย่างน้อยหนึ่งรายการไม่ถูกต้อง เอกสารอาจถูกแก้ไข</value></data>
+  <data name="SignatureBannerUnknown" xml:space="preserve"><value>ลงนามแล้ว แต่ไม่สามารถตรวจสอบลายเซ็นบางรายการได้</value></data>
+  <data name="SignatureBannerShow" xml:space="preserve"><value>แผงลายเซ็น</value></data>
+  <data name="SignatureBannerHide" xml:space="preserve"><value>ซ่อนข้อความนี้</value></data>
+  <data name="SignatureValid" xml:space="preserve"><value>ลายเซ็นถูกต้อง</value></data>
+  <data name="SignatureValidWarnings" xml:space="preserve"><value>ลายเซ็นถูกต้อง แต่มีคำเตือน</value></data>
+  <data name="SignatureInvalid" xml:space="preserve"><value>ลายเซ็นไม่ถูกต้อง</value></data>
+  <data name="SignatureUnknown" xml:space="preserve"><value>ไม่สามารถตรวจสอบลายเซ็นได้</value></data>
+  <data name="SignatureSignedBy" xml:space="preserve"><value>ลงนามโดย {0}</value></data>
+  <data name="SignatureSignedAt" xml:space="preserve"><value>ลงนามเมื่อ {0}</value></data>
+  <data name="SignatureField" xml:space="preserve"><value>ฟิลด์: {0}</value></data>
+  <data name="SignatureReason" xml:space="preserve"><value>เหตุผล: {0}</value></data>
+  <data name="SignatureLocation" xml:space="preserve"><value>สถานที่: {0}</value></data>
+  <data name="SignatureContact" xml:space="preserve"><value>ติดต่อ: {0}</value></data>
+  <data name="SignatureIsCertification" xml:space="preserve"><value>ลายเซ็นรับรอง: ผู้สร้างรับรองเอกสารนี้</value></data>
+  <data name="SignatureIsTimestamp" xml:space="preserve"><value>การประทับเวลาเอกสาร: พิสูจน์ว่าเอกสารมีอยู่ในรูปแบบนี้ ณ เวลานั้น</value></data>
+  <data name="SignatureIntact" xml:space="preserve"><value>เนื้อหาที่ลงนามสมบูรณ์และตรงกับลายเซ็น</value></data>
+  <data name="SignatureBroken" xml:space="preserve"><value>เนื้อหาที่ลงนามถูกเปลี่ยน หรือลายเซ็นไม่ตรงกัน</value></data>
+  <data name="SignatureUnsupported" xml:space="preserve"><value>ไม่สามารถตรวจสอบข้อมูลลายเซ็นได้ (รูปแบบ {0})</value></data>
+  <data name="SignatureNotChanged" xml:space="preserve"><value>เอกสารไม่ถูกเปลี่ยนแปลงตั้งแต่ลงนาม</value></data>
+  <data name="SignatureChangedAfter" xml:space="preserve"><value>เอกสารถูกเปลี่ยนหลังลงนาม แต่ฉบับที่ลงนามยังสมบูรณ์</value></data>
+  <data name="SignatureTrusted" xml:space="preserve"><value>ยืนยันตัวตนผู้ลงนามแล้ว: ใบรับรองเชื่อมโยงกับใบรับรองที่เชื่อถือได้ในคอมพิวเตอร์นี้</value></data>
+  <data name="SignatureSelfSigned" xml:space="preserve"><value>ยังไม่ได้ยืนยันตัวตนผู้ลงนาม: ใบรับรองเป็นแบบลงนามด้วยตนเอง (ออกโดยผู้ลงนามเอง)</value></data>
+  <data name="SignatureUntrusted" xml:space="preserve"><value>ยังไม่ได้ยืนยันตัวตนผู้ลงนาม: ใบรับรองไม่เชื่อมโยงกับใบรับรองที่เชื่อถือได้ในคอมพิวเตอร์นี้</value></data>
+  <data name="SignatureExpired" xml:space="preserve"><value>ใบรับรองของผู้ลงนามไม่มีผลในเวลาที่ลงนาม</value></data>
+  <data name="SignatureTimestamp" xml:space="preserve"><value>การประทับเวลา: {0} โดย {1}</value></data>
+  <data name="SignatureTimestampInvalid" xml:space="preserve"><value>การประทับเวลาของลายเซ็นไม่ถูกต้อง</value></data>
+  <data name="SignatureWeak" xml:space="preserve"><value>ใช้ {0} ซึ่งเป็นอัลกอริทึมที่อ่อนแอ ลายเซ็นนี้ป้องกันการปลอมแปลงได้น้อยกว่า</value></data>
+  <data name="SignatureOffline" xml:space="preserve"><value>ตรวจสอบแบบออฟไลน์: ไม่ได้ตรวจสอบการเพิกถอนใบรับรอง</value></data>
+  <data name="SignatureCertificate" xml:space="preserve"><value>ใบรับรอง</value></data>
+  <data name="CertIssuedTo" xml:space="preserve"><value>ออกให้: {0}</value></data>
+  <data name="CertIssuedBy" xml:space="preserve"><value>ออกโดย: {0}</value></data>
+  <data name="CertValidity" xml:space="preserve"><value>ใช้ได้ตั้งแต่ {0} ถึง {1}</value></data>
+  <data name="CertSerial" xml:space="preserve"><value>หมายเลขซีเรียล: {0}</value></data>
+  <data name="CertFingerprint" xml:space="preserve"><value>ลายนิ้วมือ SHA-256: {0}</value></data>
+  <data name="CertEmail" xml:space="preserve"><value>อีเมล: {0}</value></data>
+  <data name="CertOrganization" xml:space="preserve"><value>องค์กร: {0}</value></data>
+  <data name="SignatureSaveConfirm" xml:space="preserve"><value>เอกสารนี้มีลายเซ็นดิจิทัล การบันทึกใน SalPDF จะเขียนไฟล์ใหม่ และลายเซ็นจะไม่ถูกต้องอีกต่อไป ต้องการบันทึกต่อหรือไม่</value></data>
+  <data name="ReadableFiles" xml:space="preserve"><value>เอกสาร PDF และอีบุ๊ก</value></data>
+  <data name="EpubFiles" xml:space="preserve"><value>อีบุ๊ก (EPUB)</value></data>
+  <data name="EpubDrm" xml:space="preserve"><value>“{0}” ถูกล็อกด้วย DRM (การป้องกันการคัดลอกของร้านอีบุ๊ก) SalPDF แสดงเนื้อหาไม่ได้ โปรดเปิดด้วยแอปอ่านของร้านที่คุณได้รับไฟล์นี้มา</value></data>
+  <data name="StatusBookOpened" xml:space="preserve"><value>{0} หน้า อีบุ๊กนี้เปิดเพื่ออ่าน บันทึกเป็น PDF เพื่อแก้ไขหน้า</value></data>
+  <data name="StatusBookReading" xml:space="preserve"><value>{0} หน้า อีบุ๊กนี้เปิดเพื่ออ่าน</value></data>
+  <data name="StatusLayingOut" xml:space="preserve"><value>กำลังจัดหน้าหนังสือ…</value></data>
+  <data name="TextSizeLabel" xml:space="preserve"><value>{0:0.#} pt</value></data>
+  <data name="SmallerText" xml:space="preserve"><value>ตัวอักษรเล็กลง</value></data>
+  <data name="LargerText" xml:space="preserve"><value>ตัวอักษรใหญ่ขึ้น</value></data>
+  <data name="TextSizeTip" xml:space="preserve"><value>ขนาดตัวอักษรของหนังสือ: จัดหน้าใหม่โดยยังอยู่ตำแหน่งเดิม</value></data>
+  <data name="ReaderTheme" xml:space="preserve"><value>ธีม</value></data>
+  <data name="ReaderThemeTip" xml:space="preserve"><value>สีของหน้าหนังสือ</value></data>
+  <data name="ThemeLight" xml:space="preserve"><value>สว่าง</value></data>
+  <data name="ThemeSepia" xml:space="preserve"><value>ซีเปีย</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>มืด</value></data>
+  <data name="PanelContents" xml:space="preserve"><value>สารบัญ</value></data>
+  <data name="ContentsTip" xml:space="preserve"><value>สารบัญของเอกสารนี้</value></data>
+  <data name="ContentsNone" xml:space="preserve"><value>เอกสารนี้ไม่มีสารบัญ</value></data>
+  <data name="TabInsert" xml:space="preserve"><value>แทรก</value></data>
+  <data name="ObjectTool" xml:space="preserve"><value>เลือกวัตถุ</value></data>
+  <data name="ObjectToolTip" xml:space="preserve"><value>เลือก ย้าย และปรับขนาดข้อความ รูปภาพ และรูปร่างบนหน้า</value></data>
+  <data name="InsertTextBox" xml:space="preserve"><value>ข้อความ</value></data>
+  <data name="InsertTextBoxTip" xml:space="preserve"><value>เพิ่มข้อความ: คลิกบนหน้าแล้วพิมพ์</value></data>
+  <data name="InsertImage" xml:space="preserve"><value>รูปภาพ</value></data>
+  <data name="InsertImageTip" xml:space="preserve"><value>วางรูปภาพจากไฟล์ในคอมพิวเตอร์นี้ลงบนหน้า</value></data>
+  <data name="InsertShape" xml:space="preserve"><value>รูปร่าง</value></data>
+  <data name="InsertShapeTip" xml:space="preserve"><value>วาดรูปร่าง: สี่เหลี่ยม วงกลม แปดเหลี่ยม ดาว เส้น ลูกศร ...</value></data>
+  <data name="ShapeRectangle" xml:space="preserve"><value>สี่เหลี่ยมผืนผ้า</value></data>
+  <data name="ShapeRoundedRectangle" xml:space="preserve"><value>สี่เหลี่ยมมุมมน</value></data>
+  <data name="ShapeEllipse" xml:space="preserve"><value>วงรี</value></data>
+  <data name="ShapeTriangle" xml:space="preserve"><value>สามเหลี่ยม</value></data>
+  <data name="ShapeRightTriangle" xml:space="preserve"><value>สามเหลี่ยมมุมฉาก</value></data>
+  <data name="ShapeDiamond" xml:space="preserve"><value>รูปข้าวหลามตัด</value></data>
+  <data name="ShapePentagon" xml:space="preserve"><value>ห้าเหลี่ยม</value></data>
+  <data name="ShapeHexagon" xml:space="preserve"><value>หกเหลี่ยม</value></data>
+  <data name="ShapeOctagon" xml:space="preserve"><value>แปดเหลี่ยม</value></data>
+  <data name="ShapeStar" xml:space="preserve"><value>ดาว</value></data>
+  <data name="ShapeLine" xml:space="preserve"><value>เส้น</value></data>
+  <data name="ShapeArrow" xml:space="preserve"><value>ลูกศร</value></data>
+  <data name="BringToFront" xml:space="preserve"><value>ไว้ด้านหน้า</value></data>
+  <data name="BringToFrontTip" xml:space="preserve"><value>วางวัตถุที่เลือกไว้หน้าวัตถุอื่น</value></data>
+  <data name="SendToBack" xml:space="preserve"><value>ไว้ด้านหลัง</value></data>
+  <data name="SendToBackTip" xml:space="preserve"><value>วางวัตถุที่เลือกไว้หลังวัตถุอื่น</value></data>
+  <data name="DuplicateObject" xml:space="preserve"><value>ทำซ้ำ</value></data>
+  <data name="DeleteObject" xml:space="preserve"><value>ลบ</value></data>
+  <data name="RemoveBackground" xml:space="preserve"><value>ลบพื้นหลัง</value></data>
+  <data name="RemoveBackgroundTip" xml:space="preserve"><value>ทำให้พื้นหลังสีเรียบของรูปที่เลือกโปร่งใส</value></data>
+  <data name="RemoveBackgroundTitle" xml:space="preserve"><value>ลบพื้นหลังรูปภาพ</value></data>
+  <data name="RemoveBackgroundTolerance" xml:space="preserve"><value>ค่าความคลาดเคลื่อน</value></data>
+  <data name="RemoveBackgroundEverywhere" xml:space="preserve"><value>รวมถึงด้านในรูป (สีเดียวกันทุกที่)</value></data>
+  <data name="RemoveBackgroundHint" xml:space="preserve"><value>เหมาะกับพื้นหลังสีเรียบ เช่น โลโก้หรือลายเซ็นบนพื้นขาว รูปจะเปลี่ยนเฉพาะใน PDF นี้</value></data>
+  <data name="RemoveBackgroundNone" xml:space="preserve"><value>รูปนี้ไม่มีพื้นหลังสีเรียบให้ลบ</value></data>
+  <data name="ObjectFont" xml:space="preserve"><value>แบบอักษร</value></data>
+  <data name="Underline" xml:space="preserve"><value>ขีดเส้นใต้</value></data>
+  <data name="Strikethrough" xml:space="preserve"><value>ขีดฆ่า</value></data>
+  <data name="ObjectAlignment" xml:space="preserve"><value>การจัดแนว</value></data>
+  <data name="AlignJustify" xml:space="preserve"><value>กระจายแบบเต็ม</value></data>
+  <data name="ObjectTextColor" xml:space="preserve"><value>สีข้อความ</value></data>
+  <data name="ObjectFill" xml:space="preserve"><value>สีเติม</value></data>
+  <data name="ObjectOutline" xml:space="preserve"><value>เส้นขอบ</value></data>
+  <data name="ObjectLineWidth" xml:space="preserve"><value>ความหนาเส้น</value></data>
+  <data name="ObjectOpacity" xml:space="preserve"><value>ความทึบ</value></data>
+  <data name="ObjectEditTextTip" xml:space="preserve"><value>แก้ไขข้อความ</value></data>
+  <data name="ObjectsHint" xml:space="preserve"><value>คลิกวัตถุเพื่อเลือก คลิกข้อความที่เลือกอีกครั้งเพื่อพิมพ์</value></data>
+  <data name="ObjectDrawTextHint" xml:space="preserve"><value>คลิกบนหน้าตรงตำแหน่งที่ต้องการวางข้อความ แล้วพิมพ์ (ลากเพื่อกำหนดความกว้าง)</value></data>
+  <data name="ObjectDrawShapeHint" xml:space="preserve"><value>ลากบนหน้าเพื่อวาดรูปร่าง (Shift: คงสัดส่วน)</value></data>
+  <data name="ObjectTextPlaceholder" xml:space="preserve"><value>พิมพ์ข้อความที่นี่</value></data>
+  <data name="ObjectTypeHint" xml:space="preserve"><value>พิมพ์ข้อความ ตั้งแบบอักษร ขนาด และสีที่แถบเครื่องมือ กด Esc หรือคลิกด้านนอกเพื่อเสร็จสิ้น</value></data>
+  <data name="ObjectsRotatedPage" xml:space="preserve"><value>หมุนหน้ากลับเป็น 0° เพื่อเพิ่มหรือเปลี่ยนวัตถุ</value></data>
+  <data name="ImageNotRead" xml:space="preserve"><value>ไม่สามารถอ่านรูปภาพนี้ได้</value></data>
+  <data name="StatusObjectAdded" xml:space="preserve"><value>เพิ่มแล้ว ลากเพื่อย้าย ลากจุดจับเพื่อปรับขนาด</value></data>
+  <data name="StatusObjectChanged" xml:space="preserve"><value>เปลี่ยนวัตถุแล้ว</value></data>
+  <data name="StatusObjectDeleted" xml:space="preserve"><value>ลบวัตถุแล้ว</value></data>
+  <data name="StatusBackgroundRemoved" xml:space="preserve"><value>ลบพื้นหลังแล้ว</value></data>
+  <data name="FromEbook" xml:space="preserve"><value>จาก EPUB</value></data>
+  <data name="EbookToPdfTip" xml:space="preserve"><value>แปลงอีบุ๊ก (EPUB) เป็น PDF: สารบัญกลายเป็นบุ๊กมาร์ก และลิงก์ยังใช้งานได้</value></data>
+  <data name="EbookToPdfTitle" xml:space="preserve"><value>อีบุ๊กเป็น PDF</value></data>
+  <data name="PaperSize" xml:space="preserve"><value>ขนาดกระดาษ</value></data>
+  <data name="PaperA5" xml:space="preserve"><value>A5 (148 × 210 มม.) ขนาดหนังสือพ็อกเก็ตบุ๊ก</value></data>
+  <data name="PaperA4" xml:space="preserve"><value>A4 (210 × 297 มม.)</value></data>
+  <data name="PaperLetter" xml:space="preserve"><value>Letter (8.5 × 11 นิ้ว)</value></data>
+  <data name="PaperBook" xml:space="preserve"><value>6 × 9 นิ้ว เหมือนตอนอ่านใน SalPDF</value></data>
+  <data name="PageMargins" xml:space="preserve"><value>ระยะขอบ</value></data>
+  <data name="MarginNarrow" xml:space="preserve"><value>แคบ (1 ซม.)</value></data>
+  <data name="MarginNormal" xml:space="preserve"><value>ปกติ (1.75 ซม.)</value></data>
+  <data name="MarginWide" xml:space="preserve"><value>กว้าง (2.5 ซม.)</value></data>
+  <data name="EbookTextSize" xml:space="preserve"><value>ขนาดตัวอักษร</value></data>
+  <data name="EbookBookmarks" xml:space="preserve"><value>สารบัญเป็นบุ๊กมาร์ก</value></data>
+  <data name="EbookLinks" xml:space="preserve"><value>คงลิงก์ไว้ (ไปยังเว็บและภายในหนังสือ)</value></data>
+  <data name="RestructureScan" xml:space="preserve"><value>สร้างสแกนใหม่</value></data>
+  <data name="RestructureScanTip" xml:space="preserve"><value>เปลี่ยนหน้าที่สแกนเป็นหน้า PDF แท้ที่มีข้อความ เส้น และรูปภาพจริง แก้ไขและแปลงได้ง่าย</value></data>
+  <data name="RestructureScanTitle" xml:space="preserve"><value>สร้างสแกนใหม่เป็น PDF แท้</value></data>
+  <data name="RestructureScanAccept" xml:space="preserve"><value>สร้างใหม่และบันทึก</value></data>
+  <data name="RestructureScanSuffix" xml:space="preserve"><value>native</value></data>
+  <data name="RestructureExplanation" xml:space="preserve"><value>ข้อความ เส้น และตารางจะถูกจัดวางใหม่ตามตำแหน่งในสแกน ด้วยฟอนต์มาตรฐานที่ใกล้เคียงที่สุด ผลลัพธ์จะบันทึกเป็นไฟล์ใหม่ ซึ่งไม่เก็บภาพสแกนต้นฉบับไว้</value></data>
+  <data name="RestructureKeepPictures" xml:space="preserve"><value>เก็บโลโก้ ภาพถ่าย ตราประทับ ลายเซ็น และลายมือไว้เป็นรูปภาพ</value></data>
+  <data name="RestructureOnlyChosen" xml:space="preserve"><value>บันทึกเฉพาะหน้าที่เลือก</value></data>
+  <data name="RestructureCheckHint" xml:space="preserve"><value>การรู้จำข้อความอาจอ่านตัวอักษรและตัวเลขผิดได้ โปรดเทียบผลลัพธ์กับต้นฉบับ โดยเฉพาะจำนวนเงิน วันที่ และเลขอ้างอิง</value></data>
+  <data name="RestructureResult" xml:space="preserve"><value>ผลลัพธ์</value></data>
+  <data name="RestructureUnchangedPage" xml:space="preserve"><value>หน้านี้จะคงเดิม: มีข้อความจริงอยู่แล้ว หรือไม่พบข้อความที่อ่านได้</value></data>
+  <data name="RestructurePreviewFailed" xml:space="preserve"><value>สร้างตัวอย่างของหน้านี้ไม่ได้</value></data>
+  <data name="RestructureOcrUnavailable" xml:space="preserve"><value>ไม่พบไฟล์ภาษา OCR จึงสร้างสแกนใหม่ไม่ได้ โปรดติดตั้ง SalPDF ใหม่</value></data>
+  <data name="StatusRestructuring" xml:space="preserve"><value>กำลังสร้างหน้าที่สแกนใหม่…</value></data>
+  <data name="StatusRestructured" xml:space="preserve"><value>สร้างใหม่แล้ว {0} หน้า: {1}</value></data>
+  <data name="StatusRestructuredSome" xml:space="preserve"><value>สร้างใหม่แล้ว {0} หน้า คงเดิม {2} หน้า: {1}</value></data>
+  <data name="ConvertToEpub" xml:space="preserve"><value>เป็น EPUB</value></data>
+  <data name="ConvertToEpubTip" xml:space="preserve"><value>สร้างอีบุ๊ก (EPUB) ที่ข้อความปรับตามทุกหน้าจอ พร้อมบท รูปภาพ และลิงก์</value></data>
+  <data name="PdfToEpubTitle" xml:space="preserve"><value>PDF เป็นอีบุ๊ก</value></data>
+  <data name="EpubBookTitle" xml:space="preserve"><value>ชื่อหนังสือ</value></data>
+  <data name="EpubAuthor" xml:space="preserve"><value>ผู้เขียน</value></data>
+  <data name="EpubLanguage" xml:space="preserve"><value>ภาษาของหนังสือ</value></data>
+  <data name="EpubLanguageAuto" xml:space="preserve"><value>ตรวจหาอัตโนมัติ</value></data>
+  <data name="EpubCover" xml:space="preserve"><value>ใช้หน้าแรกเป็นปก</value></data>
+  <data name="EpubPictures" xml:space="preserve"><value>รวมรูปภาพ</value></data>
+  <data name="EpubNote" xml:space="preserve"><value>ข้อความจะปรับตามทุกหน้าจอ หนังสือจึงไม่เหมือนหน้าต้นฉบับทุกประการ ไม่รวมหัวกระดาษ ท้ายกระดาษ และเลขหน้า</value></data>
+  <data name="OpenInSalPdf" xml:space="preserve"><value>เปิดใน SalPDF เมื่อเสร็จ</value></data>
+  <data name="StatusMakingEpub" xml:space="preserve"><value>กำลังสร้างอีบุ๊ก…</value></data>
+  <data name="StatusEpubMade" xml:space="preserve"><value>บันทึกอีบุ๊กแล้ว: {0} ({1} บท)</value></data>
+  <data name="EpubOcrWarning" xml:space="preserve"><value>มี {0} หน้าที่ไม่มีข้อความและอ่านด้วย OCR โปรดตรวจหาข้อผิดพลาดในการอ่าน</value></data>
+  <data name="EpubTitleMissing" xml:space="preserve"><value>ใส่ชื่อหนังสือ</value></data>
 </root>

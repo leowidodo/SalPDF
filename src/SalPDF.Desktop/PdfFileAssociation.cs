@@ -1,4 +1,4 @@
-// Copyright (C) 2026 Leo R Widodo
+// Copyright (C) 2026 SalSoftware
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Runtime.InteropServices;
@@ -23,9 +23,12 @@ internal static partial class PdfFileAssociation
     internal const string ProgId = "SalPDF.Document";
 
     private const string Classes = @"Software\Classes";
+
+    /// <summary>The file types SalPDF opens: PDF documents, and e-books (EPUB) for reading.</summary>
+    internal static readonly string[] Extensions = [".pdf", ".epub"];
     private const string CapabilitiesKey = @"Software\SalPDF\Capabilities";
 
-    /// <summary>Registers <paramref name="executable"/> (SalPDF.exe in the "current" folder) for .pdf files.</summary>
+    /// <summary>Registers <paramref name="executable"/> (SalPDF.exe in the "current" folder) for .pdf and .epub files.</summary>
     public static void Register(string executable, string description, bool allUsers = false)
     {
         var command = $"\"{executable}\" \"%1\"";
@@ -37,13 +40,17 @@ internal static partial class PdfFileAssociation
             using (var icon = progId.CreateSubKey("DefaultIcon")) icon.SetValue("", $"\"{executable}\",0");
             using (var open = progId.CreateSubKey(@"shell\open\command")) open.SetValue("", command);
         }
-        using (var openWith = root.CreateSubKey($@"{Classes}\.pdf\OpenWithProgids"))
+        foreach (var extension in Extensions)
+        {
+            using var openWith = root.CreateSubKey($@"{Classes}\{extension}\OpenWithProgids");
             openWith.SetValue(ProgId, Array.Empty<byte>(), RegistryValueKind.None);
+        }
         var exeName = Path.GetFileName(executable);
         using (var application = root.CreateSubKey($@"{Classes}\Applications\{exeName}"))
         {
             application.SetValue("FriendlyAppName", "SalPDF");
-            using (var types = application.CreateSubKey("SupportedTypes")) types.SetValue(".pdf", "");
+            using (var types = application.CreateSubKey("SupportedTypes"))
+                foreach (var extension in Extensions) types.SetValue(extension, "");
             using (var open = application.CreateSubKey(@"shell\open\command")) open.SetValue("", command);
         }
         using (var capabilities = root.CreateSubKey(CapabilitiesKey))
@@ -52,7 +59,7 @@ internal static partial class PdfFileAssociation
             capabilities.SetValue("ApplicationDescription", description);
             capabilities.SetValue("ApplicationIcon", $"\"{executable}\",0");
             using var associations = capabilities.CreateSubKey("FileAssociations");
-            associations.SetValue(".pdf", ProgId);
+            foreach (var extension in Extensions) associations.SetValue(extension, ProgId);
         }
         using (var registered = root.CreateSubKey(@"Software\RegisteredApplications"))
             registered.SetValue(RegisteredName, CapabilitiesKey);
@@ -64,8 +71,11 @@ internal static partial class PdfFileAssociation
     {
         using var root = WindowsRegistration.Hive(allUsers);
         root.DeleteSubKeyTree($@"{Classes}\{ProgId}", throwOnMissingSubKey: false);
-        using (var openWith = root.OpenSubKey($@"{Classes}\.pdf\OpenWithProgids", writable: true))
+        foreach (var extension in Extensions)
+        {
+            using var openWith = root.OpenSubKey($@"{Classes}\{extension}\OpenWithProgids", writable: true);
             openWith?.DeleteValue(ProgId, throwOnMissingValue: false);
+        }
         root.DeleteSubKeyTree($@"{Classes}\Applications\{Path.GetFileName(executable)}", throwOnMissingSubKey: false);
         root.DeleteSubKeyTree(@"Software\SalPDF", throwOnMissingSubKey: false);
         using (var registered = root.OpenSubKey(@"Software\RegisteredApplications", writable: true))

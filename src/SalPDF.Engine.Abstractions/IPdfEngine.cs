@@ -1,4 +1,4 @@
-// Copyright (C) 2026 Leo R Widodo
+// Copyright (C) 2026 SalSoftware
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 namespace SalPDF.Engine;
@@ -20,6 +20,23 @@ public interface IPdfEngine : IDisposable
     /// <summary>Opens a document (PDF or a supported image). Throws <see cref="PdfPasswordException"/>
     /// when a password is required or wrong.</summary>
     IPdfDocument Open(string path, string? password = null);
+
+    /// <summary>Like <see cref="Open(string, string?)"/>; a reflowable document (EPUB) is laid out with
+    /// <paramref name="layout"/> before it is returned. Null keeps the engine's own layout.</summary>
+    IPdfDocument Open(string path, string? password, ReflowLayout? layout)
+    {
+        var document = Open(path, password);
+        try
+        {
+            if (layout is not null && document.IsReflowable) document.Layout(layout);
+            return document;
+        }
+        catch
+        {
+            document.Dispose();
+            throw;
+        }
+    }
 
     /// <summary>Creates an empty PDF document.</summary>
     IPdfDocument CreateEmpty();

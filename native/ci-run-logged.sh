@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copyright (C) 2026 Leo R Widodo
+# Copyright (C) 2026 SalSoftware
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # CI helper: runs a command, keeps its full log, and on failure publishes the last lines as an error annotation.

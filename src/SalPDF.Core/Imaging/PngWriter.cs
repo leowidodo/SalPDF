@@ -1,9 +1,10 @@
-// Copyright (C) 2026 Leo R Widodo
+// Copyright (C) 2026 SalSoftware
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Buffers.Binary;
 using System.IO.Compression;
 using System.Text;
+using SalPDF.Engine;
 
 namespace SalPDF.Core.Imaging;
 
@@ -69,6 +70,55 @@ public static class PngWriter
             Chunk(output, "IDAT", data.GetBuffer().AsSpan(0, (int)data.Length));
         }
         Chunk(output, "IEND", []);
+    }
+
+    /// <summary>Writes BGRA pixels (alpha not premultiplied) as a 32-bit RGBA PNG, keeping their transparency.</summary>
+    public static void WriteRgba(PdfBitmap image, Stream output)
+    {
+        ArgumentNullException.ThrowIfNull(image);
+        ArgumentNullException.ThrowIfNull(output);
+        output.Write(Signature);
+        Span<byte> header = stackalloc byte[13];
+        BinaryPrimitives.WriteInt32BigEndian(header, image.Width);
+        BinaryPrimitives.WriteInt32BigEndian(header[4..], image.Height);
+        header[8] = 8;
+        header[9] = 6; // truecolour with alpha
+        Chunk(output, "IHDR", header);
+        using (var data = new MemoryStream())
+        {
+            using (var zlib = new ZLibStream(data, CompressionLevel.Optimal, leaveOpen: true))
+            {
+                var rowBytes = image.Width * 4;
+                var row = new byte[rowBytes + 1];
+                var previous = new byte[rowBytes + 1];
+                var filtered = new byte[rowBytes + 1];
+                for (var y = 0; y < image.Height; y++)
+                {
+                    var source = image.Pixels.AsSpan(y * image.Stride, rowBytes);
+                    for (var x = 0; x < rowBytes; x += 4)
+                    {
+                        row[1 + x] = source[x + 2];
+                        row[2 + x] = source[x + 1];
+                        row[3 + x] = source[x];
+                        row[4 + x] = source[x + 3];
+                    }
+                    filtered[0] = 2;
+                    for (var i = 1; i <= rowBytes; i++) filtered[i] = (byte)(row[i] - previous[i]);
+                    zlib.Write(filtered);
+                    (previous, row) = (row, previous);
+                }
+            }
+            Chunk(output, "IDAT", data.GetBuffer().AsSpan(0, (int)data.Length));
+        }
+        Chunk(output, "IEND", []);
+    }
+
+    /// <inheritdoc cref="WriteRgba(PdfBitmap, Stream)"/>
+    public static byte[] EncodeRgba(PdfBitmap image)
+    {
+        using var output = new MemoryStream();
+        WriteRgba(image, output);
+        return output.ToArray();
     }
 
     private static void Chunk(Stream output, string type, ReadOnlySpan<byte> data)

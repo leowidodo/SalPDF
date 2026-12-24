@@ -1,4 +1,4 @@
-// Copyright (C) 2026 Leo R Widodo
+// Copyright (C) 2026 SalSoftware
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Avalonia;
@@ -20,7 +20,7 @@ using static SalPDF.UI.Tests.TestSupport;
 namespace SalPDF.UI.Tests;
 
 /// <summary>
-/// The window's top row (File, Help and the ribbon tabs in one line, the ribbon hidden or shown), clearing a search,
+/// The window's top row (File, the ribbon tabs and, rightmost, Help in one line, the ribbon hidden or shown), clearing a search,
 /// the quick page actions moving to the rail, the side-by-side start page, the dialogs and About.
 /// </summary>
 public sealed class RibbonStartAndDialogTests
@@ -37,17 +37,23 @@ public sealed class RibbonStartAndDialogTests
         var body = window.FindControl<Border>("RibbonBody")!;
         var pages = window.FindControl<Panel>("Ribbon")!;
 
-        // One row: the tabs sit right of File/Help, at the same height.
+        // One row: the tabs sit right of File, at the same height; Help is the rightmost item of the row.
         var tabsAt = tabs.TranslatePoint(default, window)!.Value;
         var menuAt = menu.TranslatePoint(default, window)!.Value;
         Assert.True(tabsAt.X > menuAt.X + menu.Bounds.Width - 1, "the tabs follow the menu");
         Assert.InRange(tabsAt.Y + tabs.Bounds.Height / 2 - (menuAt.Y + menu.Bounds.Height / 2), -3, 3);
-        Assert.Equal(5, tabs.ItemCount);
+        Assert.Equal(6, tabs.ItemCount);
+        var help = window.FindControl<Menu>("HelpMenu")!;
+        var helpAt = help.TranslatePoint(default, window)!.Value;
+        foreach (var other in new Control[] { window.FindControl<Button>("RibbonToggle")!, window.FindControl<Button>("LanguageButton")!, tabs })
+            Assert.True(helpAt.X >= other.TranslatePoint(default, window)!.Value.X + other.Bounds.Width - 1, $"Help right of {other.Name}");
+        Assert.InRange(window.Bounds.Width - (helpAt.X + help.Bounds.Width), 0, 16);
+        Assert.InRange(helpAt.Y + help.Bounds.Height / 2 - (menuAt.Y + menu.Bounds.Height / 2), -3, 3);
 
         // A tab shows its own commands.
-        tabs.SelectedIndex = 2;
+        tabs.SelectedIndex = 3;
         Dispatcher.UIThread.RunJobs();
-        Assert.Equal([false, false, true, false, false], pages.Children.Select(c => c.IsVisible));
+        Assert.Equal([false, false, false, true, false, false], pages.Children.Select(c => c.IsVisible));
         Capture(window, "ribbon-convert");
 
         // The chevron hides the commands (remembered); a click on a tab shows them again.
@@ -186,8 +192,14 @@ public sealed class RibbonStartAndDialogTests
             ("print", new PrintDialogViewModel([new PrinterInfo("Kantor", true)], 5, 0)),
             ("convert", new ConvertDialogViewModel(ConvertTarget.Excel, 5, 0, [])),
             ("split", new SplitDialogViewModel(5)),
+            ("rotate-pages", new RotatePagesDialogViewModel(5, 1, [])),
+            ("update", new UpdateDialogViewModel(MainWindowViewModel.UpdateMessage("9.9.0", ask: true), true,
+                ["Rotate all pages or only the ones you choose", "Open a document in a window of its own", "Read e-books (EPUB)",
+                 "Insert text, pictures and shapes that stay editable after the file was saved and opened again"])),
             ("compress", new CompressDialogViewModel(4_404_019)),
             ("extract-text", new ExtractTextDialogViewModel(5, 0, [], ocrAvailable: false)),
+            ("ebook", new EbookPdfDialogViewModel("Buku contoh.epub", 12)),
+            ("to-epub", new PdfToEpubDialogViewModel(5, 0, [], "Buku contoh", "A. Penulis")),
         };
         foreach (var (name, dialog) in dialogs)
         {
@@ -230,6 +242,8 @@ public sealed class RibbonStartAndDialogTests
                 ("split", new SplitDialogViewModel(5)),
                 ("convert", new ConvertDialogViewModel(ConvertTarget.Word, 5, 0, [])),
                 ("compress", new CompressDialogViewModel(4_404_019)),
+                ("ebook", new EbookPdfDialogViewModel("book.epub", 12)),
+                ("to-epub", new PdfToEpubDialogViewModel(5, 0, [], "A book", null)),
             };
             foreach (var (name, dialog) in dialogs)
             {
@@ -359,6 +373,72 @@ public sealed class RibbonStartAndDialogTests
         Assert.False(noPreview.HasPreview);
     }
 
+    [AvaloniaFact]
+    public async Task RestructureScanDialog_ShowsTheOriginalNextToTheResult_PageByPage()
+    {
+        var asked = new List<(int Page, bool Pictures)>();
+        using var dialog = new RestructureScanDialogViewModel(3, 1, [], (page, pictures, _) =>
+        {
+            asked.Add((page, pictures));
+            return page == 2 ? throw new InvalidOperationException("broken page")
+                : Task.FromResult(new SalPDF.Core.Restructuring.ScanRestructurePreview(YellowedPage(), page == 0 ? null : YellowedPage()));
+        });
+        await dialog.PreviewTask;
+        Assert.Equal([(1, true)], asked);
+        Assert.NotNull(dialog.Original);
+        Assert.NotNull(dialog.Result);
+        Assert.Null(dialog.PreviewNote);
+        Assert.False(dialog.PreviewBusy);
+
+        var window = new DialogWindow(dialog);
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        Capture(window, "dialog-restructure-scan");
+        Assert.Same(Icons.RestructureScan, window.FindControl<IconLabel>("HeaderIcon")!.Icon);
+        var images = window.GetVisualDescendants().OfType<Image>().Where(i => i.Name?.StartsWith("Restructure", StringComparison.Ordinal) == true).ToList();
+        Assert.Equal(2, images.Count);
+        Assert.All(images, i => Assert.True(i.Bounds.Height > 300));
+        window.Close();
+
+        dialog.KeepPictures = false;
+        await dialog.PreviewTask;
+        Assert.Equal((1, false), asked[^1]);
+
+        dialog.PreviousPageCommand.Execute(null);
+        await dialog.PreviewTask;
+        Assert.Null(dialog.Result); // a page that stays as it is says so
+        Assert.Equal(SalPDF.UI.Resources.Strings.RestructureUnchangedPage, dialog.PreviewNote);
+        Assert.False(dialog.PreviousPageCommand.CanExecute(null));
+
+        dialog.NextPageCommand.Execute(null);
+        dialog.NextPageCommand.Execute(null);
+        await dialog.PreviewTask;
+        Assert.Equal(SalPDF.UI.Resources.Strings.RestructurePreviewFailed, dialog.PreviewNote);
+        Assert.False(dialog.PreviewBusy);
+        Assert.False(dialog.NextPageCommand.CanExecute(null));
+
+        dialog.Pages.IsRange = true;
+        Assert.False(dialog.CanAccept);
+        dialog.Pages.RangeText = "1, 3";
+        Assert.True(dialog.CanAccept);
+        Assert.Equal([0, 2], dialog.Pages.Indices());
+    }
+
+    [AvaloniaFact]
+    public async Task RestructureScan_WithoutOcrFiles_SaysSo_AndWritesNothing()
+    {
+        using var temp = new TempFolder();
+        var ui = new FakeInteractions { SaveFile = temp.File("out.pdf") };
+        var (window, viewModel) = Show(() => new FakeEngine(2), ui);
+        await viewModel.OpenPathAsync(temp.File("scan.pdf"));
+        Assert.NotNull(window.FindControl<Button>("RestructureScanButton"));
+        await viewModel.SelectedDocument!.RestructureScanCommand.ExecuteAsync(null);
+        Assert.Equal(SalPDF.UI.Resources.Strings.RestructureOcrUnavailable, viewModel.SelectedDocument.Status);
+        Assert.DoesNotContain(ui.Dialogs, d => d is RestructureScanDialogViewModel);
+        Assert.False(viewModel.SelectedDocument.Session.IsModified);
+        await viewModel.DisposeAsync();
+    }
+
     /// <summary>A page as a cheap scanner delivers it: yellowed paper with grey lines of text.</summary>
     private static SalPDF.Engine.PdfBitmap YellowedPage()
     {
@@ -390,14 +470,28 @@ public sealed class RibbonStartAndDialogTests
     }
 
     [AvaloniaFact]
-    public void WatermarkDialog_RepeatsOverThePageAndFlattensByDefault()
+    public void WatermarkDialog_StandsOnceInTheMiddleAndFlattensByDefault()
     {
         var dialog = new WatermarkDialogViewModel(3, 0);
         var watermark = dialog.Build();
-        Assert.True(watermark.Tiled);
+        Assert.False(watermark.Tiled);
+        Assert.Equal(WatermarkPosition.Center, watermark.Position);
         Assert.True(watermark.Flatten);
-        dialog.UsesPosition = true;
-        Assert.False(dialog.Build().Tiled);
+
+        // "Once" comes first and is chosen, with its position ready to be picked.
+        var window = new DialogWindow(dialog);
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        Capture(window, "watermark");
+        var layout = window.GetVisualDescendants().OfType<RadioButton>().Where(r => r.GroupName == "layout")
+            .OrderBy(r => r.TranslatePoint(default, window)!.Value.Y).ToList();
+        Assert.Equal(Strings.WatermarkSingle, layout[0].Content);
+        Assert.Equal([true, false], layout.Select(r => r.IsChecked));
+        Assert.True(((DockPanel)layout[0].Parent!).Children.OfType<ComboBox>().Single().IsEnabled);
+
+        layout[1].IsChecked = true;
+        Assert.True(dialog.Build().Tiled);
+        window.Close();
     }
 
     [AvaloniaFact]

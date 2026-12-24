@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Copyright (C) 2026 Leo R Widodo
+<!-- Copyright (C) 2026 SalSoftware
      SPDX-License-Identifier: AGPL-3.0-or-later -->
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
@@ -33,14 +33,21 @@
   <data name="UpdateUpToDate" xml:space="preserve"><value>SalPDF は最新です。</value></data>
   <data name="UpdateAvailable" xml:space="preserve"><value>バージョン {0} が利用できます。</value></data>
   <data name="UpdateInstall" xml:space="preserve"><value>更新して再起動</value></data>
-  <data name="UpdateDownloading" xml:space="preserve"><value>更新をダウンロードしています… {0} %</value></data>
+  <data name="UpdateTitle" xml:space="preserve"><value>新しいバージョンがあります</value></data>
+  <data name="UpdateLater" xml:space="preserve"><value>今はしない</value></data>
+  <data name="UpdateNews" xml:space="preserve"><value>新機能</value></data>
+  <data name="UpdateNote" xml:space="preserve"><value>SalPDF は更新をダウンロードし、文書を開いた状態で再起動します。その前に変更を保存するか確認します。</value></data>
+  <data name="UpdateShowAtStart" xml:space="preserve"><value>SalPDF の起動時に新しいバージョンがあれば毎回このウィンドウを表示する</value></data>
+  <data name="UpdateAtStartMenu" xml:space="preserve"><value>起動時に新しいバージョンを確認</value></data>
+  <data name="UpdateDownloadingTitle" xml:space="preserve"><value>更新をダウンロードしています…</value></data>
+  <data name="UpdateDownloadingNote" xml:space="preserve"><value>ダウンロードが終わると SalPDF が再起動します。</value></data>
   <data name="UpdateFailed" xml:space="preserve"><value>更新に失敗しました: {0}</value></data>
   <data name="AboutVersion" xml:space="preserve"><value>SalPDF {0}</value></data>
   <data name="AboutLicense" xml:space="preserve"><value>GNU Affero General Public License v3.0 以降に基づく無料のオープンソース ソフトウェアです。一切の保証はありません。</value></data>
-  <data name="AboutCopyright" xml:space="preserve"><value>Copyright (C) 2026 Leo R Widodo</value></data>
+  <data name="AboutCopyright" xml:space="preserve"><value>Copyright (C) 2026 SalSoftware</value></data>
   <data name="AboutThirdParty" xml:space="preserve"><value>MuPDF (AGPL-3.0, Artifex Software)、Avalonia UI (MIT)、Velopack (MIT)、Inter フォント (OFL-1.1) を使用しています。THIRD-PARTY-NOTICES.md を参照してください。</value></data>
   <data name="AboutSource" xml:space="preserve"><value>ソースコード</value></data>
-  <data name="AboutPrivacy" xml:space="preserve"><value>SalPDF はオフラインで動作し、どこにも何も送信しません。ネットワークを使うのは更新を確認するときだけです。</value></data>
+  <data name="AboutPrivacy" xml:space="preserve"><value>SalPDF はオフラインで動作し、文書をどこにも送信しません。ネットワークは新しいバージョンの確認にだけ使います。起動時の確認はヘルプメニューでオフにできます。</value></data>
   <data name="MenuFile" xml:space="preserve"><value>ファイル(_F)</value></data>
   <data name="MenuHelp" xml:space="preserve"><value>ヘルプ(_H)</value></data>
   <data name="RecentDocuments" xml:space="preserve"><value>最近使ったドキュメント</value></data>
@@ -52,6 +59,9 @@
   <data name="PrintTip" xml:space="preserve"><value>ドキュメントを印刷</value></data>
   <data name="CloseDocument" xml:space="preserve"><value>ドキュメントを閉じる</value></data>
   <data name="NewWindow" xml:space="preserve"><value>新しいウィンドウ</value></data>
+  <data name="MoveToNewWindow" xml:space="preserve"><value>新しいウィンドウで開く</value></data>
+  <data name="JoinWindows" xml:space="preserve"><value>すべてのウィンドウを結合</value></data>
+  <data name="JoinWindowsHint" xml:space="preserve"><value>放すと、これらの文書がもう一方のウィンドウのタブになります</value></data>
   <data name="Exit" xml:space="preserve"><value>終了</value></data>
   <data name="TabHome" xml:space="preserve"><value>ホーム</value></data>
   <data name="TabPages" xml:space="preserve"><value>ページ</value></data>
@@ -66,7 +76,7 @@
   <data name="RedoTip" xml:space="preserve"><value>やり直し</value></data>
   <data name="SelectText" xml:space="preserve"><value>テキスト選択</value></data>
   <data name="Hand" xml:space="preserve"><value>手のひら</value></data>
-  <data name="HandTip" xml:space="preserve"><value>ドラッグしてページをスクロール</value></data>
+  <data name="HandTip" xml:space="preserve"><value>ドラッグしてページをスクロール、文字をクリックして入力</value></data>
   <data name="CopyText" xml:space="preserve"><value>テキストをコピー</value></data>
   <data name="StatusTextCopied" xml:space="preserve"><value>{0} 文字をコピーしました。</value></data>
   <data name="CopyFailed" xml:space="preserve"><value>テキストをコピーできませんでした。別のプログラムがクリップボードを使用しています。もう一度お試しください。</value></data>
@@ -87,13 +97,30 @@
   <data name="InsertPdfTip" xml:space="preserve"><value>別の PDF からページを挿入</value></data>
   <data name="SearchNoHits" xml:space="preserve"><value>テキストが見つかりません。</value></data>
   <data name="RotateLeft" xml:space="preserve"><value>左に回転</value></data>
-  <data name="RotateLeftTip" xml:space="preserve"><value>選択したページを反時計回りに 90° 回転</value></data>
+  <data name="RotateLeftTip" xml:space="preserve"><value>現在のページ(またはサムネイルで選択したページ)を反時計回りに 90° 回転</value></data>
   <data name="RotateRight" xml:space="preserve"><value>右に回転</value></data>
-  <data name="RotateRightTip" xml:space="preserve"><value>選択したページを時計回りに 90° 回転</value></data>
+  <data name="RotateRightTip" xml:space="preserve"><value>現在のページ(またはサムネイルで選択したページ)を時計回りに 90° 回転</value></data>
+  <data name="RotatePages" xml:space="preserve"><value>ページを回転…</value></data>
+  <data name="RotatePagesTip" xml:space="preserve"><value>すべてのページまたは指定したページを回転</value></data>
+  <data name="RotatePagesTitle" xml:space="preserve"><value>ページを回転</value></data>
+  <data name="RotatePagesAccept" xml:space="preserve"><value>回転</value></data>
+  <data name="RotateDirection" xml:space="preserve"><value>方向</value></data>
+  <data name="RotateHalf" xml:space="preserve"><value>上下反転 (180°)</value></data>
+  <data name="StatusRotatedPage" xml:space="preserve"><value>{0} ページを回転しました。</value></data>
+  <data name="StatusRotatedPages" xml:space="preserve"><value>{0} ページ分を回転しました。</value></data>
   <data name="DeletePage" xml:space="preserve"><value>ページを削除</value></data>
   <data name="MoveUp" xml:space="preserve"><value>上へ移動</value></data>
   <data name="MoveDown" xml:space="preserve"><value>下へ移動</value></data>
   <data name="DuplicatePage" xml:space="preserve"><value>ページを複製</value></data>
+  <data name="CopyPage" xml:space="preserve"><value>ページをコピー</value></data>
+  <data name="CutPage" xml:space="preserve"><value>ページを切り取り</value></data>
+  <data name="PastePage" xml:space="preserve"><value>ページを貼り付け</value></data>
+  <data name="StatusPagesCopied" xml:space="preserve"><value>{0} ページをコピーしました。Ctrl+V で貼り付けます。</value></data>
+  <data name="StatusPagesCut" xml:space="preserve"><value>{0} ページを切り取りました。Ctrl+V で貼り付けます。</value></data>
+  <data name="StatusPagesPasted" xml:space="preserve"><value>{0} ページを貼り付けました。</value></data>
+  <data name="StatusPagesMoved" xml:space="preserve"><value>{0} ページを移動しました。</value></data>
+  <data name="StatusPastingPages" xml:space="preserve"><value>ページを貼り付けています…</value></data>
+  <data name="NoPagesToPaste" xml:space="preserve"><value>貼り付けるコピー済みページがありません。</value></data>
   <data name="InsertPdf" xml:space="preserve"><value>PDF を挿入</value></data>
   <data name="SplitPdf" xml:space="preserve"><value>PDF を分割</value></data>
   <data name="Extract" xml:space="preserve"><value>抽出</value></data>
@@ -189,6 +216,32 @@
   <data name="Printer" xml:space="preserve"><value>プリンター</value></data>
   <data name="Copies" xml:space="preserve"><value>部数</value></data>
   <data name="FitToPaper" xml:space="preserve"><value>用紙に合わせる</value></data>
+  <data name="PrinterProperties" xml:space="preserve"><value>プロパティ</value></data>
+  <data name="PrinterPropertiesTip" xml:space="preserve"><value>用紙、トレイ、両面、カラー、品質など、プリンター固有の設定</value></data>
+  <data name="PrinterPropertiesSet" xml:space="preserve"><value>この文書にはプリンター固有の設定を使用します。Windows の既定の設定は変わりません。</value></data>
+  <data name="PrinterPropertiesFailed" xml:space="preserve"><value>プリンターのプロパティを開けませんでした: {0}</value></data>
+  <data name="PrintSize" xml:space="preserve"><value>サイズ</value></data>
+  <data name="PrintActualSize" xml:space="preserve"><value>実際のサイズ (100%)</value></data>
+  <data name="PrintActualSizeTip" xml:space="preserve"><value>余白と文字の大きさは文書のままです</value></data>
+  <data name="PrintScale" xml:space="preserve"><value>倍率 (%)</value></data>
+  <data name="PrintOddAndEven" xml:space="preserve"><value>奇数ページと偶数ページ</value></data>
+  <data name="PrintOddPages" xml:space="preserve"><value>奇数ページのみ</value></data>
+  <data name="PrintEvenPages" xml:space="preserve"><value>偶数ページのみ</value></data>
+  <data name="PrintReverse" xml:space="preserve"><value>最後のページから印刷</value></data>
+  <data name="PrintSidesLabel" xml:space="preserve"><value>印刷面</value></data>
+  <data name="PrintAsPrinter" xml:space="preserve"><value>プリンターの設定に従う</value></data>
+  <data name="PrintOneSide" xml:space="preserve"><value>片面</value></data>
+  <data name="PrintLongEdge" xml:space="preserve"><value>両面 (長辺とじ)</value></data>
+  <data name="PrintShortEdge" xml:space="preserve"><value>両面 (短辺とじ)</value></data>
+  <data name="PrintInColor" xml:space="preserve"><value>カラー</value></data>
+  <data name="PrintGrayscale" xml:space="preserve"><value>白黒</value></data>
+  <data name="PrintSystemDialog" xml:space="preserve"><value>システムダイアログで印刷…</value></data>
+  <data name="PrintSystemDialogTip" xml:space="preserve"><value>ほかのアプリと同じ、パソコン標準の印刷画面</value></data>
+  <data name="PrintSystemDialogFailed" xml:space="preserve"><value>システムの印刷ダイアログを開けませんでした: {0}</value></data>
+  <data name="PrintNoPages" xml:space="preserve"><value>この選択では印刷するページがありません。</value></data>
+  <data name="PrintCutOff" xml:space="preserve"><value>用紙より大きく、端が切れます: ページ {0}</value></data>
+  <data name="PrintPrintableHint" xml:space="preserve"><value>プリンターは破線の外側に印刷できません。</value></data>
+  <data name="PrintPaperUnknown" xml:space="preserve"><value>プリンターの用紙サイズが不明です。</value></data>
   <data name="PrintNoPrinter" xml:space="preserve"><value>プリンターがインストールされていません。</value></data>
   <data name="PrintNotSupported" xml:space="preserve"><value>このシステムでは印刷を利用できません。</value></data>
   <data name="PrintFailed" xml:space="preserve"><value>印刷に失敗しました: {0}</value></data>
@@ -220,7 +273,7 @@
   <data name="Convert" xml:space="preserve"><value>変換</value></data>
   <data name="ExcelWorksheets" xml:space="preserve"><value>ワークシート</value></data>
   <data name="ExcelOneWorksheetPerPage" xml:space="preserve"><value>正確なレイアウト、1 ページにつき 1 シート</value></data>
-  <data name="ExcelSingleWorksheet" xml:space="preserve"><value>正確なレイアウト、全ページを 1 シートに</value></data>
+  <data name="ExcelSingleWorksheet" xml:space="preserve"><value>表: 1 セルに 1 つの値、全ページを 1 シートに</value></data>
   <data name="OpenWhenDone" xml:space="preserve"><value>完了したら結果を開く</value></data>
   <data name="StatusConverting" xml:space="preserve"><value>変換しています…</value></data>
   <data name="StatusConverted" xml:space="preserve"><value>{0} に変換しました。</value></data>
@@ -239,10 +292,17 @@
   <data name="OfficeConverterMissing" xml:space="preserve"><value>{0} ファイルを変換できるアプリがインストールされていません。Microsoft Office または LibreOffice をインストールしてください。</value></data>
   <data name="CreatePdfMixed" xml:space="preserve"><value>Office 文書を 1 つ、または画像を 1 枚以上選択してください。</value></data>
   <data name="EditText" xml:space="preserve"><value>テキスト編集</value></data>
-  <data name="EditTextTip" xml:space="preserve"><value>ページ上のテキストをクリックして変更します。スキャンしたページは OCR で読み取ります</value></data>
-  <data name="EditHint" xml:space="preserve"><value>変更したいテキストをクリックしてください。</value></data>
+  <data name="EditTextTip" xml:space="preserve"><value>変更するテキストをドラッグして選ぶか、行をクリックします。スキャンしたページは OCR で読み取ります</value></data>
+  <data name="EditHint" xml:space="preserve"><value>変更したいテキストをドラッグして選ぶか、行をクリックしてください。そのテキストだけが編集されます。Esc で直接編集に戻ります。</value></data>
+  <data name="EditLeave" xml:space="preserve"><value>直接編集に戻る</value></data>
+  <data name="EditLeaveTip" xml:space="preserve"><value>文書を開いたときの状態に戻ります。ページの文字をクリックして入力できます</value></data>
+  <data name="TypingHint" xml:space="preserve"><value>入力するとテキストを変更できます。終わったら別の場所をクリックするか Esc を押します。</value></data>
+  <data name="TypingNotHere" xml:space="preserve"><value>このテキストは画像またはスキャンの一部です。変更するには「テキスト編集」(Ctrl+E) を選んでください。</value></data>
+  <data name="TypingCut" xml:space="preserve"><value>切り取り</value></data>
+  <data name="TypingCopy" xml:space="preserve"><value>コピー</value></data>
+  <data name="TypingPaste" xml:space="preserve"><value>貼り付け</value></data>
   <data name="EditRotatedPage" xml:space="preserve"><value>テキストを編集するには、ページを元の向きに戻してください。</value></data>
-  <data name="EditNoText" xml:space="preserve"><value>ここには編集できるテキストがありません。テキストの行をクリックしてください。</value></data>
+  <data name="EditNoText" xml:space="preserve"><value>ここには編集できるテキストがありません。テキストをドラッグして選ぶか、行をクリックしてください。</value></data>
   <data name="EditReadingScan" xml:space="preserve"><value>スキャンを OCR で読み取っています…</value></data>
   <data name="EditOcrUnavailable" xml:space="preserve"><value>OCR の言語ファイルがないため、スキャンしたテキストは編集できません。SalPDF を再インストールしてください。</value></data>
   <data name="EditReviewOcr" xml:space="preserve"><value>認識されたテキストを確認し、置き換えるテキストを入力してください。</value></data>
@@ -520,4 +580,167 @@
   <data name="StatusAreaErased" xml:space="preserve"><value>範囲を消去しました。</value></data>
   <data name="StatusAreaPasted" xml:space="preserve"><value>切り抜きを貼り付けました。</value></data>
   <data name="StatusAreaMoved" xml:space="preserve"><value>切り抜きを移動しました。</value></data>
+  <data name="PanelSignatures" xml:space="preserve"><value>署名</value></data>
+  <data name="SignaturesTip" xml:space="preserve"><value>この文書のデジタル署名と、それが有効かどうかを表示します</value></data>
+  <data name="SignaturesNone" xml:space="preserve"><value>この文書にはデジタル署名がありません。</value></data>
+  <data name="SignatureBannerValid" xml:space="preserve"><value>署名済みで、すべての署名が有効です。</value></data>
+  <data name="SignatureBannerWarning" xml:space="preserve"><value>署名済み。署名された内容は改ざんされていませんが、警告があります。</value></data>
+  <data name="SignatureBannerInvalid" xml:space="preserve"><value>無効な署名があります。文書が改ざんされている可能性があります。</value></data>
+  <data name="SignatureBannerUnknown" xml:space="preserve"><value>署名済みですが、検証できない署名があります。</value></data>
+  <data name="SignatureBannerShow" xml:space="preserve"><value>署名パネル</value></data>
+  <data name="SignatureBannerHide" xml:space="preserve"><value>このメッセージを隠す</value></data>
+  <data name="SignatureValid" xml:space="preserve"><value>署名は有効です</value></data>
+  <data name="SignatureValidWarnings" xml:space="preserve"><value>署名は有効です（警告あり）</value></data>
+  <data name="SignatureInvalid" xml:space="preserve"><value>署名は無効です</value></data>
+  <data name="SignatureUnknown" xml:space="preserve"><value>署名を検証できません</value></data>
+  <data name="SignatureSignedBy" xml:space="preserve"><value>署名者: {0}</value></data>
+  <data name="SignatureSignedAt" xml:space="preserve"><value>署名日時: {0}</value></data>
+  <data name="SignatureField" xml:space="preserve"><value>フィールド: {0}</value></data>
+  <data name="SignatureReason" xml:space="preserve"><value>理由: {0}</value></data>
+  <data name="SignatureLocation" xml:space="preserve"><value>場所: {0}</value></data>
+  <data name="SignatureContact" xml:space="preserve"><value>連絡先: {0}</value></data>
+  <data name="SignatureIsCertification" xml:space="preserve"><value>認証署名: 作成者がこの文書を認証しています。</value></data>
+  <data name="SignatureIsTimestamp" xml:space="preserve"><value>文書タイムスタンプ: その時点で文書がこの内容で存在したことを証明します。</value></data>
+  <data name="SignatureIntact" xml:space="preserve"><value>署名された内容は改ざんされておらず、署名と一致しています。</value></data>
+  <data name="SignatureBroken" xml:space="preserve"><value>署名された内容が変更されているか、署名が一致しません。</value></data>
+  <data name="SignatureUnsupported" xml:space="preserve"><value>署名データを検証できません（形式 {0}）。</value></data>
+  <data name="SignatureNotChanged" xml:space="preserve"><value>署名後、文書は変更されていません。</value></data>
+  <data name="SignatureChangedAfter" xml:space="preserve"><value>署名後に文書が変更されています。署名時の版自体は改ざんされていません。</value></data>
+  <data name="SignatureTrusted" xml:space="preserve"><value>署名者の身元は確認済みです。証明書はこのコンピューターで信頼された証明書につながっています。</value></data>
+  <data name="SignatureSelfSigned" xml:space="preserve"><value>署名者の身元は確認されていません。証明書は自己署名（署名者自身が発行）です。</value></data>
+  <data name="SignatureUntrusted" xml:space="preserve"><value>署名者の身元は確認されていません。証明書はこのコンピューターで信頼された証明書につながっていません。</value></data>
+  <data name="SignatureExpired" xml:space="preserve"><value>署名時点で署名者の証明書は有効期間外でした。</value></data>
+  <data name="SignatureTimestamp" xml:space="preserve"><value>タイムスタンプ: {0}（{1}）。</value></data>
+  <data name="SignatureTimestampInvalid" xml:space="preserve"><value>署名のタイムスタンプが無効です。</value></data>
+  <data name="SignatureWeak" xml:space="preserve"><value>弱いアルゴリズム {0} を使用しています。この署名は偽造への耐性が低くなります。</value></data>
+  <data name="SignatureOffline" xml:space="preserve"><value>オフラインで検証しました。証明書の失効は確認していません。</value></data>
+  <data name="SignatureCertificate" xml:space="preserve"><value>証明書</value></data>
+  <data name="CertIssuedTo" xml:space="preserve"><value>発行先: {0}</value></data>
+  <data name="CertIssuedBy" xml:space="preserve"><value>発行者: {0}</value></data>
+  <data name="CertValidity" xml:space="preserve"><value>有効期間: {0} ～ {1}</value></data>
+  <data name="CertSerial" xml:space="preserve"><value>シリアル番号: {0}</value></data>
+  <data name="CertFingerprint" xml:space="preserve"><value>SHA-256 フィンガープリント: {0}</value></data>
+  <data name="CertEmail" xml:space="preserve"><value>メール: {0}</value></data>
+  <data name="CertOrganization" xml:space="preserve"><value>組織: {0}</value></data>
+  <data name="SignatureSaveConfirm" xml:space="preserve"><value>この文書にはデジタル署名があります。SalPDF で保存するとファイルが書き換えられ、署名は無効になります。保存しますか？</value></data>
+  <data name="ReadableFiles" xml:space="preserve"><value>PDF ドキュメントと電子書籍</value></data>
+  <data name="EpubFiles" xml:space="preserve"><value>電子書籍 (EPUB)</value></data>
+  <data name="EpubDrm" xml:space="preserve"><value>「{0}」は DRM（電子書籍ストアのコピー保護）でロックされています。SalPDF では内容を表示できません。入手したストアの閲覧アプリで開いてください。</value></data>
+  <data name="StatusBookOpened" xml:space="preserve"><value>{0} ページ。この電子書籍は閲覧用に開かれています。ページを編集するには PDF として保存してください。</value></data>
+  <data name="StatusBookReading" xml:space="preserve"><value>{0} ページ。この電子書籍は閲覧用に開かれています。</value></data>
+  <data name="StatusLayingOut" xml:space="preserve"><value>ページを組み直しています…</value></data>
+  <data name="TextSizeLabel" xml:space="preserve"><value>{0:0.#} pt</value></data>
+  <data name="SmallerText" xml:space="preserve"><value>文字を小さく</value></data>
+  <data name="LargerText" xml:space="preserve"><value>文字を大きく</value></data>
+  <data name="TextSizeTip" xml:space="preserve"><value>書籍の文字サイズ：同じ位置のままページを組み直します</value></data>
+  <data name="ReaderTheme" xml:space="preserve"><value>テーマ</value></data>
+  <data name="ReaderThemeTip" xml:space="preserve"><value>ページの色</value></data>
+  <data name="ThemeLight" xml:space="preserve"><value>ライト</value></data>
+  <data name="ThemeSepia" xml:space="preserve"><value>セピア</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>ダーク</value></data>
+  <data name="PanelContents" xml:space="preserve"><value>目次</value></data>
+  <data name="ContentsTip" xml:space="preserve"><value>この文書の目次</value></data>
+  <data name="ContentsNone" xml:space="preserve"><value>この文書には目次がありません。</value></data>
+  <data name="TabInsert" xml:space="preserve"><value>挿入</value></data>
+  <data name="ObjectTool" xml:space="preserve"><value>オブジェクト選択</value></data>
+  <data name="ObjectToolTip" xml:space="preserve"><value>ページ上のテキスト、画像、図形を選択、移動、サイズ変更します</value></data>
+  <data name="InsertTextBox" xml:space="preserve"><value>テキスト</value></data>
+  <data name="InsertTextBoxTip" xml:space="preserve"><value>テキストを追加: ページをクリックして入力します</value></data>
+  <data name="InsertImage" xml:space="preserve"><value>画像</value></data>
+  <data name="InsertImageTip" xml:space="preserve"><value>このコンピューターの画像ファイルをページに配置します</value></data>
+  <data name="InsertShape" xml:space="preserve"><value>図形</value></data>
+  <data name="InsertShapeTip" xml:space="preserve"><value>図形を描きます: 四角形、円、八角形、星、線、矢印など</value></data>
+  <data name="ShapeRectangle" xml:space="preserve"><value>四角形</value></data>
+  <data name="ShapeRoundedRectangle" xml:space="preserve"><value>角丸四角形</value></data>
+  <data name="ShapeEllipse" xml:space="preserve"><value>楕円</value></data>
+  <data name="ShapeTriangle" xml:space="preserve"><value>三角形</value></data>
+  <data name="ShapeRightTriangle" xml:space="preserve"><value>直角三角形</value></data>
+  <data name="ShapeDiamond" xml:space="preserve"><value>ひし形</value></data>
+  <data name="ShapePentagon" xml:space="preserve"><value>五角形</value></data>
+  <data name="ShapeHexagon" xml:space="preserve"><value>六角形</value></data>
+  <data name="ShapeOctagon" xml:space="preserve"><value>八角形</value></data>
+  <data name="ShapeStar" xml:space="preserve"><value>星</value></data>
+  <data name="ShapeLine" xml:space="preserve"><value>線</value></data>
+  <data name="ShapeArrow" xml:space="preserve"><value>矢印</value></data>
+  <data name="BringToFront" xml:space="preserve"><value>最前面へ</value></data>
+  <data name="BringToFrontTip" xml:space="preserve"><value>選択したオブジェクトを他より前面に置きます</value></data>
+  <data name="SendToBack" xml:space="preserve"><value>最背面へ</value></data>
+  <data name="SendToBackTip" xml:space="preserve"><value>選択したオブジェクトを他より背面に置きます</value></data>
+  <data name="DuplicateObject" xml:space="preserve"><value>複製</value></data>
+  <data name="DeleteObject" xml:space="preserve"><value>削除</value></data>
+  <data name="RemoveBackground" xml:space="preserve"><value>背景を削除</value></data>
+  <data name="RemoveBackgroundTip" xml:space="preserve"><value>選択した画像の単色の背景を透明にします</value></data>
+  <data name="RemoveBackgroundTitle" xml:space="preserve"><value>画像の背景を削除</value></data>
+  <data name="RemoveBackgroundTolerance" xml:space="preserve"><value>許容範囲</value></data>
+  <data name="RemoveBackgroundEverywhere" xml:space="preserve"><value>画像の内側も削除（同じ色をすべて）</value></data>
+  <data name="RemoveBackgroundHint" xml:space="preserve"><value>白地のロゴや署名など、単色の背景に最適です。画像はこの PDF の中だけで変更されます。</value></data>
+  <data name="RemoveBackgroundNone" xml:space="preserve"><value>この画像には削除できる単色の背景がありません。</value></data>
+  <data name="ObjectFont" xml:space="preserve"><value>フォント</value></data>
+  <data name="Underline" xml:space="preserve"><value>下線</value></data>
+  <data name="Strikethrough" xml:space="preserve"><value>取り消し線</value></data>
+  <data name="ObjectAlignment" xml:space="preserve"><value>配置</value></data>
+  <data name="AlignJustify" xml:space="preserve"><value>両端揃え</value></data>
+  <data name="ObjectTextColor" xml:space="preserve"><value>文字の色</value></data>
+  <data name="ObjectFill" xml:space="preserve"><value>塗りつぶし</value></data>
+  <data name="ObjectOutline" xml:space="preserve"><value>枠線</value></data>
+  <data name="ObjectLineWidth" xml:space="preserve"><value>線の太さ</value></data>
+  <data name="ObjectOpacity" xml:space="preserve"><value>不透明度</value></data>
+  <data name="ObjectEditTextTip" xml:space="preserve"><value>テキストを変更</value></data>
+  <data name="ObjectsHint" xml:space="preserve"><value>オブジェクトをクリックして選択し、選択中のテキストをもう一度クリックして入力します。</value></data>
+  <data name="ObjectDrawTextHint" xml:space="preserve"><value>テキストを置く場所をクリックして入力します（ドラッグで幅を指定）。</value></data>
+  <data name="ObjectDrawShapeHint" xml:space="preserve"><value>ページ上をドラッグして図形を描きます（Shift: 縦横比を保持）。</value></data>
+  <data name="ObjectTextPlaceholder" xml:space="preserve"><value>ここにテキストを入力</value></data>
+  <data name="ObjectTypeHint" xml:space="preserve"><value>テキストを入力します。フォント、サイズ、色はバーで設定します。Esc キーまたは外側をクリックで終了します。</value></data>
+  <data name="ObjectsRotatedPage" xml:space="preserve"><value>オブジェクトを追加・変更するには、ページを 0° に戻してください。</value></data>
+  <data name="ImageNotRead" xml:space="preserve"><value>この画像を読み込めませんでした。</value></data>
+  <data name="StatusObjectAdded" xml:space="preserve"><value>追加しました。ドラッグで移動、ハンドルでサイズ変更できます。</value></data>
+  <data name="StatusObjectChanged" xml:space="preserve"><value>オブジェクトを変更しました。</value></data>
+  <data name="StatusObjectDeleted" xml:space="preserve"><value>オブジェクトを削除しました。</value></data>
+  <data name="StatusBackgroundRemoved" xml:space="preserve"><value>背景を削除しました。</value></data>
+  <data name="FromEbook" xml:space="preserve"><value>EPUB から</value></data>
+  <data name="EbookToPdfTip" xml:space="preserve"><value>電子書籍 (EPUB) を PDF にします。目次はしおりに、リンクはそのまま使えます</value></data>
+  <data name="EbookToPdfTitle" xml:space="preserve"><value>電子書籍を PDF に</value></data>
+  <data name="PaperSize" xml:space="preserve"><value>用紙サイズ</value></data>
+  <data name="PaperA5" xml:space="preserve"><value>A5 (148 × 210 mm)、文庫本のような大きさ</value></data>
+  <data name="PaperA4" xml:space="preserve"><value>A4 (210 × 297 mm)</value></data>
+  <data name="PaperLetter" xml:space="preserve"><value>レター (8.5 × 11 インチ)</value></data>
+  <data name="PaperBook" xml:space="preserve"><value>6 × 9 インチ (SalPDF で読むときと同じ)</value></data>
+  <data name="PageMargins" xml:space="preserve"><value>余白</value></data>
+  <data name="MarginNarrow" xml:space="preserve"><value>狭い (1 cm)</value></data>
+  <data name="MarginNormal" xml:space="preserve"><value>標準 (1.75 cm)</value></data>
+  <data name="MarginWide" xml:space="preserve"><value>広い (2.5 cm)</value></data>
+  <data name="EbookTextSize" xml:space="preserve"><value>文字サイズ</value></data>
+  <data name="EbookBookmarks" xml:space="preserve"><value>目次をしおりにする</value></data>
+  <data name="EbookLinks" xml:space="preserve"><value>リンクを残す (Web と本の中)</value></data>
+  <data name="RestructureScan" xml:space="preserve"><value>スキャンを再構成</value></data>
+  <data name="RestructureScanTip" xml:space="preserve"><value>スキャンしたページを、本物の文字・線・画像を持つ PDF ページに変え、編集や変換をしやすくします</value></data>
+  <data name="RestructureScanTitle" xml:space="preserve"><value>スキャンをネイティブ PDF に再構成</value></data>
+  <data name="RestructureScanAccept" xml:space="preserve"><value>再構成して保存</value></data>
+  <data name="RestructureScanSuffix" xml:space="preserve"><value>native</value></data>
+  <data name="RestructureExplanation" xml:space="preserve"><value>文字、線、表を、スキャンと同じ位置に最も近い標準フォントで組み直します。結果は新しいファイルに保存され、元のスキャン画像は含まれません。</value></data>
+  <data name="RestructureKeepPictures" xml:space="preserve"><value>ロゴ、写真、印影、署名、手書きを画像として残す</value></data>
+  <data name="RestructureOnlyChosen" xml:space="preserve"><value>選んだページだけを保存</value></data>
+  <data name="RestructureCheckHint" xml:space="preserve"><value>文字認識では文字や数字を読み間違えることがあります。特に金額、日付、番号は元のページと見比べてください。</value></data>
+  <data name="RestructureResult" xml:space="preserve"><value>結果</value></data>
+  <data name="RestructureUnchangedPage" xml:space="preserve"><value>このページはそのまま残ります。すでに本物の文字があるか、読み取れる文字が見つかりませんでした。</value></data>
+  <data name="RestructurePreviewFailed" xml:space="preserve"><value>このページのプレビューを作成できませんでした。</value></data>
+  <data name="RestructureOcrUnavailable" xml:space="preserve"><value>OCR の言語ファイルがないため、スキャンを再構成できません。SalPDF を再インストールしてください。</value></data>
+  <data name="StatusRestructuring" xml:space="preserve"><value>スキャンしたページを再構成しています…</value></data>
+  <data name="StatusRestructured" xml:space="preserve"><value>{0} ページを再構成しました: {1}</value></data>
+  <data name="StatusRestructuredSome" xml:space="preserve"><value>{0} ページを再構成し、{2} ページはそのまま残しました: {1}</value></data>
+  <data name="ConvertToEpub" xml:space="preserve"><value>EPUB へ</value></data>
+  <data name="ConvertToEpubTip" xml:space="preserve"><value>どの画面にも合わせて文字が流れる電子書籍 (EPUB) を作成します。章、画像、リンクも含みます</value></data>
+  <data name="PdfToEpubTitle" xml:space="preserve"><value>PDF を電子書籍に</value></data>
+  <data name="EpubBookTitle" xml:space="preserve"><value>書名</value></data>
+  <data name="EpubAuthor" xml:space="preserve"><value>著者</value></data>
+  <data name="EpubLanguage" xml:space="preserve"><value>本の言語</value></data>
+  <data name="EpubLanguageAuto" xml:space="preserve"><value>自動検出</value></data>
+  <data name="EpubCover" xml:space="preserve"><value>最初のページを表紙にする</value></data>
+  <data name="EpubPictures" xml:space="preserve"><value>画像を含める</value></data>
+  <data name="EpubNote" xml:space="preserve"><value>文字は画面に合わせて流れるため、元のページと同じ見た目にはなりません。ヘッダー、フッター、ページ番号は含まれません。</value></data>
+  <data name="OpenInSalPdf" xml:space="preserve"><value>完了したら SalPDF で開く</value></data>
+  <data name="StatusMakingEpub" xml:space="preserve"><value>電子書籍を作成しています…</value></data>
+  <data name="StatusEpubMade" xml:space="preserve"><value>電子書籍を保存しました: {0}（{1} 章）</value></data>
+  <data name="EpubOcrWarning" xml:space="preserve"><value>文字のない {0} ページを OCR で読み取りました。読み間違いがないか確認してください。</value></data>
+  <data name="EpubTitleMissing" xml:space="preserve"><value>書名を入力してください。</value></data>
 </root>

@@ -1,4 +1,4 @@
-// Copyright (C) 2026 Leo R Widodo
+// Copyright (C) 2026 SalSoftware
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using SalPDF.Benchmark.Scoring;
@@ -20,6 +20,12 @@ public interface IBenchConverter
     /// <see cref="Convert"/>; none by default.</summary>
     IReadOnlyDictionary<string, double> Measure(string sourcePdf, string outputDirectory, CancellationToken cancellationToken) =>
         new Dictionary<string, double>();
+
+    /// <summary>Whether this conversion starts from <paramref name="source"/>: a PDF by default (an e-book converter takes
+    /// EPUB, a scan or a book instead). A converter is not run, and not scored, on a source it does not take.</summary>
+    bool Accepts(string source) => string.Equals(Path.GetExtension(source), ".pdf", StringComparison.OrdinalIgnoreCase)
+                                   && !source.EndsWith(Corpus.CorpusDocument.ScanName, StringComparison.OrdinalIgnoreCase)
+                                   && !source.EndsWith(Corpus.CorpusDocument.BookName, StringComparison.OrdinalIgnoreCase);
 }
 
 /// <summary>

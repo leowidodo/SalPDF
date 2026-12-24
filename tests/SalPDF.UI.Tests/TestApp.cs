@@ -1,4 +1,4 @@
-// Copyright (C) 2026 Leo R Widodo
+// Copyright (C) 2026 SalSoftware
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Avalonia;
@@ -6,6 +6,9 @@ using Avalonia.Headless;
 using SalPDF.UI.Tests;
 
 [assembly: AvaloniaTestApplication(typeof(TestApp))]
+
+// The language is one setting for the whole process: a test that changes it must not run beside one that reads texts.
+[assembly: Xunit.CollectionBehavior(DisableTestParallelization = true)]
 
 namespace SalPDF.UI.Tests;
 

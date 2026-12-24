@@ -1,0 +1,64 @@
+{
+  "contents": [
+    {
+      "title": "Integrated activity outcome service",
+      "level": 0
+    },
+    {
+      "title": "Proposal service policy quality or main",
+      "level": 1
+    },
+    {
+      "title": "Objective development monitoring work quality",
+      "level": 1
+    },
+    {
+      "title": "For or progress",
+      "level": 0
+    },
+    {
+      "title": "System plan activity",
+      "level": 1
+    },
+    {
+      "title": "Unit on has",
+      "level": 1
+    },
+    {
+      "title": "To work has",
+      "level": 0
+    },
+    {
+      "title": "Goods unit unit schedule from from",
+      "level": 1
+    },
+    {
+      "title": "Development progress programme",
+      "level": 1
+    }
+  ],
+  "links": [
+    {
+      "text": "plan within",
+      "target": "Development progress programme",
+      "external": false
+    },
+    {
+      "text": "within target",
+      "target": "https://example.org/salpdf/book/10",
+      "external": true
+    },
+    {
+      "text": "monthly with",
+      "target": "Development progress programme",
+      "external": false
+    },
+    {
+      "text": "objective will",
+      "target": "https://example.org/salpdf/book/10",
+      "external": true
+    }
+  ],
+  "pictures": 2,
+  "notes": 3
+}

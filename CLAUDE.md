@@ -16,11 +16,12 @@ Baca file ini di awal setiap sesi. Rencana lengkap ada di `docs/MIGRATION_PLAN.m
 
 ## 2. Keputusan yang sudah diambil
 
-- Produk gratis untuk umum, open source, lisensi **AGPL-3.0** (`LICENSE`). Pemegang hak cipta: **Leo R Widodo, 2026**.
+- Produk gratis untuk umum, open source, lisensi **AGPL-3.0** (`LICENSE`). Nama pada info hak cipta: **SalSoftware, 2026** (keputusan pemilik
+  2026-12-22, sebelumnya Leo R Widodo).
   Pemegang hak cipta sudah setuju kode lama dirilis ulang sebagai AGPL-3.0 (Q2).
 - Header wajib untuk setiap file sumber baru (Q14: `AGPL-3.0-or-later`):
   ```csharp
-  // Copyright (C) 2026 Leo R Widodo
+  // Copyright (C) 2026 SalSoftware
   // SPDX-License-Identifier: AGPL-3.0-or-later
   ```
 - **Jangan menyalin dari project lama:** `LICENSE`/`installer/License.rtf` (EULA proprietary) dan WiX `WixToolset.UI.wixext` (MS-RL,
@@ -115,6 +116,9 @@ bash packaging/pack.sh <rid> <versi>                          # installer Velopa
 dotnet run --project tests/SalPDF.Benchmark -c Release -- --gate                      # corpus publik, seperti CI
 dotnet run --project tests/SalPDF.Benchmark -c Release -- --gate --corpus private     # corpus privat (lokal)
 dotnet run --project tests/SalPDF.Benchmark -c Release -- generate-corpus             # tulis ulang corpus sintetis
+
+# Memperbaiki PDF → Word di luar aplikasi (docs/WORD-REVIEW.md): Word tersembunyi, laporan di artifacts/review/ronde-N
+dotnet run --project tests/SalPDF.Benchmark -c Release -- word-review --input tests/corpus-private/_quarantine
 ```
 
 `baseline.json` hanya ditulis oleh `ratchet` di workflow `baseline-ratchet.yml` (dan sekali saat baseline pertama dibuat).
@@ -122,7 +126,7 @@ dotnet run --project tests/SalPDF.Benchmark -c Release -- generate-corpus       
 ## 6. Status
 
 - Fase 0/1 (analisis & perencanaan) selesai: `docs/MIGRATION_PLAN.md` (revisi 2).
-- Diputuskan: Q1 (spike engine), Q2 (relisensi AGPL, © Leo R Widodo), Q3/Q4 (corpus dua tingkat), Q8 (regresi relatif 0,995 + 1,0 tetap 1,0).
+- Diputuskan: Q1 (spike engine), Q2 (relisensi AGPL, © SalSoftware), Q3/Q4 (corpus dua tingkat), Q8 (regresi relatif 0,995 + 1,0 tetap 1,0).
 - Rekomendasi Q5–Q7 dan Q9–Q15 disetujui (2026-12-03). Satu hal masih terbuka: konfirmasi asal gambar brand (Q13).
 - SPIKE-001 selesai, **ADR-0001 diterima**: MuPDF 1.28.7 lewat lapisan C sendiri (`native/shim`), satu library statis per RID,
   lolos gerbang 1–3, 5, 6 di 6 RID. Gerbang 4 paralel (≥ 2,5×) belum terbukti di runner CI; ukur di mesin fisik.
@@ -150,12 +154,12 @@ dotnet run --project tests/SalPDF.Benchmark -c Release -- generate-corpus       
   di `SalPDF.Core.Editing` (undo/redo, diterapkan saat simpan), OCR Tesseract di dalam MuPDF (`tesseract=yes`), tessdata_fast
   4.1.0 ind+eng diunduh `packaging/fetch-tessdata.sh` (SHA-256 dikunci, juga di `OcrData`), gambar → PDF, Office → PDF
   (`IOfficeToPdfConverter`: Office COM/LibreOffice). Tes OCR butuh `SALPDF_TESSDATA`. Aturan konversi per kategori di
-  `src/SalPDF.Conversion/Rules/rules.json` (v3, semua aktif: garis tabel utuh & tegas, teks formulir bersih, logo/gambar
-  jadi objek terpisah dan dipisah per bagian); metrik benchmark `rules` (garis tetap terlihat di Word) dan `objects`
+  `src/SalPDF.Conversion/Rules/rules.json` (v7, semua aktif: garis tabel utuh & tegas, teks formulir bersih, logo/gambar
+  jadi objek terpisah dan dipisah per bagian; v6 `WordScanText`: scan OCR ke Word tanpa baris terpecah, bullet/ikon/tanda tangan tetap); metrik benchmark `rules` (garis tetap terlihat di Word) dan `objects`
   (gambar = objek terpisah), di luar komposit. Corpus privat lokal: `lab/lab-01` (dokumen nyata pengguna, berizin). Kompres PDF (preset + patch MuPDF
   `native/patches/0001`). Wizard instalasi Windows `src/SalPDF.Setup` (Avalonia, keputusan pemilik: wizard sendiri) membungkus
   Setup.exe Velopack: hapus 0.28/versi lama, pilih folder, slide fitur, opsi aplikasi PDF bawaan (asosiasi .pdf didaftarkan hook
-  Velopack di `SalPDF.Desktop`); `pack.sh` membuat `SalPDF-<rid>-Installer.exe`. Belum: uji Office/LibreOffice sungguhan,
+  Velopack di `SalPDF.Desktop`); `pack.sh` membuat `SalPDF-<rid>-<versi>-Installer.exe`. Belum: uji Office/LibreOffice sungguhan,
   kategori scan di benchmark, uji instalasi nyata wizard.
 - **Fase 7 (alat) di branch `feat/phase7-tools`**: petunjuk shortcut di semua ikon, geser halaman di mode presentasi,
   **Perbaiki scan** (`SalPDF.Core.Imaging`: deskew, latar, bintik, pertajam, kontras, B/W/abu/warna → PDF baru siap OCR),
@@ -166,11 +170,70 @@ dotnet run --project tests/SalPDF.Benchmark -c Release -- generate-corpus       
   pintasan semua fungsi + Home/End, registrasi Windows yang memperbaiki diri (`SalPDF register`), ReadyToRun, **laporan error
   lewat email** (`ErrorReport`: hanya dengan persetujuan, isi bisa ditinjau/diedit, disaring, dikirim dari program email pengguna
   ke alamat yang disetujui pemilik). **Excel mode Tabel** (`ExcelLayout.DataTables`, `ExcelTableGrid`): satu
-  nilai per sel di grid yang disesuaikan dengan halaman, bawaan di UI; benchmark format `xlsx-table`. **Word mode Paragraf mengalir** (`WordLayout.Flowing`,
+  nilai per sel di grid yang disesuaikan dengan halaman, bawaan di UI; benchmark format `xlsx-table`; opsi satu lembar kerja = tabel semua halaman bertumpuk (`ExcelTableGrid.Stack`), benchmark `xlsx-single`. **Word mode Paragraf mengalir** (`WordLayout.Flowing`,
   `Exact/Flow`: XY-cut → urutan baca, paragraf, kolom section, heading, tabel bergaris), bawaan di UI; benchmark `docx-flow`.
   Build engine Windows lokal terblokir group policy (MSBuild menjalankan `.cmd` dari %TEMP%): installer lewat CI. Wizard punya pilihan **Hanya untuk saya** (bawaan) / **Untuk semua pengguna** (Program Files, tanpa MSI karena MSI
   Velopack memuat dialog WiX MS-RL; wizard jalan ulang sebagai admin, registrasi HKLM lewat `SalPDF register --all-users`,
   uninstall lewat `SalPDF uninstall`), diuji pasang/hapus di CI.
   Pilihan bahasa (9 bahasa, bendera, ganti langsung) dan alat **Pilih area** seperti editor foto (`AreaEdit`/`AreaEditor`:
-  salin/potong/hapus/tempel/pindah bagian halaman; shim `salpdf_add_image` + redaksi mode 2).
+  salin/potong/hapus/tempel/pindah bagian halaman; shim `salpdf_add_image` + redaksi mode 2). **Lihat tanda tangan digital**
+  (`SalPDF.Core.Signatures`: ByteRange + CMS/RFC 3161 lewat System.Security.Cryptography.Pkcs, rantai offline tanpa cek
+  pencabutan): bilah status di atas halaman, panel Tanda tangan (Ctrl+Shift+G), konfirmasi sebelum menimpa file bertanda tangan.
   Belum: uji libsecret di Linux desktop sungguhan, uji Keychain di macOS.
+- **0.29.2 (di branch yang sama)**: **pembaca EPUB** (`SalPDF.Core.Reading`: `EpubFile` deteksi DRM, `ReadingLayout` ukuran
+  teks + tema Terang/Sepia/Gelap lewat CSS pengguna MuPDF; shim `salpdf_layout`/`salpdf_outline`/`salpdf_page_location`).
+  `PdfSource.Layout` ikut setiap kali sumber dibuka (render, simpan, konversi). EPUB dibuka mode baca (edit halaman nonaktif,
+  simpan = PDF baru); penanda posisi = bab + jumlah huruf (bertahan setelah layout/tema/buka ulang); panel Daftar isi juga
+  untuk bookmark PDF. **Sisip objek** (tab Sisip): kotak teks, gambar, 12 bentuk sebagai anotasi yang tetap bisa diedit
+  (`PageObject`/`PageObjectWriter`, `/SalPDFObject`), hapus latar sederhana (`BackgroundRemover`, tanpa model AI); simpan
+  mempertahankan anotasi; konversi membaca salinan dengan objek SalPDF saja (`PdfComposer.WriteForReadingAsync`). Shim berbagi
+  lock FreeType antar-context (global HarfBuzz MuPDF). **EPUB → PDF** (`EbookToPdf`, tab Konversi → Dari EPUB, Ctrl+Shift+0): kertas, margin, ukuran teks; daftar isi →
+  bookmark, link tetap, metadata (shim `salpdf_save_as_pdf`/`salpdf_links`); benchmark kategori `ebook` format `pdf`
+  (metrik `text`, `bookmarks`, `links`). **Susun ulang scan** (`SalPDF.Core.Restructuring.ScanRestructurer`, Ctrl+R): halaman scan → teks font
+  standar terdekat, garis, area warna, gambar terpisah; angka yang diragukan OCR tetap gambar; benchmark kategori `scan` format
+  `scan-pdf` (benchmark butuh `SALPDF_TESSDATA`). **Edit teks** 0.29.2: blok teks lalu edit hanya teks
+  itu (`DocumentViewModel.EditText`, `PageText.Run`), hapus tepat per huruf lewat titik awalnya (shim `salpdf_remove_glyphs`, bukan redaksi),
+  latar editor kontras (`TextEditorViewModel.Backdrop`). Tulisan di gambar yang menutupi teks asli: `TextEdit.InPicture` (OCR dari
+  tampilan, piksel gambar dihapus lewat shim `salpdf_redact_mode` mode 3); baris seperti terlihat (`SeenText`), font/ukuran/lebar huruf dicocokkan dengan tinta
+  (`TextFit`, `FontMatcher`), hanya kata yang berubah ditulis ulang (`PictureTextEditor`, `TextEdit.KeepsLook`); huruf yang tak ada di font halaman dari font terpasang. **Ukuran installer**: `PublishTrimmed` (partial) + ReadyToRun terpilih di
+  `SalPDF.Desktop.csproj`; jangan pakai JSON refleksi, `dynamic`, `[ComImport]` (metodenya dipangkas diam-diam; pakai `[GeneratedComInterface]`),
+  atau binding refleksi. Tes versi trimming: `packaging/test-trimmed.sh`, cek aplikasi jadi: `packaging/smoke.sh`. Build uji CI
+  hanya draft (tidak publik); hanya tag yang terbit.
+- **PDF → EPUB** di branch `feat/pdf-to-epub` (`SalPDF.Conversion/Epub`, `PdfConverter.ConvertToEpubAsync`, tab Konversi → Ke EPUB, Ctrl+Shift+V):
+  EPUB 3 teks mengalir di atas `FlowLayout`: `BookReader` (satu halaman) → `PageFurniture` (buang header/footer/nomor halaman) → `BookNotes`/
+  `BookLists`/`BookTables`/`BookFigures`/`ContentsRows` → `BookBuilder` (gabung paragraf & kata terpotong, bab dari bookmark atau heading) →
+  `EpubWriter`. Rumus rumit dan scan tanpa OCR menjadi gambar. Benchmark format `epub`, kategori `book`. Belum: cek W3C EPUBCheck
+  (butuh izin unduh/CI), fixed layout, rumus sebagai teks, deteksi layout dengan model AI (opsional, nanti).
+- **Cetak & jendela** di branch `feat/print-and-windows`: tombol Properties di dialog cetak (`IPrintService.ShowPropertiesAsync`, Windows `PrinterProperties` lewat
+  `DocumentPropertiesW`; DEVMODE hanya untuk dokumen itu, bawaan Windows tidak diubah; CUPS belum punya), dan dokumen dari tab ke jendela sendiri
+  (`MoveToNewWindowCommand`: klik ganda/klik kanan tab, Ctrl+M; `DocumentViewModel` yang sama berpindah pemilik lewat `MoveTo`).
+  **Rotasi**: daftar halaman memakai `PageListPanel` (tinggi tiap halaman pasti dari view model, bukan perkiraan `VirtualizingStackPanel`, sehingga posisi =
+  `DocumentViewModel.PageTop`); halaman yang diklik/dituju tetap halaman aktif sampai layar digulir (`_chosenAt`); halaman yang hanya diputar memakai `PageViewModel` yang
+  sama (`Turn`); **Putar halaman…** (Ctrl+K, `RotatePagesDialogViewModel`): semua/aktif/rentang, satu langkah undo.
+  **Versi baru**: jendela pertama mengecek versi baru saat dibuka (`OfferUpdateAtStart` → `UpdateDialogViewModel`; `AppSettings.UpdateCheckAtStart`, bawaan aktif, dimatikan lewat centang
+  di jendela itu atau menu Bantuan; offline = diam). Ringkasan isi rilis: `highlights` per bahasa di `packaging/changelog.json` → `release-notes.py --short` →
+  `vpk --releaseNotes` → `ReleaseNotes.Points`; perbarui `highlights` setiap kali isi rilis berubah. Urutan pasang: unduh → tanya simpan di semua jendela → mulai ulang dengan dokumen yang sama.
+- **Engine PDF → Word** di branch `feat/word-engine`: alat `word-review` (`tests/SalPDF.Benchmark/WordReview`) membandingkan hasil Word seperti yang
+  digambar Word sungguhan dengan PDF-nya. Ronde 2 (rules v7): mode persis menaruh teks tepat di garis dasarnya; mode mengalir memakai fitur asli Word
+  (`FlowDocument`/`FlowParts`: header/footer dengan nomor hidup, paragraf antarhalaman, tabel tanpa garis, daftar, catatan kaki, link,
+  tanda hubung lunak). Anotasi yang terlihat (stempel, tanda tangan, isian) ikut semua konversi (`IPdfDocument.FlattenAnnotations`). Rencana: perbaiki engine per ronde sampai akurat, satukan dua mode Word menjadi pilihan otomatis, ronde 2 ikut rilis 0.29.2 (pemilik setuju 2026-12-22).
+- **Rilis 0.29.2** di branch `release/0.29.2` (keputusan pemilik 2026-12-22): semua perbaikan termasuk engine PDF → Word, tetapi konversi PDF ↔ EPUB
+  disembunyikan lewat `AppServices.EbookConversion` (bawaan mati: tombol, menu, pintasan, serta simpan/ekstrak/pisah/gabung e-book menjadi PDF; membaca EPUB
+  tetap ada). Menyalakannya lagi: ubah bawaannya, kembalikan entri catatan rilisnya, dan sesuaikan tes `ConvertingBetweenPdfAndEpub_IsHidden`.
+- **0.29.3** di branch `feat/pages-tabs-vertical-text`: watermark bawaan Sekali; edit teks vertikal (`TextEdit.Direction`: posisi edit di halaman yang diputar balik
+  oleh arah teks, `/Rotate` diubah hanya selama edit diterapkan); gabung dua jendela (`MainWindow.Join`, `IWindowDrags`: hanya Windows yang memberi tahu jendela
+  digeser, OS lain lewat File → Gabungkan semua jendela); seret urutan halaman (`DocumentView.PageDrag`) dan salin/potong/tempel halaman (`PageClipboard`:
+  panggil `BeforeOverwriteAsync` sebelum menimpa file sumber).
+  Thumbnail bergerak lewat `Motion`/`DocumentView.PageMotion` (hanya gambar yang bergerak; data langsung final), garis merah = `DocumentViewModel.PasteLine`.
+  **Ketik langsung di halaman** (`TextParagraph` → `ParagraphText` → `TextEdit.Placed`; UI `TypingViewModel`/`ParagraphEditor`): panggil `FinishTyping()` sebelum apa pun yang membaca atau
+  mengubah dokumen. Menimpa file yang terbuka: `PageRenderService.HoldAsync` (bukan hanya `ReleaseAsync`), agar render tidak membukanya lagi.
+- **Rilis 0.29.3** di branch `release/0.29.3` (keputusan pemilik 2026-12-24): gabungan `feat/pages-tabs-vertical-text`, `feat/print-options`, dan `feat/msix-store`; paketnya juga untuk Microsoft Store.
+- **Opsi cetak** di branch `feat/print-options` (permintaan pengguna: cetak skripsi): letak halaman di kertas dihitung satu kali di `SalPDF.Core.Printing.PrintLayout`, dipakai pratinjau
+  (`PrintPreview`) dan cetak Windows. `PrintRequest.PdfPath` berisi tepat halaman yang dicetak, sesuai urutannya (tanpa daftar halaman terpisah). Ukuran kertas & area cetak dari
+  `GetDeviceCaps`, bukan `PageSettings.PrintableArea` (selalu tegak, salah untuk landscape). Dialog sistem = `PrintDlgEx` (`SystemPrintDialog`), hanya bertanya; yang mencetak tetap
+  `WindowsPrintService`. CUPS tidak punya skala % untuk PDF: `PageScaler`. Tes: `tests/SalPDF.Desktop.Tests` (hanya memakai "Microsoft Print to PDF"; `SALPDF_TEST_DIALOGS=1` membuka
+  dialog Windows sebentar).
+- **Microsoft Store** di branch `feat/msix-store`: paket MSIX (`packaging/msix.sh`, manifest & logo di `packaging/msix`) dari hasil `packaging/publish.sh` yang juga dipakai `pack.sh`.
+  Versi Store = angka pertama + 1 (`0.29.3` → `1.29.3.0`). Salinan dari Store (`StorePackage`): tanpa Velopack/registrasi sendiri/menu cek versi (`AppServices.UpdatesFromStore`), data di
+  `LocalState`/`TempState` paket. CI memasang dan menghapusnya sungguhan (`packaging/test-msix.ps1`). Identitas dari variabel repo `MSIX_*`; langkah pemilik, teks listing, dan
+  hal terbuka (AGPL vs syarat lisensi Store) di `docs/MICROSOFT-STORE.md`; kebijakan privasi `docs/PRIVACY.md`.

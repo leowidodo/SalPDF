@@ -1,4 +1,4 @@
-// Copyright (C) 2026 Leo R Widodo
+// Copyright (C) 2026 SalSoftware
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using SalPDF.Engine;
@@ -59,20 +59,48 @@ public sealed class EditSession
     public event EventHandler? Changed;
 
     /// <summary>Opens <paramref name="path"/>. Throws <see cref="PdfPasswordException"/> when a password is needed or wrong.</summary>
-    public static async Task<EditSession> OpenAsync(IPdfEngine engine, string path, string? password = null,
+    public static Task<EditSession> OpenAsync(IPdfEngine engine, string path, string? password = null,
+        CancellationToken cancellationToken = default) => OpenAsync(engine, path, password, null, cancellationToken);
+
+    /// <summary>Like <see cref="OpenAsync(IPdfEngine, string, string?, CancellationToken)"/>; a reflowable document (EPUB)
+    /// is laid out with <paramref name="layout"/>.</summary>
+    public static async Task<EditSession> OpenAsync(IPdfEngine engine, string path, string? password, ReflowLayout? layout,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(engine);
         var session = new EditSession(engine);
-        await session.LoadAsync(new PdfSource(path, password), password, null, cancellationToken).ConfigureAwait(false);
+        await session.LoadAsync(new PdfSource(path, password, layout), password, null, cancellationToken).ConfigureAwait(false);
         return session;
     }
 
-    public void Rotate(int index, bool clockwise)
+    /// <summary>True when the open file flows its text into pages (EPUB): it is read here, and saved as a PDF.</summary>
+    public bool IsReflowable { get; private set; }
+
+    /// <summary>The layout of a reflowable file (null for the engine's own, or for a fixed-page file).</summary>
+    public ReflowLayout? Layout { get; private set; }
+
+    /// <summary>
+    /// Lays the open reflowable file out again: every page is new, so edits and their history end. The reader's place is
+    /// kept by the caller with a bookmark (see <see cref="Viewing.PageRenderService.MakeBookmarkAsync"/>).
+    /// </summary>
+    public async Task RelayoutAsync(ReflowLayout layout, CancellationToken cancellationToken = default)
     {
-        EnsureIndex(index);
+        ArgumentNullException.ThrowIfNull(layout);
+        if (!IsReflowable || FilePath is not { } path) throw new InvalidOperationException("Only a reflowable document (EPUB) can be laid out again.");
+        await LoadAsync(new PdfSource(path, OpenPassword, layout), OpenPassword, Restriction, cancellationToken).ConfigureAwait(true);
+    }
+
+    public void Rotate(int index, bool clockwise) => Rotate([index], clockwise ? 90 : -90);
+
+    /// <summary>Turns pages by <paramref name="degrees"/> (clockwise, a multiple of 90) as one change: one undo takes it back.</summary>
+    public void Rotate(IReadOnlyCollection<int> indices, int degrees)
+    {
+        ArgumentNullException.ThrowIfNull(indices);
+        if (degrees % 90 != 0) throw new ArgumentOutOfRangeException(nameof(degrees), degrees, "Pages turn by quarter turns.");
+        foreach (var index in indices) EnsureIndex(index);
+        if (indices.Count == 0 || degrees % 360 == 0) return;
         Record();
-        _pages[index] = clockwise ? _pages[index].RotateClockwise() : _pages[index].RotateCounterClockwise();
+        foreach (var index in indices.Distinct()) _pages[index] = _pages[index].Rotate(degrees);
         MarkModified();
     }
 
@@ -82,6 +110,53 @@ public sealed class EditSession
         if (_pages.Count == 1) throw new InvalidOperationException("The last page cannot be deleted.");
         Record();
         _pages.RemoveAt(index);
+        MarkModified();
+    }
+
+    /// <summary>Deletes several pages as one change: one undo brings them all back.</summary>
+    public void Delete(IReadOnlyCollection<int> indices)
+    {
+        ArgumentNullException.ThrowIfNull(indices);
+        foreach (var index in indices) EnsureIndex(index);
+        var gone = indices.ToHashSet();
+        if (gone.Count == 0) return;
+        if (gone.Count == _pages.Count) throw new InvalidOperationException("The last page cannot be deleted.");
+        Record();
+        foreach (var index in gone.OrderDescending()) _pages.RemoveAt(index);
+        MarkModified();
+    }
+
+    /// <summary>
+    /// Moves pages, in their order, to before the page now at <paramref name="position"/> (the number of pages: to the
+    /// end) as one change. Returns <c>false</c> (no change) when they are there already.
+    /// </summary>
+    public bool MovePages(IReadOnlyCollection<int> indices, int position)
+    {
+        ArgumentNullException.ThrowIfNull(indices);
+        foreach (var index in indices) EnsureIndex(index);
+        if (position < 0 || position > _pages.Count) throw new ArgumentOutOfRangeException(nameof(position));
+        var moving = indices.ToHashSet();
+        List<PageReference> next = [.. Except(0, position), .. moving.Order().Select(i => _pages[i]), .. Except(position, _pages.Count)];
+        if (next.SequenceEqual(_pages)) return false;
+        Record();
+        _pages.Clear();
+        _pages.AddRange(next);
+        MarkModified();
+        return true;
+
+        IEnumerable<PageReference> Except(int from, int to) => Enumerable.Range(from, to - from).Where(i => !moving.Contains(i)).Select(i => _pages[i]);
+    }
+
+    /// <summary>Inserts pages (copies of pages of this or another document) at <paramref name="position"/> as one change.</summary>
+    public void InsertPages(int position, IReadOnlyCollection<PageReference> pages)
+    {
+        ArgumentNullException.ThrowIfNull(pages);
+        if (position < 0 || position > _pages.Count) throw new ArgumentOutOfRangeException(nameof(position));
+        if (pages.Concat(_pages).DistinctBy(p => p.Id).Count() != pages.Count + _pages.Count)
+            throw new ArgumentException("Each page needs its own id: insert duplicates.", nameof(pages));
+        if (pages.Count == 0) return;
+        Record();
+        _pages.InsertRange(position, pages);
         MarkModified();
     }
 
@@ -180,8 +255,9 @@ public sealed class EditSession
     /// <summary>
     /// Paints areas of a page anew (<see cref="AreaEdit"/>), as one step to undo: moving a piece is erasing it and
     /// pasting it elsewhere. Positions are those of the source page, so pages turned in this edit cannot be edited.
+    /// <para><paramref name="objects"/> are the page's objects afterwards when some lay in an erased area; null leaves them.</para>
     /// </summary>
-    public void ApplyAreaEdits(int index, IEnumerable<AreaEdit> edits)
+    public void ApplyAreaEdits(int index, IEnumerable<AreaEdit> edits, IReadOnlyList<PageObject>? objects = null)
     {
         EnsureIndex(index);
         ArgumentNullException.ThrowIfNull(edits);
@@ -190,7 +266,27 @@ public sealed class EditSession
         var page = _pages[index];
         if (page.Rotation != 0) throw new InvalidOperationException("Turn the page back before editing it.");
         Record();
-        _pages[index] = page with { AreaEdits = [.. page.AreaEdits, .. added] };
+        _pages[index] = page with { AreaEdits = [.. page.AreaEdits, .. added], Objects = objects is null ? page.Objects : [.. objects] };
+        MarkModified();
+    }
+
+    /// <summary>True when a page's objects (text boxes, images, shapes) changed and the next save writes them.</summary>
+    public bool HasObjectEdits => _pages.Exists(p => p.Objects is not null);
+
+    /// <summary>
+    /// Sets the objects of a page (see <see cref="PageObject"/>), bottom to top, as one step to undo. Positions are
+    /// those of the source page, so pages turned in this edit cannot get objects.
+    /// </summary>
+    public void SetPageObjects(int index, IReadOnlyList<PageObject> objects)
+    {
+        EnsureIndex(index);
+        ArgumentNullException.ThrowIfNull(objects);
+        var page = _pages[index];
+        if (page.Rotation != 0) throw new InvalidOperationException("Turn the page back before editing it.");
+        if (objects.Select(o => o.Id).Distinct(StringComparer.Ordinal).Count() != objects.Count)
+            throw new ArgumentException("Each object needs its own id.", nameof(objects));
+        Record();
+        _pages[index] = page with { Objects = [.. objects] };
         MarkModified();
     }
 
@@ -269,8 +365,36 @@ public sealed class EditSession
     /// <summary>Writes the pages to <paramref name="path"/> (which may be the current file) and continues editing the saved file.</summary>
     public async Task SaveAsync(string path, IProgress<double>? progress = null, CancellationToken cancellationToken = default)
     {
-        await PdfComposer.WriteAsync(_engine, _pages, path, OpenPassword, Restriction, progress, cancellationToken).ConfigureAwait(true);
+        // An EPUB is never overwritten with PDF bytes: it is saved as a new PDF file.
+        if (IsReflowable && FilePath is { } current && string.Equals(Path.GetFullPath(current), Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("A reflowable document (EPUB) is saved as a new PDF file, not over itself.");
+        var book = UnchangedBook();
+        var count = _pages.Count;
+        // The book as laid out now, saved as a whole: with its contents as bookmarks, its links and its title.
+        var whole = book is not null && await Task.Run(() =>
+        {
+            using var document = _engine.Open(book);
+            if (document.PageCount != count) return false;
+            Reading.EbookToPdf.WriteSafely(path, temporary => document.SaveAsPdf(temporary, PdfConversionParts.All, progress, cancellationToken));
+            return true;
+        }, cancellationToken).ConfigureAwait(true);
+        if (!whole) await PdfComposer.WriteAsync(_engine, _pages, path, OpenPassword, Restriction, progress, cancellationToken).ConfigureAwait(true);
         await ReloadAsync(path, cancellationToken).ConfigureAwait(true);
+    }
+
+    /// <summary>The e-book this session shows, when its pages are there in order (no password, nothing turned,
+    /// watermarked or edited; the caller checks none is missing): saved as a whole, it keeps what copying page by page
+    /// loses.</summary>
+    private PdfSource? UnchangedBook()
+    {
+        if (!IsReflowable || OpenPassword is not null || Restriction is not null || _pages.Count == 0) return null;
+        var source = _pages[0].Source;
+        for (var i = 0; i < _pages.Count; i++)
+        {
+            var page = _pages[i];
+            if (page.Source != source || page.SourcePageIndex != i || page.Rotation != 0 || page.Watermark is not null || page.HasEdits) return null;
+        }
+        return source;
     }
 
     /// <summary>
@@ -294,8 +418,10 @@ public sealed class EditSession
 
     private async Task LoadAsync(PdfSource source, string? openPassword, PdfRestriction? restriction, CancellationToken cancellationToken)
     {
-        var (pages, allowed) = await PdfComposer.ReadAsync(_engine, source, cancellationToken).ConfigureAwait(true);
+        var (pages, allowed, reflowable) = await PdfComposer.ReadAsync(_engine, source, cancellationToken).ConfigureAwait(true);
         FilePath = source.Path;
+        IsReflowable = reflowable;
+        Layout = reflowable ? source.Layout : null;
         OpenPassword = string.IsNullOrEmpty(openPassword) ? null : openPassword;
         Allowed = allowed;
         // A file that forbids something keeps forbidding it when saved again (with a new permissions password when the

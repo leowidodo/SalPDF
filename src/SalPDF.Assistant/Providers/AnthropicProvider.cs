@@ -1,4 +1,4 @@
-// Copyright (C) 2026 Leo R Widodo
+// Copyright (C) 2026 SalSoftware
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Text.Json;
@@ -67,7 +67,7 @@ public sealed class AnthropicProvider(HttpClient http) : IAiProvider
     {
         var messages = new JsonArray();
         foreach (var message in request.Messages)
-            messages.Add(new JsonObject { ["role"] = message.Role == AiRole.User ? "user" : "assistant", ["content"] = message.Text });
+            messages.Add((JsonNode)new JsonObject { ["role"] = message.Role == AiRole.User ? "user" : "assistant", ["content"] = message.Text });
         return new JsonObject
         {
             ["model"] = request.Model,

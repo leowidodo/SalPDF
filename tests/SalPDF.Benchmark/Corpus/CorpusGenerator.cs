@@ -1,4 +1,4 @@
-// Copyright (C) 2026 Leo R Widodo
+// Copyright (C) 2026 SalSoftware
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Globalization;
@@ -45,11 +45,11 @@ public sealed class CorpusGenerator(TextMeasure measure)
         return written;
     }
 
-    internal (byte[] Pdf, BenchDocument Golden, string Language) Build(string category, int number, Prng random)
+    internal (byte[] Pdf, BenchDocument Golden, string Language) Build(string category, int number, Prng random, bool serif = false)
     {
         var language = number % 2 == 1 ? "id" : "en";
         var words = new Words(random, language);
-        var t = new Typesetter(measure);
+        var t = new Typesetter(measure) { Serif = serif };
         switch (category)
         {
             case "letter": Letter(t, words, number); break;

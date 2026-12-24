@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copyright (C) 2026 Leo R Widodo
+# Copyright (C) 2026 SalSoftware
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # Builds MuPDF (AGPL-3.0, pinned tag) statically together with native/shim/salpdf_mupdf.c into ONE shared library

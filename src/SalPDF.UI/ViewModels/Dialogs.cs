@@ -1,4 +1,4 @@
-// Copyright (C) 2026 Leo R Widodo
+// Copyright (C) 2026 SalSoftware
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Collections.ObjectModel;
@@ -11,6 +11,7 @@ using SalPDF.Conversion;
 using SalPDF.Core;
 using SalPDF.Core.Editing;
 using SalPDF.Core.Imaging;
+using SalPDF.Core.Reading;
 using SalPDF.Engine;
 using SalPDF.UI.Resources;
 using SalPDF.UI.Services;
@@ -23,6 +24,8 @@ public abstract partial class DialogViewModel : ObservableObject
     public abstract string Title { get; }
 
     public virtual string AcceptText => Strings.Ok;
+
+    public virtual string CancelText => Strings.Cancel;
 
     /// <summary>Why the dialog cannot be accepted yet, or <c>null</c> when it can.</summary>
     public virtual string? Problem => null;
@@ -259,9 +262,9 @@ public sealed partial class WatermarkDialogViewModel : DialogViewModel
     /// <summary>The text repeated over the whole page (the position is then not used).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(UsesPosition))]
-    public partial bool Tiled { get; set; } = true;
+    public partial bool Tiled { get; set; }
 
-    /// <summary>One copy at <see cref="Position"/> (the other choice of the layout).</summary>
+    /// <summary>One copy at <see cref="Position"/>: the first choice of the layout, and the one chosen at the start.</summary>
     public bool UsesPosition { get => !Tiled; set => Tiled = !value; }
 
     public IReadOnlyList<Choice<WatermarkPosition>> Positions { get; } =
@@ -442,6 +445,52 @@ public sealed partial class ExtractDialogViewModel : DialogViewModel
     public override string? Problem => Pages.Problem;
 }
 
+/// <summary>A new version is there: what is new in it, install it or not, and whether this window comes up by itself at every start.</summary>
+public sealed partial class UpdateDialogViewModel(string message, bool showAtStart, IReadOnlyList<string>? news = null) : DialogViewModel
+{
+    public override string Title => Strings.UpdateTitle;
+
+    public override string AcceptText => Strings.UpdateInstall;
+
+    public override string CancelText => Strings.UpdateLater;
+
+    public string Message { get; } = message;
+
+    /// <summary>What is new, in a few short points; empty when the package says nothing.</summary>
+    public IReadOnlyList<string> News { get; } = news ?? [];
+
+    public bool HasNews => News.Count > 0;
+
+    [ObservableProperty]
+    public partial bool ShowAtStart { get; set; } = showAtStart;
+}
+
+/// <summary>Turn all pages or some of them, to the left, to the right or upside down.</summary>
+public sealed partial class RotatePagesDialogViewModel : DialogViewModel
+{
+    public RotatePagesDialogViewModel(int pageCount, int current, IReadOnlyList<int> selected)
+    {
+        Pages = new PageScopeViewModel(pageCount, current, PageScope.All, selected);
+        Pages.PropertyChanged += (_, _) => Revalidate();
+        Direction = Directions[0];
+    }
+
+    public override string Title => Strings.RotatePagesTitle;
+
+    public override string AcceptText => Strings.RotatePagesAccept;
+
+    /// <summary>Degrees clockwise.</summary>
+    public IReadOnlyList<Choice<int>> Directions { get; } =
+        [new(90, $"{Strings.RotateRight} (90°)"), new(-90, $"{Strings.RotateLeft} (90°)"), new(180, Strings.RotateHalf)];
+
+    [ObservableProperty]
+    public partial Choice<int> Direction { get; set; }
+
+    public PageScopeViewModel Pages { get; }
+
+    public override string? Problem => Pages.Problem;
+}
+
 public enum ConvertTarget
 {
     Word,
@@ -493,8 +542,8 @@ public sealed partial class ConvertDialogViewModel : DialogViewModel
     public IReadOnlyList<Choice<ExcelLayout>> ExcelLayouts { get; } =
     [
         new(Conversion.ExcelLayout.DataTables, Strings.ExcelDataTables),
-        new(Conversion.ExcelLayout.OneWorksheetPerPage, Strings.ExcelOneWorksheetPerPage),
         new(Conversion.ExcelLayout.SingleWorksheet, Strings.ExcelSingleWorksheet),
+        new(Conversion.ExcelLayout.OneWorksheetPerPage, Strings.ExcelOneWorksheetPerPage),
     ];
 
     [ObservableProperty]
@@ -504,6 +553,122 @@ public sealed partial class ConvertDialogViewModel : DialogViewModel
     public partial bool OpenWhenDone { get; set; } = true;
 
     public override string? Problem => Pages.Problem;
+}
+
+/// <summary>PDF → e-book: pages, what the book is called, and whether a cover and the pictures come along.</summary>
+public sealed partial class PdfToEpubDialogViewModel : DialogViewModel
+{
+    public PdfToEpubDialogViewModel(int pageCount, int current, IReadOnlyList<int> selected, string bookTitle, string? author)
+    {
+        Pages = new PageScopeViewModel(pageCount, current, PageScope.All, selected);
+        Pages.PropertyChanged += (_, _) => Revalidate();
+        BookTitle = bookTitle;
+        Author = author ?? "";
+        Language = Languages[0];
+    }
+
+    public override string Title => Strings.PdfToEpubTitle;
+
+    public override string AcceptText => Strings.Convert;
+
+    public PageScopeViewModel Pages { get; }
+
+    [ObservableProperty]
+    public partial string BookTitle { get; set; }
+
+    [ObservableProperty]
+    public partial string Author { get; set; }
+
+    /// <summary>The language e-book programs read aloud and cut words in; found from the text unless chosen.</summary>
+    public IReadOnlyList<Choice<string?>> Languages { get; } =
+        [new(null, Strings.EpubLanguageAuto), .. MainWindowViewModel.UiLanguages.Select(language => new Choice<string?>(language.Code, language.Name))];
+
+    [ObservableProperty]
+    public partial Choice<string?> Language { get; set; }
+
+    [ObservableProperty]
+    public partial bool Cover { get; set; } = true;
+
+    [ObservableProperty]
+    public partial bool Pictures { get; set; } = true;
+
+    [ObservableProperty]
+    public partial bool OpenWhenDone { get; set; } = true;
+
+    public override string? Problem => Pages.Problem ?? (string.IsNullOrWhiteSpace(BookTitle) ? Strings.EpubTitleMissing : null);
+
+    partial void OnBookTitleChanged(string value) => Revalidate();
+
+    public Conversion.Epub.EpubOptions Options => new()
+    {
+        Title = BookTitle.Trim(),
+        Author = string.IsNullOrWhiteSpace(Author) ? null : Author.Trim(),
+        Language = Language.Value,
+        Cover = Cover,
+        Pictures = Pictures,
+    };
+}
+
+/// <summary>E-book → PDF: paper, margins, text size, and whether the contents and links come along.</summary>
+public sealed partial class EbookPdfDialogViewModel : DialogViewModel
+{
+    public EbookPdfDialogViewModel(string fileName, double fontSize)
+    {
+        FileName = fileName;
+        PageSize = PageSizes[0];
+        Margin = Margins[1];
+        FontSize = FontSizes.FirstOrDefault(s => Math.Abs(s - fontSize) < 0.01, ReadingLayout.DefaultFontSize);
+    }
+
+    public string FileName { get; }
+
+    public override string Title => Strings.EbookToPdfTitle;
+
+    public override string AcceptText => Strings.Convert;
+
+    public IReadOnlyList<Choice<EbookPageSize>> PageSizes { get; } =
+    [
+        new(EbookPageSize.A5, Strings.PaperA5),
+        new(EbookPageSize.A4, Strings.PaperA4),
+        new(EbookPageSize.Letter, Strings.PaperLetter),
+        new(EbookPageSize.Book, Strings.PaperBook),
+    ];
+
+    [ObservableProperty]
+    public partial Choice<EbookPageSize> PageSize { get; set; }
+
+    public IReadOnlyList<Choice<EbookMargin>> Margins { get; } =
+    [
+        new(EbookMargin.Narrow, Strings.MarginNarrow),
+        new(EbookMargin.Normal, Strings.MarginNormal),
+        new(EbookMargin.Wide, Strings.MarginWide),
+    ];
+
+    [ObservableProperty]
+    public partial Choice<EbookMargin> Margin { get; set; }
+
+    public IReadOnlyList<double> FontSizes { get; } = ReadingLayout.FontSizes;
+
+    [ObservableProperty]
+    public partial double FontSize { get; set; }
+
+    [ObservableProperty]
+    public partial bool Bookmarks { get; set; } = true;
+
+    [ObservableProperty]
+    public partial bool Links { get; set; } = true;
+
+    [ObservableProperty]
+    public partial bool OpenWhenDone { get; set; } = true;
+
+    public EbookPdfOptions Options => new()
+    {
+        PageSize = PageSize.Value,
+        Margin = Margin.Value,
+        FontSize = FontSize,
+        Bookmarks = Bookmarks,
+        Links = Links,
+    };
 }
 
 /// <summary>"Extract text": pages, file format (JSON, Markdown, text) and how scanned pages are read.</summary>
@@ -551,39 +716,6 @@ public sealed partial class ExtractTextDialogViewModel : DialogViewModel
     public partial bool OpenWhenDone { get; set; } = true;
 
     public override string? Problem => Pages.Problem;
-}
-
-/// <summary>Printer, copies, pages and scaling (decision Q9: own dialog, OS spooler).</summary>
-public sealed partial class PrintDialogViewModel : DialogViewModel
-{
-    public PrintDialogViewModel(IReadOnlyList<PrinterInfo> printers, int pageCount, int current)
-    {
-        Printers = printers;
-        Printer = printers.FirstOrDefault(p => p.IsDefault) ?? (printers.Count > 0 ? printers[0] : null);
-        Pages = new PageScopeViewModel(pageCount, current);
-        Pages.PropertyChanged += (_, _) => Revalidate();
-    }
-
-    public override string Title => Strings.Print;
-
-    public override string AcceptText => Strings.Print;
-
-    public IReadOnlyList<PrinterInfo> Printers { get; }
-
-    [ObservableProperty]
-    public partial PrinterInfo? Printer { get; set; }
-
-    [ObservableProperty]
-    public partial decimal Copies { get; set; } = 1;
-
-    [ObservableProperty]
-    public partial bool FitToPage { get; set; } = true;
-
-    public PageScopeViewModel Pages { get; }
-
-    public override string? Problem => Printer is null ? Strings.PrintNoPrinter : Pages.Problem;
-
-    partial void OnPrinterChanged(PrinterInfo? value) => Revalidate();
 }
 
 public enum CompressionLevel
@@ -972,4 +1104,112 @@ public sealed partial class ErrorReportDialogViewModel(string preview, bool afte
     public override string? Problem => Agree ? null : "";
 
     partial void OnAgreeChanged(bool value) => Revalidate();
+}
+
+/// <summary>
+/// Remove background of a picture: how close a colour must be to the background's (tolerance) and whether the
+/// background colour goes everywhere or only from the edges inwards, with a preview over a checkerboard.
+/// </summary>
+public sealed partial class RemoveBackgroundDialogViewModel : DialogViewModel, IDisposable
+{
+    private const int PreviewSize = 480;
+    private readonly PdfBitmap _source;
+    private readonly PdfBitmap _small;
+    private CancellationTokenSource? _preview;
+
+    public RemoveBackgroundDialogViewModel(PdfBitmap image)
+    {
+        ArgumentNullException.ThrowIfNull(image);
+        _source = image;
+        _small = Shrink(image, PreviewSize);
+        HasBackground = BackgroundRemover.FindBackground(image) is not null;
+        _ = UpdatePreviewAsync();
+    }
+
+    public override string Title => Strings.RemoveBackgroundTitle;
+
+    public override string AcceptText => Strings.RemoveBackground;
+
+    public override string? Problem => HasBackground ? null : Strings.RemoveBackgroundNone;
+
+    public bool HasBackground { get; }
+
+    /// <summary>How far a colour may be from the background's and still go, in percent (0 to 50).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ToleranceLabel))]
+    public partial double Tolerance { get; set; } = BackgroundRemover.DefaultTolerance * 100;
+
+    public string ToleranceLabel => string.Format(CultureInfo.CurrentCulture, "{0:0} %", Tolerance);
+
+    /// <summary>Also the background colour that does not touch the edge (inside letters, between the parts of a logo).</summary>
+    [ObservableProperty]
+    public partial bool Everywhere { get; set; }
+
+    [ObservableProperty]
+    public partial Avalonia.Media.Imaging.Bitmap? Preview { get; private set; }
+
+    partial void OnToleranceChanged(double value) => _ = UpdatePreviewAsync();
+
+    partial void OnEverywhereChanged(bool value) => _ = UpdatePreviewAsync();
+
+    /// <summary>The picture at full size without its background.</summary>
+    internal PdfBitmap Remove() => BackgroundRemover.Remove(_source, Tolerance / 100, Everywhere);
+
+    internal Task PreviewReady { get; private set; } = Task.CompletedTask;
+
+    private Task UpdatePreviewAsync()
+    {
+        _preview?.Cancel();
+        var cancel = _preview = new CancellationTokenSource();
+        var (tolerance, everywhere) = (Tolerance / 100, Everywhere);
+        return PreviewReady = Run();
+
+        async Task Run()
+        {
+            var shown = await Task.Run(() => OverChecks(BackgroundRemover.Remove(_small, tolerance, everywhere)), cancel.Token).ConfigureAwait(true);
+            if (!cancel.IsCancellationRequested) Preview = Services.BitmapConvert.ToAvalonia(shown);
+        }
+    }
+
+    /// <summary>The picture made at most <paramref name="size"/> pixels wide and high (nearest pixel), for the preview.</summary>
+    private static PdfBitmap Shrink(PdfBitmap image, int size)
+    {
+        var scale = Math.Min(1.0, (double)size / Math.Max(image.Width, image.Height));
+        if (scale >= 1) return image;
+        int w = Math.Max(1, (int)(image.Width * scale)), h = Math.Max(1, (int)(image.Height * scale));
+        var pixels = new byte[w * h * 4];
+        for (var y = 0; y < h; y++)
+        {
+            var sy = Math.Min(image.Height - 1, (int)(y / scale));
+            for (var x = 0; x < w; x++)
+            {
+                var sx = Math.Min(image.Width - 1, (int)(x / scale));
+                Array.Copy(image.Pixels, sy * image.Stride + sx * 4, pixels, (y * w + x) * 4, 4);
+            }
+        }
+        return new PdfBitmap(w, h, w * 4, pixels);
+    }
+
+    /// <summary>The picture over a grey checkerboard, so what became transparent shows.</summary>
+    private static PdfBitmap OverChecks(PdfBitmap image)
+    {
+        var pixels = new byte[image.Width * image.Height * 4];
+        for (var y = 0; y < image.Height; y++)
+            for (var x = 0; x < image.Width; x++)
+            {
+                var i = y * image.Stride + x * 4;
+                var o = (y * image.Width + x) * 4;
+                var check = ((x / 8) + (y / 8)) % 2 == 0 ? 255 : 214;
+                var a = image.Pixels[i + 3] / 255.0;
+                for (var c = 0; c < 3; c++) pixels[o + c] = (byte)Math.Round(image.Pixels[i + c] * a + check * (1 - a));
+                pixels[o + 3] = 255;
+            }
+        return new PdfBitmap(image.Width, image.Height, image.Width * 4, pixels);
+    }
+
+    public void Dispose()
+    {
+        _preview?.Cancel();
+        _preview?.Dispose();
+    }
 }

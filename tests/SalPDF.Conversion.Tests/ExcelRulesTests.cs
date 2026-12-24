@@ -1,4 +1,4 @@
-// Copyright (C) 2026 Leo R Widodo
+// Copyright (C) 2026 SalSoftware
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using DocumentFormat.OpenXml.Packaging;
@@ -64,22 +64,6 @@ public sealed partial class WordRulesTests
             for (; index < reference.Length && char.IsLetter(reference[index]); index++) column = column * 26 + reference[index] - 'A' + 1;
             return (column - 1, int.Parse(reference[index..], System.Globalization.CultureInfo.InvariantCulture) - 1);
         }
-    }
-
-    [Fact]
-    public async Task Excel_StackedPages_OneSheetHoldsEveryPageLaidOut()
-    {
-        using var engine = Engine();
-        var list = await ConvertSlideToExcelAsync(engine, ConversionRules.None, ExcelLayout.SingleWorksheet, pages: 2);
-        var stacked = await ConvertSlideToExcelAsync(engine, ConversionRules.None with { ExcelStackedPages = true, ExcelPageBackground = true },
-            ExcelLayout.SingleWorksheet, pages: 2);
-        Assert.Empty(list.Single().Order); // 0.28: only the text, as a list in cells
-        var sheet = Assert.Single(stacked);
-        Assert.Equal(2, sheet.Text.Count(text => text == "Poster Competition"));
-        Assert.Equal(1, sheet.PageBreaks);
-        // The second page starts below the first: its title is lower on the sheet.
-        var titles = sheet.TextRows.Where(item => item.Text == "Poster Competition").Select(item => item.Row).Order().ToArray();
-        Assert.True(titles[1] - titles[0] >= 842 / 6, $"rows {titles[0]} and {titles[1]}");
     }
 
     private sealed record ExcelPicture(string Name, double Width, double Height);

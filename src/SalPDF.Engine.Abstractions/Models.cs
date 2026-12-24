@@ -1,4 +1,4 @@
-// Copyright (C) 2026 Leo R Widodo
+// Copyright (C) 2026 SalSoftware
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 namespace SalPDF.Engine;
@@ -75,8 +75,12 @@ public sealed record OcrOptions(string DataDirectory, string Languages = "ind+en
 
 public sealed record TextChar(string Text, PdfRect Bounds, string FontName, double FontSize, TextStyle Style, PdfColor Color)
 {
-    /// <summary>Y of the baseline in points (top-left origin), or NaN when unknown (for example on a rotated view).</summary>
+    /// <summary>Y of the pen position the character is drawn from, in points (top-left origin), or NaN when unknown. For text that
+    /// runs from left to right that is its baseline.</summary>
     public double Baseline { get; init; } = double.NaN;
+
+    /// <summary>X of the pen position the character is drawn from (with <see cref="Baseline"/>), or NaN when unknown.</summary>
+    public double OriginX { get; init; } = double.NaN;
 }
 
 public sealed record PdfImageInfo(PdfRect Bounds, int PixelWidth, int PixelHeight);

@@ -1,0 +1,63 @@
+PT Hasil catatan Contoh
+
+FAKTUR
+
+Jl. Berkala target No. 155, Sample City 45529
+
+Nomor: INV-2026011-224
+
+Tanggal: 13 Oktober 2026
+
+Ditagihkan kepada
+
+PT Pelaksanaan unit Contoh
+
+Jl. Dan pengadaan No. 167, Kota Sampel 13864
+
+Uraian
+
+Jml
+
+Harga
+
+Jumlah
+
+Indikator telah dalam untuk
+
+5
+
+Rp 230.000
+
+Rp 1.150.000
+
+Kualitas hasil tahunan efektif
+
+12
+
+Rp 1.340.000
+
+Rp 16.080.000
+
+Evaluasi dan
+
+11
+
+Rp 910.000
+
+Rp 10.010.000
+
+Perubahan kegiatan
+
+10
+
+Rp 1.685.000
+
+Rp 16.850.000
+
+Subtotal: Rp 44.090.000
+
+PPN 11%: Rp 4.849.900
+
+Total: Rp 48.939.900
+
+Pemantauan khusus 30% secara café pada, proses program efisien sasaran berkala.

@@ -1,8 +1,8 @@
-// Copyright (C) 2026 Leo R Widodo
+// Copyright (C) 2026 SalSoftware
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Runtime.InteropServices;
-using System.Runtime.InteropServices.ComTypes;
+using System.Runtime.InteropServices.Marshalling;
 using System.Runtime.Versioning;
 using Microsoft.Win32;
 
@@ -23,7 +23,7 @@ namespace SalPDF.Desktop;
 /// </para>
 /// </summary>
 [SupportedOSPlatform("windows")]
-internal static class WindowsRegistration
+internal static partial class WindowsRegistration
 {
     /// <summary>The command: <c>SalPDF register</c> (and <c>SalPDF register --all-users</c>).</summary>
     public const string CommandName = "register";
@@ -42,7 +42,7 @@ internal static class WindowsRegistration
     /// </summary>
     private const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\SalPDF";
 
-    private const string Publisher = "Leo R Widodo";
+    private const string Publisher = "SalSoftware";
 
     /// <summary>Where a registration goes: the current user (HKCU) or the computer (HKLM, for all users).</summary>
     internal static RegistryKey Hive(bool allUsers) => allUsers ? Registry.LocalMachine : Registry.CurrentUser;
@@ -228,13 +228,20 @@ internal static class WindowsRegistration
         key.SetValue("Path", Path.GetDirectoryName(executable) ?? "");
     }
 
+    /// <summary>The Windows shell's shortcut object (CLSID_ShellLink).</summary>
+    private static IShellLinkW NewShellLink()
+    {
+        Marshal.ThrowExceptionForHR(CoCreateInstance(new Guid("00021401-0000-0000-C000-000000000046"), IntPtr.Zero, 1 /* in process */,
+            typeof(IShellLinkW).GUID, out var link));
+        return link;
+    }
+
     /// <summary>A shortcut to <paramref name="executable"/>, started in the user folder (not the install folder, which
     /// programs started from SalPDF would keep in use).</summary>
     internal static void CreateShortcut(string shortcut, string executable, string description)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(shortcut)!);
-        var type = Type.GetTypeFromCLSID(new Guid("00021401-0000-0000-C000-000000000046"), throwOnError: true)!;
-        var link = (IShellLinkW)Activator.CreateInstance(type)!;
+        var link = NewShellLink();
         try
         {
             link.SetPath(executable);
@@ -245,31 +252,31 @@ internal static class WindowsRegistration
         }
         finally
         {
-            Marshal.FinalReleaseComObject(link);
+            ((ComObject)(object)link).FinalRelease();
         }
     }
 
     /// <summary>Whether the shortcut starts a program in <paramref name="root"/> (Velopack's launcher or "current").</summary>
-    private static bool PointsInto(string shortcut, string root)
+    internal static unsafe bool PointsInto(string shortcut, string root)
     {
-        var type = Type.GetTypeFromCLSID(new Guid("00021401-0000-0000-C000-000000000046"), throwOnError: true)!;
-        var link = (IShellLinkW)Activator.CreateInstance(type)!;
+        var link = NewShellLink();
         try
         {
             ((IPersistFile)link).Load(shortcut, 0); // STGM_READ
-            var target = new System.Text.StringBuilder(1024);
-            link.GetPath(target, target.Capacity, IntPtr.Zero, 0);
-            var path = target.ToString();
+            const int length = 1024;
+            var target = stackalloc char[length];
+            link.GetPath(target, length, IntPtr.Zero, 0);
+            var path = new string(target);
             var prefix = Path.TrimEndingDirectorySeparator(root) + Path.DirectorySeparatorChar;
             return path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase);
         }
-        catch (COMException)
+        catch (Exception ex) when (ex is COMException or IOException or UnauthorizedAccessException)
         {
             return false;
         }
         finally
         {
-            Marshal.FinalReleaseComObject(link);
+            ((ComObject)(object)link).FinalRelease();
         }
     }
 
@@ -294,28 +301,44 @@ internal static class WindowsRegistration
 
     private static bool Same(string? a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 
-    [ComImport]
-    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    [LibraryImport("ole32.dll")]
+    private static partial int CoCreateInstance(in Guid classId, IntPtr outer, uint context, in Guid interfaceId, out IShellLinkW instance);
+
+    // Source-generated COM: with [ComImport] the trimmer removes the methods nobody calls, every later one moves up, and
+    // Windows runs another method than the one meant, without an error.
+    [GeneratedComInterface(StringMarshalling = StringMarshalling.Utf16)]
     [Guid("000214F9-0000-0000-C000-000000000046")]
-    private interface IShellLinkW
+    internal unsafe partial interface IShellLinkW
     {
-        void GetPath([MarshalAs(UnmanagedType.LPWStr)] System.Text.StringBuilder file, int length, IntPtr findData, int flags);
+        void GetPath(char* file, int length, IntPtr findData, int flags);
         void GetIDList(out IntPtr list);
         void SetIDList(IntPtr list);
-        void GetDescription([MarshalAs(UnmanagedType.LPWStr)] System.Text.StringBuilder name, int length);
-        void SetDescription([MarshalAs(UnmanagedType.LPWStr)] string name);
-        void GetWorkingDirectory([MarshalAs(UnmanagedType.LPWStr)] System.Text.StringBuilder directory, int length);
-        void SetWorkingDirectory([MarshalAs(UnmanagedType.LPWStr)] string directory);
-        void GetArguments([MarshalAs(UnmanagedType.LPWStr)] System.Text.StringBuilder arguments, int length);
-        void SetArguments([MarshalAs(UnmanagedType.LPWStr)] string arguments);
+        void GetDescription(char* name, int length);
+        void SetDescription(string name);
+        void GetWorkingDirectory(char* directory, int length);
+        void SetWorkingDirectory(string directory);
+        void GetArguments(char* arguments, int length);
+        void SetArguments(string arguments);
         void GetHotkey(out short hotkey);
         void SetHotkey(short hotkey);
         void GetShowCmd(out int showCommand);
         void SetShowCmd(int showCommand);
-        void GetIconLocation([MarshalAs(UnmanagedType.LPWStr)] System.Text.StringBuilder iconPath, int length, out int index);
-        void SetIconLocation([MarshalAs(UnmanagedType.LPWStr)] string iconPath, int index);
-        void SetRelativePath([MarshalAs(UnmanagedType.LPWStr)] string path, int reserved);
+        void GetIconLocation(char* iconPath, int length, out int index);
+        void SetIconLocation(string iconPath, int index);
+        void SetRelativePath(string path, int reserved);
         void Resolve(IntPtr window, int flags);
-        void SetPath([MarshalAs(UnmanagedType.LPWStr)] string file);
+        void SetPath(string file);
+    }
+
+    [GeneratedComInterface(StringMarshalling = StringMarshalling.Utf16)]
+    [Guid("0000010b-0000-0000-C000-000000000046")]
+    internal partial interface IPersistFile
+    {
+        void GetClassID(out Guid classId);
+        [PreserveSig] int IsDirty();
+        void Load(string file, int mode);
+        void Save(string? file, [MarshalAs(UnmanagedType.Bool)] bool remember);
+        void SaveCompleted(string? file);
+        void GetCurFile(out IntPtr file);
     }
 }

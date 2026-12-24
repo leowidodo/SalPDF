@@ -1,4 +1,4 @@
-// Copyright (C) 2026 Leo R Widodo
+// Copyright (C) 2026 SalSoftware
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Ported from SalPDF 0.28.0 (Conversion/PdfConversionService.cs): the "Exact" conversion. Parsing via PdfPig/PDFsharp, rendering via IPdfEngine (ADR-0002).
 
@@ -13,6 +13,7 @@ using W = DocumentFormat.OpenXml.Wordprocessing;
 using System.Globalization;
 using System.Diagnostics;
 
+using SalPDF.Conversion.Exact.Flow;
 using SalPDF.Conversion.Exact.Support;
 using UglyToad.PdfPig;
 using UglyToad.PdfPig.Content;
@@ -42,7 +43,7 @@ internal sealed partial class PdfConversionService
     }
 
     public void ConvertToWord(IReadOnlyList<PageReference> pages, string destination) =>
-        WriteSafely(destination, path => WithConversionPages(pages, layout => CreateWordDocument(layout, path, Rules.WordTextFits, Rules.WordReadingOrder),
+        WriteSafely(destination, path => WithConversionPages(pages, layout => CreateWordDocument(layout, path, Rules.WordTextFits, Rules.WordReadingOrder, Rules.WordBaselines, Rules.WordTrueWidths, Rules.WordSymbols),
             true, ConversionTarget.Word));
 
     public void ConvertToPowerPoint(IReadOnlyList<PageReference> pages, string destination) =>
@@ -160,7 +161,7 @@ internal sealed partial class PdfConversionService
                 var ocrEraseWords = new List<ConversionText>();
                 var usedOcr = false;
                 if (sourceWords.Count > 0)
-                    rasterTables = DetectRasterTables(rendered, sourceWords, page.Width, page.Height, false);
+                    rasterTables = DetectRasterTables(rendered, sourceWords, page.Width, page.Height, false, target == ConversionTarget.Word && Rules.WordTableLook);
                 if (enableOcr && sourceWords.Count == 0 && _ocr is not null)
                 {
                     // Keep the proven normal-resolution pass as the primary source: large text
@@ -197,6 +198,15 @@ internal sealed partial class PdfConversionService
                     var recognized = recognizedWords
                         .Select(word => CreateOcrConversionText(word, page.Width, page.Height))
                         .Where(IsFlowingText).ToList();
+                    // Rule WordScanText: lines by baseline, marks that are not text left in the background.
+                    var scanText = target == ConversionTarget.Word && Rules.WordScanText;
+                    if (scanText)
+                    {
+                        recognized = PrepareScanWords(recognized, rendered);
+                        var erase = PrepareScanWords(ocrEraseWords, rendered);
+                        ocrEraseWords.Clear();
+                        ocrEraseWords.AddRange(erase);
+                    }
                     recognized = ApplyOcrTextStyles(recognized);
                     ApplyStoredTextEdits(recognized, edits);
                     rasterTables = DetectRasterTables(tableAnalysisRendered, recognized,
@@ -246,6 +256,11 @@ internal sealed partial class PdfConversionService
                     sourceWords = extractedPdfWords.ToList();
                     allVisibleWords = sourceWords.ToArray();
                 }
+                if (target == ConversionTarget.Word && !usedOcr && Rules.WordTableLook)
+                {
+                    tables = tables.Where(table => IsTable(table, allVisibleWords, page.Width)).ToArray();
+                    rasterTables = rasterTables.Where(table => IsTable(table, allVisibleWords, page.Width)).ToArray();
+                }
                 var usesNativeRasterTables = !usedOcr && tables.Count > 0 && rasterTables.Count > 0;
                 if (target == ConversionTarget.Word && usesNativeRasterTables)
                     tables = tables.Select(table => table with
@@ -253,6 +268,8 @@ internal sealed partial class PdfConversionService
                         HasBorders = true,
                         PreserveHorizontalTextPosition = true
                     }).ToArray();
+                if (target == ConversionTarget.Word && !usedOcr && Rules.WordTableLook)
+                    tables = tables.Select(table => table.HasBorders ? WithLook(table, rendered, page.Width, page.Height) : table).ToArray();
                 if (usesNativeRasterTables)
                 {
                     var mappedWords = tables.SelectMany(table => table.Cells)
@@ -422,7 +439,8 @@ internal sealed partial class PdfConversionService
                         : word).ToList();
                 // Rule WordInkErase: the glyphs leave the background cleanly, so no text box needs a white fill to hide
                 // them (a white box under white text on a dark banner made that text invisible).
-                var inkErase = target == ConversionTarget.Word && !usedOcr && !isEditableFormPage && Rules.WordInkErase;
+                var inkErase = target == ConversionTarget.Word && !isEditableFormPage &&
+                    (usedOcr ? Rules.WordScanText : Rules.WordInkErase);
                 if (inkErase)
                     sourceWords = sourceWords.Select(word => word.KnockoutBackground ? word with { KnockoutBackground = false } : word)
                         .ToList();
@@ -497,7 +515,7 @@ internal sealed partial class PdfConversionService
         return Math.Max(directCoverage, rotatedCoverage) >= 0.80 && pixelCount >= 8_000_000;
     }
 
-    private static void CreateWordDocument(IReadOnlyList<ConversionPage> pages, string path, bool fitText, bool readingOrder)
+    private static void CreateWordDocument(IReadOnlyList<ConversionPage> pages, string path, bool fitText, bool readingOrder, bool baselines, bool widths, bool symbols)
     {
         using var document = WordprocessingDocument.Create(path, WordprocessingDocumentType.Document);
         var mainPart = document.AddMainDocumentPart();
@@ -505,7 +523,7 @@ internal sealed partial class PdfConversionService
         mainPart.Document = new W.Document(body);
         for (var pageIndex = 0; pageIndex < pages.Count; pageIndex++)
         {
-            var page = pages[pageIndex];
+            var page = symbols ? pages[pageIndex] : WithoutSymbols(pages[pageIndex]);
             var imagePart = mainPart.AddImagePart(ImagePartType.Png);
             using (var stream = new MemoryStream(page.BackgroundPng)) imagePart.FeedData(stream);
             var width = PointsToEmu(page.Width);
@@ -523,7 +541,7 @@ internal sealed partial class PdfConversionService
                 pageParagraphs[0].Append(new W.Run(CreateWordImage(mainPart.GetIdOfPart(selectablePart),
                     (uint)(10_000 + pageIndex * 1_000 + pageParagraphs[0].ChildElements.Count), pageImage, page)));
             }
-            pageParagraphs.AddRange(CreateWordTextOverlay(page, (pageIndex + 1) * 100_000, fitText, readingOrder));
+            pageParagraphs.AddRange(CreateWordTextOverlay(page, (pageIndex + 1) * 100_000, fitText, readingOrder, baselines, widths));
             var section = CreateWordSection(page);
             if (pageIndex < pages.Count - 1)
                 pageParagraphs[^1].ParagraphProperties!.Append(section);
@@ -534,17 +552,17 @@ internal sealed partial class PdfConversionService
     }
 
     private static IReadOnlyList<W.Paragraph> CreateWordTextOverlay(ConversionPage page, int firstShapeId, bool fitText,
-        bool readingOrder = false)
+        bool readingOrder = false, bool baselines = false, bool widths = false)
     {
         var paragraph = new W.Paragraph(new W.ParagraphProperties(
             new W.SpacingBetweenLines { Before = "0", After = "0", Line = "1", LineRule = W.LineSpacingRuleValues.Exact }));
-        var lines = CreateConversionLines(page.Text);
+        var lines = baselines ? WithRaisedWords(CreateConversionLines(page.Text), page) : CreateConversionLines(page.Text);
         if (!readingOrder)
         {
             foreach (var (line, index) in lines.Select((line, index) => (line, index)))
-                paragraph.Append(CreateWordTextBox(line, page, firstShapeId + index, page.IsEditableFormLayout, fitText));
+                paragraph.Append(CreateWordTextBox(line, page, firstShapeId + index, page.IsEditableFormLayout, fitText, baselines, widths));
             for (var tableIndex = 0; tableIndex < page.Tables.Count; tableIndex++)
-                paragraph.Append(CreateWordTableBox(page.Tables[tableIndex], page, firstShapeId + 50_000 + tableIndex));
+                paragraph.Append(CreateWordTableBox(page.Tables[tableIndex], page, firstShapeId + 50_000 + tableIndex, baselines, widths));
         }
         else
         {
@@ -562,8 +580,8 @@ internal sealed partial class PdfConversionService
             var tableIndex = 0;
             foreach (var item in items)
                 paragraph.Append(item.Table is { } table
-                    ? CreateWordTableBox(table, page, firstShapeId + 50_000 + tableIndex++)
-                    : CreateWordTextBox(item.Line!, page, firstShapeId + lineIndex++, page.IsEditableFormLayout, fitText));
+                    ? CreateWordTableBox(table, page, firstShapeId + 50_000 + tableIndex++, baselines, widths)
+                    : CreateWordTextBox(item.Line!, page, firstShapeId + lineIndex++, page.IsEditableFormLayout, fitText, baselines, widths));
         }
         foreach (var (field, index) in page.FormFields.Select((field, index) => (field, index)))
             paragraph.Append(CreateWordFormField(field, page, firstShapeId + 100_000 + index));
@@ -615,9 +633,9 @@ internal sealed partial class PdfConversionService
         return new W.Run(new W.Drawing(drawingXml));
     }
 
-    private static W.Run CreateWordTableBox(ConversionTable table, ConversionPage page, int shapeId)
+    private static W.Run CreateWordTableBox(ConversionTable table, ConversionPage page, int shapeId, bool baselines = false, bool widths = false)
     {
-        var tableElement = CreateWordTable(table, page);
+        var tableElement = CreateWordTable(table, page, baselines, widths);
         var left = table.X * page.Width;
         var top = table.Y * page.Height;
         var width = table.Width * page.Width;
@@ -638,16 +656,17 @@ internal sealed partial class PdfConversionService
         return new W.Run(new W.Picture(shape));
     }
 
-    private static W.Table CreateWordTable(ConversionTable table, ConversionPage page)
+    private static W.Table CreateWordTable(ConversionTable table, ConversionPage page, bool baselines = false, bool widths = false)
     {
         var borderValue = table.HasBorders ? W.BorderValues.Single : W.BorderValues.Nil;
+        var lineColor = table.BorderHex ?? "000000";
         var borders = new W.TableBorders(
-            new W.TopBorder { Val = borderValue, Size = 4U, Color = "000000" },
-            new W.LeftBorder { Val = borderValue, Size = 4U, Color = "000000" },
-            new W.BottomBorder { Val = borderValue, Size = 4U, Color = "000000" },
-            new W.RightBorder { Val = borderValue, Size = 4U, Color = "000000" },
-            new W.InsideHorizontalBorder { Val = borderValue, Size = 4U, Color = "000000" },
-            new W.InsideVerticalBorder { Val = borderValue, Size = 4U, Color = "000000" });
+            new W.TopBorder { Val = borderValue, Size = 4U, Color = lineColor },
+            new W.LeftBorder { Val = borderValue, Size = 4U, Color = lineColor },
+            new W.BottomBorder { Val = borderValue, Size = 4U, Color = lineColor },
+            new W.RightBorder { Val = borderValue, Size = 4U, Color = lineColor },
+            new W.InsideHorizontalBorder { Val = borderValue, Size = 4U, Color = lineColor },
+            new W.InsideVerticalBorder { Val = borderValue, Size = 4U, Color = lineColor });
         var properties = new W.TableProperties(
             new W.TableWidth { Type = W.TableWidthUnitValues.Dxa, Width = PointsToTwips(table.Width * page.Width).ToString() },
             borders,
@@ -667,7 +686,9 @@ internal sealed partial class PdfConversionService
         {
             var row = new W.TableRow(new W.TableRowProperties(new W.TableRowHeight
             {
-                Val = (UInt32Value)(uint)Math.Max(1, PointsToTwips(table.RowHeights[rowIndex])),
+                // Word adds the line above a row to its height.
+                Val = (UInt32Value)(uint)Math.Max(1, PointsToTwips(table.RowHeights[rowIndex] -
+                    (!table.UseExactRowHeights && table.Cells.Any(cell => cell.Row == rowIndex && cell.Lines is { Top: true }) ? 0.5 : 0))),
                 HeightType = table.UseExactRowHeights ? W.HeightRuleValues.Exact : W.HeightRuleValues.AtLeast
             }));
             foreach (var cell in table.Cells.Where(cell => cell.Row == rowIndex).OrderBy(cell => cell.Column))
@@ -680,9 +701,22 @@ internal sealed partial class PdfConversionService
                     cellProperties.Append(new W.VerticalMerge { Val = W.MergedCellValues.Restart });
                 else if (cell.VerticalMerge == VerticalMergeKind.Continue)
                     cellProperties.Append(new W.VerticalMerge { Val = W.MergedCellValues.Continue });
+                if (cell.Lines is { } sides && !(sides.Left && sides.Top && sides.Right && sides.Bottom))
+                {
+                    var none = new W.TableCellBorders();
+                    if (!sides.Top) none.Append(new W.TopBorder { Val = W.BorderValues.Nil });
+                    if (!sides.Left) none.Append(new W.LeftBorder { Val = W.BorderValues.Nil });
+                    if (!sides.Bottom) none.Append(new W.BottomBorder { Val = W.BorderValues.Nil });
+                    if (!sides.Right) none.Append(new W.RightBorder { Val = W.BorderValues.Nil });
+                    cellProperties.Append(none);
+                }
+                if (cell.FillHex is { } fill)
+                    cellProperties.Append(new W.Shading { Val = W.ShadingPatternValues.Clear, Color = "auto", Fill = fill });
+                var words = cell.Text.Where(word => !string.IsNullOrWhiteSpace(word.Text)).ToArray();
+                var placed = baselines && words.Length > 0 && words.All(word => word.Stand.HasValue);
                 cellProperties.Append(new W.TableCellVerticalAlignment
                 {
-                    Val = table.UseExactRowHeights && table.HasBorders || cell.VerticalMerge != VerticalMergeKind.None
+                    Val = !placed && (table.UseExactRowHeights && table.HasBorders || cell.VerticalMerge != VerticalMergeKind.None)
                         ? W.TableVerticalAlignmentValues.Center
                         : W.TableVerticalAlignmentValues.Top
                 });
@@ -695,9 +729,13 @@ internal sealed partial class PdfConversionService
                                          !table.PreserveHorizontalTextPosition;
                 var preserveNativePosition = table.UseExactRowHeights && !table.HasBorders;
                 foreach (var paragraph in CreateTableCellParagraphs(cell.Text, cellLeft, cellWidth, page, addLeader,
-                             centerHorizontally, cellTop, preserveNativePosition))
+                             centerHorizontally, cellTop, preserveNativePosition, placed, widths))
                     wordCell.Append(paragraph);
-                if (!wordCell.Elements<W.Paragraph>().Any()) wordCell.Append(new W.Paragraph());
+                // An empty paragraph has the height of a line of text and made a low row taller.
+                if (!wordCell.Elements<W.Paragraph>().Any())
+                    wordCell.Append(baselines
+                        ? new W.Paragraph(new W.ParagraphProperties(new W.SpacingBetweenLines { Before = "0", After = "0", Line = "20", LineRule = W.LineSpacingRuleValues.Exact }))
+                        : new W.Paragraph());
                 row.Append(wordCell);
             }
             result.Append(row);
@@ -707,20 +745,32 @@ internal sealed partial class PdfConversionService
 
     private static IEnumerable<W.Paragraph> CreateTableCellParagraphs(IReadOnlyList<ConversionText> words,
         double cellLeft, double cellWidth, ConversionPage page, bool addLeader, bool centerContent,
-        double cellTop, bool preserveVerticalPosition)
+        double cellTop, bool preserveVerticalPosition, bool placed, bool widths)
     {
         var verticalCursor = cellTop;
         // OCR line-art tokens can normalize to an empty string. Keeping them creates an
         // invisible paragraph which consumes the full height of short exact-height rows and
         // clips valid text that follows it in Word.
-        foreach (var line in CreateConversionLines(words.Where(word =>
-                     !string.IsNullOrWhiteSpace(word.Text)).ToArray()))
+        var lines = CreateConversionLines(words.Where(word => !string.IsNullOrWhiteSpace(word.Text)).ToArray());
+        foreach (var line in placed ? WithRaisedWords(lines, page) : lines)
         {
             var left = line.Words.Min(word => word.X) * page.Width;
             var fontSize = line.Words.Max(word => word.FontSize);
             var lineHeight = Math.Max(fontSize * 1.08, line.Height * page.Height * 1.1);
             var lineTop = line.Y * page.Height;
-            var before = preserveVerticalPosition ? Math.Max(0, lineTop - verticalCursor) : 0;
+            // Rule WordBaselines.
+            if (placed && LineStand(line) is { } stand)
+            {
+                lineHeight = fontSize * 1.15;
+                lineTop = stand * page.Height - ExactLineAscent * lineHeight;
+                if (lineTop < verticalCursor)
+                {
+                    // Lines closer than that: a lower line keeps the letters in their place.
+                    lineHeight = Math.Max(fontSize * 0.9, (stand * page.Height - verticalCursor) / ExactLineAscent);
+                    lineTop = verticalCursor;
+                }
+            }
+            var before = preserveVerticalPosition || placed ? Math.Max(0, lineTop - verticalCursor) : 0;
             // A right-aligned PDF amount can occupy its entire remaining width. A left
             // indent that imitates alignment makes Word wrap its final digit on substitution.
             var alignRight = preserveVerticalPosition && line.Words.All(w => w.Baseline.HasValue) &&
@@ -732,7 +782,8 @@ internal sealed partial class PdfConversionService
                 new W.Indentation
                 {
                     Left = centerContent || alignRight ? "0" : Math.Max(0, PointsToTwips(left - cellLeft)).ToString(),
-                    Right = "0"
+                    // Rule WordTrueWidths: a hair's breadth too wide must not wrap the line.
+                    Right = widths && placed && !centerContent && !alignRight ? "-400" : "0"
                 });
             if (centerContent || alignRight)
                 properties.Append(new W.Justification { Val = alignRight ? W.JustificationValues.Right : W.JustificationValues.Center });
@@ -765,10 +816,10 @@ internal sealed partial class PdfConversionService
                     if (!centerContent && gap > Math.Max(7, word.FontSize * 0.65))
                         paragraph.Append(new W.Run(new W.TabChar()));
                     else if (gap > Math.Max(0.7, word.FontSize * 0.11))
-                        paragraph.Append(CreateWordSpaceRun(word));
+                        paragraph.Append(CreateWordSpaceRun(word, widths ? SpaceGap(previous, word, page) : null));
                 }
                 paragraph.Append(CreateWordRun(word, preserveVerticalPosition,
-                    centerContent ? null : word.Width * page.Width));
+                    centerContent ? null : word.Width * page.Width, raiseDash: !placed, trueSize: widths));
             }
             if (addLeader) paragraph.Append(new W.Run(new W.TabChar()));
             verticalCursor = lineTop + lineHeight;
@@ -777,7 +828,7 @@ internal sealed partial class PdfConversionService
     }
 
     private static W.Run CreateWordTextBox(ConversionLine line, ConversionPage page, int shapeId,
-        bool compactVerticalLayout = false, bool fitText = false)
+        bool compactVerticalLayout = false, bool fitText = false, bool baselines = false, bool widths = false)
     {
         line = NormalizeWordLineFonts(line, page.Width);
         // Rule WordTextFits: a font name without a letter is a PDF alias ("5"), not an installed font.
@@ -797,6 +848,13 @@ internal sealed partial class PdfConversionService
             ? fontSize * 1.12 : compactVerticalLayout
             ? Math.Max(line.Height * page.Height * 1.12, fontSize * 1.12)
             : Math.Max(line.Height * page.Height * 1.35, fontSize * 1.48);
+        // Rule WordBaselines.
+        if (baselines && LineStand(line) is { } stand)
+        {
+            lineHeight = fontSize * 1.15;
+            top = stand * page.Height - ExactLineAscent * lineHeight;
+        }
+        else baselines = false;
         var boxWidth = Math.Max(1, Math.Min(page.Width - left, (right - left) * 1.08 + 6));
         var properties = new W.ParagraphProperties();
         var tabStops = new W.Tabs();
@@ -830,10 +888,10 @@ internal sealed partial class PdfConversionService
                 textParagraph.Append(gap > Math.Max(7, text.FontSize * 0.65)
                     ? new W.Run(new W.TabChar())
                     : gap > 0
-                        ? CreateWordSpaceRun(text)
+                        ? CreateWordSpaceRun(text, widths ? SpaceGap(previous, text, page) : null)
                         : new W.Run());
             }
-            textParagraph.Append(CreateWordRun(text, fittedWidthPoints: text.Width * page.Width));
+            textParagraph.Append(CreateWordRun(text, fittedWidthPoints: text.Width * page.Width, raiseDash: !baselines, trueSize: widths));
         }
         var style = string.Create(CultureInfo.InvariantCulture,
             $"position:absolute;margin-left:{left:F2}pt;margin-top:{top:F2}pt;width:{boxWidth:F2}pt;height:{lineHeight:F2}pt;z-index:{shapeId};visibility:visible;mso-wrap-style:none;mso-position-horizontal:absolute;mso-position-horizontal-relative:page;mso-position-vertical:absolute;mso-position-vertical-relative:page;v-text-anchor:top");
@@ -847,6 +905,54 @@ internal sealed partial class PdfConversionService
             Stroked = false
         };
         return new W.Run(new W.Picture(shape));
+    }
+
+    /// <summary>Small raised or lowered words (the "th" of 20th, a note number, the 2 of H2O) go back into the line they
+    /// belong to instead of making a line of their own.</summary>
+    private static IReadOnlyList<ConversionLine> WithRaisedWords(IReadOnlyList<ConversionLine> lines, ConversionPage page)
+    {
+        var result = lines.ToList();
+        foreach (var small in lines)
+        {
+            if (LineStand(small) is not { } smallStand) continue;
+            var left = new List<ConversionText>();
+            foreach (var word in small.Words)
+            {
+                var host = -1;
+                for (var index = 0; index < result.Count && host < 0; index++)
+                {
+                    var line = result[index];
+                    if (ReferenceEquals(line, small) || LineStand(line) is not { } stand) continue;
+                    var next = line.Words.Where(other => other.Raised == 0)
+                        .MinBy(other => Math.Max(other.X - word.X - word.Width, word.X - other.X - other.Width))!;
+                    var apart = Math.Max(next.X - word.X - word.Width, word.X - next.X - next.Width) * page.Width;
+                    var raised = (stand - smallStand) * page.Height / next.FontSize;
+                    if (word.FontSize <= 0.8 * next.FontSize && apart > -0.5 * word.FontSize && apart <= 0.35 * next.FontSize &&
+                        raised is > 0.1 and < 0.65 or < -0.05 and > -0.35) host = index;
+                }
+                if (host < 0) { left.Add(word); continue; }
+                var target = result[host];
+                var raise = (LineStand(target)!.Value - smallStand) * page.Height;
+                result[host] = target with { Words = [.. target.Words.Append(word with { Raised = raise }).OrderBy(item => item.X)] };
+            }
+            if (left.Count == small.Words.Count) continue;
+            var place = result.FindIndex(line => ReferenceEquals(line, small));
+            if (place < 0) continue;
+            if (left.Count == 0) result.RemoveAt(place);
+            else result[place] = small with { Words = left };
+        }
+        return result;
+    }
+
+    /// <summary>In a line of an exact height Word puts the baseline at this part of the height, whatever the font.</summary>
+    private const double ExactLineAscent = 0.8;
+
+    /// <summary>The baseline most words of the line stand on, or null when it is not known for every word.</summary>
+    private static double? LineStand(ConversionLine line)
+    {
+        if (line.Words.Any(word => word.Stand is null)) return null;
+        var stands = line.Words.Where(word => word.Raised == 0).Select(word => word.Stand!.Value).Order().ToArray();
+        return stands[stands.Length / 2];
     }
 
     private static ConversionLine NormalizeWordLineFonts(ConversionLine line, double pageWidth)
@@ -889,13 +995,18 @@ internal sealed partial class PdfConversionService
     }
 
     private static W.Run CreateWordRun(ConversionText text, bool knockoutBackground = false,
-        double? fittedWidthPoints = null)
+        double? fittedWidthPoints = null, bool raiseDash = true, bool trueSize = false, double? spacing = null)
     {
         var properties = new W.RunProperties(new W.RunFonts { Ascii = text.FontFamily, HighAnsi = text.FontFamily });
         if (text.Bold) properties.Append(new W.Bold());
         if (text.Italic) properties.Append(new W.Italic());
         properties.Append(new W.Color { Val = text.ColorHex });
-        properties.Append(new W.FontSize { Val = Math.Max(2, (int)Math.Round(text.FontSize * 2)).ToString() });
+        var halfPoints = Math.Max(2, (int)Math.Round(text.FontSize * 2));
+        if (spacing is { } extra && PointsToTwips(extra) != 0) properties.Append(new W.Spacing { Val = PointsToTwips(extra) });
+        // Word rounds a size to half a point: the letters become as much narrower or wider.
+        var scale = (int)Math.Round(200 * text.FontSize / halfPoints);
+        if (trueSize && scale != 100) properties.Append(new W.CharacterScale { Val = scale });
+        properties.Append(new W.FontSize { Val = halfPoints.ToString() });
         // Do not force every word into its extracted bounding-box width. Word's FitText changes
         // glyph advance widths and makes normal word spaces disappear, especially in headings.
         // The surrounding line keeps its natural spaces and uses tab stops only for genuine
@@ -903,14 +1014,25 @@ internal sealed partial class PdfConversionService
         // A hyphen sits low on the font baseline even when Word vertically centres its line box.
         // Raise dash-only stock placeholders by one point so their visible stroke is centred and
         // cannot touch the lower table rule. Other text keeps its original baseline.
-        if (text.Text.Trim() is "-" or "–" or "—") properties.Append(new W.Position { Val = "2" });
+        if (text.Raised != 0 && text.Text != " ") properties.Append(new W.Position { Val = ((int)Math.Round(text.Raised * 2)).ToString(CultureInfo.InvariantCulture) });
+        else if (raiseDash && text.Text.Trim() is "-" or "–" or "—") properties.Append(new W.Position { Val = "2" });
         if (knockoutBackground)
             properties.Append(new W.Shading { Val = W.ShadingPatternValues.Clear, Color = "auto", Fill = "FFFFFF" });
+        if (text.Symbol is { } symbol && text.Text != " ")
+            return new W.Run([properties, .. symbol.Codes.Select(code => new W.SymbolChar { Font = symbol.Font, Char = ((int)code).ToString("X4", CultureInfo.InvariantCulture) })]);
         return new W.Run(properties, new W.Text(text.Text) { Space = SpaceProcessingModeValues.Preserve });
     }
 
-    private static W.Run CreateWordSpaceRun(ConversionText reference) =>
-        CreateWordRun(reference with { Text = " " });
+    private static W.Run CreateWordSpaceRun(ConversionText reference, double? spacing = null) =>
+        CreateWordRun(reference with { Text = " " }, spacing: spacing);
+
+    /// <summary>What a space between the words must be wider (or narrower) than the font's space, in points.</summary>
+    private static double? SpaceGap(ConversionText before, ConversionText after, ConversionPage page)
+    {
+        if (before.Advance is not { } first || after.Advance is not { } second || FontBoxes.Space(after.FontFamily) is not { } space) return null;
+        var width = space * Math.Max(1, Math.Round(after.FontSize * 2) / 2);
+        return Math.Clamp((second.Start - first.End) * page.Width - width, -0.8 * width, 40);
+    }
 
     private static W.SectionProperties CreateWordSection(ConversionPage page) => new(
         new W.PageSize { Width = (UInt32Value)(uint)PointsToTwips(page.Width), Height = (UInt32Value)(uint)PointsToTwips(page.Height) },
@@ -1296,12 +1418,13 @@ internal sealed partial class PdfConversionService
     private static IReadOnlyList<ConversionLine> CreateConversionLines(IReadOnlyList<ConversionText> words)
     {
         var groups = new List<List<ConversionText>>();
-        foreach (var word in words.OrderBy(word => word.Baseline ?? word.Y + word.Height).ThenBy(word => word.X))
+        static double LineBaseline(ConversionText word) => word.Baseline ?? word.GroupBaseline ?? word.Y + word.Height;
+        foreach (var word in words.OrderBy(LineBaseline).ThenBy(word => word.X))
         {
-            var baseline = word.Baseline ?? word.Y + word.Height;
+            var baseline = LineBaseline(word);
             var group = groups.LastOrDefault(candidate =>
             {
-                var baselines = candidate.Select(item => item.Baseline ?? item.Y + item.Height).Order().ToArray();
+                var baselines = candidate.Select(LineBaseline).Order().ToArray();
                 var groupBaseline = baselines[baselines.Length / 2];
                 return Math.Abs(baseline - groupBaseline) <= 0.0025;
             });
@@ -1418,10 +1541,34 @@ internal sealed partial class PdfConversionService
             Math.Clamp(box.Width / pageWidth, 0, 1), Math.Clamp(box.Height / pageHeight, 0, 1),
             NormalizeFontFamily(rawFont), Math.Clamp(pointSize, 4, 144),
             rawFont.Contains("Bold", StringComparison.OrdinalIgnoreCase) || rawFont.Contains("Black", StringComparison.OrdinalIgnoreCase),
-            rawFont.Contains("Italic", StringComparison.OrdinalIgnoreCase) || rawFont.Contains("Oblique", StringComparison.OrdinalIgnoreCase), color);
+            rawFont.Contains("Italic", StringComparison.OrdinalIgnoreCase) || rawFont.Contains("Oblique", StringComparison.OrdinalIgnoreCase), color)
+        {
+            Stand = letter is not null && word.TextOrientation == TextOrientation.Horizontal ? 1 - letter.StartBaseLine.Y / pageHeight : null,
+            Symbol = SymbolFont(rawFont) is { } symbolFont && word.Text.All(character => character is >= '\uF020' and <= '\uF0FF') ? (symbolFont, word.Text) : null,
+            Advance = letter is not null && word.TextOrientation == TextOrientation.Horizontal
+                ? (letter.StartBaseLine.X / pageWidth, word.Letters[^1].EndBaseLine.X / pageWidth) : null,
+        };
 
         static byte ToByte(double value) => (byte)Math.Clamp((int)Math.Round(value * 255), 0, 255);
     }
+
+    /// <summary>The symbol font of Word that a font of the PDF is, or null for a font with letters.</summary>
+    private static string? SymbolFont(string name) =>
+        name.Contains("Wingdings3", StringComparison.OrdinalIgnoreCase) || name.Contains("Wingdings-3", StringComparison.OrdinalIgnoreCase) ? "Wingdings 3" :
+        name.Contains("Wingdings2", StringComparison.OrdinalIgnoreCase) || name.Contains("Wingdings-2", StringComparison.OrdinalIgnoreCase) ? "Wingdings 2" :
+        name.Contains("Wingdings", StringComparison.OrdinalIgnoreCase) ? "Wingdings" :
+        name.Contains("Webdings", StringComparison.OrdinalIgnoreCase) ? "Webdings" :
+        name.Contains("SymbolMT", StringComparison.OrdinalIgnoreCase) || name.EndsWith("Symbol", StringComparison.OrdinalIgnoreCase) &&
+            !name.Contains("Segoe", StringComparison.OrdinalIgnoreCase) ? "Symbol" : null;
+
+    private static ConversionPage WithoutSymbols(ConversionPage page) => page with
+    {
+        Text = [.. page.Text.Select(word => word with { Symbol = null })],
+        Tables = [.. page.Tables.Select(table => table with
+        {
+            Cells = [.. table.Cells.Select(cell => cell with { Text = [.. cell.Text.Select(word => word with { Symbol = null })] })],
+        })],
+    };
 
     private static string NormalizePdfText(string text) => string.Concat(text.Select(character => character switch
     {
@@ -2004,7 +2151,7 @@ internal sealed partial class PdfConversionService
     }
 
     private static IReadOnlyList<ConversionTable> DetectRasterTables(RenderedPage rendered,
-        IReadOnlyList<ConversionText> words, double pageWidth, double pageHeight, bool normalizeOcrText)
+        IReadOnlyList<ConversionText> words, double pageWidth, double pageHeight, bool normalizeOcrText, bool keepWeight = false)
     {
         var horizontal = FindRasterSegments(rendered, true);
         var vertical = FindRasterSegments(rendered, false);
@@ -2112,7 +2259,7 @@ internal sealed partial class PdfConversionService
                                centerY >= cellTop && centerY <= cellBottom;
                     }).Where(word => !IsRasterLineArtifact(word, pageWidth, pageHeight))
                         .OrderBy(word => word.Y).ThenBy(word => word.X)
-                        .Select(word => word with { Bold = rowIndex == 0 || isNestedHeaderRow }).ToArray();
+                        .Select(word => keepWeight ? word : word with { Bold = rowIndex == 0 || isNestedHeaderRow }).ToArray();
                     if (normalizeOcrText)
                         cellWords = FitRasterCellText(cellWords,
                             (rowBottom - rowTop) / rendered.Height * pageHeight, pageHeight);
@@ -3105,15 +3252,16 @@ internal sealed partial class PdfConversionService
             var inks = new List<BackgroundFill.Ink>();
             foreach (var word in words)
             {
+                var inkHex = word.InkHex ?? word.ColorHex;
                 if (!RectanglesOverlap(region.X, region.Y, region.Width, region.Height, word.X, word.Y, word.Width, word.Height) ||
-                    word.ColorHex.Length != 6 ||
-                    !int.TryParse(word.ColorHex, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var rgb))
+                    inkHex.Length != 6 ||
+                    !int.TryParse(inkHex, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var rgb))
                     continue;
                 var (l, t, r, b) = Pixels(word.X, word.Y, word.Width, word.Height, 0);
                 // PDF glyph boxes are not exact: accents, descenders and overhangs reach a little beyond them.
                 var margin = Math.Max(3, (int)Math.Round((b - t) * 0.35));
                 inks.Add(new BackgroundFill.Ink(l - margin, t - margin, r + margin, b + margin,
-                    (byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb));
+                    (byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, word.InkHex is not null));
             }
             return BackgroundFill.EraseInk(pixels, rendered.Width, rendered.Height, rendered.Stride, left, top, right, bottom,
                 inks, protectedLines, ruleLines);
@@ -3322,9 +3470,20 @@ internal sealed partial class PdfConversionService
     private sealed record ConversionTable(double X, double Y, double Width, double Height,
         IReadOnlyList<double> ColumnWidths, IReadOnlyList<double> RowHeights,
         IReadOnlyList<ConversionTableCell> Cells, bool HasBorders, bool UseExactRowHeights = false,
-        bool PreserveHorizontalTextPosition = false);
+        bool PreserveHorizontalTextPosition = false)
+    {
+        /// <summary>The colour of the lines (rule WordTableLook), or null for black.</summary>
+        public string? BorderHex { get; init; }
+    }
     private sealed record ConversionTableCell(int Row, int Column, int ColumnSpan, IReadOnlyList<ConversionText> Text,
-        VerticalMergeKind VerticalMerge = VerticalMergeKind.None);
+        VerticalMergeKind VerticalMerge = VerticalMergeKind.None)
+    {
+        /// <summary>The colour behind the text (rule WordTableLook), or null for none.</summary>
+        public string? FillHex { get; init; }
+
+        /// <summary>The sides with a line (rule WordTableLook), or null for all.</summary>
+        public ConversionCellLines? Lines { get; init; }
+    }
     private enum VerticalMergeKind { None, Restart, Continue }
     private enum ConversionTarget { Word, PowerPoint }
     private sealed record BackgroundExtraction(byte[] BackgroundPng, byte[] CompositeBackgroundPng,
@@ -3335,5 +3494,26 @@ internal sealed partial class PdfConversionService
     {
         /// <summary>Position of the word in the PDF's content (its reading order); text without one sorts last.</summary>
         public int Order { get; init; } = int.MaxValue;
+
+        /// <summary>The baseline of the word for placing it (rule WordBaselines). Unlike <see cref="Baseline"/> it says
+        /// nothing about how the page was read.</summary>
+        public double? Stand { get; init; }
+
+        /// <summary>The signs of a symbol font (Wingdings) the word is made of, by their codes in that font.</summary>
+        public (string Font, string Codes)? Symbol { get; init; }
+
+        /// <summary>How far the word stands above (or below) the line it is in, in points.</summary>
+        public double Raised { get; init; }
+
+        /// <summary>Where the first letter starts and where the pen is after the last one (rule WordTrueWidths).</summary>
+        public (double Start, double End)? Advance { get; init; }
+
+        /// <summary>Where the word stands for putting words in lines when it has no <see cref="Baseline"/> (rule
+        /// WordScanText: an OCR box without its descenders); otherwise its bottom.</summary>
+        public double? GroupBaseline { get; init; }
+
+        /// <summary>The colour of the word's ink on the page, for erasing it from the background, when it differs from
+        /// the colour it is written in (rule WordScanText: grey scanned ink, written black).</summary>
+        public string? InkHex { get; init; }
     }
 }

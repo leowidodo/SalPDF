@@ -1,4 +1,4 @@
-// Copyright (C) 2026 Leo R Widodo
+// Copyright (C) 2026 SalSoftware
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Avalonia;
@@ -35,16 +35,23 @@ public sealed partial class PageViewModel : ObservableObject, IDisposable
         UpdateLayout();
     }
 
-    public PageReference Page { get; }
+    public PageReference Page { get; private set; }
 
     /// <summary>Displayed size in points.</summary>
     public PdfSize Size { get; private set; }
+
+    /// <summary>The size was read from the file (until then it is a guess).</summary>
+    internal bool SizeKnown { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Number))]
     public partial int Index { get; internal set; }
 
     public int Number => Index + 1;
+
+    /// <summary>Being dragged to another place in the thumbnails.</summary>
+    [ObservableProperty]
+    public partial bool IsDragged { get; internal set; }
 
     /// <summary>Size on screen in device-independent pixels at the document's zoom.</summary>
     [ObservableProperty]
@@ -85,12 +92,23 @@ public sealed partial class PageViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial TextEditorViewModel? Editor { get; internal set; }
 
+    /// <summary>The paragraph being typed in when it is on this page.</summary>
+    [ObservableProperty]
+    public partial TypingViewModel? Typing { get; internal set; }
+
     /// <summary>The area tool's selection or floating piece when it is on this page.</summary>
     [ObservableProperty]
     public partial AreaSelectionViewModel? AreaSelection { get; internal set; }
 
+    /// <summary>The selected object (objects tool) when it is on this page.</summary>
+    [ObservableProperty]
+    public partial ObjectSelectionViewModel? ObjectSelection { get; internal set; }
+
     /// <summary>The page's characters once read (for selection and search).</summary>
     internal PageText? Text { get; set; }
+
+    /// <summary>The text was asked for because the pointer is over the page.</summary>
+    internal bool TextAsked { get; set; }
 
     public double ThumbnailWidth => _owner.ThumbnailWidth;
 
@@ -98,9 +116,25 @@ public sealed partial class PageViewModel : ObservableObject, IDisposable
 
     internal void SetSize(PdfSize size)
     {
+        SizeKnown = true;
         if (size == Size) return;
         Size = size;
         UpdateLayout();
+    }
+
+    /// <summary>
+    /// The same page turned: it keeps its place in the lists (so it stays picked in the thumbnails) and is drawn again.
+    /// </summary>
+    internal void Turn(PageReference page)
+    {
+        Size = PageGeometry.Rotate(Size, page.Rotation - Page.Rotation);
+        Page = page;
+        Text = null;
+        TextAsked = false;
+        var shown = _realized;
+        Unrealize();
+        _realized = shown; // the layout update then draws it
+        RefreshThumbnail();
     }
 
     internal void UpdateLayout()
@@ -113,12 +147,44 @@ public sealed partial class PageViewModel : ObservableObject, IDisposable
         Watermark = Page.Watermark is { } w ? WatermarkPreview.Create(w, Size, PointsToDip, _owner.MeasureWatermark) : null;
         RefreshOverlays();
         Editor?.Relayout();
+        Typing?.Relayout();
         AreaSelection?.Relayout();
+        ObjectSelection?.Relayout();
         if (_realized && Math.Abs(_imageZoom - _owner.Zoom) > 1e-9) Realize();
     }
 
     /// <summary>Scales the selection and search rectangles after a zoom change.</summary>
     internal void RefreshOverlays() => _owner.RefreshOverlays(this);
+
+    // Which list shows the page, and which its thumbnail. A document moved to another window is shown there before the list
+    // of the window it left lets go of it: that one must not take the pictures away from the new one.
+    private object? _shownBy, _thumbnailShownBy;
+
+    internal void ShowIn(object list)
+    {
+        _shownBy = list;
+        Realize();
+    }
+
+    internal void LeaveFrom(object list)
+    {
+        if (!ReferenceEquals(_shownBy, list)) return;
+        _shownBy = null;
+        Unrealize();
+    }
+
+    internal void ShowThumbnailIn(object list)
+    {
+        _thumbnailShownBy = list;
+        RealizeThumbnail();
+    }
+
+    internal void LeaveThumbnailFrom(object list)
+    {
+        if (!ReferenceEquals(_thumbnailShownBy, list)) return;
+        _thumbnailShownBy = null;
+        UnrealizeThumbnail();
+    }
 
     /// <summary>The page came on screen: render it at the current zoom (cancelled if it scrolls away first).</summary>
     public void Realize()
@@ -138,12 +204,37 @@ public sealed partial class PageViewModel : ObservableObject, IDisposable
         Image = null;
         image?.Dispose();
         _imageZoom = 0;
+        if (Typing is { IsFinished: true } typed) EndTyping(typed);
     }
+
+    internal void EndTyping(TypingViewModel typing)
+    {
+        if (Typing == typing) Typing = null;
+        typing.Dispose();
+    }
+
+    /// <summary>
+    /// This page takes the place of <paramref name="old"/>, which was changed: it shows that one's pictures, and what was typed on
+    /// top of them, until its own are drawn. Otherwise the page would be blank for a moment after every change.
+    /// </summary>
+    internal void TakeOver(PageViewModel old, TypingViewModel? typed)
+    {
+        if (old.Size != Size) return;
+        (Image, old.Image) = (old.Image, null);
+        (Thumbnail, old.Thumbnail) = (old.Thumbnail, null);
+        _thumbnailIsOld = Thumbnail is not null;
+        if (typed is null || old.Typing != typed || Image is null) return;
+        old.Typing = null;
+        typed.Page = this;
+        Typing = typed;
+    }
+
+    private bool _thumbnailIsOld;
 
     public void RealizeThumbnail()
     {
         _thumbnailRealized = true;
-        if (Thumbnail is not null) return;
+        if (Thumbnail is not null && !_thumbnailIsOld) return;
         Cancel(ref _thumbnailRender);
         var cts = _thumbnailRender = new CancellationTokenSource();
         _ = LoadThumbnailAsync(cts.Token);
@@ -194,6 +285,7 @@ public sealed partial class PageViewModel : ObservableObject, IDisposable
             Image = image;
             _imageZoom = zoom;
             previous?.Dispose();
+            if (Typing is { IsFinished: true } typed) EndTyping(typed);
         }
         catch (OperationCanceledException)
         {
@@ -214,7 +306,10 @@ public sealed partial class PageViewModel : ObservableObject, IDisposable
             var dpi = _owner.ThumbnailWidth * _owner.RenderScaling / Size.Width * 72;
             var bitmap = await _owner.Renderer.RenderAsync(Page, dpi, RenderPriority.Background, token);
             if (token.IsCancellationRequested || !_thumbnailRealized) return;
+            var previous = Thumbnail;
             Thumbnail = BitmapConvert.ToAvalonia(bitmap);
+            _thumbnailIsOld = false;
+            previous?.Dispose();
         }
         catch (OperationCanceledException)
         {

@@ -1,0 +1,274 @@
+{
+  "tables": [
+    {
+      "page": 0,
+      "rows": [
+        [
+          {
+            "text": "Data",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "In",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Specific",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Has",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "23%",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "80%",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "General",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "29%",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "930",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Objective",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "77",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "376",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "New",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "997",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "231",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ]
+      ]
+    },
+    {
+      "page": 0,
+      "rows": [
+        [
+          {
+            "text": "Review",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "To",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Office",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Work",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "41.86",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "93%",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Development",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "25%",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "85%",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Process",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "246.97",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "449.99",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Main",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "2%",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "98%",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ]
+      ]
+    },
+    {
+      "page": 0,
+      "rows": [
+        [
+          {
+            "text": "Improvement",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Target",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "Information",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Goods",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "49%",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "976.28",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Budget",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "799.86",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "51%",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Has",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "629.81",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "15%",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ],
+        [
+          {
+            "text": "Proposal",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "290",
+            "rowSpan": 1,
+            "colSpan": 1
+          },
+          {
+            "text": "115",
+            "rowSpan": 1,
+            "colSpan": 1
+          }
+        ]
+      ]
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-// Copyright (C) 2026 Leo R Widodo
+// Copyright (C) 2026 SalSoftware
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Diagnostics;
@@ -101,6 +101,8 @@ internal sealed class FakeInteractions : IMainWindowInteractions
 
     public Task<string?> PickFolderAsync() => Task.FromResult(Folder);
 
+    public void JoinWindows() => throw new NotSupportedException();
+
     public Task<bool> ShowDialogAsync(DialogViewModel dialog)
     {
         Dialogs.Add(dialog);
@@ -161,6 +163,10 @@ internal sealed class FakeInteractions : IMainWindowInteractions
 
     public void OpenNewWindow() { }
 
+    public List<DocumentViewModel> NewWindows { get; } = [];
+
+    public void ShowInNewWindow(DocumentViewModel document) => NewWindows.Add(document);
+
     public List<string> Revealed { get; } = [];
 
     public void Reveal(string path) => Revealed.Add(path);
@@ -178,6 +184,10 @@ internal sealed class FakeEngine(int pages) : IPdfEngine
     public PdfPermissions Restricted { get; init; } = PdfPermissions.All;
 
     public string? PermissionsPassword { get; init; }
+
+    /// <summary>How long reading a page's text takes (a slow machine).</summary>
+    public TimeSpan TextDelay { get; init; }
+
     public string Name => "fake";
     public string Version => "1";
     public PdfEngineCapabilities Capabilities => PdfEngineCapabilities.Render | PdfEngineCapabilities.StructuredText;
@@ -186,7 +196,11 @@ internal sealed class FakeEngine(int pages) : IPdfEngine
 
     public IPdfDocument Open(string path, string? password = null) =>
         Password is null || Password == password || (PermissionsPassword is not null && PermissionsPassword == password)
-            ? new FakeDocument(pages) { Permissions = PermissionsPassword is not null && password == PermissionsPassword ? PdfPermissions.All : Restricted }
+            ? new FakeDocument(pages)
+            {
+                Permissions = PermissionsPassword is not null && password == PermissionsPassword ? PdfPermissions.All : Restricted,
+                TextDelay = TextDelay,
+            }
             : throw new PdfPasswordException();
 }
 
@@ -199,6 +213,7 @@ internal sealed class FakeDocument(int pages) : IPdfDocument
     public int PageCount => pages;
     public bool IsEncrypted => false;
     public PdfPermissions Permissions { get; init; } = PdfPermissions.All;
+    public TimeSpan TextDelay { get; init; }
     public void Dispose() { }
     public PdfSize GetPageSize(int pageIndex) => new(595, 842);
     public int GetPageRotation(int pageIndex) => 0;
@@ -225,6 +240,7 @@ internal sealed class FakeDocument(int pages) : IPdfDocument
 
     public StructuredTextPage ExtractText(int pageIndex)
     {
+        if (TextDelay > TimeSpan.Zero) Thread.Sleep(TextDelay);
         var text = TextOf(pageIndex);
         var chars = text.Select((c, i) => new TextChar(c.ToString(), new PdfRect(72 + i * 6, 100, 6, 10), "Helvetica", 10, TextStyle.None, PdfColor.Black)).ToList();
         var bounds = new PdfRect(72, 100, chars.Count * 6, 10);

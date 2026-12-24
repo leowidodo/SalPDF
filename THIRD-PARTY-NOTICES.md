@@ -1,13 +1,13 @@
 # Third-party notices
 
-SalPDF itself is Copyright (C) 2026 Leo R Widodo and licensed under AGPL-3.0-or-later (see `LICENSE`).
+SalPDF itself is Copyright (C) 2026 SalSoftware and licensed under AGPL-3.0-or-later (see `LICENSE`).
 It uses the third-party components below. Each stays the property of its copyright holders and keeps its own license.
 `tools/LicenseCheck` verifies in CI that every NuGet package (direct and transitive) is on the AGPL-compatible allowlist.
 
 ## Distributed with the application
 
 These files are shipped with every installer (`LICENSE`, `THIRD-PARTY-NOTICES.md` next to the executable).
-The Windows setup wizard (`SalPDF-<rid>-Installer.exe`, `src/SalPDF.Setup`) is one file made of the components listed
+The Windows setup wizard (`SalPDF-<rid>-<version>-Installer.exe`, `src/SalPDF.Setup`) is one file made of the components listed
 below (Avalonia, SkiaSharp, HarfBuzzSharp, ANGLE, Inter, CommunityToolkit.Mvvm, .NET) plus the Velopack Setup.exe it installs.
 
 ### Native PDF engine `salpdf_mupdf` (one library per RID, built from source in CI)
@@ -60,7 +60,7 @@ other file). The same files as SalPDF 0.28.
 | System.Drawing.Common (+ Microsoft.Win32.SystemEvents) | 10.0.14 | MIT | Windows printing (`PrintDocument`); not used on Linux/macOS |
 | DocumentFormat.OpenXml (+ `.Framework`) | 3.5.1 | MIT | Writing Word, PowerPoint and Excel files (`SalPDF.Conversion`; also the benchmark readers and `tools/SalPDF.LegacyBaseline`) |
 | PdfPig | 0.1.12 | Apache-2.0 | Text, image and path extraction of the "Exact" conversion (ADR-0002) |
-| PDFsharp (+ System.Security.Cryptography.Pkcs 10.0.14, MIT) | 6.2.4 | MIT | Reading 0.28 text-edit metadata and page artwork in the "Exact" conversion (ADR-0002) |
+| PDFsharp (+ System.Security.Cryptography.Pkcs 10.0.14, MIT) | 6.2.4 | MIT | Reading 0.28 text-edit metadata and page artwork in the "Exact" conversion (ADR-0002); Pkcs is also referenced by Core to check digital signatures (CMS, RFC 3161) |
 
 ## Development and build only (not distributed)
 

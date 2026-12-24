@@ -1,4 +1,4 @@
-<!-- Copyright (C) 2026 Leo R Widodo
+<!-- Copyright (C) 2026 SalSoftware
      SPDX-License-Identifier: AGPL-3.0-or-later -->
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -15,16 +15,21 @@
   <Window.Styles>
     <!-- Ribbon: compact icon-over-label buttons in groups split by hairlines -->
     <Style Selector="Button.rb, ToggleButton.rb, DropDownButton.rb">
-      <Setter Property="Padding" Value="6,3" />
-      <Setter Property="MinWidth" Value="54" />
+      <Setter Property="Padding" Value="4,3" />
+      <Setter Property="MinWidth" Value="50" />
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
       <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Top" />
       <Setter Property="FontSize" Value="11.5" />
     </Style>
+    <!-- A long label (Spanish, Russian, ...) wraps onto a second line, so the ribbon stays about as wide in every
+         language; the icons stay in one line at the top. -->
     <Style Selector=":is(Button).rb v|IconLabel">
       <Setter Property="IconSize" Value="20" />
       <Setter Property="Spacing" Value="2" />
+      <Setter Property="LabelMaxWidth" Value="60" />
+      <Setter Property="VerticalAlignment" Value="Top" />
     </Style>
     <!-- Presentation stands out: brand red with white text, a little brighter under the pointer. -->
     <Style Selector="Button.rb.present">
@@ -71,7 +76,7 @@
       <Setter Property="Spacing" Value="2" />
     </Style>
     <Style Selector="Border.rgroup">
-      <Setter Property="Padding" Value="6,0" />
+      <Setter Property="Padding" Value="4,0" />
       <Setter Property="BorderThickness" Value="0,0,1,0" />
       <Setter Property="BorderBrush" Value="{DynamicResource HairlineBrush}" />
     </Style>
@@ -83,7 +88,7 @@
     <Style Selector="TabStrip.ribbon TabStripItem">
       <Setter Property="FontSize" Value="13" />
       <Setter Property="MinHeight" Value="36" />
-      <Setter Property="Padding" Value="12,0" />
+      <Setter Property="Padding" Value="9,0" />
       <Setter Property="Margin" Value="0" />
     </Style>
     <Style Selector="TabStrip.ribbon TabStripItem:selected">
@@ -154,8 +159,8 @@
     <KeyBinding Gesture="Ctrl+Y" Command="{Binding SelectedDocument.RedoCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+C" Command="{Binding SelectedDocument.CopyCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+X" Command="{Binding SelectedDocument.CutAreaCommand, FallbackValue={x:Null}}" />
-    <KeyBinding Gesture="Ctrl+V" Command="{Binding SelectedDocument.PasteAreaCommand, FallbackValue={x:Null}}" />
-    <KeyBinding Gesture="Delete" Command="{Binding SelectedDocument.EraseAreaCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+V" Command="{Binding SelectedDocument.PasteCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Delete" Command="{Binding SelectedDocument.DeleteKeyCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+A" Command="{Binding SelectedDocument.SelectAllCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="PageDown" Command="{Binding SelectedDocument.NextPageCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="PageUp" Command="{Binding SelectedDocument.PreviousPageCommand, FallbackValue={x:Null}}" />
@@ -180,23 +185,36 @@
     <KeyBinding Gesture="Ctrl+Shift+H" Command="{Binding SelectedDocument.UseHandToolCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+E" Command="{Binding SelectedDocument.UseEditToolCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+M" Command="{Binding SelectedDocument.UseAreaToolCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Shift+J" Command="{Binding SelectedDocument.UseObjectToolCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+T" Command="{Binding SelectedDocument.InsertTextBoxCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+G" Command="{Binding SelectedDocument.InsertImageCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Shift+F" Command="{Binding SelectedDocument.InsertShapeCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Shift+C" Command="{Binding SelectedDocument.RemoveBackgroundCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+OemMinus" Command="{Binding SelectedDocument.RotateLeftCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+OemPlus" Command="{Binding SelectedDocument.RotateRightCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+K" Command="{Binding SelectedDocument.RotatePagesCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+D" Command="{Binding SelectedDocument.DeleteCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+Up" Command="{Binding SelectedDocument.MoveUpCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+Down" Command="{Binding SelectedDocument.MoveDownCommand, FallbackValue={x:Null}}" />
-    <KeyBinding Gesture="Ctrl+D" Command="{Binding SelectedDocument.DuplicateCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+D" Command="{Binding SelectedDocument.DuplicateKeyCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+I" Command="{Binding SelectedDocument.InsertCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+E" Command="{Binding SelectedDocument.ExtractCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+X" Command="{Binding SelectedDocument.SplitCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+R" Command="{Binding SelectedDocument.CompressCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+R" Command="{Binding SelectedDocument.RestructureScanCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+N" Command="{Binding SelectedDocument.EnhanceScanCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+D1" Command="{Binding SelectedDocument.ConvertToWordCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+D2" Command="{Binding SelectedDocument.ConvertToPowerPointCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+D3" Command="{Binding SelectedDocument.ConvertToExcelCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+D4" Command="{Binding SelectedDocument.ConvertToImagesCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Shift+V" Command="{Binding SelectedDocument.ConvertToEpubCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+D5" Command="{Binding SelectedDocument.ExtractTextCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+P" Command="{Binding SelectedDocument.PasswordSecurityCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Shift+G" Command="{Binding SelectedDocument.ShowSignaturesCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Shift+O" Command="{Binding SelectedDocument.ShowContentsCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+OemCloseBrackets" Command="{Binding SelectedDocument.LargerTextCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+OemOpenBrackets" Command="{Binding SelectedDocument.SmallerTextCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+Shift+Y" Command="{Binding SelectedDocument.NextReaderThemeCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+U" Command="{Binding SelectedDocument.RemovePasswordCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+W" Command="{Binding SelectedDocument.WatermarkCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+Q" Command="{Binding SelectedDocument.RemoveWatermarkCommand, FallbackValue={x:Null}}" />
@@ -205,6 +223,7 @@
     <KeyBinding Gesture="F4" Command="{Binding SelectedDocument.ToggleThumbnailsCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+OemComma" Command="{Binding SelectedDocument.SmallerThumbnailsCommand, FallbackValue={x:Null}}" />
     <KeyBinding Gesture="Ctrl+Shift+OemPeriod" Command="{Binding SelectedDocument.LargerThumbnailsCommand, FallbackValue={x:Null}}" />
+    <KeyBinding Gesture="Ctrl+M" Command="{Binding MoveToNewWindowCommand}" />
     <KeyBinding Gesture="Ctrl+Shift+M" Command="{Binding MergeCommand}" />
     <KeyBinding Gesture="Ctrl+Shift+K" Command="{Binding AssistantSettingsCommand}" />
     <KeyBinding Gesture="F1" Command="{Binding AboutCommand}" />
@@ -212,13 +231,24 @@
     <KeyBinding Gesture="Ctrl+Shift+D7" Command="{Binding CreatePdfCommand}" CommandParameter="powerpoint" />
     <KeyBinding Gesture="Ctrl+Shift+D8" Command="{Binding CreatePdfCommand}" CommandParameter="excel" />
     <KeyBinding Gesture="Ctrl+Shift+D9" Command="{Binding CreatePdfCommand}" CommandParameter="images" />
+    <KeyBinding Gesture="Ctrl+Shift+D0" Command="{Binding EbookToPdfCommand}" />
   </Window.KeyBindings>
 
   <Panel>
   <DockPanel>
-    <!-- One row on top: logo, File and Help, the ribbon tabs and the button that hides or shows the ribbon. -->
+    <!-- One row on top: logo, File, the ribbon tabs, then on the right the language, the button that hides or shows the
+         ribbon and Help, rightmost. -->
     <Border DockPanel.Dock="Top" Background="{DynamicResource ChromeBrush}">
-      <DockPanel Height="36">
+      <DockPanel x:Name="TopRow" Height="36">
+        <DockPanel.Styles>
+          <!-- A window too narrow for the tabs: the language and Show/Hide buttons show only their icons. -->
+          <Style Selector="DockPanel.compact Button#LanguageButton TextBlock">
+            <Setter Property="IsVisible" Value="False" />
+          </Style>
+          <Style Selector="DockPanel.compact Button#RibbonToggle v|IconLabel">
+            <Setter Property="ShowText" Value="False" />
+          </Style>
+        </DockPanel.Styles>
         <Image DockPanel.Dock="Left" Source="{StaticResource Logo}" Width="20" Height="20" Margin="12,0,4,0" VerticalAlignment="Center" />
         <Menu DockPanel.Dock="Left" VerticalAlignment="Center">
           <MenuItem Header="{x:Static res:Strings.MenuFile}">
@@ -238,21 +268,31 @@
             <MenuItem Header="{x:Static res:Strings.Save}" Command="{Binding SelectedDocument.SaveCommand, FallbackValue={x:Null}}" InputGesture="Ctrl+S" />
             <MenuItem Header="{x:Static res:Strings.SaveAs}" Command="{Binding SelectedDocument.SaveAsCommand, FallbackValue={x:Null}}" InputGesture="Ctrl+Shift+S" />
             <MenuItem Header="{x:Static res:Strings.PrintMenu}" Command="{Binding SelectedDocument.PrintCommand, FallbackValue={x:Null}}" InputGesture="Ctrl+P" />
+            <MenuItem x:Name="SystemPrintItem" Header="{x:Static res:Strings.PrintSystemDialog}" IsVisible="{Binding HasSystemPrintDialog}"
+                      Command="{Binding SelectedDocument.PrintWithSystemDialogCommand, FallbackValue={x:Null}}" />
             <Separator />
             <MenuItem Header="{x:Static res:Strings.CloseDocument}" Command="{Binding CloseDocumentCommand}" InputGesture="Ctrl+W" />
             <MenuItem Header="{x:Static res:Strings.NewWindow}" Command="{Binding NewWindowCommand}" InputGesture="Ctrl+N" />
+            <MenuItem Header="{x:Static res:Strings.MoveToNewWindow}" Command="{Binding MoveToNewWindowCommand}" InputGesture="Ctrl+M" />
+            <MenuItem x:Name="JoinWindowsItem" Header="{x:Static res:Strings.JoinWindows}" Command="{Binding JoinWindowsCommand}" />
             <Separator />
             <MenuItem Header="{x:Static res:Strings.Exit}" Click="OnExit" />
           </MenuItem>
-          <MenuItem Header="{x:Static res:Strings.MenuHelp}">
-            <MenuItem Header="{x:Static res:Strings.CheckForUpdates}" Command="{Binding CheckForUpdatesCommand}" />
+        </Menu>
+        <Border DockPanel.Dock="Left" Width="1" Height="18" Margin="6,0,8,0" Background="{DynamicResource HairlineBrush}" VerticalAlignment="Center" />
+        <Menu x:Name="HelpMenu" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,8,0">
+          <MenuItem x:Name="HelpMenuItem" Header="{x:Static res:Strings.MenuHelp}">
+            <MenuItem x:Name="CheckForUpdatesItem" Header="{x:Static res:Strings.CheckForUpdates}" Command="{Binding CheckForUpdatesCommand}"
+                      IsVisible="{Binding CanCheckForUpdates}" />
+            <MenuItem x:Name="UpdateAtStartItem" Header="{x:Static res:Strings.UpdateAtStartMenu}" ToggleType="CheckBox"
+                      IsVisible="{Binding CanCheckForUpdates}"
+                      IsChecked="{Binding UpdateCheckAtStart, Mode=TwoWay}" />
             <MenuItem Header="{x:Static res:Strings.ReportProblem}" Command="{Binding ReportProblemCommand}" />
             <MenuItem Header="{x:Static res:Strings.About}" Command="{Binding AboutCommand}" InputGesture="F1" />
           </MenuItem>
         </Menu>
-        <Border DockPanel.Dock="Left" Width="1" Height="18" Margin="6,0,8,0" Background="{DynamicResource HairlineBrush}" VerticalAlignment="Center" />
         <!-- The hint is on the two labels (hide or show), not on the button. -->
-        <Button x:Name="RibbonToggle" DockPanel.Dock="Right" Classes="small pill" Margin="0,0,10,0" v:Hint.Enabled="False" Command="{Binding ToggleRibbonCommand}">
+        <Button x:Name="RibbonToggle" DockPanel.Dock="Right" Classes="small pill" Margin="0,0,6,0" v:Hint.Enabled="False" Command="{Binding ToggleRibbonCommand}">
           <Panel>
             <v:IconLabel Icon="{x:Static v:Icons.RibbonHide}" Text="{x:Static res:Strings.RibbonToggle}" Orientation="Horizontal" IconSize="16"
                          IsVisible="{Binding IsRibbonExpanded}" ToolTip.Tip="{x:Static res:Strings.HideRibbonTip}" v:Hint.Keys="Ctrl+F1" />
@@ -293,6 +333,7 @@
         </Button>
         <TabStrip x:Name="RibbonTabs" Classes="ribbon" Classes.collapsed="{Binding !IsRibbonExpanded}" SelectedIndex="0" VerticalAlignment="Stretch">
           <TabStripItem Content="{x:Static res:Strings.TabHome}" />
+          <TabStripItem Content="{x:Static res:Strings.TabInsert}" />
           <TabStripItem Content="{x:Static res:Strings.TabPages}" />
           <TabStripItem Content="{x:Static res:Strings.TabConvert}" />
           <TabStripItem Content="{x:Static res:Strings.TabProtect}" />
@@ -306,8 +347,8 @@
     <Border x:Name="RibbonBody" DockPanel.Dock="Top" IsVisible="{Binding IsRibbonExpanded}" Background="{DynamicResource ChromeBrush}"
             BorderThickness="0,1,0,1" BorderBrush="{DynamicResource HairlineBrush}" Padding="8,4">
     <!-- A window too narrow for a tab's commands scrolls them sideways (wheel or the thin bar) instead of cutting them off. -->
-    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
-    <Panel x:Name="Ribbon" Height="54">
+    <ScrollViewer x:Name="RibbonScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+    <Panel x:Name="Ribbon" Height="62">
       <!-- TabHome -->
       <StackPanel Classes="rpage">
           <Border Classes="rgroup">
@@ -324,6 +365,8 @@
                     <MenuItem Header="{x:Static res:Strings.FromExcel}" Command="{Binding CreatePdfCommand}" CommandParameter="excel" InputGesture="Ctrl+Shift+D8" />
                     <MenuItem Header="{x:Static res:Strings.FromImages}" Command="{Binding CreatePdfCommand}" CommandParameter="images" InputGesture="Ctrl+Shift+D9"
                               ToolTip.Tip="{x:Static res:Strings.FromImagesTip}" />
+                    <MenuItem Header="{x:Static res:Strings.FromEbook}" IsVisible="{Binding CanConvertEbooks}" Command="{Binding EbookToPdfCommand}" InputGesture="Ctrl+Shift+D0"
+                              ToolTip.Tip="{x:Static res:Strings.EbookToPdfTip}" />
                   </MenuFlyout>
                 </DropDownButton.Flyout>
               </DropDownButton>
@@ -343,6 +386,35 @@
               </Button>
               </StackPanel>
           </Border>
+          <!-- Reading an e-book (EPUB): text size and theme lay the book out again at the same place; its contents. -->
+          <Border x:Name="ReadingGroup" Classes="rgroup" IsVisible="{Binding SelectedDocument.IsBook, FallbackValue=False}">
+              <StackPanel Classes="buttons" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel">
+              <Button x:Name="SmallerTextButton" Classes="rb" Command="{Binding SmallerTextCommand}" v:Hint.Keys="Ctrl+OemOpenBrackets" ToolTip.Tip="{x:Static res:Strings.TextSizeTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.TextSmaller}" Text="{x:Static res:Strings.SmallerText}" Orientation="Vertical" />
+              </Button>
+              <TextBlock x:Name="TextSizeLabel" Text="{Binding ReaderFontSizeLabel}" VerticalAlignment="Center" MinWidth="44" TextAlignment="Center"
+                         FontWeight="SemiBold" />
+              <Button x:Name="LargerTextButton" Classes="rb" Command="{Binding LargerTextCommand}" v:Hint.Keys="Ctrl+OemCloseBrackets" ToolTip.Tip="{x:Static res:Strings.TextSizeTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.TextLarger}" Text="{x:Static res:Strings.LargerText}" Orientation="Vertical" />
+              </Button>
+              <DropDownButton x:Name="ReaderThemeButton" Classes="rb" v:Hint.Keys="Ctrl+Shift+Y" ToolTip.Tip="{x:Static res:Strings.ReaderThemeTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.Theme}" Text="{x:Static res:Strings.ReaderTheme}" Orientation="Vertical" />
+                <DropDownButton.Flyout>
+                  <MenuFlyout>
+                    <MenuItem Header="{x:Static res:Strings.ThemeLight}" Command="{Binding SetReaderThemeCommand}" CommandParameter="Light"
+                              ToggleType="Radio" IsChecked="{Binding IsLightTheme, Mode=OneWay}" />
+                    <MenuItem Header="{x:Static res:Strings.ThemeSepia}" Command="{Binding SetReaderThemeCommand}" CommandParameter="Sepia"
+                              ToggleType="Radio" IsChecked="{Binding IsSepiaTheme, Mode=OneWay}" />
+                    <MenuItem Header="{x:Static res:Strings.ThemeDark}" Command="{Binding SetReaderThemeCommand}" CommandParameter="Dark"
+                              ToggleType="Radio" IsChecked="{Binding IsDarkTheme, Mode=OneWay}" />
+                  </MenuFlyout>
+                </DropDownButton.Flyout>
+              </DropDownButton>
+              <Button x:Name="ContentsButton" Classes="rb" Command="{Binding ShowContentsCommand}" v:Hint.Keys="Ctrl+Shift+O" ToolTip.Tip="{x:Static res:Strings.ContentsTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.Contents}" Text="{x:Static res:Strings.PanelContents}" Orientation="Vertical" />
+              </Button>
+              </StackPanel>
+          </Border>
           <Border Classes="rgroup">
               <StackPanel Classes="buttons" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
                     IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
@@ -357,16 +429,16 @@
           <Border Classes="rgroup">
               <StackPanel Classes="buttons" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
                     IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
-              <ToggleButton Classes="rb" IsChecked="{Binding IsSelectTool}" v:Hint.Keys="Ctrl+Shift+T">
+              <ToggleButton Classes="rb" IsChecked="{Binding IsSelectTool}" Click="OnReadingToolClick" v:Hint.Keys="Ctrl+Shift+T">
                 <v:IconLabel Icon="{x:Static v:Icons.SelectText}" Text="{x:Static res:Strings.SelectText}" Orientation="Vertical" />
               </ToggleButton>
-              <ToggleButton Classes="rb" IsChecked="{Binding IsHandTool}" v:Hint.Keys="Ctrl+Shift+H" ToolTip.Tip="{x:Static res:Strings.HandTip}">
+              <ToggleButton Classes="rb" IsChecked="{Binding IsHandTool}" Click="OnReadingToolClick" v:Hint.Keys="Ctrl+Shift+H" ToolTip.Tip="{x:Static res:Strings.HandTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.Hand}" Text="{x:Static res:Strings.Hand}" Orientation="Vertical" />
               </ToggleButton>
-              <ToggleButton Classes="rb" IsChecked="{Binding IsEditTool}" v:Hint.Keys="Ctrl+E" ToolTip.Tip="{x:Static res:Strings.EditTextTip}">
+              <ToggleButton Classes="rb" IsChecked="{Binding IsEditTool}" IsEnabled="{Binding CanEdit}" v:Hint.Keys="Ctrl+E" ToolTip.Tip="{x:Static res:Strings.EditTextTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.EditText}" Text="{x:Static res:Strings.EditText}" Orientation="Vertical" />
               </ToggleButton>
-              <ToggleButton Classes="rb" IsChecked="{Binding IsAreaTool}" v:Hint.Keys="Ctrl+Shift+M" ToolTip.Tip="{x:Static res:Strings.AreaToolTip}">
+              <ToggleButton Classes="rb" IsChecked="{Binding IsAreaTool}" IsEnabled="{Binding CanEdit}" v:Hint.Keys="Ctrl+Shift+M" ToolTip.Tip="{x:Static res:Strings.AreaToolTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.SelectArea}" Text="{x:Static res:Strings.AreaTool}" Orientation="Vertical" />
               </ToggleButton>
               <Button Classes="rb" Command="{Binding CopyTextCommand}" v:Hint.Keys="Ctrl+C">
@@ -397,7 +469,7 @@
               <StackPanel Classes="buttons" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
                     IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
               <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
-                <TextBox x:Name="SearchBox" Width="220" PlaceholderText="{x:Static res:Strings.SearchPlaceholder}" Text="{Binding SearchText}"
+                <TextBox x:Name="SearchBox" Width="160" PlaceholderText="{x:Static res:Strings.SearchPlaceholder}" Text="{Binding SearchText}"
                          ToolTip.Tip="{x:Static res:Strings.SearchTip}" v:Hint.Keys="Ctrl+F" VerticalAlignment="Center" Margin="0,0,4,0">
                   <TextBox.InnerLeftContent>
                     <v:IconLabel Icon="{x:Static v:Icons.Search}" IconSize="15" Margin="9,0,0,0" Opacity="0.6" VerticalAlignment="Center" />
@@ -427,6 +499,88 @@
           <!-- AI Assistant: offline until set up with the user's own key (AssistantService). -->
       </StackPanel>
 
+      <!-- TabInsert: text boxes, pictures and shapes on a page (objects tool), and how they stack. -->
+      <StackPanel Classes="rpage">
+          <Border Classes="rgroup">
+              <StackPanel Classes="buttons" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
+                    IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
+              <ToggleButton x:Name="ObjectToolButton" Classes="rb" IsChecked="{Binding IsObjectTool}" IsEnabled="{Binding CanEdit}" v:Hint.Keys="Ctrl+Shift+J"
+                            ToolTip.Tip="{x:Static res:Strings.ObjectToolTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.ObjectTool}" Text="{x:Static res:Strings.ObjectTool}" Orientation="Vertical" />
+              </ToggleButton>
+              <Button x:Name="InsertTextBoxButton" Classes="rb" Command="{Binding InsertTextBoxCommand}" v:Hint.Keys="Ctrl+T" ToolTip.Tip="{x:Static res:Strings.InsertTextBoxTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.TextBox}" Text="{x:Static res:Strings.InsertTextBox}" Orientation="Vertical" />
+              </Button>
+              <Button x:Name="InsertImageButton" Classes="rb" Command="{Binding InsertImageCommand}" v:Hint.Keys="Ctrl+G" ToolTip.Tip="{x:Static res:Strings.InsertImageTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.Picture}" Text="{x:Static res:Strings.InsertImage}" Orientation="Vertical" />
+              </Button>
+              <DropDownButton x:Name="InsertShapeButton" Classes="rb" IsEnabled="{Binding CanEdit}" v:Hint.Keys="Ctrl+Shift+F" ToolTip.Tip="{x:Static res:Strings.InsertShapeTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.Shapes}" Text="{x:Static res:Strings.InsertShape}" Orientation="Vertical" />
+                <DropDownButton.Flyout>
+                  <MenuFlyout>
+                    <MenuItem Header="{x:Static res:Strings.ShapeRectangle}" Command="{Binding InsertShapeCommand}" CommandParameter="Rectangle">
+                      <MenuItem.Icon><v:IconLabel Icon="{x:Static v:Icons.ShapeRectangle}" IconSize="16" /></MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="{x:Static res:Strings.ShapeRoundedRectangle}" Command="{Binding InsertShapeCommand}" CommandParameter="RoundedRectangle">
+                      <MenuItem.Icon><v:IconLabel Icon="{x:Static v:Icons.ShapeRoundedRectangle}" IconSize="16" /></MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="{x:Static res:Strings.ShapeEllipse}" Command="{Binding InsertShapeCommand}" CommandParameter="Ellipse">
+                      <MenuItem.Icon><v:IconLabel Icon="{x:Static v:Icons.ShapeEllipse}" IconSize="16" /></MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="{x:Static res:Strings.ShapeTriangle}" Command="{Binding InsertShapeCommand}" CommandParameter="Triangle">
+                      <MenuItem.Icon><v:IconLabel Icon="{x:Static v:Icons.ShapeTriangle}" IconSize="16" /></MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="{x:Static res:Strings.ShapeRightTriangle}" Command="{Binding InsertShapeCommand}" CommandParameter="RightTriangle">
+                      <MenuItem.Icon><v:IconLabel Icon="{x:Static v:Icons.ShapeRightTriangle}" IconSize="16" /></MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="{x:Static res:Strings.ShapeDiamond}" Command="{Binding InsertShapeCommand}" CommandParameter="Diamond">
+                      <MenuItem.Icon><v:IconLabel Icon="{x:Static v:Icons.ShapeDiamond}" IconSize="16" /></MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="{x:Static res:Strings.ShapePentagon}" Command="{Binding InsertShapeCommand}" CommandParameter="Pentagon">
+                      <MenuItem.Icon><v:IconLabel Icon="{x:Static v:Icons.ShapePentagon}" IconSize="16" /></MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="{x:Static res:Strings.ShapeHexagon}" Command="{Binding InsertShapeCommand}" CommandParameter="Hexagon">
+                      <MenuItem.Icon><v:IconLabel Icon="{x:Static v:Icons.ShapeHexagon}" IconSize="16" /></MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="{x:Static res:Strings.ShapeOctagon}" Command="{Binding InsertShapeCommand}" CommandParameter="Octagon">
+                      <MenuItem.Icon><v:IconLabel Icon="{x:Static v:Icons.ShapeOctagon}" IconSize="16" /></MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="{x:Static res:Strings.ShapeStar}" Command="{Binding InsertShapeCommand}" CommandParameter="Star">
+                      <MenuItem.Icon><v:IconLabel Icon="{x:Static v:Icons.ShapeStar}" IconSize="16" /></MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="{x:Static res:Strings.ShapeLine}" Command="{Binding InsertShapeCommand}" CommandParameter="Line">
+                      <MenuItem.Icon><v:IconLabel Icon="{x:Static v:Icons.ShapeLine}" IconSize="16" /></MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="{x:Static res:Strings.ShapeArrow}" Command="{Binding InsertShapeCommand}" CommandParameter="Arrow">
+                      <MenuItem.Icon><v:IconLabel Icon="{x:Static v:Icons.ShapeArrow}" IconSize="16" /></MenuItem.Icon>
+                    </MenuItem>
+                  </MenuFlyout>
+                </DropDownButton.Flyout>
+              </DropDownButton>
+              </StackPanel>
+          </Border>
+          <Border Classes="rgroup">
+              <StackPanel Classes="buttons" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
+                    IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
+              <Button Classes="rb" Command="{Binding BringToFrontCommand}" v:Hint.Keys="Ctrl+Shift+OemCloseBrackets" ToolTip.Tip="{x:Static res:Strings.BringToFrontTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.BringToFront}" Text="{x:Static res:Strings.BringToFront}" Orientation="Vertical" />
+              </Button>
+              <Button Classes="rb" Command="{Binding SendToBackCommand}" v:Hint.Keys="Ctrl+Shift+OemOpenBrackets" ToolTip.Tip="{x:Static res:Strings.SendToBackTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.SendToBack}" Text="{x:Static res:Strings.SendToBack}" Orientation="Vertical" />
+              </Button>
+              <Button Classes="rb" Command="{Binding DuplicateObjectCommand}" v:Hint.Keys="Ctrl+D">
+                <v:IconLabel Icon="{x:Static v:Icons.Duplicate}" Text="{x:Static res:Strings.DuplicateObject}" Orientation="Vertical" />
+              </Button>
+              <Button Classes="rb" Command="{Binding DeleteObjectCommand}" v:Hint.Keys="Delete">
+                <v:IconLabel Icon="{x:Static v:Icons.Delete}" Text="{x:Static res:Strings.DeleteObject}" Orientation="Vertical" />
+              </Button>
+              <Button Classes="rb" Command="{Binding RemoveBackgroundCommand}" v:Hint.Keys="Ctrl+Shift+C" ToolTip.Tip="{x:Static res:Strings.RemoveBackgroundTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.RemoveBackground}" Text="{x:Static res:Strings.RemoveBackground}" Orientation="Vertical" />
+              </Button>
+              </StackPanel>
+          </Border>
+      </StackPanel>
+
       <!-- TabPages -->
       <StackPanel Classes="rpage">
           <Border Classes="rgroup">
@@ -437,6 +591,9 @@
               </Button>
               <Button Classes="rb" Command="{Binding RotateRightCommand}" v:Hint.Keys="Ctrl+Shift+OemPlus" ToolTip.Tip="{x:Static res:Strings.RotateRightTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.RotateRight}" Text="{x:Static res:Strings.RotateRight}" Orientation="Vertical" />
+              </Button>
+              <Button x:Name="RotatePagesButton" Classes="rb" Command="{Binding RotatePagesCommand}" v:Hint.Keys="Ctrl+K" ToolTip.Tip="{x:Static res:Strings.RotatePagesTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.RotatePages}" Text="{x:Static res:Strings.RotatePages}" Orientation="Vertical" />
               </Button>
               <Button Classes="rb" Command="{Binding DeleteCommand}" v:Hint.Keys="Ctrl+Shift+D">
                 <v:IconLabel Icon="{x:Static v:Icons.Delete}" Text="{x:Static res:Strings.DeletePage}" Orientation="Vertical" />
@@ -470,6 +627,9 @@
               <Button x:Name="EnhanceScanButton" Classes="rb" Command="{Binding EnhanceScanCommand}" v:Hint.Keys="Ctrl+Shift+N" ToolTip.Tip="{x:Static res:Strings.EnhanceScanTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.EnhanceScan}" Text="{x:Static res:Strings.EnhanceScan}" Orientation="Vertical" />
               </Button>
+              <Button x:Name="RestructureScanButton" Classes="rb" Command="{Binding RestructureScanCommand}" v:Hint.Keys="Ctrl+R" ToolTip.Tip="{x:Static res:Strings.RestructureScanTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.RestructureScan}" Text="{x:Static res:Strings.RestructureScan}" Orientation="Vertical" />
+              </Button>
               </StackPanel>
           </Border>
           <Border Classes="rgroup">
@@ -498,6 +658,9 @@
               <Button Classes="rb" Command="{Binding ConvertToImagesCommand}" v:Hint.Keys="Ctrl+Shift+D4" ToolTip.Tip="{x:Static res:Strings.ConvertToImagesTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.Images}" Text="{x:Static res:Strings.ConvertToImages}" Orientation="Vertical" />
               </Button>
+              <Button x:Name="ConvertToEpubButton" Classes="rb" IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CanConvertEbooks}" Command="{Binding ConvertToEpubCommand}" v:Hint.Keys="Ctrl+Shift+V" ToolTip.Tip="{x:Static res:Strings.ConvertToEpubTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.Ebook}" Text="{x:Static res:Strings.ConvertToEpub}" Orientation="Vertical" />
+              </Button>
               <Button x:Name="ExtractTextButton" Classes="rb" Command="{Binding ExtractTextCommand}" v:Hint.Keys="Ctrl+Shift+D5" ToolTip.Tip="{x:Static res:Strings.ExtractTextTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.ExtractText}" Text="{x:Static res:Strings.ExtractText}" Orientation="Vertical" />
               </Button>
@@ -518,12 +681,24 @@
               <Button Classes="rb" Command="{Binding CreatePdfCommand}" CommandParameter="images" v:Hint.Keys="Ctrl+Shift+D9" ToolTip.Tip="{x:Static res:Strings.ImagesToPdfTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.Images}" Text="{x:Static res:Strings.FromImages}" Orientation="Vertical" />
               </Button>
+              <Button x:Name="EbookToPdfButton" Classes="rb" IsVisible="{Binding CanConvertEbooks}" Command="{Binding EbookToPdfCommand}" v:Hint.Keys="Ctrl+Shift+D0" ToolTip.Tip="{x:Static res:Strings.EbookToPdfTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.Ebook}" Text="{x:Static res:Strings.FromEbook}" Orientation="Vertical" />
+              </Button>
               </StackPanel>
           </Border>
       </StackPanel>
 
       <!-- TabProtect -->
       <StackPanel Classes="rpage">
+          <!-- Digital signatures: who signed, and whether the document is still as signed. -->
+          <Border Classes="rgroup">
+              <StackPanel Classes="buttons" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
+                    IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
+              <Button x:Name="SignaturesButton" Classes="rb" Command="{Binding ShowSignaturesCommand}" v:Hint.Keys="Ctrl+Shift+G" ToolTip.Tip="{x:Static res:Strings.SignaturesTip}">
+                <v:IconLabel Icon="{x:Static v:Icons.Signature}" Text="{x:Static res:Strings.PanelSignatures}" Orientation="Vertical" />
+              </Button>
+              </StackPanel>
+          </Border>
           <Border Classes="rgroup">
               <StackPanel Classes="buttons" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
                     IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
@@ -686,6 +861,15 @@
                 <v:IconLabel Icon="{x:Static v:Icons.Close}" IconSize="12" />
               </Button>
               <TextBlock Text="{Binding Header}" VerticalAlignment="Center" FontSize="13" TextTrimming="CharacterEllipsis" />
+              <DockPanel.ContextMenu>
+                <ContextMenu>
+                  <MenuItem x:Name="MoveToNewWindowItem" Header="{x:Static res:Strings.MoveToNewWindow}" InputGesture="Ctrl+M"
+                            Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).MoveToNewWindowCommand}" CommandParameter="{Binding}" />
+                  <Separator />
+                  <MenuItem Header="{x:Static res:Strings.CloseDocument}" InputGesture="Ctrl+W"
+                            Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CloseTabCommand}" CommandParameter="{Binding}" />
+                </ContextMenu>
+              </DockPanel.ContextMenu>
             </DockPanel>
           </DataTemplate>
         </TabControl.ItemTemplate>
@@ -838,6 +1022,17 @@
     <Border HorizontalAlignment="Center" VerticalAlignment="Center" Padding="22,14" CornerRadius="8"
             Background="{DynamicResource ChromeBrush}" BoxShadow="0 4 18 0 #40000000">
       <v:IconLabel Icon="{x:Static v:Icons.Open}" Text="{x:Static res:Strings.DropToOpen}" IconSize="22" TextElement.FontSize="15" Spacing="10" Orientation="Horizontal" />
+    </Border>
+  </Border>
+  <!-- Another SalPDF window is held over the tabs: this row takes its documents when it is let go. -->
+  <Border x:Name="JoinHint" IsVisible="False" IsHitTestVisible="False" HorizontalAlignment="Left" VerticalAlignment="Top" CornerRadius="6"
+          Background="#40C62828" BorderBrush="{StaticResource BrandRedBrush}" BorderThickness="2" />
+  <!-- On the window that is held: what letting go does. -->
+  <Border x:Name="JoinReleaseHint" IsVisible="False" IsHitTestVisible="False" Margin="10" CornerRadius="10"
+          Background="#30C62828" BorderBrush="{StaticResource BrandRedBrush}" BorderThickness="2">
+    <Border HorizontalAlignment="Center" VerticalAlignment="Center" Padding="22,14" CornerRadius="8" Margin="16"
+            Background="{DynamicResource ChromeBrush}" BoxShadow="0 4 18 0 #40000000">
+      <TextBlock Text="{x:Static res:Strings.JoinWindowsHint}" FontSize="15" TextWrapping="Wrap" TextAlignment="Center" />
     </Border>
   </Border>
   </Panel>

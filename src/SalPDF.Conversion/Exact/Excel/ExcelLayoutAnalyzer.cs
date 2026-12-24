@@ -1,4 +1,4 @@
-// Copyright (C) 2026 Leo R Widodo
+// Copyright (C) 2026 SalSoftware
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Ported from SalPDF 0.28.0 (Excel/ExcelLayoutAnalyzer.cs): the "Exact" conversion. Parsing via PdfPig/PDFsharp, rendering via IPdfEngine (ADR-0002).
 
@@ -78,16 +78,16 @@ internal static class ExcelLayoutAnalyzer
             if (Math.Abs(from.Y - to.Y) <= 0.5 && Math.Abs(from.X - to.X) >= 4) Add(true, (from.Y + to.Y) / 2, from.X, to.X);
             else if (Math.Abs(from.X - to.X) <= 0.5 && Math.Abs(from.Y - to.Y) >= 4) Add(false, (from.X + to.X) / 2, from.Y, to.Y);
         }
+    }
 
-        static bool IsWhite(UglyToad.PdfPig.Graphics.Colors.IColor? color)
-        {
-            // A pattern or shading has no single colour; it is drawn, so it counts.
-            if (color is null || color.ColorSpace is UglyToad.PdfPig.Graphics.Colors.ColorSpace.Pattern) return false;
-            double r, g, b;
-            try { (r, g, b) = color.ToRGBValues(); }
-            catch (InvalidOperationException) { return false; }
-            return r >= 0.95 && g >= 0.95 && b >= 0.95;
-        }
+    internal static bool IsWhite(UglyToad.PdfPig.Graphics.Colors.IColor? color)
+    {
+        // A pattern or shading has no single colour; it is drawn, so it counts.
+        if (color is null || color.ColorSpace is UglyToad.PdfPig.Graphics.Colors.ColorSpace.Pattern) return false;
+        double r, g, b;
+        try { (r, g, b) = color.ToRGBValues(); }
+        catch (InvalidOperationException) { return false; }
+        return r >= 0.95 && g >= 0.95 && b >= 0.95;
     }
 
     private static IReadOnlyList<LineSegment> GetVectorSegments(Page page)

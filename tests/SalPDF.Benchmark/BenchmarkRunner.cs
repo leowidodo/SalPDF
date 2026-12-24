@@ -1,4 +1,4 @@
-// Copyright (C) 2026 Leo R Widodo
+// Copyright (C) 2026 SalSoftware
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Security.Cryptography;
@@ -36,6 +36,7 @@ public sealed class BenchmarkRunner(IReadOnlyList<IBenchConverter> converters, M
             foreach (var converter in converters)
             {
                 cancellationToken.ThrowIfCancellationRequested();
+                if (!converter.Accepts(document.SourcePath)) continue;
                 var output = OutputFolder(Path.Combine(outputRoot, "outputs"), document.Id, converter.Format);
                 try
                 {
@@ -95,7 +96,7 @@ public sealed class BenchmarkRunner(IReadOnlyList<IBenchConverter> converters, M
 public static class Toolchain
 {
     /// <summary>Bump when a metric or the scoring changes; the PR then records the new toolchain.</summary>
-    public const string ScoringVersion = "2";
+    public const string ScoringVersion = "3";
 
     public static SortedDictionary<string, string> Describe(IPdfEngine engine, string repositoryRoot)
     {
@@ -110,6 +111,7 @@ public static class Toolchain
             ["patches"] = Patches(repositoryRoot),
             ["scoring"] = ScoringVersion,
             ["conversion"] = SalPDF.Conversion.PdfConverter.Toolchain,
+            ["tessdata"] = Converters.ScanPdfConverter.TessdataToolchain,
         };
     }
 

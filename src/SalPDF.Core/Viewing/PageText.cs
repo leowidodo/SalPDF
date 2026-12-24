@@ -1,8 +1,9 @@
-// Copyright (C) 2026 Leo R Widodo
+// Copyright (C) 2026 SalSoftware
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Globalization;
 using System.Text;
+using SalPDF.Core.Editing;
 using SalPDF.Engine;
 
 namespace SalPDF.Core.Viewing;
@@ -27,7 +28,7 @@ public sealed class PageText
             {
                 if (line.Chars.Count == 0) continue;
                 _lineBlock.Add(b);
-                foreach (var c in line.Chars) _chars.Add((c, _lineBlock.Count - 1));
+                foreach (var c in line.Chars) _chars.Add((c with { Bounds = TextRuns.VisibleBox(c) }, _lineBlock.Count - 1));
             }
     }
 
@@ -88,6 +89,30 @@ public sealed class PageText
         }
         if (current is { } last) rects.Add(last);
         return new TextRange(start, end, text.ToString(), rects);
+    }
+
+    /// <summary>
+    /// The text between two characters (in either order) as a piece to edit: exactly those characters, without the spaces
+    /// around them. Null when nothing visible is selected.
+    /// </summary>
+    public TextRun? Run(int from, int to)
+    {
+        if (_chars.Count == 0) return null;
+        var (start, end) = (Math.Clamp(Math.Min(from, to), 0, _chars.Count - 1), Math.Clamp(Math.Max(from, to), 0, _chars.Count - 1));
+        // The letters of a ligature (fi) are one glyph: they are drawn, and so replaced, together.
+        while (start > 0 && OneGlyph(start - 1, start)) start--;
+        while (end < _chars.Count - 1 && OneGlyph(end, end + 1)) end++;
+        while (end > start && string.IsNullOrWhiteSpace(_chars[end].Char.Text)) end--;
+        var lines = Enumerable.Range(start, end - start + 1).GroupBy(i => _chars[i].Line).Select(g => (IReadOnlyList<TextChar>)[.. g.Select(i => _chars[i].Char)]).ToList();
+        var after = Enumerable.Range(end + 1, _chars.Count - end - 1).TakeWhile(i => _chars[i].Line == _chars[end].Line).Select(i => _chars[i].Char).ToList();
+        return TextRuns.Build(lines, after);
+    }
+
+    private bool OneGlyph(int first, int second)
+    {
+        var (a, b) = (_chars[first], _chars[second]);
+        return a.Line == b.Line && a.Char.OriginX == b.Char.OriginX && a.Char.Baseline == b.Char.Baseline &&
+            !string.IsNullOrWhiteSpace(a.Char.Text) && !string.IsNullOrWhiteSpace(b.Char.Text);
     }
 
     /// <summary>The word (run of letters and digits) at a character; a space or symbol selects only itself.</summary>

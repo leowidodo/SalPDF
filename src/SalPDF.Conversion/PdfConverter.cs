@@ -1,4 +1,4 @@
-// Copyright (C) 2026 Leo R Widodo
+// Copyright (C) 2026 SalSoftware
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Globalization;
@@ -23,6 +23,9 @@ public enum OfficeFormat
 public enum ExcelLayout
 {
     OneWorksheetPerPage,
+
+    /// <summary>All pages on one worksheet as a table, one page below the other: each page laid out as in
+    /// <see cref="DataTables"/>, the pages sharing the columns that line up.</summary>
     SingleWorksheet,
 
     /// <summary>One worksheet per page as a table: each value of the page in a cell of its own, numbers as numbers, on
@@ -87,7 +90,8 @@ public static partial class PdfConverter
             switch (format)
             {
                 case OfficeFormat.Word when wordLayout == WordLayout.Flowing:
-                    new PdfExcelConversionService(files, renderer, reader) { PageStarted = pageStarted, Rules = rules }.ConvertToFlowingWord(snapshot, destination);
+                    new PdfExcelConversionService(files, renderer, reader) { PageStarted = pageStarted, Rules = rules }.ConvertToFlowingWord(snapshot, destination,
+                        rules.WordFlowLinks ? Places(engine, pages, cancellationToken).Links : null);
                     break;
                 case OfficeFormat.Word:
                     new PdfConversionService(files, renderer, reader) { PageStarted = pageStarted, Rules = rules }.ConvertToWord(snapshot, destination);
@@ -131,7 +135,7 @@ public static partial class PdfConverter
         try
         {
             var snapshotProgress = progress is null ? null : new SyncProgress(value => progress.Report(value * SnapshotShare));
-            await PdfComposer.WriteAsync(engine, pages, snapshot, null, snapshotProgress, cancellationToken).ConfigureAwait(false);
+            await PdfComposer.WriteForReadingAsync(engine, pages, snapshot, snapshotProgress, cancellationToken).ConfigureAwait(false);
             return await Task.Run(() =>
             {
                 var exactPages = Enumerable.Range(0, pages.Count).Select(i => new ExactPage(snapshot, i)).ToArray();

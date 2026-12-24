@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 SalSoftware
+     SPDX-License-Identifier: AGPL-3.0-or-later
+
+     The trimmer warns about .NET's COM server support (a .NET class created by another program), which comes with
+     BuiltInComInteropSupport. SalPDF only calls COM objects Windows and Office create, so that code never runs. -->
+<linker>
+  <assembly fullname="System.Private.CoreLib">
+    <attribute fullname="System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessageAttribute">
+      <argument>ILLink</argument>
+      <argument>IL2026</argument>
+      <property name="Scope">member</property>
+      <property name="Target">M:Internal.Runtime.InteropServices.ComActivator.GetClassFactoryForTypeInternal(Internal.Runtime.InteropServices.ComActivationContextInternal*)</property>
+    </attribute>
+  </assembly>
+</linker>

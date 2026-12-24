@@ -17,6 +17,14 @@
     <!-- CA1863: format strings come from the localized resources and follow the UI culture. -->
     <NoWarn>$(NoWarn);CA1863</NoWarn>
   </PropertyGroup>
+  <!-- Not needed by a small window drawn by the CPU (Program.cs): the OpenGL library of the GPU renderer, and what only
+       debuggers use. Symbols (.pdb) of the native libraries would be written next to the single file. -->
+  <Target Name="LeaveOutUnused" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <_Unused Include="@(ResolvedFileToPublish)" Condition="'%(Filename)' == 'av_libglesv2' or '%(Extension)' == '.pdb' or $([System.String]::Copy('%(Filename)').StartsWith('Microsoft.DiaSymReader.Native'))" />
+      <ResolvedFileToPublish Remove="@(_Unused)" />
+    </ItemGroup>
+  </Target>
   <ItemGroup>
     <PackageReference Include="Avalonia.Desktop" />
     <PackageReference Include="Avalonia.Themes.Fluent" />

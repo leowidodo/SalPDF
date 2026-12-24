@@ -1,4 +1,4 @@
-// Copyright (C) 2026 Leo R Widodo
+// Copyright (C) 2026 SalSoftware
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Globalization;
@@ -20,16 +20,18 @@ public static class PdfComposer
         CancellationToken cancellationToken = default) =>
         (await ReadAsync(engine, source, cancellationToken).ConfigureAwait(false)).Pages;
 
-    /// <summary>The pages of <paramref name="source"/> and what the file allows whoever opened it.</summary>
-    public static Task<(IReadOnlyList<PageReference> Pages, PdfPermissions Allowed)> ReadAsync(IPdfEngine engine, PdfSource source,
-        CancellationToken cancellationToken = default)
+    /// <summary>The pages of <paramref name="source"/>, what the file allows whoever opened it, and whether its text flows
+    /// into pages (EPUB: its pages depend on <see cref="PdfSource.Layout"/>).</summary>
+    public static Task<(IReadOnlyList<PageReference> Pages, PdfPermissions Allowed, bool Reflowable)> ReadAsync(IPdfEngine engine,
+        PdfSource source, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(engine);
         ArgumentNullException.ThrowIfNull(source);
-        return Task.Run<(IReadOnlyList<PageReference>, PdfPermissions)>(() =>
+        return Task.Run<(IReadOnlyList<PageReference>, PdfPermissions, bool)>(() =>
         {
-            using var document = engine.Open(source.Path, source.Password);
-            return ([.. Enumerable.Range(0, document.PageCount).Select(i => new PageReference(source, i))], document.Permissions);
+            using var document = engine.Open(source);
+            return ([.. Enumerable.Range(0, document.PageCount).Select(i => new PageReference(source, i))], document.Permissions,
+                document.IsReflowable);
         }, cancellationToken);
     }
 
@@ -52,6 +54,26 @@ public static class PdfComposer
             using var sources = new SourceCache(engine);
             Write(engine, sources, snapshot, destination, openPassword,
                 progress is null ? null : done => progress.Report((double)done / snapshot.Length), cancellationToken, restriction: restriction);
+        }, cancellationToken);
+    }
+
+    /// <summary>
+    /// Writes <paramref name="pages"/> to <paramref name="destination"/> as a copy to read (conversion, text extraction):
+    /// edits applied, and stamps, signatures, text boxes, drawings and filled form fields part of the pages' content.
+    /// </summary>
+    public static Task WriteForReadingAsync(IPdfEngine engine, IReadOnlyList<PageReference> pages, string destination,
+        IProgress<double>? progress = null, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(engine);
+        ArgumentNullException.ThrowIfNull(pages);
+        ArgumentException.ThrowIfNullOrWhiteSpace(destination);
+        var snapshot = pages.ToArray();
+        return Task.Run(() =>
+        {
+            using var sources = new SourceCache(engine);
+            Write(engine, sources, snapshot, destination, null,
+                progress is null ? null : done => progress.Report((double)done / snapshot.Length), cancellationToken,
+                annotations: PdfAnnotationCopy.Visible);
         }, cancellationToken);
     }
 
@@ -160,7 +182,7 @@ public static class PdfComposer
 
     private static void Write(IPdfEngine engine, SourceCache sources, PageReference[] pages, string destination,
         string? openPassword, Action<int>? pageWritten, CancellationToken cancellationToken,
-        PdfCompressionOptions? compression = null, PdfRestriction? restriction = null)
+        PdfCompressionOptions? compression = null, PdfRestriction? restriction = null, PdfAnnotationCopy annotations = PdfAnnotationCopy.All)
     {
         if (pages.Length == 0) throw new InvalidOperationException("A PDF must contain at least one page.");
         var fullDestination = Path.GetFullPath(destination);
@@ -178,17 +200,20 @@ public static class PdfComposer
                     var source = sources.Get(page.Source);
                     if ((uint)page.SourcePageIndex >= (uint)source.PageCount)
                         throw new PdfEngineException($"{page.Source.Path} no longer has page {page.SourcePageIndex + 1}.");
-                    output.InsertPageFrom(source, page.SourcePageIndex, i);
+                    output.InsertPageFrom(source, page.SourcePageIndex, i, annotations);
                     // Edit positions belong to the source page, so they are applied before the edit's rotation.
                     TextEditor.Apply(output, i, page.TextEdits, flatten: true);
                     if (page.AreaEdits.Count > 0)
                         AreaEditor.Apply(output, i, page.AreaEdits, AreaEditor.SaveDpi(output.GetPageSize(i)), cancellationToken);
+                    if (page.Objects is { } objects) PageObjectWriter.Apply(output, i, objects);
                     if (page.Rotation != 0)
                         output.SetPageRotation(i, PageReference.Normalize(output.GetPageRotation(i) + page.Rotation));
                     if (page.Watermark is { } watermark) AddWatermark(output, i, watermark);
                     pageWritten?.Invoke(i + 1);
                 }
                 cancellationToken.ThrowIfCancellationRequested();
+                if (annotations == PdfAnnotationCopy.Visible)
+                    output.FlattenAnnotations();
                 if (compression is not null)
                 {
                     output.Compress(compression);
@@ -241,7 +266,7 @@ public static class PdfComposer
         {
             if (!_open.TryGetValue(source, out var document))
             {
-                document = engine.Open(source.Path, source.Password);
+                document = engine.Open(source);
                 _open.Add(source, document);
             }
             return document;

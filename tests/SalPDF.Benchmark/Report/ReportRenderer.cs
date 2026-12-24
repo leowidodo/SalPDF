@@ -1,4 +1,4 @@
-// Copyright (C) 2026 Leo R Widodo
+// Copyright (C) 2026 SalSoftware
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using SalPDF.Benchmark.Corpus;
@@ -58,7 +58,10 @@ public sealed class ReportRenderer(IPdfEngine engine, string reportDirectory, do
         CancellationToken cancellationToken)
     {
         var golden = CorpusStore.ReadGolden(document);
-        using var pdf = engine.Open(document.SourcePath);
+        // An e-book is drawn as the benchmark lays it out, so its pages line up with the PDF made of it.
+        using var pdf = Converters.EbookPdfConverter.Takes(document.SourcePath)
+            ? engine.Open(document.SourcePath, null, Converters.EbookPdfConverter.Layout)
+            : engine.Open(document.SourcePath);
         var pageCount = Math.Min(pdf.PageCount, maxPages);
         var docFolder = $"{RendersFolder}/{document.Category}/{Path.GetFileName(document.Directory)}";
         var sources = new Canvas[pageCount];

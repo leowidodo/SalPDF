@@ -1,14 +1,17 @@
-# Copyright (C) 2026 Leo R Widodo
+# Copyright (C) 2026 SalSoftware
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # Installers for 6 RIDs with Velopack (packaging/pack.sh):
 #   win-x64/arm64: Installer.exe (setup wizard) + Setup.exe   linux-x64/arm64: AppImage   osx-x64/arm64: .dmg + .pkg   (+ portable zips, update packages)
 # Every push that touches the app builds them as workflow artifacts (version <Version>-ci.<run>): all 6 RIDs on main,
 # a tag or a manual run; on other branches the x64 installers of Windows, Linux and macOS (no portable zip), for quick testing.
-# Every build is then published as a GitHub Release, so installed copies find it with "Check for updates" (owner's
-# decision 2026-12-08): a tag v<semver> as a release (a pre-release when the version has a '-'), any other build as the
-# pre-release v<Version>-ci.<run>. Installed test builds (-ci.) follow the pre-releases, releases only the releases.
-# The 10 newest -ci. pre-releases are kept; older ones are deleted with their tags.
+# Only a tag is published as a GitHub Release (a pre-release when the version has a '-'), so installed copies find it with
+# "Check for updates". Any other build stays the draft v<Version>-ci.<run>, which only people with write access to the
+# repository can see and download (owner's decision 2026-12-15); its artifacts are deleted once the draft has the files.
+# The 10 newest -ci. builds are kept; older ones are deleted.
+# The Windows jobs also make the Microsoft Store packages (packaging/msix.sh, docs/MICROSOFT-STORE.md): the artifact
+# Store-<version>-<rid> of a tag, or a file of the draft of a test build. They are unsigned (the Store signs them), so
+# they are never part of a public release.
 # Windows signing (SignPath Foundation, docs/SIGNING.md) runs only on tags and once the owner set the SIGNPATH_* variables;
 # until then the installers are unsigned. macOS signing (Apple Developer ID) comes later (Q7).
 name: release
@@ -23,6 +26,7 @@ on:
       - "native/**"
       - "packaging/**"
       - "tests/SalPDF.UI.Tests/**"   # run by the package job
+      - "tests/SalPDF.Conversion.Tests/**"
       - "Directory.*.props"
       - "global.json"
       - "dotnet-tools.json"
@@ -100,26 +104,39 @@ jobs:
         with:
           path: native/build/${{ matrix.rid }}
           key: salpdf-mupdf-${{ matrix.rid }}-${{ env.MUPDF_TAG }}-${{ hashFiles('native/shim/**', 'native/patches/**', 'native/build-mupdf.sh', 'native/build-mupdf-windows.ps1') }}
+      # A cached engine is used only when its files match SHA256SUMS and it loads here; otherwise it is built again and
+      # the reason is left as a warning annotation (a tag once got a cache from main that did not load on linux-x64).
+      - id: native-check
+        name: Check the cached engine
+        if: steps.native-cache.outputs.cache-hit == 'true'
+        run: |
+          python native/check-native.py "native/build/${{ matrix.rid }}" || {
+            rm -rf "native/build/${{ matrix.rid }}"
+            echo "rebuild=true" >> "$GITHUB_OUTPUT"
+          }
       - name: Build native engine (Linux, macOS)
-        if: steps.native-cache.outputs.cache-hit != 'true' && runner.os != 'Windows'
+        if: (steps.native-cache.outputs.cache-hit != 'true' || steps.native-check.outputs.rebuild == 'true') && runner.os != 'Windows'
         run: SALPDF_BUILD_ROOT="$RUNNER_TEMP/mupdf" bash native/ci-run-logged.sh "${{ matrix.rid }} native build" bash native/build-mupdf.sh
       - name: Build native engine (Windows)
-        if: steps.native-cache.outputs.cache-hit != 'true' && runner.os == 'Windows'
+        if: (steps.native-cache.outputs.cache-hit != 'true' || steps.native-check.outputs.rebuild == 'true') && runner.os == 'Windows'
         run: SALPDF_BUILD_ROOT="$RUNNER_TEMP/mupdf" bash native/ci-run-logged.sh "${{ matrix.rid }} native build" pwsh -NoProfile -File native/build-mupdf-windows.ps1 -Arch ${{ matrix.arch }}
 
       - name: OCR language files
         run: |
           bash packaging/fetch-tessdata.sh "$RUNNER_TEMP/tessdata"
           echo "SALPDF_TESSDATA=$RUNNER_TEMP/tessdata" >> "$GITHUB_ENV"
+      # On the libraries as trimmed for the package.
       - name: Test with the native engine
         env:
           SALPDF_REQUIRE_MUPDF: "1"
         run: |
-          bash native/ci-run-logged.sh "UI tests ${{ matrix.rid }}" dotnet test tests/SalPDF.UI.Tests -c Release -p:SalPdfMuPdfDir="$GITHUB_WORKSPACE/native/build/${{ matrix.rid }}"
+          bash native/ci-run-logged.sh "UI and conversion tests, trimmed, ${{ matrix.rid }}" bash packaging/test-trimmed.sh "${{ matrix.rid }}"
       - name: Package
         env:
           SALPDF_NO_PORTABLE: ${{ needs.version.outputs.portable == 'false' && '1' || '0' }}
         run: bash native/ci-run-logged.sh "package ${{ matrix.rid }}" bash packaging/pack.sh "${{ matrix.rid }}" "${{ needs.version.outputs.version }}"
+      - name: Start the packaged application
+        run: bash native/ci-run-logged.sh "start ${{ matrix.rid }}" bash packaging/smoke.sh "${{ matrix.rid }}"
       # A real installation for all users (the wizard's "For all users of this computer"), as the copy started as
       # administrator runs it: Program Files, registration for the computer, one entry in Settings › Apps; then removed
       # once with "SalPDF uninstall" (Settings › Apps) and once by the wizard. Hosted runners run as administrator.
@@ -128,7 +145,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $wizard = (Resolve-Path "artifacts/releases/${{ matrix.rid }}/SalPDF-${{ matrix.rid }}-Installer.exe").Path
+          $wizard = (Resolve-Path "artifacts/releases/${{ matrix.rid }}/SalPDF-${{ matrix.rid }}-${{ needs.version.outputs.version }}-Installer.exe").Path
           $work = Join-Path $env:RUNNER_TEMP 'salpdf-setup'
           $folder = Join-Path $env:ProgramFiles 'SalPDF'
           $exe = Join-Path $folder 'current\SalPDF.exe'
@@ -181,6 +198,34 @@ jobs:
           Invoke-Wizard remove
           Assert-Removed
           Show-Logs
+      - name: Open the wizard's window
+        if: startsWith(matrix.rid, 'win-')
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath (Resolve-Path "artifacts/releases/${{ matrix.rid }}/SalPDF-${{ matrix.rid }}-${{ needs.version.outputs.version }}-Installer.exe").Path -PassThru
+          for ($i = 0; $i -lt 60 -and -not $p.HasExited -and $p.MainWindowHandle -eq 0; $i++) { Start-Sleep 1; $p.Refresh() }
+          Start-Sleep 3; $p.Refresh()
+          if ($p.HasExited -or $p.MainWindowHandle -eq 0 -or -not $p.Responding) { throw "the wizard showed no window (exited: $($p.HasExited))" }
+          "wizard window: $($p.MainWindowTitle)"
+          Stop-Process -Id $p.Id
+      # The identity from Partner Center is not secret; without these variables the package is only good for this test.
+      - name: Microsoft Store package
+        if: startsWith(matrix.rid, 'win-')
+        env:
+          MSIX_IDENTITY_NAME: ${{ vars.MSIX_IDENTITY_NAME }}
+          MSIX_PUBLISHER: ${{ vars.MSIX_PUBLISHER }}
+          MSIX_PUBLISHER_DISPLAY_NAME: ${{ vars.MSIX_PUBLISHER_DISPLAY_NAME }}
+        run: bash native/ci-run-logged.sh "store package ${{ matrix.rid }}" bash packaging/msix.sh "${{ matrix.rid }}" "${{ needs.version.outputs.version }}"
+      - name: Install, use and remove the Store package
+        if: startsWith(matrix.rid, 'win-')
+        shell: powershell # Add-AppxPackage and the certificate commands are at home in Windows PowerShell
+        run: .\packaging\test-msix.ps1 -Package "artifacts/store/SalPDF-${{ matrix.rid }}-${{ needs.version.outputs.version }}.msix"
+      - uses: actions/upload-artifact@v7
+        if: startsWith(matrix.rid, 'win-')
+        with:
+          name: Store-${{ needs.version.outputs.version }}-${{ matrix.rid }}
+          path: artifacts/store/*.msix
+          if-no-files-found: error
       # Code signing (docs/SIGNING.md): skipped until the SIGNPATH_* variables exist. SignPath Foundation signs only release
       # builds from GitHub-hosted runners and waits for the owner's approval of each request.
       - name: Collect the Windows downloads to sign
@@ -233,6 +278,7 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: write
+      actions: write   # deletes the artifacts of a test build once its draft holds them
     # One at a time: two builds never prune or publish over each other.
     concurrency:
       group: publish-release
@@ -243,6 +289,8 @@ jobs:
         with: { global-json-file: global.json }
       - uses: actions/download-artifact@v8
         with: { path: artifacts/releases, pattern: "SalPDF-*" }
+      - uses: actions/download-artifact@v8
+        with: { path: artifacts/store, pattern: "Store-*" }
       - name: Publish the GitHub Release (one Velopack channel per RID)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -257,7 +305,8 @@ jobs:
           # Uploaded as a draft first and published once every RID is in it, so no installed copy sees a release that
           # lacks its channel. The tag is made on the built commit (for a tag push it exists already).
           # vpk finds the release to merge into by its name and refuses one with another tag, and every test build of
-          # 0.29 reads "SalPDF 0.29": it uploads under the exact build ("SalPDF 0.29.0-ci.30"), renamed when published.
+          # 0.29 reads "SalPDF 0.29": it uploads under its tag, which no other release has as its name (a published test
+          # build called "SalPDF 0.29.2" stopped the release of 0.29.2), and is renamed when published.
           # Each RID's folder is found by its Velopack feed (releases.<rid>.json): one artifact is extracted straight into
           # artifacts/releases, several each into a folder of their own.
           feeds=$(find artifacts/releases -name 'releases.*.json' | sort)
@@ -267,22 +316,45 @@ jobs:
             rid=$(basename "$feed" .json); rid="${rid#releases.}"
             echo "upload $rid from $dir"
             dotnet vpk upload github --outputDir "$dir" --channel "$rid" --repoUrl "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
-              --token "$GH_TOKEN" --tag "$tag" --targetCommitish "$GITHUB_SHA" --releaseName "SalPDF $version" --merge "${pre[@]}"
+              --token "$GH_TOKEN" --tag "$tag" --targetCommitish "$GITHUB_SHA" --releaseName "$tag" --merge "${pre[@]}"
             # The setup wizard (Windows) is not a Velopack asset: upload it next to them.
             for wizard in "$dir"/*-Installer.exe; do
               if [ -f "$wizard" ]; then gh release upload "$tag" "$wizard" --clobber --repo "$GITHUB_REPOSITORY"; fi
             done
           done
-          gh release edit "$tag" --draft=false --title "SalPDF $shown" --repo "$GITHUB_REPOSITORY"
+          # A release (a tag) carries packaging/changelog.json: the website reads its notes from there, and the
+          # release page shows them in English. A version missing from it is published without notes, with a warning.
+          notes=()
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            gh release upload "$tag" packaging/changelog.json --clobber --repo "$GITHUB_REPOSITORY"
+            if python3 packaging/release-notes.py packaging/changelog.json "$version" > "$RUNNER_TEMP/notes.md"; then
+              notes=(--notes-file "$RUNNER_TEMP/notes.md")
+            else
+              echo "::warning title=no release notes::packaging/changelog.json has no entry for $version"
+            fi
+          fi
+          # A test build stays a draft: only people with write access to the repository see and download it.
+          if [[ "$version" == *-* ]]; then
+            find artifacts/store -name '*.msix' -exec gh release upload "$tag" {} --clobber --repo "$GITHUB_REPOSITORY" \;
+            gh release edit "$tag" --title "SalPDF $version (test build)" --repo "$GITHUB_REPOSITORY"
+            echo "::notice title=draft::$version is a draft on $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases"
+            exit 0
+          fi
+          gh release edit "$tag" --draft=false --title "SalPDF $shown" "${notes[@]}" --repo "$GITHUB_REPOSITORY"
           echo "::notice title=published::$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$tag"
       - name: Keep the 10 newest test builds
         if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # Anybody signed in to GitHub can download the artifacts of a public repository; the draft has the same files.
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --paginate --jq '.artifacts[].id' |
+          while read -r id; do gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$id"; done
           gh release list --repo "$GITHUB_REPOSITORY" --limit 500 --json tagName,isPrerelease,createdAt \
             --jq '[.[] | select(.isPrerelease and (.tagName | test("-ci\\.[0-9]+$")))] | sort_by(.createdAt) | reverse | .[10:] | .[].tagName' |
           while read -r old; do
             echo "delete $old"
-            gh release delete "$old" --cleanup-tag --yes --repo "$GITHUB_REPOSITORY"
+            gh release delete "$old" --yes --repo "$GITHUB_REPOSITORY"
+            # Only builds that were published have a tag.
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$old" >/dev/null 2>&1 || true
           done

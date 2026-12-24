@@ -1,4 +1,4 @@
-// Copyright (C) 2026 Leo R Widodo
+// Copyright (C) 2026 SalSoftware
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.ComponentModel;
@@ -24,6 +24,18 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
     private bool _replaced;
     private DateTime _ribbonShownAt;
 
+    /// <summary>The top row's width under which the language and Show/Hide buttons show only icons.</summary>
+    private double _compactBelow;
+
+    /// <summary>How far a document's own window opens from the window it came from, in DIPs.</summary>
+    private const double DetachedOffset = 36;
+
+    /// <summary>A window made for one document: its size is not the one the next start uses.</summary>
+    private bool _detached;
+
+    /// <summary>Room under the ribbon for its horizontal scroll bar, when it has one.</summary>
+    internal const double RibbonScrollBarSpace = 12;
+
     // Required by the XAML designer/loader.
     public MainWindow() : this(new MainWindowViewModel(new AppServices(
         () => throw new PlatformNotSupportedException(), new NoUpdateService(), [], new Uri("https://example.invalid"))))
@@ -47,6 +59,7 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
             _viewModel.RenderScaling = RenderScaling;
             await _viewModel.StartAsync();
         };
+        WatchForJoining();
         ScalingChanged += (_, _) => _viewModel.RenderScaling = RenderScaling;
         _viewModel.PropertyChanged += OnViewModelChanged;
         // Built again for another language: follow the document already open.
@@ -57,6 +70,17 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
         AddHandler(DragDrop.DragOverEvent, OnDragOver, RoutingStrategies.Bubble, handledEventsToo: true);
         AddHandler(DragDrop.DragLeaveEvent, (_, _) => DropHint.IsVisible = false, RoutingStrategies.Bubble, handledEventsToo: true);
         AddHandler(DragDrop.DropEvent, OnDrop, RoutingStrategies.Bubble, handledEventsToo: true);
+        // While a text box has the keyboard, the window's shortcuts for keys a text box uses itself (Delete, Home,
+        // Ctrl+A, Ctrl+Z, ...) are set aside: the window's key bindings come before the text box, so Ctrl+A selected the
+        // page's text and Delete erased instead of editing what is typed.
+        AddHandler(GotFocusEvent, (_, e) => SetTextKeysAside(e.Source is TextBox or ParagraphEditor), RoutingStrategies.Bubble);
+        AddHandler(LostFocusEvent, (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(
+            () => SetTextKeysAside(FocusManager?.GetFocusedElement() is TextBox or ParagraphEditor)), RoutingStrategies.Bubble);
+        // Any other shortcut (save, print, a page command) is about the document with what is being typed in it.
+        AddHandler(KeyDownEvent, (_, e) =>
+        {
+            if (e.Source is ParagraphEditor && KeyBindings.Any(b => b.Gesture?.Matches(e) == true)) _viewModel.SelectedDocument?.FinishTyping();
+        }, RoutingStrategies.Tunnel);
         PageBox.KeyDown += OnPageBoxKeyDown;
         PageBox.LostFocus += (_, _) => _observed?.GoToPageNumber(PageBox.Text?.Split('/')[0].Trim() ?? "");
         RecentList.DoubleTapped += async (_, _) =>
@@ -67,7 +91,39 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
         {
             if (e.Key == Key.Enter && RecentList.SelectedItem is RecentItemViewModel item) await _viewModel.OpenRecentCommand.ExecuteAsync(item);
         };
+        // A double click on a document's tab moves it to a window of its own (not on the tab's close button).
+        DocumentTabs.DoubleTapped += (_, e) =>
+        {
+            if (e.Source is not Visual source || source.FindAncestorOfType<Button>(includeSelf: true) is not null
+                || source.FindAncestorOfType<TabItem>(includeSelf: true) is not { DataContext: DocumentViewModel document }) return;
+            e.Handled = true;
+            // After the click is done with: the tab goes away.
+            Avalonia.Threading.Dispatcher.UIThread.Post(() => _viewModel.MoveToNewWindowCommand.Execute(document));
+        };
         RibbonTabs.SelectionChanged += (_, _) => ShowRibbonPage();
+        // A window too narrow for the tabs makes the language and Show/Hide buttons icons only; they get their labels
+        // back once the window is wide enough again (the width it lacked, remembered, so the row does not flicker).
+        TopRow.LayoutUpdated += (_, _) =>
+        {
+            var compact = TopRow.Classes.Contains("compact");
+            var needed = RibbonTabs.GetVisualDescendants().OfType<TabStripItem>().Sum(item => item.DesiredSize.Width);
+            if (!compact && needed > RibbonTabs.Bounds.Width + 0.5)
+            {
+                _compactBelow = TopRow.Bounds.Width + needed - RibbonTabs.Bounds.Width;
+                TopRow.Classes.Add("compact");
+            }
+            else if (compact && TopRow.Bounds.Width >= _compactBelow)
+                TopRow.Classes.Remove("compact");
+        };
+        // A window too narrow for the commands scrolls them sideways; the scroll bar then gets a strip of its own under
+        // the labels instead of covering them.
+        RibbonScroll.PropertyChanged += (_, e) =>
+        {
+            if (e.Property != ScrollViewer.ExtentProperty && e.Property != ScrollViewer.ViewportProperty) return;
+            var overflow = RibbonScroll.Extent.Width > RibbonScroll.Viewport.Width + 0.5;
+            var margin = new Thickness(0, 0, 0, overflow ? RibbonScrollBarSpace : 0);
+            if (Ribbon.Margin != margin) Ribbon.Margin = margin;
+        };
         // With the ribbon hidden a click on a tab shows it again; a double click on a tab hides or shows it (as in Office).
         RibbonTabs.AddHandler(PointerReleasedEvent, (_, e) =>
         {
@@ -145,7 +201,52 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
             _viewModel.IsRibbonExpanded = !_viewModel.IsRibbonExpanded;
             e.Handled = true;
         }
+        // Esc with the edit tool, wherever the keyboard is (its button in the ribbon, the page): closes the editor, then goes
+        // back to typing right in the page.
+        else if (!e.Handled && e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None && e.Source is not TextBox &&
+                 _viewModel.SelectedDocument is { Tool: ViewerTool.EditText } d)
+        {
+            if (d.Editor is not null) d.CancelTextEdit();
+            else d.LeaveToolCommand.Execute(null);
+            e.Handled = true;
+        }
         base.OnKeyDown(e);
+    }
+
+    private readonly List<KeyBinding> _textKeys = [];
+
+    private void SetTextKeysAside(bool typing)
+    {
+        if (typing && _textKeys.Count == 0)
+        {
+            foreach (var binding in KeyBindings.Where(b => IsTextKey(b.Gesture)).ToList())
+            {
+                KeyBindings.Remove(binding);
+                _textKeys.Add(binding);
+            }
+        }
+        else if (!typing && _textKeys.Count > 0)
+        {
+            KeyBindings.AddRange(_textKeys);
+            _textKeys.Clear();
+        }
+    }
+
+    /// <summary>Keys a text box handles itself: plain keys (but F1 to F24), and Ctrl with A, C, V, X, Z, Y, Home, End,
+    /// the arrows, Backspace or Delete.</summary>
+    internal static bool IsTextKey(KeyGesture? gesture)
+    {
+        if (gesture is null) return false;
+        var modifiers = gesture.KeyModifiers & ~KeyModifiers.Shift;
+        if (modifiers == KeyModifiers.None) return gesture.Key is not (>= Key.F1 and <= Key.F24);
+        return modifiers == KeyModifiers.Control && gesture.Key is Key.A or Key.C or Key.V or Key.X or Key.Z or Key.Y or Key.Home or Key.End
+            or Key.Left or Key.Right or Key.Up or Key.Down or Key.Back or Key.Delete;
+    }
+
+    /// <summary>The hand and the select tool stay in use when their button is pressed again, and so it stays down.</summary>
+    private void OnReadingToolClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is ToggleButton { IsChecked: not true } button) button.SetCurrentValue(ToggleButton.IsCheckedProperty, true);
     }
 
     private void OnPageBoxKeyDown(object? sender, KeyEventArgs e)
@@ -209,6 +310,7 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
         ArgumentNullException.ThrowIfNull(e);
         base.OnClosing(e);
         if (_closeConfirmed || _replaced) return;
+        foreach (var document in _viewModel.Documents) document.FinishTyping();
         if (_viewModel.Documents.Any(d => d.Session.IsModified))
         {
             e.Cancel = true;
@@ -217,7 +319,7 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
             Close();
             return;
         }
-        if (WindowState is WindowState.Normal or WindowState.Maximized)
+        if (!_detached && WindowState is (WindowState.Normal or WindowState.Maximized))
         {
             _viewModel.Settings.Current.WindowMaximized = WindowState == WindowState.Maximized;
             if (WindowState == WindowState.Normal)
@@ -244,10 +346,12 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
     {
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = kind == FileKind.Pdf ? Strings.OpenDialogTitle : Strings.ChooseFiles,
+            Title = kind is FileKind.Pdf or FileKind.Readable ? Strings.OpenDialogTitle : Strings.ChooseFiles,
             AllowMultiple = multiple,
             SuggestedStartLocation = await StartFolderAsync(),
-            FileTypeFilter = [FileTypes.For(kind)],
+            FileTypeFilter = kind == FileKind.Readable
+                ? [FileTypes.For(FileKind.Readable), FileTypes.For(FileKind.Pdf), FileTypes.For(FileKind.Epub)]
+                : [FileTypes.For(kind)],
         });
         return [.. files.Select(f => f.TryGetLocalPath()).OfType<string>()];
     }
@@ -282,6 +386,8 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
         return folder is not null && Directory.Exists(folder) ? await StorageProvider.TryGetFolderFromPathAsync(folder) : null;
     }
 
+    public nint WindowHandle => TryGetPlatformHandle()?.Handle ?? 0;
+
     public Task<bool> ShowDialogAsync(DialogViewModel dialog) => new DialogWindow(dialog).ShowDialog<bool>(this);
 
     public async Task<SaveChoice> AskSaveChangesAsync(string documentName) =>
@@ -302,6 +408,12 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
     private sealed class ProgressHandle(ProgressWindow window) : IDisposable
     {
         public void Dispose() => window.Finish();
+    }
+
+    public async Task<bool> WhenFreeAsync()
+    {
+        while (IsVisible && (OwnedWindows.Count > 0 || WindowState == WindowState.Minimized)) await Task.Delay(500);
+        return IsVisible;
     }
 
     public Task<bool> ConfirmAsync(string message) =>
@@ -330,6 +442,31 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
     public void ShowPresentation(DocumentViewModel document) => new PresentationWindow(document).Show(this);
 
     public void OpenNewWindow() => App.OpenWindow([]);
+
+    /// <summary>
+    /// The window opens a little lower and to the right of this one, at the normal size even from a maximized window,
+    /// so both can be seen.
+    /// </summary>
+    public void ShowInNewWindow(DocumentViewModel document)
+    {
+        var viewModel = new MainWindowViewModel(_viewModel.Services with { StartupFiles = [] }, _viewModel.Settings, _viewModel.Log)
+        {
+            RenderScaling = RenderScaling, // the first pages are drawn before the window reports its own
+        };
+        var next = new MainWindow(viewModel) { _detached = true };
+        if (WindowState == WindowState.Normal) (next.Width, next.Height) = (Width, Height);
+        next.WindowState = WindowState.Normal;
+        next.FitToScreen();
+        var step = (int)(DetachedOffset * RenderScaling);
+        var corner = WindowState == WindowState.Normal ? Position : Screens.ScreenFromWindow(this)?.WorkingArea.Position ?? Position;
+        next.WindowStartupLocation = WindowStartupLocation.Manual;
+        next.Position = new PixelPoint(corner.X + step, corner.Y + step);
+        next.RibbonTabs.SelectedIndex = RibbonTabs.SelectedIndex;
+        App.Track(next);
+        viewModel.Adopt(document);
+        next.Show();
+        next.Activate();
+    }
 
     public void Reveal(string path)
     {
@@ -362,6 +499,13 @@ internal static class FileTypes
         FileKind.Json => new(Strings.JsonFiles) { Patterns = ["*.json"], MimeTypes = ["application/json"] },
         FileKind.Markdown => new(Strings.MarkdownFiles) { Patterns = ["*.md"], MimeTypes = ["text/markdown"] },
         FileKind.Text => new(Strings.TextFiles) { Patterns = ["*.txt"], MimeTypes = ["text/plain"] },
+        FileKind.Epub => new(Strings.EpubFiles) { Patterns = ["*.epub"], MimeTypes = ["application/epub+zip"], AppleUniformTypeIdentifiers = ["org.idpf.epub-container"] },
+        FileKind.Readable => new(Strings.ReadableFiles)
+        {
+            Patterns = ["*.pdf", "*.epub"],
+            MimeTypes = ["application/pdf", "application/epub+zip"],
+            AppleUniformTypeIdentifiers = ["com.adobe.pdf", "org.idpf.epub-container"],
+        },
         _ => new(Strings.PdfDocuments) { Patterns = ["*.pdf"], MimeTypes = ["application/pdf"], AppleUniformTypeIdentifiers = ["com.adobe.pdf"] },
     };
 }

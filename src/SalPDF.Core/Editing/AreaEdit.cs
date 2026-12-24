@@ -1,4 +1,4 @@
-// Copyright (C) 2026 Leo R Widodo
+// Copyright (C) 2026 SalSoftware
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using SalPDF.Engine;
@@ -50,7 +50,8 @@ public static class AreaEditor
         ArgumentNullException.ThrowIfNull(edits);
         if (edits.Count == 0) return;
         var size = document.GetPageSize(pageIndex);
-        var canvas = document.Render(pageIndex, dpi, cancellationToken);
+        // The page's own content: annotations (comments, objects) stay where they are, above it.
+        var canvas = document.RenderContent(pageIndex, dpi, cancellationToken);
         var text = document.ExtractText(pageIndex);
         var images = document.ExtractImages(pageIndex);
         var scaleX = canvas.Width / size.Width;

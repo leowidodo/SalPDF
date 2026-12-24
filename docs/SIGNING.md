@@ -53,7 +53,7 @@ Ringkasan dari <https://signpath.org/terms> (dicek 2026-12-06):
    - opsional: `SIGNPATH_SIGNING_POLICY_SLUG` (default `release-signing`) dan `SIGNPATH_ARTIFACT_CONFIGURATION_SLUG` (default `windows-installers`).
 6. Dorong tag baru. Job Windows mengunggah `Installer.exe` + `Setup.exe` ke SignPath, menunggu persetujuan Anda (maksimal 1 jam),
    lalu mengganti file dengan versi bertanda tangan sebelum rilisnya diterbitkan.
-7. Verifikasi: klik kanan file → Properties → Digital Signatures, atau `signtool verify /pa /v SalPDF-win-x64-Installer.exe`.
+7. Verifikasi: klik kanan file → Properties → Digital Signatures, atau `signtool verify /pa /v SalPDF-win-x64-<versi>-Installer.exe`.
 
 Tanpa variabel `SIGNPATH_ORGANIZATION_ID`, langkah tanda tangan dilewati dan installer dibangun tanpa tanda tangan seperti sekarang.
 
@@ -74,7 +74,7 @@ own key and agreed for that provider. See [Privacy](#privasi).
 
 ## 5. Yang ditandatangani, dan batasannya
 
-- **Ditandatangani:** `SalPDF-win-<arch>-Installer.exe` (wizard) dan `SalPDF-win-<arch>-Setup.exe`. Dua file inilah yang dijalankan
+- **Ditandatangani:** `SalPDF-win-<arch>-<versi>-Installer.exe` (wizard) dan `SalPDF-win-<arch>-<versi>-Setup.exe`. Dua file inilah yang dijalankan
   pengguna dari browser, sehingga diperiksa SmartScreen karena membawa Mark-of-the-Web.
 - **Belum ditandatangani (tahap 2):** `SalPDF.exe`, DLL, dan `Update.exe` di dalam paket Velopack (`.nupkg`) serta zip portable.
   File itu dibongkar oleh installer tanpa Mark-of-the-Web sehingga tidak memicu SmartScreen. Antivirus heuristik tetap lebih tenang jika

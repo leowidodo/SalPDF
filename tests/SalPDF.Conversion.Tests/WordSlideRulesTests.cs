@@ -1,4 +1,4 @@
-// Copyright (C) 2026 Leo R Widodo
+// Copyright (C) 2026 SalSoftware
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Globalization;
@@ -68,7 +68,20 @@ public sealed partial class WordRulesTests
             Assert.True(shape.LineTwips <= shape.HeightPoints * 20 + 1e-6, $"'{shape.Text}': line {shape.LineTwips} twips, box {shape.HeightPoints} pt");
     }
 
-    private sealed record SlideShape(string Text, bool Filled, double HeightPoints, int LineTwips);
+    [Fact]
+    public async Task Word_Baselines_LettersStandWhereThePdfHasThem()
+    {
+        using var engine = Engine();
+        var slide = await ConvertSlideAsync(engine, ConversionRules.None with { WordTextFits = true, WordBottomText = true, WordBaselines = true });
+        // Baselines of the content stream; Word puts the letters at 0.8 of an exact line.
+        foreach (var (text, baseline) in new[] { ("Created", 10.0), ("Timeline", 574), ("Poster", 760) })
+        {
+            var shape = Assert.Single(slide.Shapes, shape => shape.Text.StartsWith(text, StringComparison.Ordinal));
+            Assert.InRange(shape.TopPoints + 0.8 * shape.LineTwips / 20, 842 - baseline - 0.6, 842 - baseline + 0.6);
+        }
+    }
+
+    private sealed record SlideShape(string Text, bool Filled, double TopPoints, double HeightPoints, int LineTwips);
 
     private sealed record Slide(WordPage Page, IReadOnlyList<SlideShape> Shapes)
     {
@@ -90,6 +103,7 @@ public sealed partial class WordRulesTests
             .Select(shape => new SlideShape(
                 string.Concat(shape.Descendants<W.Text>().Select(text => text.Text)),
                 shape.Filled?.Value == true,
+                double.Parse(Top().Match(shape.Style!.Value!).Groups[1].Value, CultureInfo.InvariantCulture),
                 double.Parse(Height().Match(shape.Style!.Value!).Groups[1].Value, CultureInfo.InvariantCulture),
                 int.TryParse(shape.Descendants<W.SpacingBetweenLines>().FirstOrDefault()?.Line?.Value, out var line) ? line : 0))
             .ToArray();
@@ -98,6 +112,9 @@ public sealed partial class WordRulesTests
 
     [GeneratedRegex(@"(?:^|;)height:([0-9.]+)pt")]
     private static partial Regex Height();
+
+    [GeneratedRegex(@"(?:^|;)margin-top:([0-9.]+)pt")]
+    private static partial Regex Top();
 
     /// <summary>
     /// One A4 page (as the page helpers expect): a light grey "photo" covering the page, a dark 60 pt logo over it, a

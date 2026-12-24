@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Copyright (C) 2026 Leo R Widodo
+<!-- Copyright (C) 2026 SalSoftware
      SPDX-License-Identifier: AGPL-3.0-or-later -->
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
@@ -33,14 +33,21 @@
   <data name="UpdateUpToDate" xml:space="preserve"><value>SalPDF محدَّث.</value></data>
   <data name="UpdateAvailable" xml:space="preserve"><value>الإصدار {0} متوفر.</value></data>
   <data name="UpdateInstall" xml:space="preserve"><value>التحديث وإعادة التشغيل</value></data>
-  <data name="UpdateDownloading" xml:space="preserve"><value>جارٍ تنزيل التحديث… {0} %</value></data>
+  <data name="UpdateTitle" xml:space="preserve"><value>يتوفر إصدار جديد</value></data>
+  <data name="UpdateLater" xml:space="preserve"><value>ليس الآن</value></data>
+  <data name="UpdateNews" xml:space="preserve"><value>ما الجديد</value></data>
+  <data name="UpdateNote" xml:space="preserve"><value>ينزّل SalPDF التحديث ثم يُعاد تشغيله مع فتح مستنداتك. وسيُطلب منك حفظ التغييرات أولاً.</value></data>
+  <data name="UpdateShowAtStart" xml:space="preserve"><value>إظهار هذه النافذة في كل مرة يبدأ فيها SalPDF ويتوفر إصدار جديد</value></data>
+  <data name="UpdateAtStartMenu" xml:space="preserve"><value>البحث عن إصدار جديد عند بدء التشغيل</value></data>
+  <data name="UpdateDownloadingTitle" xml:space="preserve"><value>جارٍ تنزيل التحديث…</value></data>
+  <data name="UpdateDownloadingNote" xml:space="preserve"><value>يُعاد تشغيل SalPDF بعد اكتمال التنزيل.</value></data>
   <data name="UpdateFailed" xml:space="preserve"><value>فشل التحديث: {0}</value></data>
   <data name="AboutVersion" xml:space="preserve"><value>SalPDF {0}</value></data>
   <data name="AboutLicense" xml:space="preserve"><value>برنامج حر ومفتوح المصدر بموجب رخصة GNU Affero العمومية الإصدار 3.0 أو أحدث. يُقدَّم دون أي ضمان على الإطلاق.</value></data>
-  <data name="AboutCopyright" xml:space="preserve"><value>Copyright (C) 2026 Leo R Widodo</value></data>
+  <data name="AboutCopyright" xml:space="preserve"><value>Copyright (C) 2026 SalSoftware</value></data>
   <data name="AboutThirdParty" xml:space="preserve"><value>يستخدم MuPDF (AGPL-3.0، Artifex Software) وAvalonia UI (MIT) وVelopack (MIT) وخط Inter (OFL-1.1). راجع THIRD-PARTY-NOTICES.md.</value></data>
   <data name="AboutSource" xml:space="preserve"><value>الشيفرة المصدرية</value></data>
-  <data name="AboutPrivacy" xml:space="preserve"><value>يعمل SalPDF دون اتصال. لا يرسل أي شيء إلى أي مكان؛ ولا تُستخدم الشبكة إلا عند التحقق من التحديثات.</value></data>
+  <data name="AboutPrivacy" xml:space="preserve"><value>يعمل SalPDF دون اتصال ولا يرسل مستنداتك إلى أي مكان. تُستخدم الشبكة فقط للبحث عن إصدار جديد، ويمكن إيقاف الفحص عند بدء التشغيل من قائمة المساعدة.</value></data>
   <data name="MenuFile" xml:space="preserve"><value>_ملف</value></data>
   <data name="MenuHelp" xml:space="preserve"><value>_مساعدة</value></data>
   <data name="RecentDocuments" xml:space="preserve"><value>المستندات الأخيرة</value></data>
@@ -52,6 +59,9 @@
   <data name="PrintTip" xml:space="preserve"><value>طباعة المستند</value></data>
   <data name="CloseDocument" xml:space="preserve"><value>إغلاق المستند</value></data>
   <data name="NewWindow" xml:space="preserve"><value>نافذة جديدة</value></data>
+  <data name="MoveToNewWindow" xml:space="preserve"><value>فتح في نافذة جديدة</value></data>
+  <data name="JoinWindows" xml:space="preserve"><value>دمج كل النوافذ</value></data>
+  <data name="JoinWindowsHint" xml:space="preserve"><value>أفلت لعرض هذه المستندات كعلامات تبويب في النافذة الأخرى</value></data>
   <data name="Exit" xml:space="preserve"><value>خروج</value></data>
   <data name="TabHome" xml:space="preserve"><value>الرئيسية</value></data>
   <data name="TabPages" xml:space="preserve"><value>الصفحات</value></data>
@@ -66,7 +76,7 @@
   <data name="RedoTip" xml:space="preserve"><value>إعادة</value></data>
   <data name="SelectText" xml:space="preserve"><value>تحديد النص</value></data>
   <data name="Hand" xml:space="preserve"><value>اليد</value></data>
-  <data name="HandTip" xml:space="preserve"><value>اسحب لتمرير الصفحة</value></data>
+  <data name="HandTip" xml:space="preserve"><value>اسحب لتمرير الصفحة، أو انقر على نصها واكتب</value></data>
   <data name="CopyText" xml:space="preserve"><value>نسخ النص</value></data>
   <data name="StatusTextCopied" xml:space="preserve"><value>تم نسخ {0} حرفًا.</value></data>
   <data name="CopyFailed" xml:space="preserve"><value>تعذّر نسخ النص: برنامج آخر يستخدم الحافظة. حاول مرة أخرى.</value></data>
@@ -87,13 +97,30 @@
   <data name="InsertPdfTip" xml:space="preserve"><value>إدراج صفحات من ملف PDF آخر</value></data>
   <data name="SearchNoHits" xml:space="preserve"><value>لم يُعثر على النص.</value></data>
   <data name="RotateLeft" xml:space="preserve"><value>تدوير لليسار</value></data>
-  <data name="RotateLeftTip" xml:space="preserve"><value>تدوير الصفحات المحددة 90° عكس اتجاه عقارب الساعة</value></data>
+  <data name="RotateLeftTip" xml:space="preserve"><value>تدوير الصفحة الحالية (أو الصفحات المحددة في المصغّرات) 90° عكس اتجاه عقارب الساعة</value></data>
   <data name="RotateRight" xml:space="preserve"><value>تدوير لليمين</value></data>
-  <data name="RotateRightTip" xml:space="preserve"><value>تدوير الصفحات المحددة 90° باتجاه عقارب الساعة</value></data>
+  <data name="RotateRightTip" xml:space="preserve"><value>تدوير الصفحة الحالية (أو الصفحات المحددة في المصغّرات) 90° باتجاه عقارب الساعة</value></data>
+  <data name="RotatePages" xml:space="preserve"><value>تدوير الصفحات…</value></data>
+  <data name="RotatePagesTip" xml:space="preserve"><value>تدوير كل الصفحات أو الصفحات التي تختارها</value></data>
+  <data name="RotatePagesTitle" xml:space="preserve"><value>تدوير الصفحات</value></data>
+  <data name="RotatePagesAccept" xml:space="preserve"><value>تدوير</value></data>
+  <data name="RotateDirection" xml:space="preserve"><value>الاتجاه</value></data>
+  <data name="RotateHalf" xml:space="preserve"><value>رأسًا على عقب (180°)</value></data>
+  <data name="StatusRotatedPage" xml:space="preserve"><value>تم تدوير الصفحة {0}.</value></data>
+  <data name="StatusRotatedPages" xml:space="preserve"><value>عدد الصفحات التي تم تدويرها: {0}.</value></data>
   <data name="DeletePage" xml:space="preserve"><value>حذف الصفحة</value></data>
   <data name="MoveUp" xml:space="preserve"><value>نقل لأعلى</value></data>
   <data name="MoveDown" xml:space="preserve"><value>نقل لأسفل</value></data>
   <data name="DuplicatePage" xml:space="preserve"><value>تكرار الصفحة</value></data>
+  <data name="CopyPage" xml:space="preserve"><value>نسخ الصفحة</value></data>
+  <data name="CutPage" xml:space="preserve"><value>قص الصفحة</value></data>
+  <data name="PastePage" xml:space="preserve"><value>لصق الصفحة</value></data>
+  <data name="StatusPagesCopied" xml:space="preserve"><value>عدد الصفحات المنسوخة: {0}. الصقها باستخدام Ctrl+V.</value></data>
+  <data name="StatusPagesCut" xml:space="preserve"><value>عدد الصفحات المقصوصة: {0}. الصقها باستخدام Ctrl+V.</value></data>
+  <data name="StatusPagesPasted" xml:space="preserve"><value>عدد الصفحات الملصقة: {0}.</value></data>
+  <data name="StatusPagesMoved" xml:space="preserve"><value>عدد الصفحات المنقولة: {0}.</value></data>
+  <data name="StatusPastingPages" xml:space="preserve"><value>جارٍ لصق الصفحات…</value></data>
+  <data name="NoPagesToPaste" xml:space="preserve"><value>لا توجد صفحات منسوخة للصقها.</value></data>
   <data name="InsertPdf" xml:space="preserve"><value>إدراج PDF</value></data>
   <data name="SplitPdf" xml:space="preserve"><value>تقسيم PDF</value></data>
   <data name="Extract" xml:space="preserve"><value>استخراج</value></data>
@@ -189,6 +216,32 @@
   <data name="Printer" xml:space="preserve"><value>الطابعة</value></data>
   <data name="Copies" xml:space="preserve"><value>النسخ</value></data>
   <data name="FitToPaper" xml:space="preserve"><value>ملاءمة الورق</value></data>
+  <data name="PrinterProperties" xml:space="preserve"><value>الخصائص</value></data>
+  <data name="PrinterPropertiesTip" xml:space="preserve"><value>الورق والدرج والطباعة على الوجهين واللون والجودة: إعدادات الطابعة نفسها</value></data>
+  <data name="PrinterPropertiesSet" xml:space="preserve"><value>تُستخدم إعدادات الطابعة نفسها لهذا المستند. تبقى الإعدادات الافتراضية في Windows كما هي.</value></data>
+  <data name="PrinterPropertiesFailed" xml:space="preserve"><value>تعذّر فتح خصائص الطابعة: {0}</value></data>
+  <data name="PrintSize" xml:space="preserve"><value>الحجم</value></data>
+  <data name="PrintActualSize" xml:space="preserve"><value>الحجم الفعلي (100%)</value></data>
+  <data name="PrintActualSizeTip" xml:space="preserve"><value>تبقى الهوامش والنصوص بحجمها في المستند</value></data>
+  <data name="PrintScale" xml:space="preserve"><value>المقياس (%)</value></data>
+  <data name="PrintOddAndEven" xml:space="preserve"><value>الصفحات الفردية والزوجية</value></data>
+  <data name="PrintOddPages" xml:space="preserve"><value>الصفحات الفردية فقط</value></data>
+  <data name="PrintEvenPages" xml:space="preserve"><value>الصفحات الزوجية فقط</value></data>
+  <data name="PrintReverse" xml:space="preserve"><value>البدء من الصفحة الأخيرة</value></data>
+  <data name="PrintSidesLabel" xml:space="preserve"><value>أوجه الورقة</value></data>
+  <data name="PrintAsPrinter" xml:space="preserve"><value>حسب إعداد الطابعة</value></data>
+  <data name="PrintOneSide" xml:space="preserve"><value>وجه واحد</value></data>
+  <data name="PrintLongEdge" xml:space="preserve"><value>وجهان، مثل الكتاب</value></data>
+  <data name="PrintShortEdge" xml:space="preserve"><value>وجهان، مثل المفكرة</value></data>
+  <data name="PrintInColor" xml:space="preserve"><value>بالألوان</value></data>
+  <data name="PrintGrayscale" xml:space="preserve"><value>أبيض وأسود</value></data>
+  <data name="PrintSystemDialog" xml:space="preserve"><value>الطباعة عبر مربع حوار النظام…</value></data>
+  <data name="PrintSystemDialogTip" xml:space="preserve"><value>نافذة الطباعة الخاصة بجهازك، كما في البرامج الأخرى</value></data>
+  <data name="PrintSystemDialogFailed" xml:space="preserve"><value>تعذّر فتح مربع حوار الطباعة الخاص بالنظام: {0}</value></data>
+  <data name="PrintNoPages" xml:space="preserve"><value>لا توجد صفحات للطباعة بهذه الخيارات.</value></data>
+  <data name="PrintCutOff" xml:space="preserve"><value>أكبر من الورق، ستُقص الحواف: الصفحة {0}</value></data>
+  <data name="PrintPrintableHint" xml:space="preserve"><value>لا تستطيع الطابعة الطباعة خارج الخط المتقطع.</value></data>
+  <data name="PrintPaperUnknown" xml:space="preserve"><value>حجم ورق الطابعة غير معروف.</value></data>
   <data name="PrintNoPrinter" xml:space="preserve"><value>لا توجد طابعة مثبّتة.</value></data>
   <data name="PrintNotSupported" xml:space="preserve"><value>الطباعة غير متاحة على هذا النظام.</value></data>
   <data name="PrintFailed" xml:space="preserve"><value>فشلت الطباعة: {0}</value></data>
@@ -220,7 +273,7 @@
   <data name="Convert" xml:space="preserve"><value>تحويل</value></data>
   <data name="ExcelWorksheets" xml:space="preserve"><value>أوراق العمل</value></data>
   <data name="ExcelOneWorksheetPerPage" xml:space="preserve"><value>تخطيط مطابق، ورقة عمل لكل صفحة</value></data>
-  <data name="ExcelSingleWorksheet" xml:space="preserve"><value>تخطيط مطابق، كل الصفحات في ورقة عمل واحدة</value></data>
+  <data name="ExcelSingleWorksheet" xml:space="preserve"><value>جدول: قيمة واحدة لكل خلية، كل الصفحات في ورقة عمل واحدة</value></data>
   <data name="OpenWhenDone" xml:space="preserve"><value>فتح النتيجة عند الانتهاء</value></data>
   <data name="StatusConverting" xml:space="preserve"><value>جارٍ التحويل…</value></data>
   <data name="StatusConverted" xml:space="preserve"><value>تم التحويل إلى {0}.</value></data>
@@ -239,10 +292,17 @@
   <data name="OfficeConverterMissing" xml:space="preserve"><value>لا يوجد تطبيق مثبّت يمكنه تحويل ملفات {0}. ثبّت Microsoft Office أو LibreOffice.</value></data>
   <data name="CreatePdfMixed" xml:space="preserve"><value>اختر إما مستند Office واحدًا أو صورة واحدة أو أكثر.</value></data>
   <data name="EditText" xml:space="preserve"><value>تحرير النص</value></data>
-  <data name="EditTextTip" xml:space="preserve"><value>انقر على نص في الصفحة لتغييره؛ تُقرأ الصفحات الممسوحة ضوئيًا بالتعرّف الضوئي (OCR)</value></data>
-  <data name="EditHint" xml:space="preserve"><value>انقر على النص الذي تريد تغييره.</value></data>
+  <data name="EditTextTip" xml:space="preserve"><value>اسحب فوق النص الذي تريد تغييره أو انقر على سطر؛ تُقرأ الصفحات الممسوحة ضوئيًا بالتعرّف الضوئي (OCR)</value></data>
+  <data name="EditHint" xml:space="preserve"><value>اسحب فوق النص الذي تريد تغييره أو انقر على سطر. يُحرَّر ذلك النص فقط. اضغط Esc للعودة إلى التحرير المباشر.</value></data>
+  <data name="EditLeave" xml:space="preserve"><value>العودة إلى التحرير المباشر</value></data>
+  <data name="EditLeaveTip" xml:space="preserve"><value>العودة إلى الوضع الذي يُفتح به المستند: انقر على نص الصفحة واكتب</value></data>
+  <data name="TypingHint" xml:space="preserve"><value>اكتب لتغيير النص. انقر في مكان آخر أو اضغط Esc عند الانتهاء.</value></data>
+  <data name="TypingNotHere" xml:space="preserve"><value>هذا النص جزء من صورة أو مسح ضوئي. اختر «تحرير النص» (Ctrl+E) لتغييره.</value></data>
+  <data name="TypingCut" xml:space="preserve"><value>قص</value></data>
+  <data name="TypingCopy" xml:space="preserve"><value>نسخ</value></data>
+  <data name="TypingPaste" xml:space="preserve"><value>لصق</value></data>
   <data name="EditRotatedPage" xml:space="preserve"><value>أعد الصفحة إلى اتجاهها الأصلي لتحرير نصها.</value></data>
-  <data name="EditNoText" xml:space="preserve"><value>لا يوجد نص لتحريره هنا. انقر على سطر نصي.</value></data>
+  <data name="EditNoText" xml:space="preserve"><value>لا يوجد نص لتحريره هنا. اسحب فوق نص أو انقر على سطر نصي.</value></data>
   <data name="EditReadingScan" xml:space="preserve"><value>جارٍ قراءة المسح الضوئي بـ OCR…</value></data>
   <data name="EditOcrUnavailable" xml:space="preserve"><value>ملفات لغة OCR مفقودة، لذا لا يمكن تحرير النص الممسوح ضوئيًا. أعد تثبيت SalPDF.</value></data>
   <data name="EditReviewOcr" xml:space="preserve"><value>راجع النص الذي تم التعرّف عليه، ثم اكتب البديل.</value></data>
@@ -520,4 +580,167 @@
   <data name="StatusAreaErased" xml:space="preserve"><value>مُسحت المنطقة.</value></data>
   <data name="StatusAreaPasted" xml:space="preserve"><value>لُصقت القطعة.</value></data>
   <data name="StatusAreaMoved" xml:space="preserve"><value>نُقلت القطعة.</value></data>
+  <data name="PanelSignatures" xml:space="preserve"><value>التوقيعات</value></data>
+  <data name="SignaturesTip" xml:space="preserve"><value>عرض التوقيعات الرقمية لهذا المستند ومدى صلاحيتها</value></data>
+  <data name="SignaturesNone" xml:space="preserve"><value>لا يحتوي هذا المستند على توقيعات رقمية.</value></data>
+  <data name="SignatureBannerValid" xml:space="preserve"><value>المستند موقّع وجميع التوقيعات صالحة.</value></data>
+  <data name="SignatureBannerWarning" xml:space="preserve"><value>المستند موقّع. المحتوى الموقّع سليم، لكن توجد تحذيرات.</value></data>
+  <data name="SignatureBannerInvalid" xml:space="preserve"><value>توقيع واحد على الأقل غير صالح: ربما عُدّل المستند.</value></data>
+  <data name="SignatureBannerUnknown" xml:space="preserve"><value>المستند موقّع، لكن تعذّر التحقق من أحد التوقيعات.</value></data>
+  <data name="SignatureBannerShow" xml:space="preserve"><value>لوحة التوقيعات</value></data>
+  <data name="SignatureBannerHide" xml:space="preserve"><value>إخفاء هذه الرسالة</value></data>
+  <data name="SignatureValid" xml:space="preserve"><value>التوقيع صالح</value></data>
+  <data name="SignatureValidWarnings" xml:space="preserve"><value>التوقيع صالح مع تحذيرات</value></data>
+  <data name="SignatureInvalid" xml:space="preserve"><value>التوقيع غير صالح</value></data>
+  <data name="SignatureUnknown" xml:space="preserve"><value>تعذّر التحقق من التوقيع</value></data>
+  <data name="SignatureSignedBy" xml:space="preserve"><value>وقّعه {0}</value></data>
+  <data name="SignatureSignedAt" xml:space="preserve"><value>تاريخ التوقيع: {0}</value></data>
+  <data name="SignatureField" xml:space="preserve"><value>الحقل: {0}</value></data>
+  <data name="SignatureReason" xml:space="preserve"><value>السبب: {0}</value></data>
+  <data name="SignatureLocation" xml:space="preserve"><value>الموقع: {0}</value></data>
+  <data name="SignatureContact" xml:space="preserve"><value>جهة الاتصال: {0}</value></data>
+  <data name="SignatureIsCertification" xml:space="preserve"><value>توقيع تصديق: صدّق المؤلف على هذا المستند.</value></data>
+  <data name="SignatureIsTimestamp" xml:space="preserve"><value>ختم زمني للمستند: يثبت أن المستند كان موجودًا بهذا الشكل في ذلك الوقت.</value></data>
+  <data name="SignatureIntact" xml:space="preserve"><value>المحتوى الموقّع سليم ويطابق التوقيع.</value></data>
+  <data name="SignatureBroken" xml:space="preserve"><value>تم تغيير المحتوى الموقّع، أو أن التوقيع لا يطابقه.</value></data>
+  <data name="SignatureUnsupported" xml:space="preserve"><value>لا يمكن التحقق من بيانات التوقيع (التنسيق {0}).</value></data>
+  <data name="SignatureNotChanged" xml:space="preserve"><value>لم يُغيَّر المستند منذ توقيعه.</value></data>
+  <data name="SignatureChangedAfter" xml:space="preserve"><value>عُدّل المستند بعد توقيعه؛ النسخة الموقّعة نفسها سليمة.</value></data>
+  <data name="SignatureTrusted" xml:space="preserve"><value>هوية الموقّع موثّقة: ترتبط الشهادة بشهادة موثوقة على هذا الكمبيوتر.</value></data>
+  <data name="SignatureSelfSigned" xml:space="preserve"><value>هوية الموقّع غير موثّقة: الشهادة موقّعة ذاتيًا (أصدرها الموقّع نفسه).</value></data>
+  <data name="SignatureUntrusted" xml:space="preserve"><value>هوية الموقّع غير موثّقة: لا ترتبط الشهادة بشهادة موثوقة على هذا الكمبيوتر.</value></data>
+  <data name="SignatureExpired" xml:space="preserve"><value>لم تكن شهادة الموقّع صالحة وقت التوقيع.</value></data>
+  <data name="SignatureTimestamp" xml:space="preserve"><value>الختم الزمني: {0}، من {1}.</value></data>
+  <data name="SignatureTimestampInvalid" xml:space="preserve"><value>الختم الزمني للتوقيع غير صالح.</value></data>
+  <data name="SignatureWeak" xml:space="preserve"><value>يستخدم {0}، وهي خوارزمية ضعيفة: يحمي هذا التوقيع بدرجة أقل من التزوير.</value></data>
+  <data name="SignatureOffline" xml:space="preserve"><value>تم التحقق دون اتصال: لم يُتحقَّق من إلغاء الشهادة.</value></data>
+  <data name="SignatureCertificate" xml:space="preserve"><value>الشهادة</value></data>
+  <data name="CertIssuedTo" xml:space="preserve"><value>صادرة إلى: {0}</value></data>
+  <data name="CertIssuedBy" xml:space="preserve"><value>صادرة من: {0}</value></data>
+  <data name="CertValidity" xml:space="preserve"><value>صالحة من {0} إلى {1}</value></data>
+  <data name="CertSerial" xml:space="preserve"><value>الرقم التسلسلي: {0}</value></data>
+  <data name="CertFingerprint" xml:space="preserve"><value>بصمة SHA-256: {0}</value></data>
+  <data name="CertEmail" xml:space="preserve"><value>البريد الإلكتروني: {0}</value></data>
+  <data name="CertOrganization" xml:space="preserve"><value>المؤسسة: {0}</value></data>
+  <data name="SignatureSaveConfirm" xml:space="preserve"><value>هذا المستند موقّع رقميًا. حفظه في SalPDF يعيد كتابة الملف ولن تبقى توقيعاته صالحة. هل تريد الحفظ على أي حال؟</value></data>
+  <data name="ReadableFiles" xml:space="preserve"><value>مستندات PDF وكتب إلكترونية</value></data>
+  <data name="EpubFiles" xml:space="preserve"><value>كتب إلكترونية (EPUB)</value></data>
+  <data name="EpubDrm" xml:space="preserve"><value>«{0}» مقفل بإدارة الحقوق الرقمية (DRM)، وهي حماية النسخ لمتجر الكتب الإلكترونية. لا يستطيع SalPDF عرض نصه: افتحه في تطبيق القراءة الخاص بالمتجر الذي حصلت عليه منه.</value></data>
+  <data name="StatusBookOpened" xml:space="preserve"><value>{0} صفحة. هذا الكتاب الإلكتروني مفتوح للقراءة؛ احفظه بصيغة PDF لتعديل صفحاته.</value></data>
+  <data name="StatusBookReading" xml:space="preserve"><value>{0} صفحة. هذا الكتاب الإلكتروني مفتوح للقراءة.</value></data>
+  <data name="StatusLayingOut" xml:space="preserve"><value>جارٍ تنسيق صفحات الكتاب…</value></data>
+  <data name="TextSizeLabel" xml:space="preserve"><value>{0:0.#} pt</value></data>
+  <data name="SmallerText" xml:space="preserve"><value>نص أصغر</value></data>
+  <data name="LargerText" xml:space="preserve"><value>نص أكبر</value></data>
+  <data name="TextSizeTip" xml:space="preserve"><value>حجم نص الكتاب: يُعاد تنسيق الصفحات مع البقاء في الموضع نفسه</value></data>
+  <data name="ReaderTheme" xml:space="preserve"><value>السمة</value></data>
+  <data name="ReaderThemeTip" xml:space="preserve"><value>ألوان صفحات الكتاب</value></data>
+  <data name="ThemeLight" xml:space="preserve"><value>فاتح</value></data>
+  <data name="ThemeSepia" xml:space="preserve"><value>سيبيا</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>داكن</value></data>
+  <data name="PanelContents" xml:space="preserve"><value>المحتويات</value></data>
+  <data name="ContentsTip" xml:space="preserve"><value>جدول محتويات هذا المستند</value></data>
+  <data name="ContentsNone" xml:space="preserve"><value>لا يحتوي هذا المستند على جدول محتويات.</value></data>
+  <data name="TabInsert" xml:space="preserve"><value>إدراج</value></data>
+  <data name="ObjectTool" xml:space="preserve"><value>تحديد الكائنات</value></data>
+  <data name="ObjectToolTip" xml:space="preserve"><value>تحديد النصوص والصور والأشكال على الصفحة ونقلها وتغيير حجمها</value></data>
+  <data name="InsertTextBox" xml:space="preserve"><value>نص</value></data>
+  <data name="InsertTextBoxTip" xml:space="preserve"><value>إضافة نص: انقر على الصفحة ثم اكتب</value></data>
+  <data name="InsertImage" xml:space="preserve"><value>صورة</value></data>
+  <data name="InsertImageTip" xml:space="preserve"><value>ضع صورة من ملف على هذا الكمبيوتر على الصفحة</value></data>
+  <data name="InsertShape" xml:space="preserve"><value>أشكال</value></data>
+  <data name="InsertShapeTip" xml:space="preserve"><value>ارسم شكلًا: مستطيل، دائرة، مثمن، نجمة، خط، سهم...</value></data>
+  <data name="ShapeRectangle" xml:space="preserve"><value>مستطيل</value></data>
+  <data name="ShapeRoundedRectangle" xml:space="preserve"><value>مستطيل بزوايا مستديرة</value></data>
+  <data name="ShapeEllipse" xml:space="preserve"><value>شكل بيضاوي</value></data>
+  <data name="ShapeTriangle" xml:space="preserve"><value>مثلث</value></data>
+  <data name="ShapeRightTriangle" xml:space="preserve"><value>مثلث قائم</value></data>
+  <data name="ShapeDiamond" xml:space="preserve"><value>معين</value></data>
+  <data name="ShapePentagon" xml:space="preserve"><value>مخمس</value></data>
+  <data name="ShapeHexagon" xml:space="preserve"><value>مسدس</value></data>
+  <data name="ShapeOctagon" xml:space="preserve"><value>مثمن</value></data>
+  <data name="ShapeStar" xml:space="preserve"><value>نجمة</value></data>
+  <data name="ShapeLine" xml:space="preserve"><value>خط</value></data>
+  <data name="ShapeArrow" xml:space="preserve"><value>سهم</value></data>
+  <data name="BringToFront" xml:space="preserve"><value>إلى الأمام</value></data>
+  <data name="BringToFrontTip" xml:space="preserve"><value>ضع الكائن المحدد أمام الكائنات الأخرى</value></data>
+  <data name="SendToBack" xml:space="preserve"><value>إلى الخلف</value></data>
+  <data name="SendToBackTip" xml:space="preserve"><value>ضع الكائن المحدد خلف الكائنات الأخرى</value></data>
+  <data name="DuplicateObject" xml:space="preserve"><value>تكرار</value></data>
+  <data name="DeleteObject" xml:space="preserve"><value>حذف</value></data>
+  <data name="RemoveBackground" xml:space="preserve"><value>إزالة الخلفية</value></data>
+  <data name="RemoveBackgroundTip" xml:space="preserve"><value>اجعل الخلفية السادة للصورة المحددة شفافة</value></data>
+  <data name="RemoveBackgroundTitle" xml:space="preserve"><value>إزالة خلفية الصورة</value></data>
+  <data name="RemoveBackgroundTolerance" xml:space="preserve"><value>التفاوت</value></data>
+  <data name="RemoveBackgroundEverywhere" xml:space="preserve"><value>داخل الصورة أيضًا (اللون نفسه في كل مكان)</value></data>
+  <data name="RemoveBackgroundHint" xml:space="preserve"><value>يعمل بشكل أفضل مع خلفية سادة، مثل شعار أو توقيع على أبيض. تتغير الصورة في ملف PDF هذا فقط.</value></data>
+  <data name="RemoveBackgroundNone" xml:space="preserve"><value>لا تحتوي هذه الصورة على خلفية سادة لإزالتها.</value></data>
+  <data name="ObjectFont" xml:space="preserve"><value>الخط</value></data>
+  <data name="Underline" xml:space="preserve"><value>تسطير</value></data>
+  <data name="Strikethrough" xml:space="preserve"><value>يتوسطه خط</value></data>
+  <data name="ObjectAlignment" xml:space="preserve"><value>المحاذاة</value></data>
+  <data name="AlignJustify" xml:space="preserve"><value>ضبط</value></data>
+  <data name="ObjectTextColor" xml:space="preserve"><value>لون النص</value></data>
+  <data name="ObjectFill" xml:space="preserve"><value>تعبئة</value></data>
+  <data name="ObjectOutline" xml:space="preserve"><value>المخطط</value></data>
+  <data name="ObjectLineWidth" xml:space="preserve"><value>عرض الخط</value></data>
+  <data name="ObjectOpacity" xml:space="preserve"><value>العتامة</value></data>
+  <data name="ObjectEditTextTip" xml:space="preserve"><value>تغيير النص</value></data>
+  <data name="ObjectsHint" xml:space="preserve"><value>انقر على كائن لتحديده؛ وانقر مرة أخرى على النص المحدد للكتابة فيه.</value></data>
+  <data name="ObjectDrawTextHint" xml:space="preserve"><value>انقر على الصفحة حيث تريد النص ثم اكتب (اسحب لتحديد العرض).</value></data>
+  <data name="ObjectDrawShapeHint" xml:space="preserve"><value>اسحب على الصفحة لرسم الشكل (Shift: للحفاظ على النسب).</value></data>
+  <data name="ObjectTextPlaceholder" xml:space="preserve"><value>اكتب النص هنا</value></data>
+  <data name="ObjectTypeHint" xml:space="preserve"><value>اكتب النص. يحدد الشريط الخط والحجم والألوان؛ اضغط Esc أو انقر في الخارج للإنهاء.</value></data>
+  <data name="ObjectsRotatedPage" xml:space="preserve"><value>أعد تدوير الصفحة إلى 0° لإضافة الكائنات أو تغييرها.</value></data>
+  <data name="ImageNotRead" xml:space="preserve"><value>تعذرت قراءة هذه الصورة.</value></data>
+  <data name="StatusObjectAdded" xml:space="preserve"><value>تمت الإضافة. اسحبه لنقله، واسحب مقابضه لتغيير حجمه.</value></data>
+  <data name="StatusObjectChanged" xml:space="preserve"><value>تم تغيير الكائن.</value></data>
+  <data name="StatusObjectDeleted" xml:space="preserve"><value>تم حذف الكائن.</value></data>
+  <data name="StatusBackgroundRemoved" xml:space="preserve"><value>تمت إزالة الخلفية.</value></data>
+  <data name="FromEbook" xml:space="preserve"><value>من EPUB</value></data>
+  <data name="EbookToPdfTip" xml:space="preserve"><value>حوّل كتابًا إلكترونيًا (EPUB) إلى PDF: يصبح فهرسه إشارات مرجعية وتبقى روابطه تعمل</value></data>
+  <data name="EbookToPdfTitle" xml:space="preserve"><value>كتاب إلكتروني إلى PDF</value></data>
+  <data name="PaperSize" xml:space="preserve"><value>حجم الورق</value></data>
+  <data name="PaperA5" xml:space="preserve"><value>A5 (148 × 210 مم)، مثل كتاب الجيب</value></data>
+  <data name="PaperA4" xml:space="preserve"><value>A4 (210 × 297 مم)</value></data>
+  <data name="PaperLetter" xml:space="preserve"><value>Letter (8.5 × 11 بوصة)</value></data>
+  <data name="PaperBook" xml:space="preserve"><value>6 × 9 بوصة، كما في القراءة في SalPDF</value></data>
+  <data name="PageMargins" xml:space="preserve"><value>الهوامش</value></data>
+  <data name="MarginNarrow" xml:space="preserve"><value>ضيقة (1 سم)</value></data>
+  <data name="MarginNormal" xml:space="preserve"><value>عادية (1.75 سم)</value></data>
+  <data name="MarginWide" xml:space="preserve"><value>واسعة (2.5 سم)</value></data>
+  <data name="EbookTextSize" xml:space="preserve"><value>حجم النص</value></data>
+  <data name="EbookBookmarks" xml:space="preserve"><value>الفهرس كإشارات مرجعية</value></data>
+  <data name="EbookLinks" xml:space="preserve"><value>الإبقاء على الروابط (إلى الويب وداخل الكتاب)</value></data>
+  <data name="RestructureScan" xml:space="preserve"><value>إعادة بناء المسح</value></data>
+  <data name="RestructureScanTip" xml:space="preserve"><value>حوّل الصفحات الممسوحة ضوئيًا إلى صفحات PDF أصلية بنصوص وخطوط وصور حقيقية يسهل تحريرها وتحويلها</value></data>
+  <data name="RestructureScanTitle" xml:space="preserve"><value>إعادة بناء المسح كملف PDF أصلي</value></data>
+  <data name="RestructureScanAccept" xml:space="preserve"><value>إعادة البناء والحفظ</value></data>
+  <data name="RestructureScanSuffix" xml:space="preserve"><value>native</value></data>
+  <data name="RestructureExplanation" xml:space="preserve"><value>يُعاد وضع النص والخطوط والجداول في مواضعها في المسح بأقرب خط قياسي. تُحفظ النتيجة في ملف جديد لا يحتوي على صورة المسح الأصلية.</value></data>
+  <data name="RestructureKeepPictures" xml:space="preserve"><value>الإبقاء على الشعارات والصور والأختام والتوقيعات والكتابة اليدوية كصور</value></data>
+  <data name="RestructureOnlyChosen" xml:space="preserve"><value>حفظ الصفحات المختارة فقط</value></data>
+  <data name="RestructureCheckHint" xml:space="preserve"><value>قد يخطئ التعرف على النص في قراءة الحروف والأرقام. قارن النتيجة بالأصل، وخاصة المبالغ والتواريخ والأرقام المرجعية.</value></data>
+  <data name="RestructureResult" xml:space="preserve"><value>النتيجة</value></data>
+  <data name="RestructureUnchangedPage" xml:space="preserve"><value>تبقى هذه الصفحة كما هي: فيها نص حقيقي بالفعل، أو لم يُعثر على نص مقروء.</value></data>
+  <data name="RestructurePreviewFailed" xml:space="preserve"><value>تعذّر إنشاء معاينة هذه الصفحة.</value></data>
+  <data name="RestructureOcrUnavailable" xml:space="preserve"><value>ملفات لغة OCR مفقودة، لذا لا يمكن إعادة بناء المسح. أعد تثبيت SalPDF.</value></data>
+  <data name="StatusRestructuring" xml:space="preserve"><value>جارٍ إعادة بناء الصفحات الممسوحة…</value></data>
+  <data name="StatusRestructured" xml:space="preserve"><value>أُعيد بناء {0} صفحة: {1}</value></data>
+  <data name="StatusRestructuredSome" xml:space="preserve"><value>أُعيد بناء {0} صفحة وبقيت {2} كما هي: {1}</value></data>
+  <data name="ConvertToEpub" xml:space="preserve"><value>إلى EPUB</value></data>
+  <data name="ConvertToEpubTip" xml:space="preserve"><value>إنشاء كتاب إلكتروني (EPUB) يتكيف نصه مع أي شاشة، مع الفصول والصور والروابط</value></data>
+  <data name="PdfToEpubTitle" xml:space="preserve"><value>PDF إلى كتاب إلكتروني</value></data>
+  <data name="EpubBookTitle" xml:space="preserve"><value>عنوان الكتاب</value></data>
+  <data name="EpubAuthor" xml:space="preserve"><value>المؤلف</value></data>
+  <data name="EpubLanguage" xml:space="preserve"><value>لغة الكتاب</value></data>
+  <data name="EpubLanguageAuto" xml:space="preserve"><value>اكتشاف تلقائي</value></data>
+  <data name="EpubCover" xml:space="preserve"><value>الصفحة الأولى كغلاف</value></data>
+  <data name="EpubPictures" xml:space="preserve"><value>تضمين الصور</value></data>
+  <data name="EpubNote" xml:space="preserve"><value>يتكيف النص مع أي شاشة، لذلك لا يبدو الكتاب مطابقًا للصفحات تمامًا. تُحذف الرؤوس والتذييلات وأرقام الصفحات.</value></data>
+  <data name="OpenInSalPdf" xml:space="preserve"><value>فتح في SalPDF عند الانتهاء</value></data>
+  <data name="StatusMakingEpub" xml:space="preserve"><value>جارٍ إنشاء الكتاب الإلكتروني…</value></data>
+  <data name="StatusEpubMade" xml:space="preserve"><value>تم حفظ الكتاب: {0} (عدد الفصول: {1})</value></data>
+  <data name="EpubOcrWarning" xml:space="preserve"><value>عدد الصفحات بلا نص: {0}، وقد قُرئت باستخدام OCR. راجع الكتاب بحثًا عن أخطاء القراءة.</value></data>
+  <data name="EpubTitleMissing" xml:space="preserve"><value>أدخل عنوانًا للكتاب.</value></data>
 </root>

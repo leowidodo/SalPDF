@@ -95,7 +95,8 @@
       "salpdf.core": {
         "type": "Project",
         "dependencies": {
-          "SalPDF.Engine.Abstractions": "[0.1.0, )"
+          "SalPDF.Engine.Abstractions": "[0.1.0, )",
+          "System.Security.Cryptography.Pkcs": "[10.0.14, )"
         }
       },
       "salpdf.engine.abstractions": {

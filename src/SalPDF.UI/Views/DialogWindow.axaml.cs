@@ -1,4 +1,4 @@
-// Copyright (C) 2026 Leo R Widodo
+// Copyright (C) 2026 SalSoftware
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Avalonia.Controls;
@@ -22,6 +22,13 @@ public sealed partial class DialogWindow : Window
         DataContext = dialog;
         InitializeComponent();
         HeaderIcon.Icon = IconFor(dialog);
+        if (dialog is RestructureScanDialogViewModel) MaxWidth = 1040; // two pages side by side
+        if (dialog is PrintDialogViewModel print)
+        {
+            MaxWidth = 780; // the options and the preview side by side
+            Opened += (_, _) => print.OwnerHandle = TryGetPlatformHandle()?.Handle ?? 0;
+            print.AcceptedBySystem += (_, _) => Close(true);
+        }
         // Focus the first input of the dialog once its template is applied.
         Opened += (_, _) => Dispatcher.UIThread.Post(() =>
             this.GetVisualDescendants().OfType<TextBox>().FirstOrDefault(t => t.Name == "FirstInput")?.Focus(), DispatcherPriority.Loaded);
@@ -38,14 +45,18 @@ public sealed partial class DialogWindow : Window
         CompressDialogViewModel => Icons.Compress,
         ExtractTextDialogViewModel => Icons.ExtractText,
         EnhanceScanDialogViewModel => Icons.EnhanceScan,
+        RestructureScanDialogViewModel => Icons.RestructureScan,
         AssistantSettingsDialogViewModel => Icons.Assistant,
         InsertDialogViewModel => Icons.Insert,
         ExtractDialogViewModel => Icons.Extract,
+        RotatePagesDialogViewModel => Icons.RotatePages,
+        UpdateDialogViewModel => Icons.Update,
         PrintDialogViewModel => Icons.Print,
         ConvertDialogViewModel { Target: ConvertTarget.Word } => Icons.Word,
         ConvertDialogViewModel { Target: ConvertTarget.PowerPoint } => Icons.PowerPoint,
         ConvertDialogViewModel { Target: ConvertTarget.Excel } => Icons.Excel,
         ConvertDialogViewModel => Icons.Images,
+        EbookPdfDialogViewModel or PdfToEpubDialogViewModel => Icons.Ebook,
         _ => Icons.File,
     };
 

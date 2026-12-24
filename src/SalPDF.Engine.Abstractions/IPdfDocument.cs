@@ -1,4 +1,4 @@
-// Copyright (C) 2026 Leo R Widodo
+// Copyright (C) 2026 SalSoftware
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 namespace SalPDF.Engine;
@@ -43,6 +43,14 @@ public interface IPdfDocument : IDisposable
     /// <summary>Copies a page of <paramref name="source"/> to position <paramref name="destinationIndex"/>.</summary>
     void InsertPageFrom(IPdfDocument source, int sourcePageIndex, int destinationIndex);
 
+    /// <summary>As <see cref="InsertPageFrom(IPdfDocument, int, int)"/>, keeping only the annotations
+    /// <paramref name="annotations"/> says.</summary>
+    void InsertPageFrom(IPdfDocument source, int sourcePageIndex, int destinationIndex, PdfAnnotationCopy annotations) =>
+        InsertPageFrom(source, sourcePageIndex, destinationIndex);
+
+    /// <summary>Makes the visible annotations of every page part of its content, as text, pictures and drawings.</summary>
+    void FlattenAnnotations() => throw new NotSupportedException();
+
     // --- content ------------------------------------------------------------------------
     /// <summary>Adds text using a built-in Helvetica font (characters outside Windows-1252 become '?').
     /// (<paramref name="x"/>, <paramref name="y"/>) is the start of the baseline in points from the top-left corner of
@@ -61,12 +69,15 @@ public interface IPdfDocument : IDisposable
     void Redact(int pageIndex, PdfRect area);
 
     /// <summary>Like <see cref="AddText"/>, in one of the standard Latin faces (<paramref name="font"/>, Bold/Italic
-    /// <paramref name="style"/>).</summary>
+    /// <paramref name="style"/>). <paramref name="stretch"/> widens the letters along the line (1 = as designed).</summary>
     void AddText(int pageIndex, string text, double x, double y, double fontSize, PdfColor color, double opacity,
-        double rotation, StandardFont font, TextStyle style) => throw new NotSupportedException();
+        double rotation, StandardFont font, TextStyle style, double stretch = 1) => throw new NotSupportedException();
 
-    /// <summary>Width in points of <paramref name="text"/> as the styled <see cref="AddText(int, string, double, double, double, PdfColor, double, double, StandardFont, TextStyle)"/> sets it.</summary>
+    /// <summary>Width in points of <paramref name="text"/> as the styled <see cref="AddText(int, string, double, double, double, PdfColor, double, double, StandardFont, TextStyle, double)"/> sets it.</summary>
     double MeasureText(string text, double fontSize, StandardFont font, TextStyle style) => throw new NotSupportedException();
+
+    /// <summary>Where <paramref name="text"/> has ink in a standard face; see <see cref="IPageFonts.Ink"/>.</summary>
+    PdfRect? MeasureInk(string text, StandardFont font, TextStyle style) => null;
 
     /// <summary>
     /// The embedded fonts of the text on page <paramref name="pageIndex"/>, so new text can be set in the same font as
@@ -81,10 +92,19 @@ public interface IPdfDocument : IDisposable
     void RemoveText(int pageIndex, PdfRect area) => throw new NotSupportedException();
 
     /// <summary>
+    /// Removes exactly the characters drawn from a point (<see cref="TextChar.OriginX"/>, <see cref="TextChar.Baseline"/>)
+    /// inside one of the boxes. Unlike <see cref="RemoveText"/>, a tall font on a nearby line is never touched.
+    /// </summary>
+    void RemoveGlyphs(int pageIndex, IReadOnlyList<PdfRect> origins) => throw new NotSupportedException();
+
+    /// <summary>
     /// Removes what an area edit replaces: the text touching the rectangle, the image pixels it covers (left black) and
     /// line art lying wholly inside it. Nothing is drawn: the caller paints the area again with <see cref="AddImage"/>.
     /// </summary>
     void RemoveContent(int pageIndex, PdfRect area) => throw new NotSupportedException();
+
+    /// <summary>Removes the image pixels under the rectangle only (left black; text and lines stay): the caller paints the area again.</summary>
+    void RemoveImagePixels(int pageIndex, PdfRect area) => throw new NotSupportedException();
 
     /// <summary>Draws <paramref name="image"/> (opaque, as <see cref="Render"/> returns it) stretched over the rectangle (points, page as
     /// displayed), on top of the content and upright on screen whatever the page's rotation.</summary>
@@ -93,6 +113,64 @@ public interface IPdfDocument : IDisposable
     /// <summary>Recognises the text of a page from its rendered image (OCR). Positions are in points, like
     /// <see cref="ExtractText"/>. Slow: run it off the UI thread.</summary>
     StructuredTextPage RecognizeText(int pageIndex, OcrOptions options, CancellationToken cancellationToken = default) =>
+        throw new NotSupportedException();
+
+    // --- objects (text boxes, images, shapes) ---------------------------------------------
+
+    /// <summary>The objects on a page (see <see cref="PdfPageObject"/>), bottom to top.</summary>
+    IReadOnlyList<PdfPageObject> GetPageObjects(int pageIndex) => [];
+
+    /// <summary>Writes an object onto a page, replacing the object of the same name.</summary>
+    void PutPageObject(int pageIndex, PdfObjectAppearance appearance) => throw new NotSupportedException();
+
+    /// <summary>Keeps the objects named in <paramref name="names"/> on a page, in that order (bottom to top), above the
+    /// page's other annotations; its other objects are removed.</summary>
+    void ArrangePageObjects(int pageIndex, IReadOnlyList<string> names) => throw new NotSupportedException();
+
+    /// <summary>The image of an image object as a file (JPEG as stored, others as PNG).</summary>
+    byte[] GetObjectImage(int pageIndex, string name) => throw new NotSupportedException();
+
+    /// <summary>The height <paramref name="text"/> takes laid out <paramref name="width"/> points wide.</summary>
+    double MeasureTextLayout(PdfTextLayout text, double width) => throw new NotSupportedException();
+
+    /// <summary>Decodes an image file (PNG, JPEG, GIF, BMP, TIFF, ...) to BGRA pixels whose alpha is the image's own
+    /// transparency (not premultiplied).</summary>
+    PdfBitmap DecodeImage(byte[] file) => throw new NotSupportedException();
+
+    /// <summary>The opaque pixels of <paramref name="image"/> as a JPEG file, <paramref name="quality"/> 1-100.</summary>
+    byte[] EncodeJpeg(PdfBitmap image, int quality) => throw new NotSupportedException();
+
+    /// <summary>Like <see cref="Render"/>, without the page's annotations: its own content only.</summary>
+    PdfBitmap RenderContent(int pageIndex, double dpi, CancellationToken cancellationToken = default) =>
+        Render(pageIndex, dpi, cancellationToken);
+
+    // --- reflowable documents and outline ---------------------------------------------
+    /// <summary>True for a document whose text flows into pages (EPUB): its pages depend on <see cref="Layout"/>.</summary>
+    bool IsReflowable => false;
+
+    /// <summary>Lays a reflowable document out again; <see cref="PageCount"/> and every page change. Keep the reader's
+    /// place with <see cref="MakeBookmark"/> before and <see cref="LookupBookmark"/> after.</summary>
+    void Layout(ReflowLayout layout) => throw new NotSupportedException();
+
+    /// <summary>A place (the start of page <paramref name="pageIndex"/>) that survives another layout and reopening
+    /// the file. For fixed pages it is the page index.</summary>
+    long MakeBookmark(int pageIndex) => pageIndex;
+
+    /// <summary>The page that holds <paramref name="bookmark"/> now, or -1.</summary>
+    int LookupBookmark(long bookmark) => bookmark >= 0 && bookmark < PageCount ? (int)bookmark : -1;
+
+    /// <summary>The table of contents (PDF bookmarks, EPUB navigation) in reading order; empty when it has none.</summary>
+    IReadOnlyList<OutlineItem> GetOutline() => [];
+
+    /// <summary>The links on page <paramref name="pageIndex"/>.</summary>
+    IReadOnlyList<PdfLink> GetLinks(int pageIndex) => [];
+
+    /// <summary>
+    /// Writes a document that is not a PDF (an e-book, as laid out now) to <paramref name="path"/> as a PDF, page by
+    /// page, with the <paramref name="parts"/> asked for. Text stays text. Slow on long books: run it off the UI thread.
+    /// Cancelling throws <see cref="OperationCanceledException"/> before anything is written.
+    /// </summary>
+    void SaveAsPdf(string path, PdfConversionParts parts, IProgress<double>? progress = null, CancellationToken cancellationToken = default) =>
         throw new NotSupportedException();
 
     // --- metadata & save ----------------------------------------------------------------

@@ -1,13 +1,14 @@
 {
   "schema": 1,
   "toolchain": {
-    "conversion": "exact-0.28; openxml 3.5.1; pdfpig 0.1.12; pdfsharp 6.2.4; rules 5",
+    "conversion": "exact-0.28; openxml 3.5.1; pdfpig 0.1.12; pdfsharp 6.2.4; rules 7",
     "engine": "mupdf 1.28.7",
     "patches": "0001-color-filter-keeps-shading-patterns.patch@903894b460a7",
     "runtime": "10.0",
-    "scoring": "2",
+    "scoring": "3",
     "sdk": "10.0.401",
-    "shim": "sha256:6170a0b6eaf390b0b89d7b01f4560e4dde3b02011709969b336051140594ff63"
+    "shim": "sha256:c8dc4761c11f99fffcbfdf038fb4570ad462d84fe885ecda909aa5a26b4bccc9",
+    "tessdata": "eng@7d4322bd2a77 ind@69786901da87"
   },
   "documents": {
     "invoice/invoice-01": {

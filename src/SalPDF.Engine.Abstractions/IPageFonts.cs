@@ -1,4 +1,4 @@
-// Copyright (C) 2026 Leo R Widodo
+// Copyright (C) 2026 SalSoftware
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 namespace SalPDF.Engine;
@@ -19,5 +19,18 @@ public interface IPageFonts : IDisposable
     /// Writes <paramref name="text"/> in that font, the baseline starting at (<paramref name="x"/>, <paramref name="y"/>)
     /// (points, page as displayed). False, writing nothing, when the font cannot set the text.
     /// </summary>
-    bool TryAddText(int pageIndex, string fontName, string text, double x, double y, double fontSize, PdfColor color);
+    /// <param name="stretch">Widens the letters along the line (1 = as designed).</param>
+    bool TryAddText(int pageIndex, string fontName, string text, double x, double y, double fontSize, PdfColor color, double stretch = 1);
+
+    /// <summary>
+    /// Where <paramref name="text"/> has ink, for size 1 and the pen starting at 0,0 on the baseline (y down, so letters have a
+    /// negative top). Null when there is no such font or it lacks a character.
+    /// </summary>
+    PdfRect? Ink(string fontName, string text) => null;
+
+    /// <summary>
+    /// Lets <paramref name="fontName"/> also set <paramref name="characters"/>, taken from a font file with one face (an
+    /// installed copy of the font); only their glyphs are embedded. False when the file lacks one of them.
+    /// </summary>
+    bool AddFile(string fontName, byte[] file, string characters) => false;
 }

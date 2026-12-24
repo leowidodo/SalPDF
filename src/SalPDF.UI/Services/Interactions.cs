@@ -1,4 +1,4 @@
-// Copyright (C) 2026 Leo R Widodo
+// Copyright (C) 2026 SalSoftware
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using SalPDF.UI.ViewModels;
@@ -17,6 +17,12 @@ public enum FileKind
     Json,
     Markdown,
     Text,
+
+    /// <summary>E-books (EPUB).</summary>
+    Epub,
+
+    /// <summary>Everything SalPDF opens in a tab: PDF documents and e-books.</summary>
+    Readable,
 }
 
 public enum SaveChoice
@@ -47,6 +53,15 @@ public interface IMainWindowInteractions
 
     Task<bool> ConfirmAsync(string message);
 
+    /// <summary>
+    /// Waits until nothing else is open over the window (a dialog, the presentation), for a window that comes up by
+    /// itself. <c>false</c>: this window is gone.
+    /// </summary>
+    Task<bool> WhenFreeAsync() => Task.FromResult(true);
+
+    /// <summary>The window for the OS, so that a dialog of the OS opens over it; 0 when it has none.</summary>
+    nint WindowHandle => 0;
+
     Task SetClipboardTextAsync(string text);
 
     Task ShowAboutAsync();
@@ -54,6 +69,12 @@ public interface IMainWindowInteractions
     void ShowPresentation(DocumentViewModel document);
 
     void OpenNewWindow();
+
+    /// <summary>Shows a document taken out of this window's tabs in a new window.</summary>
+    void ShowInNewWindow(DocumentViewModel document);
+
+    /// <summary>The documents of all other windows become tabs of this one, and those windows close.</summary>
+    void JoinWindows();
 
     /// <summary>Opens a folder or file with the OS (for "show in folder" after a conversion).</summary>
     void Reveal(string path);

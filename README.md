@@ -27,7 +27,8 @@ tidak boleh ada dokumen yang skornya memburuk. Lihat [§10 rencana](docs/MIGRATI
 
 Tidak ada telemetri. Dokumen diproses di komputer Anda. Koneksi jaringan hanya untuk:
 
-- **cek update** ke GitHub (bisa dimatikan di Pengaturan);
+- **cek versi baru** ke GitHub, sekali saat SalPDF dibuka (bisa dimatikan di menu Bantuan atau di jendela pemberitahuannya) dan saat Anda memilih
+  "Periksa pembaruan". Tidak ada data lain yang dikirim;
 - **asisten AI**, hanya jika Anda mengaturnya sendiri: penyedia (OpenAI, Anthropic, Google Gemini, atau server lokal yang
   kompatibel OpenAI) dan API key milik Anda. Teks dokumen dan pertanyaan dikirim langsung ke penyedia itu, tanpa server SalPDF di
   tengah, setelah Anda menyetujuinya untuk penyedia tersebut. API key disimpan terenkripsi oleh sistem operasi (Windows DPAPI,
@@ -36,7 +37,7 @@ Tidak ada telemetri. Dokumen diproses di komputer Anda. Koneksi jaringan hanya u
 
 ## Lisensi
 
-Copyright (C) 2026 Leo R Widodo.
+Copyright (C) 2026 SalSoftware.
 
 Program ini adalah perangkat lunak bebas di bawah [GNU Affero General Public License v3.0](LICENSE).
 Hanya dependency dengan lisensi yang kompatibel dengan AGPL-3.0 yang dipakai. Program ini didistribusikan dengan harapan bermanfaat,

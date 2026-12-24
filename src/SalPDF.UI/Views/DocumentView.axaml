@@ -1,4 +1,4 @@
-<!-- Copyright (C) 2026 Leo R Widodo
+<!-- Copyright (C) 2026 SalSoftware
      SPDX-License-Identifier: AGPL-3.0-or-later -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -19,9 +19,66 @@
       <Setter Property="Padding" Value="7,5" />
       <Setter Property="MinHeight" Value="0" />
     </Style>
+    <!-- Text typed on the page keeps the page's colours: the theme would paint a focused box black in dark mode, and
+         black text on it could not be seen. -->
+    <Style Selector="TextBox.onpage /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="{Binding $parent[TextBox].Background}" />
+    </Style>
+    <Style Selector="TextBox.onpage:pointerover /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="{Binding $parent[TextBox].Background}" />
+    </Style>
+    <Style Selector="TextBox.onpage:focus /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="{Binding $parent[TextBox].Background}" />
+    </Style>
+    <Style Selector="TextBox.onpage">
+      <Setter Property="CaretBrush" Value="{Binding $self.Foreground}" />
+      <Setter Property="SelectionBrush" Value="#1e6fd9" />
+      <Setter Property="SelectionForegroundBrush" Value="White" />
+    </Style>
+    <!-- Objects tool: the format bar's controls, small and the same height. -->
+    <Style Selector="Border#ObjectToolbar Button, Border#ObjectToolbar ToggleButton">
+      <Setter Property="Padding" Value="7,4" />
+      <Setter Property="MinHeight" Value="30" />
+      <Setter Property="MinWidth" Value="30" />
+    </Style>
+    <Style Selector="Border#ObjectToolbar ComboBox">
+      <Setter Property="MinHeight" Value="30" />
+      <Setter Property="Padding" Value="6,2" />
+    </Style>
+    <Style Selector="Border#ObjectToolbar TextBox">
+      <Setter Property="MinHeight" Value="30" />
+      <Setter Property="Padding" Value="6,4" />
+    </Style>
+    <Style Selector="ComboBox.swatches">
+      <Setter Property="Width" Value="58" />
+    </Style>
     <Style Selector="Border.thumb">
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="BorderBrush" Value="#55000000" />
+    </Style>
+    <!-- Pages in the hand while they are dragged to another place. -->
+    <Style Selector="Border.carried">
+      <Setter Property="Background" Value="White" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="BorderBrush" Value="{StaticResource BrandRedBrush}" />
+      <Setter Property="BoxShadow" Value="0 8 22 0 #55000000" />
+    </Style>
+    <Style Selector="Border.count">
+      <Setter Property="Background" Value="{StaticResource BrandRedBrush}" />
+      <Setter Property="CornerRadius" Value="11" />
+      <Setter Property="MinWidth" Value="22" />
+      <Setter Property="Height" Value="22" />
+      <Setter Property="Padding" Value="6,0" />
+      <Setter Property="Margin" Value="0,-9,-9,0" />
+      <Setter Property="HorizontalAlignment" Value="Right" />
+      <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
+    <Style Selector="Border.count > TextBlock">
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <!-- The page in view is outlined in the accent colour. -->
     <Style Selector="Border.thumb.current">
@@ -72,6 +129,16 @@
     <Style Selector="Button.rail, ToggleButton.rail, Button.quick, Button.small">
       <Setter Property="v:Hint.Enabled" Value="True" />
     </Style>
+    <!-- The bar over the pages of a signed document: green when every signature is valid, amber with warnings, red when one is invalid. -->
+    <Style Selector="Border#SignatureBanner">
+      <Setter Property="Background" Value="#1F2B8A3E" />
+    </Style>
+    <Style Selector="Border#SignatureBanner.warning">
+      <Setter Property="Background" Value="#26F0A000" />
+    </Style>
+    <Style Selector="Border#SignatureBanner.invalid">
+      <Setter Property="Background" Value="#1FC92A2A" />
+    </Style>
   </UserControl.Styles>
   <Grid x:Name="Layout" ColumnDefinitions="Auto,Auto,Auto,*">
     <!-- Navigation rail (0.28): pages and search; a second click on the open one closes the panel. The quick page
@@ -86,6 +153,14 @@
         <Button Classes="rail" Classes.active="{Binding IsSearchPanel}" Command="{Binding ShowPanelCommand}" CommandParameter="Search"
                 ToolTip.Tip="{x:Static res:Strings.PanelSearch}">
           <v:IconLabel Icon="{x:Static v:Icons.Search}" IconSize="19" />
+        </Button>
+        <Button x:Name="SignaturesRailButton" Classes="rail" Classes.active="{Binding IsSignaturesPanel}" Command="{Binding ShowPanelCommand}"
+                CommandParameter="Signatures" IsVisible="{Binding HasSignatures}" ToolTip.Tip="{x:Static res:Strings.PanelSignatures}">
+          <v:IconLabel Icon="{x:Static v:Icons.Signature}" IconSize="19" />
+        </Button>
+        <Button x:Name="ContentsRailButton" Classes="rail" Classes.active="{Binding IsContentsPanel}" Command="{Binding ShowPanelCommand}"
+                CommandParameter="Contents" IsVisible="{Binding HasOutline}" ToolTip.Tip="{x:Static res:Strings.PanelContents}">
+          <v:IconLabel Icon="{x:Static v:Icons.Contents}" IconSize="19" />
         </Button>
         <StackPanel x:Name="RailQuickActions" Spacing="2" IsVisible="False">
           <Border Height="1" Margin="10,4" Background="{DynamicResource HairlineBrush}" />
@@ -124,6 +199,8 @@
         <Panel VerticalAlignment="Center">
           <TextBlock Text="{x:Static res:Strings.PanelPages}" FontWeight="SemiBold" IsVisible="{Binding IsPagesPanel}" />
           <TextBlock Text="{x:Static res:Strings.PanelSearch}" FontWeight="SemiBold" IsVisible="{Binding IsSearchPanel}" />
+          <TextBlock Text="{x:Static res:Strings.PanelSignatures}" FontWeight="SemiBold" IsVisible="{Binding IsSignaturesPanel}" />
+          <TextBlock Text="{x:Static res:Strings.PanelContents}" FontWeight="SemiBold" IsVisible="{Binding IsContentsPanel}" />
         </Panel>
       </DockPanel>
 
@@ -181,6 +258,11 @@
       <Panel>
         <ListBox x:Name="Thumbnails" ItemsSource="{Binding Pages}" SelectionMode="Multiple" Background="Transparent"
                  IsVisible="{Binding IsPagesPanel}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+          <ListBox.KeyBindings>
+            <KeyBinding Gesture="Ctrl+C" Command="{Binding CopyPagesCommand}" />
+            <KeyBinding Gesture="Ctrl+X" Command="{Binding CutPagesCommand}" />
+            <KeyBinding Gesture="Ctrl+V" Command="{Binding PastePagesCommand}" />
+          </ListBox.KeyBindings>
           <ListBox.ItemsPanel>
             <ItemsPanelTemplate>
               <VirtualizingStackPanel />
@@ -198,6 +280,11 @@
             </DataTemplate>
           </ListBox.ItemTemplate>
         </ListBox>
+        <!-- Between which pages a paste goes; the fainter line is the place under the pointer. -->
+        <Border x:Name="PageGapHint" IsVisible="False" IsHitTestVisible="False" Height="3" CornerRadius="1.5" VerticalAlignment="Top"
+                Background="{StaticResource BrandRedBrush}" Opacity="0.35" />
+        <Border x:Name="PageDropLine" IsVisible="False" IsHitTestVisible="False" Height="3" CornerRadius="1.5" VerticalAlignment="Top"
+                Background="{StaticResource BrandRedBrush}" />
         <ListBox x:Name="SearchList" ItemsSource="{Binding SearchResults}" Background="Transparent" IsVisible="{Binding IsSearchPanel}"
                  ScrollViewer.HorizontalScrollBarVisibility="Disabled">
           <ListBox.ItemTemplate>
@@ -212,24 +299,122 @@
             </DataTemplate>
           </ListBox.ItemTemplate>
         </ListBox>
+        <!-- Contents: the book's (or PDF's) table of contents; a click goes there. -->
+        <ListBox x:Name="ContentsList" ItemsSource="{Binding Outline}" Background="Transparent" IsVisible="{Binding IsContentsPanel}"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:OutlineEntryViewModel">
+              <TextBlock Text="{Binding Title}" Margin="{Binding Indent}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock x:Name="ContentsNone" Text="{x:Static res:Strings.ContentsNone}" Classes="muted" TextWrapping="Wrap" Margin="14,4"
+                   IsVisible="{Binding IsContentsEmpty}" />
+        <!-- Signatures: one card each, with what was checked and the signer's certificate. -->
+        <ScrollViewer x:Name="SignatureList" IsVisible="{Binding IsSignaturesPanel}" HorizontalScrollBarVisibility="Disabled">
+          <ItemsControl ItemsSource="{Binding Signatures}" Margin="8,0,8,8">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:SignatureItemViewModel">
+                <Border Margin="0,0,0,8" Padding="10" CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource HairlineBrush}"
+                        Background="{DynamicResource SubtleBrush}">
+                  <StackPanel Spacing="8">
+                    <DockPanel>
+                      <Panel DockPanel.Dock="Left" Margin="0,0,8,0" VerticalAlignment="Top">
+                        <v:IconLabel Icon="{x:Static v:Icons.Shield}" IconSize="20" IconBrush="#2B8A3E" IsVisible="{Binding IsValid}" />
+                        <v:IconLabel Icon="{x:Static v:Icons.Warning}" IconSize="20" IconBrush="#C77700" IsVisible="{Binding IsWarning}" />
+                        <v:IconLabel Icon="{x:Static v:Icons.Error}" IconSize="20" IconBrush="#C92A2A" IsVisible="{Binding IsInvalid}" />
+                      </Panel>
+                      <StackPanel Spacing="1">
+                        <TextBlock Text="{Binding Headline}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <SelectableTextBlock Text="{Binding SignedBy}" FontSize="12.5" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding SignedAt}" FontSize="12" Opacity="0.75" TextWrapping="Wrap"
+                                   IsVisible="{Binding SignedAt, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                      </StackPanel>
+                    </DockPanel>
+                    <ItemsControl ItemsSource="{Binding Facts}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                          <SelectableTextBlock Text="{Binding}" FontSize="12" TextWrapping="Wrap" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <ItemsControl ItemsSource="{Binding Checks}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SignatureCheck">
+                          <DockPanel Margin="0,0,0,4">
+                            <Panel DockPanel.Dock="Left" Margin="0,1,6,0" VerticalAlignment="Top">
+                              <v:IconLabel Icon="{x:Static v:Icons.Check}" IconSize="14" IconBrush="#2B8A3E" IsVisible="{Binding IsOk}" />
+                              <v:IconLabel Icon="{x:Static v:Icons.Warning}" IconSize="14" IconBrush="#C77700" IsVisible="{Binding IsWarning}" />
+                              <v:IconLabel Icon="{x:Static v:Icons.Error}" IconSize="14" IconBrush="#C92A2A" IsVisible="{Binding IsProblem}" />
+                              <v:IconLabel Icon="{x:Static v:Icons.Info}" IconSize="14" IsVisible="{Binding IsInfo}" Opacity="0.7" />
+                            </Panel>
+                            <TextBlock Text="{Binding Text}" FontSize="12" TextWrapping="Wrap" />
+                          </DockPanel>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel IsVisible="{Binding HasCertificate}" Spacing="4">
+                      <ToggleButton x:Name="CertificateToggle" Classes="small" HorizontalAlignment="Left" Padding="6,3">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                          <TextBlock Text="{x:Static res:Strings.SignatureCertificate}" FontSize="12" VerticalAlignment="Center" />
+                          <v:IconLabel Icon="{x:Static v:Icons.ChevronDown}" IconSize="12"
+                                       IsVisible="{Binding !#CertificateToggle.IsChecked}" />
+                          <v:IconLabel Icon="{x:Static v:Icons.ChevronUp}" IconSize="12"
+                                       IsVisible="{Binding #CertificateToggle.IsChecked}" />
+                        </StackPanel>
+                      </ToggleButton>
+                      <ItemsControl ItemsSource="{Binding Certificate}" IsVisible="{Binding #CertificateToggle.IsChecked}" Margin="2,0,0,0">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="x:String">
+                            <SelectableTextBlock Text="{Binding}" FontSize="11.5" TextWrapping="Wrap" Margin="0,0,0,3" />
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
       </Panel>
     </DockPanel>
     <GridSplitter x:Name="PanelSplitter" Grid.Column="2" Width="4" ResizeDirection="Columns" IsVisible="{Binding ThumbnailsVisible}"
                   Background="{DynamicResource HairlineBrush}" />
 
     <!-- Pages, with the AI assistant floating over them. -->
-    <Panel x:Name="PagesHost" Grid.Column="3">
+    <DockPanel Grid.Column="3">
+    <!-- A signed document says so over its pages; the button opens the signature panel. -->
+    <Border x:Name="SignatureBanner" DockPanel.Dock="Top" IsVisible="{Binding IsSignatureBannerVisible}" Padding="12,6"
+            BorderThickness="0,0,0,1" BorderBrush="{DynamicResource HairlineBrush}"
+            Classes.warning="{Binding SignatureBannerWarning}" Classes.invalid="{Binding SignatureBannerInvalid}">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Classes="small" Command="{Binding HideSignatureBannerCommand}" VerticalAlignment="Center"
+                ToolTip.Tip="{x:Static res:Strings.SignatureBannerHide}">
+          <v:IconLabel Icon="{x:Static v:Icons.Close}" IconSize="12" />
+        </Button>
+        <Button x:Name="SignatureBannerButton" DockPanel.Dock="Right" Margin="8,0" Padding="10,4" VerticalAlignment="Center"
+                Command="{Binding ShowSignaturesCommand}" Content="{x:Static res:Strings.SignatureBannerShow}" />
+        <Panel DockPanel.Dock="Left" Margin="0,0,8,0" VerticalAlignment="Center">
+          <v:IconLabel Icon="{x:Static v:Icons.Signature}" IconSize="18" IconBrush="#2B8A3E" IsVisible="{Binding SignatureBannerValid}" />
+          <v:IconLabel Icon="{x:Static v:Icons.Warning}" IconSize="18" IconBrush="#C77700" IsVisible="{Binding SignatureBannerWarning}" />
+          <v:IconLabel Icon="{x:Static v:Icons.Error}" IconSize="18" IconBrush="#C92A2A" IsVisible="{Binding SignatureBannerInvalid}" />
+        </Panel>
+        <TextBlock x:Name="SignatureBannerText" Text="{Binding SignatureBannerText}" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="12.5" />
+      </DockPanel>
+    </Border>
+    <Panel x:Name="PagesHost">
     <ScrollViewer x:Name="Scroller" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
                   Background="{DynamicResource ViewerBackgroundBrush}" Focusable="True">
       <ItemsControl x:Name="PageList" ItemsSource="{Binding Pages}" Margin="12,12,12,0">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate>
-            <VirtualizingStackPanel />
+            <v:PageListPanel />
           </ItemsPanelTemplate>
         </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:PageViewModel">
-            <!-- Page gap (DocumentViewModel.PageGap) as a bottom margin: VirtualizingStackPanel has no Spacing. -->
+            <!-- Page gap (DocumentViewModel.PageGap) as a bottom margin: PageListPanel counts it with the page. -->
             <Border Name="PageSurface" Width="{Binding Width}" Height="{Binding Height}" Background="White" Margin="0,0,0,12"
                     HorizontalAlignment="Center" BoxShadow="0 2 10 0 #40000000" ClipToBounds="True">
               <Panel>
@@ -252,12 +437,25 @@
                   <ContentControl.ContentTemplate>
                     <DataTemplate x:DataType="vm:TextEditorViewModel">
                       <Canvas Name="EditorLayer">
-                        <TextBox Name="EditorBox" Text="{Binding Text}" AcceptsReturn="True" TextWrapping="NoWrap"
-                                 Canvas.Left="{Binding Left}" Canvas.Top="{Binding Top}" Width="{Binding EditorWidth}" MinHeight="{Binding EditorHeight}"
-                                 FontSize="{Binding FontSizeDip}" FontFamily="{Binding FontFamily}" FontWeight="{Binding FontWeight}"
-                                 FontStyle="{Binding FontStyle}" TextAlignment="{Binding TextAlignment}" Foreground="{Binding Foreground}"
-                                 Background="{Binding Background}" Padding="2,0" BorderThickness="1" BorderBrush="#1e6fd9"
-                                 Cursor="Ibeam" Loaded="OnEditorLoaded" />
+                        <!-- Turned with the text: a column heading written from top to bottom is typed that way. -->
+                        <LayoutTransformControl>
+                          <LayoutTransformControl.LayoutTransform>
+                            <RotateTransform Angle="{Binding Direction}" />
+                          </LayoutTransformControl.LayoutTransform>
+                          <Canvas Width="{Binding LayerWidth}" Height="{Binding LayerHeight}">
+                            <LayoutTransformControl Canvas.Left="{Binding Left}" Canvas.Top="{Binding Top}">
+                              <LayoutTransformControl.LayoutTransform>
+                                <ScaleTransform ScaleX="{Binding Stretch}" />
+                              </LayoutTransformControl.LayoutTransform>
+                              <TextBox Name="EditorBox" Classes="onpage" LineHeight="{Binding LineHeightDip}" Text="{Binding Text}" AcceptsReturn="True" TextWrapping="NoWrap"
+                                       Width="{Binding EditorWidth}" MinHeight="{Binding EditorHeight}"
+                                       FontSize="{Binding FontSizeDip}" FontFamily="{Binding FontFamily}" FontWeight="{Binding FontWeight}"
+                                       FontStyle="{Binding FontStyle}" TextAlignment="{Binding TextAlignment}" Foreground="{Binding Foreground}"
+                                       Background="{Binding Background}" Padding="2,0" BorderThickness="1" BorderBrush="#1e6fd9"
+                                       Cursor="Ibeam" Loaded="OnEditorLoaded" />
+                            </LayoutTransformControl>
+                          </Canvas>
+                        </LayoutTransformControl>
                         <Border Canvas.Left="{Binding ToolbarLeft}" Canvas.Top="{Binding ToolbarTop}" Cursor="Arrow" Padding="4" CornerRadius="4"
                                 Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}" BoxShadow="0 2 6 0 #44000000">
                           <StackPanel Orientation="Horizontal" Spacing="4">
@@ -274,6 +472,137 @@
                             <Button Content="{x:Static res:Strings.EditorFinish}" Command="{Binding FinishCommand}" Classes="accent"
                                     ToolTip.Tip="{x:Static res:Strings.EditorFinishTip}" />
                             <Button Content="✕" Command="{Binding CancelCommand}" ToolTip.Tip="{x:Static res:Strings.EditorCancelTip}" />
+                          </StackPanel>
+                        </Border>
+                      </Canvas>
+                    </DataTemplate>
+                  </ContentControl.ContentTemplate>
+                </ContentControl>
+                <!-- Typing right in the page's text: a click puts the caret there. The bar shows with a selection. -->
+                <ContentControl Content="{Binding Typing}">
+                  <ContentControl.ContentTemplate>
+                    <DataTemplate x:DataType="vm:TypingViewModel">
+                      <Panel Name="TypingLayer">
+                        <v:ParagraphEditor Name="ParagraphEditor" Typing="{Binding}" Loaded="OnParagraphEditorLoaded" />
+                        <Canvas>
+                          <Border Name="TypingBar" IsVisible="{Binding ShowsBar}" Canvas.Left="{Binding BarLeft}" Canvas.Top="{Binding BarTop}" Cursor="Arrow" Padding="3"
+                                  CornerRadius="6" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}" BoxShadow="0 2 8 0 #44000000">
+                            <StackPanel Orientation="Horizontal" Spacing="3">
+                              <ToggleButton Content="B" FontWeight="Bold" Focusable="False" IsChecked="{Binding IsBold, Mode=OneWay}" Command="{Binding ToggleBoldCommand}"
+                                            ToolTip.Tip="{x:Static res:Strings.Bold}" v:Hint.Keys="Ctrl+B" />
+                              <ToggleButton Content="I" FontStyle="Italic" Focusable="False" IsChecked="{Binding IsItalic, Mode=OneWay}" Command="{Binding ToggleItalicCommand}"
+                                            ToolTip.Tip="{x:Static res:Strings.Italic}" v:Hint.Keys="Ctrl+I" />
+                              <RepeatButton Content="A−" Focusable="False" Command="{Binding SmallerCommand}" ToolTip.Tip="{x:Static res:Strings.SmallerText}" />
+                              <RepeatButton Content="A+" Focusable="False" Command="{Binding LargerCommand}" ToolTip.Tip="{x:Static res:Strings.LargerText}" />
+                            </StackPanel>
+                          </Border>
+                        </Canvas>
+                      </Panel>
+                    </DataTemplate>
+                  </ContentControl.ContentTemplate>
+                </ContentControl>
+                <!-- Objects tool: the selected object's frame and handles, the text box being typed in, and its format bar. -->
+                <v:ObjectFrame Selection="{Binding ObjectSelection}" />
+                <ContentControl Content="{Binding ObjectSelection}">
+                  <ContentControl.ContentTemplate>
+                    <DataTemplate x:DataType="vm:ObjectSelectionViewModel">
+                      <Canvas Name="ObjectLayer">
+                        <TextBox Name="ObjectEditorBox" Classes="onpage" IsVisible="{Binding IsEditing}" Text="{Binding EditText}" AcceptsReturn="True"
+                                 PlaceholderText="{x:Static res:Strings.ObjectTextPlaceholder}"
+                                 TextWrapping="Wrap" Canvas.Left="{Binding Left}" Canvas.Top="{Binding Top}" Width="{Binding Width}"
+                                 MinHeight="{Binding Height}" MinWidth="0" FontSize="{Binding EditorFontSize}" FontFamily="{Binding EditorFontFamily}"
+                                 FontWeight="{Binding EditorFontWeight}" FontStyle="{Binding EditorFontStyle}" TextAlignment="{Binding EditorAlignment}"
+                                 Foreground="{Binding EditorForeground}" Background="{Binding EditorBackground}" Padding="{Binding EditorPadding}"
+                                 BorderThickness="1" BorderBrush="#1e6fd9" CornerRadius="0" Cursor="Ibeam" Loaded="OnObjectEditorLoaded" />
+                        <Border Name="ObjectToolbar" IsVisible="{Binding ShowsBar}" Canvas.Left="{Binding ToolbarLeft}" Canvas.Top="{Binding ToolbarTop}"
+                                MaxWidth="{Binding ToolbarMaxWidth}" Cursor="Arrow" Padding="4" CornerRadius="6"
+                                Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}" BoxShadow="0 2 6 0 #44000000">
+                          <StackPanel Spacing="4">
+                            <!-- Text: font, size, style, alignment. On a small page the bar wraps. -->
+                            <WrapPanel ItemSpacing="3" LineSpacing="3" IsVisible="{Binding IsText}">
+                              <ComboBox Name="ObjectFont" ItemsSource="{Binding FontChoices}" SelectedItem="{Binding FontFamily}" Width="170" IsTextSearchEnabled="True"
+                                        ToolTip.Tip="{x:Static res:Strings.ObjectFont}" />
+                              <TextBox Name="ObjectFontSize" Text="{Binding FontSizeText, UpdateSourceTrigger=LostFocus}" Width="52" MinHeight="0"
+                                       ToolTip.Tip="{x:Static res:Strings.FontSize}" />
+                              <ToggleButton Content="B" FontWeight="Bold" IsChecked="{Binding Bold}" ToolTip.Tip="{x:Static res:Strings.Bold}" v:Hint.Keys="Ctrl+B" />
+                              <ToggleButton Content="I" FontStyle="Italic" IsChecked="{Binding Italic}" ToolTip.Tip="{x:Static res:Strings.Italic}" v:Hint.Keys="Ctrl+I" />
+                              <ToggleButton IsChecked="{Binding Underline}" ToolTip.Tip="{x:Static res:Strings.Underline}" v:Hint.Keys="Ctrl+U">
+                                <TextBlock Text="U" TextDecorations="Underline" />
+                              </ToggleButton>
+                              <ToggleButton IsChecked="{Binding Strikethrough}" ToolTip.Tip="{x:Static res:Strings.Strikethrough}">
+                                <TextBlock Text="S" TextDecorations="Strikethrough" />
+                              </ToggleButton>
+                              <ComboBox ItemsSource="{x:Static vm:ObjectSelectionViewModel.Alignments}" SelectedIndex="{Binding AlignmentIndex}" Width="104"
+                                        ToolTip.Tip="{x:Static res:Strings.ObjectAlignment}" />
+                            </WrapPanel>
+                            <WrapPanel ItemSpacing="3" LineSpacing="3">
+                              <ComboBox Name="ObjectTextColor" Classes="swatches" IsVisible="{Binding IsText}" ItemsSource="{x:Static vm:ObjectSelectionViewModel.Colors}"
+                                        SelectedItem="{Binding TextSwatch}" ToolTip.Tip="{x:Static res:Strings.ObjectTextColor}">
+                                <ComboBox.ItemTemplate>
+                                  <DataTemplate x:DataType="vm:Swatch">
+                                    <Panel Width="18" Height="18">
+                                      <TextBlock Text="A" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Top" FontSize="12" />
+                                      <Border Height="4" VerticalAlignment="Bottom" Background="{Binding Brush}" BorderBrush="#80808080" BorderThickness="0.5" />
+                                    </Panel>
+                                  </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                              </ComboBox>
+                              <ComboBox Name="ObjectFill" Classes="swatches" IsVisible="{Binding HasFill}" ItemsSource="{x:Static vm:ObjectSelectionViewModel.ColorsOrNone}"
+                                        SelectedItem="{Binding FillSwatch}" ToolTip.Tip="{x:Static res:Strings.ObjectFill}">
+                                <ComboBox.ItemTemplate>
+                                  <DataTemplate x:DataType="vm:Swatch">
+                                    <Border Width="18" Height="18" Background="{Binding Brush}" BorderBrush="#80808080" BorderThickness="1">
+                                      <Line IsVisible="{Binding IsNone}" StartPoint="0,18" EndPoint="18,0" Stroke="#C62828" StrokeThickness="1.5" />
+                                    </Border>
+                                  </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                              </ComboBox>
+                              <ComboBox Name="ObjectOutline" Classes="swatches" IsVisible="{Binding HasOutline}" ItemsSource="{x:Static vm:ObjectSelectionViewModel.ColorsOrNone}"
+                                        SelectedItem="{Binding StrokeSwatch}" ToolTip.Tip="{x:Static res:Strings.ObjectOutline}">
+                                <ComboBox.ItemTemplate>
+                                  <DataTemplate x:DataType="vm:Swatch">
+                                    <Border Width="18" Height="18" BorderBrush="{Binding Brush}" BorderThickness="3">
+                                      <Line IsVisible="{Binding IsNone}" StartPoint="0,12" EndPoint="12,0" Stroke="#C62828" StrokeThickness="1.5" />
+                                    </Border>
+                                  </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                              </ComboBox>
+                              <ComboBox IsVisible="{Binding HasOutline}" ItemsSource="{x:Static vm:ObjectSelectionViewModel.LineWidths}" SelectedItem="{Binding LineWidth}"
+                                        Width="80" ToolTip.Tip="{x:Static res:Strings.ObjectLineWidth}">
+                                <ComboBox.ItemTemplate>
+                                  <DataTemplate x:DataType="x:Double">
+                                    <TextBlock Text="{Binding StringFormat={}{0} pt}" />
+                                  </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                              </ComboBox>
+                              <ComboBox ItemsSource="{x:Static vm:ObjectSelectionViewModel.Opacities}" SelectedItem="{Binding Opacity}" Width="80"
+                                        ToolTip.Tip="{x:Static res:Strings.ObjectOpacity}">
+                                <ComboBox.ItemTemplate>
+                                  <DataTemplate x:DataType="x:Double">
+                                    <TextBlock Text="{Binding StringFormat={}{0:0%}}" />
+                                  </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                              </ComboBox>
+                              <Button Command="{Binding EditTextBoxCommand}" IsVisible="{Binding IsText}" ToolTip.Tip="{x:Static res:Strings.ObjectEditTextTip}" v:Hint.Keys="Enter">
+                                <v:IconLabel Icon="{x:Static v:Icons.EditText}" IconSize="16" />
+                              </Button>
+                              <Button Name="ObjectRemoveBackground" Command="{Binding RemoveBackgroundCommand}" IsVisible="{Binding IsImage}"
+                                      ToolTip.Tip="{x:Static res:Strings.RemoveBackgroundTip}" v:Hint.Keys="Ctrl+Shift+C">
+                                <v:IconLabel Icon="{x:Static v:Icons.RemoveBackground}" IconSize="16" />
+                              </Button>
+                              <Button Command="{Binding FrontCommand}" ToolTip.Tip="{x:Static res:Strings.BringToFront}" v:Hint.Keys="Ctrl+Shift+OemCloseBrackets">
+                                <v:IconLabel Icon="{x:Static v:Icons.BringToFront}" IconSize="16" />
+                              </Button>
+                              <Button Command="{Binding BackCommand}" ToolTip.Tip="{x:Static res:Strings.SendToBack}" v:Hint.Keys="Ctrl+Shift+OemOpenBrackets">
+                                <v:IconLabel Icon="{x:Static v:Icons.SendToBack}" IconSize="16" />
+                              </Button>
+                              <Button Command="{Binding DuplicateCommand}" ToolTip.Tip="{x:Static res:Strings.DuplicateObject}" v:Hint.Keys="Ctrl+D">
+                                <v:IconLabel Icon="{x:Static v:Icons.Duplicate}" IconSize="16" />
+                              </Button>
+                              <Button Name="ObjectDelete" Command="{Binding DeleteCommand}" ToolTip.Tip="{x:Static res:Strings.DeleteObject}" v:Hint.Keys="Delete">
+                                <v:IconLabel Icon="{x:Static v:Icons.Delete}" IconSize="16" />
+                              </Button>
+                            </WrapPanel>
                           </StackPanel>
                         </Border>
                       </Canvas>
@@ -330,6 +659,17 @@
         </ItemsControl.ItemTemplate>
       </ItemsControl>
     </ScrollViewer>
+
+    <!-- With the edit tool: says so over the pages, and is the way back to typing right in the text. -->
+    <Border x:Name="EditModeBar" IsVisible="{Binding IsEditTool}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,18"
+            Padding="14,5,5,5" CornerRadius="20" Background="{DynamicResource SurfaceBrush}" BorderThickness="1"
+            BorderBrush="{DynamicResource HairlineBrush}" BoxShadow="0 3 12 0 #40000000">
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <v:IconLabel Icon="{x:Static v:Icons.EditText}" IconSize="15" Text="{x:Static res:Strings.EditText}" Orientation="Horizontal" VerticalAlignment="Center" />
+        <Button x:Name="LeaveEditTool" Classes="accent" Command="{Binding LeaveToolCommand}" CornerRadius="15" Padding="14,5"
+                Content="{x:Static res:Strings.EditLeave}" ToolTip.Tip="{x:Static res:Strings.EditLeaveTip}" v:Hint.Keys="Esc" />
+      </StackPanel>
+    </Border>
 
     <!-- AI assistant: a round button at the top right that can be dragged anywhere over the pages (remembered), and the
          chat panel it opens. Without settings, the button opens the AI settings first. -->
@@ -464,5 +804,8 @@
       </DockPanel>
     </Border>
     </Panel>
+    </DockPanel>
+    <!-- The page in the hand while it is dragged to another place, above everything. -->
+    <Canvas x:Name="PageGhostLayer" Grid.ColumnSpan="4" IsHitTestVisible="False" />
   </Grid>
 </UserControl>

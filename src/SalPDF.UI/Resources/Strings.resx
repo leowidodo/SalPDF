@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Copyright (C) 2026 Leo R Widodo
+<!-- Copyright (C) 2026 SalSoftware
      SPDX-License-Identifier: AGPL-3.0-or-later -->
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
@@ -33,14 +33,21 @@
   <data name="UpdateUpToDate" xml:space="preserve"><value>SalPDF is up to date.</value></data>
   <data name="UpdateAvailable" xml:space="preserve"><value>Version {0} is available.</value></data>
   <data name="UpdateInstall" xml:space="preserve"><value>Update and restart</value></data>
-  <data name="UpdateDownloading" xml:space="preserve"><value>Downloading update… {0} %</value></data>
+  <data name="UpdateTitle" xml:space="preserve"><value>New version available</value></data>
+  <data name="UpdateLater" xml:space="preserve"><value>Not now</value></data>
+  <data name="UpdateNews" xml:space="preserve"><value>What's new</value></data>
+  <data name="UpdateNote" xml:space="preserve"><value>SalPDF downloads the update and starts again with your documents open. You are asked to save changes first.</value></data>
+  <data name="UpdateShowAtStart" xml:space="preserve"><value>Show this window every time SalPDF starts and a new version is available</value></data>
+  <data name="UpdateAtStartMenu" xml:space="preserve"><value>Look for a new version at startup</value></data>
+  <data name="UpdateDownloadingTitle" xml:space="preserve"><value>Downloading the update…</value></data>
+  <data name="UpdateDownloadingNote" xml:space="preserve"><value>SalPDF restarts when the download is done.</value></data>
   <data name="UpdateFailed" xml:space="preserve"><value>Update failed: {0}</value></data>
   <data name="AboutVersion" xml:space="preserve"><value>SalPDF {0}</value></data>
   <data name="AboutLicense" xml:space="preserve"><value>Free and open-source software under the GNU Affero General Public License v3.0 or later. It comes with ABSOLUTELY NO WARRANTY.</value></data>
-  <data name="AboutCopyright" xml:space="preserve"><value>Copyright (C) 2026 Leo R Widodo</value></data>
+  <data name="AboutCopyright" xml:space="preserve"><value>Copyright (C) 2026 SalSoftware</value></data>
   <data name="AboutThirdParty" xml:space="preserve"><value>Uses MuPDF (AGPL-3.0, Artifex Software), Avalonia UI (MIT), Velopack (MIT) and the Inter font (OFL-1.1). See THIRD-PARTY-NOTICES.md.</value></data>
   <data name="AboutSource" xml:space="preserve"><value>Source code</value></data>
-  <data name="AboutPrivacy" xml:space="preserve"><value>SalPDF works offline. It sends nothing anywhere; the network is used only when you check for updates.</value></data>
+  <data name="AboutPrivacy" xml:space="preserve"><value>SalPDF works offline and sends your documents nowhere. The network is used only to look for a new version; the check at startup can be turned off in the Help menu.</value></data>
   <data name="MenuFile" xml:space="preserve"><value>_File</value></data>
   <data name="MenuHelp" xml:space="preserve"><value>_Help</value></data>
   <data name="RecentDocuments" xml:space="preserve"><value>Recent documents</value></data>
@@ -52,6 +59,9 @@
   <data name="PrintTip" xml:space="preserve"><value>Print the document</value></data>
   <data name="CloseDocument" xml:space="preserve"><value>Close document</value></data>
   <data name="NewWindow" xml:space="preserve"><value>New window</value></data>
+  <data name="MoveToNewWindow" xml:space="preserve"><value>Open in new window</value></data>
+  <data name="JoinWindows" xml:space="preserve"><value>Join all windows</value></data>
+  <data name="JoinWindowsHint" xml:space="preserve"><value>Release to show these documents as tabs of the other window</value></data>
   <data name="Exit" xml:space="preserve"><value>Exit</value></data>
   <data name="TabHome" xml:space="preserve"><value>Home</value></data>
   <data name="TabPages" xml:space="preserve"><value>Pages</value></data>
@@ -66,7 +76,7 @@
   <data name="RedoTip" xml:space="preserve"><value>Redo</value></data>
   <data name="SelectText" xml:space="preserve"><value>Select text</value></data>
   <data name="Hand" xml:space="preserve"><value>Hand</value></data>
-  <data name="HandTip" xml:space="preserve"><value>Drag to scroll the page</value></data>
+  <data name="HandTip" xml:space="preserve"><value>Drag to scroll the page, or click in its text and type</value></data>
   <data name="CopyText" xml:space="preserve"><value>Copy text</value></data>
   <data name="StatusTextCopied" xml:space="preserve"><value>Copied {0} characters.</value></data>
   <data name="CopyFailed" xml:space="preserve"><value>The text could not be copied: another program is using the clipboard. Try again.</value></data>
@@ -87,13 +97,30 @@
   <data name="InsertPdfTip" xml:space="preserve"><value>Insert pages from another PDF</value></data>
   <data name="SearchNoHits" xml:space="preserve"><value>Text not found.</value></data>
   <data name="RotateLeft" xml:space="preserve"><value>Rotate left</value></data>
-  <data name="RotateLeftTip" xml:space="preserve"><value>Rotate the selected pages 90° counter-clockwise</value></data>
+  <data name="RotateLeftTip" xml:space="preserve"><value>Rotate the current page (or the pages picked in the thumbnails) 90° counter-clockwise</value></data>
   <data name="RotateRight" xml:space="preserve"><value>Rotate right</value></data>
-  <data name="RotateRightTip" xml:space="preserve"><value>Rotate the selected pages 90° clockwise</value></data>
+  <data name="RotateRightTip" xml:space="preserve"><value>Rotate the current page (or the pages picked in the thumbnails) 90° clockwise</value></data>
+  <data name="RotatePages" xml:space="preserve"><value>Rotate pages…</value></data>
+  <data name="RotatePagesTip" xml:space="preserve"><value>Rotate all pages or the ones you choose</value></data>
+  <data name="RotatePagesTitle" xml:space="preserve"><value>Rotate pages</value></data>
+  <data name="RotatePagesAccept" xml:space="preserve"><value>Rotate</value></data>
+  <data name="RotateDirection" xml:space="preserve"><value>Direction</value></data>
+  <data name="RotateHalf" xml:space="preserve"><value>Upside down (180°)</value></data>
+  <data name="StatusRotatedPage" xml:space="preserve"><value>Page {0} rotated.</value></data>
+  <data name="StatusRotatedPages" xml:space="preserve"><value>{0} pages rotated.</value></data>
   <data name="DeletePage" xml:space="preserve"><value>Delete page</value></data>
   <data name="MoveUp" xml:space="preserve"><value>Move up</value></data>
   <data name="MoveDown" xml:space="preserve"><value>Move down</value></data>
   <data name="DuplicatePage" xml:space="preserve"><value>Duplicate page</value></data>
+  <data name="CopyPage" xml:space="preserve"><value>Copy page</value></data>
+  <data name="CutPage" xml:space="preserve"><value>Cut page</value></data>
+  <data name="PastePage" xml:space="preserve"><value>Paste page</value></data>
+  <data name="StatusPagesCopied" xml:space="preserve"><value>Pages copied: {0}. Paste them with Ctrl+V.</value></data>
+  <data name="StatusPagesCut" xml:space="preserve"><value>Pages cut: {0}. Paste them with Ctrl+V.</value></data>
+  <data name="StatusPagesPasted" xml:space="preserve"><value>Pages pasted: {0}.</value></data>
+  <data name="StatusPagesMoved" xml:space="preserve"><value>Pages moved: {0}.</value></data>
+  <data name="StatusPastingPages" xml:space="preserve"><value>Pasting pages…</value></data>
+  <data name="NoPagesToPaste" xml:space="preserve"><value>There are no copied pages to paste.</value></data>
   <data name="InsertPdf" xml:space="preserve"><value>Insert PDF</value></data>
   <data name="SplitPdf" xml:space="preserve"><value>Split PDF</value></data>
   <data name="Extract" xml:space="preserve"><value>Extract</value></data>
@@ -189,6 +216,32 @@
   <data name="Printer" xml:space="preserve"><value>Printer</value></data>
   <data name="Copies" xml:space="preserve"><value>Copies</value></data>
   <data name="FitToPaper" xml:space="preserve"><value>Fit to paper</value></data>
+  <data name="PrinterProperties" xml:space="preserve"><value>Properties</value></data>
+  <data name="PrinterPropertiesTip" xml:space="preserve"><value>Paper, tray, both sides, colour and quality: the printer's own settings</value></data>
+  <data name="PrinterPropertiesSet" xml:space="preserve"><value>The printer's own settings are used for this document. The defaults in Windows stay as they are.</value></data>
+  <data name="PrinterPropertiesFailed" xml:space="preserve"><value>The printer's properties could not be opened: {0}</value></data>
+  <data name="PrintSize" xml:space="preserve"><value>Size</value></data>
+  <data name="PrintActualSize" xml:space="preserve"><value>Actual size (100 %)</value></data>
+  <data name="PrintActualSizeTip" xml:space="preserve"><value>Margins and text keep the size they have in the document</value></data>
+  <data name="PrintScale" xml:space="preserve"><value>Scale (%)</value></data>
+  <data name="PrintOddAndEven" xml:space="preserve"><value>Odd and even pages</value></data>
+  <data name="PrintOddPages" xml:space="preserve"><value>Odd pages only</value></data>
+  <data name="PrintEvenPages" xml:space="preserve"><value>Even pages only</value></data>
+  <data name="PrintReverse" xml:space="preserve"><value>Last page first</value></data>
+  <data name="PrintSidesLabel" xml:space="preserve"><value>Sides</value></data>
+  <data name="PrintAsPrinter" xml:space="preserve"><value>As the printer is set</value></data>
+  <data name="PrintOneSide" xml:space="preserve"><value>One side</value></data>
+  <data name="PrintLongEdge" xml:space="preserve"><value>Both sides, like a book</value></data>
+  <data name="PrintShortEdge" xml:space="preserve"><value>Both sides, like a notepad</value></data>
+  <data name="PrintInColor" xml:space="preserve"><value>In colour</value></data>
+  <data name="PrintGrayscale" xml:space="preserve"><value>Black and white</value></data>
+  <data name="PrintSystemDialog" xml:space="preserve"><value>Print using system dialog…</value></data>
+  <data name="PrintSystemDialogTip" xml:space="preserve"><value>The print window of your computer, as in other programs</value></data>
+  <data name="PrintSystemDialogFailed" xml:space="preserve"><value>The system's print dialog could not be opened: {0}</value></data>
+  <data name="PrintNoPages" xml:space="preserve"><value>These choices leave no page to print.</value></data>
+  <data name="PrintCutOff" xml:space="preserve"><value>Larger than the paper, so the edges are cut off: page {0}</value></data>
+  <data name="PrintPrintableHint" xml:space="preserve"><value>The printer cannot print outside the dashed line.</value></data>
+  <data name="PrintPaperUnknown" xml:space="preserve"><value>The printer's paper size is not known.</value></data>
   <data name="PrintNoPrinter" xml:space="preserve"><value>No printer is installed.</value></data>
   <data name="PrintNotSupported" xml:space="preserve"><value>Printing is not available on this system.</value></data>
   <data name="PrintFailed" xml:space="preserve"><value>Printing failed: {0}</value></data>
@@ -220,7 +273,7 @@
   <data name="Convert" xml:space="preserve"><value>Convert</value></data>
   <data name="ExcelWorksheets" xml:space="preserve"><value>Worksheets</value></data>
   <data name="ExcelOneWorksheetPerPage" xml:space="preserve"><value>Exact layout, one worksheet per page</value></data>
-  <data name="ExcelSingleWorksheet" xml:space="preserve"><value>Exact layout, all pages on one worksheet</value></data>
+  <data name="ExcelSingleWorksheet" xml:space="preserve"><value>Table: one value per cell, all pages on one worksheet</value></data>
   <data name="OpenWhenDone" xml:space="preserve"><value>Open the result when done</value></data>
   <data name="StatusConverting" xml:space="preserve"><value>Converting…</value></data>
   <data name="StatusConverted" xml:space="preserve"><value>Converted to {0}.</value></data>
@@ -239,10 +292,17 @@
   <data name="OfficeConverterMissing" xml:space="preserve"><value>No installed application can convert {0} files. Install Microsoft Office or LibreOffice.</value></data>
   <data name="CreatePdfMixed" xml:space="preserve"><value>Choose either one Office document or one or more images.</value></data>
   <data name="EditText" xml:space="preserve"><value>Edit text</value></data>
-  <data name="EditTextTip" xml:space="preserve"><value>Click text on a page to change it; scanned pages are read with OCR</value></data>
-  <data name="EditHint" xml:space="preserve"><value>Click the text you want to change.</value></data>
+  <data name="EditTextTip" xml:space="preserve"><value>Drag over text to mark what to change, or click a line; scanned pages are read with OCR</value></data>
+  <data name="EditHint" xml:space="preserve"><value>Drag over the text you want to change, or click a line. Only that text is edited. Press Esc to go back to direct editing.</value></data>
+  <data name="EditLeave" xml:space="preserve"><value>Back to direct editing</value></data>
+  <data name="EditLeaveTip" xml:space="preserve"><value>Back to how a document opens: click in the text of a page and type</value></data>
+  <data name="TypingHint" xml:space="preserve"><value>Type to change the text. Click elsewhere or press Esc when you are done.</value></data>
+  <data name="TypingNotHere" xml:space="preserve"><value>This text is part of a picture or scan. Choose Edit text (Ctrl+E) to change it.</value></data>
+  <data name="TypingCut" xml:space="preserve"><value>Cut</value></data>
+  <data name="TypingCopy" xml:space="preserve"><value>Copy</value></data>
+  <data name="TypingPaste" xml:space="preserve"><value>Paste</value></data>
   <data name="EditRotatedPage" xml:space="preserve"><value>Turn the page back to its original orientation to edit its text.</value></data>
-  <data name="EditNoText" xml:space="preserve"><value>There is no text to edit here. Click on a line of text.</value></data>
+  <data name="EditNoText" xml:space="preserve"><value>There is no text to edit here. Drag over text, or click a line of text.</value></data>
   <data name="EditReadingScan" xml:space="preserve"><value>Reading the scan with OCR…</value></data>
   <data name="EditOcrUnavailable" xml:space="preserve"><value>The OCR language files are missing, so scanned text cannot be edited. Reinstall SalPDF.</value></data>
   <data name="EditReviewOcr" xml:space="preserve"><value>Check the recognised text, then type the replacement.</value></data>
@@ -518,4 +578,167 @@
   <data name="StatusAreaErased" xml:space="preserve"><value>Area erased.</value></data>
   <data name="StatusAreaPasted" xml:space="preserve"><value>Piece pasted.</value></data>
   <data name="StatusAreaMoved" xml:space="preserve"><value>Piece moved.</value></data>
+  <data name="PanelSignatures" xml:space="preserve"><value>Signatures</value></data>
+  <data name="SignaturesTip" xml:space="preserve"><value>Show the digital signatures of this document and whether they are valid</value></data>
+  <data name="SignaturesNone" xml:space="preserve"><value>This document has no digital signatures.</value></data>
+  <data name="SignatureBannerValid" xml:space="preserve"><value>Signed, and all signatures are valid.</value></data>
+  <data name="SignatureBannerWarning" xml:space="preserve"><value>Signed. The signed content is intact, but there are warnings.</value></data>
+  <data name="SignatureBannerInvalid" xml:space="preserve"><value>At least one signature is invalid: the document may have been altered.</value></data>
+  <data name="SignatureBannerUnknown" xml:space="preserve"><value>Signed, but a signature could not be checked.</value></data>
+  <data name="SignatureBannerShow" xml:space="preserve"><value>Signature panel</value></data>
+  <data name="SignatureBannerHide" xml:space="preserve"><value>Hide this message</value></data>
+  <data name="SignatureValid" xml:space="preserve"><value>Signature is valid</value></data>
+  <data name="SignatureValidWarnings" xml:space="preserve"><value>Signature is valid, with warnings</value></data>
+  <data name="SignatureInvalid" xml:space="preserve"><value>Signature is invalid</value></data>
+  <data name="SignatureUnknown" xml:space="preserve"><value>Signature could not be checked</value></data>
+  <data name="SignatureSignedBy" xml:space="preserve"><value>Signed by {0}</value></data>
+  <data name="SignatureSignedAt" xml:space="preserve"><value>Signed on {0}</value></data>
+  <data name="SignatureField" xml:space="preserve"><value>Field: {0}</value></data>
+  <data name="SignatureReason" xml:space="preserve"><value>Reason: {0}</value></data>
+  <data name="SignatureLocation" xml:space="preserve"><value>Location: {0}</value></data>
+  <data name="SignatureContact" xml:space="preserve"><value>Contact: {0}</value></data>
+  <data name="SignatureIsCertification" xml:space="preserve"><value>Certifying signature: the author certified this document.</value></data>
+  <data name="SignatureIsTimestamp" xml:space="preserve"><value>Document timestamp: proves the document existed in this form at that time.</value></data>
+  <data name="SignatureIntact" xml:space="preserve"><value>The signed content is intact and matches the signature.</value></data>
+  <data name="SignatureBroken" xml:space="preserve"><value>The signed content was changed, or the signature does not match it.</value></data>
+  <data name="SignatureUnsupported" xml:space="preserve"><value>The signature data cannot be checked (format {0}).</value></data>
+  <data name="SignatureNotChanged" xml:space="preserve"><value>The document has not been changed since it was signed.</value></data>
+  <data name="SignatureChangedAfter" xml:space="preserve"><value>The document was changed after it was signed; the signed version itself is intact.</value></data>
+  <data name="SignatureTrusted" xml:space="preserve"><value>The signer's identity is verified: the certificate chains to a certificate trusted on this computer.</value></data>
+  <data name="SignatureSelfSigned" xml:space="preserve"><value>The signer's identity is not verified: the certificate is self-signed (issued by the signer).</value></data>
+  <data name="SignatureUntrusted" xml:space="preserve"><value>The signer's identity is not verified: the certificate does not chain to a certificate trusted on this computer.</value></data>
+  <data name="SignatureExpired" xml:space="preserve"><value>The signer's certificate was not valid at the signing time.</value></data>
+  <data name="SignatureTimestamp" xml:space="preserve"><value>Timestamp: {0}, by {1}.</value></data>
+  <data name="SignatureTimestampInvalid" xml:space="preserve"><value>The signature's timestamp is invalid.</value></data>
+  <data name="SignatureWeak" xml:space="preserve"><value>Uses {0}, a weak algorithm: this signature protects less against forgery.</value></data>
+  <data name="SignatureOffline" xml:space="preserve"><value>Checked offline: the certificate's revocation was not checked.</value></data>
+  <data name="SignatureCertificate" xml:space="preserve"><value>Certificate</value></data>
+  <data name="CertIssuedTo" xml:space="preserve"><value>Issued to: {0}</value></data>
+  <data name="CertIssuedBy" xml:space="preserve"><value>Issued by: {0}</value></data>
+  <data name="CertValidity" xml:space="preserve"><value>Valid from {0} to {1}</value></data>
+  <data name="CertSerial" xml:space="preserve"><value>Serial number: {0}</value></data>
+  <data name="CertFingerprint" xml:space="preserve"><value>SHA-256 fingerprint: {0}</value></data>
+  <data name="CertEmail" xml:space="preserve"><value>Email: {0}</value></data>
+  <data name="CertOrganization" xml:space="preserve"><value>Organization: {0}</value></data>
+  <data name="SignatureSaveConfirm" xml:space="preserve"><value>This document is digitally signed. Saving it in SalPDF rewrites the file, and its signatures will no longer be valid. Save anyway?</value></data>
+  <data name="ReadableFiles" xml:space="preserve"><value>PDF documents and e-books</value></data>
+  <data name="EpubFiles" xml:space="preserve"><value>E-books (EPUB)</value></data>
+  <data name="EpubDrm" xml:space="preserve"><value>"{0}" is locked with DRM (the copy protection of an e-book store). SalPDF cannot show its text: open it in the reading app of the store where you got it.</value></data>
+  <data name="StatusBookOpened" xml:space="preserve"><value>{0} pages. This e-book is open for reading; save it as a PDF to edit its pages.</value></data>
+  <data name="StatusBookReading" xml:space="preserve"><value>{0} pages. This e-book is open for reading.</value></data>
+  <data name="StatusLayingOut" xml:space="preserve"><value>Laying out the book…</value></data>
+  <data name="TextSizeLabel" xml:space="preserve"><value>{0:0.#} pt</value></data>
+  <data name="SmallerText" xml:space="preserve"><value>Smaller text</value></data>
+  <data name="LargerText" xml:space="preserve"><value>Larger text</value></data>
+  <data name="TextSizeTip" xml:space="preserve"><value>Size of the book's text: the pages are laid out again at the same place</value></data>
+  <data name="ReaderTheme" xml:space="preserve"><value>Theme</value></data>
+  <data name="ReaderThemeTip" xml:space="preserve"><value>Colours of the book's pages</value></data>
+  <data name="ThemeLight" xml:space="preserve"><value>Light</value></data>
+  <data name="ThemeSepia" xml:space="preserve"><value>Sepia</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>Dark</value></data>
+  <data name="PanelContents" xml:space="preserve"><value>Contents</value></data>
+  <data name="ContentsTip" xml:space="preserve"><value>Table of contents of this document</value></data>
+  <data name="ContentsNone" xml:space="preserve"><value>This document has no table of contents.</value></data>
+  <data name="TabInsert" xml:space="preserve"><value>Insert</value></data>
+  <data name="ObjectTool" xml:space="preserve"><value>Select objects</value></data>
+  <data name="ObjectToolTip" xml:space="preserve"><value>Select, move and size the texts, pictures and shapes on a page</value></data>
+  <data name="InsertTextBox" xml:space="preserve"><value>Text</value></data>
+  <data name="InsertTextBoxTip" xml:space="preserve"><value>Add text: click on the page and type</value></data>
+  <data name="InsertImage" xml:space="preserve"><value>Picture</value></data>
+  <data name="InsertImageTip" xml:space="preserve"><value>Put a picture from a file on this computer on the page</value></data>
+  <data name="InsertShape" xml:space="preserve"><value>Shapes</value></data>
+  <data name="InsertShapeTip" xml:space="preserve"><value>Draw a shape: box, circle, octagon, star, line, arrow, ...</value></data>
+  <data name="ShapeRectangle" xml:space="preserve"><value>Rectangle</value></data>
+  <data name="ShapeRoundedRectangle" xml:space="preserve"><value>Rounded rectangle</value></data>
+  <data name="ShapeEllipse" xml:space="preserve"><value>Oval</value></data>
+  <data name="ShapeTriangle" xml:space="preserve"><value>Triangle</value></data>
+  <data name="ShapeRightTriangle" xml:space="preserve"><value>Right triangle</value></data>
+  <data name="ShapeDiamond" xml:space="preserve"><value>Diamond</value></data>
+  <data name="ShapePentagon" xml:space="preserve"><value>Pentagon</value></data>
+  <data name="ShapeHexagon" xml:space="preserve"><value>Hexagon</value></data>
+  <data name="ShapeOctagon" xml:space="preserve"><value>Octagon</value></data>
+  <data name="ShapeStar" xml:space="preserve"><value>Star</value></data>
+  <data name="ShapeLine" xml:space="preserve"><value>Line</value></data>
+  <data name="ShapeArrow" xml:space="preserve"><value>Arrow</value></data>
+  <data name="BringToFront" xml:space="preserve"><value>To front</value></data>
+  <data name="BringToFrontTip" xml:space="preserve"><value>Put the selected object in front of the others</value></data>
+  <data name="SendToBack" xml:space="preserve"><value>To back</value></data>
+  <data name="SendToBackTip" xml:space="preserve"><value>Put the selected object behind the others</value></data>
+  <data name="DuplicateObject" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="DeleteObject" xml:space="preserve"><value>Delete</value></data>
+  <data name="RemoveBackground" xml:space="preserve"><value>Remove background</value></data>
+  <data name="RemoveBackgroundTip" xml:space="preserve"><value>Make the plain background of the selected picture transparent</value></data>
+  <data name="RemoveBackgroundTitle" xml:space="preserve"><value>Remove background</value></data>
+  <data name="RemoveBackgroundTolerance" xml:space="preserve"><value>Tolerance</value></data>
+  <data name="RemoveBackgroundEverywhere" xml:space="preserve"><value>Also inside the picture (the same colour everywhere)</value></data>
+  <data name="RemoveBackgroundHint" xml:space="preserve"><value>Works best on a plain background, such as a logo or a signature on white. The picture is changed only in this PDF.</value></data>
+  <data name="RemoveBackgroundNone" xml:space="preserve"><value>This picture has no plain background to remove.</value></data>
+  <data name="ObjectFont" xml:space="preserve"><value>Font</value></data>
+  <data name="Underline" xml:space="preserve"><value>Underline</value></data>
+  <data name="Strikethrough" xml:space="preserve"><value>Strikethrough</value></data>
+  <data name="ObjectAlignment" xml:space="preserve"><value>Alignment</value></data>
+  <data name="AlignJustify" xml:space="preserve"><value>Justify</value></data>
+  <data name="ObjectTextColor" xml:space="preserve"><value>Text colour</value></data>
+  <data name="ObjectFill" xml:space="preserve"><value>Fill</value></data>
+  <data name="ObjectOutline" xml:space="preserve"><value>Outline</value></data>
+  <data name="ObjectLineWidth" xml:space="preserve"><value>Line width</value></data>
+  <data name="ObjectOpacity" xml:space="preserve"><value>Opacity</value></data>
+  <data name="ObjectEditTextTip" xml:space="preserve"><value>Change the text</value></data>
+  <data name="ObjectsHint" xml:space="preserve"><value>Click an object to select it; click a selected text again to type in it.</value></data>
+  <data name="ObjectDrawTextHint" xml:space="preserve"><value>Click on the page where the text should go, then type (drag to set its width).</value></data>
+  <data name="ObjectDrawShapeHint" xml:space="preserve"><value>Drag on the page to draw the shape (Shift: keep its proportions).</value></data>
+  <data name="ObjectTextPlaceholder" xml:space="preserve"><value>Type text here</value></data>
+  <data name="ObjectTypeHint" xml:space="preserve"><value>Type the text. The bar sets font, size and colours; Esc or a click outside finishes.</value></data>
+  <data name="ObjectsRotatedPage" xml:space="preserve"><value>Turn the page back to 0° to add or change objects on it.</value></data>
+  <data name="ImageNotRead" xml:space="preserve"><value>This picture could not be read.</value></data>
+  <data name="StatusObjectAdded" xml:space="preserve"><value>Added. Drag it to move it, its handles to size it.</value></data>
+  <data name="StatusObjectChanged" xml:space="preserve"><value>Object changed.</value></data>
+  <data name="StatusObjectDeleted" xml:space="preserve"><value>Object deleted.</value></data>
+  <data name="StatusBackgroundRemoved" xml:space="preserve"><value>Background removed.</value></data>
+  <data name="FromEbook" xml:space="preserve"><value>From EPUB</value></data>
+  <data name="EbookToPdfTip" xml:space="preserve"><value>Make an e-book (EPUB) into a PDF: its contents become bookmarks and its links stay links</value></data>
+  <data name="EbookToPdfTitle" xml:space="preserve"><value>E-book to PDF</value></data>
+  <data name="PaperSize" xml:space="preserve"><value>Paper size</value></data>
+  <data name="PaperA5" xml:space="preserve"><value>A5 (148 × 210 mm), like a paperback</value></data>
+  <data name="PaperA4" xml:space="preserve"><value>A4 (210 × 297 mm)</value></data>
+  <data name="PaperLetter" xml:space="preserve"><value>Letter (8.5 × 11 in)</value></data>
+  <data name="PaperBook" xml:space="preserve"><value>6 × 9 in, as read in SalPDF</value></data>
+  <data name="PageMargins" xml:space="preserve"><value>Margins</value></data>
+  <data name="MarginNarrow" xml:space="preserve"><value>Narrow (1 cm)</value></data>
+  <data name="MarginNormal" xml:space="preserve"><value>Normal (1.75 cm)</value></data>
+  <data name="MarginWide" xml:space="preserve"><value>Wide (2.5 cm)</value></data>
+  <data name="EbookTextSize" xml:space="preserve"><value>Text size</value></data>
+  <data name="EbookBookmarks" xml:space="preserve"><value>Table of contents as bookmarks</value></data>
+  <data name="EbookLinks" xml:space="preserve"><value>Keep the links (to the web and inside the book)</value></data>
+  <data name="RestructureScan" xml:space="preserve"><value>Rebuild scan</value></data>
+  <data name="RestructureScanTip" xml:space="preserve"><value>Turn scanned pages into native PDF pages with real text, lines and pictures, easy to edit and convert</value></data>
+  <data name="RestructureScanTitle" xml:space="preserve"><value>Rebuild scan as native PDF</value></data>
+  <data name="RestructureScanAccept" xml:space="preserve"><value>Rebuild and save</value></data>
+  <data name="RestructureScanSuffix" xml:space="preserve"><value>native</value></data>
+  <data name="RestructureExplanation" xml:space="preserve"><value>Text, lines and tables are set again where the scan has them, in the nearest standard font. The result is saved as a new file; the original scan is not kept in it.</value></data>
+  <data name="RestructureKeepPictures" xml:space="preserve"><value>Keep logos, photos, stamps, signatures and handwriting as pictures</value></data>
+  <data name="RestructureOnlyChosen" xml:space="preserve"><value>Save only the chosen pages</value></data>
+  <data name="RestructureCheckHint" xml:space="preserve"><value>Text recognition can misread letters and numbers. Compare the result with the original, above all amounts, dates and reference numbers.</value></data>
+  <data name="RestructureResult" xml:space="preserve"><value>Result</value></data>
+  <data name="RestructureUnchangedPage" xml:space="preserve"><value>This page stays as it is: it already has real text, or no readable text was found.</value></data>
+  <data name="RestructurePreviewFailed" xml:space="preserve"><value>The preview of this page could not be made.</value></data>
+  <data name="RestructureOcrUnavailable" xml:space="preserve"><value>The OCR language files are missing, so scans cannot be rebuilt. Reinstall SalPDF.</value></data>
+  <data name="StatusRestructuring" xml:space="preserve"><value>Rebuilding scanned pages…</value></data>
+  <data name="StatusRestructured" xml:space="preserve"><value>{0} page(s) rebuilt: {1}</value></data>
+  <data name="StatusRestructuredSome" xml:space="preserve"><value>{0} page(s) rebuilt, {2} left as they were: {1}</value></data>
+  <data name="ConvertToEpub" xml:space="preserve"><value>To EPUB</value></data>
+  <data name="ConvertToEpubTip" xml:space="preserve"><value>Make an e-book (EPUB) whose text fits any screen, with chapters, pictures and links</value></data>
+  <data name="PdfToEpubTitle" xml:space="preserve"><value>PDF to e-book</value></data>
+  <data name="EpubBookTitle" xml:space="preserve"><value>Book title</value></data>
+  <data name="EpubAuthor" xml:space="preserve"><value>Author</value></data>
+  <data name="EpubLanguage" xml:space="preserve"><value>Book language</value></data>
+  <data name="EpubLanguageAuto" xml:space="preserve"><value>Detect automatically</value></data>
+  <data name="EpubCover" xml:space="preserve"><value>First page as cover</value></data>
+  <data name="EpubPictures" xml:space="preserve"><value>Include pictures</value></data>
+  <data name="EpubNote" xml:space="preserve"><value>The text flows to fit any screen, so the book does not look exactly like the pages. Headers, footers and page numbers are left out.</value></data>
+  <data name="OpenInSalPdf" xml:space="preserve"><value>Open in SalPDF when done</value></data>
+  <data name="StatusMakingEpub" xml:space="preserve"><value>Making the e-book…</value></data>
+  <data name="StatusEpubMade" xml:space="preserve"><value>E-book saved: {0} ({1} chapters)</value></data>
+  <data name="EpubOcrWarning" xml:space="preserve"><value>{0} page(s) had no text and were read with OCR. Check the book for reading mistakes.</value></data>
+  <data name="EpubTitleMissing" xml:space="preserve"><value>Enter a title for the book.</value></data>
 </root>
