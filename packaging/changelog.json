@@ -3,6 +3,89 @@
   "schemaVersion": 2,
   "releases": [
     {
+      "version": "0.29.4",
+      "date": "2026-12-24",
+      "summary": {
+        "en": "Work with many files in one go. Insert as many PDFs as you like at once, in the right order by themselves, or drop them between the pages. On Windows a right click on files in Explorer combines, splits, converts or compresses them without opening SalPDF first.",
+        "id": "Kerjakan banyak file sekaligus. Sisipkan PDF sebanyak apa pun dalam satu langkah, langsung berurutan, atau seret ke sela-sela halaman. Di Windows, klik kanan file di Explorer untuk menggabungkan, memisahkan, mengonversi, atau mengompresnya tanpa membuka SalPDF dulu."
+      },
+      "highlights": {
+        "en": [
+          "Insert many PDFs at once: pick them together or drop them between the pages",
+          "Files are put in order by name, chapter 2 before chapter 10; drag to change it",
+          "Windows: right-click files in Explorer, then SalPDF: combine, split, convert, compress"
+        ],
+        "id": [
+          "Sisipkan banyak PDF sekaligus: pilih bersamaan atau seret ke sela halaman",
+          "File urut otomatis menurut nama, Bab 2 sebelum Bab 10; seret untuk mengubahnya",
+          "Windows: klik kanan file di Explorer, lalu SalPDF: gabungkan, pisahkan, konversi, kompres"
+        ],
+        "zh-Hans": [
+          "一次插入多个 PDF：同时选择，或拖放到页面之间",
+          "文件按名称自动排序，第 2 章排在第 10 章之前；拖动即可调整",
+          "Windows：在资源管理器中右键单击文件，选择 SalPDF：合并、拆分、转换、压缩"
+        ],
+        "ja": [
+          "複数の PDF を一度に挿入：まとめて選択、またはページの間にドロップ",
+          "ファイルは名前順（第 2 章は第 10 章の前）、ドラッグで変更可能",
+          "Windows：エクスプローラーでファイルを右クリックし SalPDF から結合、分割、変換、圧縮"
+        ],
+        "es": [
+          "Inserte muchos PDF a la vez: selecciónelos juntos o suéltelos entre las páginas",
+          "Los archivos se ordenan por nombre, el capítulo 2 antes del 10; arrastre para cambiarlo",
+          "Windows: clic derecho en los archivos del Explorador y SalPDF: combinar, dividir, convertir, comprimir"
+        ],
+        "ru": [
+          "Вставка многих PDF сразу: выберите их вместе или перетащите между страницами",
+          "Файлы упорядочены по имени, глава 2 перед главой 10; порядок меняется перетаскиванием",
+          "Windows: щёлкните файлы правой кнопкой в Проводнике, затем SalPDF: объединить, разделить, преобразовать, сжать"
+        ],
+        "ar": [
+          "أدرج عدة ملفات PDF دفعة واحدة: حددها معًا أو أفلتها بين الصفحات",
+          "تُرتَّب الملفات حسب الاسم، الفصل 2 قبل الفصل 10؛ اسحب لتغيير الترتيب",
+          "Windows: انقر بزر الفأرة الأيمن على الملفات في المستكشف ثم SalPDF: دمج، تقسيم، تحويل، ضغط"
+        ],
+        "hi": [
+          "एक साथ कई PDF डालें: उन्हें साथ चुनें या पेजों के बीच छोड़ें",
+          "फ़ाइलें नाम के क्रम में, अध्याय 2 अध्याय 10 से पहले; बदलने के लिए खींचें",
+          "Windows: Explorer में फ़ाइलों पर राइट-क्लिक करें, फिर SalPDF: मिलाएँ, विभाजित करें, बदलें, कंप्रेस करें"
+        ],
+        "th": [
+          "แทรก PDF หลายไฟล์พร้อมกัน: เลือกพร้อมกันหรือลากไปวางระหว่างหน้า",
+          "เรียงไฟล์ตามชื่อ บทที่ 2 มาก่อนบทที่ 10 ลากเพื่อเปลี่ยนลำดับได้",
+          "Windows: คลิกขวาที่ไฟล์ใน Explorer แล้วเลือก SalPDF: รวม แยก แปลง บีบอัด"
+        ]
+      },
+      "changes": [
+        {
+          "type": "added",
+          "items": [
+            {
+              "en": "Insert PDF takes many files at once. They go in one after the other at the place you choose, and one Undo takes them all out again.",
+              "id": "Sisipkan PDF menerima banyak file sekaligus. Semuanya masuk berurutan di tempat yang Anda pilih, dan satu kali Urungkan mengeluarkan semuanya lagi."
+            },
+            {
+              "en": "Drop PDF files from Explorer or Finder on the Pages panel: they go in at the red line. Dropped anywhere else they open in tabs, as before.",
+              "id": "Seret file PDF dari Explorer atau Finder ke panel Halaman: file masuk di garis merah. Di tempat lain file dibuka di tab, seperti sebelumnya."
+            },
+            {
+              "en": "Windows: right-click files in Explorer and choose SalPDF (on Windows 11 under \"Show more options\"). PDF files can be combined, split, compressed and converted to Word, Excel and PowerPoint; Word, Excel and PowerPoint files and pictures become PDF. A small window shows the progress and opens the result. Results go into the same folder under a new name; your files are never replaced. Up to 100 files at a time. Not yet in the version from the Microsoft Store.",
+              "id": "Windows: klik kanan file di Explorer lalu pilih SalPDF (di Windows 11 di bawah \"Tampilkan opsi lainnya\"). File PDF bisa digabungkan, dipisahkan, dikompres, serta dikonversi ke Word, Excel, dan PowerPoint; file Word, Excel, PowerPoint, dan gambar menjadi PDF. Jendela kecil menampilkan kemajuan dan membuka hasilnya. Hasil disimpan di folder yang sama dengan nama baru; file Anda tidak pernah ditimpa. Hingga 100 file sekaligus. Belum ada di versi dari Microsoft Store."
+            }
+          ]
+        },
+        {
+          "type": "improved",
+          "items": [
+            {
+              "en": "In Combine files and Insert PDF the files are put in order by name, with chapter 2 before chapter 10. Drag a file to another place in the list (or press Alt+Up and Alt+Down) instead of using the Up and Down buttons, and drop more files on the list to add them.",
+              "id": "Di Gabungkan file dan Sisipkan PDF, file urut menurut nama, Bab 2 sebelum Bab 10. Seret file ke posisi lain di daftar (atau tekan Alt+Panah atas dan Alt+Panah bawah) sebagai ganti tombol Naik dan Turun, dan seret file lain ke daftar untuk menambahkannya."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "0.29.3",
       "date": "2026-12-24",
       "summary": {

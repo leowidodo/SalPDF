@@ -237,3 +237,7 @@ dotnet run --project tests/SalPDF.Benchmark -c Release -- word-review --input te
   Versi Store = angka pertama + 1 (`0.29.3` → `1.29.3.0`). Salinan dari Store (`StorePackage`): tanpa Velopack/registrasi sendiri/menu cek versi (`AppServices.UpdatesFromStore`), data di
   `LocalState`/`TempState` paket. CI memasang dan menghapusnya sungguhan (`packaging/test-msix.ps1`). Identitas dari variabel repo `MSIX_*`; langkah pemilik, teks listing, dan
   hal terbuka (AGPL vs syarat lisensi Store) di `docs/MICROSOFT-STORE.md`; kebijakan privasi `docs/PRIVACY.md`.
+- **0.29.4** di branch `feat/many-files-and-explorer` (usul pengguna): sisipkan banyak PDF sekaligus, seret file ke sela thumbnail, dan menu klik kanan Explorer
+  (`ExplorerMenu` di `SalPDF.Desktop`, ikut `WindowsRegistration`; `SalPDF quick …` → `SingleInstance` → `App.RunFromOtherInstance` → `QuickTasksViewModel`). Hasil di folder yang sama
+  dengan nama baru (`FileNames.Free`), file asli tidak pernah ditimpa. SalPDF bisa berjalan tanpa jendela utama selama tugas ini (`App.StartTask`). Windows mengabaikan `MultiSelectModel`
+  pada entri submenu: "Pisahkan" juga muncul untuk banyak file, jadi ditanya sekali untuk semuanya. Tes menu sungguhan: `ExplorerMenuTests`. Belum: menu utama Windows 11 + versi Store.
