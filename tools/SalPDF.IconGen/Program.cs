@@ -39,6 +39,49 @@ byte[] Png(int size, double marginShare = 1 / 16.0)
     return stream.ToArray();
 }
 
+// The pictures of the Store page: the logo and the name on a pale ground of the brand colour.
+byte[] Art(int width, int height)
+{
+    var tile = Math.Min(width, height) * 0.56;
+    var frame = new Border
+    {
+        Width = width,
+        Height = height,
+        Background = new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+            EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
+            GradientStops = { new GradientStop(Color.Parse("#FFFFFF"), 0), new GradientStop(Color.Parse("#FBE3E3"), 1) },
+        },
+        Child = new StackPanel
+        {
+            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
+            Children =
+            {
+                new Image { Source = logo, Width = tile, Height = tile },
+                new TextBlock
+                {
+                    Text = "SalPDF",
+                    FontFamily = new FontFamily("Segoe UI"),
+                    FontWeight = FontWeight.SemiBold,
+                    FontSize = tile * 0.24,
+                    Foreground = new SolidColorBrush(Color.Parse("#1F2937")),
+                    HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
+                    Margin = new Thickness(0, tile * 0.08, 0, 0),
+                },
+            },
+        },
+    };
+    frame.Measure(new Size(width, height));
+    frame.Arrange(new Rect(0, 0, width, height));
+    using var bitmap = new RenderTargetBitmap(new PixelSize(width, height), new Vector(96, 96));
+    bitmap.Render(frame);
+    using var stream = new MemoryStream();
+    bitmap.Save(stream, new PngBitmapEncoderOptions());
+    return stream.ToArray();
+}
+
 // ICO with PNG entries (Windows Vista and later).
 int[] icoSizes = [16, 20, 24, 32, 40, 48, 64, 96, 128, 256];
 var images = icoSizes.Select(size => Png(size)).ToList();
@@ -81,6 +124,8 @@ foreach (var size in new[] { 16, 24, 32, 48, 256 })
         Write(Path.Combine(msix, "Assets", $"Square44x44Logo.targetsize-{size}{form}.png"), Png(size));
 }
 Write(Path.Combine(msix, "listing", "logo-300.png"), Png(300));
+Write(Path.Combine(msix, "listing", "box-1080x1080.png"), Art(1080, 1080));
+Write(Path.Combine(msix, "listing", "poster-1440x2160.png"), Art(1440, 2160));
 
 // ICNS with PNG entries: (type, pixel size).
 (string Type, int Size)[] icns = [("icp4", 16), ("icp5", 32), ("icp6", 64), ("ic07", 128), ("ic08", 256), ("ic09", 512), ("ic10", 1024),
