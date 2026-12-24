@@ -184,9 +184,10 @@ public sealed class ParagraphEditor : Control, ICustomHitTest
     {
         base.OnKeyDown(e);
         if (e.Handled || Typing is not { IsFinished: false } t) return;
-        // On a Mac the command key does what Ctrl does elsewhere, and Alt goes word by word.
+        // On a Mac the command key does what Ctrl does elsewhere (Ctrl works too, as the hints and the other shortcuts say),
+        // and Alt goes word by word.
         var mac = RuntimeInformation.IsOSPlatform(OSPlatform.OSX);
-        var command = e.KeyModifiers.HasFlag(mac ? KeyModifiers.Meta : KeyModifiers.Control);
+        var command = e.KeyModifiers.HasFlag(KeyModifiers.Control) || mac && e.KeyModifiers.HasFlag(KeyModifiers.Meta);
         var word = e.KeyModifiers.HasFlag(mac ? KeyModifiers.Alt : KeyModifiers.Control);
         var shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
         var handled = true;
