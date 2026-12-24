@@ -123,6 +123,7 @@ public sealed class ParagraphEditor : Control, ICustomHitTest
         _caretShown = false;
         InvalidateVisual();
         if (ContextMenu is { IsOpen: true }) return;
+        if (e.NewFocusedElement is Border { Name: "TypingBar" }) return; // it gives the keyboard straight back
         Ended?.Invoke(this, EventArgs.Empty);
     }
 

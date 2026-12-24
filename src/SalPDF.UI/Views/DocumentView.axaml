@@ -486,6 +486,7 @@
                         <v:ParagraphEditor Name="ParagraphEditor" Typing="{Binding}" Loaded="OnParagraphEditorLoaded" />
                         <Canvas>
                           <Border Name="TypingBar" IsVisible="{Binding ShowsBar}" Canvas.Left="{Binding BarLeft}" Canvas.Top="{Binding BarTop}" Cursor="Arrow" Padding="3"
+                                  Focusable="True" IsTabStop="False" FocusAdorner="{x:Null}" GotFocus="OnTypingBarGotFocus"
                                   CornerRadius="6" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}" BoxShadow="0 2 8 0 #44000000">
                             <StackPanel Orientation="Horizontal" Spacing="3">
                               <ToggleButton Content="B" FontWeight="Bold" Focusable="False" IsChecked="{Binding IsBold, Mode=OneWay}" Command="{Binding ToggleBoldCommand}"
