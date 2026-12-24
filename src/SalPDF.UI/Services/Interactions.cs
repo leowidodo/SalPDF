@@ -18,6 +18,9 @@ public enum FileKind
     Markdown,
     Text,
 
+    /// <summary>What can be combined into one PDF: PDF documents and pictures.</summary>
+    Combinable,
+
     /// <summary>E-books (EPUB).</summary>
     Epub,
 

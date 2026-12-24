@@ -232,15 +232,18 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
     /// The engine is shared by every window and document of the process (windows share <see cref="AppServices.CreateEngine"/>).
     /// A different factory (tests) replaces it.
     /// </summary>
-    private IPdfEngine Engine()
+    private IPdfEngine Engine() => SharedEngine(Services);
+
+    /// <inheritdoc cref="Engine"/>
+    internal static IPdfEngine SharedEngine(AppServices services)
     {
         lock (s_engineLock)
         {
-            if (s_engine is not null && s_engineFactory == Services.CreateEngine) return s_engine;
+            if (s_engine is not null && s_engineFactory == services.CreateEngine) return s_engine;
             s_engine?.Dispose();
             s_engine = null;
-            s_engineFactory = Services.CreateEngine;
-            return s_engine = Services.CreateEngine();
+            s_engineFactory = services.CreateEngine;
+            return s_engine = services.CreateEngine();
         }
     }
 
@@ -368,7 +371,12 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
     }
 
     /// <summary>Runs <paramref name="action"/> without a password, then asks for one as long as the file says it is needed or wrong.</summary>
-    public async Task<PasswordOutcome<T>> WithPasswordAsync<T>(string path, Func<string?, Task<T>> action)
+    public Task<PasswordOutcome<T>> WithPasswordAsync<T>(string path, Func<string?, Task<T>> action) =>
+        WithPasswordAsync(path, action, Interactions is { } ui ? ui.ShowDialogAsync : null);
+
+    /// <param name="ask">Shows the dialog that asks for the password.</param>
+    /// <inheritdoc cref="WithPasswordAsync{T}(string, Func{string, Task{T}})"/>
+    internal static async Task<PasswordOutcome<T>> WithPasswordAsync<T>(string path, Func<string?, Task<T>> action, Func<DialogViewModel, Task<bool>>? ask)
     {
         ArgumentNullException.ThrowIfNull(action);
         string? password = null;
@@ -380,9 +388,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
             }
             catch (PdfPasswordException)
             {
-                if (Interactions is not { } ui) throw;
+                if (ask is null) throw;
                 var dialog = new OpenPasswordDialogViewModel(Path.GetFileName(path), retry: attempt > 0);
-                if (!await ui.ShowDialogAsync(dialog)) return new PasswordOutcome<T>(true, default!, null);
+                if (!await ask(dialog)) return new PasswordOutcome<T>(true, default!, null);
                 password = dialog.Password;
             }
         }

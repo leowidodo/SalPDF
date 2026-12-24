@@ -1,0 +1,50 @@
+<!-- Copyright (C) 2026 SalSoftware
+     SPDX-License-Identifier: AGPL-3.0-or-later -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:SalPDF.UI.ViewModels"
+        xmlns:v="using:SalPDF.UI.Views"
+        xmlns:res="using:SalPDF.UI.Resources"
+        x:Class="SalPDF.UI.Views.QuickTasksWindow"
+        x:DataType="vm:QuickTasksViewModel"
+        Title="SalPDF" Icon="avares://SalPDF.UI/Assets/salpdf.ico"
+        Width="520" SizeToContent="Height" MaxHeight="620" CanResize="False" CanMaximize="False"
+        Background="{DynamicResource SurfaceBrush}" WindowStartupLocation="CenterScreen">
+  <DockPanel Margin="22,18">
+    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="12" Margin="0,0,0,14">
+      <Image Source="{StaticResource Logo}" Width="30" Height="30" />
+      <TextBlock x:Name="Summary" Text="{Binding Summary}" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" />
+    </StackPanel>
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
+      <Button x:Name="OpenFolder" Classes="dlg" DockPanel.Dock="Left" Content="{x:Static res:Strings.QuickOpenFolder}" Command="{Binding OpenFolderCommand}" />
+      <Panel HorizontalAlignment="Right">
+        <Button x:Name="CancelTasks" Classes="dlg" Content="{x:Static res:Strings.Cancel}" Command="{Binding CancelCommand}" IsVisible="{Binding IsRunning}" />
+        <Button x:Name="CloseTasks" Classes="dlg accent" Content="{x:Static res:Strings.Close}" Click="OnClose" IsVisible="{Binding !IsRunning}" IsCancel="True" />
+      </Panel>
+    </DockPanel>
+    <Border CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource HairlineBrush}" ClipToBounds="True">
+      <ScrollViewer x:Name="Scroller" MaxHeight="400">
+        <ItemsControl ItemsSource="{Binding Tasks}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:QuickTaskViewModel">
+              <DockPanel Margin="14,10">
+                <Panel DockPanel.Dock="Left" Width="20" Margin="0,2,12,0" VerticalAlignment="Top">
+                  <v:IconLabel Icon="{x:Static v:Icons.Check}" IconSize="18" IconBrush="#2B8A3E" IsVisible="{Binding IsDone}" />
+                  <v:IconLabel Icon="{x:Static v:Icons.Error}" IconSize="18" IconBrush="#C92A2A" IsVisible="{Binding IsFailed}" />
+                </Panel>
+                <Button DockPanel.Dock="Right" Classes="dlg" Margin="12,0,0,0" VerticalAlignment="Center" Content="{x:Static res:Strings.QuickOpen}"
+                        Command="{Binding OpenCommand}" IsVisible="{Binding Result, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <StackPanel Spacing="3" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+                  <TextBlock Text="{Binding Text}" Classes="muted" FontSize="12.5" TextWrapping="Wrap" />
+                  <ProgressBar Minimum="0" Maximum="100" Height="6" CornerRadius="3" Margin="0,3,0,0" Value="{Binding Percent}"
+                               IsIndeterminate="{Binding IsIndeterminate}" IsVisible="{Binding IsRunning}" />
+                </StackPanel>
+              </DockPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </Border>
+  </DockPanel>
+</Window>

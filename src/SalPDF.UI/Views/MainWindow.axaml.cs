@@ -498,6 +498,7 @@ internal static class FileTypes
     public static FilePickerFileType For(FileKind kind) => kind switch
     {
         FileKind.Image => new(Strings.ImageFiles) { Patterns = ["*.png", "*.jpg", "*.jpeg", "*.bmp", "*.tif", "*.tiff", "*.gif"], MimeTypes = ["image/*"] },
+        FileKind.Combinable => new($"{Strings.PdfDocuments}, {Strings.ImageFiles}") { Patterns = ["*.pdf", .. QuickRequest.ImageExtensions.Select(e => "*" + e)], MimeTypes = ["application/pdf", "image/*"] },
         FileKind.Office => new(Strings.OfficeOrImages)
         {
             Patterns = ["*.docx", "*.pptx", "*.xlsx", "*.png", "*.jpg", "*.jpeg", "*.bmp", "*.tif", "*.tiff", "*.gif"],

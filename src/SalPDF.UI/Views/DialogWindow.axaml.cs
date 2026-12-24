@@ -34,6 +34,9 @@ public sealed partial class DialogWindow : Window
             this.GetVisualDescendants().OfType<TextBox>().FirstOrDefault(t => t.Name == "FirstInput")?.Focus(), DispatcherPriority.Loaded);
     }
 
+    /// <summary>Whether it was accepted, for a dialog shown without an owner.</summary>
+    public bool Accepted { get; private set; }
+
     /// <summary>The picture in the dialog's header.</summary>
     internal static Geometry IconFor(DialogViewModel dialog) => dialog switch
     {
@@ -62,7 +65,9 @@ public sealed partial class DialogWindow : Window
 
     private void OnAccept(object? sender, RoutedEventArgs e)
     {
-        if (DataContext is DialogViewModel { CanAccept: true }) Close(true);
+        if (DataContext is not DialogViewModel { CanAccept: true }) return;
+        Accepted = true;
+        Close(true);
     }
 
     private void OnCancel(object? sender, RoutedEventArgs e) => Close(false);

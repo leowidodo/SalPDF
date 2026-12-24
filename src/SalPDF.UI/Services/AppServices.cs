@@ -17,6 +17,9 @@ namespace SalPDF.UI.Services;
 /// <param name="SourceCodeUrl">Where the corresponding source is offered (AGPL-3.0 §6/§13).</param>
 public sealed record AppServices(Func<IPdfEngine> CreateEngine, IUpdateService Updates, IReadOnlyList<string> StartupFiles, Uri SourceCodeUrl)
 {
+    /// <summary>The start was for work on files picked in Explorer, not for a main window.</summary>
+    public QuickRequest? StartupTask { get; init; }
+
     /// <summary>Folder for settings and logs; <c>null</c> keeps everything in memory (tests, previewer).</summary>
     public string? DataDirectory { get; init; }
 

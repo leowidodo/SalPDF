@@ -44,7 +44,7 @@ public sealed partial class App : Application
         MainWindowViewModel.UseLanguage(MainWindowViewModel.CurrentLanguageCode(s_settings.Current.Language));
         s_log.Info($"SalPDF {SalPDF.Core.ProductVersion.FullOf(typeof(App).Assembly)} started ({Environment.OSVersion}, {CultureInfo.CurrentUICulture.Name}, {SinceLaunch()} ms after launch).");
         // An error that stops SalPDF is logged and marked: the next start offers to send a report (only if the user agrees).
-        var crashedLastTime = ErrorReport.TakeCrashMark(services.DataDirectory);
+        var crashedLastTime = services.StartupTask is null && ErrorReport.TakeCrashMark(services.DataDirectory);
         Dispatcher.UIThread.UnhandledException += (_, e) =>
         {
             s_log.Fail("Unhandled UI exception", e.Exception);
@@ -60,9 +60,14 @@ public sealed partial class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             desktop.ShutdownMode = ShutdownMode.OnLastWindowClose;
-            desktop.MainWindow = CreateWindow(services.StartupFiles);
-            if (crashedLastTime) ((MainWindow)desktop.MainWindow).ViewModel.OfferReportAfterCrash = true;
-            ((MainWindow)desktop.MainWindow).ViewModel.OfferUpdateAtStart = true; // the first window only, once per start
+            if (services.StartupTask is { } task) StartTask(task);
+            else
+            {
+                var first = CreateWindow(services.StartupFiles);
+                if (crashedLastTime) first.ViewModel.OfferReportAfterCrash = true;
+                first.ViewModel.OfferUpdateAtStart = true; // the first window only, once per start
+                desktop.MainWindow = first;
+            }
             desktop.Exit += (_, _) =>
             {
                 MainWindowViewModel.ShutdownEngine();
@@ -71,6 +76,7 @@ public sealed partial class App : Application
             };
         }
         base.OnFrameworkInitializationCompleted();
+        Ready();
     }
 
     private static MainWindow CreateWindow(IReadOnlyList<string> files)
@@ -120,7 +126,7 @@ public sealed partial class App : Application
     /// Files passed to a second start of SalPDF (single instance): a file that is open already is shown in its window,
     /// the others open as tabs of the window used last. Safe to call from any thread.
     /// </summary>
-    public static void OpenFromOtherInstance(IReadOnlyList<string> files) => Dispatcher.UIThread.Post(async () =>
+    public static void OpenFromOtherInstance(IReadOnlyList<string> files) => WhenReady(async () =>
     {
         var window = s_lastActive;
         if (window is null)
@@ -141,6 +147,66 @@ public sealed partial class App : Application
             await target.Key.ViewModel.OpenPathsAsync(target);
         }
     });
+
+    /// <summary>
+    /// Work on files picked in Explorer, passed on by another start of SalPDF: once for each file, in quick succession. Safe
+    /// to call from any thread.
+    /// </summary>
+    public static void RunFromOtherInstance(QuickRequest request) => WhenReady(() => StartTask(request));
+
+    private static QuickTaskWindows? s_tasks;
+    private static int s_tasksStarting;
+
+    private static async void StartTask(QuickRequest request)
+    {
+        s_tasks ??= new QuickTaskWindows(Services ?? throw new InvalidOperationException("App.Services must be set by the entry point."), s_log);
+        // Between two windows of a task (a password, how to split, the list) there may be none for a moment: SalPDF must not end there.
+        var desktop = Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime;
+        s_tasksStarting++;
+        if (desktop is not null) desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
+        try
+        {
+            await s_tasks.StartAsync(request);
+        }
+#pragma warning disable CA1031 // Not worth stopping SalPDF with the documents it has open.
+        catch (Exception ex)
+#pragma warning restore CA1031
+        {
+            s_log.Fail("Task from Explorer failed", ex);
+        }
+        if (--s_tasksStarting > 0 || desktop is null) return;
+        desktop.ShutdownMode = ShutdownMode.OnLastWindowClose;
+        if (desktop.Windows.Count == 0) Dispatcher.UIThread.Post(() => { if (s_tasksStarting == 0 && desktop.Windows.Count == 0) desktop.Shutdown(); });
+    }
+
+    private static readonly Lock s_readyLock = new();
+    private static List<Action>? s_waiting = [];
+
+    /// <summary>
+    /// Runs <paramref name="action"/> on the UI thread; what other starts of SalPDF pass on while this one is still starting
+    /// waits until it can show windows.
+    /// </summary>
+    private static void WhenReady(Action action)
+    {
+        lock (s_readyLock)
+            if (s_waiting is { } waiting)
+            {
+                waiting.Add(action);
+                return;
+            }
+        Dispatcher.UIThread.Post(action);
+    }
+
+    private static void Ready()
+    {
+        List<Action> waited;
+        lock (s_readyLock)
+        {
+            waited = s_waiting ?? [];
+            s_waiting = null;
+        }
+        foreach (var action in waited) Dispatcher.UIThread.Post(action);
+    }
 
     private static void BringToFront(MainWindow window)
     {
