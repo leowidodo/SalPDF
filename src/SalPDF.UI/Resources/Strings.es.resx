@@ -193,7 +193,6 @@
   <data name="PositionBottomRight" xml:space="preserve"><value>Abajo a la derecha</value></data>
   <data name="MergeTitle" xml:space="preserve"><value>Combinar archivos</value></data>
   <data name="Merge" xml:space="preserve"><value>Combinar</value></data>
-  <data name="MergeExplanation" xml:space="preserve"><value>Los archivos se combinan en este orden.</value></data>
   <data name="MergeNeedsTwo" xml:space="preserve"><value>Añada al menos dos archivos.</value></data>
   <data name="MergedFileName" xml:space="preserve"><value>Combinado</value></data>
   <data name="AddFiles" xml:space="preserve"><value>Añadir archivos…</value></data>
@@ -743,4 +742,24 @@ Compruebe la conexión a internet e inténtelo de nuevo.</value></data>
   <data name="StatusEpubMade" xml:space="preserve"><value>Libro guardado: {0} ({1} capítulos)</value></data>
   <data name="EpubOcrWarning" xml:space="preserve"><value>{0} página(s) sin texto se leyeron con OCR. Revisa el libro por si hay errores de lectura.</value></data>
   <data name="EpubTitleMissing" xml:space="preserve"><value>Escribe un título para el libro.</value></data>
+  <data name="FileOrderHint" xml:space="preserve"><value>Arrastre los archivos para ordenarlos como quiera.</value></data>
+  <data name="StatusInsertedFiles" xml:space="preserve"><value>Se insertaron {0} páginas de {1} archivos.</value></data>
+  <data name="MenuCombine" xml:space="preserve"><value>Combinar…</value></data>
+  <data name="MenuSplit" xml:space="preserve"><value>Dividir…</value></data>
+  <data name="MenuToWord" xml:space="preserve"><value>Convertir a Word</value></data>
+  <data name="MenuToExcel" xml:space="preserve"><value>Convertir a Excel</value></data>
+  <data name="MenuToPowerPoint" xml:space="preserve"><value>Convertir a PowerPoint</value></data>
+  <data name="MenuCompress" xml:space="preserve"><value>Comprimir</value></data>
+  <data name="MenuToPdf" xml:space="preserve"><value>Convertir a PDF</value></data>
+  <data name="MenuCombineToPdf" xml:space="preserve"><value>Combinar en un solo PDF…</value></data>
+  <data name="QuickWaiting" xml:space="preserve"><value>En espera</value></data>
+  <data name="QuickRunning" xml:space="preserve"><value>En proceso…</value></data>
+  <data name="QuickProgress" xml:space="preserve"><value>{0} de {1} listos</value></data>
+  <data name="QuickFinished" xml:space="preserve"><value>Listo</value></data>
+  <data name="QuickFinishedWithErrors" xml:space="preserve"><value>No todo se pudo completar</value></data>
+  <data name="QuickOpen" xml:space="preserve"><value>Abrir</value></data>
+  <data name="QuickOpenFolder" xml:space="preserve"><value>Abrir carpeta</value></data>
+  <data name="QuickNotSmaller" xml:space="preserve"><value>Este archivo ya no se puede reducir más; no se creó ninguno nuevo.</value></data>
+  <data name="QuickWrongKind" xml:space="preserve"><value>Este tipo de archivo no se puede usar aquí.</value></data>
+  <data name="QuickSplitFolder" xml:space="preserve"><value>páginas</value></data>
 </root>

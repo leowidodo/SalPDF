@@ -193,7 +193,6 @@
   <data name="PositionBottomRight" xml:space="preserve"><value>أسفل اليمين</value></data>
   <data name="MergeTitle" xml:space="preserve"><value>دمج الملفات</value></data>
   <data name="Merge" xml:space="preserve"><value>دمج</value></data>
-  <data name="MergeExplanation" xml:space="preserve"><value>تُدمج الملفات بهذا الترتيب.</value></data>
   <data name="MergeNeedsTwo" xml:space="preserve"><value>أضف ملفين على الأقل.</value></data>
   <data name="MergedFileName" xml:space="preserve"><value>مدمج</value></data>
   <data name="AddFiles" xml:space="preserve"><value>إضافة ملفات…</value></data>
@@ -743,4 +742,24 @@
   <data name="StatusEpubMade" xml:space="preserve"><value>تم حفظ الكتاب: {0} (عدد الفصول: {1})</value></data>
   <data name="EpubOcrWarning" xml:space="preserve"><value>عدد الصفحات بلا نص: {0}، وقد قُرئت باستخدام OCR. راجع الكتاب بحثًا عن أخطاء القراءة.</value></data>
   <data name="EpubTitleMissing" xml:space="preserve"><value>أدخل عنوانًا للكتاب.</value></data>
+  <data name="FileOrderHint" xml:space="preserve"><value>اسحب الملفات لترتيبها كما تريد.</value></data>
+  <data name="StatusInsertedFiles" xml:space="preserve"><value>تم إدراج {0} صفحة من {1} ملفات.</value></data>
+  <data name="MenuCombine" xml:space="preserve"><value>دمج…</value></data>
+  <data name="MenuSplit" xml:space="preserve"><value>تقسيم…</value></data>
+  <data name="MenuToWord" xml:space="preserve"><value>تحويل إلى Word</value></data>
+  <data name="MenuToExcel" xml:space="preserve"><value>تحويل إلى Excel</value></data>
+  <data name="MenuToPowerPoint" xml:space="preserve"><value>تحويل إلى PowerPoint</value></data>
+  <data name="MenuCompress" xml:space="preserve"><value>ضغط</value></data>
+  <data name="MenuToPdf" xml:space="preserve"><value>تحويل إلى PDF</value></data>
+  <data name="MenuCombineToPdf" xml:space="preserve"><value>دمج في ملف PDF واحد…</value></data>
+  <data name="QuickWaiting" xml:space="preserve"><value>في الانتظار</value></data>
+  <data name="QuickRunning" xml:space="preserve"><value>جارٍ المعالجة…</value></data>
+  <data name="QuickProgress" xml:space="preserve"><value>اكتمل {0} من {1}</value></data>
+  <data name="QuickFinished" xml:space="preserve"><value>تم</value></data>
+  <data name="QuickFinishedWithErrors" xml:space="preserve"><value>تعذّر إكمال بعض الملفات</value></data>
+  <data name="QuickOpen" xml:space="preserve"><value>فتح</value></data>
+  <data name="QuickOpenFolder" xml:space="preserve"><value>فتح المجلد</value></data>
+  <data name="QuickNotSmaller" xml:space="preserve"><value>لا يمكن تصغير هذا الملف أكثر؛ لم يُنشأ ملف جديد.</value></data>
+  <data name="QuickWrongKind" xml:space="preserve"><value>لا يمكن استخدام هذا النوع من الملفات هنا.</value></data>
+  <data name="QuickSplitFolder" xml:space="preserve"><value>صفحات</value></data>
 </root>

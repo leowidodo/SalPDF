@@ -259,6 +259,11 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
 
     private void OnDragOver(object? sender, DragEventArgs e)
     {
+        if (DocumentView.TakesFiles(e))
+        {
+            DropHint.IsVisible = false; // they go between the pages, at the red line
+            return;
+        }
         var files = e.DataTransfer.Contains(DataFormat.File);
         e.DragEffects = files ? DragDropEffects.Copy : DragDropEffects.None;
         DropHint.IsVisible = files;
@@ -268,6 +273,11 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
     private async void OnDrop(object? sender, DragEventArgs e)
     {
         DropHint.IsVisible = false;
+        if (DocumentView.TakesFiles(e))
+        {
+            Activate();
+            return;
+        }
         e.Handled = true;
         var paths = e.DataTransfer.TryGetFiles()?.Select(f => f.TryGetLocalPath()).OfType<string>().ToList() ?? [];
         if (paths.Count == 0) return;

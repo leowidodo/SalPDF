@@ -163,10 +163,10 @@ public sealed partial class DocumentView
 
     private void ShowPasteLine()
     {
-        var at = _document is { CanEdit: true } d && _dragged.Count == 0 && _before is null && Thumbnails.IsVisible ? d.PasteLine : null;
+        var at = _document is { CanEdit: true } d && _dragged.Count == 0 && _before is null && Thumbnails.IsVisible ? _filesAt ?? d.PasteLine : null;
         Place(PageDropLine, at is { } index ? LineAt(index) : null);
         // Chosen with a click it blinks as a caret does.
-        var blinks = PageDropLine.IsVisible && _document?.PastePosition is not null;
+        var blinks = PageDropLine.IsVisible && _filesAt is null && _document?.PastePosition is not null;
         if (blinks == _blink.IsEnabled) return;
         _blink.IsEnabled = blinks;
         PageDropLine.Opacity = 1;

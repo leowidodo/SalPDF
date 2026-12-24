@@ -193,7 +193,6 @@
   <data name="PositionBottomRight" xml:space="preserve"><value>Kanan bawah</value></data>
   <data name="MergeTitle" xml:space="preserve"><value>Gabung berkas</value></data>
   <data name="Merge" xml:space="preserve"><value>Gabung</value></data>
-  <data name="MergeExplanation" xml:space="preserve"><value>Berkas digabung sesuai urutan ini.</value></data>
   <data name="MergeNeedsTwo" xml:space="preserve"><value>Tambahkan minimal dua berkas.</value></data>
   <data name="MergedFileName" xml:space="preserve"><value>Gabungan</value></data>
   <data name="AddFiles" xml:space="preserve"><value>Tambah berkas…</value></data>
@@ -741,4 +740,24 @@
   <data name="StatusEpubMade" xml:space="preserve"><value>E-book disimpan: {0} ({1} bab)</value></data>
   <data name="EpubOcrWarning" xml:space="preserve"><value>{0} halaman tidak memiliki teks dan dibaca dengan OCR. Periksa hasilnya, mungkin ada salah baca.</value></data>
   <data name="EpubTitleMissing" xml:space="preserve"><value>Isi judul buku.</value></data>
+  <data name="FileOrderHint" xml:space="preserve"><value>Seret file ke urutan yang Anda inginkan.</value></data>
+  <data name="StatusInsertedFiles" xml:space="preserve"><value>{0} halaman dari {1} file disisipkan.</value></data>
+  <data name="MenuCombine" xml:space="preserve"><value>Gabungkan…</value></data>
+  <data name="MenuSplit" xml:space="preserve"><value>Pisahkan…</value></data>
+  <data name="MenuToWord" xml:space="preserve"><value>Konversi ke Word</value></data>
+  <data name="MenuToExcel" xml:space="preserve"><value>Konversi ke Excel</value></data>
+  <data name="MenuToPowerPoint" xml:space="preserve"><value>Konversi ke PowerPoint</value></data>
+  <data name="MenuCompress" xml:space="preserve"><value>Kompres</value></data>
+  <data name="MenuToPdf" xml:space="preserve"><value>Jadikan PDF</value></data>
+  <data name="MenuCombineToPdf" xml:space="preserve"><value>Gabungkan menjadi satu PDF…</value></data>
+  <data name="QuickWaiting" xml:space="preserve"><value>Menunggu</value></data>
+  <data name="QuickRunning" xml:space="preserve"><value>Sedang diproses…</value></data>
+  <data name="QuickProgress" xml:space="preserve"><value>{0} dari {1} selesai</value></data>
+  <data name="QuickFinished" xml:space="preserve"><value>Selesai</value></data>
+  <data name="QuickFinishedWithErrors" xml:space="preserve"><value>Tidak semuanya berhasil</value></data>
+  <data name="QuickOpen" xml:space="preserve"><value>Buka</value></data>
+  <data name="QuickOpenFolder" xml:space="preserve"><value>Buka folder</value></data>
+  <data name="QuickNotSmaller" xml:space="preserve"><value>File ini sudah sekecil mungkin; tidak ada file baru yang dibuat.</value></data>
+  <data name="QuickWrongKind" xml:space="preserve"><value>Jenis file ini tidak dapat dipakai di sini.</value></data>
+  <data name="QuickSplitFolder" xml:space="preserve"><value>halaman</value></data>
 </root>

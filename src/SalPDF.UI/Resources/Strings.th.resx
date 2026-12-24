@@ -193,7 +193,6 @@
   <data name="PositionBottomRight" xml:space="preserve"><value>ล่างขวา</value></data>
   <data name="MergeTitle" xml:space="preserve"><value>รวมไฟล์</value></data>
   <data name="Merge" xml:space="preserve"><value>รวม</value></data>
-  <data name="MergeExplanation" xml:space="preserve"><value>ไฟล์จะถูกรวมตามลำดับนี้</value></data>
   <data name="MergeNeedsTwo" xml:space="preserve"><value>เพิ่มอย่างน้อยสองไฟล์</value></data>
   <data name="MergedFileName" xml:space="preserve"><value>รวมแล้ว</value></data>
   <data name="AddFiles" xml:space="preserve"><value>เพิ่มไฟล์…</value></data>
@@ -743,4 +742,24 @@
   <data name="StatusEpubMade" xml:space="preserve"><value>บันทึกอีบุ๊กแล้ว: {0} ({1} บท)</value></data>
   <data name="EpubOcrWarning" xml:space="preserve"><value>มี {0} หน้าที่ไม่มีข้อความและอ่านด้วย OCR โปรดตรวจหาข้อผิดพลาดในการอ่าน</value></data>
   <data name="EpubTitleMissing" xml:space="preserve"><value>ใส่ชื่อหนังสือ</value></data>
+  <data name="FileOrderHint" xml:space="preserve"><value>ลากไฟล์เพื่อจัดลำดับตามต้องการ</value></data>
+  <data name="StatusInsertedFiles" xml:space="preserve"><value>แทรก {0} หน้าจาก {1} ไฟล์แล้ว</value></data>
+  <data name="MenuCombine" xml:space="preserve"><value>รวมไฟล์…</value></data>
+  <data name="MenuSplit" xml:space="preserve"><value>แยกไฟล์…</value></data>
+  <data name="MenuToWord" xml:space="preserve"><value>แปลงเป็น Word</value></data>
+  <data name="MenuToExcel" xml:space="preserve"><value>แปลงเป็น Excel</value></data>
+  <data name="MenuToPowerPoint" xml:space="preserve"><value>แปลงเป็น PowerPoint</value></data>
+  <data name="MenuCompress" xml:space="preserve"><value>บีบอัด</value></data>
+  <data name="MenuToPdf" xml:space="preserve"><value>แปลงเป็น PDF</value></data>
+  <data name="MenuCombineToPdf" xml:space="preserve"><value>รวมเป็น PDF เดียว…</value></data>
+  <data name="QuickWaiting" xml:space="preserve"><value>กำลังรอ</value></data>
+  <data name="QuickRunning" xml:space="preserve"><value>กำลังดำเนินการ…</value></data>
+  <data name="QuickProgress" xml:space="preserve"><value>เสร็จแล้ว {0} จาก {1}</value></data>
+  <data name="QuickFinished" xml:space="preserve"><value>เสร็จสิ้น</value></data>
+  <data name="QuickFinishedWithErrors" xml:space="preserve"><value>บางรายการไม่สำเร็จ</value></data>
+  <data name="QuickOpen" xml:space="preserve"><value>เปิด</value></data>
+  <data name="QuickOpenFolder" xml:space="preserve"><value>เปิดโฟลเดอร์</value></data>
+  <data name="QuickNotSmaller" xml:space="preserve"><value>ไฟล์นี้เล็กที่สุดแล้ว จึงไม่ได้สร้างไฟล์ใหม่</value></data>
+  <data name="QuickWrongKind" xml:space="preserve"><value>ไม่รองรับไฟล์ประเภทนี้</value></data>
+  <data name="QuickSplitFolder" xml:space="preserve"><value>หน้า</value></data>
 </root>

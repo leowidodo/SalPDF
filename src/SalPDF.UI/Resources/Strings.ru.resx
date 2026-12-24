@@ -193,7 +193,6 @@
   <data name="PositionBottomRight" xml:space="preserve"><value>Внизу справа</value></data>
   <data name="MergeTitle" xml:space="preserve"><value>Объединить файлы</value></data>
   <data name="Merge" xml:space="preserve"><value>Объединить</value></data>
-  <data name="MergeExplanation" xml:space="preserve"><value>Файлы объединяются в этом порядке.</value></data>
   <data name="MergeNeedsTwo" xml:space="preserve"><value>Добавьте не менее двух файлов.</value></data>
   <data name="MergedFileName" xml:space="preserve"><value>Объединённый</value></data>
   <data name="AddFiles" xml:space="preserve"><value>Добавить файлы…</value></data>
@@ -743,4 +742,24 @@
   <data name="StatusEpubMade" xml:space="preserve"><value>Книга сохранена: {0} (глав: {1})</value></data>
   <data name="EpubOcrWarning" xml:space="preserve"><value>Страниц без текста: {0}. Они прочитаны с помощью OCR. Проверьте книгу на ошибки распознавания.</value></data>
   <data name="EpubTitleMissing" xml:space="preserve"><value>Введите название книги.</value></data>
+  <data name="FileOrderHint" xml:space="preserve"><value>Перетащите файлы, чтобы изменить порядок.</value></data>
+  <data name="StatusInsertedFiles" xml:space="preserve"><value>Вставлено страниц: {0}, файлов: {1}.</value></data>
+  <data name="MenuCombine" xml:space="preserve"><value>Объединить…</value></data>
+  <data name="MenuSplit" xml:space="preserve"><value>Разделить…</value></data>
+  <data name="MenuToWord" xml:space="preserve"><value>Преобразовать в Word</value></data>
+  <data name="MenuToExcel" xml:space="preserve"><value>Преобразовать в Excel</value></data>
+  <data name="MenuToPowerPoint" xml:space="preserve"><value>Преобразовать в PowerPoint</value></data>
+  <data name="MenuCompress" xml:space="preserve"><value>Сжать</value></data>
+  <data name="MenuToPdf" xml:space="preserve"><value>Преобразовать в PDF</value></data>
+  <data name="MenuCombineToPdf" xml:space="preserve"><value>Объединить в один PDF…</value></data>
+  <data name="QuickWaiting" xml:space="preserve"><value>Ожидание</value></data>
+  <data name="QuickRunning" xml:space="preserve"><value>Выполняется…</value></data>
+  <data name="QuickProgress" xml:space="preserve"><value>Готово: {0} из {1}</value></data>
+  <data name="QuickFinished" xml:space="preserve"><value>Готово</value></data>
+  <data name="QuickFinishedWithErrors" xml:space="preserve"><value>Не всё удалось обработать</value></data>
+  <data name="QuickOpen" xml:space="preserve"><value>Открыть</value></data>
+  <data name="QuickOpenFolder" xml:space="preserve"><value>Открыть папку</value></data>
+  <data name="QuickNotSmaller" xml:space="preserve"><value>Этот файл уже нельзя уменьшить; новый файл не создан.</value></data>
+  <data name="QuickWrongKind" xml:space="preserve"><value>Файлы этого типа здесь не поддерживаются.</value></data>
+  <data name="QuickSplitFolder" xml:space="preserve"><value>страницы</value></data>
 </root>

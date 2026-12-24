@@ -193,7 +193,6 @@
   <data name="PositionBottomRight" xml:space="preserve"><value>右下</value></data>
   <data name="MergeTitle" xml:space="preserve"><value>ファイルを結合</value></data>
   <data name="Merge" xml:space="preserve"><value>結合</value></data>
-  <data name="MergeExplanation" xml:space="preserve"><value>ファイルはこの順序で結合されます。</value></data>
   <data name="MergeNeedsTwo" xml:space="preserve"><value>ファイルを 2 つ以上追加してください。</value></data>
   <data name="MergedFileName" xml:space="preserve"><value>結合済み</value></data>
   <data name="AddFiles" xml:space="preserve"><value>ファイルを追加…</value></data>
@@ -743,4 +742,24 @@
   <data name="StatusEpubMade" xml:space="preserve"><value>電子書籍を保存しました: {0}（{1} 章）</value></data>
   <data name="EpubOcrWarning" xml:space="preserve"><value>文字のない {0} ページを OCR で読み取りました。読み間違いがないか確認してください。</value></data>
   <data name="EpubTitleMissing" xml:space="preserve"><value>書名を入力してください。</value></data>
+  <data name="FileOrderHint" xml:space="preserve"><value>ファイルをドラッグして順序を変更できます。</value></data>
+  <data name="StatusInsertedFiles" xml:space="preserve"><value>{1} 個のファイルから {0} ページを挿入しました。</value></data>
+  <data name="MenuCombine" xml:space="preserve"><value>結合…</value></data>
+  <data name="MenuSplit" xml:space="preserve"><value>分割…</value></data>
+  <data name="MenuToWord" xml:space="preserve"><value>Word に変換</value></data>
+  <data name="MenuToExcel" xml:space="preserve"><value>Excel に変換</value></data>
+  <data name="MenuToPowerPoint" xml:space="preserve"><value>PowerPoint に変換</value></data>
+  <data name="MenuCompress" xml:space="preserve"><value>圧縮</value></data>
+  <data name="MenuToPdf" xml:space="preserve"><value>PDF に変換</value></data>
+  <data name="MenuCombineToPdf" xml:space="preserve"><value>1 つの PDF に結合…</value></data>
+  <data name="QuickWaiting" xml:space="preserve"><value>待機中</value></data>
+  <data name="QuickRunning" xml:space="preserve"><value>処理中…</value></data>
+  <data name="QuickProgress" xml:space="preserve"><value>{1} 件中 {0} 件完了</value></data>
+  <data name="QuickFinished" xml:space="preserve"><value>完了</value></data>
+  <data name="QuickFinishedWithErrors" xml:space="preserve"><value>一部を処理できませんでした</value></data>
+  <data name="QuickOpen" xml:space="preserve"><value>開く</value></data>
+  <data name="QuickOpenFolder" xml:space="preserve"><value>フォルダーを開く</value></data>
+  <data name="QuickNotSmaller" xml:space="preserve"><value>これ以上小さくできないため、新しいファイルは作成されませんでした。</value></data>
+  <data name="QuickWrongKind" xml:space="preserve"><value>この種類のファイルは使用できません。</value></data>
+  <data name="QuickSplitFolder" xml:space="preserve"><value>ページ</value></data>
 </root>

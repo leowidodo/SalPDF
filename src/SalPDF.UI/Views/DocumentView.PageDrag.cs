@@ -73,6 +73,7 @@ public sealed partial class DocumentView
         }, RoutingStrategies.Tunnel, handledEventsToo: true);
         _dragScroll.Tick += (_, _) => ScrollWhileDragging();
         DetachedFromVisualTree += (_, _) => EndPageDrag();
+        InitializeFileDrop();
     }
 
     private void OnThumbnailPressed(object? sender, PointerPressedEventArgs e)
@@ -258,14 +259,20 @@ public sealed partial class DocumentView
 
     private void ScrollWhileDragging()
     {
-        if (_dragged.Count == 0 || Thumbnails.Scroll is not { } scroll) return;
-        var beyond = _dragAt.Y < ScrollEdge ? _dragAt.Y - ScrollEdge : Math.Max(0, _dragAt.Y - (Thumbnails.Bounds.Height - ScrollEdge));
-        if (beyond == 0 || _dragAt.X < 0 || _dragAt.X > Thumbnails.Bounds.Width) return;
+        if (_dragged.Count > 0 && ScrollAtEdge(_dragAt)) MakeRoom();
+    }
+
+    /// <summary>Scrolls the list a little while something dragged is at its top or bottom; <c>false</c> when it did not.</summary>
+    private bool ScrollAtEdge(Point at)
+    {
+        if (Thumbnails.Scroll is not { } scroll) return false;
+        var beyond = at.Y < ScrollEdge ? at.Y - ScrollEdge : Math.Max(0, at.Y - (Thumbnails.Bounds.Height - ScrollEdge));
+        if (beyond == 0 || at.X < 0 || at.X > Thumbnails.Bounds.Width) return false;
         var target = Math.Clamp(scroll.Offset.Y + Math.Clamp(beyond / 4, -16, 16), 0, Math.Max(0, scroll.Extent.Height - scroll.Viewport.Height));
-        if (Math.Abs(target - scroll.Offset.Y) < 0.5) return;
+        if (Math.Abs(target - scroll.Offset.Y) < 0.5) return false;
         scroll.Offset = scroll.Offset.WithY(target);
         Thumbnails.UpdateLayout();
-        MakeRoom();
+        return true;
     }
 
     private void OnPagesPicked(object? sender, IReadOnlyList<PageViewModel> pages)

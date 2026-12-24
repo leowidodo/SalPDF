@@ -193,7 +193,6 @@
   <data name="PositionBottomRight" xml:space="preserve"><value>右下</value></data>
   <data name="MergeTitle" xml:space="preserve"><value>合并文件</value></data>
   <data name="Merge" xml:space="preserve"><value>合并</value></data>
-  <data name="MergeExplanation" xml:space="preserve"><value>文件按此顺序合并。</value></data>
   <data name="MergeNeedsTwo" xml:space="preserve"><value>请至少添加两个文件。</value></data>
   <data name="MergedFileName" xml:space="preserve"><value>已合并</value></data>
   <data name="AddFiles" xml:space="preserve"><value>添加文件…</value></data>
@@ -743,4 +742,24 @@
   <data name="StatusEpubMade" xml:space="preserve"><value>电子书已保存：{0}（{1} 章）</value></data>
   <data name="EpubOcrWarning" xml:space="preserve"><value>有 {0} 页没有文字，已用 OCR 识别。请检查是否有识别错误。</value></data>
   <data name="EpubTitleMissing" xml:space="preserve"><value>请输入书名。</value></data>
+  <data name="FileOrderHint" xml:space="preserve"><value>拖动文件以调整顺序。</value></data>
+  <data name="StatusInsertedFiles" xml:space="preserve"><value>已从 {1} 个文件插入 {0} 页。</value></data>
+  <data name="MenuCombine" xml:space="preserve"><value>合并…</value></data>
+  <data name="MenuSplit" xml:space="preserve"><value>拆分…</value></data>
+  <data name="MenuToWord" xml:space="preserve"><value>转换为 Word</value></data>
+  <data name="MenuToExcel" xml:space="preserve"><value>转换为 Excel</value></data>
+  <data name="MenuToPowerPoint" xml:space="preserve"><value>转换为 PowerPoint</value></data>
+  <data name="MenuCompress" xml:space="preserve"><value>压缩</value></data>
+  <data name="MenuToPdf" xml:space="preserve"><value>转换为 PDF</value></data>
+  <data name="MenuCombineToPdf" xml:space="preserve"><value>合并为一个 PDF…</value></data>
+  <data name="QuickWaiting" xml:space="preserve"><value>等待中</value></data>
+  <data name="QuickRunning" xml:space="preserve"><value>正在处理…</value></data>
+  <data name="QuickProgress" xml:space="preserve"><value>已完成 {0}/{1}</value></data>
+  <data name="QuickFinished" xml:space="preserve"><value>完成</value></data>
+  <data name="QuickFinishedWithErrors" xml:space="preserve"><value>部分文件未能处理</value></data>
+  <data name="QuickOpen" xml:space="preserve"><value>打开</value></data>
+  <data name="QuickOpenFolder" xml:space="preserve"><value>打开文件夹</value></data>
+  <data name="QuickNotSmaller" xml:space="preserve"><value>此文件已无法再缩小，未创建新文件。</value></data>
+  <data name="QuickWrongKind" xml:space="preserve"><value>此处不支持该类型的文件。</value></data>
+  <data name="QuickSplitFolder" xml:space="preserve"><value>页面</value></data>
 </root>

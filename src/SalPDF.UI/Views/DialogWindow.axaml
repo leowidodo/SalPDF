@@ -217,25 +217,8 @@
 
     <DataTemplate DataType="vm:MergeDialogViewModel">
       <DockPanel Width="560">
-        <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.MergeExplanation}" Classes="note" Margin="0,0,0,12" />
-        <StackPanel DockPanel.Dock="Right" Spacing="6" Margin="12,0,0,0" MinWidth="130">
-          <Button Classes="dlg accent" Content="{x:Static res:Strings.AddFiles}" Command="{Binding AddCommand}" HorizontalAlignment="Stretch" />
-          <Button Classes="dlg" Content="{x:Static res:Strings.Remove}" Command="{Binding RemoveCommand}" HorizontalAlignment="Stretch" />
-          <Button Classes="dlg" Content="{x:Static res:Strings.MoveUp}" Command="{Binding MoveUpCommand}" HorizontalAlignment="Stretch" />
-          <Button Classes="dlg" Content="{x:Static res:Strings.MoveDown}" Command="{Binding MoveDownCommand}" HorizontalAlignment="Stretch" />
-        </StackPanel>
-        <Border CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource HairlineBrush}" ClipToBounds="True">
-          <ListBox ItemsSource="{Binding Files}" SelectedIndex="{Binding SelectedIndex}" Height="260" Background="Transparent">
-            <ListBox.ItemTemplate>
-              <DataTemplate x:DataType="x:String">
-                <DockPanel>
-                  <v:IconLabel DockPanel.Dock="Left" Icon="{x:Static v:Icons.File}" IconSize="16" IconBrush="{StaticResource BrandRedBrush}" Margin="0,0,8,0" />
-                  <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip.Tip="{Binding}" />
-                </DockPanel>
-              </DataTemplate>
-            </ListBox.ItemTemplate>
-          </ListBox>
-        </Border>
+        <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.FileOrderHint}" Classes="note" Margin="0,0,0,12" />
+        <v:FileListEditor />
       </DockPanel>
     </DataTemplate>
 
@@ -318,6 +301,8 @@
 
     <DataTemplate DataType="vm:SplitDialogViewModel">
       <StackPanel Classes="form" Width="440">
+        <TextBlock Text="{Binding Subject}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Subject}"
+                   IsVisible="{Binding Subject, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <Border Classes="option">
           <StackPanel Spacing="4">
             <RadioButton Content="{x:Static res:Strings.SplitEveryPage}" IsChecked="{Binding EveryPage}" />
@@ -332,13 +317,10 @@
     </DataTemplate>
 
     <DataTemplate DataType="vm:InsertDialogViewModel">
-      <StackPanel Classes="form" Width="460">
+      <StackPanel Classes="form" Width="560">
         <StackPanel>
-          <TextBlock Classes="field" Text="{x:Static res:Strings.InsertChooseFile}" />
-          <DockPanel>
-            <Button Classes="dlg" DockPanel.Dock="Right" Content="{x:Static res:Strings.Browse}" Command="{Binding BrowseCommand}" Margin="8,0,0,0" />
-            <TextBox Text="{Binding FilePath}" IsReadOnly="True" PlaceholderText="{x:Static res:Strings.InsertChooseFile}" />
-          </DockPanel>
+          <TextBlock Text="{x:Static res:Strings.FileOrderHint}" Classes="note" Margin="0,0,0,12" />
+          <v:FileListEditor />
         </StackPanel>
         <StackPanel>
           <TextBlock Classes="field" Text="{x:Static res:Strings.InsertWhere}" />

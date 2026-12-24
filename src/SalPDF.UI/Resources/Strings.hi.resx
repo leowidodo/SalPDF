@@ -193,7 +193,6 @@
   <data name="PositionBottomRight" xml:space="preserve"><value>नीचे दाएँ</value></data>
   <data name="MergeTitle" xml:space="preserve"><value>फ़ाइलें जोड़ें</value></data>
   <data name="Merge" xml:space="preserve"><value>जोड़ें</value></data>
-  <data name="MergeExplanation" xml:space="preserve"><value>फ़ाइलें इसी क्रम में जोड़ी जाती हैं।</value></data>
   <data name="MergeNeedsTwo" xml:space="preserve"><value>कम से कम दो फ़ाइलें जोड़ें।</value></data>
   <data name="MergedFileName" xml:space="preserve"><value>जोड़ा गया</value></data>
   <data name="AddFiles" xml:space="preserve"><value>फ़ाइलें जोड़ें…</value></data>
@@ -743,4 +742,24 @@
   <data name="StatusEpubMade" xml:space="preserve"><value>ई-बुक सहेजी गई: {0} ({1} अध्याय)</value></data>
   <data name="EpubOcrWarning" xml:space="preserve"><value>{0} पेज में पाठ नहीं था और उन्हें OCR से पढ़ा गया। पढ़ने की गलतियों के लिए पुस्तक जाँचें।</value></data>
   <data name="EpubTitleMissing" xml:space="preserve"><value>पुस्तक का शीर्षक लिखें।</value></data>
+  <data name="FileOrderHint" xml:space="preserve"><value>फ़ाइलों को खींचकर मनचाहे क्रम में रखें।</value></data>
+  <data name="StatusInsertedFiles" xml:space="preserve"><value>{1} फ़ाइलों से {0} पेज डाले गए।</value></data>
+  <data name="MenuCombine" xml:space="preserve"><value>मिलाएँ…</value></data>
+  <data name="MenuSplit" xml:space="preserve"><value>विभाजित करें…</value></data>
+  <data name="MenuToWord" xml:space="preserve"><value>Word में बदलें</value></data>
+  <data name="MenuToExcel" xml:space="preserve"><value>Excel में बदलें</value></data>
+  <data name="MenuToPowerPoint" xml:space="preserve"><value>PowerPoint में बदलें</value></data>
+  <data name="MenuCompress" xml:space="preserve"><value>कंप्रेस करें</value></data>
+  <data name="MenuToPdf" xml:space="preserve"><value>PDF में बदलें</value></data>
+  <data name="MenuCombineToPdf" xml:space="preserve"><value>एक PDF में मिलाएँ…</value></data>
+  <data name="QuickWaiting" xml:space="preserve"><value>प्रतीक्षा में</value></data>
+  <data name="QuickRunning" xml:space="preserve"><value>काम जारी है…</value></data>
+  <data name="QuickProgress" xml:space="preserve"><value>{1} में से {0} पूरे</value></data>
+  <data name="QuickFinished" xml:space="preserve"><value>पूरा हुआ</value></data>
+  <data name="QuickFinishedWithErrors" xml:space="preserve"><value>सब कुछ पूरा नहीं हो सका</value></data>
+  <data name="QuickOpen" xml:space="preserve"><value>खोलें</value></data>
+  <data name="QuickOpenFolder" xml:space="preserve"><value>फ़ोल्डर खोलें</value></data>
+  <data name="QuickNotSmaller" xml:space="preserve"><value>यह फ़ाइल इससे छोटी नहीं हो सकती; कोई नई फ़ाइल नहीं बनाई गई।</value></data>
+  <data name="QuickWrongKind" xml:space="preserve"><value>इस प्रकार की फ़ाइल यहाँ उपयोग नहीं की जा सकती।</value></data>
+  <data name="QuickSplitFolder" xml:space="preserve"><value>पेज</value></data>
 </root>

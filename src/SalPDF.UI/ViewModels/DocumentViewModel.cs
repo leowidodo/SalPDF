@@ -1103,24 +1103,20 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
         Session.Redo();
     }
 
+    /// <summary>Insert PDF: the files are picked first, all at once; then their order and place are chosen.</summary>
     [RelayCommand(CanExecute = nameof(CanEdit))]
     private async Task InsertAsync()
     {
         if (Ui is not { } ui) return;
-        var dialog = new InsertDialogViewModel(() => _owner.PickPdfsAsync(ui, multiple: false));
-        if (!await ui.ShowDialogAsync(dialog) || dialog.FilePath is not { } path) return;
-        var position = dialog.Position switch
+        var files = await _owner.PickPdfsAsync(ui, multiple: true);
+        if (files.Count == 0) return;
+        var dialog = new InsertDialogViewModel(() => _owner.PickPdfsAsync(ui, multiple: true), files);
+        if (!await ui.ShowDialogAsync(dialog)) return;
+        await InsertFilesAsync(dialog.Files, dialog.Position switch
         {
             InsertPosition.Before => CurrentIndex,
             InsertPosition.After => CurrentIndex + 1,
             _ => Pages.Count,
-        };
-        await RunAsync(Strings.StatusInserting, async (_, token) =>
-        {
-            var password = await _owner.WithPasswordAsync(path, pw => Session.InsertAsync(path, position, pw, token));
-            if (password.Cancelled) return;
-            GoToPage(position);
-            Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusInserted, password.Result, Path.GetFileName(path));
         });
     }
 
