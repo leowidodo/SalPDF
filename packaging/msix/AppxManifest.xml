@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (C) 2026 SalSoftware
+     SPDX-License-Identifier: AGPL-3.0-or-later
+
+     The Microsoft Store package of SalPDF. packaging/msix.sh fills in the {placeholders}: the identity must be exactly what
+     Partner Center shows under Product identity (docs/MICROSOFT-STORE.md). Windows registers the file types and the
+     Start menu entry from here, so the Store copy writes nothing in the registry for them. -->
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+         xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+         xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
+         xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+         xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+         IgnorableNamespaces="uap uap3 desktop rescap">
+  <Identity Name="{Name}" Publisher="{Publisher}" Version="{Version}" ProcessorArchitecture="{Architecture}" />
+  <Properties>
+    <DisplayName>SalPDF</DisplayName>
+    <PublisherDisplayName>{PublisherDisplayName}</PublisherDisplayName>
+    <Description>View, edit, convert and protect PDF files. Free and open source.</Description>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+  <!-- The languages of the menus (LanguageChoice in SalPDF.UI); English first, the default. -->
+  <Resources>
+    <Resource Language="en-US" />
+    <Resource Language="id-ID" />
+    <Resource Language="zh-Hans" />
+    <Resource Language="ja-JP" />
+    <Resource Language="es-ES" />
+    <Resource Language="ru-RU" />
+    <Resource Language="ar-SA" />
+    <Resource Language="hi-IN" />
+    <Resource Language="th-TH" />
+  </Resources>
+  <Applications>
+    <Application Id="SalPDF" Executable="SalPDF.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="SalPDF" Description="View, edit, convert and protect PDF files" BackgroundColor="transparent"
+                          Square150x150Logo="Assets\Square150x150Logo.png" Square44x44Logo="Assets\Square44x44Logo.png" />
+      <Extensions>
+        <uap:Extension Category="windows.fileTypeAssociation">
+          <uap:FileTypeAssociation Name="pdf">
+            <uap:Logo>Assets\Square44x44Logo.png</uap:Logo>
+            <uap:SupportedFileTypes>
+              <uap:FileType ContentType="application/pdf">.pdf</uap:FileType>
+            </uap:SupportedFileTypes>
+          </uap:FileTypeAssociation>
+        </uap:Extension>
+        <uap:Extension Category="windows.fileTypeAssociation">
+          <uap:FileTypeAssociation Name="epub">
+            <uap:Logo>Assets\Square44x44Logo.png</uap:Logo>
+            <uap:SupportedFileTypes>
+              <uap:FileType ContentType="application/epub+zip">.epub</uap:FileType>
+            </uap:SupportedFileTypes>
+          </uap:FileTypeAssociation>
+        </uap:Extension>
+        <!-- "SalPDF" in a terminal and in Run, also for "SalPDF extract-text" (docs/TEXT-EXTRACTION.md). -->
+        <uap3:Extension Category="windows.appExecutionAlias" Executable="SalPDF.exe" EntryPoint="Windows.FullTrustApplication">
+          <uap3:AppExecutionAlias>
+            <desktop:ExecutionAlias Alias="SalPDF.exe" />
+          </uap3:AppExecutionAlias>
+        </uap3:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+  <Capabilities>
+    <!-- A Win32 desktop application (.NET, Avalonia, a native PDF engine). -->
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

@@ -27,6 +27,12 @@ public sealed record AppServices(Func<IPdfEngine> CreateEngine, IUpdateService U
     /// </summary>
     public bool EbookConversion { get; init; }
 
+    /// <summary>
+    /// The copy from an app store (Microsoft Store): the store updates it, so SalPDF neither looks for new versions nor
+    /// offers to.
+    /// </summary>
+    public bool UpdatesFromStore { get; init; }
+
     /// <summary>Settings file of SalPDF 0.28, imported once and never written (decision Q12); <c>null</c> when none.</summary>
     public string? LegacySettingsFile { get; init; }
 

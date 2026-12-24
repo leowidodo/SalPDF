@@ -6,6 +6,7 @@ Resep per RID ada di `packaging/pack.sh`.
 | RID | Hasil | Auto-update |
 |---|---|---|
 | win-x64, win-arm64 | `SalPDF-<rid>-<versi>-Installer.exe` (wizard) dan `SalPDF-<rid>-<versi>-Setup.exe` (per pengguna, tanpa admin) + portable zip | Ya |
+| win-x64, win-arm64 (Microsoft Store) | `SalPDF-<rid>-<versi>.msix`, tidak ikut rilis publik; lihat [MICROSOFT-STORE.md](MICROSOFT-STORE.md) | Lewat Store |
 | linux-x64, linux-arm64 | `SalPDF-<rid>-<versi>.AppImage` | Ya |
 | osx-x64, osx-arm64 | `SalPDF-<rid>-<versi>.dmg` (seret ke Applications) + `.pkg` + portable zip | Ya |
 

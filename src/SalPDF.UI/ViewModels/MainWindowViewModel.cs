@@ -659,6 +659,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
     /// </summary>
     public bool OfferUpdateAtStart { get; set; }
 
+    /// <summary>Whether the Help menu has the check for new versions: not in a copy its store updates.</summary>
+    public bool CanCheckForUpdates => !Services.UpdatesFromStore;
+
     /// <summary>Help › Look for new versions at the start; also the check box of the update window.</summary>
     public bool UpdateCheckAtStart
     {

@@ -282,8 +282,10 @@
         <Border DockPanel.Dock="Left" Width="1" Height="18" Margin="6,0,8,0" Background="{DynamicResource HairlineBrush}" VerticalAlignment="Center" />
         <Menu x:Name="HelpMenu" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,8,0">
           <MenuItem x:Name="HelpMenuItem" Header="{x:Static res:Strings.MenuHelp}">
-            <MenuItem Header="{x:Static res:Strings.CheckForUpdates}" Command="{Binding CheckForUpdatesCommand}" />
+            <MenuItem x:Name="CheckForUpdatesItem" Header="{x:Static res:Strings.CheckForUpdates}" Command="{Binding CheckForUpdatesCommand}"
+                      IsVisible="{Binding CanCheckForUpdates}" />
             <MenuItem x:Name="UpdateAtStartItem" Header="{x:Static res:Strings.UpdateAtStartMenu}" ToggleType="CheckBox"
+                      IsVisible="{Binding CanCheckForUpdates}"
                       IsChecked="{Binding UpdateCheckAtStart, Mode=TwoWay}" />
             <MenuItem Header="{x:Static res:Strings.ReportProblem}" Command="{Binding ReportProblemCommand}" />
             <MenuItem Header="{x:Static res:Strings.About}" Command="{Binding AboutCommand}" InputGesture="F1" />

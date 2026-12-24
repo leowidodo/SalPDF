@@ -9,6 +9,9 @@
 # "Check for updates". Any other build stays the draft v<Version>-ci.<run>, which only people with write access to the
 # repository can see and download (owner's decision 2026-12-15); its artifacts are deleted once the draft has the files.
 # The 10 newest -ci. builds are kept; older ones are deleted.
+# The Windows jobs also make the Microsoft Store packages (packaging/msix.sh, docs/MICROSOFT-STORE.md): the artifact
+# Store-<version>-<rid> of a tag, or a file of the draft of a test build. They are unsigned (the Store signs them), so
+# they are never part of a public release.
 # Windows signing (SignPath Foundation, docs/SIGNING.md) runs only on tags and once the owner set the SIGNPATH_* variables;
 # until then the installers are unsigned. macOS signing (Apple Developer ID) comes later (Q7).
 name: release
@@ -205,6 +208,24 @@ jobs:
           if ($p.HasExited -or $p.MainWindowHandle -eq 0 -or -not $p.Responding) { throw "the wizard showed no window (exited: $($p.HasExited))" }
           "wizard window: $($p.MainWindowTitle)"
           Stop-Process -Id $p.Id
+      # The identity from Partner Center is not secret; without these variables the package is only good for this test.
+      - name: Microsoft Store package
+        if: startsWith(matrix.rid, 'win-')
+        env:
+          MSIX_IDENTITY_NAME: ${{ vars.MSIX_IDENTITY_NAME }}
+          MSIX_PUBLISHER: ${{ vars.MSIX_PUBLISHER }}
+          MSIX_PUBLISHER_DISPLAY_NAME: ${{ vars.MSIX_PUBLISHER_DISPLAY_NAME }}
+        run: bash native/ci-run-logged.sh "store package ${{ matrix.rid }}" bash packaging/msix.sh "${{ matrix.rid }}" "${{ needs.version.outputs.version }}"
+      - name: Install, use and remove the Store package
+        if: startsWith(matrix.rid, 'win-')
+        shell: powershell # Add-AppxPackage and the certificate commands are at home in Windows PowerShell
+        run: .\packaging\test-msix.ps1 -Package "artifacts/store/SalPDF-${{ matrix.rid }}-${{ needs.version.outputs.version }}.msix"
+      - uses: actions/upload-artifact@v7
+        if: startsWith(matrix.rid, 'win-')
+        with:
+          name: Store-${{ needs.version.outputs.version }}-${{ matrix.rid }}
+          path: artifacts/store/*.msix
+          if-no-files-found: error
       # Code signing (docs/SIGNING.md): skipped until the SIGNPATH_* variables exist. SignPath Foundation signs only release
       # builds from GitHub-hosted runners and waits for the owner's approval of each request.
       - name: Collect the Windows downloads to sign
@@ -268,6 +289,8 @@ jobs:
         with: { global-json-file: global.json }
       - uses: actions/download-artifact@v8
         with: { path: artifacts/releases, pattern: "SalPDF-*" }
+      - uses: actions/download-artifact@v8
+        with: { path: artifacts/store, pattern: "Store-*" }
       - name: Publish the GitHub Release (one Velopack channel per RID)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -312,6 +335,7 @@ jobs:
           fi
           # A test build stays a draft: only people with write access to the repository see and download it.
           if [[ "$version" == *-* ]]; then
+            find artifacts/store -name '*.msix' -exec gh release upload "$tag" {} --clobber --repo "$GITHUB_REPOSITORY" \;
             gh release edit "$tag" --title "SalPDF $version (test build)" --repo "$GITHUB_REPOSITORY"
             echo "::notice title=draft::$version is a draft on $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases"
             exit 0
