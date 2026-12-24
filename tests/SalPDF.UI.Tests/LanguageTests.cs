@@ -33,7 +33,7 @@ public sealed class LanguageTests
     [AvaloniaFact]
     public async Task ChoosingALanguage_RebuildsTheWindowInIt_AndKeepsTheDocuments()
     {
-        var culture = (Strings.Culture, CultureInfo.CurrentUICulture);
+        var culture = (Strings.Culture, CultureInfo.CurrentUICulture, CultureInfo.DefaultThreadCurrentUICulture);
         try
         {
             using var temp = new TempFolder();
@@ -87,7 +87,7 @@ public sealed class LanguageTests
         }
         finally
         {
-            (Strings.Culture, CultureInfo.CurrentUICulture) = culture;
+            (Strings.Culture, CultureInfo.CurrentUICulture, CultureInfo.DefaultThreadCurrentUICulture) = culture; // the last one too, or later tests run in Thai
         }
     }
 
@@ -99,7 +99,7 @@ public sealed class LanguageTests
     [AvaloniaFact]
     public void Ribbon_LabelsShowWhole_InEveryLanguage()
     {
-        var culture = (Strings.Culture, CultureInfo.CurrentUICulture);
+        var culture = (Strings.Culture, CultureInfo.CurrentUICulture, CultureInfo.DefaultThreadCurrentUICulture);
         try
         {
             var fits = 0;
@@ -167,7 +167,7 @@ public sealed class LanguageTests
         }
         finally
         {
-            (Strings.Culture, CultureInfo.CurrentUICulture) = culture;
+            (Strings.Culture, CultureInfo.CurrentUICulture, CultureInfo.DefaultThreadCurrentUICulture) = culture; // the last one too, or later tests run in Thai
         }
     }
 
