@@ -268,6 +268,8 @@
             <MenuItem Header="{x:Static res:Strings.Save}" Command="{Binding SelectedDocument.SaveCommand, FallbackValue={x:Null}}" InputGesture="Ctrl+S" />
             <MenuItem Header="{x:Static res:Strings.SaveAs}" Command="{Binding SelectedDocument.SaveAsCommand, FallbackValue={x:Null}}" InputGesture="Ctrl+Shift+S" />
             <MenuItem Header="{x:Static res:Strings.PrintMenu}" Command="{Binding SelectedDocument.PrintCommand, FallbackValue={x:Null}}" InputGesture="Ctrl+P" />
+            <MenuItem x:Name="SystemPrintItem" Header="{x:Static res:Strings.PrintSystemDialog}" IsVisible="{Binding HasSystemPrintDialog}"
+                      Command="{Binding SelectedDocument.PrintWithSystemDialogCommand, FallbackValue={x:Null}}" />
             <Separator />
             <MenuItem Header="{x:Static res:Strings.CloseDocument}" Command="{Binding CloseDocumentCommand}" InputGesture="Ctrl+W" />
             <MenuItem Header="{x:Static res:Strings.NewWindow}" Command="{Binding NewWindowCommand}" InputGesture="Ctrl+N" />

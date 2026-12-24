@@ -227,3 +227,8 @@ dotnet run --project tests/SalPDF.Benchmark -c Release -- word-review --input te
   Thumbnail bergerak lewat `Motion`/`DocumentView.PageMotion` (hanya gambar yang bergerak; data langsung final), garis merah = `DocumentViewModel.PasteLine`.
   **Ketik langsung di halaman** (`TextParagraph` → `ParagraphText` → `TextEdit.Placed`; UI `TypingViewModel`/`ParagraphEditor`): panggil `FinishTyping()` sebelum apa pun yang membaca atau
   mengubah dokumen. Menimpa file yang terbuka: `PageRenderService.HoldAsync` (bukan hanya `ReleaseAsync`), agar render tidak membukanya lagi.
+- **Opsi cetak** di branch `feat/print-options` (permintaan pengguna: cetak skripsi): letak halaman di kertas dihitung satu kali di `SalPDF.Core.Printing.PrintLayout`, dipakai pratinjau
+  (`PrintPreview`) dan cetak Windows. `PrintRequest.PdfPath` berisi tepat halaman yang dicetak, sesuai urutannya (tanpa daftar halaman terpisah). Ukuran kertas & area cetak dari
+  `GetDeviceCaps`, bukan `PageSettings.PrintableArea` (selalu tegak, salah untuk landscape). Dialog sistem = `PrintDlgEx` (`SystemPrintDialog`), hanya bertanya; yang mencetak tetap
+  `WindowsPrintService`. CUPS tidak punya skala % untuk PDF: `PageScaler`. Tes: `tests/SalPDF.Desktop.Tests` (hanya memakai "Microsoft Print to PDF"; `SALPDF_TEST_DIALOGS=1` membuka
+  dialog Windows sebentar).

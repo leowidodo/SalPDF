@@ -220,6 +220,28 @@
   <data name="PrinterPropertiesTip" xml:space="preserve"><value>काग़ज़, ट्रे, दोनों तरफ़, रंग और गुणवत्ता: प्रिंटर की अपनी सेटिंग</value></data>
   <data name="PrinterPropertiesSet" xml:space="preserve"><value>इस दस्तावेज़ के लिए प्रिंटर की अपनी सेटिंग इस्तेमाल होती है। Windows की डिफ़ॉल्ट सेटिंग नहीं बदलती।</value></data>
   <data name="PrinterPropertiesFailed" xml:space="preserve"><value>प्रिंटर के गुण नहीं खुल सके: {0}</value></data>
+  <data name="PrintSize" xml:space="preserve"><value>आकार</value></data>
+  <data name="PrintActualSize" xml:space="preserve"><value>वास्तविक आकार (100%)</value></data>
+  <data name="PrintActualSizeTip" xml:space="preserve"><value>हाशिए और टेक्स्ट का आकार दस्तावेज़ जैसा ही रहता है</value></data>
+  <data name="PrintScale" xml:space="preserve"><value>स्केल (%)</value></data>
+  <data name="PrintOddAndEven" xml:space="preserve"><value>विषम और सम पेज</value></data>
+  <data name="PrintOddPages" xml:space="preserve"><value>केवल विषम पेज</value></data>
+  <data name="PrintEvenPages" xml:space="preserve"><value>केवल सम पेज</value></data>
+  <data name="PrintReverse" xml:space="preserve"><value>आख़िरी पेज पहले</value></data>
+  <data name="PrintSidesLabel" xml:space="preserve"><value>काग़ज़ की तरफ़ें</value></data>
+  <data name="PrintAsPrinter" xml:space="preserve"><value>प्रिंटर की सेटिंग के अनुसार</value></data>
+  <data name="PrintOneSide" xml:space="preserve"><value>एक तरफ़</value></data>
+  <data name="PrintLongEdge" xml:space="preserve"><value>दोनों तरफ़, किताब की तरह</value></data>
+  <data name="PrintShortEdge" xml:space="preserve"><value>दोनों तरफ़, नोटपैड की तरह</value></data>
+  <data name="PrintInColor" xml:space="preserve"><value>रंगीन</value></data>
+  <data name="PrintGrayscale" xml:space="preserve"><value>ब्लैक एंड व्हाइट</value></data>
+  <data name="PrintSystemDialog" xml:space="preserve"><value>सिस्टम डायलॉग से प्रिंट करें…</value></data>
+  <data name="PrintSystemDialogTip" xml:space="preserve"><value>आपके कंप्यूटर की अपनी प्रिंट विंडो, जैसी दूसरे प्रोग्राम में</value></data>
+  <data name="PrintSystemDialogFailed" xml:space="preserve"><value>सिस्टम का प्रिंट डायलॉग नहीं खुल सका: {0}</value></data>
+  <data name="PrintNoPages" xml:space="preserve"><value>इन विकल्पों के साथ प्रिंट करने के लिए कोई पेज नहीं बचता।</value></data>
+  <data name="PrintCutOff" xml:space="preserve"><value>काग़ज़ से बड़ा है, किनारे कट जाएँगे: पेज {0}</value></data>
+  <data name="PrintPrintableHint" xml:space="preserve"><value>प्रिंटर बिंदीदार रेखा के बाहर प्रिंट नहीं कर सकता।</value></data>
+  <data name="PrintPaperUnknown" xml:space="preserve"><value>प्रिंटर के काग़ज़ का आकार पता नहीं है।</value></data>
   <data name="PrintNoPrinter" xml:space="preserve"><value>कोई प्रिंटर इंस्टॉल नहीं है।</value></data>
   <data name="PrintNotSupported" xml:space="preserve"><value>इस सिस्टम पर प्रिंटिंग उपलब्ध नहीं है।</value></data>
   <data name="PrintFailed" xml:space="preserve"><value>प्रिंट विफल: {0}</value></data>

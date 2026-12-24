@@ -33,24 +33,10 @@ internal static partial class PrinterProperties
     private const int Accepted = 1; // IDOK
 
     /// <summary>
-    /// Shows the window over <paramref name="owner"/> and waits for it; <c>null</c> when it was cancelled. Runs on a
-    /// thread of its own (some drivers need COM's single-threaded apartment), so SalPDF keeps drawing behind it.
+    /// Shows the window over <paramref name="owner"/> and waits for it; <c>null</c> when it was cancelled.
     /// </summary>
-    public static Task<PrinterSetup?> ShowAsync(string printerName, PrinterSetup? current, int copies, nint owner)
-    {
-        var result = new TaskCompletionSource<PrinterSetup?>(TaskCreationOptions.RunContinuationsAsynchronously);
-        var thread = new Thread(() =>
-        {
-            try { result.SetResult(Show(printerName, current, copies, owner)); }
-#pragma warning disable CA1031 // Handed to the caller, which shows it.
-            catch (Exception ex) { result.SetException(ex); }
-#pragma warning restore CA1031
-        })
-        { IsBackground = true, Name = "Printer properties" };
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        return result.Task;
-    }
+    public static Task<PrinterSetup?> ShowAsync(string printerName, PrinterSetup? current, int copies, nint owner) =>
+        StaThread.RunAsync("Printer properties", () => Show(printerName, current, copies, owner));
 
     private static PrinterSetup? Show(string printerName, PrinterSetup? current, int copies, nint owner) =>
         WithPrinter(printerName, printer =>

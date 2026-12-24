@@ -317,7 +317,7 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     public partial string SearchStatus { get; private set; } = "";
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(SaveCommand), nameof(SaveAsCommand), nameof(PrintCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand), nameof(SaveAsCommand), nameof(PrintCommand), nameof(PrintWithSystemDialogCommand))]
     public partial bool IsBusy { get; private set; }
 
     [ObservableProperty]
@@ -1529,7 +1529,13 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     private IReadOnlyDictionary<string, PrinterSetup>? _printerSetups;
 
     [RelayCommand(CanExecute = nameof(NotBusy))]
-    private async Task PrintAsync()
+    private Task PrintAsync() => PrintAsync(systemDialog: false);
+
+    /// <summary>Straight to the print dialog of the OS, without SalPDF's own.</summary>
+    [RelayCommand(CanExecute = nameof(NotBusy))]
+    private Task PrintWithSystemDialogAsync() => PrintAsync(systemDialog: true);
+
+    private async Task PrintAsync(bool systemDialog)
     {
         if (Ui is not { } ui || !await PermittedAsync(PdfPermissions.Print)) return;
         var printing = _owner.Services.Printing;
@@ -1545,18 +1551,41 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
             await ui.ShowMessageAsync(string.Format(CultureInfo.CurrentCulture, Strings.PrintFailed, ex.Message));
             return;
         }
-        var dialog = new PrintDialogViewModel(printers, Pages.Count, CurrentIndex, printing, _printerSetups);
-        if (!await ui.ShowDialogAsync(dialog)) return;
+        FinishTyping(); // the preview shows what is printed
+        using var dialog = new PrintDialogViewModel(printers, Pages.Count, CurrentIndex, printing, _printerSetups,
+            new PrintPages(i => Pages[i].Size, (i, dpi, token) => Renderer.RenderAsync(Pages[i].Page, dpi, token)));
+        if (systemDialog)
+        {
+            dialog.OwnerHandle = ui.WindowHandle;
+            if (dialog.Printer is not null) await dialog.SystemDialogAsync();
+            if (!dialog.IsAcceptedBySystem)
+            {
+                if ((dialog.PropertiesProblem ?? dialog.Problem) is { Length: > 0 } problem) await ui.ShowMessageAsync(problem);
+                return;
+            }
+        }
+        else if (!await ui.ShowDialogAsync(dialog))
+        {
+            return;
+        }
         _printerSetups = dialog.Setups;
-        var pages = dialog.Pages.Indices().Select(i => i + 1).ToList();
+        var pages = dialog.PagesToPrint.Select(i => Session.Pages[i]).ToList();
         await RunAsync(Strings.StatusPrinting, async (progress, token) =>
         {
+            await dialog.PaperTask.WaitAsync(token);
             // What is printed is what is shown, unsaved edits included: a private temporary copy, deleted afterwards.
             var temporary = Path.Combine(Path.GetTempPath(), $"salpdf-print-{Guid.NewGuid():N}.pdf");
             try
             {
-                await PdfComposer.WriteAsync(_engine, Session.Pages, temporary, null, null, token);
-                await printing.PrintAsync(new PrintRequest(temporary, dialog.Printer!.Name, (int)dialog.Copies, pages, dialog.FitToPage, dialog.Setup), progress, token);
+                await PdfComposer.WriteAsync(_engine, pages, temporary, null, null, token);
+                await printing.PrintAsync(new PrintRequest(temporary, dialog.Printer!.Name, (int)dialog.Copies, dialog.Setup)
+                {
+                    Sizing = dialog.Sizing,
+                    Percent = (double)dialog.Percent,
+                    Sides = dialog.Sides.Value,
+                    Color = dialog.Color.Value,
+                    Collate = dialog.Collate,
+                }, progress, token);
                 Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusPrinted, pages.Count, dialog.Printer.Name);
             }
             finally

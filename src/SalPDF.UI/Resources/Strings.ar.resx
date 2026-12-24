@@ -220,6 +220,28 @@
   <data name="PrinterPropertiesTip" xml:space="preserve"><value>الورق والدرج والطباعة على الوجهين واللون والجودة: إعدادات الطابعة نفسها</value></data>
   <data name="PrinterPropertiesSet" xml:space="preserve"><value>تُستخدم إعدادات الطابعة نفسها لهذا المستند. تبقى الإعدادات الافتراضية في Windows كما هي.</value></data>
   <data name="PrinterPropertiesFailed" xml:space="preserve"><value>تعذّر فتح خصائص الطابعة: {0}</value></data>
+  <data name="PrintSize" xml:space="preserve"><value>الحجم</value></data>
+  <data name="PrintActualSize" xml:space="preserve"><value>الحجم الفعلي (100%)</value></data>
+  <data name="PrintActualSizeTip" xml:space="preserve"><value>تبقى الهوامش والنصوص بحجمها في المستند</value></data>
+  <data name="PrintScale" xml:space="preserve"><value>المقياس (%)</value></data>
+  <data name="PrintOddAndEven" xml:space="preserve"><value>الصفحات الفردية والزوجية</value></data>
+  <data name="PrintOddPages" xml:space="preserve"><value>الصفحات الفردية فقط</value></data>
+  <data name="PrintEvenPages" xml:space="preserve"><value>الصفحات الزوجية فقط</value></data>
+  <data name="PrintReverse" xml:space="preserve"><value>البدء من الصفحة الأخيرة</value></data>
+  <data name="PrintSidesLabel" xml:space="preserve"><value>أوجه الورقة</value></data>
+  <data name="PrintAsPrinter" xml:space="preserve"><value>حسب إعداد الطابعة</value></data>
+  <data name="PrintOneSide" xml:space="preserve"><value>وجه واحد</value></data>
+  <data name="PrintLongEdge" xml:space="preserve"><value>وجهان، مثل الكتاب</value></data>
+  <data name="PrintShortEdge" xml:space="preserve"><value>وجهان، مثل المفكرة</value></data>
+  <data name="PrintInColor" xml:space="preserve"><value>بالألوان</value></data>
+  <data name="PrintGrayscale" xml:space="preserve"><value>أبيض وأسود</value></data>
+  <data name="PrintSystemDialog" xml:space="preserve"><value>الطباعة عبر مربع حوار النظام…</value></data>
+  <data name="PrintSystemDialogTip" xml:space="preserve"><value>نافذة الطباعة الخاصة بجهازك، كما في البرامج الأخرى</value></data>
+  <data name="PrintSystemDialogFailed" xml:space="preserve"><value>تعذّر فتح مربع حوار الطباعة الخاص بالنظام: {0}</value></data>
+  <data name="PrintNoPages" xml:space="preserve"><value>لا توجد صفحات للطباعة بهذه الخيارات.</value></data>
+  <data name="PrintCutOff" xml:space="preserve"><value>أكبر من الورق، ستُقص الحواف: الصفحة {0}</value></data>
+  <data name="PrintPrintableHint" xml:space="preserve"><value>لا تستطيع الطابعة الطباعة خارج الخط المتقطع.</value></data>
+  <data name="PrintPaperUnknown" xml:space="preserve"><value>حجم ورق الطابعة غير معروف.</value></data>
   <data name="PrintNoPrinter" xml:space="preserve"><value>لا توجد طابعة مثبّتة.</value></data>
   <data name="PrintNotSupported" xml:space="preserve"><value>الطباعة غير متاحة على هذا النظام.</value></data>
   <data name="PrintFailed" xml:space="preserve"><value>فشلت الطباعة: {0}</value></data>

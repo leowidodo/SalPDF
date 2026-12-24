@@ -22,7 +22,7 @@ Status: ✅ selesai · 🟡 sebagian · ⬜ belum
 | Layar sambutan: dokumen terakhir, cari, urut nama | 4 | ✅ | |
 | Prompt simpan saat dokumen berubah | 4 | ✅ | |
 | Pengaturan lokal, log harian, pintasan keyboard | 4 | ✅ | impor satu arah settings 0.28 (Q12); log sendiri, bukan Serilog. Home/End = halaman pertama/terakhir; setiap fungsi ribbon punya pintasan (tampil di petunjuk ikon) |
-| Cetak (dialog sendiri, Q9) | 4 | 🟡 | Windows spooler + CUPS; tombol Properties membuka pengaturan milik driver printer (Windows, Alt+P), berlaku untuk dokumen itu saja; belum diuji di printer fisik |
+| Cetak (dialog sendiri, Q9) | 4 | 🟡 | Windows spooler + CUPS; **ukuran** asli (100%), sesuaikan kertas, atau skala % (bawaan: ukuran asli bila sebagian besar halaman seukuran kertas, selain itu sesuaikan); **pratinjau** letak halaman di kertas dengan batas area cetak dan peringatan halaman yang terpotong; halaman ganjil/genap, mulai dari halaman terakhir, satu/dua sisi, warna/hitam putih; **dialog cetak sistem** (Windows, Ctrl+Shift+P di dialog cetak atau menu File; macOS/Linux belum); hasil cetak Windows diukur di tes lewat "Microsoft Print to PDF"; tombol Properties membuka pengaturan milik driver printer (Windows, Alt+P), berlaku untuk dokumen itu saja; belum diuji di printer fisik |
 
 ## Operasi halaman & file
 

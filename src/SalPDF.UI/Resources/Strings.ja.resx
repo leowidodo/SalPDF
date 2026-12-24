@@ -220,6 +220,28 @@
   <data name="PrinterPropertiesTip" xml:space="preserve"><value>用紙、トレイ、両面、カラー、品質など、プリンター固有の設定</value></data>
   <data name="PrinterPropertiesSet" xml:space="preserve"><value>この文書にはプリンター固有の設定を使用します。Windows の既定の設定は変わりません。</value></data>
   <data name="PrinterPropertiesFailed" xml:space="preserve"><value>プリンターのプロパティを開けませんでした: {0}</value></data>
+  <data name="PrintSize" xml:space="preserve"><value>サイズ</value></data>
+  <data name="PrintActualSize" xml:space="preserve"><value>実際のサイズ (100%)</value></data>
+  <data name="PrintActualSizeTip" xml:space="preserve"><value>余白と文字の大きさは文書のままです</value></data>
+  <data name="PrintScale" xml:space="preserve"><value>倍率 (%)</value></data>
+  <data name="PrintOddAndEven" xml:space="preserve"><value>奇数ページと偶数ページ</value></data>
+  <data name="PrintOddPages" xml:space="preserve"><value>奇数ページのみ</value></data>
+  <data name="PrintEvenPages" xml:space="preserve"><value>偶数ページのみ</value></data>
+  <data name="PrintReverse" xml:space="preserve"><value>最後のページから印刷</value></data>
+  <data name="PrintSidesLabel" xml:space="preserve"><value>印刷面</value></data>
+  <data name="PrintAsPrinter" xml:space="preserve"><value>プリンターの設定に従う</value></data>
+  <data name="PrintOneSide" xml:space="preserve"><value>片面</value></data>
+  <data name="PrintLongEdge" xml:space="preserve"><value>両面 (長辺とじ)</value></data>
+  <data name="PrintShortEdge" xml:space="preserve"><value>両面 (短辺とじ)</value></data>
+  <data name="PrintInColor" xml:space="preserve"><value>カラー</value></data>
+  <data name="PrintGrayscale" xml:space="preserve"><value>白黒</value></data>
+  <data name="PrintSystemDialog" xml:space="preserve"><value>システムダイアログで印刷…</value></data>
+  <data name="PrintSystemDialogTip" xml:space="preserve"><value>ほかのアプリと同じ、パソコン標準の印刷画面</value></data>
+  <data name="PrintSystemDialogFailed" xml:space="preserve"><value>システムの印刷ダイアログを開けませんでした: {0}</value></data>
+  <data name="PrintNoPages" xml:space="preserve"><value>この選択では印刷するページがありません。</value></data>
+  <data name="PrintCutOff" xml:space="preserve"><value>用紙より大きく、端が切れます: ページ {0}</value></data>
+  <data name="PrintPrintableHint" xml:space="preserve"><value>プリンターは破線の外側に印刷できません。</value></data>
+  <data name="PrintPaperUnknown" xml:space="preserve"><value>プリンターの用紙サイズが不明です。</value></data>
   <data name="PrintNoPrinter" xml:space="preserve"><value>プリンターがインストールされていません。</value></data>
   <data name="PrintNotSupported" xml:space="preserve"><value>このシステムでは印刷を利用できません。</value></data>
   <data name="PrintFailed" xml:space="preserve"><value>印刷に失敗しました: {0}</value></data>

@@ -6,6 +6,7 @@ using System.Drawing.Imaging;
 using System.Drawing.Printing;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
+using SalPDF.Core.Printing;
 using SalPDF.Engine;
 using SalPDF.UI.Services;
 
@@ -16,10 +17,16 @@ namespace SalPDF.Desktop;
 /// resolution (capped) and drawn with <see cref="PrintDocument"/>, one page at a time, so memory stays at one page.
 /// </summary>
 [SupportedOSPlatform("windows")]
-internal sealed class WindowsPrintService(Func<IPdfEngine> createEngine) : IPrintService
+internal sealed partial class WindowsPrintService(Func<IPdfEngine> createEngine) : IPrintService
 {
     /// <summary>Highest render resolution; 300 DPI is sharp on paper and keeps a full A4 page under 35 MB.</summary>
     private const double MaxDpi = 300;
+
+    /// <summary>Highest number of pixels of one page (160 MB), for pages far larger than the paper.</summary>
+    private const double MaxPixels = 40e6;
+
+    /// <summary>Prints into this file instead of asking for one or using paper (tests, with a printer that writes files).</summary>
+    internal string? OutputFile { get; init; }
 
     public bool IsSupported => true;
 
@@ -42,6 +49,63 @@ internal sealed class WindowsPrintService(Func<IPdfEngine> createEngine) : IPrin
 
     public Task<PrinterSetup?> ShowPropertiesAsync(string printerName, PrinterSetup? current, int copies, nint owner) =>
         PrinterProperties.ShowAsync(printerName, current, copies, owner);
+
+    public bool HasSystemDialog => true;
+
+    public Task<SystemPrintChoice?> ShowSystemDialogAsync(SystemPrintStart start, nint owner)
+    {
+        ArgumentNullException.ThrowIfNull(start);
+        return SystemPrintDialog.ShowAsync(start, owner);
+    }
+
+    public Task<PrinterPaper?> GetPaperAsync(string printerName, PrinterSetup? setup, CancellationToken cancellationToken = default) => Task.Run(() =>
+    {
+        using var document = new PrintDocument();
+        document.PrinterSettings.PrinterName = printerName;
+        if (!document.PrinterSettings.IsValid) return null;
+        var landscape = setup is null ? null : Apply(setup, document);
+        return new PrinterPaper(Measure(document, landscape: false), Measure(document, landscape: true))
+        {
+            CanDuplex = document.PrinterSettings.CanDuplex,
+            FixedLandscape = landscape,
+        };
+    }, cancellationToken);
+
+    private static PaperInfo Measure(PrintDocument document, bool landscape)
+    {
+        var page = (PageSettings)document.DefaultPageSettings.Clone();
+        page.Landscape = landscape;
+        using var graphics = document.PrinterSettings.CreateMeasurementGraphics(page);
+        return PaperOf(graphics);
+    }
+
+    /// <summary>
+    /// The sheet as the driver sees it, turned with the page. Not from <see cref="PageSettings.PrintableArea"/>: that one is
+    /// always upright, so a landscape page was fitted into the area of an upright one.
+    /// </summary>
+    private static PaperInfo PaperOf(Graphics graphics)
+    {
+        var device = graphics.GetHdc();
+        try
+        {
+            double x = 72.0 / GetDeviceCaps(device, DotsPerInchX), y = 72.0 / GetDeviceCaps(device, DotsPerInchY);
+            return new PaperInfo(GetDeviceCaps(device, PaperWidth) * x, GetDeviceCaps(device, PaperHeight) * y,
+                new PdfRect(GetDeviceCaps(device, PrintableLeft) * x, GetDeviceCaps(device, PrintableTop) * y,
+                    GetDeviceCaps(device, PrintableWidth) * x, GetDeviceCaps(device, PrintableHeight) * y));
+        }
+        finally
+        {
+            graphics.ReleaseHdc(device);
+        }
+    }
+
+    // GetDeviceCaps: HORZRES, VERTRES, LOGPIXELSX, LOGPIXELSY, PHYSICALWIDTH, PHYSICALHEIGHT, PHYSICALOFFSETX, PHYSICALOFFSETY.
+    private const int PrintableWidth = 8, PrintableHeight = 10, DotsPerInchX = 88, DotsPerInchY = 90,
+        PaperWidth = 110, PaperHeight = 111, PrintableLeft = 112, PrintableTop = 113;
+
+    [LibraryImport("gdi32.dll")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static partial int GetDeviceCaps(nint device, int index);
 
     /// <summary>
     /// Uses what was chosen in the driver's window. The orientation follows each page, unless the one chosen differs from
@@ -79,14 +143,29 @@ internal sealed class WindowsPrintService(Func<IPdfEngine> createEngine) : IPrin
         if (!printDocument.PrinterSettings.IsValid) throw new InvalidOperationException($"Printer not found: {request.PrinterName}");
         var landscape = request.Setup is { } setup ? Apply(setup, printDocument) : null;
         printDocument.PrinterSettings.Copies = (short)Math.Clamp(request.Copies, 1, short.MaxValue);
-        printDocument.PrinterSettings.Collate = true;
+        printDocument.PrinterSettings.Collate = request.Collate;
+        if (request.Sides != PrintSides.Printer)
+        {
+            printDocument.PrinterSettings.Duplex = request.Sides switch
+            {
+                PrintSides.LongEdge => Duplex.Vertical,
+                PrintSides.ShortEdge => Duplex.Horizontal,
+                _ => Duplex.Simplex,
+            };
+        }
+        if (request.Color != PrintColor.Printer) printDocument.DefaultPageSettings.Color = request.Color == PrintColor.Color;
+        if (OutputFile is not null)
+        {
+            printDocument.PrinterSettings.PrintToFile = true;
+            printDocument.PrinterSettings.PrintFileName = OutputFile;
+        }
 
         var next = 0;
         printDocument.BeginPrint += (_, _) => next = 0;
         printDocument.QueryPageSettings += (_, e) =>
         {
-            if (next >= request.Pages.Count) return;
-            var size = pdf.GetPageSize(request.Pages[next] - 1);
+            if (next >= pdf.PageCount) return;
+            var size = pdf.GetPageSize(next);
             e.PageSettings.Landscape = landscape ?? size.Width > size.Height;
         };
         printDocument.PrintPage += (_, e) =>
@@ -96,38 +175,33 @@ internal sealed class WindowsPrintService(Func<IPdfEngine> createEngine) : IPrin
                 e.Cancel = true;
                 return;
             }
-            var pageIndex = request.Pages[next] - 1;
-            DrawPage(e, pdf, pageIndex, request.FitToPage, cancellationToken);
+            DrawPage(e, pdf, next, request, cancellationToken);
             next++;
-            progress?.Report((double)next / request.Pages.Count);
-            e.HasMorePages = next < request.Pages.Count;
+            progress?.Report((double)next / pdf.PageCount);
+            e.HasMorePages = next < pdf.PageCount;
         };
         printDocument.Print();
         cancellationToken.ThrowIfCancellationRequested();
     }
 
-    private static void DrawPage(PrintPageEventArgs e, IPdfDocument pdf, int pageIndex, bool fit, CancellationToken cancellationToken)
+    private static void DrawPage(PrintPageEventArgs e, IPdfDocument pdf, int pageIndex, PrintRequest request, CancellationToken cancellationToken)
     {
         var graphics = e.Graphics ?? throw new InvalidOperationException("The printer gave no drawing surface.");
-        graphics.PageUnit = GraphicsUnit.Display; // 1/100 inch, like the page and margin bounds
+        graphics.PageUnit = GraphicsUnit.Display; // 1/100 inch
         var size = pdf.GetPageSize(pageIndex);
-        double width = size.Width / 72 * 100, height = size.Height / 72 * 100;
+        var paper = PaperOf(graphics);
+        var place = PrintLayout.Place(size, paper, request.Sizing, request.Percent);
 
-        // The origin is the printable area's corner (hard margins); paper coordinates start at (-hardX, -hardY).
-        var printable = e.PageSettings.PrintableArea;
-        RectangleF area = fit
-            ? new RectangleF(0, 0, printable.Width, printable.Height)
-            : new RectangleF(-e.PageSettings.HardMarginX, -e.PageSettings.HardMarginY, e.PageBounds.Width, e.PageBounds.Height);
-        var scale = fit ? Math.Min(area.Width / width, area.Height / height) : 1;
-        var target = new RectangleF(
-            (float)(area.X + (area.Width - width * scale) / 2),
-            (float)(area.Y + (area.Height - height * scale) / 2),
-            (float)(width * scale),
-            (float)(height * scale));
+        // The origin is the corner of the printable area, not of the paper.
+        const double Unit = 100.0 / 72;
+        var target = new RectangleF((float)((place.X - paper.Printable.X) * Unit), (float)((place.Y - paper.Printable.Y) * Unit),
+            (float)(place.Width * Unit), (float)(place.Height * Unit));
 
-        var printerDpi = Math.Max(graphics.DpiX, graphics.DpiY);
-        var dpi = Math.Min(MaxDpi, Math.Max(72, printerDpi * scale));
+        var printerDpi = Math.Min(MaxDpi, Math.Max(graphics.DpiX, graphics.DpiY));
+        var dpi = Math.Max(72, printerDpi * place.Width / size.Width);
+        dpi = Math.Min(dpi, 72 * Math.Sqrt(MaxPixels / (size.Width * size.Height)));
         var bitmap = pdf.Render(pageIndex, dpi, cancellationToken);
+        if (request.Color == PrintColor.Grayscale) bitmap = PrintLayout.ToGray(bitmap); // not every driver obeys the setting
         var handle = GCHandle.Alloc(bitmap.Pixels, GCHandleType.Pinned);
         try
         {

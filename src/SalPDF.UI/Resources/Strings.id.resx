@@ -220,6 +220,28 @@
   <data name="PrinterPropertiesTip" xml:space="preserve"><value>Kertas, baki, cetak dua sisi, warna, dan kualitas: pengaturan milik printer</value></data>
   <data name="PrinterPropertiesSet" xml:space="preserve"><value>Pengaturan printer dipakai untuk dokumen ini. Pengaturan bawaan di Windows tidak berubah.</value></data>
   <data name="PrinterPropertiesFailed" xml:space="preserve"><value>Properties printer tidak bisa dibuka: {0}</value></data>
+  <data name="PrintSize" xml:space="preserve"><value>Ukuran</value></data>
+  <data name="PrintActualSize" xml:space="preserve"><value>Ukuran asli (100%)</value></data>
+  <data name="PrintActualSizeTip" xml:space="preserve"><value>Margin dan ukuran teks tetap sama seperti di dokumen</value></data>
+  <data name="PrintScale" xml:space="preserve"><value>Skala (%)</value></data>
+  <data name="PrintOddAndEven" xml:space="preserve"><value>Halaman ganjil dan genap</value></data>
+  <data name="PrintOddPages" xml:space="preserve"><value>Hanya halaman ganjil</value></data>
+  <data name="PrintEvenPages" xml:space="preserve"><value>Hanya halaman genap</value></data>
+  <data name="PrintReverse" xml:space="preserve"><value>Mulai dari halaman terakhir</value></data>
+  <data name="PrintSidesLabel" xml:space="preserve"><value>Sisi kertas</value></data>
+  <data name="PrintAsPrinter" xml:space="preserve"><value>Sesuai pengaturan printer</value></data>
+  <data name="PrintOneSide" xml:space="preserve"><value>Satu sisi</value></data>
+  <data name="PrintLongEdge" xml:space="preserve"><value>Dua sisi, seperti buku</value></data>
+  <data name="PrintShortEdge" xml:space="preserve"><value>Dua sisi, seperti bloknot</value></data>
+  <data name="PrintInColor" xml:space="preserve"><value>Berwarna</value></data>
+  <data name="PrintGrayscale" xml:space="preserve"><value>Hitam putih</value></data>
+  <data name="PrintSystemDialog" xml:space="preserve"><value>Cetak lewat dialog sistem…</value></data>
+  <data name="PrintSystemDialogTip" xml:space="preserve"><value>Jendela cetak bawaan komputer, seperti di program lain</value></data>
+  <data name="PrintSystemDialogFailed" xml:space="preserve"><value>Dialog cetak sistem tidak bisa dibuka: {0}</value></data>
+  <data name="PrintNoPages" xml:space="preserve"><value>Tidak ada halaman yang cocok dengan pilihan ini.</value></data>
+  <data name="PrintCutOff" xml:space="preserve"><value>Lebih besar dari kertas sehingga tepinya terpotong: halaman {0}</value></data>
+  <data name="PrintPrintableHint" xml:space="preserve"><value>Printer tidak bisa mencetak di luar garis putus-putus.</value></data>
+  <data name="PrintPaperUnknown" xml:space="preserve"><value>Ukuran kertas printer tidak diketahui.</value></data>
   <data name="PrintNoPrinter" xml:space="preserve"><value>Tidak ada printer yang terpasang.</value></data>
   <data name="PrintNotSupported" xml:space="preserve"><value>Pencetakan tidak tersedia di sistem ini.</value></data>
   <data name="PrintFailed" xml:space="preserve"><value>Pencetakan gagal: {0}</value></data>

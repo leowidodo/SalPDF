@@ -220,6 +220,28 @@
   <data name="PrinterPropertiesTip" xml:space="preserve"><value>กระดาษ ถาด สองหน้า สี และคุณภาพ: การตั้งค่าของเครื่องพิมพ์เอง</value></data>
   <data name="PrinterPropertiesSet" xml:space="preserve"><value>ใช้การตั้งค่าของเครื่องพิมพ์เองกับเอกสารนี้ ค่าเริ่มต้นใน Windows ยังคงเดิม</value></data>
   <data name="PrinterPropertiesFailed" xml:space="preserve"><value>เปิดคุณสมบัติของเครื่องพิมพ์ไม่ได้: {0}</value></data>
+  <data name="PrintSize" xml:space="preserve"><value>ขนาด</value></data>
+  <data name="PrintActualSize" xml:space="preserve"><value>ขนาดจริง (100%)</value></data>
+  <data name="PrintActualSizeTip" xml:space="preserve"><value>ระยะขอบและข้อความมีขนาดเท่ากับในเอกสาร</value></data>
+  <data name="PrintScale" xml:space="preserve"><value>มาตราส่วน (%)</value></data>
+  <data name="PrintOddAndEven" xml:space="preserve"><value>หน้าคี่และหน้าคู่</value></data>
+  <data name="PrintOddPages" xml:space="preserve"><value>เฉพาะหน้าคี่</value></data>
+  <data name="PrintEvenPages" xml:space="preserve"><value>เฉพาะหน้าคู่</value></data>
+  <data name="PrintReverse" xml:space="preserve"><value>เริ่มจากหน้าสุดท้าย</value></data>
+  <data name="PrintSidesLabel" xml:space="preserve"><value>ด้านของกระดาษ</value></data>
+  <data name="PrintAsPrinter" xml:space="preserve"><value>ตามการตั้งค่าเครื่องพิมพ์</value></data>
+  <data name="PrintOneSide" xml:space="preserve"><value>ด้านเดียว</value></data>
+  <data name="PrintLongEdge" xml:space="preserve"><value>สองด้าน พลิกแบบหนังสือ</value></data>
+  <data name="PrintShortEdge" xml:space="preserve"><value>สองด้าน พลิกแบบสมุดฉีก</value></data>
+  <data name="PrintInColor" xml:space="preserve"><value>สี</value></data>
+  <data name="PrintGrayscale" xml:space="preserve"><value>ขาวดำ</value></data>
+  <data name="PrintSystemDialog" xml:space="preserve"><value>พิมพ์ด้วยกล่องโต้ตอบของระบบ…</value></data>
+  <data name="PrintSystemDialogTip" xml:space="preserve"><value>หน้าต่างพิมพ์ของคอมพิวเตอร์ เหมือนในโปรแกรมอื่น</value></data>
+  <data name="PrintSystemDialogFailed" xml:space="preserve"><value>เปิดกล่องโต้ตอบการพิมพ์ของระบบไม่ได้: {0}</value></data>
+  <data name="PrintNoPages" xml:space="preserve"><value>ตัวเลือกเหล่านี้ไม่มีหน้าที่จะพิมพ์</value></data>
+  <data name="PrintCutOff" xml:space="preserve"><value>ใหญ่กว่ากระดาษ ขอบจะถูกตัด: หน้า {0}</value></data>
+  <data name="PrintPrintableHint" xml:space="preserve"><value>เครื่องพิมพ์พิมพ์นอกเส้นประไม่ได้</value></data>
+  <data name="PrintPaperUnknown" xml:space="preserve"><value>ไม่ทราบขนาดกระดาษของเครื่องพิมพ์</value></data>
   <data name="PrintNoPrinter" xml:space="preserve"><value>ไม่ได้ติดตั้งเครื่องพิมพ์</value></data>
   <data name="PrintNotSupported" xml:space="preserve"><value>ระบบนี้พิมพ์ไม่ได้</value></data>
   <data name="PrintFailed" xml:space="preserve"><value>พิมพ์ไม่สำเร็จ: {0}</value></data>

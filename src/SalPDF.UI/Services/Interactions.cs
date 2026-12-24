@@ -59,6 +59,9 @@ public interface IMainWindowInteractions
     /// </summary>
     Task<bool> WhenFreeAsync() => Task.FromResult(true);
 
+    /// <summary>The window for the OS, so that a dialog of the OS opens over it; 0 when it has none.</summary>
+    nint WindowHandle => 0;
+
     Task SetClipboardTextAsync(string text);
 
     Task ShowAboutAsync();

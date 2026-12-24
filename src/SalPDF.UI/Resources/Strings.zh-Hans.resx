@@ -220,6 +220,28 @@
   <data name="PrinterPropertiesTip" xml:space="preserve"><value>纸张、纸盒、双面、颜色和质量:打印机自身的设置</value></data>
   <data name="PrinterPropertiesSet" xml:space="preserve"><value>此文档将使用打印机自身的设置。Windows 中的默认设置保持不变。</value></data>
   <data name="PrinterPropertiesFailed" xml:space="preserve"><value>无法打开打印机属性:{0}</value></data>
+  <data name="PrintSize" xml:space="preserve"><value>大小</value></data>
+  <data name="PrintActualSize" xml:space="preserve"><value>实际大小 (100%)</value></data>
+  <data name="PrintActualSizeTip" xml:space="preserve"><value>页边距和文字保持文档中的大小</value></data>
+  <data name="PrintScale" xml:space="preserve"><value>缩放 (%)</value></data>
+  <data name="PrintOddAndEven" xml:space="preserve"><value>奇数页和偶数页</value></data>
+  <data name="PrintOddPages" xml:space="preserve"><value>仅奇数页</value></data>
+  <data name="PrintEvenPages" xml:space="preserve"><value>仅偶数页</value></data>
+  <data name="PrintReverse" xml:space="preserve"><value>从最后一页开始</value></data>
+  <data name="PrintSidesLabel" xml:space="preserve"><value>单双面</value></data>
+  <data name="PrintAsPrinter" xml:space="preserve"><value>按打印机设置</value></data>
+  <data name="PrintOneSide" xml:space="preserve"><value>单面</value></data>
+  <data name="PrintLongEdge" xml:space="preserve"><value>双面，像书一样翻页</value></data>
+  <data name="PrintShortEdge" xml:space="preserve"><value>双面，像便笺本一样翻页</value></data>
+  <data name="PrintInColor" xml:space="preserve"><value>彩色</value></data>
+  <data name="PrintGrayscale" xml:space="preserve"><value>黑白</value></data>
+  <data name="PrintSystemDialog" xml:space="preserve"><value>使用系统对话框打印…</value></data>
+  <data name="PrintSystemDialogTip" xml:space="preserve"><value>计算机自带的打印窗口，与其他程序相同</value></data>
+  <data name="PrintSystemDialogFailed" xml:space="preserve"><value>无法打开系统打印对话框：{0}</value></data>
+  <data name="PrintNoPages" xml:space="preserve"><value>按这些选择没有可打印的页面。</value></data>
+  <data name="PrintCutOff" xml:space="preserve"><value>超出纸张，边缘会被裁掉：第 {0} 页</value></data>
+  <data name="PrintPrintableHint" xml:space="preserve"><value>打印机无法在虚线外打印。</value></data>
+  <data name="PrintPaperUnknown" xml:space="preserve"><value>打印机的纸张大小未知。</value></data>
   <data name="PrintNoPrinter" xml:space="preserve"><value>未安装打印机。</value></data>
   <data name="PrintNotSupported" xml:space="preserve"><value>此系统无法打印。</value></data>
   <data name="PrintFailed" xml:space="preserve"><value>打印失败：{0}</value></data>

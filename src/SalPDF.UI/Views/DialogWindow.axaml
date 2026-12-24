@@ -682,37 +682,93 @@
     </DataTemplate>
 
     <DataTemplate DataType="vm:PrintDialogViewModel">
-      <StackPanel Classes="form" Width="460">
-        <StackPanel>
-          <TextBlock Classes="field" Text="{x:Static res:Strings.Printer}" />
-          <DockPanel>
-            <Button x:Name="PrinterProperties" DockPanel.Dock="Right" Classes="dlg" Margin="8,0,0,0" HotKey="Alt+P"
-                    Content="{x:Static res:Strings.PrinterProperties}" Command="{Binding PropertiesCommand}"
-                    IsVisible="{Binding HasProperties}" ToolTip.Tip="{x:Static res:Strings.PrinterPropertiesTip}" v:Hint.Keys="Alt+P" />
-            <ComboBox ItemsSource="{Binding Printers}" SelectedItem="{Binding Printer}" HorizontalAlignment="Stretch">
-              <ComboBox.ItemTemplate>
-                <DataTemplate x:DataType="svc:PrinterInfo">
-                  <StackPanel Orientation="Horizontal" Spacing="8">
-                    <v:IconLabel Icon="{x:Static v:Icons.Print}" IconSize="16" />
-                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
-                  </StackPanel>
-                </DataTemplate>
-              </ComboBox.ItemTemplate>
-            </ComboBox>
-          </DockPanel>
-          <TextBlock Classes="muted" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap" IsVisible="{Binding HasSetup}"
-                     Text="{x:Static res:Strings.PrinterPropertiesSet}" />
-          <TextBlock Foreground="#C92A2A" FontSize="12.5" Margin="0,6,0,0" TextWrapping="Wrap" Text="{Binding PropertiesProblem}"
-                     IsVisible="{Binding PropertiesProblem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-        </StackPanel>
-        <Grid ColumnDefinitions="140,*" ColumnSpacing="14">
+      <StackPanel Orientation="Horizontal" Spacing="18">
+        <StackPanel Classes="form" Width="430">
           <StackPanel>
-            <TextBlock Classes="field" Text="{x:Static res:Strings.Copies}" />
-            <NumericUpDown Value="{Binding Copies}" Minimum="1" Maximum="999" FormatString="0" />
+            <TextBlock Classes="field" Text="{x:Static res:Strings.Printer}" />
+            <DockPanel>
+              <Button x:Name="PrinterProperties" DockPanel.Dock="Right" Classes="dlg" Margin="8,0,0,0" HotKey="Alt+P"
+                      Content="{x:Static res:Strings.PrinterProperties}" Command="{Binding PropertiesCommand}"
+                      IsVisible="{Binding HasProperties}" ToolTip.Tip="{x:Static res:Strings.PrinterPropertiesTip}" v:Hint.Keys="Alt+P" />
+              <ComboBox ItemsSource="{Binding Printers}" SelectedItem="{Binding Printer}" HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="svc:PrinterInfo">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <v:IconLabel Icon="{x:Static v:Icons.Print}" IconSize="16" />
+                      <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </DockPanel>
+            <TextBlock Classes="muted" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap" IsVisible="{Binding HasSetup}"
+                       Text="{x:Static res:Strings.PrinterPropertiesSet}" />
+            <TextBlock Foreground="#C92A2A" FontSize="12.5" Margin="0,6,0,0" TextWrapping="Wrap" Text="{Binding PropertiesProblem}"
+                       IsVisible="{Binding PropertiesProblem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
           </StackPanel>
-          <CheckBox Grid.Column="1" Content="{x:Static res:Strings.FitToPaper}" IsChecked="{Binding FitToPage}" VerticalAlignment="Bottom" Margin="0,0,0,4" />
-        </Grid>
-        <ContentControl Content="{Binding Pages}" />
+          <StackPanel>
+            <TextBlock Classes="field" Text="{x:Static res:Strings.PrintSize}" />
+            <Border Classes="option">
+              <StackPanel Spacing="2">
+                <RadioButton x:Name="PrintActualSize" GroupName="size" IsChecked="{Binding IsActualSize}" Content="{x:Static res:Strings.PrintActualSize}"
+                             ToolTip.Tip="{x:Static res:Strings.PrintActualSizeTip}" />
+                <RadioButton x:Name="PrintFit" GroupName="size" IsChecked="{Binding IsFit}" Content="{x:Static res:Strings.FitToPaper}" />
+                <DockPanel>
+                  <RadioButton x:Name="PrintPercent" GroupName="size" IsChecked="{Binding IsPercent}" Content="{x:Static res:Strings.PrintScale}"
+                               VerticalAlignment="Center" Margin="0,0,10,0" />
+                  <NumericUpDown Value="{Binding Percent}" Minimum="10" Maximum="400" Increment="5" FormatString="0" IsEnabled="{Binding IsPercent}"
+                                 MinHeight="30" Width="130" HorizontalAlignment="Left" AutomationProperties.Name="{x:Static res:Strings.PrintScale}" />
+                </DockPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+          <ContentControl Content="{Binding Pages}" />
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="14" RowDefinitions="Auto,Auto" RowSpacing="12">
+            <ComboBox x:Name="PrintSubset" ItemsSource="{Binding Subsets}" SelectedItem="{Binding Subset}" AutomationProperties.Name="{x:Static res:Strings.Pages}" />
+            <CheckBox Grid.Column="1" x:Name="PrintReverse" IsChecked="{Binding Reverse}" Content="{x:Static res:Strings.PrintReverse}" />
+            <StackPanel Grid.Row="1">
+              <TextBlock Classes="field" Text="{x:Static res:Strings.PrintSidesLabel}" />
+              <ComboBox x:Name="PrintSides" ItemsSource="{Binding SideChoices}" SelectedItem="{Binding Sides}" IsEnabled="{Binding CanDuplex}" />
+            </StackPanel>
+            <StackPanel Grid.Row="1" Grid.Column="1">
+              <TextBlock Classes="field" Text="{x:Static res:Strings.Color}" />
+              <ComboBox x:Name="PrintColor" ItemsSource="{Binding ColorChoices}" SelectedItem="{Binding Color}" />
+            </StackPanel>
+          </Grid>
+          <Grid ColumnDefinitions="130,*" ColumnSpacing="14">
+            <StackPanel>
+              <TextBlock Classes="field" Text="{x:Static res:Strings.Copies}" />
+              <NumericUpDown Value="{Binding Copies}" Minimum="1" Maximum="999" FormatString="0" />
+            </StackPanel>
+            <Button Grid.Column="1" x:Name="SystemPrintDialog" Classes="dlg" VerticalAlignment="Bottom" HorizontalAlignment="Right" HotKey="Ctrl+Shift+P"
+                    Content="{x:Static res:Strings.PrintSystemDialog}" Command="{Binding SystemDialogCommand}" IsVisible="{Binding HasSystemDialog}"
+                    ToolTip.Tip="{x:Static res:Strings.PrintSystemDialogTip}" v:Hint.Keys="Ctrl+Shift+P" />
+          </Grid>
+        </StackPanel>
+        <!-- Where the page lands on the paper; the dashed line is the edge of what the printer can print on. -->
+        <DockPanel Width="280" IsVisible="{Binding HasPreview}">
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4">
+              <Button x:Name="PrintPreviewBack" Classes="small" Command="{Binding PreviousPreviewCommand}" Content="‹" Padding="10,2"
+                      ToolTip.Tip="{x:Static res:Strings.PreviousPage}" AutomationProperties.Name="{x:Static res:Strings.PreviousPage}" />
+              <TextBlock Text="{Binding PreviewPosition}" VerticalAlignment="Center" FontSize="12.5" />
+              <Button x:Name="PrintPreviewOn" Classes="small" Command="{Binding NextPreviewCommand}" Content="›" Padding="10,2"
+                      ToolTip.Tip="{x:Static res:Strings.NextPage}" AutomationProperties.Name="{x:Static res:Strings.NextPage}" />
+            </StackPanel>
+            <TextBlock Classes="field" Text="{Binding PreviewCaption}" VerticalAlignment="Center" Margin="0" TextTrimming="CharacterEllipsis" />
+          </DockPanel>
+          <StackPanel DockPanel.Dock="Bottom" Spacing="4" Margin="0,8,0,0">
+            <TextBlock x:Name="PrintPaperText" Text="{Binding PaperText}" FontSize="12.5" TextWrapping="Wrap" TextAlignment="Center" />
+            <TextBlock Classes="note" FontSize="12" Text="{x:Static res:Strings.PrintPrintableHint}" IsVisible="{Binding ShowPrintable}" />
+            <TextBlock x:Name="PrintCutOff" Classes="failed" FontSize="12.5" TextWrapping="Wrap" Text="{Binding CutOffWarning}"
+                       IsVisible="{Binding CutOffWarning, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          </StackPanel>
+          <Border CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource HairlineBrush}" Background="{DynamicResource SubtleBrush}"
+                  Padding="6" MinHeight="300" ClipToBounds="True">
+            <v:PrintPreview x:Name="PrintPreview" FlowDirection="LeftToRight" Paper="{Binding PreviewPaper}" Area="{Binding PreviewArea}"
+                            Page="{Binding PreviewImage}" ShowPrintable="{Binding ShowPrintable}" />
+          </Border>
+        </DockPanel>
       </StackPanel>
     </DataTemplate>
   </Window.DataTemplates>

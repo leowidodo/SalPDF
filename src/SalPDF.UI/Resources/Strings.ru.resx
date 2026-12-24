@@ -220,6 +220,28 @@
   <data name="PrinterPropertiesTip" xml:space="preserve"><value>Бумага, лоток, двусторонняя печать, цвет и качество: собственные настройки принтера</value></data>
   <data name="PrinterPropertiesSet" xml:space="preserve"><value>Для этого документа используются собственные настройки принтера. Настройки по умолчанию в Windows не меняются.</value></data>
   <data name="PrinterPropertiesFailed" xml:space="preserve"><value>Не удалось открыть свойства принтера: {0}</value></data>
+  <data name="PrintSize" xml:space="preserve"><value>Размер</value></data>
+  <data name="PrintActualSize" xml:space="preserve"><value>Реальный размер (100 %)</value></data>
+  <data name="PrintActualSizeTip" xml:space="preserve"><value>Поля и текст сохраняют размер, заданный в документе</value></data>
+  <data name="PrintScale" xml:space="preserve"><value>Масштаб (%)</value></data>
+  <data name="PrintOddAndEven" xml:space="preserve"><value>Чётные и нечётные</value></data>
+  <data name="PrintOddPages" xml:space="preserve"><value>Только нечётные страницы</value></data>
+  <data name="PrintEvenPages" xml:space="preserve"><value>Только чётные страницы</value></data>
+  <data name="PrintReverse" xml:space="preserve"><value>Начиная с последней страницы</value></data>
+  <data name="PrintSidesLabel" xml:space="preserve"><value>Стороны листа</value></data>
+  <data name="PrintAsPrinter" xml:space="preserve"><value>Как настроен принтер</value></data>
+  <data name="PrintOneSide" xml:space="preserve"><value>Одна сторона</value></data>
+  <data name="PrintLongEdge" xml:space="preserve"><value>Две стороны, как книга</value></data>
+  <data name="PrintShortEdge" xml:space="preserve"><value>Две стороны, как блокнот</value></data>
+  <data name="PrintInColor" xml:space="preserve"><value>Цветная</value></data>
+  <data name="PrintGrayscale" xml:space="preserve"><value>Чёрно-белая</value></data>
+  <data name="PrintSystemDialog" xml:space="preserve"><value>Печать через системное окно…</value></data>
+  <data name="PrintSystemDialogTip" xml:space="preserve"><value>Окно печати вашего компьютера, как в других программах</value></data>
+  <data name="PrintSystemDialogFailed" xml:space="preserve"><value>Не удалось открыть системное окно печати: {0}</value></data>
+  <data name="PrintNoPages" xml:space="preserve"><value>При таком выборе нет страниц для печати.</value></data>
+  <data name="PrintCutOff" xml:space="preserve"><value>Больше бумаги, края будут обрезаны: страница {0}</value></data>
+  <data name="PrintPrintableHint" xml:space="preserve"><value>Принтер не печатает за пунктирной линией.</value></data>
+  <data name="PrintPaperUnknown" xml:space="preserve"><value>Размер бумаги принтера неизвестен.</value></data>
   <data name="PrintNoPrinter" xml:space="preserve"><value>Не установлено ни одного принтера.</value></data>
   <data name="PrintNotSupported" xml:space="preserve"><value>Печать в этой системе недоступна.</value></data>
   <data name="PrintFailed" xml:space="preserve"><value>Не удалось напечатать: {0}</value></data>

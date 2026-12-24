@@ -176,6 +176,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
 
     public bool HasDocument => SelectedDocument is not null;
 
+    /// <summary>File → Print using system dialog: only where the OS has one.</summary>
+    public bool HasSystemPrintDialog => Services.Printing.HasSystemDialog;
+
     public bool ShowStartPage => SelectedDocument is null;
 
     public string Title => SelectedDocument is { } d ? $"{d.Header} - {ProductName}" : ProductName;

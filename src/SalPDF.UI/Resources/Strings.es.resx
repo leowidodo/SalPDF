@@ -220,6 +220,28 @@
   <data name="PrinterPropertiesTip" xml:space="preserve"><value>Papel, bandeja, doble cara, color y calidad: los ajustes propios de la impresora</value></data>
   <data name="PrinterPropertiesSet" xml:space="preserve"><value>Se usan los ajustes propios de la impresora para este documento. Los predeterminados de Windows no cambian.</value></data>
   <data name="PrinterPropertiesFailed" xml:space="preserve"><value>No se pudieron abrir las propiedades de la impresora: {0}</value></data>
+  <data name="PrintSize" xml:space="preserve"><value>Tamaño</value></data>
+  <data name="PrintActualSize" xml:space="preserve"><value>Tamaño real (100 %)</value></data>
+  <data name="PrintActualSizeTip" xml:space="preserve"><value>Los márgenes y el texto conservan el tamaño del documento</value></data>
+  <data name="PrintScale" xml:space="preserve"><value>Escala (%)</value></data>
+  <data name="PrintOddAndEven" xml:space="preserve"><value>Páginas impares y pares</value></data>
+  <data name="PrintOddPages" xml:space="preserve"><value>Solo páginas impares</value></data>
+  <data name="PrintEvenPages" xml:space="preserve"><value>Solo páginas pares</value></data>
+  <data name="PrintReverse" xml:space="preserve"><value>Empezar por la última página</value></data>
+  <data name="PrintSidesLabel" xml:space="preserve"><value>Caras</value></data>
+  <data name="PrintAsPrinter" xml:space="preserve"><value>Según la impresora</value></data>
+  <data name="PrintOneSide" xml:space="preserve"><value>Una cara</value></data>
+  <data name="PrintLongEdge" xml:space="preserve"><value>Dos caras, como un libro</value></data>
+  <data name="PrintShortEdge" xml:space="preserve"><value>Dos caras, como un bloc</value></data>
+  <data name="PrintInColor" xml:space="preserve"><value>En color</value></data>
+  <data name="PrintGrayscale" xml:space="preserve"><value>Blanco y negro</value></data>
+  <data name="PrintSystemDialog" xml:space="preserve"><value>Imprimir con el diálogo del sistema…</value></data>
+  <data name="PrintSystemDialogTip" xml:space="preserve"><value>La ventana de impresión del equipo, como en otros programas</value></data>
+  <data name="PrintSystemDialogFailed" xml:space="preserve"><value>No se pudo abrir el diálogo de impresión del sistema: {0}</value></data>
+  <data name="PrintNoPages" xml:space="preserve"><value>Con estas opciones no queda ninguna página por imprimir.</value></data>
+  <data name="PrintCutOff" xml:space="preserve"><value>Más grande que el papel; se cortan los bordes: página {0}</value></data>
+  <data name="PrintPrintableHint" xml:space="preserve"><value>La impresora no puede imprimir fuera de la línea discontinua.</value></data>
+  <data name="PrintPaperUnknown" xml:space="preserve"><value>No se conoce el tamaño de papel de la impresora.</value></data>
   <data name="PrintNoPrinter" xml:space="preserve"><value>No hay ninguna impresora instalada.</value></data>
   <data name="PrintNotSupported" xml:space="preserve"><value>La impresión no está disponible en este sistema.</value></data>
   <data name="PrintFailed" xml:space="preserve"><value>La impresión falló: {0}</value></data>

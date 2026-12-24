@@ -386,6 +386,8 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
         return folder is not null && Directory.Exists(folder) ? await StorageProvider.TryGetFolderFromPathAsync(folder) : null;
     }
 
+    public nint WindowHandle => TryGetPlatformHandle()?.Handle ?? 0;
+
     public Task<bool> ShowDialogAsync(DialogViewModel dialog) => new DialogWindow(dialog).ShowDialog<bool>(this);
 
     public async Task<SaveChoice> AskSaveChangesAsync(string documentName) =>

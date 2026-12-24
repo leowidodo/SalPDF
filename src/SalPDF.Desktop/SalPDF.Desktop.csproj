@@ -47,6 +47,9 @@
     <PackageReference Include="System.Drawing.Common" />
   </ItemGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="SalPDF.Desktop.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <!-- AGPL-3.0 and the third-party licenses require these notices to travel with the binaries. -->
     <None Include="../../LICENSE" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="../../THIRD-PARTY-NOTICES.md" Link="THIRD-PARTY-NOTICES.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

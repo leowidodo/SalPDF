@@ -4,65 +4,74 @@
   "releases": [
     {
       "version": "0.29.3",
-      "date": "2026-12-23",
+      "date": "2026-12-24",
       "summary": {
-        "en": "Click in the text of a PDF and type, as in a word processor. Arrange pages as you would slides: drag them to another place and the others make room, or copy them and paste them where the red line is. Two SalPDF windows become one when you hold one over the tabs of the other, and vertical text stays vertical when you edit it.",
-        "id": "Klik teks di PDF lalu langsung ketik, seperti di pengolah kata. Atur halaman seperti slide: seret ke posisi lain dan halaman lain memberi ruang, atau salin lalu tempel di garis merah. Dua jendela SalPDF menjadi satu dengan menempelkan salah satunya ke area tab jendela lain, dan teks vertikal tetap vertikal setelah diedit."
+        "en": "Click in the text of a PDF and type, as in a word processor. Arrange pages as you would slides: drag them to another place and the others make room, or copy them and paste them where the red line is. Two SalPDF windows become one when you hold one over the tabs of the other, and vertical text stays vertical when you edit it. Printing keeps the margins of your document, and a preview shows where each page lands on the paper.",
+        "id": "Klik teks di PDF lalu langsung ketik, seperti di pengolah kata. Atur halaman seperti slide: seret ke posisi lain dan halaman lain memberi ruang, atau salin lalu tempel di garis merah. Dua jendela SalPDF menjadi satu dengan menempelkan salah satunya ke area tab jendela lain, dan teks vertikal tetap vertikal setelah diedit. Hasil cetak menjaga margin dokumen Anda, dan pratinjau menunjukkan letak setiap halaman di kertas."
       },
       "highlights": {
         "en": [
           "Click in the text of a page and type, without choosing a tool",
           "Drag pages smoothly to another place; a red line shows where a paste goes",
           "Two windows become one: hold one over the other's tabs",
-          "Vertical text stays vertical when you edit it"
+          "Vertical text stays vertical when you edit it",
+          "Print at actual size with a preview, odd or even pages, both sides, black and white"
         ],
         "id": [
           "Klik teks di halaman dan langsung ketik, tanpa memilih alat",
           "Seret halaman dengan mulus; garis merah menunjukkan tempat menempel",
           "Dua jendela menjadi satu: tempelkan ke area tab jendela lain",
-          "Teks vertikal tetap vertikal setelah diedit"
+          "Teks vertikal tetap vertikal setelah diedit",
+          "Cetak ukuran asli dengan pratinjau, halaman ganjil/genap, dua sisi, dan hitam putih"
         ],
         "zh-Hans": [
           "点击页面中的文字即可直接输入，无需选择工具",
           "流畅拖动页面到其他位置；红线标示粘贴的位置",
           "两个窗口合并为一个：将窗口拖到另一窗口的标签栏上",
-          "编辑竖排文字后仍保持竖排"
+          "编辑竖排文字后仍保持竖排",
+          "按实际大小打印并可预览，支持奇偶页、双面和黑白"
         ],
         "ja": [
           "ページの文字をクリックしてそのまま入力、ツールの選択は不要",
           "ページを滑らかにドラッグして移動、赤い線が貼り付け位置を表示",
           "ウィンドウを別のウィンドウのタブに重ねて 1 つに結合",
-          "縦向きのテキストは編集後も縦向きのまま"
+          "縦向きのテキストは編集後も縦向きのまま",
+          "実際のサイズで印刷、プレビュー、奇数・偶数ページ、両面、白黒に対応"
         ],
         "es": [
           "Haga clic en el texto de una página y escriba, sin elegir herramienta",
           "Arrastre páginas con fluidez; una línea roja muestra dónde se pegan",
           "Dos ventanas se unen en una: lleve una sobre las pestañas de la otra",
-          "El texto vertical sigue vertical al editarlo"
+          "El texto vertical sigue vertical al editarlo",
+          "Imprima a tamaño real con vista previa, páginas pares o impares, dos caras y blanco y negro"
         ],
         "ru": [
           "Щёлкните текст на странице и печатайте, не выбирая инструмент",
           "Плавное перетаскивание страниц; красная линия показывает место вставки",
           "Два окна в одно: наведите окно на вкладки другого",
-          "Вертикальный текст остаётся вертикальным после правки"
+          "Вертикальный текст остаётся вертикальным после правки",
+          "Печать в реальном размере с предпросмотром, чётные и нечётные страницы, две стороны, чёрно-белая"
         ],
         "ar": [
           "انقر على النص في الصفحة واكتب مباشرة دون اختيار أداة",
           "اسحب الصفحات بسلاسة؛ خط أحمر يبيّن مكان اللصق",
           "نافذتان تصبحان واحدة: ضع نافذة فوق علامات تبويب الأخرى",
-          "النص العمودي يبقى عموديًا بعد تحريره"
+          "النص العمودي يبقى عموديًا بعد تحريره",
+          "اطبع بالحجم الفعلي مع معاينة، والصفحات الفردية أو الزوجية، وعلى الوجهين، وبالأبيض والأسود"
         ],
         "hi": [
           "पेज के टेक्स्ट पर क्लिक करें और सीधे टाइप करें, कोई टूल चुने बिना",
           "पेजों को आसानी से खींचें; लाल रेखा चिपकाने की जगह दिखाती है",
           "दो विंडो एक हो जाती हैं: एक को दूसरी के टैब पर ले जाएँ",
-          "खड़ा टेक्स्ट संपादन के बाद भी खड़ा रहता है"
+          "खड़ा टेक्स्ट संपादन के बाद भी खड़ा रहता है",
+          "पूर्वावलोकन के साथ वास्तविक आकार में प्रिंट करें: विषम या सम पेज, दोनों तरफ़, ब्लैक एंड व्हाइट"
         ],
         "th": [
           "คลิกข้อความในหน้าแล้วพิมพ์ได้ทันที โดยไม่ต้องเลือกเครื่องมือ",
           "ลากหน้าได้อย่างลื่นไหล เส้นสีแดงแสดงตำแหน่งที่จะวาง",
           "รวมสองหน้าต่างเป็นหนึ่ง: ลากไปวางบนแท็บของอีกหน้าต่าง",
-          "ข้อความแนวตั้งยังคงเป็นแนวตั้งหลังแก้ไข"
+          "ข้อความแนวตั้งยังคงเป็นแนวตั้งหลังแก้ไข",
+          "พิมพ์ขนาดจริงพร้อมตัวอย่าง เลือกหน้าคี่หรือหน้าคู่ สองด้าน และขาวดำได้"
         ]
       },
       "changes": [
@@ -84,6 +93,14 @@
             {
               "en": "Join two windows (Windows): drag one by its title bar onto the row of tabs of the other and let go. Its documents become tabs there, with their unsaved changes. On every system, File > Join all windows does it for all windows.",
               "id": "Gabungkan dua jendela (Windows): seret salah satu lewat bilah judulnya ke area tab jendela lain, lalu lepaskan. Dokumennya menjadi tab di sana, lengkap dengan perubahan yang belum disimpan. Di semua sistem, File > Gabungkan semua jendela melakukannya untuk semua jendela."
+            },
+            {
+              "en": "Print: choose the actual size (100%), fit to paper or a percentage. Pages as large as the paper now print at their actual size by default, so margins stay as measured. A preview shows each page on the paper, what the printer cannot print on, and which pages would be cut off. Also new: odd or even pages, last page first, one or both sides, and colour or black and white.",
+              "id": "Cetak: pilih ukuran asli (100%), sesuaikan dengan kertas, atau persentase. Halaman yang seukuran kertas kini dicetak dengan ukuran asli secara bawaan, sehingga margin tidak berubah. Pratinjau menunjukkan setiap halaman di kertas, bagian yang tidak bisa dicetak printer, dan halaman yang akan terpotong. Juga baru: halaman ganjil atau genap, mulai dari halaman terakhir, satu atau dua sisi, serta berwarna atau hitam putih."
+            },
+            {
+              "en": "Print with the print dialog of Windows, as in other programs: File > Print using system dialog, or Ctrl+Shift+P in the print window.",
+              "id": "Cetak lewat dialog cetak bawaan Windows, seperti di program lain: File > Cetak lewat dialog sistem, atau Ctrl+Shift+P di jendela cetak."
             }
           ]
         },
@@ -114,6 +131,14 @@
             {
               "en": "Saving right after a change no longer fails now and then because a page was still being drawn from the file.",
               "id": "Menyimpan tepat setelah perubahan tidak lagi sesekali gagal karena halaman masih digambar dari file itu."
+            },
+            {
+              "en": "Pages on their side no longer print too small with Fit to paper (Windows).",
+              "id": "Halaman mendatar tidak lagi tercetak terlalu kecil dengan Sesuaikan dengan kertas (Windows)."
+            },
+            {
+              "en": "The thumbnails of a document stay when it moves to another window.",
+              "id": "Thumbnail dokumen tetap tampil setelah dokumen dipindahkan ke jendela lain."
             }
           ]
         }
