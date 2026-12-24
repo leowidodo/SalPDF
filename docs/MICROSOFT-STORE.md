@@ -18,9 +18,14 @@ GitHub (Velopack) tetap ada dan bisa dipasang berdampingan. Syarat di bawah dice
 
    Nilainya tidak rahasia, tetapi harus sama persis. Tanpa variabel ini paket hanya untuk uji dan ditolak Partner Center.
 4. Ambil paketnya: artifact `Store-<versi>-win-x64` dan `Store-<versi>-win-arm64` dari workflow sebuah tag, atau file `.msix` di draft build uji.
-5. Buat submission, unggah **kedua** paket, isi bagian lain (§3), lalu kirim.
+5. Buat submission, unggah **kedua** file `.msix` (bukan zip artifact-nya), isi bagian lain (§3), lalu kirim.
+6. Setelah paket diunggah, Partner Center menambah listing kosong untuk setiap bahasa di paket dan menandai *Store listings* belum lengkap. Hapus selain
+   en-US dan id-ID lewat *Add/remove languages*, atau isi teksnya. Bahasa aplikasinya tidak berubah.
 
 Setiap versi berikutnya: submission baru dengan paket dari tag yang baru.
+
+**Status:** 0.29.3 (`1.29.3.0`, x64 dan arm64) dikirim untuk sertifikasi pada 2026-12-24 dan terbit otomatis jika lolos. Halaman publiknya
+<https://apps.microsoft.com/detail/9P0ZZR8ZTCX1>.
 
 ## 2. Paketnya
 
@@ -39,7 +44,7 @@ Setiap versi berikutnya: submission baru dengan paket dari tag yang baru.
 ## 3. Isi submission
 
 - **Harga:** Free. **Kategori:** Productivity.
-- **Privacy policy URL:** `https://github.com/leowidodo/SalPDF/blob/main/docs/PRIVACY.md` (aktif setelah file itu ada di `main`).
+- **Privacy policy URL:** `https://github.com/leowidodo/SalPDF/blob/main/docs/PRIVACY.md`.
 - **Website:** `https://github.com/leowidodo/SalPDF`. **Support:** `https://github.com/leowidodo/SalPDF/issues`.
 - **Age ratings:** jawab kuesioner apa adanya: aplikasi utilitas, tanpa konten dewasa, tanpa pembelian; ada fitur AI generatif opsional dan akses internet.
 - **runFullTrust** (Submission options):
@@ -48,10 +53,11 @@ Setiap versi berikutnya: submission baru dengan paket dari tag yang baru.
 - **AI generatif** (kebijakan 11.16) wajib disebut di deskripsi **dan** di Notes for certification:
   > The optional AI assistant shows live generative AI content. It is off until the user enters their own API key for a provider they choose and gives
   > consent. Users can report inappropriate content to the developer with Help > Report a problem. All other features work without it.
-- **Logo:** `packaging/msix/listing/logo-300.png` (App tile icon 1:1).
-- **Screenshot:** PNG, minimal 1366 × 768, 1–10 buah (disarankan 4 atau lebih). Pakai dokumen contoh, jangan dokumen nyata.
-- **Additional license terms:** lihat teks di bawah. ⚠️ Belum dipastikan apakah Microsoft Standard Application License Terms bertentangan dengan AGPL-3.0. SalPDF memuat MuPDF
-  (AGPL-3.0, hak cipta Artifex), jadi izin pemilik SalPDF saja tidak cukup jika ada konflik. Baca App Developer Agreement sebelum mengirim.
+- **Logo** (`packaging/msix/listing/`): `poster-1440x2160.png` (9:16 Poster art), `box-1080x1080.png` (1:1 Box art), `logo-300.png` (1:1 App tile icon). Dibuat `tools/SalPDF.IconGen`.
+- **Screenshot** (PNG, minimal 1366 × 768): `packaging/msix/listing/en-US/` dan `id-ID/`, lima buah per bahasa dengan dokumen contoh fiktif. Jangan pakai dokumen nyata.
+- **Additional license terms:** wajib diisi di **setiap** bahasa listing dengan teks di bawah. App Developer Agreement 8.11 (berlaku 17 April 2026) bagian 4(c) dan 4(i) mengizinkan
+  aplikasi open source dan syarat lisensi sendiri; jika kolomnya kosong, yang berlaku Standard Application License Terms, padahal SalPDF dan MuPDF (hak cipta Artifex) berlisensi
+  AGPL-3.0. Ini hasil bacaan, bukan nasihat hukum. Baca lagi jika versi perjanjiannya berubah.
   > SalPDF is free software under the GNU Affero General Public License, version 3 or later. That license, and not the Standard Application License
   > Terms, governs your use, copying, modification and redistribution of SalPDF. License: https://github.com/leowidodo/SalPDF/blob/main/LICENSE
   > Source code: https://github.com/leowidodo/SalPDF
@@ -85,6 +91,19 @@ Setiap versi berikutnya: submission baru dengan paket dari tag yang baru.
 >
 > SalPDF is licensed under AGPL-3.0. Source code: https://github.com/leowidodo/SalPDF
 
+**Product features** (satu per baris)
+
+> View PDF files in tabs or several windows
+> Edit text directly in PDF pages
+> Add text boxes, images and shapes
+> Reorder, rotate, merge, split and compress pages
+> Convert PDF to Word, Excel, PowerPoint and PNG
+> Recognize text in scans (OCR, English and Indonesian)
+> Password protection with AES-256 encryption
+> Read EPUB books with light, sepia and dark themes
+> Optional AI assistant with your own API key
+> Free and open source, no account needed
+
 **Search terms** (maksimal 7): `pdf editor`, `pdf reader`, `pdf to word`, `merge pdf`, `split pdf`, `ocr`, `open source`
 
 ### Listing (id-ID)
@@ -113,3 +132,18 @@ Setiap versi berikutnya: submission baru dengan paket dari tag yang baru.
 > dikirim ke penyedia itu hanya setelah Anda setuju. Jawaban bisa salah. Laporkan konten yang tidak pantas lewat Bantuan > Laporkan masalah.
 >
 > SalPDF berlisensi AGPL-3.0. Kode sumber: https://github.com/leowidodo/SalPDF
+
+**Fitur produk** (satu per baris)
+
+> Buka file PDF dalam tab atau beberapa jendela
+> Edit teks langsung di halaman PDF
+> Tambahkan kotak teks, gambar, dan bentuk
+> Urutkan, putar, gabung, pisah, dan kompres halaman
+> Konversi PDF ke Word, Excel, PowerPoint, dan PNG
+> Kenali teks di hasil scan (OCR, Indonesia dan Inggris)
+> Kata sandi dengan enkripsi AES-256
+> Baca buku EPUB dengan tema terang, sepia, dan gelap
+> Asisten AI opsional dengan API key milik Anda
+> Gratis dan open source, tanpa akun
+
+**Kata kunci:** `editor pdf`, `baca pdf`, `pdf ke word`, `gabung pdf`, `pisah pdf`, `ocr`, `open source`
