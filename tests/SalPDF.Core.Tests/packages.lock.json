@@ -166,7 +166,7 @@
       "salpdf.core": {
         "type": "Project",
         "dependencies": {
-          "SalPDF.Engine.Abstractions": "[0.1.0, )",
+          "SalPDF.Engine.Abstractions": "[0.29.4, )",
           "System.Security.Cryptography.Pkcs": "[10.0.14, )"
         }
       },
@@ -176,7 +176,7 @@
       "salpdf.engine.mupdf": {
         "type": "Project",
         "dependencies": {
-          "SalPDF.Engine.Abstractions": "[0.1.0, )"
+          "SalPDF.Engine.Abstractions": "[0.29.4, )"
         }
       },
       "System.Security.Cryptography.Pkcs": {

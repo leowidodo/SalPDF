@@ -144,15 +144,15 @@
           "DocumentFormat.OpenXml": "[3.5.1, )",
           "PDFsharp": "[6.2.4, )",
           "PdfPig": "[0.1.12, )",
-          "SalPDF.Core": "[0.1.0, )",
-          "SalPDF.Engine.Abstractions": "[0.1.0, )",
+          "SalPDF.Core": "[0.29.4, )",
+          "SalPDF.Engine.Abstractions": "[0.29.4, )",
           "System.Security.Cryptography.Pkcs": "[10.0.14, )"
         }
       },
       "salpdf.core": {
         "type": "Project",
         "dependencies": {
-          "SalPDF.Engine.Abstractions": "[0.1.0, )",
+          "SalPDF.Engine.Abstractions": "[0.29.4, )",
           "System.Security.Cryptography.Pkcs": "[10.0.14, )"
         }
       },
@@ -166,10 +166,10 @@
           "Avalonia.Fonts.Inter": "[12.2.1, )",
           "Avalonia.Themes.Fluent": "[12.2.1, )",
           "CommunityToolkit.Mvvm": "[8.4.2, )",
-          "SalPDF.Assistant": "[0.1.0, )",
-          "SalPDF.Conversion": "[0.1.0, )",
-          "SalPDF.Core": "[0.1.0, )",
-          "SalPDF.Engine.Abstractions": "[0.1.0, )"
+          "SalPDF.Assistant": "[0.29.4, )",
+          "SalPDF.Conversion": "[0.29.4, )",
+          "SalPDF.Core": "[0.29.4, )",
+          "SalPDF.Engine.Abstractions": "[0.29.4, )"
         }
       },
       "Avalonia": {

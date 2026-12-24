@@ -456,7 +456,9 @@ public sealed class SetupWizardTests
             // A program with a file of the folder open (the Restart Manager sees it).
             fileOpen = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(cmd, $"/d /c ping -n 60 127.0.0.1 > \"{Path.Combine(current, "log.txt")}\"")
                 { WorkingDirectory = Path.GetTempPath(), UseShellExecute = false, CreateNoWindow = true })!;
-            await Task.Delay(700, ct);
+            // Until the second program has its file open: starting one takes longer on a busy or guarded computer.
+            for (var waited = 0; waited < 15_000 && !File.Exists(Path.Combine(current, "log.txt")); waited += 50) await Task.Delay(50, ct);
+            await Task.Delay(300, ct);
 
             Assert.Equal(current + Path.DirectorySeparatorChar, FolderUsers.WorkingDirectory(inFolder.Id), ignoreCase: true);
             var system = new WindowsSetupSystem();
