@@ -192,9 +192,9 @@
       "salpdf.benchmark": {
         "type": "Project",
         "dependencies": {
-          "SalPDF.Conversion": "[0.29.3, )",
-          "SalPDF.Core": "[0.29.3, )",
-          "SalPDF.Engine.MuPdf": "[0.29.3, )"
+          "SalPDF.Conversion": "[0.29.4, )",
+          "SalPDF.Core": "[0.29.4, )",
+          "SalPDF.Engine.MuPdf": "[0.29.4, )"
         }
       },
       "salpdf.conversion": {
@@ -203,15 +203,15 @@
           "DocumentFormat.OpenXml": "[3.5.1, )",
           "PDFsharp": "[6.2.4, )",
           "PdfPig": "[0.1.12, )",
-          "SalPDF.Core": "[0.29.3, )",
-          "SalPDF.Engine.Abstractions": "[0.29.3, )",
+          "SalPDF.Core": "[0.29.4, )",
+          "SalPDF.Engine.Abstractions": "[0.29.4, )",
           "System.Security.Cryptography.Pkcs": "[10.0.14, )"
         }
       },
       "salpdf.core": {
         "type": "Project",
         "dependencies": {
-          "SalPDF.Engine.Abstractions": "[0.29.3, )",
+          "SalPDF.Engine.Abstractions": "[0.29.4, )",
           "System.Security.Cryptography.Pkcs": "[10.0.14, )"
         }
       },
@@ -221,7 +221,7 @@
       "salpdf.engine.mupdf": {
         "type": "Project",
         "dependencies": {
-          "SalPDF.Engine.Abstractions": "[0.29.3, )"
+          "SalPDF.Engine.Abstractions": "[0.29.4, )"
         }
       },
       "DocumentFormat.OpenXml": {
