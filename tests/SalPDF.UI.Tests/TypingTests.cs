@@ -3,6 +3,7 @@
 
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -264,5 +265,133 @@ public sealed class TypingTests
         Assert.False(await document.BeginTypingAsync(document.Pages[0], new Point(tx * document.Pages[0].PointsToDip, ty * document.Pages[0].PointsToDip)));
         Assert.Equal(Strings.EditRotatedPage, document.Status);
         await viewModel.DisposeAsync();
+    }
+
+    private static T Named<T>(Window window, string name) where T : Control =>
+        window.GetVisualDescendants().OfType<T>().First(c => c.Name == name);
+
+    private static ToggleButton ToolButton(Window window, string icon) =>
+        window.GetVisualDescendants().OfType<ToggleButton>().First(b => b.IsEffectivelyVisible && b.Content is IconLabel label && label.Text == icon);
+
+    private static void Click(Window window, Control control)
+    {
+        Dispatcher.UIThread.RunJobs();
+        window.UpdateLayout();
+        Click(window, control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value);
+    }
+
+    /// <summary>Every way out of the edit tool leads back to how the document opened: a click on text types in it.</summary>
+    [AvaloniaTheory]
+    [InlineData("bar")]
+    [InlineData("button")]
+    [InlineData("Ctrl+E")]
+    [InlineData("Esc")]
+    public async Task FromTheEditTool_BackToTypingInThePage(string way)
+    {
+        using var temp = new TempFolder();
+        var (window, _, document, _) = await OpenAsync(temp);
+        Assert.False(Named<Border>(window, "EditModeBar").IsVisible);
+        Click(window, ToolButton(window, Strings.EditText));
+        Assert.True(document.IsEditTool);
+        Assert.True(Named<Border>(window, "EditModeBar").IsVisible);
+
+        // An edit made with the tool, still open: it is kept (Esc closes the editor first, as before).
+        Click(window, At(window, document, 100, 176));
+        await WaitUntilAsync(() => document.Editor is not null, "the editor");
+        document.Editor!.Text = "Changed with the tool.";
+        Capture(window, $"edit-tool-{way.Replace("+", "")}");
+        if (way == "Esc")
+        {
+            document.Editor.FinishCommand.Execute(null);
+            Dispatcher.UIThread.RunJobs();
+        }
+        switch (way)
+        {
+            case "bar": Click(window, Named<Button>(window, "LeaveEditTool")); break;
+            case "button": Click(window, ToolButton(window, Strings.EditText)); break;
+            case "Ctrl+E": window.KeyPressQwerty(PhysicalKey.E, RawInputModifiers.Control); break;
+            default: window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None); break;
+        }
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(document.IsHandTool);
+        Assert.Null(document.Editor);
+        Assert.False(Named<Border>(window, "EditModeBar").IsVisible);
+        Assert.False(ToolButton(window, Strings.EditText).IsChecked);
+        Assert.True(ToolButton(window, Strings.Hand).IsChecked);
+        Assert.Equal("Changed with the tool.", Assert.Single(document.Pages[0].Page.TextEdits).Text);
+
+        // On the same page, also in the text the tool wrote.
+        await WaitUntilAsync(() => document.Pages[0].Image is not null, "the page drawn again");
+        await TypeAtAsync(window, document, 100, 114);
+        document.FinishTyping();
+        var typing = await TypeAtAsync(window, document, 100, 176);
+        Assert.Contains("Changed with the tool.", typing.Text.Text, StringComparison.Ordinal);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task TheToolButtons_ShowTheToolInUse()
+    {
+        using var temp = new TempFolder();
+        var (window, viewModel, document, path) = await OpenAsync(temp);
+        // The hand pressed again stays: there is nothing to go back to.
+        Click(window, ToolButton(window, Strings.Hand));
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(document.IsHandTool);
+        Assert.True(ToolButton(window, Strings.Hand).IsChecked);
+
+        // Back to the select tool, when that was the one in use.
+        Click(window, ToolButton(window, Strings.SelectText));
+        Click(window, ToolButton(window, Strings.EditText));
+        Click(window, ToolButton(window, Strings.EditText));
+        Assert.True(document.IsSelectTool);
+
+        // Another tab, and back: each document keeps its tool.
+        Click(window, ToolButton(window, Strings.EditText));
+        var other = Path.Combine(temp.Path, "other.pdf");
+        File.Copy(path, other);
+        await viewModel.OpenPathAsync(other);
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(viewModel.SelectedDocument!.IsHandTool);
+        Assert.False(ToolButton(window, Strings.EditText).IsChecked);
+        viewModel.SelectedDocument = document;
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(document.IsEditTool);
+        Assert.True(ToolButton(window, Strings.EditText).IsChecked);
+        window.Close();
+    }
+
+    /// <summary>What was typed stays shown until its page is drawn again, and a click on other text meanwhile gives the control
+    /// that shows it the next paragraph: the keyboard has to follow.</summary>
+    [AvaloniaFact]
+    public async Task FromOneParagraphStraightToTheNext_TheKeyboardFollows()
+    {
+        using var temp = new TempFolder();
+        var (window, _, document, _) = await OpenAsync(temp);
+        var first = await TypeAtAsync(window, document, 130, 96);
+        document.FinishTyping();
+        Dispatcher.UIThread.RunJobs();
+        Assert.IsNotType<ParagraphEditor>(window.FocusManager!.GetFocusedElement());
+
+        // The moment between, however fast this computer draws: the control is loaded with the finished text, then gets the next.
+        var page = document.Pages[0];
+        Assert.True(await document.BeginTypingAsync(page, new Point(100 * page.PointsToDip, 176 * page.PointsToDip)));
+        var next = document.Typing!;
+        page.Typing = first;
+        Dispatcher.UIThread.RunJobs();
+        var control = Named<ParagraphEditor>(window, "ParagraphEditor");
+        Assert.Same(first, control.Typing);
+        page.Typing = next;
+        await WaitUntilAsync(() => window.FocusManager!.GetFocusedElement() is ParagraphEditor, "the keyboard");
+        Assert.Same(control, window.FocusManager!.GetFocusedElement()); // that very control
+        window.KeyTextInput("y");
+        Assert.Equal(Next.Length + 1, next.Text.Length);
+
+        // The keyboard gone elsewhere ends typing here as in a paragraph clicked first.
+        Named<ScrollViewer>(window, "Scroller").Focus();
+        Assert.Null(document.Typing);
+        Assert.Single(document.Pages[0].Page.TextEdits);
+        window.Close();
     }
 }

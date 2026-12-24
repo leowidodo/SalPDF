@@ -660,6 +660,17 @@
       </ItemsControl>
     </ScrollViewer>
 
+    <!-- With the edit tool: says so over the pages, and is the way back to typing right in the text. -->
+    <Border x:Name="EditModeBar" IsVisible="{Binding IsEditTool}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,18"
+            Padding="14,5,5,5" CornerRadius="20" Background="{DynamicResource SurfaceBrush}" BorderThickness="1"
+            BorderBrush="{DynamicResource HairlineBrush}" BoxShadow="0 3 12 0 #40000000">
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <v:IconLabel Icon="{x:Static v:Icons.EditText}" IconSize="15" Text="{x:Static res:Strings.EditText}" Orientation="Horizontal" VerticalAlignment="Center" />
+        <Button x:Name="LeaveEditTool" Classes="accent" Command="{Binding LeaveToolCommand}" CornerRadius="15" Padding="14,5"
+                Content="{x:Static res:Strings.EditLeave}" ToolTip.Tip="{x:Static res:Strings.EditLeaveTip}" v:Hint.Keys="Esc" />
+      </StackPanel>
+    </Border>
+
     <!-- AI assistant: a round button at the top right that can be dragged anywhere over the pages (remembered), and the
          chat panel it opens. Without settings, the button opens the AI settings first. -->
     <Canvas x:Name="AssistantLayer" DataContext="{Binding Assistant}" x:DataType="vm:AssistantViewModel">

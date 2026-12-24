@@ -39,7 +39,7 @@ public sealed partial class DocumentViewModel
     [ObservableProperty]
     public partial AreaSelectionViewModel? AreaSelection { get; private set; }
 
-    public bool IsAreaTool { get => Tool == ViewerTool.Area; set { if (value && CanEdit) Tool = ViewerTool.Area; } }
+    public bool IsAreaTool { get => Tool == ViewerTool.Area; set => PressTool(ViewerTool.Area, value && CanEdit); }
 
     [RelayCommand(CanExecute = nameof(CanEdit))]
     private void UseAreaTool() => Tool = ViewerTool.Area;

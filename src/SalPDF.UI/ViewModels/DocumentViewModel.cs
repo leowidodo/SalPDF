@@ -243,20 +243,43 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     [NotifyPropertyChangedFor(nameof(IsSelectTool), nameof(IsHandTool), nameof(IsEditTool), nameof(IsAreaTool), nameof(IsObjectTool))]
     public partial ViewerTool Tool { get; set; } = ViewerTool.Hand; // a document opens with the hand tool, like 0.28
 
-    public bool IsSelectTool { get => Tool == ViewerTool.SelectText; set { if (value) Tool = ViewerTool.SelectText; } }
+    public bool IsSelectTool { get => Tool == ViewerTool.SelectText; set => PressTool(ViewerTool.SelectText, value); }
 
-    public bool IsHandTool { get => Tool == ViewerTool.Hand; set { if (value) Tool = ViewerTool.Hand; } }
+    public bool IsHandTool { get => Tool == ViewerTool.Hand; set => PressTool(ViewerTool.Hand, value); }
 
-    public bool IsEditTool { get => Tool == ViewerTool.EditText; set { if (value && CanEdit) Tool = ViewerTool.EditText; } }
+    public bool IsEditTool { get => Tool == ViewerTool.EditText; set => PressTool(ViewerTool.EditText, value && CanEdit); }
+
+    /// <summary>The hand or the select tool, whichever was used last: a click on text types in it there.</summary>
+    private ViewerTool _readingTool = ViewerTool.Hand;
+
+    /// <summary>A tool's button went down or up. The button of the tool in use, pressed again, goes back to the hand or the
+    /// select tool; those two have nothing to go back to (the window keeps their buttons down).</summary>
+    private void PressTool(ViewerTool tool, bool down)
+    {
+        if (down) Tool = tool;
+        else if (Tool == tool) Tool = _readingTool;
+    }
+
+    /// <summary>From the edit tool (or another one) back to how a document opens: the hand or the select tool, where a click
+    /// on text types right in it. An edit still open is kept.</summary>
+    [RelayCommand]
+    private void LeaveTool() => Tool = _readingTool;
 
     partial void OnToolChanged(ViewerTool value)
     {
+        if (value is ViewerTool.Hand or ViewerTool.SelectText) _readingTool = value;
         if (value == ViewerTool.EditText)
         {
             ClearSelection();
             Status = Strings.EditHint;
         }
-        else CancelTextEdit();
+        else
+        {
+            if (Status == Strings.EditHint) Status = "";
+            // What was typed is kept, as by a click elsewhere.
+            if (Editor is { } open) CommitTextEdit(open);
+            CancelTextEdit();
+        }
         FinishTyping();
         if (value == ViewerTool.Area)
         {
@@ -686,8 +709,9 @@ public sealed partial class DocumentViewModel : ObservableObject, IAsyncDisposab
     [RelayCommand]
     private void UseHandTool() => Tool = ViewerTool.Hand;
 
+    /// <summary>Ctrl+E: the edit tool, and with it in use, back again.</summary>
     [RelayCommand(CanExecute = nameof(CanEdit))]
-    private void UseEditTool() => Tool = ViewerTool.EditText;
+    private void UseEditTool() => Tool = Tool == ViewerTool.EditText ? _readingTool : ViewerTool.EditText;
 
     /// <summary>A button of the navigation rail: opens its panel, or closes the panel when it already shows.</summary>
     [RelayCommand]

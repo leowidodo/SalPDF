@@ -381,9 +381,10 @@ public sealed partial class DocumentView : UserControl
     /// <summary>The caret stands in the text of a page (see <see cref="ParagraphEditor"/>).</summary>
     private void OnParagraphEditorLoaded(object? sender, RoutedEventArgs e)
     {
-        if (sender is not ParagraphEditor { Typing: { IsFinished: false } typing } editor) return;
-        editor.Ended += (_, _) => { if (!typing.IsFinished) typing.Finish(); };
-        editor.Left += async (_, step) => { if (_document is { } d) await d.TypeBesideAsync(typing, step); };
+        // Once for each control: it may be given one paragraph after another.
+        if (sender is not ParagraphEditor { ContextMenu: null } editor) return;
+        editor.Ended += (_, _) => { if (editor.Typing is { IsFinished: false } typing) typing.Finish(); };
+        editor.Left += async (_, step) => { if (_document is { } d && editor.Typing is { IsFinished: false } typing) await d.TypeBesideAsync(typing, step); };
         var menu = new ContextMenu();
         foreach (var (header, key, action) in ((string, Key, Func<Task>)[])[(Strings.TypingCut, Key.X, () => editor.CopyAsync(cut: true)),
             (Strings.TypingCopy, Key.C, () => editor.CopyAsync(cut: false)), (Strings.TypingPaste, Key.V, editor.PasteAsync)])
@@ -392,9 +393,9 @@ public sealed partial class DocumentView : UserControl
             item.Click += async (_, _) => { await action(); editor.Focus(); };
             menu.Items.Add(item);
         }
-        menu.Closed += (_, _) => Dispatcher.UIThread.Post(() => { if (!typing.IsFinished) editor.Focus(); });
+        menu.Closed += (_, _) => Dispatcher.UIThread.Post(() => { if (editor.Typing is { IsFinished: false }) editor.Focus(); });
         editor.ContextMenu = menu;
-        editor.Focus();
+        if (editor.Typing is { IsFinished: false }) editor.Focus();
     }
 
     /// <summary>

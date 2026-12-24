@@ -76,7 +76,7 @@
   <data name="RedoTip" xml:space="preserve"><value>ทำซ้ำ</value></data>
   <data name="SelectText" xml:space="preserve"><value>เลือกข้อความ</value></data>
   <data name="Hand" xml:space="preserve"><value>มือ</value></data>
-  <data name="HandTip" xml:space="preserve"><value>ลากเพื่อเลื่อนหน้า</value></data>
+  <data name="HandTip" xml:space="preserve"><value>ลากเพื่อเลื่อนหน้า หรือคลิกข้อความแล้วพิมพ์</value></data>
   <data name="CopyText" xml:space="preserve"><value>คัดลอกข้อความ</value></data>
   <data name="StatusTextCopied" xml:space="preserve"><value>คัดลอก {0} อักขระแล้ว</value></data>
   <data name="CopyFailed" xml:space="preserve"><value>คัดลอกข้อความไม่ได้ เพราะโปรแกรมอื่นกำลังใช้คลิปบอร์ด โปรดลองอีกครั้ง</value></data>
@@ -271,7 +271,9 @@
   <data name="CreatePdfMixed" xml:space="preserve"><value>เลือกเอกสาร Office หนึ่งไฟล์ หรือรูปภาพตั้งแต่หนึ่งรูปขึ้นไป</value></data>
   <data name="EditText" xml:space="preserve"><value>แก้ไขข้อความ</value></data>
   <data name="EditTextTip" xml:space="preserve"><value>ลากคลุมข้อความที่ต้องการเปลี่ยน หรือคลิกบรรทัด หน้าที่สแกนจะอ่านด้วย OCR</value></data>
-  <data name="EditHint" xml:space="preserve"><value>ลากคลุมข้อความที่ต้องการเปลี่ยน หรือคลิกบรรทัด จะแก้ไขเฉพาะข้อความนั้น</value></data>
+  <data name="EditHint" xml:space="preserve"><value>ลากคลุมข้อความที่ต้องการเปลี่ยน หรือคลิกบรรทัด จะแก้ไขเฉพาะข้อความนั้น กด Esc เพื่อกลับไปแก้ไขโดยตรง</value></data>
+  <data name="EditLeave" xml:space="preserve"><value>กลับไปแก้ไขโดยตรง</value></data>
+  <data name="EditLeaveTip" xml:space="preserve"><value>กลับสู่โหมดเดิมตอนเปิดเอกสาร: คลิกข้อความในหน้าแล้วพิมพ์</value></data>
   <data name="TypingHint" xml:space="preserve"><value>พิมพ์เพื่อแก้ไขข้อความ เมื่อเสร็จแล้วให้คลิกที่อื่นหรือกด Esc</value></data>
   <data name="TypingNotHere" xml:space="preserve"><value>ข้อความนี้เป็นส่วนหนึ่งของรูปภาพหรือเอกสารสแกน เลือก “แก้ไขข้อความ” (Ctrl+E) เพื่อเปลี่ยน</value></data>
   <data name="TypingCut" xml:space="preserve"><value>ตัด</value></data>

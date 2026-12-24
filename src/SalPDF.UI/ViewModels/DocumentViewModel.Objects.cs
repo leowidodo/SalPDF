@@ -59,7 +59,7 @@ public sealed partial class DocumentViewModel
     [ObservableProperty]
     public partial bool IsDrawingObject { get; private set; }
 
-    public bool IsObjectTool { get => Tool == ViewerTool.Objects; set { if (value && CanEdit) Tool = ViewerTool.Objects; } }
+    public bool IsObjectTool { get => Tool == ViewerTool.Objects; set => PressTool(ViewerTool.Objects, value && CanEdit); }
 
     private bool HasObject => ObjectSelection is { IsNew: false };
 

@@ -76,7 +76,7 @@
   <data name="RedoTip" xml:space="preserve"><value>फिर से करें</value></data>
   <data name="SelectText" xml:space="preserve"><value>टेक्स्ट चुनें</value></data>
   <data name="Hand" xml:space="preserve"><value>हाथ</value></data>
-  <data name="HandTip" xml:space="preserve"><value>पेज स्क्रॉल करने के लिए खींचें</value></data>
+  <data name="HandTip" xml:space="preserve"><value>पेज स्क्रॉल करने के लिए खींचें, या टेक्स्ट पर क्लिक करके टाइप करें</value></data>
   <data name="CopyText" xml:space="preserve"><value>टेक्स्ट कॉपी करें</value></data>
   <data name="StatusTextCopied" xml:space="preserve"><value>{0} अक्षर कॉपी किए गए।</value></data>
   <data name="CopyFailed" xml:space="preserve"><value>टेक्स्ट कॉपी नहीं हो सका: कोई दूसरा प्रोग्राम क्लिपबोर्ड का उपयोग कर रहा है। फिर से कोशिश करें।</value></data>
@@ -271,7 +271,9 @@
   <data name="CreatePdfMixed" xml:space="preserve"><value>या तो एक Office दस्तावेज़ चुनें या एक अथवा अधिक चित्र।</value></data>
   <data name="EditText" xml:space="preserve"><value>टेक्स्ट संपादित करें</value></data>
   <data name="EditTextTip" xml:space="preserve"><value>जिस टेक्स्ट को बदलना है उसे खींचकर चुनें, या किसी पंक्ति पर क्लिक करें; स्कैन किए गए पेज OCR से पढ़े जाते हैं</value></data>
-  <data name="EditHint" xml:space="preserve"><value>जिस टेक्स्ट को बदलना है उसे खींचकर चुनें, या किसी पंक्ति पर क्लिक करें। केवल वही टेक्स्ट संपादित होगा।</value></data>
+  <data name="EditHint" xml:space="preserve"><value>जिस टेक्स्ट को बदलना है उसे खींचकर चुनें, या किसी पंक्ति पर क्लिक करें। केवल वही टेक्स्ट संपादित होगा। सीधे संपादन पर लौटने के लिए Esc दबाएँ।</value></data>
+  <data name="EditLeave" xml:space="preserve"><value>सीधे संपादन पर लौटें</value></data>
+  <data name="EditLeaveTip" xml:space="preserve"><value>दस्तावेज़ खुलने वाले मोड पर लौटें: पेज के टेक्स्ट पर क्लिक करें और टाइप करें</value></data>
   <data name="TypingHint" xml:space="preserve"><value>पाठ बदलने के लिए टाइप करें। पूरा होने पर कहीं और क्लिक करें या Esc दबाएँ।</value></data>
   <data name="TypingNotHere" xml:space="preserve"><value>यह पाठ किसी चित्र या स्कैन का हिस्सा है। इसे बदलने के लिए “टेक्स्ट संपादित करें” (Ctrl+E) चुनें।</value></data>
   <data name="TypingCut" xml:space="preserve"><value>काटें</value></data>

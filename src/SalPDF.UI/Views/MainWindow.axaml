@@ -425,10 +425,10 @@
           <Border Classes="rgroup">
               <StackPanel Classes="buttons" DataContext="{Binding SelectedDocument}" x:DataType="vm:DocumentViewModel"
                     IsEnabled="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).HasDocument}">
-              <ToggleButton Classes="rb" IsChecked="{Binding IsSelectTool}" v:Hint.Keys="Ctrl+Shift+T">
+              <ToggleButton Classes="rb" IsChecked="{Binding IsSelectTool}" Click="OnReadingToolClick" v:Hint.Keys="Ctrl+Shift+T">
                 <v:IconLabel Icon="{x:Static v:Icons.SelectText}" Text="{x:Static res:Strings.SelectText}" Orientation="Vertical" />
               </ToggleButton>
-              <ToggleButton Classes="rb" IsChecked="{Binding IsHandTool}" v:Hint.Keys="Ctrl+Shift+H" ToolTip.Tip="{x:Static res:Strings.HandTip}">
+              <ToggleButton Classes="rb" IsChecked="{Binding IsHandTool}" Click="OnReadingToolClick" v:Hint.Keys="Ctrl+Shift+H" ToolTip.Tip="{x:Static res:Strings.HandTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.Hand}" Text="{x:Static res:Strings.Hand}" Orientation="Vertical" />
               </ToggleButton>
               <ToggleButton Classes="rb" IsChecked="{Binding IsEditTool}" IsEnabled="{Binding CanEdit}" v:Hint.Keys="Ctrl+E" ToolTip.Tip="{x:Static res:Strings.EditTextTip}">

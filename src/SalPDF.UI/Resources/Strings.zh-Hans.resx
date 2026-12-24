@@ -76,7 +76,7 @@
   <data name="RedoTip" xml:space="preserve"><value>重做</value></data>
   <data name="SelectText" xml:space="preserve"><value>选择文本</value></data>
   <data name="Hand" xml:space="preserve"><value>手形</value></data>
-  <data name="HandTip" xml:space="preserve"><value>拖动以滚动页面</value></data>
+  <data name="HandTip" xml:space="preserve"><value>拖动以滚动页面，或点击文字直接输入</value></data>
   <data name="CopyText" xml:space="preserve"><value>复制文本</value></data>
   <data name="StatusTextCopied" xml:space="preserve"><value>已复制 {0} 个字符。</value></data>
   <data name="CopyFailed" xml:space="preserve"><value>无法复制文本：另一个程序正在使用剪贴板。请重试。</value></data>
@@ -271,7 +271,9 @@
   <data name="CreatePdfMixed" xml:space="preserve"><value>请选择一个 Office 文档，或者一张或多张图像。</value></data>
   <data name="EditText" xml:space="preserve"><value>编辑文本</value></data>
   <data name="EditTextTip" xml:space="preserve"><value>拖动选择要修改的文本，或单击一行；扫描页面通过 OCR 识别</value></data>
-  <data name="EditHint" xml:space="preserve"><value>拖动选择要修改的文本，或单击一行。只会编辑该文本。</value></data>
+  <data name="EditHint" xml:space="preserve"><value>拖动选择要修改的文本，或单击一行。只会编辑该文本。按 Esc 返回直接编辑。</value></data>
+  <data name="EditLeave" xml:space="preserve"><value>返回直接编辑</value></data>
+  <data name="EditLeaveTip" xml:space="preserve"><value>返回文档打开时的模式：点击页面中的文字即可输入</value></data>
   <data name="TypingHint" xml:space="preserve"><value>直接输入即可修改文本。完成后点击其他位置或按 Esc。</value></data>
   <data name="TypingNotHere" xml:space="preserve"><value>此文本属于图片或扫描件。请选择“编辑文本”(Ctrl+E) 进行修改。</value></data>
   <data name="TypingCut" xml:space="preserve"><value>剪切</value></data>

@@ -70,8 +70,8 @@
           "type": "added",
           "items": [
             {
-              "en": "Edit text right on the page: click in it with the hand or the select tool and type. The lines of the paragraph wrap again as you type, in the page's own font, and bold words stay bold. With text selected, a small bar offers bold, italic and size. Click elsewhere or press Esc when you are done. Words in pictures and scans still need Edit text.",
-              "id": "Edit teks langsung di halaman: klik teksnya dengan alat tangan atau alat pilih, lalu ketik. Baris paragraf tersusun ulang saat Anda mengetik, dengan font halaman itu sendiri, dan kata tebal tetap tebal. Saat teks dipilih, bilah kecil menyediakan tebal, miring, dan ukuran. Klik di tempat lain atau tekan Esc jika sudah selesai. Tulisan di gambar dan hasil scan tetap memakai Edit teks."
+              "en": "Edit text right on the page: click in it with the hand or the select tool and type. The lines of the paragraph wrap again as you type, in the page's own font, and bold words stay bold. With text selected, a small bar offers bold, italic and size. Click elsewhere or press Esc when you are done. Words in pictures and scans still need Edit text. A paragraph that grows does not move the text below it yet.",
+              "id": "Edit teks langsung di halaman: klik teksnya dengan alat tangan atau alat pilih, lalu ketik. Baris paragraf tersusun ulang saat Anda mengetik, dengan font halaman itu sendiri, dan kata tebal tetap tebal. Saat teks dipilih, bilah kecil menyediakan tebal, miring, dan ukuran. Klik di tempat lain atau tekan Esc jika sudah selesai. Tulisan di gambar dan hasil scan tetap memakai Edit teks. Paragraf yang bertambah panjang belum menggeser teks di bawahnya."
             },
             {
               "en": "Drag pages in the Pages panel to another place, one or several at a time (pick them with Ctrl or Shift). The page follows the pointer and the others slide aside to make room; hold Ctrl to drop copies, press Esc to give up.",
@@ -90,6 +90,10 @@
         {
           "type": "improved",
           "items": [
+            {
+              "en": "Edit text: a bar over the pages shows when the tool is in use and leads back to typing right in the page. Pressing its button or Ctrl+E again, or Esc, does the same, and an edit still open is kept when you choose another tool.",
+              "id": "Edit teks: bilah di atas halaman menunjukkan bahwa alat ini sedang dipakai dan membawa Anda kembali ke edit langsung. Menekan tombolnya atau Ctrl+E sekali lagi, atau Esc, juga bisa, dan teks yang masih diedit tetap tersimpan saat Anda memilih alat lain."
+            },
             {
               "en": "Watermark: Once is the first choice and the default, before Repeat.",
               "id": "Watermark: Sekali menjadi pilihan pertama dan bawaan, sebelum Berulang."

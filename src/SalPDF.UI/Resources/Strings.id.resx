@@ -76,7 +76,7 @@
   <data name="RedoTip" xml:space="preserve"><value>Ulangi</value></data>
   <data name="SelectText" xml:space="preserve"><value>Pilih teks</value></data>
   <data name="Hand" xml:space="preserve"><value>Tangan</value></data>
-  <data name="HandTip" xml:space="preserve"><value>Seret untuk menggulir halaman</value></data>
+  <data name="HandTip" xml:space="preserve"><value>Seret untuk menggulir halaman, atau klik teksnya lalu ketik</value></data>
   <data name="CopyText" xml:space="preserve"><value>Salin teks</value></data>
   <data name="StatusTextCopied" xml:space="preserve"><value>{0} karakter disalin.</value></data>
   <data name="CopyFailed" xml:space="preserve"><value>Teks tidak dapat disalin: clipboard sedang dipakai program lain. Coba lagi.</value></data>
@@ -271,7 +271,9 @@
   <data name="CreatePdfMixed" xml:space="preserve"><value>Pilih satu dokumen Office, atau satu gambar atau lebih.</value></data>
   <data name="EditText" xml:space="preserve"><value>Edit teks</value></data>
   <data name="EditTextTip" xml:space="preserve"><value>Blok teks yang ingin diubah dengan menyeret mouse, atau klik satu baris; halaman hasil scan dibaca dengan OCR</value></data>
-  <data name="EditHint" xml:space="preserve"><value>Blok teks yang ingin diubah dengan menyeret mouse, atau klik satu baris. Hanya teks itu yang diedit.</value></data>
+  <data name="EditHint" xml:space="preserve"><value>Blok teks yang ingin diubah dengan menyeret mouse, atau klik satu baris. Hanya teks itu yang diedit. Tekan Esc untuk kembali ke edit langsung.</value></data>
+  <data name="EditLeave" xml:space="preserve"><value>Kembali ke edit langsung</value></data>
+  <data name="EditLeaveTip" xml:space="preserve"><value>Kembali ke mode awal saat dokumen dibuka: klik teks di halaman lalu ketik</value></data>
   <data name="TypingHint" xml:space="preserve"><value>Ketik untuk mengubah teks. Klik di tempat lain atau tekan Esc jika sudah selesai.</value></data>
   <data name="TypingNotHere" xml:space="preserve"><value>Teks ini bagian dari gambar atau hasil scan. Pilih Edit teks (Ctrl+E) untuk mengubahnya.</value></data>
   <data name="TypingCut" xml:space="preserve"><value>Potong</value></data>

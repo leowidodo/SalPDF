@@ -76,7 +76,7 @@
   <data name="RedoTip" xml:space="preserve"><value>Rehacer</value></data>
   <data name="SelectText" xml:space="preserve"><value>Seleccionar texto</value></data>
   <data name="Hand" xml:space="preserve"><value>Mano</value></data>
-  <data name="HandTip" xml:space="preserve"><value>Arrastre para desplazar la página</value></data>
+  <data name="HandTip" xml:space="preserve"><value>Arrastre para desplazar la página, o haga clic en su texto y escriba</value></data>
   <data name="CopyText" xml:space="preserve"><value>Copiar texto</value></data>
   <data name="StatusTextCopied" xml:space="preserve"><value>Se copiaron {0} caracteres.</value></data>
   <data name="CopyFailed" xml:space="preserve"><value>No se pudo copiar el texto: otro programa está usando el portapapeles. Inténtelo de nuevo.</value></data>
@@ -271,7 +271,9 @@
   <data name="CreatePdfMixed" xml:space="preserve"><value>Elija un documento de Office o una o más imágenes.</value></data>
   <data name="EditText" xml:space="preserve"><value>Editar texto</value></data>
   <data name="EditTextTip" xml:space="preserve"><value>Arrastre sobre el texto que desea cambiar o haga clic en una línea; las páginas escaneadas se leen con OCR</value></data>
-  <data name="EditHint" xml:space="preserve"><value>Arrastre sobre el texto que desea cambiar o haga clic en una línea. Solo se edita ese texto.</value></data>
+  <data name="EditHint" xml:space="preserve"><value>Arrastre sobre el texto que desea cambiar o haga clic en una línea. Solo se edita ese texto. Pulse Esc para volver a la edición directa.</value></data>
+  <data name="EditLeave" xml:space="preserve"><value>Volver a la edición directa</value></data>
+  <data name="EditLeaveTip" xml:space="preserve"><value>Vuelve al modo en que se abre un documento: haga clic en el texto de una página y escriba</value></data>
   <data name="TypingHint" xml:space="preserve"><value>Escriba para cambiar el texto. Haga clic en otro lugar o pulse Esc al terminar.</value></data>
   <data name="TypingNotHere" xml:space="preserve"><value>Este texto forma parte de una imagen o un escaneo. Elija «Editar texto» (Ctrl+E) para cambiarlo.</value></data>
   <data name="TypingCut" xml:space="preserve"><value>Cortar</value></data>

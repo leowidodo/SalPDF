@@ -76,7 +76,7 @@
   <data name="RedoTip" xml:space="preserve"><value>Redo</value></data>
   <data name="SelectText" xml:space="preserve"><value>Select text</value></data>
   <data name="Hand" xml:space="preserve"><value>Hand</value></data>
-  <data name="HandTip" xml:space="preserve"><value>Drag to scroll the page</value></data>
+  <data name="HandTip" xml:space="preserve"><value>Drag to scroll the page, or click in its text and type</value></data>
   <data name="CopyText" xml:space="preserve"><value>Copy text</value></data>
   <data name="StatusTextCopied" xml:space="preserve"><value>Copied {0} characters.</value></data>
   <data name="CopyFailed" xml:space="preserve"><value>The text could not be copied: another program is using the clipboard. Try again.</value></data>
@@ -271,7 +271,9 @@
   <data name="CreatePdfMixed" xml:space="preserve"><value>Choose either one Office document or one or more images.</value></data>
   <data name="EditText" xml:space="preserve"><value>Edit text</value></data>
   <data name="EditTextTip" xml:space="preserve"><value>Drag over text to mark what to change, or click a line; scanned pages are read with OCR</value></data>
-  <data name="EditHint" xml:space="preserve"><value>Drag over the text you want to change, or click a line. Only that text is edited.</value></data>
+  <data name="EditHint" xml:space="preserve"><value>Drag over the text you want to change, or click a line. Only that text is edited. Press Esc to go back to direct editing.</value></data>
+  <data name="EditLeave" xml:space="preserve"><value>Back to direct editing</value></data>
+  <data name="EditLeaveTip" xml:space="preserve"><value>Back to how a document opens: click in the text of a page and type</value></data>
   <data name="TypingHint" xml:space="preserve"><value>Type to change the text. Click elsewhere or press Esc when you are done.</value></data>
   <data name="TypingNotHere" xml:space="preserve"><value>This text is part of a picture or scan. Choose Edit text (Ctrl+E) to change it.</value></data>
   <data name="TypingCut" xml:space="preserve"><value>Cut</value></data>

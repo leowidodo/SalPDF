@@ -201,6 +201,15 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
             _viewModel.IsRibbonExpanded = !_viewModel.IsRibbonExpanded;
             e.Handled = true;
         }
+        // Esc with the edit tool, wherever the keyboard is (its button in the ribbon, the page): closes the editor, then goes
+        // back to typing right in the page.
+        else if (!e.Handled && e.Key == Key.Escape && e.KeyModifiers == KeyModifiers.None && e.Source is not TextBox &&
+                 _viewModel.SelectedDocument is { Tool: ViewerTool.EditText } d)
+        {
+            if (d.Editor is not null) d.CancelTextEdit();
+            else d.LeaveToolCommand.Execute(null);
+            e.Handled = true;
+        }
         base.OnKeyDown(e);
     }
 
@@ -232,6 +241,12 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
         if (modifiers == KeyModifiers.None) return gesture.Key is not (>= Key.F1 and <= Key.F24);
         return modifiers == KeyModifiers.Control && gesture.Key is Key.A or Key.C or Key.V or Key.X or Key.Z or Key.Y or Key.Home or Key.End
             or Key.Left or Key.Right or Key.Up or Key.Down or Key.Back or Key.Delete;
+    }
+
+    /// <summary>The hand and the select tool stay in use when their button is pressed again, and so it stays down.</summary>
+    private void OnReadingToolClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is ToggleButton { IsChecked: not true } button) button.SetCurrentValue(ToggleButton.IsCheckedProperty, true);
     }
 
     private void OnPageBoxKeyDown(object? sender, KeyEventArgs e)

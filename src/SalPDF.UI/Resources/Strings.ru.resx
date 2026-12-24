@@ -76,7 +76,7 @@
   <data name="RedoTip" xml:space="preserve"><value>Повторить</value></data>
   <data name="SelectText" xml:space="preserve"><value>Выделить текст</value></data>
   <data name="Hand" xml:space="preserve"><value>Рука</value></data>
-  <data name="HandTip" xml:space="preserve"><value>Перетаскивайте, чтобы прокручивать страницу</value></data>
+  <data name="HandTip" xml:space="preserve"><value>Перетаскивайте, чтобы прокручивать страницу, или щёлкните текст и печатайте</value></data>
   <data name="CopyText" xml:space="preserve"><value>Копировать текст</value></data>
   <data name="StatusTextCopied" xml:space="preserve"><value>Скопировано символов: {0}.</value></data>
   <data name="CopyFailed" xml:space="preserve"><value>Не удалось скопировать текст: буфер обмена занят другой программой. Попробуйте ещё раз.</value></data>
@@ -271,7 +271,9 @@
   <data name="CreatePdfMixed" xml:space="preserve"><value>Выберите либо один документ Office, либо одно или несколько изображений.</value></data>
   <data name="EditText" xml:space="preserve"><value>Изменить текст</value></data>
   <data name="EditTextTip" xml:space="preserve"><value>Выделите мышью текст, который нужно изменить, или щёлкните строку; отсканированные страницы читаются с помощью OCR</value></data>
-  <data name="EditHint" xml:space="preserve"><value>Выделите мышью текст, который хотите изменить, или щёлкните строку. Изменится только этот текст.</value></data>
+  <data name="EditHint" xml:space="preserve"><value>Выделите мышью текст, который хотите изменить, или щёлкните строку. Изменится только этот текст. Нажмите Esc, чтобы вернуться к прямой правке.</value></data>
+  <data name="EditLeave" xml:space="preserve"><value>Вернуться к прямой правке</value></data>
+  <data name="EditLeaveTip" xml:space="preserve"><value>Вернуться к режиму, в котором открывается документ: щёлкните текст на странице и печатайте</value></data>
   <data name="TypingHint" xml:space="preserve"><value>Печатайте, чтобы изменить текст. Закончив, щёлкните в другом месте или нажмите Esc.</value></data>
   <data name="TypingNotHere" xml:space="preserve"><value>Этот текст — часть изображения или скана. Чтобы изменить его, выберите «Изменить текст» (Ctrl+E).</value></data>
   <data name="TypingCut" xml:space="preserve"><value>Вырезать</value></data>

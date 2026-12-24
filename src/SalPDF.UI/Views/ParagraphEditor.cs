@@ -73,6 +73,14 @@ public sealed class ParagraphEditor : Control, ICustomHitTest
         if (change.NewValue is TypingViewModel now) now.Changed += OnChanged;
         UpdateCursor();
         InvalidateVisual();
+        // What was typed before is still shown until its page is drawn; a click on other text meanwhile gives this same
+        // control the next paragraph, without loading it anew.
+        TakeKeyboard();
+    }
+
+    private void TakeKeyboard()
+    {
+        if (Typing is { IsFinished: false }) Dispatcher.UIThread.Post(() => { if (Typing is { IsFinished: false }) Focus(); }, DispatcherPriority.Loaded);
     }
 
     private void UpdateCursor() => Cursor = Typing is null ? null : new Cursor(StandardCursorType.Ibeam);
@@ -80,7 +88,7 @@ public sealed class ParagraphEditor : Control, ICustomHitTest
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        if (Typing is { IsFinished: false }) Dispatcher.UIThread.Post(() => { if (Typing is { IsFinished: false }) Focus(); }, DispatcherPriority.Loaded);
+        TakeKeyboard();
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
