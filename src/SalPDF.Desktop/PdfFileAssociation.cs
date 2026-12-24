@@ -91,7 +91,8 @@ internal static partial class PdfFileAssociation
     /// </summary>
     public static string ExecutablePath() => Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, "SalPDF.exe");
 
-    private static void NotifyShell()
+    /// <summary>Tells Explorer that what it knows about file types has changed.</summary>
+    internal static void NotifyShell()
     {
         const int assocChanged = 0x08000000;
         SHChangeNotify(assocChanged, 0, IntPtr.Zero, IntPtr.Zero);

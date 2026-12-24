@@ -93,6 +93,8 @@ internal static partial class WindowsRegistration
         using (var registered = root.OpenSubKey(@"Software\RegisteredApplications"))
             if (registered?.GetValue(PdfFileAssociation.RegisteredName) is not string) missing.Add("default-apps");
         if (!Same(Read(root, AppPathsKey), executable)) missing.Add("app-paths");
+        // For all users it stays in the language of whoever installed SalPDF; only an administrator can change it.
+        if (!ExplorerMenu.IsRegistered(root, executable, anyLanguage: allUsers)) missing.Add("explorer-menu");
         if (!File.Exists(shortcut)) missing.Add("start-menu");
         return missing;
     }
@@ -105,6 +107,12 @@ internal static partial class WindowsRegistration
         if (missing.Any(m => m is "association" or "open-with" or "default-apps"))
             PdfFileAssociation.Register(executable, description, allUsers);
         if (missing.Contains("app-paths")) RegisterAppPath(executable, allUsers);
+        if (missing.Contains("explorer-menu"))
+        {
+            using var root = Hive(allUsers);
+            ExplorerMenu.Register(root, executable);
+            PdfFileAssociation.NotifyShell();
+        }
         if (missing.Contains("start-menu")) CreateShortcut(shortcut, executable, description);
         return missing;
     }
@@ -129,11 +137,13 @@ internal static partial class WindowsRegistration
         }
     }
 
-    /// <summary>Removes the App Paths entry (the uninstall hook; Velopack removes its own shortcuts).</summary>
+    /// <summary>Removes the App Paths entry and the menu of Explorer (the uninstall hook; Velopack removes its own shortcuts).</summary>
     public static void Unregister(bool allUsers = false)
     {
         using var root = Hive(allUsers);
         root.DeleteSubKeyTree(AppPathsKey, throwOnMissingSubKey: false);
+        ExplorerMenu.Unregister(root);
+        PdfFileAssociation.NotifyShell();
     }
 
     /// <summary>

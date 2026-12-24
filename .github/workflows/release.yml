@@ -166,6 +166,8 @@ jobs:
             Assert-That ($open -eq "`"$exe`" `"%1`"") "PDF association for the computer ($open)"
             Assert-That ((Get-ItemProperty 'HKLM:\Software\RegisteredApplications').SalPDF -eq 'Software\SalPDF\Capabilities') 'Default apps entry'
             Assert-That ((Get-ItemProperty 'HKLM:\Software\Microsoft\Windows\CurrentVersion\App Paths\SalPDF.exe').'(default)' -eq $exe) 'App Paths'
+            $combine = (Get-ItemProperty 'HKLM:\Software\Classes\SystemFileAssociations\.pdf\shell\SalPDF\shell\1-combine\command').'(default)'
+            Assert-That ($combine -eq "`"$exe`" quick combine `"%1`"") "menu of Explorer ($combine)"
             Assert-That (Test-Path (Join-Path ([Environment]::GetFolderPath('CommonPrograms')) 'SalPDF.lnk')) 'common Start menu shortcut'
             Assert-That (Test-Path (Join-Path ([Environment]::GetFolderPath('CommonDesktopDirectory')) 'SalPDF.lnk')) 'public desktop shortcut'
             Assert-That (-not (Test-Path "HKCU:\$entry")) 'no second Settings entry for the administrator'
@@ -182,6 +184,7 @@ jobs:
             Assert-That (-not (Test-Path $exe)) 'program removed'
             Assert-That (-not (Test-Path 'HKLM:\Software\Classes\SalPDF.Document')) 'association removed'
             Assert-That (-not (Test-Path 'HKLM:\Software\Microsoft\Windows\CurrentVersion\App Paths\SalPDF.exe')) 'App Paths removed'
+            Assert-That (-not (Test-Path 'HKLM:\Software\Classes\SystemFileAssociations\.pdf\shell\SalPDF')) 'menu of Explorer removed'
             Assert-That (-not (Test-Path (Join-Path ([Environment]::GetFolderPath('CommonPrograms')) 'SalPDF.lnk'))) 'Start menu shortcut removed'
             Assert-That (-not (Test-Path (Join-Path ([Environment]::GetFolderPath('CommonDesktopDirectory')) 'SalPDF.lnk'))) 'desktop shortcut removed'
           }
