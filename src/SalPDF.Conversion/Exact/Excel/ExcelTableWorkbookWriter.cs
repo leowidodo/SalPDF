@@ -30,10 +30,11 @@ internal static class ExcelTableWorkbookWriter
         workbookPart.Workbook = new S.Workbook(new S.BookViews(new S.WorkbookView()));
         var styles = new Styles();
         var sheets = workbookPart.Workbook.AppendChild(new S.Sheets());
+        var numbers = ExcelTableGrid.Evidence(pages);
         if (singleSheet)
         {
             var worksheetPart = workbookPart.AddNewPart<WorksheetPart>();
-            var grid = ExcelTableGrid.Stack([.. pages.Select(ExcelTableGrid.Build)], out var pageRows);
+            var grid = ExcelTableGrid.Stack([.. pages.Select(page => ExcelTableGrid.Build(page, numbers))], out var pageRows);
             WriteSheet(worksheetPart, pages.MaxBy(page => page.Width)!, grid, styles, pageRows.Skip(1).ToArray());
             sheets.Append(new S.Sheet { Id = workbookPart.GetIdOfPart(worksheetPart), SheetId = 1U, Name = "Pages" });
         }
@@ -42,7 +43,7 @@ internal static class ExcelTableWorkbookWriter
             for (var index = 0; index < pages.Count; index++)
             {
                 var worksheetPart = workbookPart.AddNewPart<WorksheetPart>();
-                WriteSheet(worksheetPart, pages[index], ExcelTableGrid.Build(pages[index]), styles, []);
+                WriteSheet(worksheetPart, pages[index], ExcelTableGrid.Build(pages[index], numbers), styles, []);
                 sheets.Append(new S.Sheet
                 {
                     Id = workbookPart.GetIdOfPart(worksheetPart), SheetId = (uint)(index + 1),
