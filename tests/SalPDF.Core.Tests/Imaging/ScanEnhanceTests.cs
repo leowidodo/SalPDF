@@ -159,6 +159,112 @@ public sealed class ScanEnhanceTests : IDisposable
         Assert.True(Math.Abs(rest) < 0.15, $"found {found}, after {rest}, at 300: {ScanFilter.SkewAngle(straightened.Pixels, W, H, 300)}");
     }
 
+    // ----------------------------------------------------------------------------------- the edges after straightening
+
+    private const int SheetW = 700, SheetH = 900;
+    private const double Slant = 3.4;
+
+    /// <summary>
+    /// A whole sheet of cream paper (#E9DFC6) at 150 dpi, darker towards the left, its text slanted by <paramref name="slant"/>:
+    /// straightened, the corners and the sides show places the scanner never saw.
+    /// </summary>
+    private static PdfBitmap CreamSheet(double slant)
+    {
+        var pixels = new byte[SheetW * SheetH * 4];
+        var (sin, cos) = Math.SinCos(slant * Math.PI / 180);
+        for (var y = 0; y < SheetH; y++)
+            for (var x = 0; x < SheetW; x++)
+            {
+                double dx = x - SheetW / 2.0, dy = y - SheetH / 2.0;
+                var ink = IsSheetText(dx * cos + dy * sin + SheetW / 2.0, dy * cos - dx * sin + SheetH / 2.0);
+                var light = Math.Min(1, 0.68 + 0.32 * x / (0.35 * SheetW)) * (ink ? 0.2 : 1); // 0.68 → 1: a soft shadow
+                var p = (y * SheetW + x) * 4;
+                pixels[p] = (byte)(0xC6 * light);
+                pixels[p + 1] = (byte)(0xDF * light);
+                pixels[p + 2] = (byte)(0xE9 * light);
+                pixels[p + 3] = 255;
+            }
+        return new PdfBitmap(SheetW, SheetH, SheetW * 4, pixels);
+    }
+
+    /// <summary>The text of the sheet once it is straight: lines of "words" 6 px high, in the middle of the page up to 8 px from
+    /// the sides, higher and lower as close to the places without paper as fits.</summary>
+    private static bool IsSheetText(double x, double y)
+    {
+        var line = (int)Math.Floor((y - 80) / 40);
+        if (line is < 0 or > 18 || y - 80 - line * 40 >= 6) return false;
+        var margin = 8 + Math.Abs(y - SheetH / 2.0) * Math.Tan(Slant * Math.PI / 180);
+        return x >= margin && x < SheetW - margin && (x - margin) % 40 < 30;
+    }
+
+    private static bool NearSheetText(int x, int y, int distance)
+    {
+        for (var dy = -distance; dy <= distance; dy++)
+            for (var dx = -distance; dx <= distance; dx++)
+                if (IsSheetText(x + dx, y + dy)) return true;
+        return false;
+    }
+
+    /// <summary>In the middle of a word, so the soft edge of the letters does not count.</summary>
+    private static bool InSheetText(int x, int y) =>
+        IsSheetText(x - 2, y - 2) && IsSheetText(x + 2, y - 2) && IsSheetText(x - 2, y + 2) && IsSheetText(x + 2, y + 2);
+
+    [Theory]
+    [InlineData(ScanColorMode.BlackAndWhite, Slant)]
+    [InlineData(ScanColorMode.BlackAndWhite, -Slant)]
+    [InlineData(ScanColorMode.Grayscale, Slant)]
+    [InlineData(ScanColorMode.Grayscale, -Slant)]
+    [InlineData(ScanColorMode.Color, Slant)]
+    [InlineData(ScanColorMode.Color, -Slant)]
+    public void Deskew_LeavesCleanEdges_AndKeepsTheTextNextToThem(ScanColorMode mode, double slant)
+    {
+        var options = mode switch
+        {
+            ScanColorMode.Color => ScanEnhanceOptions.Color,
+            ScanColorMode.Grayscale => ScanEnhanceOptions.Gray,
+            _ => ScanEnhanceOptions.Text,
+        };
+        var result = ScanFilter.Enhance(CreamSheet(slant), options, 150, Ct);
+
+        int darkest = 255, marks = 0, words = 0, lost = 0;
+        for (var y = 0; y < SheetH; y++)
+            for (var x = 0; x < SheetW; x++)
+            {
+                var i = (y * SheetW + x) * result.Channels;
+                var value = result.Channels == 1 ? result.Pixels[i] : Math.Min(result.Pixels[i], Math.Min(result.Pixels[i + 1], result.Pixels[i + 2]));
+                if (!NearSheetText(x, y, 5))
+                {
+                    darkest = Math.Min(darkest, value);
+                    if (value < 225) marks++;
+                }
+                else if (InSheetText(x, y))
+                {
+                    words++;
+                    if (value > 100) lost++;
+                }
+            }
+        TestContext.Current.TestOutputHelper?.WriteLine($"darkest paper {darkest}, paper below 225: {marks}, text lost {lost} of {words}");
+        Assert.True(marks == 0, $"{marks} pixels of the paper are not white, the darkest {darkest}");
+        Assert.True(lost <= words / 100, $"{lost} of {words} pixels of the text are gone");
+    }
+
+    /// <summary>A dark strip of the scanner's bed beside the sheet stays a strip: the corner next to it is filled with paper.</summary>
+    [Theory]
+    [InlineData(ScanColorMode.Grayscale)]
+    [InlineData(ScanColorMode.Color)]
+    public void Deskew_DoesNotSpreadTheDarkBedOfTheScanner(ScanColorMode mode)
+    {
+        var page = CreamSheet(Slant);
+        for (var y = 0; y < SheetH; y++)
+            page.Pixels.AsSpan((y * SheetW) * 4, 40 * 4).Fill(12);
+
+        var result = ScanFilter.Enhance(page, new ScanEnhanceOptions(mode), 150, Ct);
+
+        // At the bottom left about 25 pixels were never scanned.
+        for (var x = 0; x < 15; x++)
+            Assert.True(result.Pixels[((SheetH - 10) * SheetW + x) * result.Channels] >= 225, $"dark at {x}");
+    }
+
     [Fact]
     public void Filters_HandleTinyAndBlankImages()
     {

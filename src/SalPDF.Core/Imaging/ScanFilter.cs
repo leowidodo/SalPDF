@@ -115,19 +115,19 @@ public static class ScanFilter
         int width = page.Width, height = page.Height;
         var color = options.ColorMode == ScanColorMode.Color;
         var planes = color ? Split(page) : [Luminance(page)];
+        var paperRadius = Math.Max(2, (int)Math.Round(24 * scale));
         cancellationToken.ThrowIfCancellationRequested();
 
         if (options.Deskew)
         {
             var angle = SkewAngle(color ? Gray(planes) : planes[0], width, height, dpi);
             if (Math.Abs(angle) >= 0.1)
-                for (var c = 0; c < planes.Length; c++) planes[c] = Rotate(planes[c], width, height, angle);
+                for (var c = 0; c < planes.Length; c++) planes[c] = Rotate(planes[c], width, height, angle, paperRadius);
         }
         cancellationToken.ThrowIfCancellationRequested();
         if (options.CleanBackground)
         {
-            var radius = Math.Max(2, (int)Math.Round(24 * scale));
-            for (var c = 0; c < planes.Length; c++) planes[c] = FlattenBackground(planes[c], width, height, radius);
+            for (var c = 0; c < planes.Length; c++) planes[c] = FlattenBackground(planes[c], width, height, paperRadius);
             if (color) RemoveColorCast(planes);
         }
         cancellationToken.ThrowIfCancellationRequested();
@@ -250,9 +250,17 @@ public static class ScanFilter
         return Math.Round(best, 2);
     }
 
-    /// <summary>Turns the image by <paramref name="degrees"/> counter to the slant (bilinear), white where nothing comes in.</summary>
-    internal static byte[] Rotate(byte[] plane, int width, int height, double degrees)
+    /// <summary>
+    /// Turns the image by <paramref name="degrees"/> counter to the slant (bilinear). Where nothing comes in, the paper at the
+    /// nearest edge goes on: next to plain white, the later steps would take darker paper for ink and leave a black line.
+    /// </summary>
+    internal static byte[] Rotate(byte[] plane, int width, int height, double degrees, int paperRadius)
     {
+        var (paper, paperWidth, _) = Paper(plane, width, height, paperRadius);
+        // Much darker than the page itself: the bed of the scanner beside the sheet, which should not grow.
+        var usual = Median(paper);
+        for (var i = 0; i < paper.Length; i++)
+            if (paper[i] < usual / 2) paper[i] = usual;
         var output = new byte[plane.Length];
         var (sin, cos) = Math.SinCos(degrees * Math.PI / 180);
         double cx = width / 2.0, cy = height / 2.0;
@@ -267,7 +275,8 @@ public static class ScanFilter
                 int x0 = (int)Math.Floor(sx), y0 = (int)Math.Floor(sy);
                 if (x0 < 0 || y0 < 0 || x0 >= width - 1 || y0 >= height - 1)
                 {
-                    output[y * width + x] = 255;
+                    int px = Math.Clamp(x0, 0, width - 1) / PaperFactor, py = Math.Clamp(y0, 0, height - 1) / PaperFactor;
+                    output[y * width + x] = paper[py * paperWidth + px];
                     continue;
                 }
                 double fx = sx - x0, fy = sy - y0;
@@ -282,33 +291,44 @@ public static class ScanFilter
 
     // ----------------------------------------------------------------------------------------------- background
 
+    /// <summary>The paper is looked for on a copy this many times smaller.</summary>
+    private const int PaperFactor = 4;
+
     /// <summary>
-    /// White paper: the paper's brightness around each pixel (the brightest value in a wide window, on a small copy,
-    /// smoothed) is divided out, so yellowed paper, shadows near the binding and stains become white while ink stays dark.
+    /// The paper's brightness around each pixel, without the ink: the brightest value in a wide window, on a copy
+    /// <see cref="PaperFactor"/> times smaller, smoothed.
     /// </summary>
-    internal static byte[] FlattenBackground(byte[] plane, int width, int height, int radius)
+    private static (byte[] Values, int Width, int Height) Paper(byte[] plane, int width, int height, int radius)
     {
-        const int Factor = 4;
-        int w = Math.Max(1, (width + Factor - 1) / Factor), h = Math.Max(1, (height + Factor - 1) / Factor);
+        int w = Math.Max(1, (width + PaperFactor - 1) / PaperFactor), h = Math.Max(1, (height + PaperFactor - 1) / PaperFactor);
         var small = new byte[w * h];
         for (var y = 0; y < h; y++)
             for (var x = 0; x < w; x++)
             {
                 var max = 0;
-                for (var yy = y * Factor; yy < Math.Min(height, y * Factor + Factor); yy++)
-                    for (var xx = x * Factor; xx < Math.Min(width, x * Factor + Factor); xx++)
+                for (var yy = y * PaperFactor; yy < Math.Min(height, y * PaperFactor + PaperFactor); yy++)
+                    for (var xx = x * PaperFactor; xx < Math.Min(width, x * PaperFactor + PaperFactor); xx++)
                         max = Math.Max(max, plane[yy * width + xx]);
                 small[y * w + x] = (byte)max;
             }
-        var r = Math.Max(1, radius / Factor);
-        var background = BoxBlur(MaxFilter(small, w, h, r), w, h, r);
+        var r = Math.Max(1, radius / PaperFactor);
+        return (BoxBlur(MaxFilter(small, w, h, r), w, h, r), w, h);
+    }
+
+    /// <summary>
+    /// White paper: the paper's brightness around each pixel is divided out, so yellowed paper, shadows near the binding and
+    /// stains become white while ink stays dark.
+    /// </summary>
+    internal static byte[] FlattenBackground(byte[] plane, int width, int height, int radius)
+    {
+        var (background, w, h) = Paper(plane, width, height, radius);
         var output = new byte[plane.Length];
         for (var y = 0; y < height; y++)
         {
-            var sy = Math.Min(h - 1, y / Factor);
+            var sy = Math.Min(h - 1, y / PaperFactor);
             for (var x = 0; x < width; x++)
             {
-                var paper = Math.Max((int)background[sy * w + Math.Min(w - 1, x / Factor)], 24);
+                var paper = Math.Max((int)background[sy * w + Math.Min(w - 1, x / PaperFactor)], 24);
                 var value = plane[y * width + x] * 255 / paper;
                 output[y * width + x] = (byte)Math.Min(255, value);
             }
@@ -419,6 +439,13 @@ public static class ScanFilter
         }
         foreach (var plane in planes)
             for (var i = 0; i < plane.Length; i++) plane[i] = map[plane[i]];
+    }
+
+    private static byte Median(byte[] values)
+    {
+        var histogram = new long[256];
+        foreach (var value in values) histogram[value]++;
+        return (byte)Percentile(histogram, values.Length, 0.5);
     }
 
     private static int Percentile(long[] histogram, long count, double share)
