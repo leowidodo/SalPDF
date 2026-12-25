@@ -230,7 +230,7 @@ public sealed partial class GuideWindow : Window
             for (var i = 0; i < steps.Children.Count; i++)
             {
                 var button = (Button)steps.Children[i];
-                button.Background = i == shownStep ? this.TryFindResource("BrandRedBrush", out var red) ? red as IBrush : null : Brushes.Transparent;
+                button.Background = i == shownStep ? this.TryFindResource("BrandBrush", out var red) ? red as IBrush : null : Brushes.Transparent;
                 button.Foreground = i == shownStep ? Brushes.White : null;
                 if (i != shownStep) button.ClearValue(ForegroundProperty);
             }
@@ -272,7 +272,7 @@ public sealed partial class GuideWindow : Window
                 VerticalAlignment = VerticalAlignment.Center,
             },
         };
-        number.Bind(Border.BackgroundProperty, number.GetResourceObservable("BrandRedBrush"));
+        number.Bind(Border.BackgroundProperty, number.GetResourceObservable("BrandBrush"));
         DockPanel.SetDock(number, Dock.Left);
         var picture = GuidePicture.Still(film, index);
         AutomationProperties.SetName(picture, GuideBook.Plain(text));

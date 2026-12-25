@@ -38,16 +38,16 @@
     <!-- Options as a group of cards: a radio button or check box with its explanation. -->
     <Style Selector="Border.option">
       <Setter Property="Padding" Value="12,8" />
-      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="CornerRadius" Value="{DynamicResource PanelCorner}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="BorderBrush" Value="{DynamicResource HairlineBrush}" />
       <Setter Property="Background" Value="{DynamicResource SubtleBrush}" />
     </Style>
     <Style Selector="TextBlock.failed">
-      <Setter Property="Foreground" Value="#C92A2A" />
+      <Setter Property="Foreground" Value="{DynamicResource BadBrush}" />
     </Style>
     <Style Selector="TextBlock.ok">
-      <Setter Property="Foreground" Value="#2B8A3E" />
+      <Setter Property="Foreground" Value="{DynamicResource GoodBrush}" />
     </Style>
     <Style Selector="Border.strength">
       <Setter Property="Height" Value="5" />
@@ -62,7 +62,7 @@
         <Border Classes="option">
           <DockPanel>
             <v:IconLabel DockPanel.Dock="Left" Icon="{x:Static v:Icons.Shield}" IconSize="20" Margin="0,0,10,0" VerticalAlignment="Top"
-                         IconBrush="#16803C" />
+                         IconBrush="{DynamicResource GoodBrush}" />
             <TextBlock Text="{Binding Explanation}" Classes="note" />
           </DockPanel>
         </Border>
@@ -96,7 +96,7 @@
         <Border Classes="option">
           <DockPanel>
             <v:IconLabel DockPanel.Dock="Left" Icon="{x:Static v:Icons.Shield}" IconSize="20" Margin="0,0,10,0" VerticalAlignment="Top"
-                         IconBrush="#16803C" />
+                         IconBrush="{DynamicResource GoodBrush}" />
             <TextBlock Text="{Binding Explanation}" Classes="note" />
           </DockPanel>
         </Border>
@@ -109,7 +109,7 @@
           <TextBlock Classes="field" Text="{Binding PasswordLabel}" />
           <TextBox x:Name="FirstInput" PasswordChar="&#x2022;" Text="{Binding Password}" RevealPassword="{Binding RevealPassword}">
             <TextBox.InnerRightContent>
-              <ToggleButton Classes="clear" IsChecked="{Binding RevealPassword}" Width="28" Height="26" CornerRadius="6"
+              <ToggleButton Classes="clear" IsChecked="{Binding RevealPassword}" Width="28" Height="26" CornerRadius="{DynamicResource ButtonCorner}"
                             ToolTip.Tip="{x:Static res:Strings.ShowPasswordTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.Eye}" IconSize="16" />
               </ToggleButton>
@@ -440,7 +440,7 @@
 
     <DataTemplate DataType="vm:RemoveBackgroundDialogViewModel">
       <StackPanel Classes="form" Width="520">
-        <Border CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource HairlineBrush}" Background="{DynamicResource SubtleBrush}"
+        <Border CornerRadius="{DynamicResource PanelCorner}" BorderThickness="1" BorderBrush="{DynamicResource HairlineBrush}" Background="{DynamicResource SubtleBrush}"
                 Padding="8" Height="320" ClipToBounds="True">
           <Image x:Name="BackgroundPreview" Source="{Binding Preview}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
         </Border>
@@ -518,7 +518,7 @@
             <TextBlock Classes="field" Text="{Binding PreviewCaption}" VerticalAlignment="Center" Margin="0" />
           </DockPanel>
           <TextBlock DockPanel.Dock="Bottom" Classes="note" FontSize="12" Margin="0,8,0,0" Text="{x:Static res:Strings.EnhanceOcrHint}" />
-          <Border CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource HairlineBrush}" Background="{DynamicResource SubtleBrush}"
+          <Border CornerRadius="{DynamicResource PanelCorner}" BorderThickness="1" BorderBrush="{DynamicResource HairlineBrush}" Background="{DynamicResource SubtleBrush}"
                   Padding="8" MinHeight="380" ClipToBounds="True">
             <Panel>
               <Image x:Name="EnhancePreview" Source="{Binding PreviewImage}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
@@ -559,11 +559,11 @@
           <Grid ColumnDefinitions="*,*" ColumnSpacing="10" RowDefinitions="Auto,*" RowSpacing="4">
             <TextBlock Classes="note" FontSize="12" Text="{x:Static res:Strings.EnhanceShowOriginal}" />
             <TextBlock Grid.Column="1" Classes="note" FontSize="12" Text="{x:Static res:Strings.RestructureResult}" />
-            <Border Grid.Row="1" CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource HairlineBrush}"
+            <Border Grid.Row="1" CornerRadius="{DynamicResource PanelCorner}" BorderThickness="1" BorderBrush="{DynamicResource HairlineBrush}"
                     Background="{DynamicResource SubtleBrush}" Padding="6" Height="460" ClipToBounds="True">
               <Image x:Name="RestructureOriginal" Source="{Binding Original}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
             </Border>
-            <Border Grid.Row="1" Grid.Column="1" CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource HairlineBrush}"
+            <Border Grid.Row="1" Grid.Column="1" CornerRadius="{DynamicResource PanelCorner}" BorderThickness="1" BorderBrush="{DynamicResource HairlineBrush}"
                     Background="{DynamicResource SubtleBrush}" Padding="6" Height="460" ClipToBounds="True">
               <Panel>
                 <Image x:Name="RestructureResultImage" Source="{Binding Result}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
@@ -590,7 +590,7 @@
         <StackPanel>
           <DockPanel Margin="0,0,0,6">
             <Button DockPanel.Dock="Right" Classes="link" Padding="0" Background="Transparent" BorderThickness="0" Command="{Binding OpenKeyPageCommand}"
-                    Foreground="{StaticResource BrandRedBrush}" Content="{x:Static res:Strings.AiGetKey}" Cursor="Hand" FontSize="12.5" />
+                    Foreground="{DynamicResource AccentTextBrush}" Content="{x:Static res:Strings.AiGetKey}" Cursor="Hand" FontSize="12.5" />
             <TextBlock Classes="field" Margin="0" Text="{x:Static res:Strings.AiKeyLabel}" />
           </DockPanel>
           <DockPanel>
@@ -638,7 +638,7 @@
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="x:String">
                     <DockPanel Margin="0,3,12,0">
-                      <TextBlock DockPanel.Dock="Left" Text="•" Margin="0,0,8,0" Foreground="{StaticResource BrandRedBrush}" />
+                      <TextBlock DockPanel.Dock="Left" Text="•" Margin="0,0,8,0" Foreground="{DynamicResource AccentTextBrush}" />
                       <TextBlock Text="{Binding}" TextWrapping="Wrap" />
                     </DockPanel>
                   </DataTemplate>
@@ -686,7 +686,7 @@
             </DockPanel>
             <TextBlock Classes="muted" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap" IsVisible="{Binding HasSetup}"
                        Text="{x:Static res:Strings.PrinterPropertiesSet}" />
-            <TextBlock Foreground="#C92A2A" FontSize="12.5" Margin="0,6,0,0" TextWrapping="Wrap" Text="{Binding PropertiesProblem}"
+            <TextBlock Foreground="{DynamicResource BadBrush}" FontSize="12.5" Margin="0,6,0,0" TextWrapping="Wrap" Text="{Binding PropertiesProblem}"
                        IsVisible="{Binding PropertiesProblem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
           </StackPanel>
           <StackPanel>
@@ -746,7 +746,7 @@
             <TextBlock x:Name="PrintCutOff" Classes="failed" FontSize="12.5" TextWrapping="Wrap" Text="{Binding CutOffWarning}"
                        IsVisible="{Binding CutOffWarning, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
           </StackPanel>
-          <Border CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource HairlineBrush}" Background="{DynamicResource SubtleBrush}"
+          <Border CornerRadius="{DynamicResource PanelCorner}" BorderThickness="1" BorderBrush="{DynamicResource HairlineBrush}" Background="{DynamicResource SubtleBrush}"
                   Padding="6" MinHeight="300" ClipToBounds="True">
             <v:PrintPreview x:Name="PrintPreview" FlowDirection="LeftToRight" Paper="{Binding PreviewPaper}" Area="{Binding PreviewArea}"
                             Page="{Binding PreviewImage}" ShowPrintable="{Binding ShowPrintable}" />
@@ -760,8 +760,8 @@
     <!-- Header: the dialog's icon in a pale red tile and its title. -->
     <DockPanel DockPanel.Dock="Top" Margin="24,20,20,0">
       <g:GuideButton x:Name="GuideHelp" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0" />
-      <Border DockPanel.Dock="Left" Width="36" Height="36" CornerRadius="9" Background="{StaticResource BrandRedSoftBrush}" Margin="0,0,12,0">
-        <v:IconLabel x:Name="HeaderIcon" IconSize="20" IconBrush="{StaticResource BrandRedBrush}" VerticalAlignment="Center" />
+      <Border DockPanel.Dock="Left" Width="36" Height="36" CornerRadius="9" Background="{DynamicResource BrandSoftBrush}" Margin="0,0,12,0">
+        <v:IconLabel x:Name="HeaderIcon" IconSize="20" IconBrush="{DynamicResource AccentTextBrush}" VerticalAlignment="Center" />
       </Border>
       <TextBlock Text="{Binding Title}" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
     </DockPanel>
@@ -773,7 +773,7 @@
           <Button Classes="dlg" Content="{Binding CancelText}" Click="OnCancel" IsCancel="True" />
           <Button Classes="dlg accent" Content="{Binding AcceptText}" Click="OnAccept" IsDefault="True" IsEnabled="{Binding CanAccept}" />
         </StackPanel>
-        <TextBlock Text="{Binding Problem}" Foreground="#C92A2A" TextWrapping="Wrap" VerticalAlignment="Center" FontSize="12.5"
+        <TextBlock Text="{Binding Problem}" Foreground="{DynamicResource BadBrush}" TextWrapping="Wrap" VerticalAlignment="Center" FontSize="12.5"
                    IsVisible="{Binding Problem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
       </DockPanel>
     </Border>

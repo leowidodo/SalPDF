@@ -326,7 +326,7 @@
   <data name="ScanToText" xml:space="preserve"><value>扫描页面通过 OCR 识别 (印尼语和英语)。</value></data>
   <data name="GroupFile" xml:space="preserve"><value>文件</value></data>
   <data name="GroupHistory" xml:space="preserve"><value>历史</value></data>
-  <data name="GroupTools" xml:space="preserve"><value>工具</value></data>
+  <data name="GroupTools" xml:space="preserve"><value>鼠标</value></data>
   <data name="GroupFind" xml:space="preserve"><value>查找</value></data>
   <data name="GroupPage" xml:space="preserve"><value>页面</value></data>
   <data name="GroupDocument" xml:space="preserve"><value>文档</value></data>
@@ -640,7 +640,6 @@
   <data name="PanelContents" xml:space="preserve"><value>目录</value></data>
   <data name="ContentsTip" xml:space="preserve"><value>此文档的目录</value></data>
   <data name="ContentsNone" xml:space="preserve"><value>此文档没有目录。</value></data>
-  <data name="TabInsert" xml:space="preserve"><value>插入</value></data>
   <data name="ObjectTool" xml:space="preserve"><value>选择对象</value></data>
   <data name="ObjectToolTip" xml:space="preserve"><value>选择、移动和缩放页面上的文本、图片和形状</value></data>
   <data name="InsertTextBox" xml:space="preserve"><value>文本</value></data>
@@ -773,4 +772,39 @@
   <data name="GuideNotes" xml:space="preserve"><value>须知</value></data>
   <data name="GuideRelated" xml:space="preserve"><value>相关指南</value></data>
   <data name="OfficeFileUnusable" xml:space="preserve"><value>无法转换“{0}”：文件为空、受密码保护、包含宏或已损坏。请将其另存为不带密码的普通 Word、PowerPoint 或 Excel 文件，然后重试。</value></data>
+  <data name="AppThemeSalPdf" xml:space="preserve"><value>SalPDF（自动）</value></data>
+  <data name="AppThemeSalPdfDark" xml:space="preserve"><value>SalPDF 深色</value></data>
+  <data name="AppThemeOcean" xml:space="preserve"><value>海洋</value></data>
+  <data name="AppThemeForest" xml:space="preserve"><value>森林</value></data>
+  <data name="AppThemeSunset" xml:space="preserve"><value>日落</value></data>
+  <data name="AppThemeLavender" xml:space="preserve"><value>薰衣草</value></data>
+  <data name="AppThemeMidnight" xml:space="preserve"><value>午夜</value></data>
+  <data name="AppThemeGraphite" xml:space="preserve"><value>石墨</value></data>
+  <data name="AppTheme" xml:space="preserve"><value>主题</value></data>
+  <data name="AppThemeTip" xml:space="preserve"><value>更改 SalPDF 的外观：颜色、图标和起始页。所选主题会一直保留，直到您再次更改</value></data>
+  <data name="TabEdit" xml:space="preserve"><value>编辑</value></data>
+  <data name="GroupEdit" xml:space="preserve"><value>编辑</value></data>
+  <data name="GroupOrganize" xml:space="preserve"><value>整理 PDF</value></data>
+  <data name="GroupConvert" xml:space="preserve"><value>转换</value></data>
+  <data name="GroupAi" xml:space="preserve"><value>AI</value></data>
+  <data name="GroupPresent" xml:space="preserve"><value>演示</value></data>
+  <data name="GroupReading" xml:space="preserve"><value>阅读</value></data>
+  <data name="GroupText" xml:space="preserve"><value>文本与区域</value></data>
+  <data name="GroupInsert" xml:space="preserve"><value>插入</value></data>
+  <data name="GroupArrange" xml:space="preserve"><value>排列对象</value></data>
+  <data name="GroupRotate" xml:space="preserve"><value>旋转</value></data>
+  <data name="GroupPages" xml:space="preserve"><value>当前页</value></data>
+  <data name="GroupPdfTo" xml:space="preserve"><value>从 PDF 转为 …</value></data>
+  <data name="GroupToPdf" xml:space="preserve"><value>从 … 创建 PDF</value></data>
+  <data name="GroupScan" xml:space="preserve"><value>扫描页</value></data>
+  <data name="GroupPassword" xml:space="preserve"><value>密码</value></data>
+  <data name="GroupRestrict" xml:space="preserve"><value>复制和打印</value></data>
+  <data name="GroupSignatures" xml:space="preserve"><value>签名</value></data>
+  <data name="GroupThumbnails" xml:space="preserve"><value>页面列表</value></data>
+  <data name="StartPopular" xml:space="preserve"><value>您想做什么？</value></data>
+  <data name="StartToWord" xml:space="preserve"><value>PDF 转 Word</value></data>
+  <data name="StartToExcel" xml:space="preserve"><value>PDF 转 Excel</value></data>
+  <data name="StartEdit" xml:space="preserve"><value>编辑 PDF</value></data>
+  <data name="StartProtect" xml:space="preserve"><value>用密码保护</value></data>
+  <data name="StartTaskTip" xml:space="preserve"><value>选择一个 PDF，SalPDF 会打开并立即开始</value></data>
 </root>

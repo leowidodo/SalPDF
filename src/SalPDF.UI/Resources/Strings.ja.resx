@@ -326,7 +326,7 @@
   <data name="ScanToText" xml:space="preserve"><value>スキャンしたページは OCR (インドネシア語と英語) で読み取ります。</value></data>
   <data name="GroupFile" xml:space="preserve"><value>ファイル</value></data>
   <data name="GroupHistory" xml:space="preserve"><value>履歴</value></data>
-  <data name="GroupTools" xml:space="preserve"><value>ツール</value></data>
+  <data name="GroupTools" xml:space="preserve"><value>マウス</value></data>
   <data name="GroupFind" xml:space="preserve"><value>検索</value></data>
   <data name="GroupPage" xml:space="preserve"><value>ページ</value></data>
   <data name="GroupDocument" xml:space="preserve"><value>ドキュメント</value></data>
@@ -640,7 +640,6 @@
   <data name="PanelContents" xml:space="preserve"><value>目次</value></data>
   <data name="ContentsTip" xml:space="preserve"><value>この文書の目次</value></data>
   <data name="ContentsNone" xml:space="preserve"><value>この文書には目次がありません。</value></data>
-  <data name="TabInsert" xml:space="preserve"><value>挿入</value></data>
   <data name="ObjectTool" xml:space="preserve"><value>オブジェクト選択</value></data>
   <data name="ObjectToolTip" xml:space="preserve"><value>ページ上のテキスト、画像、図形を選択、移動、サイズ変更します</value></data>
   <data name="InsertTextBox" xml:space="preserve"><value>テキスト</value></data>
@@ -773,4 +772,39 @@
   <data name="GuideNotes" xml:space="preserve"><value>知っておきたいこと</value></data>
   <data name="GuideRelated" xml:space="preserve"><value>関連ガイド</value></data>
   <data name="OfficeFileUnusable" xml:space="preserve"><value>「{0}」は変換できません。空であるか、パスワードで保護されているか、マクロを含むか、破損しています。パスワードなしの通常の Word、PowerPoint、Excel ファイルとして保存してから、もう一度お試しください。</value></data>
+  <data name="AppThemeSalPdf" xml:space="preserve"><value>SalPDF（自動）</value></data>
+  <data name="AppThemeSalPdfDark" xml:space="preserve"><value>SalPDF ダーク</value></data>
+  <data name="AppThemeOcean" xml:space="preserve"><value>オーシャン</value></data>
+  <data name="AppThemeForest" xml:space="preserve"><value>フォレスト</value></data>
+  <data name="AppThemeSunset" xml:space="preserve"><value>サンセット</value></data>
+  <data name="AppThemeLavender" xml:space="preserve"><value>ラベンダー</value></data>
+  <data name="AppThemeMidnight" xml:space="preserve"><value>ミッドナイト</value></data>
+  <data name="AppThemeGraphite" xml:space="preserve"><value>グラファイト</value></data>
+  <data name="AppTheme" xml:space="preserve"><value>テーマ</value></data>
+  <data name="AppThemeTip" xml:space="preserve"><value>SalPDF の見た目（色、アイコン、スタートページ）を変更します。次に変更するまで保持されます</value></data>
+  <data name="TabEdit" xml:space="preserve"><value>編集</value></data>
+  <data name="GroupEdit" xml:space="preserve"><value>編集</value></data>
+  <data name="GroupOrganize" xml:space="preserve"><value>PDF の整理</value></data>
+  <data name="GroupConvert" xml:space="preserve"><value>変換</value></data>
+  <data name="GroupAi" xml:space="preserve"><value>AI</value></data>
+  <data name="GroupPresent" xml:space="preserve"><value>発表</value></data>
+  <data name="GroupReading" xml:space="preserve"><value>読書</value></data>
+  <data name="GroupText" xml:space="preserve"><value>テキストと範囲</value></data>
+  <data name="GroupInsert" xml:space="preserve"><value>挿入</value></data>
+  <data name="GroupArrange" xml:space="preserve"><value>オブジェクトの配置</value></data>
+  <data name="GroupRotate" xml:space="preserve"><value>回転</value></data>
+  <data name="GroupPages" xml:space="preserve"><value>このページ</value></data>
+  <data name="GroupPdfTo" xml:space="preserve"><value>PDF から変換</value></data>
+  <data name="GroupToPdf" xml:space="preserve"><value>PDF を作成</value></data>
+  <data name="GroupScan" xml:space="preserve"><value>スキャンしたページ</value></data>
+  <data name="GroupPassword" xml:space="preserve"><value>パスワード</value></data>
+  <data name="GroupRestrict" xml:space="preserve"><value>コピーと印刷</value></data>
+  <data name="GroupSignatures" xml:space="preserve"><value>署名</value></data>
+  <data name="GroupThumbnails" xml:space="preserve"><value>ページ一覧</value></data>
+  <data name="StartPopular" xml:space="preserve"><value>何をしますか？</value></data>
+  <data name="StartToWord" xml:space="preserve"><value>PDF を Word に</value></data>
+  <data name="StartToExcel" xml:space="preserve"><value>PDF を Excel に</value></data>
+  <data name="StartEdit" xml:space="preserve"><value>PDF を編集</value></data>
+  <data name="StartProtect" xml:space="preserve"><value>パスワードで保護</value></data>
+  <data name="StartTaskTip" xml:space="preserve"><value>PDF を選ぶと、SalPDF が開いてすぐに始めます</value></data>
 </root>

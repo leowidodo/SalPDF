@@ -94,7 +94,7 @@ public sealed class RibbonStartAndDialogTests
         await viewModel.OpenPathAsync(temp.File("a.pdf"));
         var document = viewModel.SelectedDocument!;
         var box = window.FindControl<TextBox>("SearchBox")!;
-        var clear = (Button)box.InnerRightContent!;
+        var clear = window.FindControl<Button>("SearchClear")!;
         Assert.False(clear.IsVisible);
 
         document.SearchText = "hello";
@@ -112,11 +112,54 @@ public sealed class RibbonStartAndDialogTests
         Assert.All(document.Pages, p => Assert.Empty(p.SearchRects));
         Assert.False(clear.IsVisible);
 
+        // A narrow window has only a search button: the box then takes the place of the tabs until it is left.
+        var tabs = window.FindControl<TabStrip>("RibbonTabs")!;
+        window.Width = 660;
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(box.IsEffectivelyVisible);
+        Click(window, Center(window, window.FindControl<Button>("SearchButton")!));
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(box.IsEffectivelyVisible && box.IsFocused);
+        Assert.False(tabs.IsVisible);
+        Capture(window, "search-narrow");
+        window.FindControl<TextBox>("PageBox")!.Focus();
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(tabs.IsVisible);
+        window.Width = 1000;
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(box.IsEffectivelyVisible);
+
         // Escape in the box clears it too.
         document.SearchText = "Page";
         box.Focus();
         window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
         Assert.Equal("", document.SearchText);
+        await viewModel.DisposeAsync();
+    }
+
+    [AvaloniaFact]
+    public async Task StartPage_ATaskAsksForThePdf_OpensIt_AndStarts()
+    {
+        using var temp = new TempFolder();
+        var ui = new FakeInteractions();
+        var (window, viewModel) = Show(() => new FakeEngine(2), ui);
+        var tasks = window.FindControl<Avalonia.Controls.Primitives.UniformGrid>("StartTasks")!;
+        Assert.Equal(8, tasks.Children.Count);
+        Assert.All(tasks.Children, t => Assert.True(((Button)t).Command?.CanExecute(((Button)t).CommandParameter)));
+
+        // Nothing picked: nothing happens.
+        await viewModel.StartTaskCommand.ExecuteAsync("edit");
+        Assert.Empty(viewModel.Documents);
+
+        ui.PickedFiles.Enqueue([temp.File("a.pdf")]);
+        await viewModel.StartTaskCommand.ExecuteAsync("edit");
+        Assert.True(Assert.Single(viewModel.Documents).IsEditTool);
+
+        // The dialog of the task opens for the document that was picked.
+        ui.PickedFiles.Enqueue([temp.File("b.pdf")]);
+        await viewModel.StartTaskCommand.ExecuteAsync("protect");
+        Assert.Equal(2, viewModel.Documents.Count);
+        await WaitUntilAsync(() => ui.Dialogs.Any(d => d is PasswordSecurityDialogViewModel), "the password dialog");
         await viewModel.DisposeAsync();
     }
 

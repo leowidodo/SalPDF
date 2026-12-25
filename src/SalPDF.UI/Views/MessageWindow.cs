@@ -49,8 +49,8 @@ internal static class MessageWindow
             VerticalAlignment = VerticalAlignment.Top,
             Child = new IconLabel { Icon = Icons.Info, IconSize = 20, VerticalAlignment = VerticalAlignment.Center },
         };
-        tile[!Border.BackgroundProperty] = new DynamicResourceExtension("BrandRedSoftBrush");
-        tile.Child[!IconLabel.IconBrushProperty] = new DynamicResourceExtension("BrandRedBrush");
+        tile[!Border.BackgroundProperty] = new DynamicResourceExtension("BrandSoftBrush");
+        tile.Child[!IconLabel.IconBrushProperty] = new DynamicResourceExtension("AccentTextBrush");
         DockPanel.SetDock(tile, Dock.Left);
         var footer = new Border
         {

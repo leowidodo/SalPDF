@@ -11,7 +11,7 @@
         WindowStartupLocation="CenterOwner">
   <Window.Styles>
     <Style Selector="ItemsControl#Features v|IconLabel">
-      <Setter Property="IconBrush" Value="#16803C" />
+      <Setter Property="IconBrush" Value="{DynamicResource GoodBrush}" />
     </Style>
   </Window.Styles>
   <DockPanel>

@@ -326,7 +326,7 @@
   <data name="ScanToText" xml:space="preserve"><value>Halaman hasil scan dibaca dengan OCR (Indonesia dan Inggris).</value></data>
   <data name="GroupFile" xml:space="preserve"><value>Berkas</value></data>
   <data name="GroupHistory" xml:space="preserve"><value>Riwayat</value></data>
-  <data name="GroupTools" xml:space="preserve"><value>Alat</value></data>
+  <data name="GroupTools" xml:space="preserve"><value>Mouse</value></data>
   <data name="GroupFind" xml:space="preserve"><value>Cari</value></data>
   <data name="GroupPage" xml:space="preserve"><value>Halaman</value></data>
   <data name="GroupDocument" xml:space="preserve"><value>Dokumen</value></data>
@@ -638,7 +638,6 @@
   <data name="PanelContents" xml:space="preserve"><value>Daftar isi</value></data>
   <data name="ContentsTip" xml:space="preserve"><value>Daftar isi dokumen ini</value></data>
   <data name="ContentsNone" xml:space="preserve"><value>Dokumen ini tidak memiliki daftar isi.</value></data>
-  <data name="TabInsert" xml:space="preserve"><value>Sisip</value></data>
   <data name="ObjectTool" xml:space="preserve"><value>Pilih objek</value></data>
   <data name="ObjectToolTip" xml:space="preserve"><value>Pilih, pindahkan, dan ubah ukuran teks, gambar, dan bentuk di halaman</value></data>
   <data name="InsertTextBox" xml:space="preserve"><value>Teks</value></data>
@@ -771,4 +770,39 @@
   <data name="GuideNotes" xml:space="preserve"><value>Yang perlu diketahui</value></data>
   <data name="GuideRelated" xml:space="preserve"><value>Panduan terkait</value></data>
   <data name="OfficeFileUnusable" xml:space="preserve"><value>“{0}” tidak bisa dikonversi: isinya kosong, dikunci kata sandi, berisi makro, atau rusak. Simpan sebagai file Word, PowerPoint, atau Excel biasa tanpa kata sandi, lalu coba lagi.</value></data>
+  <data name="AppThemeSalPdf" xml:space="preserve"><value>SalPDF (otomatis)</value></data>
+  <data name="AppThemeSalPdfDark" xml:space="preserve"><value>SalPDF Gelap</value></data>
+  <data name="AppThemeOcean" xml:space="preserve"><value>Samudra</value></data>
+  <data name="AppThemeForest" xml:space="preserve"><value>Hutan</value></data>
+  <data name="AppThemeSunset" xml:space="preserve"><value>Senja</value></data>
+  <data name="AppThemeLavender" xml:space="preserve"><value>Lavendel</value></data>
+  <data name="AppThemeMidnight" xml:space="preserve"><value>Tengah malam</value></data>
+  <data name="AppThemeGraphite" xml:space="preserve"><value>Grafit</value></data>
+  <data name="AppTheme" xml:space="preserve"><value>Tema</value></data>
+  <data name="AppThemeTip" xml:space="preserve"><value>Ganti tampilan SalPDF: warna, ikon, dan halaman depan. Pilihan Anda tetap dipakai sampai diganti lagi</value></data>
+  <data name="TabEdit" xml:space="preserve"><value>Edit</value></data>
+  <data name="GroupEdit" xml:space="preserve"><value>Edit</value></data>
+  <data name="GroupOrganize" xml:space="preserve"><value>Kelola PDF</value></data>
+  <data name="GroupConvert" xml:space="preserve"><value>Konversi</value></data>
+  <data name="GroupAi" xml:space="preserve"><value>AI</value></data>
+  <data name="GroupPresent" xml:space="preserve"><value>Presentasi</value></data>
+  <data name="GroupReading" xml:space="preserve"><value>Membaca</value></data>
+  <data name="GroupText" xml:space="preserve"><value>Teks dan area</value></data>
+  <data name="GroupInsert" xml:space="preserve"><value>Sisipkan</value></data>
+  <data name="GroupArrange" xml:space="preserve"><value>Atur objek</value></data>
+  <data name="GroupRotate" xml:space="preserve"><value>Putar</value></data>
+  <data name="GroupPages" xml:space="preserve"><value>Halaman ini</value></data>
+  <data name="GroupPdfTo" xml:space="preserve"><value>Dari PDF ke …</value></data>
+  <data name="GroupToPdf" xml:space="preserve"><value>Jadikan PDF dari …</value></data>
+  <data name="GroupScan" xml:space="preserve"><value>Hasil scan</value></data>
+  <data name="GroupPassword" xml:space="preserve"><value>Kata sandi</value></data>
+  <data name="GroupRestrict" xml:space="preserve"><value>Salin dan cetak</value></data>
+  <data name="GroupSignatures" xml:space="preserve"><value>Tanda tangan</value></data>
+  <data name="GroupThumbnails" xml:space="preserve"><value>Daftar halaman</value></data>
+  <data name="StartPopular" xml:space="preserve"><value>Mau melakukan apa?</value></data>
+  <data name="StartToWord" xml:space="preserve"><value>PDF ke Word</value></data>
+  <data name="StartToExcel" xml:space="preserve"><value>PDF ke Excel</value></data>
+  <data name="StartEdit" xml:space="preserve"><value>Edit PDF</value></data>
+  <data name="StartProtect" xml:space="preserve"><value>Kunci dengan kata sandi</value></data>
+  <data name="StartTaskTip" xml:space="preserve"><value>Pilih PDF-nya; SalPDF membukanya dan langsung memulai</value></data>
 </root>

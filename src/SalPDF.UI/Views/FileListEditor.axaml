@@ -15,14 +15,14 @@
       </StackPanel>
       <Button Classes="dlg" Content="{x:Static res:Strings.AddFiles}" Command="{Binding AddCommand}" HorizontalAlignment="Left" />
     </DockPanel>
-    <Border CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource HairlineBrush}" ClipToBounds="True">
+    <Border CornerRadius="{DynamicResource PanelCorner}" BorderThickness="1" BorderBrush="{DynamicResource HairlineBrush}" ClipToBounds="True">
       <ListBox x:Name="FileList" ItemsSource="{Binding Files}" SelectedIndex="{Binding SelectedIndex}" Height="260" Background="Transparent"
                DragDrop.AllowDrop="True" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                AutomationProperties.HelpText="{x:Static res:Strings.FileOrderHint}">
         <ListBox.ItemTemplate>
           <DataTemplate x:DataType="x:String">
             <DockPanel Background="Transparent" ToolTip.Tip="{Binding}">
-              <v:IconLabel DockPanel.Dock="Left" Icon="{x:Static v:Icons.File}" IconSize="16" IconBrush="{StaticResource BrandRedBrush}" Margin="0,0,8,0" />
+              <v:IconLabel DockPanel.Dock="Left" Icon="{x:Static v:Icons.File}" IconSize="16" IconBrush="{DynamicResource AccentTextBrush}" Margin="0,0,8,0" />
               <TextBlock DockPanel.Dock="Right" Text="{Binding, Converter={x:Static v:FileListEditor.FolderOf}}" Classes="muted" FontSize="12"
                          MaxWidth="180" Margin="12,0,0,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
               <TextBlock Text="{Binding, Converter={x:Static v:FileListEditor.NameOf}}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />

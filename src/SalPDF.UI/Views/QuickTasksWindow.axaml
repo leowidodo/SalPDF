@@ -22,15 +22,15 @@
         <Button x:Name="CloseTasks" Classes="dlg accent" Content="{x:Static res:Strings.Close}" Click="OnClose" IsVisible="{Binding !IsRunning}" IsCancel="True" />
       </Panel>
     </DockPanel>
-    <Border CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource HairlineBrush}" ClipToBounds="True">
+    <Border CornerRadius="{DynamicResource PanelCorner}" BorderThickness="1" BorderBrush="{DynamicResource HairlineBrush}" ClipToBounds="True">
       <ScrollViewer x:Name="Scroller" MaxHeight="400">
         <ItemsControl ItemsSource="{Binding Tasks}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:QuickTaskViewModel">
               <DockPanel Margin="14,10">
                 <Panel DockPanel.Dock="Left" Width="20" Margin="0,2,12,0" VerticalAlignment="Top">
-                  <v:IconLabel Icon="{x:Static v:Icons.Check}" IconSize="18" IconBrush="#2B8A3E" IsVisible="{Binding IsDone}" />
-                  <v:IconLabel Icon="{x:Static v:Icons.Error}" IconSize="18" IconBrush="#C92A2A" IsVisible="{Binding IsFailed}" />
+                  <v:IconLabel Icon="{x:Static v:Icons.Check}" IconSize="18" IconBrush="{DynamicResource GoodBrush}" IsVisible="{Binding IsDone}" />
+                  <v:IconLabel Icon="{x:Static v:Icons.Error}" IconSize="18" IconBrush="{DynamicResource BadBrush}" IsVisible="{Binding IsFailed}" />
                 </Panel>
                 <Button DockPanel.Dock="Right" Classes="dlg" Margin="12,0,0,0" VerticalAlignment="Center" Content="{x:Static res:Strings.QuickOpen}"
                         Command="{Binding OpenCommand}" IsVisible="{Binding Result, Converter={x:Static ObjectConverters.IsNotNull}}" />

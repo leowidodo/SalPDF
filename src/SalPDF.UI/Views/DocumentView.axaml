@@ -61,11 +61,11 @@
     <Style Selector="Border.carried">
       <Setter Property="Background" Value="White" />
       <Setter Property="BorderThickness" Value="2" />
-      <Setter Property="BorderBrush" Value="{StaticResource BrandRedBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BrandBrush}" />
       <Setter Property="BoxShadow" Value="0 8 22 0 #55000000" />
     </Style>
     <Style Selector="Border.count">
-      <Setter Property="Background" Value="{StaticResource BrandRedBrush}" />
+      <Setter Property="Background" Value="{DynamicResource BrandBrush}" />
       <Setter Property="CornerRadius" Value="11" />
       <Setter Property="MinWidth" Value="22" />
       <Setter Property="Height" Value="22" />
@@ -95,11 +95,11 @@
       <Setter Property="VerticalContentAlignment" Value="Center" />
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="CornerRadius" Value="{DynamicResource PanelCorner}" />
     </Style>
     <Style Selector="Button.rail.active">
-      <Setter Property="Background" Value="{StaticResource BrandRedSoftBrush}" />
-      <Setter Property="Foreground" Value="{StaticResource BrandRedBrush}" />
+      <Setter Property="Background" Value="{DynamicResource BrandSoftBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
     </Style>
     <Style Selector="Button.rail.small-rail">
       <Setter Property="Width" Value="34" />
@@ -109,8 +109,8 @@
       <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
     </Style>
     <Style Selector="Button.rail.active:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{StaticResource BrandRedSoftBrush}" />
-      <Setter Property="Foreground" Value="{StaticResource BrandRedBrush}" />
+      <Setter Property="Background" Value="{DynamicResource BrandSoftBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
     </Style>
     <Style Selector="Button.rail:disabled /template/ ContentPresenter#PART_ContentPresenter, Button.quick:disabled /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="Transparent" />
@@ -124,7 +124,7 @@
       <Setter Property="HorizontalContentAlignment" Value="Center" />
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="CornerRadius" Value="{DynamicResource ButtonCorner}" />
     </Style>
     <!-- Every icon button shows its name, what it does and its keyboard shortcut on hover (v:Hint). -->
     <Style Selector="Button.rail, ToggleButton.rail, Button.quick, Button.small">
@@ -209,7 +209,7 @@
       </DockPanel>
 
       <!-- Quick page actions (0.28): they act on the picked thumbnails, or the current page. -->
-      <Border x:Name="PanelQuickActions" DockPanel.Dock="Top" Margin="8,0,8,6" Padding="2" CornerRadius="8" BorderThickness="1"
+      <Border x:Name="PanelQuickActions" DockPanel.Dock="Top" Margin="8,0,8,6" Padding="2" CornerRadius="{DynamicResource PanelCorner}" BorderThickness="1"
               BorderBrush="{DynamicResource HairlineBrush}" Background="{DynamicResource SubtleBrush}">
         <UniformGrid Rows="1">
           <Button Classes="quick" Command="{Binding RotateLeftCommand}" ToolTip.Tip="{x:Static res:Strings.RotateLeftTip}">
@@ -286,9 +286,9 @@
         </ListBox>
         <!-- Between which pages a paste goes; the fainter line is the place under the pointer. -->
         <Border x:Name="PageGapHint" IsVisible="False" IsHitTestVisible="False" Height="3" CornerRadius="1.5" VerticalAlignment="Top"
-                Background="{StaticResource BrandRedBrush}" Opacity="0.35" />
+                Background="{DynamicResource BrandBrush}" Opacity="0.35" />
         <Border x:Name="PageDropLine" IsVisible="False" IsHitTestVisible="False" Height="3" CornerRadius="1.5" VerticalAlignment="Top"
-                Background="{StaticResource BrandRedBrush}" />
+                Background="{DynamicResource BrandBrush}" />
         <ListBox x:Name="SearchList" ItemsSource="{Binding SearchResults}" Background="Transparent" IsVisible="{Binding IsSearchPanel}"
                  ScrollViewer.HorizontalScrollBarVisibility="Disabled">
           <ListBox.ItemTemplate>
@@ -296,7 +296,7 @@
               <StackPanel Spacing="2" Margin="0,2">
                 <DockPanel>
                   <TextBlock DockPanel.Dock="Right" Text="{Binding CountText}" FontSize="11" Opacity="0.65" VerticalAlignment="Center" />
-                  <TextBlock Text="{Binding PageText}" FontWeight="SemiBold" Foreground="{StaticResource BrandRedBrush}" />
+                  <TextBlock Text="{Binding PageText}" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" />
                 </DockPanel>
                 <TextBlock Text="{Binding Snippet}" FontSize="12" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" Opacity="0.85" />
               </StackPanel>
@@ -319,14 +319,14 @@
           <ItemsControl ItemsSource="{Binding Signatures}" Margin="8,0,8,8">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:SignatureItemViewModel">
-                <Border Margin="0,0,0,8" Padding="10" CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource HairlineBrush}"
+                <Border Margin="0,0,0,8" Padding="10" CornerRadius="{DynamicResource PanelCorner}" BorderThickness="1" BorderBrush="{DynamicResource HairlineBrush}"
                         Background="{DynamicResource SubtleBrush}">
                   <StackPanel Spacing="8">
                     <DockPanel>
                       <Panel DockPanel.Dock="Left" Margin="0,0,8,0" VerticalAlignment="Top">
-                        <v:IconLabel Icon="{x:Static v:Icons.Shield}" IconSize="20" IconBrush="#2B8A3E" IsVisible="{Binding IsValid}" />
-                        <v:IconLabel Icon="{x:Static v:Icons.Warning}" IconSize="20" IconBrush="#C77700" IsVisible="{Binding IsWarning}" />
-                        <v:IconLabel Icon="{x:Static v:Icons.Error}" IconSize="20" IconBrush="#C92A2A" IsVisible="{Binding IsInvalid}" />
+                        <v:IconLabel Icon="{x:Static v:Icons.Shield}" IconSize="20" IconBrush="{DynamicResource GoodBrush}" IsVisible="{Binding IsValid}" />
+                        <v:IconLabel Icon="{x:Static v:Icons.Warning}" IconSize="20" IconBrush="{DynamicResource WarnBrush}" IsVisible="{Binding IsWarning}" />
+                        <v:IconLabel Icon="{x:Static v:Icons.Error}" IconSize="20" IconBrush="{DynamicResource BadBrush}" IsVisible="{Binding IsInvalid}" />
                       </Panel>
                       <StackPanel Spacing="1">
                         <TextBlock Text="{Binding Headline}" FontWeight="SemiBold" TextWrapping="Wrap" />
@@ -347,9 +347,9 @@
                         <DataTemplate x:DataType="vm:SignatureCheck">
                           <DockPanel Margin="0,0,0,4">
                             <Panel DockPanel.Dock="Left" Margin="0,1,6,0" VerticalAlignment="Top">
-                              <v:IconLabel Icon="{x:Static v:Icons.Check}" IconSize="14" IconBrush="#2B8A3E" IsVisible="{Binding IsOk}" />
-                              <v:IconLabel Icon="{x:Static v:Icons.Warning}" IconSize="14" IconBrush="#C77700" IsVisible="{Binding IsWarning}" />
-                              <v:IconLabel Icon="{x:Static v:Icons.Error}" IconSize="14" IconBrush="#C92A2A" IsVisible="{Binding IsProblem}" />
+                              <v:IconLabel Icon="{x:Static v:Icons.Check}" IconSize="14" IconBrush="{DynamicResource GoodBrush}" IsVisible="{Binding IsOk}" />
+                              <v:IconLabel Icon="{x:Static v:Icons.Warning}" IconSize="14" IconBrush="{DynamicResource WarnBrush}" IsVisible="{Binding IsWarning}" />
+                              <v:IconLabel Icon="{x:Static v:Icons.Error}" IconSize="14" IconBrush="{DynamicResource BadBrush}" IsVisible="{Binding IsProblem}" />
                               <v:IconLabel Icon="{x:Static v:Icons.Info}" IconSize="14" IsVisible="{Binding IsInfo}" Opacity="0.7" />
                             </Panel>
                             <TextBlock Text="{Binding Text}" FontSize="12" TextWrapping="Wrap" />
@@ -400,9 +400,9 @@
         <Button x:Name="SignatureBannerButton" DockPanel.Dock="Right" Margin="8,0" Padding="10,4" VerticalAlignment="Center"
                 Command="{Binding ShowSignaturesCommand}" Content="{x:Static res:Strings.SignatureBannerShow}" />
         <Panel DockPanel.Dock="Left" Margin="0,0,8,0" VerticalAlignment="Center">
-          <v:IconLabel Icon="{x:Static v:Icons.Signature}" IconSize="18" IconBrush="#2B8A3E" IsVisible="{Binding SignatureBannerValid}" />
-          <v:IconLabel Icon="{x:Static v:Icons.Warning}" IconSize="18" IconBrush="#C77700" IsVisible="{Binding SignatureBannerWarning}" />
-          <v:IconLabel Icon="{x:Static v:Icons.Error}" IconSize="18" IconBrush="#C92A2A" IsVisible="{Binding SignatureBannerInvalid}" />
+          <v:IconLabel Icon="{x:Static v:Icons.Signature}" IconSize="18" IconBrush="{DynamicResource GoodBrush}" IsVisible="{Binding SignatureBannerValid}" />
+          <v:IconLabel Icon="{x:Static v:Icons.Warning}" IconSize="18" IconBrush="{DynamicResource WarnBrush}" IsVisible="{Binding SignatureBannerWarning}" />
+          <v:IconLabel Icon="{x:Static v:Icons.Error}" IconSize="18" IconBrush="{DynamicResource BadBrush}" IsVisible="{Binding SignatureBannerInvalid}" />
         </Panel>
         <TextBlock x:Name="SignatureBannerText" Text="{Binding SignatureBannerText}" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="12.5" />
       </DockPanel>
@@ -491,7 +491,7 @@
                         <Canvas>
                           <Border Name="TypingBar" IsVisible="{Binding ShowsBar}" Canvas.Left="{Binding BarLeft}" Canvas.Top="{Binding BarTop}" Cursor="Arrow" Padding="3"
                                   Focusable="True" IsTabStop="False" FocusAdorner="{x:Null}" GotFocus="OnTypingBarGotFocus"
-                                  CornerRadius="6" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}" BoxShadow="0 2 8 0 #44000000">
+                                  CornerRadius="{DynamicResource ButtonCorner}" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}" BoxShadow="0 2 8 0 #44000000">
                             <StackPanel Orientation="Horizontal" Spacing="3">
                               <ToggleButton Content="B" FontWeight="Bold" Focusable="False" IsChecked="{Binding IsBold, Mode=OneWay}" Command="{Binding ToggleBoldCommand}"
                                             ToolTip.Tip="{x:Static res:Strings.Bold}" v:Hint.Keys="Ctrl+B" />
@@ -520,7 +520,7 @@
                                  Foreground="{Binding EditorForeground}" Background="{Binding EditorBackground}" Padding="{Binding EditorPadding}"
                                  BorderThickness="1" BorderBrush="#1e6fd9" CornerRadius="0" Cursor="Ibeam" Loaded="OnObjectEditorLoaded" />
                         <Border Name="ObjectToolbar" IsVisible="{Binding ShowsBar}" Canvas.Left="{Binding ToolbarLeft}" Canvas.Top="{Binding ToolbarTop}"
-                                MaxWidth="{Binding ToolbarMaxWidth}" Cursor="Arrow" Padding="4" CornerRadius="6"
+                                MaxWidth="{Binding ToolbarMaxWidth}" Cursor="Arrow" Padding="4" CornerRadius="{DynamicResource ButtonCorner}"
                                 Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}" BoxShadow="0 2 6 0 #44000000">
                           <StackPanel Spacing="4">
                             <!-- Text: font, size, style, alignment. On a small page the bar wraps. -->
@@ -630,7 +630,7 @@
                                 Height="{x:Static vm:AreaSelectionViewModel.HandleSize}" Background="White" BorderBrush="#1e6fd9"
                                 BorderThickness="1.5" Cursor="BottomRightCorner" Canvas.Left="{Binding HandleLeft}" Canvas.Top="{Binding HandleTop}" />
                         <Border Name="AreaToolbar" Canvas.Left="{Binding ToolbarLeft}" Canvas.Top="{Binding ToolbarTop}" Cursor="Arrow"
-                                Padding="4" CornerRadius="6" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}"
+                                Padding="4" CornerRadius="{DynamicResource ButtonCorner}" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}"
                                 BoxShadow="0 2 6 0 #44000000">
                           <StackPanel Orientation="Horizontal" Spacing="3">
                             <Button Command="{Binding CopyCommand}" IsVisible="{Binding IsPlain}" ToolTip.Tip="{x:Static res:Strings.AreaCopyTip}">
@@ -680,7 +680,7 @@
     <!-- AI assistant: a round button at the top right that can be dragged anywhere over the pages (remembered), and the
          chat panel it opens. Without settings, the button opens the AI settings first. -->
     <Canvas x:Name="AssistantLayer" DataContext="{Binding Assistant}" x:DataType="vm:AssistantViewModel">
-      <Border x:Name="AssistantFab" Width="48" Height="48" CornerRadius="24" Background="{StaticResource BrandRedBrush}"
+      <Border x:Name="AssistantFab" Width="48" Height="48" CornerRadius="24" Background="{DynamicResource BrandBrush}"
               BoxShadow="0 4 14 0 #55000000" Cursor="Hand" IsVisible="{Binding ShowsButton}"
               ToolTip.Tip="{x:Static res:Strings.AiAssistantTip}" v:Hint.Keys="Ctrl+Shift+A" v:Hint.Enabled="True"
               AutomationProperties.Name="{x:Static res:Strings.AiAssistant}">
@@ -707,8 +707,8 @@
                 <v:IconLabel Icon="{x:Static v:Icons.Close}" IconSize="13" />
               </Button>
             </StackPanel>
-            <Border DockPanel.Dock="Left" Width="32" Height="32" CornerRadius="8" Background="{StaticResource BrandRedSoftBrush}" Margin="0,0,10,0">
-              <v:IconLabel Icon="{x:Static v:Icons.Assistant}" IconSize="18" IconBrush="{StaticResource BrandRedBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <Border DockPanel.Dock="Left" Width="32" Height="32" CornerRadius="{DynamicResource PanelCorner}" Background="{DynamicResource BrandSoftBrush}" Margin="0,0,10,0">
+              <v:IconLabel Icon="{x:Static v:Icons.Assistant}" IconSize="18" IconBrush="{DynamicResource AccentTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Border>
             <StackPanel VerticalAlignment="Center">
               <TextBlock Text="{x:Static res:Strings.AiAssistant}" FontWeight="SemiBold" />
@@ -742,8 +742,8 @@
           <TextBlock Text="{Binding BusyText}" FontSize="12" Foreground="{DynamicResource MutedTextBrush}" />
         </DockPanel>
         <!-- Consent (UU PDP): asked once per provider before any document text is sent. -->
-        <Border x:Name="AssistantConsent" DockPanel.Dock="Bottom" IsVisible="{Binding NeedsConsent}" Margin="10,0,10,10" Padding="12" CornerRadius="8"
-                Background="{DynamicResource SubtleBrush}" BorderBrush="{StaticResource BrandRedBrush}" BorderThickness="1">
+        <Border x:Name="AssistantConsent" DockPanel.Dock="Bottom" IsVisible="{Binding NeedsConsent}" Margin="10,0,10,10" Padding="12" CornerRadius="{DynamicResource PanelCorner}"
+                Background="{DynamicResource SubtleBrush}" BorderBrush="{DynamicResource BrandBrush}" BorderThickness="1">
           <StackPanel Spacing="10">
             <DockPanel>
               <v:IconLabel DockPanel.Dock="Left" Icon="{x:Static v:Icons.Shield}" IconSize="18" Margin="0,0,10,0" VerticalAlignment="Top" />
@@ -770,7 +770,7 @@
               </ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="x:String">
-                  <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="10,7" CornerRadius="8"
+                  <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="10,7" CornerRadius="{DynamicResource PanelCorner}"
                           Command="{Binding $parent[ItemsControl].((vm:AssistantViewModel)DataContext).SuggestCommand}" CommandParameter="{Binding}">
                     <TextBlock Text="{Binding}" TextWrapping="Wrap" FontSize="12.5" />
                   </Button>
@@ -790,7 +790,7 @@
                 <DataTemplate x:DataType="vm:ChatMessageViewModel">
                   <Panel>
                     <Border IsVisible="{Binding IsUser}" HorizontalAlignment="Right" MaxWidth="290" Padding="10,7" CornerRadius="10,10,2,10"
-                            Background="{StaticResource BrandRedSoftBrush}">
+                            Background="{DynamicResource BrandSoftBrush}">
                       <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="13" />
                     </Border>
                     <!-- The answer as formatted Markdown across the panel, like the chat assistants people know. -->
@@ -801,8 +801,8 @@
                         <v:IconLabel Icon="{x:Static v:Icons.Copy}" IconSize="13" />
                       </Button>
                     </StackPanel>
-                    <Border IsVisible="{Binding IsError}" HorizontalAlignment="Left" Padding="10,7" CornerRadius="8" Background="#14C92A2A">
-                      <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="12.5" Foreground="#C92A2A" />
+                    <Border IsVisible="{Binding IsError}" HorizontalAlignment="Left" Padding="10,7" CornerRadius="{DynamicResource PanelCorner}" Background="#14C92A2A">
+                      <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="12.5" Foreground="{DynamicResource BadBrush}" />
                     </Border>
                   </Panel>
                 </DataTemplate>

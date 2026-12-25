@@ -9,6 +9,7 @@ using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
 using SalPDF.UI.Resources;
 using SalPDF.UI.Services;
+using SalPDF.UI.Themes;
 using SalPDF.UI.ViewModels;
 using SalPDF.UI.Views;
 
@@ -42,6 +43,7 @@ public sealed partial class App : Application
         s_settings.Load(services.LegacySettingsFile);
         // The menus are in English unless another language was chosen (top right of the window).
         MainWindowViewModel.UseLanguage(MainWindowViewModel.CurrentLanguageCode(s_settings.Current.Language));
+        AppTheme.Apply(this, AppTheme.Find(s_settings.Current.Theme));
         s_log.Info($"SalPDF {SalPDF.Core.ProductVersion.FullOf(typeof(App).Assembly)} started ({Environment.OSVersion}, {CultureInfo.CurrentUICulture.Name}, {SinceLaunch()} ms after launch).");
         // An error that stops SalPDF is logged and marked: the next start offers to send a report (only if the user agrees).
         var crashedLastTime = services.StartupTask is null && ErrorReport.TakeCrashMark(services.DataDirectory);

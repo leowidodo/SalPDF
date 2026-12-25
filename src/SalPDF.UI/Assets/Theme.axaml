@@ -2,7 +2,7 @@
      SPDX-License-Identifier: AGPL-3.0-or-later
 
      The application theme: Fluent with the brand red as accent, the brand resources and shared control styles.
-     Loaded by App.axaml and by the UI tests, so test captures look like the application. -->
+     The themes to choose from (Themes/AppTheme.cs) replace its colours and shapes. Loaded by App.axaml and by the UI tests, so test captures look like the application. -->
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <Styles.Resources>
@@ -26,10 +26,15 @@
   <Style Selector="Button, ToggleButton, RepeatButton, DropDownButton">
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
-    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="CornerRadius" Value="{DynamicResource ButtonCorner}" />
   </Style>
   <Style Selector="TextBox, ComboBox, NumericUpDown">
-    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="CornerRadius" Value="{DynamicResource ButtonCorner}" />
+  </Style>
+
+  <Style Selector="TextBox:disabled /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{DynamicResource SubtleBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource HairlineBrush}" />
   </Style>
 
   <!-- Dialog buttons: one height and a comfortable width; the secondary ones white with a hairline border. -->
@@ -52,7 +57,7 @@
     <Setter Property="Background" Value="{DynamicResource PressedBrush}" />
   </Style>
   <Style Selector="ToggleButton.rb:checked /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.small:checked /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.rb:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.small:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{StaticResource BrandRedSoftBrush}" />
+    <Setter Property="Background" Value="{DynamicResource BrandSoftBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
   </Style>
 
@@ -61,7 +66,7 @@
     <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource HairlineBrush}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="CornerRadius" Value="{DynamicResource CardCorner}" />
   </Style>
   <Style Selector="TextBlock.muted">
     <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
@@ -87,7 +92,7 @@
     <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
   </Style>
   <Style Selector="ToggleButton.clear:checked /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{StaticResource BrandRedSoftBrush}" />
+    <Setter Property="Background" Value="{DynamicResource BrandSoftBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
   </Style>
 

@@ -96,6 +96,8 @@ public static class Icons
     public static Geometry ShieldOff { get; } = P("M12,3 L19,6 V11.5 C19,16 16,19.5 12,21 C8,19.5 5,16 5,11.5 V6 Z M4,4 L20,20");
     public static Geometry TextSmaller { get; } = P("M3,19 L7.5,8 L12,19 M4.8,15 H10.2 M15,13.5 H21");
     public static Geometry TextLarger { get; } = P("M2,20 L8,5 L14,20 M4.4,15 H11.6 M16,12 H22 M19,9 V15");
+    /// <summary>A painter's palette: the look of SalPDF.</summary>
+    public static Geometry Palette { get; } = P("M12,3.5 C7,3.5 3.5,7.2 3.5,12 C3.5,16.8 7,20.5 11.5,20.5 C13.3,20.5 13.6,19.2 13,18 C12.3,16.4 13.2,15 15,15 H17 C19.3,15 20.5,13.6 20.5,11.5 C20.5,7 16.8,3.5 12,3.5 Z M7.5,11.5 V11.6 M10,7.7 V7.8 M14.3,7.7 V7.8 M16.9,11 V11.1");
     public static Geometry Theme { get; } = P("M20.5,12 A8.5,8.5 0 1 1 3.5,12 A8.5,8.5 0 1 1 20.5,12 Z M12,3.5 V20.5 M12,7.5 H18.5 M12,11 H20.3 M12,14.5 H20 M12,18 H17.5");
     /// <summary>An open book: e-books (EPUB).</summary>
     public static Geometry Ebook { get; } = P("M12,6.5 C10,5 6.5,4.5 3,5 V18.5 C6.5,18 10,18.5 12,20 C14,18.5 17.5,18 21,18.5 V5 C17.5,4.5 14,5 12,6.5 Z M12,6.5 V20");
@@ -128,5 +130,19 @@ public static class Icons
     public static Geometry ShapeLine { get; } = P("M4,20 L20,4");
     public static Geometry ShapeArrow { get; } = P("M4,20 L20,4 M12,4 H20 V12");
 
-    private static StreamGeometry P(string data) => StreamGeometry.Parse(data);
+    /// <summary>The closed shapes of an icon (a page, a lock, a lens), for the themes that fill them; null for one of open lines only.</summary>
+    internal static Geometry? BodyOf(Geometry? icon) => icon is not null && Bodies.TryGetValue(icon, out var body) ? body : null;
+
+    // Filled while the icons above are made, so it has to be there before them.
+    private static Dictionary<Geometry, Geometry> Bodies => s_bodies ??= [];
+    private static Dictionary<Geometry, Geometry>? s_bodies;
+
+    private static StreamGeometry P(string data)
+    {
+        var icon = StreamGeometry.Parse(data);
+        // Every figure starts with M and uses absolute coordinates, so each can stand on its own.
+        var closed = data.Split('M', StringSplitOptions.RemoveEmptyEntries).Where(figure => figure.TrimEnd().EndsWith('Z')).ToList();
+        if (closed.Count > 0) Bodies[icon] = StreamGeometry.Parse("F1 M" + string.Join(" M", closed));
+        return icon;
+    }
 }

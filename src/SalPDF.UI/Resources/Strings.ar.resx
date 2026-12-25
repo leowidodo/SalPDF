@@ -324,9 +324,9 @@
   <data name="MoveUpText" xml:space="preserve"><value>نقل لأعلى</value></data>
   <data name="MoveDownText" xml:space="preserve"><value>نقل لأسفل</value></data>
   <data name="ScanToText" xml:space="preserve"><value>تُقرأ الصفحات الممسوحة ضوئيًا بـ OCR (الإندونيسية والإنجليزية).</value></data>
-  <data name="GroupFile" xml:space="preserve"><value>ملف</value></data>
+  <data name="GroupFile" xml:space="preserve"><value>الملف</value></data>
   <data name="GroupHistory" xml:space="preserve"><value>السجل</value></data>
-  <data name="GroupTools" xml:space="preserve"><value>الأدوات</value></data>
+  <data name="GroupTools" xml:space="preserve"><value>الفأرة</value></data>
   <data name="GroupFind" xml:space="preserve"><value>بحث</value></data>
   <data name="GroupPage" xml:space="preserve"><value>الصفحة</value></data>
   <data name="GroupDocument" xml:space="preserve"><value>المستند</value></data>
@@ -640,7 +640,6 @@
   <data name="PanelContents" xml:space="preserve"><value>المحتويات</value></data>
   <data name="ContentsTip" xml:space="preserve"><value>جدول محتويات هذا المستند</value></data>
   <data name="ContentsNone" xml:space="preserve"><value>لا يحتوي هذا المستند على جدول محتويات.</value></data>
-  <data name="TabInsert" xml:space="preserve"><value>إدراج</value></data>
   <data name="ObjectTool" xml:space="preserve"><value>تحديد الكائنات</value></data>
   <data name="ObjectToolTip" xml:space="preserve"><value>تحديد النصوص والصور والأشكال على الصفحة ونقلها وتغيير حجمها</value></data>
   <data name="InsertTextBox" xml:space="preserve"><value>نص</value></data>
@@ -773,4 +772,39 @@
   <data name="GuideNotes" xml:space="preserve"><value>من المفيد معرفته</value></data>
   <data name="GuideRelated" xml:space="preserve"><value>أدلة ذات صلة</value></data>
   <data name="OfficeFileUnusable" xml:space="preserve"><value>لا يمكن تحويل «{0}»: الملف فارغ أو محمي بكلمة مرور أو يحتوي على وحدات ماكرو أو تالف. احفظه كملف Word أو PowerPoint أو Excel عادي بدون كلمة مرور ثم أعد المحاولة.</value></data>
+  <data name="AppThemeSalPdf" xml:space="preserve"><value>SalPDF (تلقائي)</value></data>
+  <data name="AppThemeSalPdfDark" xml:space="preserve"><value>SalPDF داكن</value></data>
+  <data name="AppThemeOcean" xml:space="preserve"><value>المحيط</value></data>
+  <data name="AppThemeForest" xml:space="preserve"><value>الغابة</value></data>
+  <data name="AppThemeSunset" xml:space="preserve"><value>الغروب</value></data>
+  <data name="AppThemeLavender" xml:space="preserve"><value>اللافندر</value></data>
+  <data name="AppThemeMidnight" xml:space="preserve"><value>منتصف الليل</value></data>
+  <data name="AppThemeGraphite" xml:space="preserve"><value>الجرافيت</value></data>
+  <data name="AppTheme" xml:space="preserve"><value>السمة</value></data>
+  <data name="AppThemeTip" xml:space="preserve"><value>غيّر مظهر SalPDF: الألوان والأيقونات وصفحة البداية. يبقى اختيارك حتى تغيّره مرة أخرى</value></data>
+  <data name="TabEdit" xml:space="preserve"><value>تحرير</value></data>
+  <data name="GroupEdit" xml:space="preserve"><value>تحرير</value></data>
+  <data name="GroupOrganize" xml:space="preserve"><value>تنظيم PDF</value></data>
+  <data name="GroupConvert" xml:space="preserve"><value>تحويل</value></data>
+  <data name="GroupAi" xml:space="preserve"><value>الذكاء الاصطناعي</value></data>
+  <data name="GroupPresent" xml:space="preserve"><value>عرض</value></data>
+  <data name="GroupReading" xml:space="preserve"><value>القراءة</value></data>
+  <data name="GroupText" xml:space="preserve"><value>النص والمنطقة</value></data>
+  <data name="GroupInsert" xml:space="preserve"><value>إدراج</value></data>
+  <data name="GroupArrange" xml:space="preserve"><value>ترتيب العناصر</value></data>
+  <data name="GroupRotate" xml:space="preserve"><value>تدوير</value></data>
+  <data name="GroupPages" xml:space="preserve"><value>هذه الصفحة</value></data>
+  <data name="GroupPdfTo" xml:space="preserve"><value>من PDF إلى …</value></data>
+  <data name="GroupToPdf" xml:space="preserve"><value>إنشاء PDF من …</value></data>
+  <data name="GroupScan" xml:space="preserve"><value>الصفحات الممسوحة</value></data>
+  <data name="GroupPassword" xml:space="preserve"><value>كلمة المرور</value></data>
+  <data name="GroupRestrict" xml:space="preserve"><value>النسخ والطباعة</value></data>
+  <data name="GroupSignatures" xml:space="preserve"><value>التوقيعات</value></data>
+  <data name="GroupThumbnails" xml:space="preserve"><value>قائمة الصفحات</value></data>
+  <data name="StartPopular" xml:space="preserve"><value>ماذا تريد أن تفعل؟</value></data>
+  <data name="StartToWord" xml:space="preserve"><value>PDF إلى Word</value></data>
+  <data name="StartToExcel" xml:space="preserve"><value>PDF إلى Excel</value></data>
+  <data name="StartEdit" xml:space="preserve"><value>تحرير PDF</value></data>
+  <data name="StartProtect" xml:space="preserve"><value>حماية بكلمة مرور</value></data>
+  <data name="StartTaskTip" xml:space="preserve"><value>اختر ملف PDF؛ يفتحه SalPDF ويبدأ فورًا</value></data>
 </root>

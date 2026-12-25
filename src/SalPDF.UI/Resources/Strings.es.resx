@@ -326,7 +326,7 @@
   <data name="ScanToText" xml:space="preserve"><value>Las páginas escaneadas se leen con OCR (indonesio e inglés).</value></data>
   <data name="GroupFile" xml:space="preserve"><value>Archivo</value></data>
   <data name="GroupHistory" xml:space="preserve"><value>Historial</value></data>
-  <data name="GroupTools" xml:space="preserve"><value>Herramientas</value></data>
+  <data name="GroupTools" xml:space="preserve"><value>Ratón</value></data>
   <data name="GroupFind" xml:space="preserve"><value>Buscar</value></data>
   <data name="GroupPage" xml:space="preserve"><value>Página</value></data>
   <data name="GroupDocument" xml:space="preserve"><value>Documento</value></data>
@@ -640,7 +640,6 @@ Compruebe la conexión a internet e inténtelo de nuevo.</value></data>
   <data name="PanelContents" xml:space="preserve"><value>Contenido</value></data>
   <data name="ContentsTip" xml:space="preserve"><value>Índice de este documento</value></data>
   <data name="ContentsNone" xml:space="preserve"><value>Este documento no tiene índice.</value></data>
-  <data name="TabInsert" xml:space="preserve"><value>Insertar</value></data>
   <data name="ObjectTool" xml:space="preserve"><value>Seleccionar objetos</value></data>
   <data name="ObjectToolTip" xml:space="preserve"><value>Selecciona, mueve y cambia el tamaño de los textos, imágenes y formas de una página</value></data>
   <data name="InsertTextBox" xml:space="preserve"><value>Texto</value></data>
@@ -773,4 +772,39 @@ Compruebe la conexión a internet e inténtelo de nuevo.</value></data>
   <data name="GuideNotes" xml:space="preserve"><value>Conviene saber</value></data>
   <data name="GuideRelated" xml:space="preserve"><value>Guías relacionadas</value></data>
   <data name="OfficeFileUnusable" xml:space="preserve"><value>No se puede convertir «{0}»: está vacío, protegido con contraseña, contiene macros o está dañado. Guárdelo como archivo normal de Word, PowerPoint o Excel sin contraseña e inténtelo de nuevo.</value></data>
+  <data name="AppThemeSalPdf" xml:space="preserve"><value>SalPDF (automático)</value></data>
+  <data name="AppThemeSalPdfDark" xml:space="preserve"><value>SalPDF oscuro</value></data>
+  <data name="AppThemeOcean" xml:space="preserve"><value>Océano</value></data>
+  <data name="AppThemeForest" xml:space="preserve"><value>Bosque</value></data>
+  <data name="AppThemeSunset" xml:space="preserve"><value>Atardecer</value></data>
+  <data name="AppThemeLavender" xml:space="preserve"><value>Lavanda</value></data>
+  <data name="AppThemeMidnight" xml:space="preserve"><value>Medianoche</value></data>
+  <data name="AppThemeGraphite" xml:space="preserve"><value>Grafito</value></data>
+  <data name="AppTheme" xml:space="preserve"><value>Tema</value></data>
+  <data name="AppThemeTip" xml:space="preserve"><value>Cambia el aspecto de SalPDF: colores, iconos y página de inicio. Tu elección se mantiene hasta que la cambies</value></data>
+  <data name="TabEdit" xml:space="preserve"><value>Editar</value></data>
+  <data name="GroupEdit" xml:space="preserve"><value>Editar</value></data>
+  <data name="GroupOrganize" xml:space="preserve"><value>Organizar PDF</value></data>
+  <data name="GroupConvert" xml:space="preserve"><value>Convertir</value></data>
+  <data name="GroupAi" xml:space="preserve"><value>IA</value></data>
+  <data name="GroupPresent" xml:space="preserve"><value>Presentar</value></data>
+  <data name="GroupReading" xml:space="preserve"><value>Lectura</value></data>
+  <data name="GroupText" xml:space="preserve"><value>Texto y área</value></data>
+  <data name="GroupInsert" xml:space="preserve"><value>Insertar</value></data>
+  <data name="GroupArrange" xml:space="preserve"><value>Organizar objetos</value></data>
+  <data name="GroupRotate" xml:space="preserve"><value>Girar</value></data>
+  <data name="GroupPages" xml:space="preserve"><value>Esta página</value></data>
+  <data name="GroupPdfTo" xml:space="preserve"><value>De PDF a …</value></data>
+  <data name="GroupToPdf" xml:space="preserve"><value>Crear PDF desde …</value></data>
+  <data name="GroupScan" xml:space="preserve"><value>Páginas escaneadas</value></data>
+  <data name="GroupPassword" xml:space="preserve"><value>Contraseña</value></data>
+  <data name="GroupRestrict" xml:space="preserve"><value>Copia e impresión</value></data>
+  <data name="GroupSignatures" xml:space="preserve"><value>Firmas</value></data>
+  <data name="GroupThumbnails" xml:space="preserve"><value>Lista de páginas</value></data>
+  <data name="StartPopular" xml:space="preserve"><value>¿Qué quieres hacer?</value></data>
+  <data name="StartToWord" xml:space="preserve"><value>PDF a Word</value></data>
+  <data name="StartToExcel" xml:space="preserve"><value>PDF a Excel</value></data>
+  <data name="StartEdit" xml:space="preserve"><value>Editar un PDF</value></data>
+  <data name="StartProtect" xml:space="preserve"><value>Proteger con contraseña</value></data>
+  <data name="StartTaskTip" xml:space="preserve"><value>Elige un PDF; SalPDF lo abre y empieza enseguida</value></data>
 </root>

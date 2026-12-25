@@ -326,7 +326,7 @@
   <data name="ScanToText" xml:space="preserve"><value>Scanned pages are read with OCR (Indonesian and English).</value></data>
   <data name="GroupFile" xml:space="preserve"><value>File</value></data>
   <data name="GroupHistory" xml:space="preserve"><value>History</value></data>
-  <data name="GroupTools" xml:space="preserve"><value>Tools</value></data>
+  <data name="GroupTools" xml:space="preserve"><value>Mouse</value></data>
   <data name="GroupFind" xml:space="preserve"><value>Find</value></data>
   <data name="GroupPage" xml:space="preserve"><value>Page</value></data>
   <data name="GroupDocument" xml:space="preserve"><value>Document</value></data>
@@ -638,7 +638,6 @@
   <data name="PanelContents" xml:space="preserve"><value>Contents</value></data>
   <data name="ContentsTip" xml:space="preserve"><value>Table of contents of this document</value></data>
   <data name="ContentsNone" xml:space="preserve"><value>This document has no table of contents.</value></data>
-  <data name="TabInsert" xml:space="preserve"><value>Insert</value></data>
   <data name="ObjectTool" xml:space="preserve"><value>Select objects</value></data>
   <data name="ObjectToolTip" xml:space="preserve"><value>Select, move and size the texts, pictures and shapes on a page</value></data>
   <data name="InsertTextBox" xml:space="preserve"><value>Text</value></data>
@@ -771,4 +770,39 @@
   <data name="GuideNotes" xml:space="preserve"><value>Good to know</value></data>
   <data name="GuideRelated" xml:space="preserve"><value>Related guides</value></data>
   <data name="OfficeFileUnusable" xml:space="preserve"><value>“{0}” cannot be converted: it is empty, locked with a password, contains macros or is damaged. Save it as a normal Word, PowerPoint or Excel file without a password and try again.</value></data>
+  <data name="AppThemeSalPdf" xml:space="preserve"><value>SalPDF (automatic)</value></data>
+  <data name="AppThemeSalPdfDark" xml:space="preserve"><value>SalPDF Dark</value></data>
+  <data name="AppThemeOcean" xml:space="preserve"><value>Ocean</value></data>
+  <data name="AppThemeForest" xml:space="preserve"><value>Forest</value></data>
+  <data name="AppThemeSunset" xml:space="preserve"><value>Sunset</value></data>
+  <data name="AppThemeLavender" xml:space="preserve"><value>Lavender</value></data>
+  <data name="AppThemeMidnight" xml:space="preserve"><value>Midnight</value></data>
+  <data name="AppThemeGraphite" xml:space="preserve"><value>Graphite</value></data>
+  <data name="AppTheme" xml:space="preserve"><value>Theme</value></data>
+  <data name="AppThemeTip" xml:space="preserve"><value>Change the look of SalPDF: colours, icons and start page. Your choice stays until you change it again</value></data>
+  <data name="TabEdit" xml:space="preserve"><value>Edit</value></data>
+  <data name="GroupEdit" xml:space="preserve"><value>Edit</value></data>
+  <data name="GroupOrganize" xml:space="preserve"><value>Organize PDF</value></data>
+  <data name="GroupConvert" xml:space="preserve"><value>Convert</value></data>
+  <data name="GroupAi" xml:space="preserve"><value>AI</value></data>
+  <data name="GroupPresent" xml:space="preserve"><value>Present</value></data>
+  <data name="GroupReading" xml:space="preserve"><value>Reading</value></data>
+  <data name="GroupText" xml:space="preserve"><value>Text and area</value></data>
+  <data name="GroupInsert" xml:space="preserve"><value>Insert</value></data>
+  <data name="GroupArrange" xml:space="preserve"><value>Arrange objects</value></data>
+  <data name="GroupRotate" xml:space="preserve"><value>Rotate</value></data>
+  <data name="GroupPages" xml:space="preserve"><value>This page</value></data>
+  <data name="GroupPdfTo" xml:space="preserve"><value>From PDF to …</value></data>
+  <data name="GroupToPdf" xml:space="preserve"><value>Make a PDF from …</value></data>
+  <data name="GroupScan" xml:space="preserve"><value>Scanned pages</value></data>
+  <data name="GroupPassword" xml:space="preserve"><value>Password</value></data>
+  <data name="GroupRestrict" xml:space="preserve"><value>Copying and printing</value></data>
+  <data name="GroupSignatures" xml:space="preserve"><value>Signatures</value></data>
+  <data name="GroupThumbnails" xml:space="preserve"><value>Page list</value></data>
+  <data name="StartPopular" xml:space="preserve"><value>What would you like to do?</value></data>
+  <data name="StartToWord" xml:space="preserve"><value>PDF to Word</value></data>
+  <data name="StartToExcel" xml:space="preserve"><value>PDF to Excel</value></data>
+  <data name="StartEdit" xml:space="preserve"><value>Edit a PDF</value></data>
+  <data name="StartProtect" xml:space="preserve"><value>Protect with a password</value></data>
+  <data name="StartTaskTip" xml:space="preserve"><value>Choose a PDF; SalPDF opens it and starts right away</value></data>
 </root>

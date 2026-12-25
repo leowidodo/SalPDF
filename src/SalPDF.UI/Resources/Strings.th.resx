@@ -326,7 +326,7 @@
   <data name="ScanToText" xml:space="preserve"><value>หน้าที่สแกนจะอ่านด้วย OCR (ภาษาอินโดนีเซียและอังกฤษ)</value></data>
   <data name="GroupFile" xml:space="preserve"><value>ไฟล์</value></data>
   <data name="GroupHistory" xml:space="preserve"><value>ประวัติ</value></data>
-  <data name="GroupTools" xml:space="preserve"><value>เครื่องมือ</value></data>
+  <data name="GroupTools" xml:space="preserve"><value>เมาส์</value></data>
   <data name="GroupFind" xml:space="preserve"><value>ค้นหา</value></data>
   <data name="GroupPage" xml:space="preserve"><value>หน้า</value></data>
   <data name="GroupDocument" xml:space="preserve"><value>เอกสาร</value></data>
@@ -640,7 +640,6 @@
   <data name="PanelContents" xml:space="preserve"><value>สารบัญ</value></data>
   <data name="ContentsTip" xml:space="preserve"><value>สารบัญของเอกสารนี้</value></data>
   <data name="ContentsNone" xml:space="preserve"><value>เอกสารนี้ไม่มีสารบัญ</value></data>
-  <data name="TabInsert" xml:space="preserve"><value>แทรก</value></data>
   <data name="ObjectTool" xml:space="preserve"><value>เลือกวัตถุ</value></data>
   <data name="ObjectToolTip" xml:space="preserve"><value>เลือก ย้าย และปรับขนาดข้อความ รูปภาพ และรูปร่างบนหน้า</value></data>
   <data name="InsertTextBox" xml:space="preserve"><value>ข้อความ</value></data>
@@ -773,4 +772,39 @@
   <data name="GuideNotes" xml:space="preserve"><value>เรื่องควรรู้</value></data>
   <data name="GuideRelated" xml:space="preserve"><value>คู่มือที่เกี่ยวข้อง</value></data>
   <data name="OfficeFileUnusable" xml:space="preserve"><value>แปลง “{0}” ไม่ได้: ไฟล์ว่างเปล่า ถูกล็อกด้วยรหัสผ่าน มีแมโคร หรือเสียหาย บันทึกเป็นไฟล์ Word, PowerPoint หรือ Excel ปกติที่ไม่มีรหัสผ่านแล้วลองอีกครั้ง</value></data>
+  <data name="AppThemeSalPdf" xml:space="preserve"><value>SalPDF (อัตโนมัติ)</value></data>
+  <data name="AppThemeSalPdfDark" xml:space="preserve"><value>SalPDF มืด</value></data>
+  <data name="AppThemeOcean" xml:space="preserve"><value>มหาสมุทร</value></data>
+  <data name="AppThemeForest" xml:space="preserve"><value>ป่า</value></data>
+  <data name="AppThemeSunset" xml:space="preserve"><value>ยามเย็น</value></data>
+  <data name="AppThemeLavender" xml:space="preserve"><value>ลาเวนเดอร์</value></data>
+  <data name="AppThemeMidnight" xml:space="preserve"><value>เที่ยงคืน</value></data>
+  <data name="AppThemeGraphite" xml:space="preserve"><value>กราไฟต์</value></data>
+  <data name="AppTheme" xml:space="preserve"><value>ธีม</value></data>
+  <data name="AppThemeTip" xml:space="preserve"><value>เปลี่ยนรูปลักษณ์ของ SalPDF: สี ไอคอน และหน้าเริ่มต้น ตัวเลือกจะคงอยู่จนกว่าคุณจะเปลี่ยนอีกครั้ง</value></data>
+  <data name="TabEdit" xml:space="preserve"><value>แก้ไข</value></data>
+  <data name="GroupEdit" xml:space="preserve"><value>แก้ไข</value></data>
+  <data name="GroupOrganize" xml:space="preserve"><value>จัดการ PDF</value></data>
+  <data name="GroupConvert" xml:space="preserve"><value>แปลงไฟล์</value></data>
+  <data name="GroupAi" xml:space="preserve"><value>AI</value></data>
+  <data name="GroupPresent" xml:space="preserve"><value>นำเสนอ</value></data>
+  <data name="GroupReading" xml:space="preserve"><value>การอ่าน</value></data>
+  <data name="GroupText" xml:space="preserve"><value>ข้อความและพื้นที่</value></data>
+  <data name="GroupInsert" xml:space="preserve"><value>แทรก</value></data>
+  <data name="GroupArrange" xml:space="preserve"><value>จัดเรียงวัตถุ</value></data>
+  <data name="GroupRotate" xml:space="preserve"><value>หมุน</value></data>
+  <data name="GroupPages" xml:space="preserve"><value>หน้านี้</value></data>
+  <data name="GroupPdfTo" xml:space="preserve"><value>จาก PDF เป็น …</value></data>
+  <data name="GroupToPdf" xml:space="preserve"><value>สร้าง PDF จาก …</value></data>
+  <data name="GroupScan" xml:space="preserve"><value>หน้าที่สแกน</value></data>
+  <data name="GroupPassword" xml:space="preserve"><value>รหัสผ่าน</value></data>
+  <data name="GroupRestrict" xml:space="preserve"><value>การคัดลอกและพิมพ์</value></data>
+  <data name="GroupSignatures" xml:space="preserve"><value>ลายเซ็น</value></data>
+  <data name="GroupThumbnails" xml:space="preserve"><value>รายการหน้า</value></data>
+  <data name="StartPopular" xml:space="preserve"><value>คุณต้องการทำอะไร?</value></data>
+  <data name="StartToWord" xml:space="preserve"><value>PDF เป็น Word</value></data>
+  <data name="StartToExcel" xml:space="preserve"><value>PDF เป็น Excel</value></data>
+  <data name="StartEdit" xml:space="preserve"><value>แก้ไข PDF</value></data>
+  <data name="StartProtect" xml:space="preserve"><value>ป้องกันด้วยรหัสผ่าน</value></data>
+  <data name="StartTaskTip" xml:space="preserve"><value>เลือก PDF แล้ว SalPDF จะเปิดและเริ่มทันที</value></data>
 </root>

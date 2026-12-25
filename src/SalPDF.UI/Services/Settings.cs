@@ -27,6 +27,9 @@ public sealed class AppSettings
     /// <summary>UI language: <c>null</c> follows the OS, otherwise <c>en</c> or <c>id</c>.</summary>
     public string? Language { get; set; }
 
+    /// <summary>The look of SalPDF (Themes/AppTheme.cs); <c>null</c>: the first one.</summary>
+    public string? Theme { get; set; }
+
     /// <summary>Set once the 0.28 settings were imported (or there were none), so the import never repeats.</summary>
     public bool LegacyImported { get; set; }
 

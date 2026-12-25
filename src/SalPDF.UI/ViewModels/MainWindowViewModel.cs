@@ -13,6 +13,7 @@ using SalPDF.Core.Reading;
 using SalPDF.Engine;
 using SalPDF.UI.Resources;
 using SalPDF.UI.Services;
+using SalPDF.UI.Themes;
 
 namespace SalPDF.UI.ViewModels;
 
@@ -26,6 +27,9 @@ public sealed record RecentItemViewModel(string Path, DateTimeOffset LastOpened)
 
 /// <summary>A language of the menus: its culture name, its own name and whether it is the one in use.</summary>
 public sealed record LanguageChoice(string Code, string Name, bool IsCurrent);
+
+/// <summary>A theme in the list to choose from.</summary>
+public sealed record ThemeChoice(AppTheme Theme, string Name, bool IsCurrent);
 
 /// <summary>Result of an action that may need a file's password.</summary>
 public readonly record struct PasswordOutcome<T>(bool Cancelled, T Result, string? Password);
@@ -129,6 +133,21 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
         OnPropertyChanged(nameof(Language));
         OnPropertyChanged(nameof(Languages));
         Interactions?.Relocalize();
+    }
+
+    public IReadOnlyList<ThemeChoice> Themes =>
+        [.. AppTheme.All.Select(theme => new ThemeChoice(theme, theme.Name, theme == AppTheme.Find(Settings.Current.Theme)))];
+
+    /// <summary>Changes the look of every window at once; kept until another theme is chosen.</summary>
+    [RelayCommand]
+    private void SetTheme(ThemeChoice? choice)
+    {
+        if (choice is null || choice.IsCurrent) return;
+        Settings.Current.Theme = choice.Theme.Id;
+        Settings.Save();
+        if (Avalonia.Application.Current is { } application) AppTheme.Apply(application, choice.Theme);
+        Log.Info($"Theme changed to {choice.Theme.Id}.");
+        foreach (var window in App.AllWindows(this)) window.OnPropertyChanged(nameof(Themes));
     }
 
     public AppServices Services { get; }
@@ -549,6 +568,26 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
             Status = string.Format(CultureInfo.CurrentCulture, Strings.OperationFailed, ex.Message);
             await ui.ShowMessageAsync(Status);
         }
+    }
+
+    /// <summary>A task of the start page: asks for a PDF, opens it and starts what <paramref name="task"/> says.</summary>
+    [RelayCommand]
+    private async Task StartTaskAsync(string? task)
+    {
+        if (Interactions is not { } ui || await ui.PickFilesAsync(FileKind.Pdf, false) is not [var file, ..]) return;
+        await OpenPathAsync(file);
+        if (SelectedDocument is not { } document || !string.Equals(document.FilePath, Path.GetFullPath(file), StringComparison.OrdinalIgnoreCase)) return;
+        System.Windows.Input.ICommand? command = task switch
+        {
+            "word" => document.ConvertToWordCommand,
+            "excel" => document.ConvertToExcelCommand,
+            "compress" => document.CompressCommand,
+            "split" => document.SplitCommand,
+            "protect" => document.PasswordSecurityCommand,
+            _ => null,
+        };
+        if (task == "edit") document.IsEditTool = document.CanEdit;
+        else if (command?.CanExecute(null) == true) command.Execute(null);
     }
 
     /// <summary>Whether PDFs and e-books can be converted into each other (<see cref="AppServices.EbookConversion"/>).</summary>

@@ -326,7 +326,7 @@
   <data name="ScanToText" xml:space="preserve"><value>Отсканированные страницы читаются с помощью OCR (индонезийский и английский).</value></data>
   <data name="GroupFile" xml:space="preserve"><value>Файл</value></data>
   <data name="GroupHistory" xml:space="preserve"><value>История</value></data>
-  <data name="GroupTools" xml:space="preserve"><value>Инструменты</value></data>
+  <data name="GroupTools" xml:space="preserve"><value>Мышь</value></data>
   <data name="GroupFind" xml:space="preserve"><value>Поиск</value></data>
   <data name="GroupPage" xml:space="preserve"><value>Страница</value></data>
   <data name="GroupDocument" xml:space="preserve"><value>Документ</value></data>
@@ -640,7 +640,6 @@
   <data name="PanelContents" xml:space="preserve"><value>Содержание</value></data>
   <data name="ContentsTip" xml:space="preserve"><value>Оглавление документа</value></data>
   <data name="ContentsNone" xml:space="preserve"><value>В документе нет оглавления.</value></data>
-  <data name="TabInsert" xml:space="preserve"><value>Вставка</value></data>
   <data name="ObjectTool" xml:space="preserve"><value>Выбор объектов</value></data>
   <data name="ObjectToolTip" xml:space="preserve"><value>Выбор, перемещение и изменение размера текста, рисунков и фигур на странице</value></data>
   <data name="InsertTextBox" xml:space="preserve"><value>Текст</value></data>
@@ -773,4 +772,39 @@
   <data name="GuideNotes" xml:space="preserve"><value>Полезно знать</value></data>
   <data name="GuideRelated" xml:space="preserve"><value>Похожие руководства</value></data>
   <data name="OfficeFileUnusable" xml:space="preserve"><value>Не удаётся преобразовать «{0}»: файл пуст, защищён паролем, содержит макросы или повреждён. Сохраните его как обычный файл Word, PowerPoint или Excel без пароля и повторите попытку.</value></data>
+  <data name="AppThemeSalPdf" xml:space="preserve"><value>SalPDF (авто)</value></data>
+  <data name="AppThemeSalPdfDark" xml:space="preserve"><value>SalPDF тёмная</value></data>
+  <data name="AppThemeOcean" xml:space="preserve"><value>Океан</value></data>
+  <data name="AppThemeForest" xml:space="preserve"><value>Лес</value></data>
+  <data name="AppThemeSunset" xml:space="preserve"><value>Закат</value></data>
+  <data name="AppThemeLavender" xml:space="preserve"><value>Лаванда</value></data>
+  <data name="AppThemeMidnight" xml:space="preserve"><value>Полночь</value></data>
+  <data name="AppThemeGraphite" xml:space="preserve"><value>Графит</value></data>
+  <data name="AppTheme" xml:space="preserve"><value>Тема</value></data>
+  <data name="AppThemeTip" xml:space="preserve"><value>Изменить вид SalPDF: цвета, значки и начальную страницу. Выбор сохраняется, пока вы его не измените</value></data>
+  <data name="TabEdit" xml:space="preserve"><value>Правка</value></data>
+  <data name="GroupEdit" xml:space="preserve"><value>Правка</value></data>
+  <data name="GroupOrganize" xml:space="preserve"><value>Работа с PDF</value></data>
+  <data name="GroupConvert" xml:space="preserve"><value>Преобразование</value></data>
+  <data name="GroupAi" xml:space="preserve"><value>ИИ</value></data>
+  <data name="GroupPresent" xml:space="preserve"><value>Показ</value></data>
+  <data name="GroupReading" xml:space="preserve"><value>Чтение</value></data>
+  <data name="GroupText" xml:space="preserve"><value>Текст и область</value></data>
+  <data name="GroupInsert" xml:space="preserve"><value>Вставка</value></data>
+  <data name="GroupArrange" xml:space="preserve"><value>Порядок объектов</value></data>
+  <data name="GroupRotate" xml:space="preserve"><value>Поворот</value></data>
+  <data name="GroupPages" xml:space="preserve"><value>Эта страница</value></data>
+  <data name="GroupPdfTo" xml:space="preserve"><value>Из PDF в …</value></data>
+  <data name="GroupToPdf" xml:space="preserve"><value>Создать PDF из …</value></data>
+  <data name="GroupScan" xml:space="preserve"><value>Сканы</value></data>
+  <data name="GroupPassword" xml:space="preserve"><value>Пароль</value></data>
+  <data name="GroupRestrict" xml:space="preserve"><value>Копирование и печать</value></data>
+  <data name="GroupSignatures" xml:space="preserve"><value>Подписи</value></data>
+  <data name="GroupThumbnails" xml:space="preserve"><value>Список страниц</value></data>
+  <data name="StartPopular" xml:space="preserve"><value>Что вы хотите сделать?</value></data>
+  <data name="StartToWord" xml:space="preserve"><value>PDF в Word</value></data>
+  <data name="StartToExcel" xml:space="preserve"><value>PDF в Excel</value></data>
+  <data name="StartEdit" xml:space="preserve"><value>Изменить PDF</value></data>
+  <data name="StartProtect" xml:space="preserve"><value>Защитить паролем</value></data>
+  <data name="StartTaskTip" xml:space="preserve"><value>Выберите PDF; SalPDF откроет его и сразу начнёт</value></data>
 </root>

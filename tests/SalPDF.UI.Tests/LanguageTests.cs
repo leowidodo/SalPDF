@@ -42,6 +42,7 @@ public sealed class LanguageTests
             MainWindowViewModel.UseLanguage(MainWindowViewModel.CurrentLanguageCode(settings.Current.Language));
             var (window, viewModel) = Show(() => new FakeEngine(3), settings: settings);
             viewModel.Interactions = window;
+            window.Width = 1280; // wide enough for the names in the top row
             await viewModel.OpenPathAsync(temp.File("report.pdf"));
             var document = viewModel.SelectedDocument!;
             document.Session.Rotate(1, clockwise: true); // an unsaved change survives the switch
@@ -103,7 +104,8 @@ public sealed class LanguageTests
         try
         {
             var fits = 0;
-            var fullLabels = 0;
+            var wholeSearch = 0;
+            var fitsNarrower = 0;
             foreach (var (code, _) in MainWindowViewModel.UiLanguages)
             {
                 MainWindowViewModel.UseLanguage(code);
@@ -137,13 +139,27 @@ public sealed class LanguageTests
                     if (tab == 0 && !overflow) fits++;
                     Assert.Equal(overflow ? MainWindow.RibbonScrollBarSpace : 0, ribbon.Margin.Bottom);
                 }
+                // A little narrower: Home gives up what other tabs have too before anything has to be scrolled, and takes it back.
+                tabs.SelectedIndex = 0;
+                var home = window.FindControl<StackPanel>("HomePage")!;
+                Dispatcher.UIThread.RunJobs();
+                var whole = home.Classes.Contains("narrow1");
+                window.Width = 1100;
+                Dispatcher.UIThread.RunJobs();
+                Assert.Contains("narrow1", home.Classes);
+                if (scroll.Extent.Width <= scroll.Viewport.Width + 0.5) fitsNarrower++;
+                Capture(window, $"ribbon-1100-{code}");
+                window.Width = 1280;
+                Dispatcher.UIThread.RunJobs();
+                Assert.Equal(whole, home.Classes.Contains("narrow1"));
                 // Narrow: the commands scroll, above the bar.
                 window.Width = 800;
                 tabs.SelectedIndex = 0;
                 Dispatcher.UIThread.RunJobs();
                 Assert.True(scroll.Extent.Width > scroll.Viewport.Width);
                 Assert.Equal(MainWindow.RibbonScrollBarSpace, ribbon.Margin.Bottom);
-                // The top row keeps every tab whole: the language and Show/Hide buttons give up their labels first.
+                // The top row keeps every tab whole: the theme, language and Show/Hide buttons give up their labels first, then
+                // the search box its place for an icon.
                 Dispatcher.UIThread.RunJobs();
                 var row = window.FindControl<DockPanel>("TopRow")!;
                 foreach (var item in tabs.GetVisualDescendants().OfType<TabStripItem>())
@@ -151,10 +167,11 @@ public sealed class LanguageTests
                     var left = item.TranslatePoint(default, tabs)!.Value.X;
                     Assert.True(left >= -0.5 && left + item.Bounds.Width <= tabs.Bounds.Width + 0.5, $"{code}: tab '{item.Content}' whole");
                 }
-                if (row.Classes.Contains("compact"))
-                    Assert.DoesNotContain(window.FindControl<Button>("LanguageButton")!.GetVisualDescendants().OfType<TextBlock>(), t => t.IsEffectivelyVisible);
-                else
-                    fullLabels++;
+                Assert.Contains("compact", row.Classes);
+                Assert.DoesNotContain(window.FindControl<Button>("LanguageButton")!.GetVisualDescendants().OfType<TextBlock>(), t => t.IsEffectivelyVisible);
+                var searchBox = window.FindControl<TextBox>("SearchBox")!;
+                Assert.NotEqual(searchBox.IsEffectivelyVisible, window.FindControl<Button>("SearchButton")!.IsEffectivelyVisible);
+                if (searchBox.IsEffectivelyVisible) wholeSearch++;
                 Capture(window, $"ribbon-narrow-{code}");
                 window.Width = 1280;
                 Dispatcher.UIThread.RunJobs();
@@ -163,7 +180,8 @@ public sealed class LanguageTests
                 window.Close();
             }
             Assert.True(fits >= 6, $"Home fits 1280 pixels in {fits} of 9 languages");
-            Assert.InRange(fullLabels, 1, 8); // at 800 pixels some languages need the icons-only buttons, some do not
+            Assert.True(fitsNarrower >= 6, $"Home fits 1100 pixels in {fitsNarrower} of 9 languages");
+            Assert.InRange(wholeSearch, 0, 8); // at 800 pixels most languages have only the search button
         }
         finally
         {

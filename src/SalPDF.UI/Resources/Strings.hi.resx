@@ -326,7 +326,7 @@
   <data name="ScanToText" xml:space="preserve"><value>स्कैन किए गए पेज OCR (इंडोनेशियाई और अंग्रेज़ी) से पढ़े जाते हैं।</value></data>
   <data name="GroupFile" xml:space="preserve"><value>फ़ाइल</value></data>
   <data name="GroupHistory" xml:space="preserve"><value>इतिहास</value></data>
-  <data name="GroupTools" xml:space="preserve"><value>उपकरण</value></data>
+  <data name="GroupTools" xml:space="preserve"><value>माउस</value></data>
   <data name="GroupFind" xml:space="preserve"><value>खोज</value></data>
   <data name="GroupPage" xml:space="preserve"><value>पेज</value></data>
   <data name="GroupDocument" xml:space="preserve"><value>दस्तावेज़</value></data>
@@ -640,7 +640,6 @@
   <data name="PanelContents" xml:space="preserve"><value>विषय-सूची</value></data>
   <data name="ContentsTip" xml:space="preserve"><value>इस दस्तावेज़ की विषय-सूची</value></data>
   <data name="ContentsNone" xml:space="preserve"><value>इस दस्तावेज़ में कोई विषय-सूची नहीं है।</value></data>
-  <data name="TabInsert" xml:space="preserve"><value>सम्मिलित करें</value></data>
   <data name="ObjectTool" xml:space="preserve"><value>ऑब्जेक्ट चुनें</value></data>
   <data name="ObjectToolTip" xml:space="preserve"><value>पृष्ठ पर टेक्स्ट, चित्र और आकृतियाँ चुनें, खिसकाएँ और आकार बदलें</value></data>
   <data name="InsertTextBox" xml:space="preserve"><value>टेक्स्ट</value></data>
@@ -773,4 +772,39 @@
   <data name="GuideNotes" xml:space="preserve"><value>जानने योग्य</value></data>
   <data name="GuideRelated" xml:space="preserve"><value>संबंधित मार्गदर्शिकाएँ</value></data>
   <data name="OfficeFileUnusable" xml:space="preserve"><value>“{0}” को बदला नहीं जा सकता: यह खाली है, पासवर्ड से लॉक है, इसमें मैक्रो हैं या यह खराब है। इसे बिना पासवर्ड वाली सामान्य Word, PowerPoint या Excel फ़ाइल के रूप में सहेजें और फिर कोशिश करें।</value></data>
+  <data name="AppThemeSalPdf" xml:space="preserve"><value>SalPDF (स्वचालित)</value></data>
+  <data name="AppThemeSalPdfDark" xml:space="preserve"><value>SalPDF गहरा</value></data>
+  <data name="AppThemeOcean" xml:space="preserve"><value>सागर</value></data>
+  <data name="AppThemeForest" xml:space="preserve"><value>वन</value></data>
+  <data name="AppThemeSunset" xml:space="preserve"><value>सूर्यास्त</value></data>
+  <data name="AppThemeLavender" xml:space="preserve"><value>लैवेंडर</value></data>
+  <data name="AppThemeMidnight" xml:space="preserve"><value>मध्यरात्रि</value></data>
+  <data name="AppThemeGraphite" xml:space="preserve"><value>ग्रेफ़ाइट</value></data>
+  <data name="AppTheme" xml:space="preserve"><value>थीम</value></data>
+  <data name="AppThemeTip" xml:space="preserve"><value>SalPDF का रूप बदलें: रंग, आइकन और प्रारंभ पृष्ठ। आपकी पसंद तब तक रहती है जब तक आप उसे फिर न बदलें</value></data>
+  <data name="TabEdit" xml:space="preserve"><value>संपादन</value></data>
+  <data name="GroupEdit" xml:space="preserve"><value>संपादन</value></data>
+  <data name="GroupOrganize" xml:space="preserve"><value>PDF व्यवस्थित करें</value></data>
+  <data name="GroupConvert" xml:space="preserve"><value>बदलें</value></data>
+  <data name="GroupAi" xml:space="preserve"><value>AI</value></data>
+  <data name="GroupPresent" xml:space="preserve"><value>प्रस्तुति</value></data>
+  <data name="GroupReading" xml:space="preserve"><value>पठन</value></data>
+  <data name="GroupText" xml:space="preserve"><value>टेक्स्ट और क्षेत्र</value></data>
+  <data name="GroupInsert" xml:space="preserve"><value>सम्मिलित करें</value></data>
+  <data name="GroupArrange" xml:space="preserve"><value>ऑब्जेक्ट व्यवस्थित करें</value></data>
+  <data name="GroupRotate" xml:space="preserve"><value>घुमाएँ</value></data>
+  <data name="GroupPages" xml:space="preserve"><value>यह पृष्ठ</value></data>
+  <data name="GroupPdfTo" xml:space="preserve"><value>PDF से …</value></data>
+  <data name="GroupToPdf" xml:space="preserve"><value>… से PDF बनाएँ</value></data>
+  <data name="GroupScan" xml:space="preserve"><value>स्कैन किए गए पृष्ठ</value></data>
+  <data name="GroupPassword" xml:space="preserve"><value>पासवर्ड</value></data>
+  <data name="GroupRestrict" xml:space="preserve"><value>कॉपी और प्रिंट</value></data>
+  <data name="GroupSignatures" xml:space="preserve"><value>हस्ताक्षर</value></data>
+  <data name="GroupThumbnails" xml:space="preserve"><value>पृष्ठ सूची</value></data>
+  <data name="StartPopular" xml:space="preserve"><value>आप क्या करना चाहते हैं?</value></data>
+  <data name="StartToWord" xml:space="preserve"><value>PDF से Word</value></data>
+  <data name="StartToExcel" xml:space="preserve"><value>PDF से Excel</value></data>
+  <data name="StartEdit" xml:space="preserve"><value>PDF संपादित करें</value></data>
+  <data name="StartProtect" xml:space="preserve"><value>पासवर्ड से सुरक्षित करें</value></data>
+  <data name="StartTaskTip" xml:space="preserve"><value>PDF चुनें; SalPDF उसे खोलकर तुरंत शुरू करता है</value></data>
 </root>
