@@ -2,10 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CommunityToolkit.Mvvm.Input;
 using SalPDF.UI.ViewModels;
 
 namespace SalPDF.UI.Views;
@@ -22,6 +24,8 @@ public sealed partial class DialogWindow : Window
         DataContext = dialog;
         InitializeComponent();
         HeaderIcon.Icon = IconFor(dialog);
+        GuideHelp.Guide = Guide.GuideBook.For(dialog);
+        if (GuideHelp.Guide is not null) KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.F1), Command = new RelayCommand(GuideHelp.Open) });
         if (dialog is RestructureScanDialogViewModel) MaxWidth = 1040; // two pages side by side
         if (dialog is PrintDialogViewModel print)
         {
@@ -33,6 +37,9 @@ public sealed partial class DialogWindow : Window
         Opened += (_, _) => Dispatcher.UIThread.Post(() =>
             this.GetVisualDescendants().OfType<TextBox>().FirstOrDefault(t => t.Name == "FirstInput")?.Focus(), DispatcherPriority.Loaded);
     }
+
+    /// <summary>Whether it was accepted, for a dialog shown without an owner.</summary>
+    public bool Accepted { get; private set; }
 
     /// <summary>The picture in the dialog's header.</summary>
     internal static Geometry IconFor(DialogViewModel dialog) => dialog switch
@@ -48,9 +55,12 @@ public sealed partial class DialogWindow : Window
         RestructureScanDialogViewModel => Icons.RestructureScan,
         AssistantSettingsDialogViewModel => Icons.Assistant,
         InsertDialogViewModel => Icons.Insert,
+        RemoveBackgroundDialogViewModel => Icons.Images,
         ExtractDialogViewModel => Icons.Extract,
         RotatePagesDialogViewModel => Icons.RotatePages,
         UpdateDialogViewModel => Icons.Update,
+        StoreMoveDialogViewModel => Icons.Update,
+        OlderCopyDialogViewModel => Icons.Info,
         PrintDialogViewModel => Icons.Print,
         ConvertDialogViewModel { Target: ConvertTarget.Word } => Icons.Word,
         ConvertDialogViewModel { Target: ConvertTarget.PowerPoint } => Icons.PowerPoint,
@@ -62,7 +72,9 @@ public sealed partial class DialogWindow : Window
 
     private void OnAccept(object? sender, RoutedEventArgs e)
     {
-        if (DataContext is DialogViewModel { CanAccept: true }) Close(true);
+        if (DataContext is not DialogViewModel { CanAccept: true }) return;
+        Accepted = true;
+        Close(true);
     }
 
     private void OnCancel(object? sender, RoutedEventArgs e) => Close(false);

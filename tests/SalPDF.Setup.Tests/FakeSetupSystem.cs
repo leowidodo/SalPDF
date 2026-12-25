@@ -47,6 +47,13 @@ internal sealed class FakeSetupSystem : ISetupSystem
 
     public VelopackInstall? FindVelopack() => Velopack;
 
+    /// <summary>The SalPDF from the Microsoft Store on the computer.</summary>
+    public string? StoreCopy { get; init; }
+
+    public string? FindStoreCopy() => StoreCopy;
+
+    public void LaunchStoreCopy() => Calls.Add("LaunchStoreCopy");
+
     public Task<IReadOnlyList<BlockingApp>> FindBlockingAppsAsync(string folder, CancellationToken cancellationToken)
     {
         Calls.Add("FindBlocking");

@@ -24,8 +24,11 @@ GitHub (Velopack) tetap ada dan bisa dipasang berdampingan. Syarat di bawah dice
 
 Setiap versi berikutnya: submission baru dengan paket dari tag yang baru.
 
-**Status:** 0.29.3 (`1.29.3.0`, x64 dan arm64) dikirim untuk sertifikasi pada 2026-12-24 dan terbit otomatis jika lolos. Halaman publiknya
+**Status:** 0.29.3 (`1.29.3.0`, x64 dan arm64) lolos sertifikasi dan **terbit** sejak 2026-12-25 (WIB), gratis, dengan listing en-US dan id-ID. Halaman publiknya
 <https://apps.microsoft.com/detail/9P0ZZR8ZTCX1>.
+
+Store adalah unduhan utama untuk Windows (keputusan pemilik 2026-12-25): README, web Panduan (`guide/web/build.py`), dan catatan di halaman Release
+(`packaging/release-notes.py`) mengarah ke sana; installer di GitHub untuk komputer tanpa Store.
 
 ## 2. Paketnya
 
@@ -38,8 +41,17 @@ Setiap versi berikutnya: submission baru dengan paket dari tag yang baru.
 - **Logo:** `packaging/msix/Assets`, dibuat `tools/SalPDF.IconGen` dari logo vektor.
 - **Perbedaan di aplikasi** (`StorePackage`): tanpa Velopack, tanpa registrasi Windows sendiri, dan tanpa menu cek versi baru (`AppServices.UpdatesFromStore`).
   Settings, log, dan file sementara ada di `%LOCALAPPDATA%\Packages\<paket>\LocalState` dan `TempState`, karena tulisan aplikasi MSIX ke AppData biasa
-  dialihkan Windows sehingga Word atau Explorer tidak menemukannya. Settings versi GitHub tidak ikut pindah.
-- **Uji:** `packaging/test-msix.ps1` memasang, memakai, dan menghapus paket. Dijalankan CI di kedua arsitektur. Butuh administrator karena sertifikat uji harus dipercaya sebentar.
+  dialihkan Windows sehingga Word atau Explorer tidak menemukannya. Settings dan API key versi installer diambil alih sekali saat pertama dibuka (`SettingsStore.TakeOver`).
+- **Versi lama di samping versi Store:** Store tidak menghapus SalPDF dari installer (GitHub) atau 0.28, jadi pengguna bisa punya dua. Saat dibuka, versi Store
+  mencari yang lama (`OlderCopy`: entri *Uninstall* HKCU/HKLM dan MSI 0.28) lalu menawarkan menghapusnya dengan satu tombol. Uninstaller harus berjalan **di luar** paket
+  (`OutsidePackage`): di dalam paket, registry yang dihapus hanya salinan privat paket. Jika gagal, daftar aplikasi Windows dibuka. Perintah yang sama: `SalPDF remove-older`.
+  Bisa dimatikan lewat centang di jendela itu (`AppSettings.OlderCopyNotice`). Versi Store punya nama `SingleInstance` sendiri, jadi tidak menyerahkan file ke versi lama yang sedang terbuka.
+- **Dari versi installer ke Store** (`StoreMove`, keputusan pemilik 2026-12-25): saat dibuka dan saat "Periksa pembaruan", versi installer bertanya ke katalog publik Store. Jika Store ada, tidak
+  diblokir organisasi, dan versinya tidak lebih lama, SalPDF menawarkan pindah: simpan dokumen → hapus dirinya → buka halaman Store. Selain itu update tetap dari GitHub.
+  Jadi **urutan rilis: Store tayang dulu, baru GitHub**. Rilis dari sebuah tag karena itu menunggu sebagai draft di halaman Releases; tekan *Publish release* setelah versi Store tayang. Mencoba jendelanya di build uji: jalankan SalPDF dengan `SALPDF_STORE_VERSION=0.29.4`.
+- **Menu Explorer:** `native/explorer` (`IExplorerCommand`, dibangun `native/build-explorer.ps1`) hanya ada di paket ini dan berjalan di proses sendiri. Isinya sama dengan `ExplorerMenu` milik
+  versi installer; teksnya dibaca dari `LocalState\explorer-menu.txt` yang ditulis SalPDF sesuai bahasanya.
+- **Uji:** `packaging/test-msix.ps1` memasang, memakai, dan menghapus paket, termasuk menu Explorer dan penghapusan versi lama sungguhan. Dijalankan CI di kedua arsitektur. Butuh administrator karena sertifikat uji harus dipercaya sebentar.
 
 ## 3. Isi submission
 
@@ -98,6 +110,7 @@ Setiap versi berikutnya: submission baru dengan paket dari tag yang baru.
 > Add text boxes, images and shapes
 > Reorder, rotate, merge, split and compress pages
 > Convert PDF to Word, Excel, PowerPoint and PNG
+> Combine, split, convert and compress from the right-click menu of File Explorer
 > Recognize text in scans (OCR, English and Indonesian)
 > Password protection with AES-256 encryption
 > Read EPUB books with light, sepia and dark themes

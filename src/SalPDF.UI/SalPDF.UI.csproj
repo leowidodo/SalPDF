@@ -28,6 +28,12 @@
     <AvaloniaResource Include="Assets/salpdf.ico" />
   </ItemGroup>
   <ItemGroup>
+    <!-- The guide (text, pictures, practice documents), shared with the web pages: see guide/README.md. -->
+    <AvaloniaResource Include="../../guide/content/*.json" Link="Assets/Guide/content/%(Filename)%(Extension)" />
+    <AvaloniaResource Include="../../guide/images/**/*.*" Link="Assets/Guide/images/%(RecursiveDir)%(Filename)%(Extension)" />
+    <AvaloniaResource Include="../../guide/samples/**/*.pdf" Link="Assets/Guide/samples/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
     <!-- UI text lives only in .resx (English neutral + Indonesian); the culture follows the OS. -->
     <EmbeddedResource Update="Resources/Strings.resx"
                       StronglyTypedLanguage="CSharp" StronglyTypedClassName="Strings"

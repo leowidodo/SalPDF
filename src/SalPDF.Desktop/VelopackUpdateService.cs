@@ -28,6 +28,9 @@ internal sealed class VelopackUpdateService : IUpdateService
 
     public bool IsInstalled => _manager.IsInstalled;
 
+    /// <summary>Unpacked from the ZIP: Windows does not know it, so there is nothing to uninstall.</summary>
+    public bool IsPortable => _manager.IsPortable;
+
     public async Task<UpdateCheckResult> CheckAsync(CancellationToken cancellationToken = default)
     {
         if (!_manager.IsInstalled) return new UpdateCheckResult(UpdateCheckStatus.NotInstalled);

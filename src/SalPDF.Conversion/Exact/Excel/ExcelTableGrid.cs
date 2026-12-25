@@ -14,6 +14,9 @@ internal sealed record ExcelGridCell(int Row, int Column, int EndColumn, string 
     ExcelGridAlignment Alignment, ExcelNumber? Number)
 {
     public int EndRow { get; init; } = Row;
+
+    /// <summary>A number kept as text, as nothing tells how to read it (<see cref="ExcelNumberStyle.Unclear"/>).</summary>
+    public bool Unclear { get; init; }
 }
 
 internal enum ExcelGridAlignment { Left, Center, Right }
@@ -74,15 +77,25 @@ internal sealed partial class ExcelTableGrid
 
     private readonly record struct Rule(double Position, double Start, double End);
 
-    public static ExcelTableGrid Build(ExcelPageLayout page)
+    /// <summary>What the document tells about how its numbers are written, for <see cref="Build"/>.</summary>
+    public static ExcelNumberEvidence Evidence(IReadOnlyList<ExcelPageLayout> pages) =>
+        new([.. pages.Select(page => NumberTexts(Chunks(page.Text, page.Width, page.Height, VerticalRules(page))))]);
+
+    private static ExcelNumberText[] NumberTexts(IEnumerable<Chunk> chunks) =>
+        [.. chunks.Select(chunk => new ExcelNumberText(chunk.Text, chunk.Left, chunk.Top, chunk.Right, chunk.Bottom))];
+
+    private static Rule[] VerticalRules(ExcelPageLayout page) => page.Rulings.Where(line => !line.Horizontal)
+        .Select(line => new Rule(line.Coordinate * page.Width, line.Start * page.Height, line.End * page.Height))
+        .Where(rule => rule.End - rule.Start >= 6).ToArray();
+
+    /// <param name="evidence">How the document writes its numbers (<see cref="Evidence"/>); <c>null</c>: only this page tells.</param>
+    public static ExcelTableGrid Build(ExcelPageLayout page, ExcelNumberEvidence? evidence = null)
     {
         double width = page.Width, height = page.Height;
         var horizontal = page.Rulings.Where(line => line.Horizontal)
             .Select(line => new Rule(line.Coordinate * height, line.Start * width, line.End * width))
             .Where(rule => rule.End - rule.Start >= 6).ToArray();
-        var vertical = page.Rulings.Where(line => !line.Horizontal)
-            .Select(line => new Rule(line.Coordinate * width, line.Start * height, line.End * height))
-            .Where(rule => rule.End - rule.Start >= 6).ToArray();
+        var vertical = VerticalRules(page);
         var chunks = Chunks(page.Text, width, height, vertical);
 
         // Rows: lines of text, by their middles. Values side by side that overlap in height (the levels of a header
@@ -233,7 +246,8 @@ internal sealed partial class ExcelTableGrid
         }
 
         // Cells.
-        var commaDecimals = UsesDecimalComma(chunks.Select(chunk => chunk.Text));
+        var values = NumberTexts(chunks);
+        var numberStyle = (evidence ?? new ExcelNumberEvidence([values])).Of(values);
         var cells = new List<ExcelGridCell>();
         var sources = new Dictionary<ExcelGridCell, (Chunk Chunk, (double Left, double Right)? Box)>(ReferenceEqualityComparer.Instance);
         foreach (var line in lines)
@@ -279,9 +293,10 @@ internal sealed partial class ExcelTableGrid
                 if (index + 1 < placed.Count) end = Math.Min(end, placed[index + 1].Start - 1);
                 end = Math.Max(start, end);
 
-                var number = ParseNumber(chunk.Text, commaDecimals);
+                var unclear = numberStyle == ExcelNumberStyle.Unclear && ExcelNumberEvidence.IsUnclear(chunk.Text);
+                var number = unclear ? null : ParseNumber(chunk.Text, numberStyle == ExcelNumberStyle.DecimalComma);
                 var alignment = ExcelGridAlignment.Left;
-                if (number is not null) alignment = ExcelGridAlignment.Right;
+                if (number is not null || unclear) alignment = ExcelGridAlignment.Right;
                 else if (box is { } cellBox && chunk.Left - cellBox.Left > 4 &&
                          Math.Abs((chunk.Left + chunk.Right) / 2 - (cellBox.Left + cellBox.Right) / 2) <=
                          0.12 * (cellBox.Right - cellBox.Left))
@@ -292,7 +307,7 @@ internal sealed partial class ExcelTableGrid
                 // the font of the sheet is wider than the PDF's. Numbers (which Excel never lets run on) and text in a
                 // ruled box take the cells they cover.
                 if (number is null && box is null && alignment == ExcelGridAlignment.Left) end = start;
-                var cell = new ExcelGridCell(row, start, end, chunk.Text, chunk.Style, alignment, number);
+                var cell = new ExcelGridCell(row, start, end, chunk.Text, chunk.Style, alignment, number) { Unclear = unclear };
                 cells.Add(cell);
                 sources[cell] = (chunk, box);
             }
@@ -303,11 +318,11 @@ internal sealed partial class ExcelTableGrid
         foreach (var next in cells.OrderBy(cell => cell.Row).ToList())
         {
             var (chunk, box) = sources[next];
-            if (next.Number is not null || box is not { } nextBox) continue;
+            if (next.Number is not null || next.Unclear || box is not { } nextBox) continue;
             // Alone in its row: the other boxes have nothing on this line (a number centred between the lines may be).
             if (cells.Any(cell => cell != next && cell.Row <= next.Row && cell.EndRow >= next.Row &&
                                   sources[cell].Chunk.Middle >= chunk.Top && sources[cell].Chunk.Middle <= chunk.Bottom)) continue;
-            var previous = cells.Where(cell => cell.EndRow < next.Row && cell.Column == next.Column && cell.Number is null &&
+            var previous = cells.Where(cell => cell.EndRow < next.Row && cell.Column == next.Column && cell.Number is null && !cell.Unclear &&
                                                sources[cell].Box is { } box2 && Math.Abs(box2.Left - nextBox.Left) < 0.6 &&
                                                Math.Abs(box2.Right - nextBox.Right) < 0.6)
                 .MaxBy(cell => cell.EndRow);
@@ -565,10 +580,11 @@ internal sealed partial class ExcelTableGrid
         return value.Length > 0 && value.All(character => char.IsPunctuation(character) || char.IsSymbol(character));
     }
 
-    [GeneratedRegex(@"^\d{1,3}(,\d{3})+(\.\d+)?$")]
+    // A group of thousands never starts with a zero: 0,125 is not 125.
+    [GeneratedRegex(@"^[1-9]\d{0,2}(,\d{3})+(\.\d+)?$")]
     private static partial Regex CommaThousands();
 
-    [GeneratedRegex(@"^\d{1,3}(\.\d{3})+(,\d+)?$")]
+    [GeneratedRegex(@"^[1-9]\d{0,2}(\.\d{3})+(,\d+)?$")]
     private static partial Regex DotThousands();
 
     [GeneratedRegex(@"^\d+(\.\d+)?$")]
@@ -576,23 +592,6 @@ internal sealed partial class ExcelTableGrid
 
     [GeneratedRegex(@"^\d+(,\d+)?$")]
     private static partial Regex CommaDecimal();
-
-    /// <summary>Whether the numbers of a page are written 1.234,56 (Indonesian and most of Europe): some number has a
-    /// decimal comma, or dots every three digits more than once.</summary>
-    internal static bool UsesDecimalComma(IEnumerable<string> texts)
-    {
-        var comma = 0;
-        var point = 0;
-        foreach (var raw in texts)
-        {
-            var text = raw.Trim().TrimStart('-');
-            if (Regex.IsMatch(text, @"^\d+,\d{1,2}$") || Regex.IsMatch(text, @"^\d{1,3}(\.\d{3})+,\d+$") ||
-                Regex.IsMatch(text, @"^\d{1,3}(\.\d{3}){2,}$")) comma++;
-            else if (Regex.IsMatch(text, @"^\d+\.\d{1,2}$") || Regex.IsMatch(text, @"^\d{1,3}(,\d{3})+\.\d+$") ||
-                     Regex.IsMatch(text, @"^\d{1,3}(,\d{3}){2,}$")) point++;
-        }
-        return comma > point;
-    }
 
     /// <summary>
     /// The number in <paramref name="text"/>, or <c>null</c> when it is not a plain number. Codes with leading zeros

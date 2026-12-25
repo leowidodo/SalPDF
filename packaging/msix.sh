@@ -57,6 +57,9 @@ mkdir -p "$STAGE/app" "$STAGE/pri" "$OUT"
 cp -r "$PUBLISH/." "$STAGE/app/"
 find "$STAGE/app" -name '*.pdb' -delete
 cp -r packaging/msix/Assets "$STAGE/app/Assets"
+# The menu of Explorer: only in this package, the installer's copy has it from the registry.
+powershell -NoProfile -ExecutionPolicy Bypass -File native/build-explorer.ps1 -Arch "$ARCH"
+cp "native/build/explorer-$ARCH/SalPDF.Explorer.dll" "$STAGE/app/"
 for python in python3 python; do
   if "$python" - "$STAGE/app/AppxManifest.xml" <<'PY'
 import os, sys

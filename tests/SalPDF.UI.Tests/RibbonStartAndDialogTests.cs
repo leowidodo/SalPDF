@@ -94,7 +94,7 @@ public sealed class RibbonStartAndDialogTests
         await viewModel.OpenPathAsync(temp.File("a.pdf"));
         var document = viewModel.SelectedDocument!;
         var box = window.FindControl<TextBox>("SearchBox")!;
-        var clear = (Button)box.InnerRightContent!;
+        var clear = window.FindControl<Button>("SearchClear")!;
         Assert.False(clear.IsVisible);
 
         document.SearchText = "hello";
@@ -112,11 +112,54 @@ public sealed class RibbonStartAndDialogTests
         Assert.All(document.Pages, p => Assert.Empty(p.SearchRects));
         Assert.False(clear.IsVisible);
 
+        // A narrow window has only a search button: the box then takes the place of the tabs until it is left.
+        var tabs = window.FindControl<TabStrip>("RibbonTabs")!;
+        window.Width = 660;
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(box.IsEffectivelyVisible);
+        Click(window, Center(window, window.FindControl<Button>("SearchButton")!));
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(box.IsEffectivelyVisible && box.IsFocused);
+        Assert.False(tabs.IsVisible);
+        Capture(window, "search-narrow");
+        window.FindControl<TextBox>("PageBox")!.Focus();
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(tabs.IsVisible);
+        window.Width = 1000;
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(box.IsEffectivelyVisible);
+
         // Escape in the box clears it too.
         document.SearchText = "Page";
         box.Focus();
         window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
         Assert.Equal("", document.SearchText);
+        await viewModel.DisposeAsync();
+    }
+
+    [AvaloniaFact]
+    public async Task StartPage_ATaskAsksForThePdf_OpensIt_AndStarts()
+    {
+        using var temp = new TempFolder();
+        var ui = new FakeInteractions();
+        var (window, viewModel) = Show(() => new FakeEngine(2), ui);
+        var tasks = window.FindControl<Avalonia.Controls.Primitives.UniformGrid>("StartTasks")!;
+        Assert.Equal(8, tasks.Children.Count);
+        Assert.All(tasks.Children, t => Assert.True(((Button)t).Command?.CanExecute(((Button)t).CommandParameter)));
+
+        // Nothing picked: nothing happens.
+        await viewModel.StartTaskCommand.ExecuteAsync("edit");
+        Assert.Empty(viewModel.Documents);
+
+        ui.PickedFiles.Enqueue([temp.File("a.pdf")]);
+        await viewModel.StartTaskCommand.ExecuteAsync("edit");
+        Assert.True(Assert.Single(viewModel.Documents).IsEditTool);
+
+        // The dialog of the task opens for the document that was picked.
+        ui.PickedFiles.Enqueue([temp.File("b.pdf")]);
+        await viewModel.StartTaskCommand.ExecuteAsync("protect");
+        Assert.Equal(2, viewModel.Documents.Count);
+        await WaitUntilAsync(() => ui.Dialogs.Any(d => d is PasswordSecurityDialogViewModel), "the password dialog");
         await viewModel.DisposeAsync();
     }
 
@@ -196,6 +239,8 @@ public sealed class RibbonStartAndDialogTests
             ("update", new UpdateDialogViewModel(MainWindowViewModel.UpdateMessage("9.9.0", ask: true), true,
                 ["Rotate all pages or only the ones you choose", "Open a document in a window of its own", "Read e-books (EPUB)",
                  "Insert text, pictures and shapes that stay editable after the file was saved and opened again"])),
+            ("older-copy", new OlderCopyDialogViewModel(new OlderCopyInfo("0.29.3", ForAllUsers: true))),
+                ("store-move", new StoreMoveDialogViewModel(forAllUsers: true, showAtStart: true)),
             ("compress", new CompressDialogViewModel(4_404_019)),
             ("extract-text", new ExtractTextDialogViewModel(5, 0, [], ocrAvailable: false)),
             ("ebook", new EbookPdfDialogViewModel("Buku contoh.epub", 12)),
@@ -220,6 +265,10 @@ public sealed class RibbonStartAndDialogTests
         }
     }
 
+    private static bool HasLetters(string text) => text.EnumerateRunes().Where(r => !r.IsAscii && System.Text.Rune.IsLetter(r)).All(r =>
+        Avalonia.Media.FontManager.Current.TryMatchCharacter(r.Value, Avalonia.Media.FontStyle.Normal, Avalonia.Media.FontWeight.Normal,
+            Avalonia.Media.FontStretch.Normal, null, null, out _));
+
     [AvaloniaTheory]
     [InlineData("en")]
     [InlineData("id")]
@@ -242,6 +291,8 @@ public sealed class RibbonStartAndDialogTests
                 ("split", new SplitDialogViewModel(5)),
                 ("convert", new ConvertDialogViewModel(ConvertTarget.Word, 5, 0, [])),
                 ("compress", new CompressDialogViewModel(4_404_019)),
+                ("older-copy", new OlderCopyDialogViewModel(new OlderCopyInfo("0.29.3", ForAllUsers: true))),
+                ("store-move", new StoreMoveDialogViewModel(forAllUsers: true, showAtStart: true)),
                 ("ebook", new EbookPdfDialogViewModel("book.epub", 12)),
                 ("to-epub", new PdfToEpubDialogViewModel(5, 0, [], "A book", null)),
             };
@@ -254,7 +305,9 @@ public sealed class RibbonStartAndDialogTests
                 var labels = window.GetVisualDescendants().OfType<Button>().Where(b => b.IsVisible)
                     .SelectMany(b => b.GetVisualDescendants().OfType<TextBlock>()).Where(t => !string.IsNullOrEmpty(t.Text) && t.TextWrapping == Avalonia.Media.TextWrapping.NoWrap).ToList(); // descriptions wrap
                 Assert.NotEmpty(labels);
-                foreach (var label in labels)
+                if (OperatingSystem.IsWindows()) Assert.All(labels, l => Assert.True(HasLetters(l.Text!))); // it has them all
+                // A computer without a font for the language (Hindi on the build server) draws wide boxes: nothing to measure.
+                foreach (var label in labels.Where(l => HasLetters(l.Text!)))
                 {
                     var whole = new TextBlock { Text = label.Text, FontFamily = label.FontFamily, FontSize = label.FontSize, FontWeight = label.FontWeight };
                     whole.Measure(Size.Infinity);

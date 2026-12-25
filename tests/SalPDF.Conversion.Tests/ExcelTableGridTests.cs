@@ -161,11 +161,113 @@ public sealed class ExcelTableGridTests : IDisposable
     [InlineData("13 SEP 2026")]
     public void ParseNumber_LeavesCodesAsText(string text) => Assert.Null(ExcelTableGrid.ParseNumber(text, false));
 
-    [Fact]
-    public void DecimalComma_IsTakenFromThePage()
+    [Theory]
+    [InlineData("0.125", true)]
+    [InlineData("0,125", false)]
+    public void ParseNumber_NeverTakesALeadingZeroForThousands(string text, bool decimalComma) =>
+        Assert.Null(ExcelTableGrid.ParseNumber(text, decimalComma));
+
+    /// <summary>A page with the values below each other, right-aligned, one line of text each.</summary>
+    private static ExcelPageLayout List(params string[] values) => Page(
+        [.. values.Select((value, index) => Word(value, 500 - 4 * value.Length, 100 + 14 * index, 500, 108 + 14 * index))], []);
+
+    private static ExcelNumberStyle Style(params string[] values) => Style([List(values)]);
+
+    private static ExcelNumberStyle Style(ExcelPageLayout[] pages)
     {
-        Assert.True(ExcelTableGrid.UsesDecimalComma(["1.250,00", "12,50", "Total"]));
-        Assert.False(ExcelTableGrid.UsesDecimalComma(["1,250.00", "12.50", "Total"]));
+        var last = pages[^1].Text.Select(word => new ExcelNumberText(word.Text, 0, 0, 0, 0));
+        return ExcelTableGrid.Evidence(pages).Of(last);
+    }
+
+    [Theory]
+    [InlineData("1.250,00", "12,50", "Total")]              // the numbers say it
+    [InlineData("110.000", "1.250.000")]                    // several groups
+    [InlineData("110.000", "0,125")]                        // no thousands after a zero
+    [InlineData("110.000", "Rp 1.250.000")]                 // inside text
+    [InlineData("110.000", "Rp85.000")]
+    [InlineData("110.000", "Diskon 10,5%")]
+    [InlineData("110.000", "Harga (Rp)", "7.500")]          // rupiah has no decimals
+    [InlineData("1.1", "1.2", "1.3", "Rp", "110.000")]      // item numbers of a bill of quantities
+    [InlineData("Uraian", "Harga", "110.000", "85.000")]    // the language
+    [InlineData("110.000", "7.500", "500")]                 // a number below a thousand has no dot
+    public void NumberStyle_Indonesian(params string[] values) => Assert.Equal(ExcelNumberStyle.DecimalComma, Style(values));
+
+    [Theory]
+    [InlineData("1,250.00", "12.50", "Total")]
+    [InlineData("12.500", "0.125")]
+    [InlineData("12.500", "1234.567")]
+    [InlineData("12.500", "0.0625")]
+    [InlineData("12.500", "Total: 1,250.50")]
+    [InlineData("12.500", "Moisture 2.5 %")]
+    [InlineData("12.500", "IDR 110,000")]                   // rupiah, written the English way
+    [InlineData("12.500", "Harga (Rp)", "110,000")]
+    [InlineData("12.500", "Berat", "3,300")]                // the comma groups thousands, so the dot does not
+    [InlineData("Weight", "12.500", "8.250")]
+    [InlineData("12.500", "1250")]                          // a number above a thousand has no separator
+    [InlineData("Harga", "12.50", "110.000")]               // the numbers count more than the language
+    public void NumberStyle_English(params string[] values) => Assert.Equal(ExcelNumberStyle.DecimalPoint, Style(values));
+
+    [Theory]
+    [InlineData("110.000", "85.000", "7.500")]
+    [InlineData("Item", "Price", "110.000", "85.000")]      // English headers are common in Indonesian price lists
+    [InlineData("Description", "Price", "110.000")]
+    [InlineData("2026", "110.000", "85.000")]               // a year above the column is not one of its values
+    [InlineData("12.05.2026", "110.000")]
+    public void NumberStyle_Unclear(params string[] values) => Assert.Equal(ExcelNumberStyle.Unclear, Style(values));
+
+    [Fact]
+    public void NumberStyle_IsTakenFromTheWholeDocument_UnlessThePageSaysItItself()
+    {
+        Assert.Equal(ExcelNumberStyle.DecimalComma, Style([List("1.250.000"), List("110.000", "85.000")]));
+        Assert.Equal(ExcelNumberStyle.DecimalPoint, Style([List("12.50"), List("110.000", "85.000")]));
+        Assert.Equal(ExcelNumberStyle.DecimalPoint, Style([List("1.250.000", "10,5"), List("110.000", "0.125")]));
+    }
+
+    [Fact]
+    public void IndonesianPriceList_HasPricesInThousands()
+    {
+        var grid = ExcelTableGrid.Build(Page(
+            [Word("Harga", 55, 100, 80, 108), Word("Rp", 480, 100, 500, 108), Word("Semen", 55, 114, 85, 122), Word("110.000", 470, 114, 500, 122),
+                Word("Paku", 55, 128, 75, 136), Word("7.500", 478, 128, 500, 136)], []));
+        Assert.Equal(new ExcelNumber("110000", "#,##0"), Cell(grid, "110.000").Number);
+        Assert.Equal(new ExcelNumber("7500", "#,##0"), Cell(grid, "7.500").Number);
+    }
+
+    [Fact]
+    public void EnglishWeights_KeepTheirThreeDecimals()
+    {
+        var grid = ExcelTableGrid.Build(List("Weight", "12.500", "0.125"));
+        Assert.Equal(new ExcelNumber("12.500", "0.000"), Cell(grid, "12.500").Number);
+        Assert.Equal(new ExcelNumber("0.125", "0.000"), Cell(grid, "0.125").Number);
+    }
+
+    [Fact]
+    public void UnclearNumbers_StayTextOnTheRight_EachInItsCell()
+    {
+        // One ruled box around the column, without lines between its values: they are not one wrapped text.
+        var grid = ExcelTableGrid.Build(Page(
+            [Word("110.000", 260, 104, 296, 112), Word("85.000", 265, 114, 296, 122), Word("40", 286, 160, 296, 168)],
+            [Horizontal(100, 200, 300), Horizontal(180, 200, 300), Vertical(200, 100, 180), Vertical(300, 100, 180)]));
+        foreach (var text in new[] { "110.000", "85.000" })
+        {
+            Assert.Null(Cell(grid, text).Number);
+            Assert.Equal(ExcelGridAlignment.Right, Cell(grid, text).Alignment);
+        }
+        Assert.Equal(new ExcelNumber("40", null), Cell(grid, "40").Number); // too far away to be a value of the column
+    }
+
+    [Fact]
+    public void Workbook_ReadsTheNumbersOfAPage_WithTheWholeDocument()
+    {
+        var path = Path.Combine(_temp, "prices.xlsx");
+        foreach (var singleSheet in new[] { false, true })
+        {
+            ExcelTableWorkbookWriter.Write([List("110.000", "85.000"), List("1.250.000")], path, singleSheet);
+            using var workbook = SpreadsheetDocument.Open(path, false);
+            var numbers = workbook.WorkbookPart!.WorksheetParts.SelectMany(part => part.Worksheet!.Descendants<S.Cell>())
+                .Where(cell => cell.DataType?.Value == S.CellValues.Number).Select(cell => cell.CellValue!.Text).ToHashSet();
+            Assert.Equal(["110000", "85000", "1250000"], numbers);
+        }
     }
 
     [Fact]

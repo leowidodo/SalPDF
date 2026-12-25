@@ -17,6 +17,9 @@ namespace SalPDF.UI.Services;
 /// <param name="SourceCodeUrl">Where the corresponding source is offered (AGPL-3.0 §6/§13).</param>
 public sealed record AppServices(Func<IPdfEngine> CreateEngine, IUpdateService Updates, IReadOnlyList<string> StartupFiles, Uri SourceCodeUrl)
 {
+    /// <summary>The start was for work on files picked in Explorer, not for a main window.</summary>
+    public QuickRequest? StartupTask { get; init; }
+
     /// <summary>Folder for settings and logs; <c>null</c> keeps everything in memory (tests, previewer).</summary>
     public string? DataDirectory { get; init; }
 
@@ -32,6 +35,15 @@ public sealed record AppServices(Func<IPdfEngine> CreateEngine, IUpdateService U
     /// offers to.
     /// </summary>
     public bool UpdatesFromStore { get; init; }
+
+    /// <summary>A copy from the installer beside this one from the Store; only given for the copy from the Store.</summary>
+    public IOlderCopy? OlderCopy { get; init; }
+
+    /// <summary>The settings and the AI key of a copy from the installer; only given for the copy from the Store.</summary>
+    public OlderData? OlderData { get; init; }
+
+    /// <summary>Leads a copy from the installer to the Microsoft Store; only given on Windows, for an installed copy.</summary>
+    public IStoreMove? StoreMove { get; init; }
 
     /// <summary>Settings file of SalPDF 0.28, imported once and never written (decision Q12); <c>null</c> when none.</summary>
     public string? LegacySettingsFile { get; init; }

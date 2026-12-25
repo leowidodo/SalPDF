@@ -38,6 +38,32 @@
   <data name="UpdateNews" xml:space="preserve"><value>新增内容</value></data>
   <data name="UpdateNote" xml:space="preserve"><value>SalPDF 会下载更新，然后重新启动并打开您的文档。更新前会先询问是否保存更改。</value></data>
   <data name="UpdateShowAtStart" xml:space="preserve"><value>每次启动 SalPDF 且有新版本时显示此窗口</value></data>
+  <data name="OlderCopyTitle" xml:space="preserve"><value>旧版 SalPDF 仍然安装着</value></data>
+  <data name="OlderCopyMessage" xml:space="preserve"><value>这台电脑上有两个 SalPDF：一个是来自 Microsoft Store 的当前程序，另一个是单独安装的版本 {0}。它们的名称和图标相同，很容易打开错。</value></data>
+  <data name="UpdateCheckBusy" xml:space="preserve"><value>SalPDF 在 GitHub 上查找新版本，但 GitHub 暂时没有响应：过去一小时内来自您网络的请求过多。您的网络连接没有问题，请一小时后重试。</value></data>
+  <data name="UpdateCheckServer" xml:space="preserve"><value>新版本服务器没有正常响应（错误 {0}）。您的网络连接没有问题，请稍后重试。</value></data>
+  <data name="StoreMoveTitle" xml:space="preserve"><value>SalPDF 迁移到 Microsoft Store</value></data>
+  <data name="StoreMoveMessage" xml:space="preserve"><value>Windows 版 SalPDF 现在通过 Microsoft Store 提供。新版本会自动更新，并经过 Microsoft 检查和签名。现在迁移时会进行以下操作：</value></data>
+  <data name="StoreMoveStepSave" xml:space="preserve"><value>SalPDF 会请您保存打开的文档。</value></data>
+  <data name="StoreMoveStepRemove" xml:space="preserve"><value>卸载当前这一份，使电脑上只保留一个 SalPDF。</value></data>
+  <data name="StoreMoveStepRemoveAll" xml:space="preserve"><value>为此电脑的所有用户卸载当前这一份；Windows 会请求管理员权限。之后每位用户需从 Store 安装 SalPDF。</value></data>
+  <data name="StoreMoveStepInstall" xml:space="preserve"><value>Microsoft Store 会打开 SalPDF 页面，请在那里选择“安装”。</value></data>
+  <data name="StoreMoveKeeps" xml:space="preserve"><value>您的设置、最近使用的文档和 AI 助手密钥会一并迁移。您的文档保留在原处。</value></data>
+  <data name="StoreMoveAccept" xml:space="preserve"><value>迁移到 Microsoft Store</value></data>
+  <data name="StoreMoveShowAtStart" xml:space="preserve"><value>每次启动 SalPDF 时显示此窗口并查找新版本</value></data>
+  <data name="StoreMoveRefused" xml:space="preserve"><value>未作任何更改：Windows 没有获得卸载这一份所需的管理员权限。</value></data>
+  <data name="StoreMoveFailed" xml:space="preserve"><value>SalPDF 无法迁移到 Microsoft Store，未作任何更改：{0}</value></data>
+  <data name="OlderCopyHowTo" xml:space="preserve"><value>SalPDF 可以为您卸载旧版本。Windows 可能会请求权限。您的设置和最近使用的文档已经转移，您的文档保留在原处。</value></data>
+  <data name="OlderCopyAllUsers" xml:space="preserve"><value>旧版本是为此电脑的所有用户安装的，因此其他用户也将无法再使用它。</value></data>
+  <data name="OlderCopyRemove" xml:space="preserve"><value>卸载版本 {0}</value></data>
+  <data name="OlderCopyRemoving" xml:space="preserve"><value>正在卸载 SalPDF {0}…</value></data>
+  <data name="OlderCopyRemovingNote" xml:space="preserve"><value>大约需要一分钟。</value></data>
+  <data name="OlderCopyRemoved" xml:space="preserve"><value>SalPDF {0} 已卸载。今后由 Microsoft Store 更新 SalPDF。</value></data>
+  <data name="OlderCopyStillOpen" xml:space="preserve"><value>SalPDF {0} 仍在运行。请在其中保存文档并将其关闭，然后重试。</value></data>
+  <data name="OlderCopyRefused" xml:space="preserve"><value>SalPDF {0} 未被卸载：Windows 没有获得管理员权限。</value></data>
+  <data name="OlderCopyFailed" xml:space="preserve"><value>无法从这里卸载 SalPDF {0}。接下来会打开已安装应用列表：找到版本为 {0} 的 SalPDF，然后选择“卸载”。</value></data>
+  <data name="OlderCopyLater" xml:space="preserve"><value>暂不</value></data>
+  <data name="OlderCopyDoNotShow" xml:space="preserve"><value>不再显示</value></data>
   <data name="UpdateAtStartMenu" xml:space="preserve"><value>启动时检查新版本</value></data>
   <data name="UpdateDownloadingTitle" xml:space="preserve"><value>正在下载更新…</value></data>
   <data name="UpdateDownloadingNote" xml:space="preserve"><value>下载完成后 SalPDF 将重新启动。</value></data>
@@ -193,7 +219,6 @@
   <data name="PositionBottomRight" xml:space="preserve"><value>右下</value></data>
   <data name="MergeTitle" xml:space="preserve"><value>合并文件</value></data>
   <data name="Merge" xml:space="preserve"><value>合并</value></data>
-  <data name="MergeExplanation" xml:space="preserve"><value>文件按此顺序合并。</value></data>
   <data name="MergeNeedsTwo" xml:space="preserve"><value>请至少添加两个文件。</value></data>
   <data name="MergedFileName" xml:space="preserve"><value>已合并</value></data>
   <data name="AddFiles" xml:space="preserve"><value>添加文件…</value></data>
@@ -327,7 +352,7 @@
   <data name="ScanToText" xml:space="preserve"><value>扫描页面通过 OCR 识别 (印尼语和英语)。</value></data>
   <data name="GroupFile" xml:space="preserve"><value>文件</value></data>
   <data name="GroupHistory" xml:space="preserve"><value>历史</value></data>
-  <data name="GroupTools" xml:space="preserve"><value>工具</value></data>
+  <data name="GroupTools" xml:space="preserve"><value>鼠标</value></data>
   <data name="GroupFind" xml:space="preserve"><value>查找</value></data>
   <data name="GroupPage" xml:space="preserve"><value>页面</value></data>
   <data name="GroupDocument" xml:space="preserve"><value>文档</value></data>
@@ -641,7 +666,6 @@
   <data name="PanelContents" xml:space="preserve"><value>目录</value></data>
   <data name="ContentsTip" xml:space="preserve"><value>此文档的目录</value></data>
   <data name="ContentsNone" xml:space="preserve"><value>此文档没有目录。</value></data>
-  <data name="TabInsert" xml:space="preserve"><value>插入</value></data>
   <data name="ObjectTool" xml:space="preserve"><value>选择对象</value></data>
   <data name="ObjectToolTip" xml:space="preserve"><value>选择、移动和缩放页面上的文本、图片和形状</value></data>
   <data name="InsertTextBox" xml:space="preserve"><value>文本</value></data>
@@ -743,4 +767,70 @@
   <data name="StatusEpubMade" xml:space="preserve"><value>电子书已保存：{0}（{1} 章）</value></data>
   <data name="EpubOcrWarning" xml:space="preserve"><value>有 {0} 页没有文字，已用 OCR 识别。请检查是否有识别错误。</value></data>
   <data name="EpubTitleMissing" xml:space="preserve"><value>请输入书名。</value></data>
+  <data name="FileOrderHint" xml:space="preserve"><value>拖动文件以调整顺序。</value></data>
+  <data name="StatusInsertedFiles" xml:space="preserve"><value>已从 {1} 个文件插入 {0} 页。</value></data>
+  <data name="MenuCombine" xml:space="preserve"><value>合并…</value></data>
+  <data name="MenuSplit" xml:space="preserve"><value>拆分…</value></data>
+  <data name="MenuToWord" xml:space="preserve"><value>转换为 Word</value></data>
+  <data name="MenuToExcel" xml:space="preserve"><value>转换为 Excel</value></data>
+  <data name="MenuToPowerPoint" xml:space="preserve"><value>转换为 PowerPoint</value></data>
+  <data name="MenuCompress" xml:space="preserve"><value>压缩</value></data>
+  <data name="MenuToPdf" xml:space="preserve"><value>转换为 PDF</value></data>
+  <data name="MenuCombineToPdf" xml:space="preserve"><value>合并为一个 PDF…</value></data>
+  <data name="QuickWaiting" xml:space="preserve"><value>等待中</value></data>
+  <data name="QuickRunning" xml:space="preserve"><value>正在处理…</value></data>
+  <data name="QuickProgress" xml:space="preserve"><value>已完成 {0}/{1}</value></data>
+  <data name="QuickFinished" xml:space="preserve"><value>完成</value></data>
+  <data name="QuickFinishedWithErrors" xml:space="preserve"><value>部分文件未能处理</value></data>
+  <data name="QuickOpen" xml:space="preserve"><value>打开</value></data>
+  <data name="QuickOpenFolder" xml:space="preserve"><value>打开文件夹</value></data>
+  <data name="QuickNotSmaller" xml:space="preserve"><value>此文件已无法再缩小，未创建新文件。</value></data>
+  <data name="QuickWrongKind" xml:space="preserve"><value>此处不支持该类型的文件。</value></data>
+  <data name="QuickSplitFolder" xml:space="preserve"><value>页面</value></data>
+  <data name="Guide" xml:space="preserve"><value>使用指南</value></data>
+  <data name="StartGuideHint" xml:space="preserve"><value>图文分步说明，并附练习文档</value></data>
+  <data name="GuideTip" xml:space="preserve"><value>如何使用？打开指南</value></data>
+  <data name="GuideSearch" xml:space="preserve"><value>搜索指南</value></data>
+  <data name="GuideNoMatch" xml:space="preserve"><value>没有包含这些词的指南。请换个词，例如“scan”或“password”。</value></data>
+  <data name="GuideTry" xml:space="preserve"><value>用示例试一试</value></data>
+  <data name="GuidePlay" xml:space="preserve"><value>播放</value></data>
+  <data name="GuidePause" xml:space="preserve"><value>暂停</value></data>
+  <data name="GuideNotes" xml:space="preserve"><value>须知</value></data>
+  <data name="GuideRelated" xml:space="preserve"><value>相关指南</value></data>
+  <data name="OfficeFileUnusable" xml:space="preserve"><value>无法转换“{0}”：文件为空、受密码保护、包含宏或已损坏。请将其另存为不带密码的普通 Word、PowerPoint 或 Excel 文件，然后重试。</value></data>
+  <data name="AppThemeSalPdf" xml:space="preserve"><value>SalPDF（自动）</value></data>
+  <data name="AppThemeSalPdfDark" xml:space="preserve"><value>SalPDF 深色</value></data>
+  <data name="AppThemeOcean" xml:space="preserve"><value>海洋</value></data>
+  <data name="AppThemeForest" xml:space="preserve"><value>森林</value></data>
+  <data name="AppThemeSunset" xml:space="preserve"><value>日落</value></data>
+  <data name="AppThemeLavender" xml:space="preserve"><value>薰衣草</value></data>
+  <data name="AppThemeMidnight" xml:space="preserve"><value>午夜</value></data>
+  <data name="AppThemeGraphite" xml:space="preserve"><value>石墨</value></data>
+  <data name="AppTheme" xml:space="preserve"><value>主题</value></data>
+  <data name="AppThemeTip" xml:space="preserve"><value>更改 SalPDF 的外观：颜色、图标和起始页。所选主题会一直保留，直到您再次更改</value></data>
+  <data name="TabEdit" xml:space="preserve"><value>编辑</value></data>
+  <data name="GroupEdit" xml:space="preserve"><value>编辑</value></data>
+  <data name="GroupOrganize" xml:space="preserve"><value>整理 PDF</value></data>
+  <data name="GroupConvert" xml:space="preserve"><value>转换</value></data>
+  <data name="GroupAi" xml:space="preserve"><value>AI</value></data>
+  <data name="GroupPresent" xml:space="preserve"><value>演示</value></data>
+  <data name="GroupReading" xml:space="preserve"><value>阅读</value></data>
+  <data name="GroupText" xml:space="preserve"><value>文本与区域</value></data>
+  <data name="GroupInsert" xml:space="preserve"><value>插入</value></data>
+  <data name="GroupArrange" xml:space="preserve"><value>排列对象</value></data>
+  <data name="GroupRotate" xml:space="preserve"><value>旋转</value></data>
+  <data name="GroupPages" xml:space="preserve"><value>当前页</value></data>
+  <data name="GroupPdfTo" xml:space="preserve"><value>从 PDF 转为 …</value></data>
+  <data name="GroupToPdf" xml:space="preserve"><value>从 … 创建 PDF</value></data>
+  <data name="GroupScan" xml:space="preserve"><value>扫描页</value></data>
+  <data name="GroupPassword" xml:space="preserve"><value>密码</value></data>
+  <data name="GroupRestrict" xml:space="preserve"><value>复制和打印</value></data>
+  <data name="GroupSignatures" xml:space="preserve"><value>签名</value></data>
+  <data name="GroupThumbnails" xml:space="preserve"><value>页面列表</value></data>
+  <data name="StartPopular" xml:space="preserve"><value>您想做什么？</value></data>
+  <data name="StartToWord" xml:space="preserve"><value>PDF 转 Word</value></data>
+  <data name="StartToExcel" xml:space="preserve"><value>PDF 转 Excel</value></data>
+  <data name="StartEdit" xml:space="preserve"><value>编辑 PDF</value></data>
+  <data name="StartProtect" xml:space="preserve"><value>用密码保护</value></data>
+  <data name="StartTaskTip" xml:space="preserve"><value>选择一个 PDF，SalPDF 会打开并立即开始</value></data>
 </root>

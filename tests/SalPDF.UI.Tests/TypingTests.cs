@@ -290,6 +290,8 @@ public sealed class TypingTests
     {
         using var temp = new TempFolder();
         var (window, _, document, _) = await OpenAsync(temp);
+        window.Width = 1280; // Home shows every tool
+        Dispatcher.UIThread.RunJobs();
         Assert.False(Named<Border>(window, "EditModeBar").IsVisible);
         Click(window, ToolButton(window, Strings.EditText));
         Assert.True(document.IsEditTool);
@@ -335,6 +337,8 @@ public sealed class TypingTests
     {
         using var temp = new TempFolder();
         var (window, viewModel, document, path) = await OpenAsync(temp);
+        window.Width = 1280; // Home shows every tool
+        Dispatcher.UIThread.RunJobs();
         // The hand pressed again stays: there is nothing to go back to.
         Click(window, ToolButton(window, Strings.Hand));
         Dispatcher.UIThread.RunJobs();
@@ -393,5 +397,107 @@ public sealed class TypingTests
         Assert.Null(document.Typing);
         Assert.Single(document.Pages[0].Page.TextEdits);
         window.Close();
+    }
+
+    /// <summary>Taking over what was typed replaces the page under the pointer: that very click still counts, whichever tool.</summary>
+    [AvaloniaTheory]
+    [InlineData(ViewerTool.Hand)]
+    [InlineData(ViewerTool.SelectText)]
+    public async Task AfterTyping_OneClickInAnotherParagraph_IsEnough(ViewerTool tool)
+    {
+        using var temp = new TempFolder();
+        var (window, viewModel, document, path) = await OpenAsync(temp);
+        document.Tool = tool;
+        var first = await TypeAtAsync(window, document, 130, 96);
+        window.KeyTextInput("X");
+        Dispatcher.UIThread.RunJobs();
+        var replaced = document.Pages[0];
+        Click(window, At(window, document, 100, 176));
+        Assert.NotSame(replaced, document.Pages[0]);
+        await WaitUntilAsync(() => document.Typing is { } next && next != first && window.FocusManager!.GetFocusedElement() is ParagraphEditor, "the caret in the other paragraph");
+        Assert.Equal(Next, document.Typing!.Text.Text);
+        Assert.Equal(100, document.Typing.Text.CaretX(document.Typing.Caret), 6.0);
+        // And back again, with a change in this one too.
+        window.KeyTextInput("Y");
+        Dispatcher.UIThread.RunJobs();
+        var second = document.Typing;
+        Click(window, At(window, document, 130, 96));
+        await WaitUntilAsync(() => document.Typing is { } back && back != second && window.FocusManager!.GetFocusedElement() is ParagraphEditor, "the caret back in the first");
+        Assert.Contains("X", document.Typing!.Text.Text, StringComparison.Ordinal);
+        Assert.True(await document.SaveAsync(), document.Status);
+        var text = string.Join(' ', Lines(path));
+        Assert.Contains("X", text, StringComparison.Ordinal);
+        Assert.Contains("Y", text, StringComparison.Ordinal);
+        await viewModel.DisposeAsync();
+    }
+
+    [AvaloniaFact]
+    public async Task AfterTyping_TheSelectTool_SelectsWithTheFirstDrag()
+    {
+        using var temp = new TempFolder();
+        var (window, viewModel, document, _) = await OpenAsync(temp);
+        document.Tool = ViewerTool.SelectText;
+        await TypeAtAsync(window, document, 130, 96);
+        window.KeyTextInput("X");
+        Dispatcher.UIThread.RunJobs();
+        var (from, to) = (At(window, document, 62, 176), At(window, document, 200, 176));
+        window.MouseMove(from);
+        window.MouseDown(from, MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+        window.UpdateLayout();
+        await WaitUntilAsync(() =>
+        {
+            window.MouseMove(to - new Point(1, 0), RawInputModifiers.LeftMouseButton);
+            window.MouseMove(to, RawInputModifiers.LeftMouseButton);
+            return document.SelectedText.Length > 0;
+        }, "the selection");
+        window.MouseUp(to, MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Null(document.Typing);
+        await viewModel.DisposeAsync();
+    }
+
+    /// <summary>The mouse on the small bar over a selection: the text stays being typed in, with the keyboard and the selection.</summary>
+    [AvaloniaFact]
+    public async Task TheSmallBar_WorksWithTheMouse()
+    {
+        using var temp = new TempFolder();
+        var (window, viewModel, document, path) = await OpenAsync(temp);
+        var typing = await TypeAtAsync(window, document, 130, 96);
+        typing.SelectWord(12);
+        Dispatcher.UIThread.RunJobs();
+        var bar = Named<Border>(window, "TypingBar");
+        Control Button(int i) => (Control)((StackPanel)bar.Child!).Children[i];
+        void Same()
+        {
+            Assert.Same(typing, document.Typing);
+            Assert.IsType<ParagraphEditor>(window.FocusManager!.GetFocusedElement());
+            Assert.Equal("intelligence", typing.SelectedText);
+        }
+
+        Click(window, Button(0));
+        await WaitUntilAsync(() => typing.IsBold, "bold");
+        Same();
+        Click(window, Button(1));
+        await WaitUntilAsync(() => typing.IsItalic, "italic");
+        Same();
+        var width = Width();
+        Click(window, Button(3));
+        await WaitUntilAsync(() => Width() > width, "larger");
+        Same();
+        Click(window, Button(2));
+        await WaitUntilAsync(() => Math.Abs(Width() - width) < 0.01, "smaller");
+        Same();
+        // Between the buttons: nothing happens, and typing goes on.
+        Click(window, Button(0).TranslatePoint(new Point(Button(0).Bounds.Width + 1.5, Button(0).Bounds.Height / 2), window)!.Value);
+        Same();
+        window.KeyTextInput("Z");
+        Assert.StartsWith("Artificial Z helps", typing.Text.Text, StringComparison.Ordinal);
+
+        Assert.True(await document.SaveAsync(), document.Status);
+        Assert.Contains("Artificial Z helps", string.Join(' ', Lines(path)), StringComparison.Ordinal);
+        await viewModel.DisposeAsync();
+
+        double Width() => typing.Text.CaretX(typing.SelectionStart + typing.SelectionLength) - typing.Text.CaretX(typing.SelectionStart);
     }
 }

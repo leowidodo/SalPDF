@@ -55,6 +55,10 @@ jobs:
         run: |
           $env:SALPDF_BUILD_ROOT = Join-Path $env:RUNNER_TEMP 'mupdf'
           ./native/build-mupdf-windows.ps1 -Arch x64
+      - name: Build the menu of Explorer (Windows)   # compared with the installer's menu by the desktop tests
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./native/build-explorer.ps1 -Arch x64
       - name: OCR language files
         shell: bash
         run: |
@@ -86,7 +90,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          stray=$(git ls-files | grep -iE '\.(pdf|docx?|xlsx?|pptx?|tiff?|jpe?g|png)$' | grep -vE '^(tests/corpus/|tests/fonts/|docs/assets/|src/[^/]+/Assets/|packaging/msix/(Assets|listing)/)' || true)
+          stray=$(git ls-files | grep -iE '\.(pdf|docx?|xlsx?|pptx?|tiff?|jpe?g|png)$' | grep -vE '^(tests/corpus/|tests/fonts/|guide/samples/|docs/assets/|src/[^/]+/Assets/|packaging/msix/(Assets|listing)/)' || true)
           if [ -n "$stray" ]; then echo "Document/image files outside allowed folders:"; echo "$stray"; exit 1; fi
           if git ls-files | grep -q '^tests/corpus-private/'; then echo "tests/corpus-private must never be committed"; exit 1; fi
           missing=0

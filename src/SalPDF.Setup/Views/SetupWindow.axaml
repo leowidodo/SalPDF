@@ -45,7 +45,7 @@
       <Setter Property="Width" Value="24" />
       <Setter Property="Height" Value="24" />
       <Setter Property="Stretch" Value="None" />
-      <Setter Property="Stroke" Value="{StaticResource BrandRedBrush}" />
+      <Setter Property="Stroke" Value="{DynamicResource BrandBrush}" />
       <Setter Property="StrokeThickness" Value="2.2" />
       <Setter Property="StrokeLineCap" Value="Round" />
       <Setter Property="StrokeJoin" Value="Round" />
@@ -60,7 +60,7 @@
       <Setter Property="Fill" Value="{DynamicResource HairlineBrush}" />
     </Style>
     <Style Selector="Ellipse.dot.on">
-      <Setter Property="Fill" Value="{StaticResource BrandRedBrush}" />
+      <Setter Property="Fill" Value="{DynamicResource BrandBrush}" />
     </Style>
   </Window.Styles>
 
@@ -79,7 +79,8 @@
             Background="{DynamicResource SubtleBrush}" Padding="28,14">
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
         <Button x:Name="BackButton" Classes="dlg" Content="{x:Static res:SetupStrings.Back}" Command="{Binding BackCommand}" IsVisible="{Binding IsOptions}" />
-        <Button x:Name="NextButton" Classes="dlg accent" Content="{x:Static res:SetupStrings.Next}" Command="{Binding NextCommand}" IsVisible="{Binding IsWelcome}" IsDefault="{Binding IsWelcome}" />
+        <Button x:Name="NextButton" Classes="dlg" Classes.accent="{Binding !HasStoreCopy}" Content="{Binding NextText}" Command="{Binding NextCommand}" IsVisible="{Binding IsWelcome}" IsDefault="{Binding IsWelcomeWithoutStoreCopy}" />
+        <Button x:Name="StoreButton" Classes="dlg accent" Content="{x:Static res:SetupStrings.OpenStoreCopy}" Command="{Binding UseStoreCopyCommand}" IsVisible="{Binding IsWelcomeWithStoreCopy}" IsDefault="{Binding IsWelcomeWithStoreCopy}" />
         <Button x:Name="InstallButton" Classes="dlg accent" Content="{x:Static res:SetupStrings.Install}" Command="{Binding InstallCommand}" IsVisible="{Binding IsOptions}" IsDefault="{Binding IsOptions}" />
         <Button x:Name="RecheckButton" Classes="dlg accent" Content="{x:Static res:SetupStrings.Retry}" Command="{Binding RecheckCommand}" IsVisible="{Binding IsBlocked}" IsDefault="{Binding IsBlocked}" />
         <Button x:Name="ForceCloseButton" Classes="dlg" Content="{x:Static res:SetupStrings.ForceClose}" Command="{Binding ForceCloseCommand}" IsVisible="{Binding IsBlocked}" />
@@ -232,7 +233,7 @@
 
       <!-- Done. -->
       <StackPanel x:Name="DonePage" Spacing="14" IsVisible="{Binding IsDone}" VerticalAlignment="Center">
-        <Border Width="64" Height="64" CornerRadius="32" Background="{StaticResource BrandRedSoftBrush}" HorizontalAlignment="Left">
+        <Border Width="64" Height="64" CornerRadius="32" Background="{DynamicResource BrandSoftBrush}" HorizontalAlignment="Left">
           <Viewbox Width="32" Height="32">
             <Path Classes="glyph" Data="M5,12.5 L10,17.5 L19,7" />
           </Viewbox>
@@ -247,7 +248,7 @@
 
       <!-- Failed. -->
       <StackPanel x:Name="FailedPage" Spacing="14" IsVisible="{Binding IsFailed}" VerticalAlignment="Center">
-        <Border Width="64" Height="64" CornerRadius="32" Background="{StaticResource BrandRedSoftBrush}" HorizontalAlignment="Left">
+        <Border Width="64" Height="64" CornerRadius="32" Background="{DynamicResource BrandSoftBrush}" HorizontalAlignment="Left">
           <Viewbox Width="32" Height="32">
             <Path Classes="glyph" Data="M12,6 V13.5 M12,17.4 V17.5" />
           </Viewbox>

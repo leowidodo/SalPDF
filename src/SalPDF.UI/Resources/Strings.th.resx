@@ -38,6 +38,32 @@
   <data name="UpdateNews" xml:space="preserve"><value>มีอะไรใหม่</value></data>
   <data name="UpdateNote" xml:space="preserve"><value>SalPDF จะดาวน์โหลดการอัปเดตแล้วเปิดใหม่พร้อมเอกสารของคุณ โดยจะถามให้บันทึกการเปลี่ยนแปลงก่อน</value></data>
   <data name="UpdateShowAtStart" xml:space="preserve"><value>แสดงหน้าต่างนี้ทุกครั้งที่เปิด SalPDF และมีเวอร์ชันใหม่</value></data>
+  <data name="OlderCopyTitle" xml:space="preserve"><value>ยังมี SalPDF เวอร์ชันเก่าติดตั้งอยู่</value></data>
+  <data name="OlderCopyMessage" xml:space="preserve"><value>คอมพิวเตอร์เครื่องนี้มี SalPDF สองชุด: ชุดนี้จาก Microsoft Store และเวอร์ชัน {0} ที่ติดตั้งแยกไว้ ทั้งสองมีชื่อและไอคอนเหมือนกัน จึงเปิดผิดชุดได้ง่าย</value></data>
+  <data name="UpdateCheckBusy" xml:space="preserve"><value>GitHub ซึ่ง SalPDF ใช้ค้นหาเวอร์ชันใหม่ ไม่ตอบสนองในขณะนี้ เพราะมีคำขอจากเครือข่ายของคุณมากเกินไปในชั่วโมงที่ผ่านมา การเชื่อมต่ออินเทอร์เน็ตของคุณปกติดี โปรดลองอีกครั้งในหนึ่งชั่วโมง</value></data>
+  <data name="UpdateCheckServer" xml:space="preserve"><value>เซิร์ฟเวอร์เวอร์ชันใหม่ตอบสนองไม่ถูกต้อง (ข้อผิดพลาด {0}) การเชื่อมต่ออินเทอร์เน็ตของคุณปกติดี โปรดลองอีกครั้งภายหลัง</value></data>
+  <data name="StoreMoveTitle" xml:space="preserve"><value>SalPDF ย้ายไปที่ Microsoft Store</value></data>
+  <data name="StoreMoveMessage" xml:space="preserve"><value>ขณะนี้ SalPDF สำหรับ Windows ให้บริการผ่าน Microsoft Store เวอร์ชันใหม่จะมาถึงเองจากที่นั่น โดย Microsoft ตรวจสอบและลงนามแล้ว หากย้ายตอนนี้จะเป็นดังนี้:</value></data>
+  <data name="StoreMoveStepSave" xml:space="preserve"><value>SalPDF ขอให้คุณบันทึกเอกสารที่เปิดอยู่</value></data>
+  <data name="StoreMoveStepRemove" xml:space="preserve"><value>ถอนการติดตั้งสำเนานี้ เพื่อให้มี SalPDF เพียงตัวเดียวในคอมพิวเตอร์ของคุณ</value></data>
+  <data name="StoreMoveStepRemoveAll" xml:space="preserve"><value>ถอนการติดตั้งสำเนานี้สำหรับผู้ใช้ทุกคนของคอมพิวเตอร์นี้ โดย Windows จะขอสิทธิ์ผู้ดูแลระบบ จากนั้นผู้ใช้แต่ละคนติดตั้ง SalPDF จาก Store</value></data>
+  <data name="StoreMoveStepInstall" xml:space="preserve"><value>Microsoft Store จะเปิดที่หน้าของ SalPDF ให้เลือก "ติดตั้ง" ที่นั่น</value></data>
+  <data name="StoreMoveKeeps" xml:space="preserve"><value>การตั้งค่า เอกสารล่าสุด และคีย์ของผู้ช่วย AI จะย้ายไปด้วย เอกสารของคุณยังอยู่ที่เดิม</value></data>
+  <data name="StoreMoveAccept" xml:space="preserve"><value>ย้ายไปที่ Microsoft Store</value></data>
+  <data name="StoreMoveShowAtStart" xml:space="preserve"><value>แสดงหน้าต่างนี้และค้นหาเวอร์ชันใหม่ทุกครั้งที่เริ่ม SalPDF</value></data>
+  <data name="StoreMoveRefused" xml:space="preserve"><value>ไม่มีอะไรเปลี่ยนแปลง: Windows ไม่ได้รับสิทธิ์ผู้ดูแลระบบให้ถอนการติดตั้งสำเนานี้</value></data>
+  <data name="StoreMoveFailed" xml:space="preserve"><value>SalPDF ย้ายไปที่ Microsoft Store ไม่ได้ และไม่มีอะไรเปลี่ยนแปลง: {0}</value></data>
+  <data name="OlderCopyHowTo" xml:space="preserve"><value>SalPDF ถอนการติดตั้งเวอร์ชันเก่าให้คุณได้ Windows อาจขอสิทธิ์ การตั้งค่าและเอกสารล่าสุดของคุณถูกย้ายมาแล้ว และเอกสารของคุณยังอยู่ที่เดิม</value></data>
+  <data name="OlderCopyAllUsers" xml:space="preserve"><value>เวอร์ชันนั้นติดตั้งไว้สำหรับผู้ใช้ทุกคนของคอมพิวเตอร์นี้ ผู้ใช้คนอื่นจึงจะใช้ไม่ได้อีกเช่นกัน</value></data>
+  <data name="OlderCopyRemove" xml:space="preserve"><value>ถอนการติดตั้งเวอร์ชัน {0}</value></data>
+  <data name="OlderCopyRemoving" xml:space="preserve"><value>กำลังถอนการติดตั้ง SalPDF {0}…</value></data>
+  <data name="OlderCopyRemovingNote" xml:space="preserve"><value>ใช้เวลาประมาณหนึ่งนาที</value></data>
+  <data name="OlderCopyRemoved" xml:space="preserve"><value>ถอนการติดตั้ง SalPDF {0} แล้ว ตั้งแต่นี้ไป Microsoft Store จะอัปเดต SalPDF ให้</value></data>
+  <data name="OlderCopyStillOpen" xml:space="preserve"><value>SalPDF {0} ยังเปิดอยู่ บันทึกเอกสารของคุณในนั้น ปิดโปรแกรม แล้วลองอีกครั้ง</value></data>
+  <data name="OlderCopyRefused" xml:space="preserve"><value>ไม่ได้ถอนการติดตั้ง SalPDF {0}: Windows ไม่ได้รับสิทธิ์ผู้ดูแลระบบ</value></data>
+  <data name="OlderCopyFailed" xml:space="preserve"><value>ถอนการติดตั้ง SalPDF {0} จากที่นี่ไม่ได้ ต่อไปจะเปิดรายการแอปที่ติดตั้ง ให้ค้นหา SalPDF เวอร์ชัน {0} แล้วเลือก "ถอนการติดตั้ง"</value></data>
+  <data name="OlderCopyLater" xml:space="preserve"><value>ไม่ใช่ตอนนี้</value></data>
+  <data name="OlderCopyDoNotShow" xml:space="preserve"><value>ไม่ต้องแสดงอีก</value></data>
   <data name="UpdateAtStartMenu" xml:space="preserve"><value>ตรวจหาเวอร์ชันใหม่เมื่อเปิดโปรแกรม</value></data>
   <data name="UpdateDownloadingTitle" xml:space="preserve"><value>กำลังดาวน์โหลดการอัปเดต…</value></data>
   <data name="UpdateDownloadingNote" xml:space="preserve"><value>SalPDF จะเริ่มใหม่เมื่อดาวน์โหลดเสร็จ</value></data>
@@ -193,7 +219,6 @@
   <data name="PositionBottomRight" xml:space="preserve"><value>ล่างขวา</value></data>
   <data name="MergeTitle" xml:space="preserve"><value>รวมไฟล์</value></data>
   <data name="Merge" xml:space="preserve"><value>รวม</value></data>
-  <data name="MergeExplanation" xml:space="preserve"><value>ไฟล์จะถูกรวมตามลำดับนี้</value></data>
   <data name="MergeNeedsTwo" xml:space="preserve"><value>เพิ่มอย่างน้อยสองไฟล์</value></data>
   <data name="MergedFileName" xml:space="preserve"><value>รวมแล้ว</value></data>
   <data name="AddFiles" xml:space="preserve"><value>เพิ่มไฟล์…</value></data>
@@ -327,7 +352,7 @@
   <data name="ScanToText" xml:space="preserve"><value>หน้าที่สแกนจะอ่านด้วย OCR (ภาษาอินโดนีเซียและอังกฤษ)</value></data>
   <data name="GroupFile" xml:space="preserve"><value>ไฟล์</value></data>
   <data name="GroupHistory" xml:space="preserve"><value>ประวัติ</value></data>
-  <data name="GroupTools" xml:space="preserve"><value>เครื่องมือ</value></data>
+  <data name="GroupTools" xml:space="preserve"><value>เมาส์</value></data>
   <data name="GroupFind" xml:space="preserve"><value>ค้นหา</value></data>
   <data name="GroupPage" xml:space="preserve"><value>หน้า</value></data>
   <data name="GroupDocument" xml:space="preserve"><value>เอกสาร</value></data>
@@ -641,7 +666,6 @@
   <data name="PanelContents" xml:space="preserve"><value>สารบัญ</value></data>
   <data name="ContentsTip" xml:space="preserve"><value>สารบัญของเอกสารนี้</value></data>
   <data name="ContentsNone" xml:space="preserve"><value>เอกสารนี้ไม่มีสารบัญ</value></data>
-  <data name="TabInsert" xml:space="preserve"><value>แทรก</value></data>
   <data name="ObjectTool" xml:space="preserve"><value>เลือกวัตถุ</value></data>
   <data name="ObjectToolTip" xml:space="preserve"><value>เลือก ย้าย และปรับขนาดข้อความ รูปภาพ และรูปร่างบนหน้า</value></data>
   <data name="InsertTextBox" xml:space="preserve"><value>ข้อความ</value></data>
@@ -743,4 +767,70 @@
   <data name="StatusEpubMade" xml:space="preserve"><value>บันทึกอีบุ๊กแล้ว: {0} ({1} บท)</value></data>
   <data name="EpubOcrWarning" xml:space="preserve"><value>มี {0} หน้าที่ไม่มีข้อความและอ่านด้วย OCR โปรดตรวจหาข้อผิดพลาดในการอ่าน</value></data>
   <data name="EpubTitleMissing" xml:space="preserve"><value>ใส่ชื่อหนังสือ</value></data>
+  <data name="FileOrderHint" xml:space="preserve"><value>ลากไฟล์เพื่อจัดลำดับตามต้องการ</value></data>
+  <data name="StatusInsertedFiles" xml:space="preserve"><value>แทรก {0} หน้าจาก {1} ไฟล์แล้ว</value></data>
+  <data name="MenuCombine" xml:space="preserve"><value>รวมไฟล์…</value></data>
+  <data name="MenuSplit" xml:space="preserve"><value>แยกไฟล์…</value></data>
+  <data name="MenuToWord" xml:space="preserve"><value>แปลงเป็น Word</value></data>
+  <data name="MenuToExcel" xml:space="preserve"><value>แปลงเป็น Excel</value></data>
+  <data name="MenuToPowerPoint" xml:space="preserve"><value>แปลงเป็น PowerPoint</value></data>
+  <data name="MenuCompress" xml:space="preserve"><value>บีบอัด</value></data>
+  <data name="MenuToPdf" xml:space="preserve"><value>แปลงเป็น PDF</value></data>
+  <data name="MenuCombineToPdf" xml:space="preserve"><value>รวมเป็น PDF เดียว…</value></data>
+  <data name="QuickWaiting" xml:space="preserve"><value>กำลังรอ</value></data>
+  <data name="QuickRunning" xml:space="preserve"><value>กำลังดำเนินการ…</value></data>
+  <data name="QuickProgress" xml:space="preserve"><value>เสร็จแล้ว {0} จาก {1}</value></data>
+  <data name="QuickFinished" xml:space="preserve"><value>เสร็จสิ้น</value></data>
+  <data name="QuickFinishedWithErrors" xml:space="preserve"><value>บางรายการไม่สำเร็จ</value></data>
+  <data name="QuickOpen" xml:space="preserve"><value>เปิด</value></data>
+  <data name="QuickOpenFolder" xml:space="preserve"><value>เปิดโฟลเดอร์</value></data>
+  <data name="QuickNotSmaller" xml:space="preserve"><value>ไฟล์นี้เล็กที่สุดแล้ว จึงไม่ได้สร้างไฟล์ใหม่</value></data>
+  <data name="QuickWrongKind" xml:space="preserve"><value>ไม่รองรับไฟล์ประเภทนี้</value></data>
+  <data name="QuickSplitFolder" xml:space="preserve"><value>หน้า</value></data>
+  <data name="Guide" xml:space="preserve"><value>คู่มือ</value></data>
+  <data name="StartGuideHint" xml:space="preserve"><value>ทีละขั้นพร้อมภาพ และเอกสารสำหรับฝึก</value></data>
+  <data name="GuideTip" xml:space="preserve"><value>ใช้งานอย่างไร? เปิดคู่มือ</value></data>
+  <data name="GuideSearch" xml:space="preserve"><value>ค้นหาในคู่มือ</value></data>
+  <data name="GuideNoMatch" xml:space="preserve"><value>ไม่มีคู่มือที่มีคำเหล่านี้ ลองคำอื่น เช่น “scan” หรือ “password”</value></data>
+  <data name="GuideTry" xml:space="preserve"><value>ลองกับตัวอย่าง</value></data>
+  <data name="GuidePlay" xml:space="preserve"><value>เล่น</value></data>
+  <data name="GuidePause" xml:space="preserve"><value>หยุดชั่วคราว</value></data>
+  <data name="GuideNotes" xml:space="preserve"><value>เรื่องควรรู้</value></data>
+  <data name="GuideRelated" xml:space="preserve"><value>คู่มือที่เกี่ยวข้อง</value></data>
+  <data name="OfficeFileUnusable" xml:space="preserve"><value>แปลง “{0}” ไม่ได้: ไฟล์ว่างเปล่า ถูกล็อกด้วยรหัสผ่าน มีแมโคร หรือเสียหาย บันทึกเป็นไฟล์ Word, PowerPoint หรือ Excel ปกติที่ไม่มีรหัสผ่านแล้วลองอีกครั้ง</value></data>
+  <data name="AppThemeSalPdf" xml:space="preserve"><value>SalPDF (อัตโนมัติ)</value></data>
+  <data name="AppThemeSalPdfDark" xml:space="preserve"><value>SalPDF มืด</value></data>
+  <data name="AppThemeOcean" xml:space="preserve"><value>มหาสมุทร</value></data>
+  <data name="AppThemeForest" xml:space="preserve"><value>ป่า</value></data>
+  <data name="AppThemeSunset" xml:space="preserve"><value>ยามเย็น</value></data>
+  <data name="AppThemeLavender" xml:space="preserve"><value>ลาเวนเดอร์</value></data>
+  <data name="AppThemeMidnight" xml:space="preserve"><value>เที่ยงคืน</value></data>
+  <data name="AppThemeGraphite" xml:space="preserve"><value>กราไฟต์</value></data>
+  <data name="AppTheme" xml:space="preserve"><value>ธีม</value></data>
+  <data name="AppThemeTip" xml:space="preserve"><value>เปลี่ยนรูปลักษณ์ของ SalPDF: สี ไอคอน และหน้าเริ่มต้น ตัวเลือกจะคงอยู่จนกว่าคุณจะเปลี่ยนอีกครั้ง</value></data>
+  <data name="TabEdit" xml:space="preserve"><value>แก้ไข</value></data>
+  <data name="GroupEdit" xml:space="preserve"><value>แก้ไข</value></data>
+  <data name="GroupOrganize" xml:space="preserve"><value>จัดการ PDF</value></data>
+  <data name="GroupConvert" xml:space="preserve"><value>แปลงไฟล์</value></data>
+  <data name="GroupAi" xml:space="preserve"><value>AI</value></data>
+  <data name="GroupPresent" xml:space="preserve"><value>นำเสนอ</value></data>
+  <data name="GroupReading" xml:space="preserve"><value>การอ่าน</value></data>
+  <data name="GroupText" xml:space="preserve"><value>ข้อความและพื้นที่</value></data>
+  <data name="GroupInsert" xml:space="preserve"><value>แทรก</value></data>
+  <data name="GroupArrange" xml:space="preserve"><value>จัดเรียงวัตถุ</value></data>
+  <data name="GroupRotate" xml:space="preserve"><value>หมุน</value></data>
+  <data name="GroupPages" xml:space="preserve"><value>หน้านี้</value></data>
+  <data name="GroupPdfTo" xml:space="preserve"><value>จาก PDF เป็น …</value></data>
+  <data name="GroupToPdf" xml:space="preserve"><value>สร้าง PDF จาก …</value></data>
+  <data name="GroupScan" xml:space="preserve"><value>หน้าที่สแกน</value></data>
+  <data name="GroupPassword" xml:space="preserve"><value>รหัสผ่าน</value></data>
+  <data name="GroupRestrict" xml:space="preserve"><value>การคัดลอกและพิมพ์</value></data>
+  <data name="GroupSignatures" xml:space="preserve"><value>ลายเซ็น</value></data>
+  <data name="GroupThumbnails" xml:space="preserve"><value>รายการหน้า</value></data>
+  <data name="StartPopular" xml:space="preserve"><value>คุณต้องการทำอะไร?</value></data>
+  <data name="StartToWord" xml:space="preserve"><value>PDF เป็น Word</value></data>
+  <data name="StartToExcel" xml:space="preserve"><value>PDF เป็น Excel</value></data>
+  <data name="StartEdit" xml:space="preserve"><value>แก้ไข PDF</value></data>
+  <data name="StartProtect" xml:space="preserve"><value>ป้องกันด้วยรหัสผ่าน</value></data>
+  <data name="StartTaskTip" xml:space="preserve"><value>เลือก PDF แล้ว SalPDF จะเปิดและเริ่มทันที</value></data>
 </root>

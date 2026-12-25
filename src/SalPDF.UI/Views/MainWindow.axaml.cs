@@ -8,7 +8,9 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
+using Avalonia.Layout;
 using Avalonia.Platform.Storage;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using SalPDF.UI.Resources;
 using SalPDF.UI.Services;
@@ -23,9 +25,6 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
     private bool _closeConfirmed;
     private bool _replaced;
     private DateTime _ribbonShownAt;
-
-    /// <summary>The top row's width under which the language and Show/Hide buttons show only icons.</summary>
-    private double _compactBelow;
 
     /// <summary>How far a document's own window opens from the window it came from, in DIPs.</summary>
     private const double DetachedOffset = 36;
@@ -101,25 +100,15 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
             Avalonia.Threading.Dispatcher.UIThread.Post(() => _viewModel.MoveToNewWindowCommand.Execute(document));
         };
         RibbonTabs.SelectionChanged += (_, _) => ShowRibbonPage();
-        // A window too narrow for the tabs makes the language and Show/Hide buttons icons only; they get their labels
-        // back once the window is wide enough again (the width it lacked, remembered, so the row does not flicker).
-        TopRow.LayoutUpdated += (_, _) =>
-        {
-            var compact = TopRow.Classes.Contains("compact");
-            var needed = RibbonTabs.GetVisualDescendants().OfType<TabStripItem>().Sum(item => item.DesiredSize.Width);
-            if (!compact && needed > RibbonTabs.Bounds.Width + 0.5)
-            {
-                _compactBelow = TopRow.Bounds.Width + needed - RibbonTabs.Bounds.Width;
-                TopRow.Classes.Add("compact");
-            }
-            else if (compact && TopRow.Bounds.Width >= _compactBelow)
-                TopRow.Classes.Remove("compact");
-        };
+        Loaded += (_, _) => MeasureTopRow();
+        ((Control)TopRow.Parent!).SizeChanged += (_, e) => FitTopRow(e.NewSize.Width);
+        SearchBox.LostFocus += (_, _) => TopRow.Classes.Remove("searching");
         // A window too narrow for the commands scrolls them sideways; the scroll bar then gets a strip of its own under
         // the labels instead of covering them.
         RibbonScroll.PropertyChanged += (_, e) =>
         {
             if (e.Property != ScrollViewer.ExtentProperty && e.Property != ScrollViewer.ViewportProperty) return;
+            Dispatcher.UIThread.Post(FitHome); // after this layout, which would not see the change
             var overflow = RibbonScroll.Extent.Width > RibbonScroll.Viewport.Width + 0.5;
             var margin = new Thickness(0, 0, 0, overflow ? RibbonScrollBarSpace : 0);
             if (Ribbon.Margin != margin) Ribbon.Margin = margin;
@@ -146,6 +135,69 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
 
     private static TabStripItem? TabUnder(RoutedEventArgs e) =>
         (e.Source as Visual)?.FindAncestorOfType<TabStripItem>(includeSelf: true);
+
+    /// <summary>What the top row gives up, step by step, in a window too narrow for all its tabs (see its styles).</summary>
+    private static readonly string[] s_narrowSteps = ["compact", "small", "tight"];
+
+    /// <summary>The width the whole top row takes with none, one and more of the steps.</summary>
+    private double[] _topRowWidths = [];
+
+    private void MeasureTopRow()
+    {
+        var widths = new double[s_narrowSteps.Length + 1];
+        foreach (var step in s_narrowSteps) TopRow.Classes.Remove(step);
+        for (var i = 0; ; i++)
+        {
+            // A part that was hidden inside a button is measured again only when everything above it is.
+            foreach (var part in TopRow.GetVisualDescendants().OfType<Layoutable>()) part.InvalidateMeasure();
+            TopRow.InvalidateMeasure();
+            TopRow.Measure(Size.Infinity);
+            widths[i] = TopRow.DesiredSize.Width;
+            if (i == s_narrowSteps.Length) break;
+            TopRow.Classes.Add(s_narrowSteps[i]);
+        }
+        _topRowWidths = widths;
+        // Measured without limits just now: the parent has to give it its real size again.
+        TopRow.InvalidateMeasure();
+        ((Control)TopRow.Parent!).InvalidateMeasure();
+        FitTopRow(((Control)TopRow.Parent!).Bounds.Width);
+    }
+
+    private void FitTopRow(double width)
+    {
+        if (_topRowWidths.Length == 0 || width <= 0) return;
+        for (var i = 0; i < s_narrowSteps.Length; i++) TopRow.Classes.Set(s_narrowSteps[i], _topRowWidths[i] > width);
+    }
+
+    /// <summary>The commands Home gives up, step by step (see its styles), and the width they took when they were last shown.</summary>
+    private static readonly (string Step, string Commands)[] s_homeSteps = [("narrow1", "first"), ("narrow2", "second")];
+    private readonly double[] _homeGains = new double[s_homeSteps.Length];
+
+    private void FitHome()
+    {
+        if (!HomePage.IsVisible || HomePage.DesiredSize.Width <= 0) return;
+        var room = RibbonScroll.Viewport.Width;
+        var width = HomePage.DesiredSize.Width;
+        var steps = s_homeSteps.Count(s => HomePage.Classes.Contains(s.Step));
+        for (var i = steps; i < s_homeSteps.Length; i++)
+            _homeGains[i] = HomePage.GetVisualDescendants().OfType<Control>().Where(c => c.Classes.Contains(s_homeSteps[i].Commands)).Sum(c => c.DesiredSize.Width);
+        while (steps < s_homeSteps.Length && width > room + 0.5) width -= _homeGains[steps++];
+        while (steps > 0 && width + _homeGains[steps - 1] + 8 <= room) width += _homeGains[--steps];
+        for (var i = 0; i < s_homeSteps.Length; i++) HomePage.Classes.Set(s_homeSteps[i].Step, i < steps);
+    }
+
+    /// <summary>Ctrl+F and the search button of a narrow window.</summary>
+    private void StartSearch()
+    {
+        if (TopRow.Classes.Contains("tight")) TopRow.Classes.Add("searching");
+        SearchBox.Focus();
+        SearchBox.SelectAll();
+    }
+
+    private void OnSearchButtonClick(object? sender, RoutedEventArgs e) => StartSearch();
+
+    /// <summary>A theme picked from the list, which stays open so that others can be tried.</summary>
+    private void OnThemeClick(object? sender, RoutedEventArgs e) => _viewModel.SetThemeCommand.Execute((sender as Control)?.DataContext);
 
     /// <summary>The ribbon shows the commands of the tab picked in the top row.</summary>
     private void ShowRibbonPage()
@@ -190,10 +242,7 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
         ArgumentNullException.ThrowIfNull(e);
         if (e.KeyModifiers == KeyModifiers.Control && e.Key == Key.F && _viewModel.HasDocument)
         {
-            RibbonTabs.SelectedIndex = 0;
-            _viewModel.IsRibbonExpanded = true;
-            SearchBox.Focus();
-            SearchBox.SelectAll();
+            StartSearch();
             e.Handled = true;
         }
         else if (e.KeyModifiers == KeyModifiers.Control && e.Key == Key.F1)
@@ -259,6 +308,11 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
 
     private void OnDragOver(object? sender, DragEventArgs e)
     {
+        if (DocumentView.TakesFiles(e))
+        {
+            DropHint.IsVisible = false; // they go between the pages, at the red line
+            return;
+        }
         var files = e.DataTransfer.Contains(DataFormat.File);
         e.DragEffects = files ? DragDropEffects.Copy : DragDropEffects.None;
         DropHint.IsVisible = files;
@@ -268,6 +322,11 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
     private async void OnDrop(object? sender, DragEventArgs e)
     {
         DropHint.IsVisible = false;
+        if (DocumentView.TakesFiles(e))
+        {
+            Activate();
+            return;
+        }
         e.Handled = true;
         var paths = e.DataTransfer.TryGetFiles()?.Select(f => f.TryGetLocalPath()).OfType<string>().ToList() ?? [];
         if (paths.Count == 0) return;
@@ -303,6 +362,7 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
         App.Adopt(next, this);
         next.Show();
         Close();
+        Guide.GuideWindow.Relocalize(next);
     }
 
     protected override async void OnClosing(WindowClosingEventArgs e)
@@ -439,6 +499,8 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
 
     public Task ShowAboutAsync() => new AboutWindow(_viewModel.Services.SourceCodeUrl).ShowDialog(this);
 
+    public void ShowGuide(string? id) => Guide.GuideWindow.Open(this, id);
+
     public void ShowPresentation(DocumentViewModel document) => new PresentationWindow(document).Show(this);
 
     public void OpenNewWindow() => App.OpenWindow([]);
@@ -481,6 +543,9 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
         if (address.Scheme is "https" or "http" || (address.Scheme == "mailto" && address.OriginalString.StartsWith($"mailto:{ErrorReport.Address}?", StringComparison.Ordinal)))
             _ = Launcher.LaunchUriAsync(address);
     }
+
+    /// <summary>Settings › Apps › Installed apps of Windows, the only system with a store copy.</summary>
+    public void OpenInstalledApps() => _ = Launcher.LaunchUriAsync(new Uri("ms-settings:appsfeatures"));
 }
 
 internal static class FileTypes
@@ -488,6 +553,7 @@ internal static class FileTypes
     public static FilePickerFileType For(FileKind kind) => kind switch
     {
         FileKind.Image => new(Strings.ImageFiles) { Patterns = ["*.png", "*.jpg", "*.jpeg", "*.bmp", "*.tif", "*.tiff", "*.gif"], MimeTypes = ["image/*"] },
+        FileKind.Combinable => new($"{Strings.PdfDocuments}, {Strings.ImageFiles}") { Patterns = ["*.pdf", .. QuickRequest.ImageExtensions.Select(e => "*" + e)], MimeTypes = ["application/pdf", "image/*"] },
         FileKind.Office => new(Strings.OfficeOrImages)
         {
             Patterns = ["*.docx", "*.pptx", "*.xlsx", "*.png", "*.jpg", "*.jpeg", "*.bmp", "*.tif", "*.tiff", "*.gif"],

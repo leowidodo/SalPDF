@@ -40,6 +40,12 @@ internal static class Program
         App.LaunchTimestamp = System.Diagnostics.Stopwatch.GetTimestamp(); // the log says how long the window took to show
         // The copy from the Microsoft Store: the Store installs and updates it, and it has its own folders.
         var storeFolder = OperatingSystem.IsWindows() ? StorePackage.DataFolder() : null;
+        // "SalPDF quick combine …": the menu of Explorer, which starts SalPDF once for each file picked. All but the first
+        // only pass their file on, before anything else, as there may be a hundred of them.
+        var task = QuickRequest.Parse(args);
+        if (task is { Files.Count: 0 }) return;
+        using var taskInstance = task is null ? null : SingleInstance.TryStart(task.Files, task.Action, storeFolder is not null);
+        if (task is not null && taskInstance is null) return;
         if (OperatingSystem.IsWindows() && storeFolder is not null)
         {
             StorePackage.UseTemporaryFolder(storeFolder);
@@ -64,6 +70,12 @@ internal static class Program
             Environment.ExitCode = UninstallCommand(silent: args.Length == 2);
             return;
         }
+        // "SalPDF remove-older", in the copy from the Store: what its window offers, for scripts and for the test of the package.
+        if (OperatingSystem.IsWindows() && storeFolder is not null && args is [OlderCopy.CommandName])
+        {
+            Environment.ExitCode = (int)new OlderCopy(new FileLog(Path.Combine(StorePackage.Settings(storeFolder), "logs"))).RemoveAsync().GetAwaiter().GetResult();
+            return;
+        }
         // "SalPDF extract-text …": a command for scripts, without the window or the single-instance hand-over.
         if (CommandLine.IsCommand(args))
         {
@@ -71,23 +83,35 @@ internal static class Program
             return;
         }
 
-        var files = args.Where(File.Exists).Select(Path.GetFullPath).ToList();
+        var files = task is null ? args.Where(File.Exists).Select(Path.GetFullPath).ToList() : [];
         LeaveInstallFolder();
-        using var instance = SingleInstance.TryStart(files);
-        if (instance is null) return; // handed to the running SalPDF
+        using var fileInstance = task is null ? SingleInstance.TryStart(files, fromStore: storeFolder is not null) : null;
+        if ((taskInstance ?? fileInstance) is not { } instance) return; // handed to the running SalPDF
+        instance.Listen(App.OpenFromOtherInstance, App.RunFromOtherInstance); // kept until the windows can be shown
 
         Func<IPdfEngine> createEngine = () => new MuPdfEngine();
         var dataDirectory = OperatingSystem.IsWindows() && storeFolder is not null
             ? StorePackage.Settings(storeFolder)
-            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.Create), "SalPDF");
+            : InstallerDataFolder();
+        IUpdateService updates = storeFolder is null ? new VelopackUpdateService(RepositoryUrl) : new NoUpdateService();
         App.Services = new AppServices(
             CreateEngine: createEngine,
-            Updates: storeFolder is null ? new VelopackUpdateService(RepositoryUrl) : new NoUpdateService(),
+            Updates: updates,
             StartupFiles: files,
             SourceCodeUrl: RepositoryUrl)
         {
             DataDirectory = dataDirectory,
+            StartupTask = task,
             UpdatesFromStore = storeFolder is not null,
+            OlderCopy = OperatingSystem.IsWindows() && storeFolder is not null ? new OlderCopy() : null,
+            // Windows shows a packaged application the real %APPDATA% beneath its own.
+            OlderData = OperatingSystem.IsWindows() && storeFolder is not null
+                ? new OlderData(Path.Combine(InstallerDataFolder(), "settings.json"), () => SecretStores.TakeOver(InstallerDataFolder(), dataDirectory))
+                : null,
+            // Only an installed copy: a portable one (or a development build) is not in the way of the one from the Store.
+            StoreMove = OperatingSystem.IsWindows() && updates is VelopackUpdateService { IsInstalled: true, IsPortable: false }
+                ? new StoreMove(PdfFileAssociation.ExecutablePath())
+                : null,
             // The AI API key: DPAPI, Keychain or the Secret Service; memory only without one.
             Secrets = SecretStores.Create(dataDirectory),
             LegacySettingsFile = OperatingSystem.IsWindows()
@@ -105,10 +129,21 @@ internal static class Program
         // Fonts for text boxes: the system's own folders, read in the background so the font list is ready.
         FontCatalog.Current = new FontCatalog(FontFolders());
         _ = Task.Run(() => FontCatalog.Current.Families);
-        instance.Listen(App.OpenFromOtherInstance);
         if (OperatingSystem.IsWindows()) RepairRegistrationLater();
+        // The menu of Explorer in the language SalPDF starts with, and in the one chosen meanwhile.
+        if (storeFolder is not null) App.WhenReady(() => WriteMenuTexts(dataDirectory));
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+        if (storeFolder is not null) WriteMenuTexts(dataDirectory);
     }
+
+    private static void WriteMenuTexts(string settings)
+    {
+        if (OperatingSystem.IsWindows()) StoreMenuTexts.Write(settings);
+    }
+
+    /// <summary>Settings and logs of every copy but the one from the Microsoft Store.</summary>
+    private static string InstallerDataFolder() =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.Create), "SalPDF");
 
     /// <summary>Where this system keeps installed fonts (for all users and for this user).</summary>
     private static IEnumerable<string> FontFolders()
@@ -153,6 +188,7 @@ internal static class Program
     private static void RegisterPdfFiles()
     {
         var executable = PdfFileAssociation.ExecutablePath();
+        UseSavedLanguage();
         var description = SalPDF.UI.Resources.Strings.PdfDocumentType;
         // An update of an installation for all users runs as administrator (the folder is in Program Files).
         if (WindowsRegistration.IsForAllUsers(executable)
@@ -160,6 +196,17 @@ internal static class Program
             return;
         PdfFileAssociation.Register(executable, description);
         WindowsRegistration.Repair(executable, description, shortcut: WindowsRegistration.StartMenuShortcut(), shortcutToo: false);
+    }
+
+    /// <summary>
+    /// What is registered (the menu of Explorer, the name of the file type) is in the language chosen in SalPDF. Before the
+    /// first start there are no settings, and none are made here: that start takes over those of 0.28.
+    /// </summary>
+    private static void UseSavedLanguage()
+    {
+        var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SalPDF");
+        var saved = File.Exists(Path.Combine(folder, "settings.json")) ? new SettingsStore(folder, NullLog.Instance).Load().Language : null;
+        SalPDF.UI.ViewModels.MainWindowViewModel.UseLanguage(SalPDF.UI.ViewModels.MainWindowViewModel.CurrentLanguageCode(saved));
     }
 
     /// <summary>Runs a change to the computer's registration; <c>false</c> without administrator rights.</summary>
@@ -187,6 +234,7 @@ internal static class Program
         {
             var executable = PdfFileAssociation.ExecutablePath();
             if (!WindowsRegistration.IsInstalled(executable)) return 2; // a development build is never registered
+            UseSavedLanguage();
             var description = SalPDF.UI.Resources.Strings.PdfDocumentType;
             if (allUsers)
                 return WindowsRegistration.RegisterForAllUsers(executable, description, SalPDF.UI.ViewModels.MainWindowViewModel.AppVersion).Count == 0 ? 0 : 1;
@@ -210,18 +258,9 @@ internal static class Program
         var executable = PdfFileAssociation.ExecutablePath();
         if (!WindowsRegistration.IsInstalled(executable)) return 2;
         var root = Path.GetDirectoryName(Path.GetDirectoryName(executable))!;
-        var start = new System.Diagnostics.ProcessStartInfo(Path.Combine(root, "Update.exe"))
-        {
-            UseShellExecute = true,
-            Verb = "runas",
-            // Not in the folder being removed.
-            WorkingDirectory = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-        };
-        start.ArgumentList.Add("--uninstall");
-        if (silent) start.ArgumentList.Add("--silent");
         try
         {
-            using var _ = System.Diagnostics.Process.Start(start);
+            using var _ = System.Diagnostics.Process.Start(StoreMove.Uninstaller(root, forAllUsers: true, silent));
             return 0;
         }
         catch (System.ComponentModel.Win32Exception)
@@ -273,7 +312,7 @@ internal static class Program
     private static void RepairForAllUsers(string executable)
     {
         var missing = WindowsRegistration.Check(executable, WindowsRegistration.StartMenuShortcut(allUsers: true), allUsers: true);
-        if (missing.Any(m => m is "association" or "open-with" or "default-apps" or "app-paths"))
+        if (missing.Any(m => m is "association" or "open-with" or "default-apps" or "app-paths" or "explorer-menu"))
         {
             var repaired = WindowsRegistration.Repair(executable, SalPDF.UI.Resources.Strings.PdfDocumentType, WindowsRegistration.StartMenuShortcut(), shortcutToo: false);
             App.Log.Info($"Registration for all users incomplete ({string.Join(", ", missing)}); registered for this user: {string.Join(", ", repaired)}.");

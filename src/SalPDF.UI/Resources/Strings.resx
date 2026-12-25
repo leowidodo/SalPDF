@@ -38,6 +38,32 @@
   <data name="UpdateNews" xml:space="preserve"><value>What's new</value></data>
   <data name="UpdateNote" xml:space="preserve"><value>SalPDF downloads the update and starts again with your documents open. You are asked to save changes first.</value></data>
   <data name="UpdateShowAtStart" xml:space="preserve"><value>Show this window every time SalPDF starts and a new version is available</value></data>
+  <data name="OlderCopyTitle" xml:space="preserve"><value>An older SalPDF is still installed</value></data>
+  <data name="OlderCopyMessage" xml:space="preserve"><value>This computer has two copies of SalPDF: this one from the Microsoft Store, and version {0} that was installed separately. Both have the same name and icon, so it is easy to open the wrong one.</value></data>
+  <data name="UpdateCheckBusy" xml:space="preserve"><value>GitHub, where SalPDF looks for new versions, is not answering right now: too many requests came from your network in the last hour. Your internet connection is fine. Please try again in an hour.</value></data>
+  <data name="UpdateCheckServer" xml:space="preserve"><value>The server for new versions is not answering properly (error {0}). Your internet connection is fine. Please try again later.</value></data>
+  <data name="StoreMoveTitle" xml:space="preserve"><value>SalPDF moves to the Microsoft Store</value></data>
+  <data name="StoreMoveMessage" xml:space="preserve"><value>SalPDF for Windows now comes from the Microsoft Store. New versions arrive there by themselves, checked and signed by Microsoft. This is what happens when you move now:</value></data>
+  <data name="StoreMoveStepSave" xml:space="preserve"><value>SalPDF asks you to save open documents.</value></data>
+  <data name="StoreMoveStepRemove" xml:space="preserve"><value>This copy is uninstalled, so that only one SalPDF stays on your computer.</value></data>
+  <data name="StoreMoveStepRemoveAll" xml:space="preserve"><value>This copy is uninstalled for all users of this computer; Windows asks for administrator permission. Each user then installs SalPDF from the Store.</value></data>
+  <data name="StoreMoveStepInstall" xml:space="preserve"><value>The Microsoft Store opens at SalPDF. Choose Install there.</value></data>
+  <data name="StoreMoveKeeps" xml:space="preserve"><value>Your settings, recent documents and the AI assistant's key move along. Your documents stay where they are.</value></data>
+  <data name="StoreMoveAccept" xml:space="preserve"><value>Move to the Microsoft Store</value></data>
+  <data name="StoreMoveShowAtStart" xml:space="preserve"><value>Show this window and look for new versions every time SalPDF starts</value></data>
+  <data name="StoreMoveRefused" xml:space="preserve"><value>Nothing was changed: Windows did not get administrator permission to uninstall this copy.</value></data>
+  <data name="StoreMoveFailed" xml:space="preserve"><value>SalPDF could not move to the Microsoft Store, and nothing was changed: {0}</value></data>
+  <data name="OlderCopyHowTo" xml:space="preserve"><value>SalPDF can uninstall the older one for you. Windows may ask for permission. Your settings and recent documents have already been taken over, and your documents stay where they are.</value></data>
+  <data name="OlderCopyAllUsers" xml:space="preserve"><value>It was installed for all users of this computer, so it is gone for them as well.</value></data>
+  <data name="OlderCopyRemove" xml:space="preserve"><value>Uninstall version {0}</value></data>
+  <data name="OlderCopyRemoving" xml:space="preserve"><value>Uninstalling SalPDF {0}…</value></data>
+  <data name="OlderCopyRemovingNote" xml:space="preserve"><value>This takes about a minute.</value></data>
+  <data name="OlderCopyRemoved" xml:space="preserve"><value>SalPDF {0} was uninstalled. From now on the Microsoft Store keeps SalPDF up to date.</value></data>
+  <data name="OlderCopyStillOpen" xml:space="preserve"><value>SalPDF {0} is still open. Save your documents there, close it, and then try again.</value></data>
+  <data name="OlderCopyRefused" xml:space="preserve"><value>SalPDF {0} was not uninstalled: Windows did not get administrator permission.</value></data>
+  <data name="OlderCopyFailed" xml:space="preserve"><value>SalPDF {0} could not be uninstalled from here. The list of installed apps opens next: find the SalPDF with version {0} and choose Uninstall.</value></data>
+  <data name="OlderCopyLater" xml:space="preserve"><value>Not now</value></data>
+  <data name="OlderCopyDoNotShow" xml:space="preserve"><value>Do not show this again</value></data>
   <data name="UpdateAtStartMenu" xml:space="preserve"><value>Look for a new version at startup</value></data>
   <data name="UpdateDownloadingTitle" xml:space="preserve"><value>Downloading the update…</value></data>
   <data name="UpdateDownloadingNote" xml:space="preserve"><value>SalPDF restarts when the download is done.</value></data>
@@ -193,7 +219,6 @@
   <data name="PositionBottomRight" xml:space="preserve"><value>Bottom right</value></data>
   <data name="MergeTitle" xml:space="preserve"><value>Combine files</value></data>
   <data name="Merge" xml:space="preserve"><value>Combine</value></data>
-  <data name="MergeExplanation" xml:space="preserve"><value>The files are combined in this order.</value></data>
   <data name="MergeNeedsTwo" xml:space="preserve"><value>Add at least two files.</value></data>
   <data name="MergedFileName" xml:space="preserve"><value>Combined</value></data>
   <data name="AddFiles" xml:space="preserve"><value>Add files…</value></data>
@@ -327,7 +352,7 @@
   <data name="ScanToText" xml:space="preserve"><value>Scanned pages are read with OCR (Indonesian and English).</value></data>
   <data name="GroupFile" xml:space="preserve"><value>File</value></data>
   <data name="GroupHistory" xml:space="preserve"><value>History</value></data>
-  <data name="GroupTools" xml:space="preserve"><value>Tools</value></data>
+  <data name="GroupTools" xml:space="preserve"><value>Mouse</value></data>
   <data name="GroupFind" xml:space="preserve"><value>Find</value></data>
   <data name="GroupPage" xml:space="preserve"><value>Page</value></data>
   <data name="GroupDocument" xml:space="preserve"><value>Document</value></data>
@@ -639,7 +664,6 @@
   <data name="PanelContents" xml:space="preserve"><value>Contents</value></data>
   <data name="ContentsTip" xml:space="preserve"><value>Table of contents of this document</value></data>
   <data name="ContentsNone" xml:space="preserve"><value>This document has no table of contents.</value></data>
-  <data name="TabInsert" xml:space="preserve"><value>Insert</value></data>
   <data name="ObjectTool" xml:space="preserve"><value>Select objects</value></data>
   <data name="ObjectToolTip" xml:space="preserve"><value>Select, move and size the texts, pictures and shapes on a page</value></data>
   <data name="InsertTextBox" xml:space="preserve"><value>Text</value></data>
@@ -741,4 +765,70 @@
   <data name="StatusEpubMade" xml:space="preserve"><value>E-book saved: {0} ({1} chapters)</value></data>
   <data name="EpubOcrWarning" xml:space="preserve"><value>{0} page(s) had no text and were read with OCR. Check the book for reading mistakes.</value></data>
   <data name="EpubTitleMissing" xml:space="preserve"><value>Enter a title for the book.</value></data>
+  <data name="FileOrderHint" xml:space="preserve"><value>Drag the files into the order you want.</value></data>
+  <data name="StatusInsertedFiles" xml:space="preserve"><value>Inserted {0} pages from {1} files.</value></data>
+  <data name="MenuCombine" xml:space="preserve"><value>Combine…</value></data>
+  <data name="MenuSplit" xml:space="preserve"><value>Split…</value></data>
+  <data name="MenuToWord" xml:space="preserve"><value>Convert to Word</value></data>
+  <data name="MenuToExcel" xml:space="preserve"><value>Convert to Excel</value></data>
+  <data name="MenuToPowerPoint" xml:space="preserve"><value>Convert to PowerPoint</value></data>
+  <data name="MenuCompress" xml:space="preserve"><value>Compress</value></data>
+  <data name="MenuToPdf" xml:space="preserve"><value>Convert to PDF</value></data>
+  <data name="MenuCombineToPdf" xml:space="preserve"><value>Combine into one PDF…</value></data>
+  <data name="QuickWaiting" xml:space="preserve"><value>Waiting</value></data>
+  <data name="QuickRunning" xml:space="preserve"><value>Working…</value></data>
+  <data name="QuickProgress" xml:space="preserve"><value>{0} of {1} done</value></data>
+  <data name="QuickFinished" xml:space="preserve"><value>Done</value></data>
+  <data name="QuickFinishedWithErrors" xml:space="preserve"><value>Not everything worked</value></data>
+  <data name="QuickOpen" xml:space="preserve"><value>Open</value></data>
+  <data name="QuickOpenFolder" xml:space="preserve"><value>Open folder</value></data>
+  <data name="QuickNotSmaller" xml:space="preserve"><value>This file is already as small as it gets; no new file was made.</value></data>
+  <data name="QuickWrongKind" xml:space="preserve"><value>This kind of file cannot be used here.</value></data>
+  <data name="QuickSplitFolder" xml:space="preserve"><value>pages</value></data>
+  <data name="Guide" xml:space="preserve"><value>Guide</value></data>
+  <data name="StartGuideHint" xml:space="preserve"><value>Step by step with pictures, and documents to practise on</value></data>
+  <data name="GuideTip" xml:space="preserve"><value>How does this work? Open the guide</value></data>
+  <data name="GuideSearch" xml:space="preserve"><value>Search the guide</value></data>
+  <data name="GuideNoMatch" xml:space="preserve"><value>No guide has these words. Try another word, such as “scan” or “password”.</value></data>
+  <data name="GuideTry" xml:space="preserve"><value>Try it with an example</value></data>
+  <data name="GuidePlay" xml:space="preserve"><value>Play</value></data>
+  <data name="GuidePause" xml:space="preserve"><value>Pause</value></data>
+  <data name="GuideNotes" xml:space="preserve"><value>Good to know</value></data>
+  <data name="GuideRelated" xml:space="preserve"><value>Related guides</value></data>
+  <data name="OfficeFileUnusable" xml:space="preserve"><value>“{0}” cannot be converted: it is empty, locked with a password, contains macros or is damaged. Save it as a normal Word, PowerPoint or Excel file without a password and try again.</value></data>
+  <data name="AppThemeSalPdf" xml:space="preserve"><value>SalPDF (automatic)</value></data>
+  <data name="AppThemeSalPdfDark" xml:space="preserve"><value>SalPDF Dark</value></data>
+  <data name="AppThemeOcean" xml:space="preserve"><value>Ocean</value></data>
+  <data name="AppThemeForest" xml:space="preserve"><value>Forest</value></data>
+  <data name="AppThemeSunset" xml:space="preserve"><value>Sunset</value></data>
+  <data name="AppThemeLavender" xml:space="preserve"><value>Lavender</value></data>
+  <data name="AppThemeMidnight" xml:space="preserve"><value>Midnight</value></data>
+  <data name="AppThemeGraphite" xml:space="preserve"><value>Graphite</value></data>
+  <data name="AppTheme" xml:space="preserve"><value>Theme</value></data>
+  <data name="AppThemeTip" xml:space="preserve"><value>Change the look of SalPDF: colours, icons and start page. Your choice stays until you change it again</value></data>
+  <data name="TabEdit" xml:space="preserve"><value>Edit</value></data>
+  <data name="GroupEdit" xml:space="preserve"><value>Edit</value></data>
+  <data name="GroupOrganize" xml:space="preserve"><value>Organize PDF</value></data>
+  <data name="GroupConvert" xml:space="preserve"><value>Convert</value></data>
+  <data name="GroupAi" xml:space="preserve"><value>AI</value></data>
+  <data name="GroupPresent" xml:space="preserve"><value>Present</value></data>
+  <data name="GroupReading" xml:space="preserve"><value>Reading</value></data>
+  <data name="GroupText" xml:space="preserve"><value>Text and area</value></data>
+  <data name="GroupInsert" xml:space="preserve"><value>Insert</value></data>
+  <data name="GroupArrange" xml:space="preserve"><value>Arrange objects</value></data>
+  <data name="GroupRotate" xml:space="preserve"><value>Rotate</value></data>
+  <data name="GroupPages" xml:space="preserve"><value>This page</value></data>
+  <data name="GroupPdfTo" xml:space="preserve"><value>From PDF to …</value></data>
+  <data name="GroupToPdf" xml:space="preserve"><value>Make a PDF from …</value></data>
+  <data name="GroupScan" xml:space="preserve"><value>Scanned pages</value></data>
+  <data name="GroupPassword" xml:space="preserve"><value>Password</value></data>
+  <data name="GroupRestrict" xml:space="preserve"><value>Copying and printing</value></data>
+  <data name="GroupSignatures" xml:space="preserve"><value>Signatures</value></data>
+  <data name="GroupThumbnails" xml:space="preserve"><value>Page list</value></data>
+  <data name="StartPopular" xml:space="preserve"><value>What would you like to do?</value></data>
+  <data name="StartToWord" xml:space="preserve"><value>PDF to Word</value></data>
+  <data name="StartToExcel" xml:space="preserve"><value>PDF to Excel</value></data>
+  <data name="StartEdit" xml:space="preserve"><value>Edit a PDF</value></data>
+  <data name="StartProtect" xml:space="preserve"><value>Protect with a password</value></data>
+  <data name="StartTaskTip" xml:space="preserve"><value>Choose a PDF; SalPDF opens it and starts right away</value></data>
 </root>

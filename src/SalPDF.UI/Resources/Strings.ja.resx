@@ -38,6 +38,32 @@
   <data name="UpdateNews" xml:space="preserve"><value>新機能</value></data>
   <data name="UpdateNote" xml:space="preserve"><value>SalPDF は更新をダウンロードし、文書を開いた状態で再起動します。その前に変更を保存するか確認します。</value></data>
   <data name="UpdateShowAtStart" xml:space="preserve"><value>SalPDF の起動時に新しいバージョンがあれば毎回このウィンドウを表示する</value></data>
+  <data name="OlderCopyTitle" xml:space="preserve"><value>古い SalPDF がまだインストールされています</value></data>
+  <data name="OlderCopyMessage" xml:space="preserve"><value>このコンピューターには SalPDF が 2 つあります。Microsoft Store から入れたこの SalPDF と、別にインストールされたバージョン {0} です。名前もアイコンも同じなので、間違えて開きやすくなっています。</value></data>
+  <data name="UpdateCheckBusy" xml:space="preserve"><value>SalPDF が新しいバージョンを確認する GitHub が、現在応答していません。過去 1 時間にお使いのネットワークからの要求が多すぎたためです。インターネット接続に問題はありません。1 時間後にもう一度お試しください。</value></data>
+  <data name="UpdateCheckServer" xml:space="preserve"><value>新しいバージョンのサーバーが正しく応答していません (エラー {0})。インターネット接続に問題はありません。後でもう一度お試しください。</value></data>
+  <data name="StoreMoveTitle" xml:space="preserve"><value>SalPDF は Microsoft Store に移行します</value></data>
+  <data name="StoreMoveMessage" xml:space="preserve"><value>Windows 版 SalPDF は Microsoft Store で提供されるようになりました。Microsoft が確認して署名した新しいバージョンが自動的に届きます。今すぐ移行すると、次のように進みます。</value></data>
+  <data name="StoreMoveStepSave" xml:space="preserve"><value>開いているドキュメントの保存を確認します。</value></data>
+  <data name="StoreMoveStepRemove" xml:space="preserve"><value>この SalPDF をアンインストールし、コンピューターに残る SalPDF を 1 つにします。</value></data>
+  <data name="StoreMoveStepRemoveAll" xml:space="preserve"><value>このコンピューターのすべてのユーザーからこの SalPDF をアンインストールします。Windows が管理者の許可を求めます。その後、各ユーザーが Store から SalPDF をインストールします。</value></data>
+  <data name="StoreMoveStepInstall" xml:space="preserve"><value>Microsoft Store で SalPDF のページが開きます。そこで「インストール」を選んでください。</value></data>
+  <data name="StoreMoveKeeps" xml:space="preserve"><value>設定、最近使ったドキュメント、AI アシスタントのキーは引き継がれます。ドキュメントは元の場所に残ります。</value></data>
+  <data name="StoreMoveAccept" xml:space="preserve"><value>Microsoft Store に移行</value></data>
+  <data name="StoreMoveShowAtStart" xml:space="preserve"><value>SalPDF の起動時に毎回このウィンドウを表示し、新しいバージョンを確認する</value></data>
+  <data name="StoreMoveRefused" xml:space="preserve"><value>何も変更されていません。この SalPDF をアンインストールするための管理者の許可が得られませんでした。</value></data>
+  <data name="StoreMoveFailed" xml:space="preserve"><value>Microsoft Store に移行できませんでした。何も変更されていません: {0}</value></data>
+  <data name="OlderCopyHowTo" xml:space="preserve"><value>古い SalPDF はここからアンインストールできます。Windows が許可を求めることがあります。設定と最近使ったドキュメントは引き継ぎ済みで、ドキュメントは元の場所に残ります。</value></data>
+  <data name="OlderCopyAllUsers" xml:space="preserve"><value>このコンピューターのすべてのユーザー用にインストールされているため、ほかのユーザーも使えなくなります。</value></data>
+  <data name="OlderCopyRemove" xml:space="preserve"><value>バージョン {0} をアンインストール</value></data>
+  <data name="OlderCopyRemoving" xml:space="preserve"><value>SalPDF {0} をアンインストールしています…</value></data>
+  <data name="OlderCopyRemovingNote" xml:space="preserve"><value>1 分ほどかかります。</value></data>
+  <data name="OlderCopyRemoved" xml:space="preserve"><value>SalPDF {0} をアンインストールしました。今後は Microsoft Store が SalPDF を更新します。</value></data>
+  <data name="OlderCopyStillOpen" xml:space="preserve"><value>SalPDF {0} がまだ開いています。そちらでドキュメントを保存して閉じてから、もう一度お試しください。</value></data>
+  <data name="OlderCopyRefused" xml:space="preserve"><value>SalPDF {0} はアンインストールされませんでした。管理者の許可が得られませんでした。</value></data>
+  <data name="OlderCopyFailed" xml:space="preserve"><value>SalPDF {0} をここからアンインストールできませんでした。次に開くアプリの一覧で、バージョン {0} の SalPDF を探して「アンインストール」を選んでください。</value></data>
+  <data name="OlderCopyLater" xml:space="preserve"><value>今はしない</value></data>
+  <data name="OlderCopyDoNotShow" xml:space="preserve"><value>今後は表示しない</value></data>
   <data name="UpdateAtStartMenu" xml:space="preserve"><value>起動時に新しいバージョンを確認</value></data>
   <data name="UpdateDownloadingTitle" xml:space="preserve"><value>更新をダウンロードしています…</value></data>
   <data name="UpdateDownloadingNote" xml:space="preserve"><value>ダウンロードが終わると SalPDF が再起動します。</value></data>
@@ -193,7 +219,6 @@
   <data name="PositionBottomRight" xml:space="preserve"><value>右下</value></data>
   <data name="MergeTitle" xml:space="preserve"><value>ファイルを結合</value></data>
   <data name="Merge" xml:space="preserve"><value>結合</value></data>
-  <data name="MergeExplanation" xml:space="preserve"><value>ファイルはこの順序で結合されます。</value></data>
   <data name="MergeNeedsTwo" xml:space="preserve"><value>ファイルを 2 つ以上追加してください。</value></data>
   <data name="MergedFileName" xml:space="preserve"><value>結合済み</value></data>
   <data name="AddFiles" xml:space="preserve"><value>ファイルを追加…</value></data>
@@ -327,7 +352,7 @@
   <data name="ScanToText" xml:space="preserve"><value>スキャンしたページは OCR (インドネシア語と英語) で読み取ります。</value></data>
   <data name="GroupFile" xml:space="preserve"><value>ファイル</value></data>
   <data name="GroupHistory" xml:space="preserve"><value>履歴</value></data>
-  <data name="GroupTools" xml:space="preserve"><value>ツール</value></data>
+  <data name="GroupTools" xml:space="preserve"><value>マウス</value></data>
   <data name="GroupFind" xml:space="preserve"><value>検索</value></data>
   <data name="GroupPage" xml:space="preserve"><value>ページ</value></data>
   <data name="GroupDocument" xml:space="preserve"><value>ドキュメント</value></data>
@@ -641,7 +666,6 @@
   <data name="PanelContents" xml:space="preserve"><value>目次</value></data>
   <data name="ContentsTip" xml:space="preserve"><value>この文書の目次</value></data>
   <data name="ContentsNone" xml:space="preserve"><value>この文書には目次がありません。</value></data>
-  <data name="TabInsert" xml:space="preserve"><value>挿入</value></data>
   <data name="ObjectTool" xml:space="preserve"><value>オブジェクト選択</value></data>
   <data name="ObjectToolTip" xml:space="preserve"><value>ページ上のテキスト、画像、図形を選択、移動、サイズ変更します</value></data>
   <data name="InsertTextBox" xml:space="preserve"><value>テキスト</value></data>
@@ -743,4 +767,70 @@
   <data name="StatusEpubMade" xml:space="preserve"><value>電子書籍を保存しました: {0}（{1} 章）</value></data>
   <data name="EpubOcrWarning" xml:space="preserve"><value>文字のない {0} ページを OCR で読み取りました。読み間違いがないか確認してください。</value></data>
   <data name="EpubTitleMissing" xml:space="preserve"><value>書名を入力してください。</value></data>
+  <data name="FileOrderHint" xml:space="preserve"><value>ファイルをドラッグして順序を変更できます。</value></data>
+  <data name="StatusInsertedFiles" xml:space="preserve"><value>{1} 個のファイルから {0} ページを挿入しました。</value></data>
+  <data name="MenuCombine" xml:space="preserve"><value>結合…</value></data>
+  <data name="MenuSplit" xml:space="preserve"><value>分割…</value></data>
+  <data name="MenuToWord" xml:space="preserve"><value>Word に変換</value></data>
+  <data name="MenuToExcel" xml:space="preserve"><value>Excel に変換</value></data>
+  <data name="MenuToPowerPoint" xml:space="preserve"><value>PowerPoint に変換</value></data>
+  <data name="MenuCompress" xml:space="preserve"><value>圧縮</value></data>
+  <data name="MenuToPdf" xml:space="preserve"><value>PDF に変換</value></data>
+  <data name="MenuCombineToPdf" xml:space="preserve"><value>1 つの PDF に結合…</value></data>
+  <data name="QuickWaiting" xml:space="preserve"><value>待機中</value></data>
+  <data name="QuickRunning" xml:space="preserve"><value>処理中…</value></data>
+  <data name="QuickProgress" xml:space="preserve"><value>{1} 件中 {0} 件完了</value></data>
+  <data name="QuickFinished" xml:space="preserve"><value>完了</value></data>
+  <data name="QuickFinishedWithErrors" xml:space="preserve"><value>一部を処理できませんでした</value></data>
+  <data name="QuickOpen" xml:space="preserve"><value>開く</value></data>
+  <data name="QuickOpenFolder" xml:space="preserve"><value>フォルダーを開く</value></data>
+  <data name="QuickNotSmaller" xml:space="preserve"><value>これ以上小さくできないため、新しいファイルは作成されませんでした。</value></data>
+  <data name="QuickWrongKind" xml:space="preserve"><value>この種類のファイルは使用できません。</value></data>
+  <data name="QuickSplitFolder" xml:space="preserve"><value>ページ</value></data>
+  <data name="Guide" xml:space="preserve"><value>使い方ガイド</value></data>
+  <data name="StartGuideHint" xml:space="preserve"><value>画像つきの手順と練習用の文書</value></data>
+  <data name="GuideTip" xml:space="preserve"><value>使い方を見る（ガイドを開く）</value></data>
+  <data name="GuideSearch" xml:space="preserve"><value>ガイドを検索</value></data>
+  <data name="GuideNoMatch" xml:space="preserve"><value>この語を含むガイドはありません。「scan」や「password」など別の語をお試しください。</value></data>
+  <data name="GuideTry" xml:space="preserve"><value>例で試す</value></data>
+  <data name="GuidePlay" xml:space="preserve"><value>再生</value></data>
+  <data name="GuidePause" xml:space="preserve"><value>一時停止</value></data>
+  <data name="GuideNotes" xml:space="preserve"><value>知っておきたいこと</value></data>
+  <data name="GuideRelated" xml:space="preserve"><value>関連ガイド</value></data>
+  <data name="OfficeFileUnusable" xml:space="preserve"><value>「{0}」は変換できません。空であるか、パスワードで保護されているか、マクロを含むか、破損しています。パスワードなしの通常の Word、PowerPoint、Excel ファイルとして保存してから、もう一度お試しください。</value></data>
+  <data name="AppThemeSalPdf" xml:space="preserve"><value>SalPDF（自動）</value></data>
+  <data name="AppThemeSalPdfDark" xml:space="preserve"><value>SalPDF ダーク</value></data>
+  <data name="AppThemeOcean" xml:space="preserve"><value>オーシャン</value></data>
+  <data name="AppThemeForest" xml:space="preserve"><value>フォレスト</value></data>
+  <data name="AppThemeSunset" xml:space="preserve"><value>サンセット</value></data>
+  <data name="AppThemeLavender" xml:space="preserve"><value>ラベンダー</value></data>
+  <data name="AppThemeMidnight" xml:space="preserve"><value>ミッドナイト</value></data>
+  <data name="AppThemeGraphite" xml:space="preserve"><value>グラファイト</value></data>
+  <data name="AppTheme" xml:space="preserve"><value>テーマ</value></data>
+  <data name="AppThemeTip" xml:space="preserve"><value>SalPDF の見た目（色、アイコン、スタートページ）を変更します。次に変更するまで保持されます</value></data>
+  <data name="TabEdit" xml:space="preserve"><value>編集</value></data>
+  <data name="GroupEdit" xml:space="preserve"><value>編集</value></data>
+  <data name="GroupOrganize" xml:space="preserve"><value>PDF の整理</value></data>
+  <data name="GroupConvert" xml:space="preserve"><value>変換</value></data>
+  <data name="GroupAi" xml:space="preserve"><value>AI</value></data>
+  <data name="GroupPresent" xml:space="preserve"><value>発表</value></data>
+  <data name="GroupReading" xml:space="preserve"><value>読書</value></data>
+  <data name="GroupText" xml:space="preserve"><value>テキストと範囲</value></data>
+  <data name="GroupInsert" xml:space="preserve"><value>挿入</value></data>
+  <data name="GroupArrange" xml:space="preserve"><value>オブジェクトの配置</value></data>
+  <data name="GroupRotate" xml:space="preserve"><value>回転</value></data>
+  <data name="GroupPages" xml:space="preserve"><value>このページ</value></data>
+  <data name="GroupPdfTo" xml:space="preserve"><value>PDF から変換</value></data>
+  <data name="GroupToPdf" xml:space="preserve"><value>PDF を作成</value></data>
+  <data name="GroupScan" xml:space="preserve"><value>スキャンしたページ</value></data>
+  <data name="GroupPassword" xml:space="preserve"><value>パスワード</value></data>
+  <data name="GroupRestrict" xml:space="preserve"><value>コピーと印刷</value></data>
+  <data name="GroupSignatures" xml:space="preserve"><value>署名</value></data>
+  <data name="GroupThumbnails" xml:space="preserve"><value>ページ一覧</value></data>
+  <data name="StartPopular" xml:space="preserve"><value>何をしますか？</value></data>
+  <data name="StartToWord" xml:space="preserve"><value>PDF を Word に</value></data>
+  <data name="StartToExcel" xml:space="preserve"><value>PDF を Excel に</value></data>
+  <data name="StartEdit" xml:space="preserve"><value>PDF を編集</value></data>
+  <data name="StartProtect" xml:space="preserve"><value>パスワードで保護</value></data>
+  <data name="StartTaskTip" xml:space="preserve"><value>PDF を選ぶと、SalPDF が開いてすぐに始めます</value></data>
 </root>

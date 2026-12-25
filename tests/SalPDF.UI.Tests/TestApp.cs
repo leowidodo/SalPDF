@@ -18,6 +18,7 @@ public static class TestApp
     public static AppBuilder BuildAvaloniaApp() =>
         AppBuilder.Configure<HeadlessApp>()
             .UseSkia()
+            .WithInterFont() // as the application itself: what fits here fits there, on every system
             .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
 }
 

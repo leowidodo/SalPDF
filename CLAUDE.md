@@ -235,5 +235,20 @@ dotnet run --project tests/SalPDF.Benchmark -c Release -- word-review --input te
   dialog Windows sebentar).
 - **Microsoft Store** di branch `feat/msix-store`: paket MSIX (`packaging/msix.sh`, manifest & logo di `packaging/msix`) dari hasil `packaging/publish.sh` yang juga dipakai `pack.sh`.
   Versi Store = angka pertama + 1 (`0.29.3` → `1.29.3.0`). Salinan dari Store (`StorePackage`): tanpa Velopack/registrasi sendiri/menu cek versi (`AppServices.UpdatesFromStore`), data di
-  `LocalState`/`TempState` paket. CI memasang dan menghapusnya sungguhan (`packaging/test-msix.ps1`). Identitas dari variabel repo `MSIX_*`; langkah pemilik, teks listing, dan
+  `LocalState`/`TempState` paket; versi lama yang masih terpasang dihapus dari sana setelah pengguna setuju (`OlderCopy` + `OutsidePackage`, 0.29.4), settings & API key-nya diambil alih sekali.
+  Versi installer di Windows mengarah ke Store (`StoreMove`, 0.29.4; keputusan pemilik 2026-12-25): **terbitkan di Store dulu, baru di GitHub**
+  (rilis dari tag menunggu sebagai draft sampai diterbitkan dari halaman Releases). CI memasang dan menghapusnya sungguhan (`packaging/test-msix.ps1`). Identitas dari variabel repo `MSIX_*`; langkah pemilik, teks listing, dan
   hal terbuka (AGPL vs syarat lisensi Store) di `docs/MICROSOFT-STORE.md`; kebijakan privasi `docs/PRIVACY.md`.
+- **0.29.4** di branch `feat/many-files-and-explorer` (usul pengguna): sisipkan banyak PDF sekaligus, seret file ke sela thumbnail, dan menu klik kanan Explorer
+  (`ExplorerMenu` di `SalPDF.Desktop`, ikut `WindowsRegistration`; `SalPDF quick …` → `SingleInstance` → `App.RunFromOtherInstance` → `QuickTasksViewModel`). Hasil di folder yang sama
+  dengan nama baru (`FileNames.Free`), file asli tidak pernah ditimpa. SalPDF bisa berjalan tanpa jendela utama selama tugas ini (`App.StartTask`). Windows mengabaikan `MultiSelectModel`
+  pada entri submenu: "Pisahkan" juga muncul untuk banyak file, jadi ditanya sekali untuk semuanya. Tes menu sungguhan: `ExplorerMenuTests`. Versi Store punya menu yang sama dari kode native
+  (`native/explorer`); mengubah menu = ubah `ExplorerMenu`, `salpdf_explorer.c`, dan manifest (`StoreMenuTests` membandingkan).
+- **Panduan** di branch `feat/guides` (konsep disetujui pemilik 2026-12-25; ikut 0.29.4): 17 panduan (ID + EN, bahasa lain memakai EN) dari satu sumber `guide/` untuk aplikasi
+  (`SalPDF.UI/Guide`: `GuideWindow`, `GuideButton` "?"; `F1` membuka panduan sesuai yang sedang dikerjakan, `GuideBook.For`) dan web (`guide/web/build.py` → GitHub Pages lewat
+  `guide.yml`, hanya jika variabel repo `GUIDE_PAGES` = `true`). Nama tombol di teks = kunci `Strings.resx`. Gambar direkam dari aplikasi oleh `GuideRecorder` (tes Explicit):
+  rekam ulang bila tampilan atau langkahnya berubah, lihat `guide/README.md`. Fitur baru yang menonjol: tambahkan panduannya.
+- **Ribbon & tema** (permintaan pemilik 2026-12-25; ikut 0.29.4): perintah penting = kelas `rb key` + `IconLabel Plate="True"` dengan kuas warnanya (`WordBrush`, `CombineBrush`, …); setiap
+  kelompok punya nama (`GroupXxx`). Jendela sempit: baris atas mengalah bertahap (`compact` → `small` → `tight`), Beranda lewat kelas `first`/`second`. Tema: `SalPDF.UI/Themes/AppTheme.cs`
+  menimpa kuas, sudut, dan warna Fluent di `Application.Resources`, jadi **jangan menulis warna langsung di view**: pakai `DynamicResource` (`BrandBrush` untuk bidang berisi teks putih,
+  `AccentTextBrush` untuk teks/ikon). Office → PDF: `OfficeComConverter` memanggil Excel dengan budaya en-US dan selalu menutup proses miliknya; gambar → PDF lewat `PicturesToPdf`.

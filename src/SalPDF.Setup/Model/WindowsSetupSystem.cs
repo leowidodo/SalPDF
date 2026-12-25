@@ -448,6 +448,38 @@ public sealed partial class WindowsSetupSystem : ISetupSystem
         }
     }
 
+    /// <summary>The identity of SalPDF in the Microsoft Store (docs/MICROSOFT-STORE.md).</summary>
+    private const string StoreFamily = "SalSoftware.SalPDF_0m63b2dp1cmyr";
+
+    public string? FindStoreCopy() => PackageVersion(StoreFamily) is { } version
+        ? ProductVersion.Display($"{version.Major - 1}.{version.Minor}.{version.Build}") // 0.29.4 is 1.29.4.0 there
+        : null;
+
+    /// <summary>The version of the package <paramref name="family"/> installed for this user, from its full name (name_version_architecture__publisher).</summary>
+    internal static unsafe Version? PackageVersion(string family)
+    {
+        uint count = 0, length = 0;
+        if (GetPackagesByPackageFamily(family, ref count, null, ref length, null) != ErrorInsufficientBuffer || count == 0) return null;
+        var names = new nint[count];
+        var buffer = new char[length];
+        fixed (nint* first = names)
+        fixed (char* text = buffer)
+        {
+            if (GetPackagesByPackageFamily(family, ref count, first, ref length, text) != 0 || count == 0) return null;
+            return new string((char*)first[0]).Split('_') is [_, var version, ..] && System.Version.TryParse(version, out var parsed) ? parsed : null;
+        }
+    }
+
+    private const int ErrorInsufficientBuffer = 122;
+
+    [LibraryImport("kernel32.dll", StringMarshalling = StringMarshalling.Utf16)]
+    private static unsafe partial int GetPackagesByPackageFamily(string family, ref uint count, nint* names, ref uint length, char* buffer);
+
+    public void LaunchStoreCopy()
+    {
+        using var _ = Process.Start(new ProcessStartInfo("explorer.exe", $@"shell:AppsFolder\{StoreFamily}!SalPDF") { UseShellExecute = true });
+    }
+
     public void Launch(string folder)
     {
         // The program in "current", as the Start menu shortcut does: managed computers may block Velopack's small

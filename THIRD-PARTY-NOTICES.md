@@ -45,6 +45,7 @@ other file). The same files as SalPDF 0.28.
 | Component | Version | License | Source | Purpose |
 |---|---|---|---|---|
 | tessdata_fast `ind.traineddata`, `eng.traineddata` | 4.1.0 | Apache-2.0 | https://github.com/tesseract-ocr/tessdata_fast | Indonesian and English OCR models |
+| Inter (font, subsets embedded in the practice documents in `guide/samples`) | 3.019 | OFL-1.1 | https://github.com/rsms/inter | Practice documents of the guide |
 
 ### .NET packages (all verified by `tools/LicenseCheck`; versions in `Directory.Packages.props`)
 

@@ -399,6 +399,14 @@ public sealed partial class DocumentView : UserControl
     }
 
     /// <summary>
+    /// A press on the small bar over a selection. Its buttons take no keyboard focus, so it went on to the scroller around the
+    /// pages and that ended typing before the click was made; the bar takes it instead and gives it back to the text.
+    /// </summary>
+    private void OnTypingBarGotFocus(object? sender, FocusChangedEventArgs e) =>
+        (sender as Visual)?.GetVisualAncestors().OfType<Panel>().FirstOrDefault(p => p.Name == "TypingLayer")?
+            .Children.OfType<ParagraphEditor>().FirstOrDefault()?.Focus();
+
+    /// <summary>
     /// Keys while typing: Esc ends it, and a shortcut of the window (save, print, a page command) is about the document with what
     /// was typed in it, so that is taken over first.
     /// </summary>
@@ -528,7 +536,10 @@ public sealed partial class DocumentView : UserControl
         // A list opened from a format bar (font, colour) shows over the page in a popup. Its clicks come by here too, and
         // are not clicks on the page: taken as such they ended the edit or the selection before the choice was made.
         if (InEditor(e) || InPopup(e.Source)) return;
-        // A click elsewhere ends typing and keeps what was typed; the page may be a new one then.
+        // Where on which page, before anything typed is taken over: that replaces the page, and takes the control that was
+        // clicked off it.
+        (PageViewModel Page, Point At)? hit = PageAt(e) is { } under ? (under.Page, e.GetPosition(under.Surface)) : null;
+        // A click elsewhere ends typing and keeps what was typed.
         d.FinishTyping();
         if (!point.Properties.IsLeftButtonPressed) return;
         // The objects tool's format bar and the text box being typed in take their own clicks.
@@ -537,7 +548,7 @@ public sealed partial class DocumentView : UserControl
         if (d.Tool == ViewerTool.Hand)
         {
             _pan = (e.GetPosition(Scroller), Scroller.Offset);
-            PressForTyping(d, e);
+            PressForTyping(d, e, hit);
             e.Pointer.Capture(PageList);
             e.Handled = true;
             return;
@@ -577,36 +588,35 @@ public sealed partial class DocumentView : UserControl
             // over it, which the release tells.
             d.Editor?.FinishCommand.Execute(null);
             e.Handled = true;
-            if (PageAt(e) is { } target)
+            if (hit is { } target && Now(target.Page) is { } page)
             {
-                // Finishing may have replaced the page's view model: the position is the same.
-                var page = d.Pages.Contains(target.Page) ? target.Page : d.Pages.ElementAtOrDefault(target.Page.Index);
-                if (page is null) return;
                 _editPage = page;
                 e.Pointer.Capture(PageList);
-                d.TextEditPressed(page, e.GetPosition(target.Surface));
+                d.TextEditPressed(page, target.At);
             }
             return;
         }
-        PressForTyping(d, e);
-        if (PageAt(e) is not { } hit)
+        PressForTyping(d, e, hit);
+        if (hit is not { } start)
         {
             d.ClearSelection();
             return;
         }
-        var selecting = d.Pages.Contains(hit.Page) ? hit.Page : d.Pages.ElementAtOrDefault(hit.Page.Index);
-        if (selecting is null) return;
+        if (Now(start.Page) is not { } selecting) return;
         _selectingPage = selecting;
         e.Pointer.Capture(PageList);
-        await d.BeginSelectionAsync(selecting, e.GetPosition(hit.Surface));
+        await d.BeginSelectionAsync(selecting, start.At);
+
+        // The page now in the place of one that was replaced: the position on it is the same.
+        PageViewModel? Now(PageViewModel page) => d.Pages.Contains(page) ? page : d.Pages.ElementAtOrDefault(page.Index);
     }
 
     /// <summary>A press on a page with the hand or the select tool: when it stays a click, it is one into the text.</summary>
     private (int Page, Point OnPage, Point At)? _typingPress;
 
-    private void PressForTyping(DocumentViewModel d, PointerPressedEventArgs e) =>
-        _typingPress = d.TypesOnClick && e.KeyModifiers == KeyModifiers.None && e.ClickCount == 1 && PageAt(e) is { } spot
-            ? (spot.Page.Index, e.GetPosition(spot.Surface), e.GetPosition(Scroller)) : null;
+    private void PressForTyping(DocumentViewModel d, PointerPressedEventArgs e, (PageViewModel Page, Point At)? hit) =>
+        _typingPress = d.TypesOnClick && e.KeyModifiers == KeyModifiers.None && e.ClickCount == 1 && hit is { } spot
+            ? (spot.Page.Index, spot.At, e.GetPosition(Scroller)) : null;
 
     /// <summary>With the hand tool the pointer turns into a text cursor over text.</summary>
     private void UpdateTypingCursor(DocumentViewModel d, PointerEventArgs e)

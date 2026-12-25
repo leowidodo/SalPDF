@@ -300,62 +300,16 @@ public sealed partial class WatermarkDialogViewModel : DialogViewModel
     };
 }
 
-/// <summary>Merge an ordered list of PDFs into one new file (0.28 Combine Files).</summary>
-public sealed partial class MergeDialogViewModel : DialogViewModel
-{
-    private readonly Func<Task<IReadOnlyList<string>>> _pick;
-
-    public MergeDialogViewModel(Func<Task<IReadOnlyList<string>>> pick, IEnumerable<string> initial)
-    {
-        _pick = pick;
-        foreach (var file in initial) Files.Add(file);
-        Files.CollectionChanged += (_, _) => Revalidate();
-    }
-
-    public override string Title => Strings.MergeTitle;
-
-    public override string AcceptText => Strings.Merge;
-
-    public ObservableCollection<string> Files { get; } = [];
-
-    [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(RemoveCommand), nameof(MoveUpCommand), nameof(MoveDownCommand))]
-    public partial int SelectedIndex { get; set; } = -1;
-
-    public override string? Problem => Files.Count < 2 ? Strings.MergeNeedsTwo : null;
-
-    [RelayCommand]
-    private async Task AddAsync()
-    {
-        foreach (var file in await _pick()) Files.Add(file);
-    }
-
-    private bool HasSelection() => SelectedIndex >= 0 && SelectedIndex < Files.Count;
-
-    [RelayCommand(CanExecute = nameof(HasSelection))]
-    private void Remove() => Files.RemoveAt(SelectedIndex);
-
-    [RelayCommand(CanExecute = nameof(HasSelection))]
-    private void MoveUp() => MoveSelected(-1);
-
-    [RelayCommand(CanExecute = nameof(HasSelection))]
-    private void MoveDown() => MoveSelected(1);
-
-    private void MoveSelected(int offset)
-    {
-        var target = SelectedIndex + offset;
-        if (target < 0 || target >= Files.Count) return;
-        Files.Move(SelectedIndex, target);
-        SelectedIndex = target;
-    }
-}
-
 /// <summary>Split into one file per page or per range such as <c>1-3, 4-7</c> (0.28 Split PDF).</summary>
 public sealed partial class SplitDialogViewModel(int pageCount) : DialogViewModel
 {
     public override string Title => Strings.SplitTitle;
 
     public override string AcceptText => Strings.Split;
+
+    /// <summary>What is split, where no document is open to show it: the name of the file, or how many files.</summary>
+    [ObservableProperty]
+    public partial string? Subject { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ByRanges))]
@@ -387,43 +341,6 @@ public sealed partial class SplitDialogViewModel(int pageCount) : DialogViewMode
         {
             return null;
         }
-    }
-}
-
-public enum InsertPosition
-{
-    Before,
-    After,
-    End,
-}
-
-/// <summary>Insert another PDF before or after the current page, or at the end (0.28 Insert PDF).</summary>
-public sealed partial class InsertDialogViewModel(Func<Task<IReadOnlyList<string>>> pick) : DialogViewModel
-{
-    public override string Title => Strings.InsertTitle;
-
-    public override string AcceptText => Strings.Insert;
-
-    [ObservableProperty]
-    public partial string? FilePath { get; set; }
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsBefore), nameof(IsAfter), nameof(IsEnd))]
-    public partial InsertPosition Position { get; set; } = InsertPosition.After;
-
-    public bool IsBefore { get => Position == InsertPosition.Before; set { if (value) Position = InsertPosition.Before; } }
-    public bool IsAfter { get => Position == InsertPosition.After; set { if (value) Position = InsertPosition.After; } }
-    public bool IsEnd { get => Position == InsertPosition.End; set { if (value) Position = InsertPosition.End; } }
-
-    public override string? Problem => FilePath is null ? Strings.InsertChooseFile : null;
-
-    partial void OnFilePathChanged(string? value) => Revalidate();
-
-    [RelayCommand]
-    private async Task BrowseAsync()
-    {
-        var files = await pick();
-        if (files.Count > 0) FilePath = files[0];
     }
 }
 
@@ -463,6 +380,41 @@ public sealed partial class UpdateDialogViewModel(string message, bool showAtSta
 
     [ObservableProperty]
     public partial bool ShowAtStart { get; set; } = showAtStart;
+}
+
+/// <summary>SalPDF moves to the Microsoft Store: what happens, one step after the other, and what the user keeps.</summary>
+public sealed partial class StoreMoveDialogViewModel(bool forAllUsers, bool showAtStart) : DialogViewModel
+{
+    public override string Title => Strings.StoreMoveTitle;
+
+    public override string AcceptText => Strings.StoreMoveAccept;
+
+    public override string CancelText => Strings.UpdateLater;
+
+    public string Message { get; } = Strings.StoreMoveMessage;
+
+    public IReadOnlyList<string> Steps { get; } =
+        [Strings.StoreMoveStepSave, forAllUsers ? Strings.StoreMoveStepRemoveAll : Strings.StoreMoveStepRemove, Strings.StoreMoveStepInstall];
+
+    [ObservableProperty]
+    public partial bool ShowAtStart { get; set; } = showAtStart;
+}
+
+/// <summary>An older SalPDF is installed beside the one from the Microsoft Store: uninstall it now.</summary>
+public sealed partial class OlderCopyDialogViewModel(OlderCopyInfo older) : DialogViewModel
+{
+    public override string Title => Strings.OlderCopyTitle;
+
+    public override string AcceptText => string.Format(CultureInfo.CurrentCulture, Strings.OlderCopyRemove, older.Version);
+
+    public override string CancelText => Strings.OlderCopyLater;
+
+    public string Message { get; } = string.Format(CultureInfo.CurrentCulture, Strings.OlderCopyMessage, older.Version);
+
+    public string HowTo { get; } = Strings.OlderCopyHowTo + (older.ForAllUsers ? " " + Strings.OlderCopyAllUsers : "");
+
+    [ObservableProperty]
+    public partial bool DoNotShow { get; set; }
 }
 
 /// <summary>Turn all pages or some of them, to the left, to the right or upside down.</summary>

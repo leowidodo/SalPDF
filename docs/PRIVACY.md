@@ -14,8 +14,9 @@ documents.
 
 ## When SalPDF uses the internet
 
-- **New versions.** The edition downloaded from GitHub asks GitHub once at the start, and when you choose "Check for updates", whether there is a newer
-  version. You can turn the check at the start off in the Help menu. GitHub sees your IP address, as for any visit to a website. The Microsoft Store edition does not
+- **New versions.** The edition downloaded from GitHub asks once at the start, and when you choose "Check for updates", whether there is a newer
+  version: on Windows the public catalogue of the Microsoft Store first, otherwise GitHub. You can turn the check at the start off in the Help menu. Microsoft or GitHub sees
+  your IP address, as for any visit to a website; nothing else is sent. The Microsoft Store edition does not
   do this: the Microsoft Store updates it.
 - **AI assistant (optional).** It is off until you set it up with your own API key for a provider you choose: OpenAI, Anthropic, Google Gemini, or
   a server compatible with OpenAI. Before the first use of a provider SalPDF asks for your consent. After that, your questions and the text of the

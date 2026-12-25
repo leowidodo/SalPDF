@@ -4,6 +4,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:SalPDF.UI.ViewModels"
         xmlns:v="using:SalPDF.UI.Views"
+        xmlns:g="using:SalPDF.UI.Guide"
         xmlns:res="using:SalPDF.UI.Resources"
         xmlns:svc="using:SalPDF.UI.Services"
         x:Class="SalPDF.UI.Views.DialogWindow"
@@ -37,16 +38,16 @@
     <!-- Options as a group of cards: a radio button or check box with its explanation. -->
     <Style Selector="Border.option">
       <Setter Property="Padding" Value="12,8" />
-      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="CornerRadius" Value="{DynamicResource PanelCorner}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="BorderBrush" Value="{DynamicResource HairlineBrush}" />
       <Setter Property="Background" Value="{DynamicResource SubtleBrush}" />
     </Style>
     <Style Selector="TextBlock.failed">
-      <Setter Property="Foreground" Value="#C92A2A" />
+      <Setter Property="Foreground" Value="{DynamicResource BadBrush}" />
     </Style>
     <Style Selector="TextBlock.ok">
-      <Setter Property="Foreground" Value="#2B8A3E" />
+      <Setter Property="Foreground" Value="{DynamicResource GoodBrush}" />
     </Style>
     <Style Selector="Border.strength">
       <Setter Property="Height" Value="5" />
@@ -61,7 +62,7 @@
         <Border Classes="option">
           <DockPanel>
             <v:IconLabel DockPanel.Dock="Left" Icon="{x:Static v:Icons.Shield}" IconSize="20" Margin="0,0,10,0" VerticalAlignment="Top"
-                         IconBrush="#16803C" />
+                         IconBrush="{DynamicResource GoodBrush}" />
             <TextBlock Text="{Binding Explanation}" Classes="note" />
           </DockPanel>
         </Border>
@@ -95,7 +96,7 @@
         <Border Classes="option">
           <DockPanel>
             <v:IconLabel DockPanel.Dock="Left" Icon="{x:Static v:Icons.Shield}" IconSize="20" Margin="0,0,10,0" VerticalAlignment="Top"
-                         IconBrush="#16803C" />
+                         IconBrush="{DynamicResource GoodBrush}" />
             <TextBlock Text="{Binding Explanation}" Classes="note" />
           </DockPanel>
         </Border>
@@ -108,7 +109,7 @@
           <TextBlock Classes="field" Text="{Binding PasswordLabel}" />
           <TextBox x:Name="FirstInput" PasswordChar="&#x2022;" Text="{Binding Password}" RevealPassword="{Binding RevealPassword}">
             <TextBox.InnerRightContent>
-              <ToggleButton Classes="clear" IsChecked="{Binding RevealPassword}" Width="28" Height="26" CornerRadius="6"
+              <ToggleButton Classes="clear" IsChecked="{Binding RevealPassword}" Width="28" Height="26" CornerRadius="{DynamicResource ButtonCorner}"
                             ToolTip.Tip="{x:Static res:Strings.ShowPasswordTip}">
                 <v:IconLabel Icon="{x:Static v:Icons.Eye}" IconSize="16" />
               </ToggleButton>
@@ -217,25 +218,8 @@
 
     <DataTemplate DataType="vm:MergeDialogViewModel">
       <DockPanel Width="560">
-        <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.MergeExplanation}" Classes="note" Margin="0,0,0,12" />
-        <StackPanel DockPanel.Dock="Right" Spacing="6" Margin="12,0,0,0" MinWidth="130">
-          <Button Classes="dlg accent" Content="{x:Static res:Strings.AddFiles}" Command="{Binding AddCommand}" HorizontalAlignment="Stretch" />
-          <Button Classes="dlg" Content="{x:Static res:Strings.Remove}" Command="{Binding RemoveCommand}" HorizontalAlignment="Stretch" />
-          <Button Classes="dlg" Content="{x:Static res:Strings.MoveUp}" Command="{Binding MoveUpCommand}" HorizontalAlignment="Stretch" />
-          <Button Classes="dlg" Content="{x:Static res:Strings.MoveDown}" Command="{Binding MoveDownCommand}" HorizontalAlignment="Stretch" />
-        </StackPanel>
-        <Border CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource HairlineBrush}" ClipToBounds="True">
-          <ListBox ItemsSource="{Binding Files}" SelectedIndex="{Binding SelectedIndex}" Height="260" Background="Transparent">
-            <ListBox.ItemTemplate>
-              <DataTemplate x:DataType="x:String">
-                <DockPanel>
-                  <v:IconLabel DockPanel.Dock="Left" Icon="{x:Static v:Icons.File}" IconSize="16" IconBrush="{StaticResource BrandRedBrush}" Margin="0,0,8,0" />
-                  <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip.Tip="{Binding}" />
-                </DockPanel>
-              </DataTemplate>
-            </ListBox.ItemTemplate>
-          </ListBox>
-        </Border>
+        <TextBlock DockPanel.Dock="Top" Text="{x:Static res:Strings.FileOrderHint}" Classes="note" Margin="0,0,0,12" />
+        <v:FileListEditor />
       </DockPanel>
     </DataTemplate>
 
@@ -318,6 +302,8 @@
 
     <DataTemplate DataType="vm:SplitDialogViewModel">
       <StackPanel Classes="form" Width="440">
+        <TextBlock Text="{Binding Subject}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Subject}"
+                   IsVisible="{Binding Subject, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <Border Classes="option">
           <StackPanel Spacing="4">
             <RadioButton Content="{x:Static res:Strings.SplitEveryPage}" IsChecked="{Binding EveryPage}" />
@@ -332,13 +318,10 @@
     </DataTemplate>
 
     <DataTemplate DataType="vm:InsertDialogViewModel">
-      <StackPanel Classes="form" Width="460">
+      <StackPanel Classes="form" Width="560">
         <StackPanel>
-          <TextBlock Classes="field" Text="{x:Static res:Strings.InsertChooseFile}" />
-          <DockPanel>
-            <Button Classes="dlg" DockPanel.Dock="Right" Content="{x:Static res:Strings.Browse}" Command="{Binding BrowseCommand}" Margin="8,0,0,0" />
-            <TextBox Text="{Binding FilePath}" IsReadOnly="True" PlaceholderText="{x:Static res:Strings.InsertChooseFile}" />
-          </DockPanel>
+          <TextBlock Text="{x:Static res:Strings.FileOrderHint}" Classes="note" Margin="0,0,0,12" />
+          <v:FileListEditor />
         </StackPanel>
         <StackPanel>
           <TextBlock Classes="field" Text="{x:Static res:Strings.InsertWhere}" />
@@ -457,7 +440,7 @@
 
     <DataTemplate DataType="vm:RemoveBackgroundDialogViewModel">
       <StackPanel Classes="form" Width="520">
-        <Border CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource HairlineBrush}" Background="{DynamicResource SubtleBrush}"
+        <Border CornerRadius="{DynamicResource PanelCorner}" BorderThickness="1" BorderBrush="{DynamicResource HairlineBrush}" Background="{DynamicResource SubtleBrush}"
                 Padding="8" Height="320" ClipToBounds="True">
           <Image x:Name="BackgroundPreview" Source="{Binding Preview}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
         </Border>
@@ -535,7 +518,7 @@
             <TextBlock Classes="field" Text="{Binding PreviewCaption}" VerticalAlignment="Center" Margin="0" />
           </DockPanel>
           <TextBlock DockPanel.Dock="Bottom" Classes="note" FontSize="12" Margin="0,8,0,0" Text="{x:Static res:Strings.EnhanceOcrHint}" />
-          <Border CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource HairlineBrush}" Background="{DynamicResource SubtleBrush}"
+          <Border CornerRadius="{DynamicResource PanelCorner}" BorderThickness="1" BorderBrush="{DynamicResource HairlineBrush}" Background="{DynamicResource SubtleBrush}"
                   Padding="8" MinHeight="380" ClipToBounds="True">
             <Panel>
               <Image x:Name="EnhancePreview" Source="{Binding PreviewImage}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
@@ -576,11 +559,11 @@
           <Grid ColumnDefinitions="*,*" ColumnSpacing="10" RowDefinitions="Auto,*" RowSpacing="4">
             <TextBlock Classes="note" FontSize="12" Text="{x:Static res:Strings.EnhanceShowOriginal}" />
             <TextBlock Grid.Column="1" Classes="note" FontSize="12" Text="{x:Static res:Strings.RestructureResult}" />
-            <Border Grid.Row="1" CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource HairlineBrush}"
+            <Border Grid.Row="1" CornerRadius="{DynamicResource PanelCorner}" BorderThickness="1" BorderBrush="{DynamicResource HairlineBrush}"
                     Background="{DynamicResource SubtleBrush}" Padding="6" Height="460" ClipToBounds="True">
               <Image x:Name="RestructureOriginal" Source="{Binding Original}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
             </Border>
-            <Border Grid.Row="1" Grid.Column="1" CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource HairlineBrush}"
+            <Border Grid.Row="1" Grid.Column="1" CornerRadius="{DynamicResource PanelCorner}" BorderThickness="1" BorderBrush="{DynamicResource HairlineBrush}"
                     Background="{DynamicResource SubtleBrush}" Padding="6" Height="460" ClipToBounds="True">
               <Panel>
                 <Image x:Name="RestructureResultImage" Source="{Binding Result}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
@@ -607,7 +590,7 @@
         <StackPanel>
           <DockPanel Margin="0,0,0,6">
             <Button DockPanel.Dock="Right" Classes="link" Padding="0" Background="Transparent" BorderThickness="0" Command="{Binding OpenKeyPageCommand}"
-                    Foreground="{StaticResource BrandRedBrush}" Content="{x:Static res:Strings.AiGetKey}" Cursor="Hand" FontSize="12.5" />
+                    Foreground="{DynamicResource AccentTextBrush}" Content="{x:Static res:Strings.AiGetKey}" Cursor="Hand" FontSize="12.5" />
             <TextBlock Classes="field" Margin="0" Text="{x:Static res:Strings.AiKeyLabel}" />
           </DockPanel>
           <DockPanel>
@@ -655,7 +638,7 @@
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="x:String">
                     <DockPanel Margin="0,3,12,0">
-                      <TextBlock DockPanel.Dock="Left" Text="•" Margin="0,0,8,0" Foreground="{StaticResource BrandRedBrush}" />
+                      <TextBlock DockPanel.Dock="Left" Text="•" Margin="0,0,8,0" Foreground="{DynamicResource AccentTextBrush}" />
                       <TextBlock Text="{Binding}" TextWrapping="Wrap" />
                     </DockPanel>
                   </DataTemplate>
@@ -667,6 +650,38 @@
         <TextBlock Classes="muted" FontSize="12.5" Text="{x:Static res:Strings.UpdateNote}" TextWrapping="Wrap" />
         <CheckBox x:Name="UpdateShowAtStart" IsChecked="{Binding ShowAtStart}">
           <TextBlock Text="{x:Static res:Strings.UpdateShowAtStart}" TextWrapping="Wrap" />
+        </CheckBox>
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="vm:StoreMoveDialogViewModel">
+      <StackPanel Classes="form" Width="460">
+        <TextBlock x:Name="StoreMoveMessage" Text="{Binding Message}" TextWrapping="Wrap" />
+        <Border Classes="option">
+          <ItemsControl x:Name="StoreMoveSteps" ItemsSource="{Binding Steps}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <DockPanel Margin="0,3,12,0">
+                  <TextBlock DockPanel.Dock="Left" Text="•" Margin="0,0,8,0" Foreground="{DynamicResource AccentTextBrush}" />
+                  <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+                </DockPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Border>
+        <TextBlock Classes="muted" FontSize="12.5" Text="{x:Static res:Strings.StoreMoveKeeps}" TextWrapping="Wrap" />
+        <CheckBox x:Name="StoreMoveShowAtStart" IsChecked="{Binding ShowAtStart}">
+          <TextBlock Text="{x:Static res:Strings.StoreMoveShowAtStart}" TextWrapping="Wrap" />
+        </CheckBox>
+      </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="vm:OlderCopyDialogViewModel">
+      <StackPanel Classes="form" Width="460">
+        <TextBlock x:Name="OlderCopyMessage" Text="{Binding Message}" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding HowTo}" TextWrapping="Wrap" />
+        <CheckBox x:Name="OlderCopyDoNotShow" IsChecked="{Binding DoNotShow}">
+          <TextBlock Text="{x:Static res:Strings.OlderCopyDoNotShow}" TextWrapping="Wrap" />
         </CheckBox>
       </StackPanel>
     </DataTemplate>
@@ -703,7 +718,7 @@
             </DockPanel>
             <TextBlock Classes="muted" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap" IsVisible="{Binding HasSetup}"
                        Text="{x:Static res:Strings.PrinterPropertiesSet}" />
-            <TextBlock Foreground="#C92A2A" FontSize="12.5" Margin="0,6,0,0" TextWrapping="Wrap" Text="{Binding PropertiesProblem}"
+            <TextBlock Foreground="{DynamicResource BadBrush}" FontSize="12.5" Margin="0,6,0,0" TextWrapping="Wrap" Text="{Binding PropertiesProblem}"
                        IsVisible="{Binding PropertiesProblem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
           </StackPanel>
           <StackPanel>
@@ -763,7 +778,7 @@
             <TextBlock x:Name="PrintCutOff" Classes="failed" FontSize="12.5" TextWrapping="Wrap" Text="{Binding CutOffWarning}"
                        IsVisible="{Binding CutOffWarning, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
           </StackPanel>
-          <Border CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource HairlineBrush}" Background="{DynamicResource SubtleBrush}"
+          <Border CornerRadius="{DynamicResource PanelCorner}" BorderThickness="1" BorderBrush="{DynamicResource HairlineBrush}" Background="{DynamicResource SubtleBrush}"
                   Padding="6" MinHeight="300" ClipToBounds="True">
             <v:PrintPreview x:Name="PrintPreview" FlowDirection="LeftToRight" Paper="{Binding PreviewPaper}" Area="{Binding PreviewArea}"
                             Page="{Binding PreviewImage}" ShowPrintable="{Binding ShowPrintable}" />
@@ -775,9 +790,10 @@
 
   <DockPanel>
     <!-- Header: the dialog's icon in a pale red tile and its title. -->
-    <DockPanel DockPanel.Dock="Top" Margin="24,20,24,0">
-      <Border DockPanel.Dock="Left" Width="36" Height="36" CornerRadius="9" Background="{StaticResource BrandRedSoftBrush}" Margin="0,0,12,0">
-        <v:IconLabel x:Name="HeaderIcon" IconSize="20" IconBrush="{StaticResource BrandRedBrush}" VerticalAlignment="Center" />
+    <DockPanel DockPanel.Dock="Top" Margin="24,20,20,0">
+      <g:GuideButton x:Name="GuideHelp" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0" />
+      <Border DockPanel.Dock="Left" Width="36" Height="36" CornerRadius="9" Background="{DynamicResource BrandSoftBrush}" Margin="0,0,12,0">
+        <v:IconLabel x:Name="HeaderIcon" IconSize="20" IconBrush="{DynamicResource AccentTextBrush}" VerticalAlignment="Center" />
       </Border>
       <TextBlock Text="{Binding Title}" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
     </DockPanel>
@@ -789,7 +805,7 @@
           <Button Classes="dlg" Content="{Binding CancelText}" Click="OnCancel" IsCancel="True" />
           <Button Classes="dlg accent" Content="{Binding AcceptText}" Click="OnAccept" IsDefault="True" IsEnabled="{Binding CanAccept}" />
         </StackPanel>
-        <TextBlock Text="{Binding Problem}" Foreground="#C92A2A" TextWrapping="Wrap" VerticalAlignment="Center" FontSize="12.5"
+        <TextBlock Text="{Binding Problem}" Foreground="{DynamicResource BadBrush}" TextWrapping="Wrap" VerticalAlignment="Center" FontSize="12.5"
                    IsVisible="{Binding Problem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
       </DockPanel>
     </Border>

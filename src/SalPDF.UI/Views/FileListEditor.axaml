@@ -1,0 +1,35 @@
+<!-- Copyright (C) 2026 SalSoftware
+     SPDX-License-Identifier: AGPL-3.0-or-later -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SalPDF.UI.ViewModels"
+             xmlns:v="using:SalPDF.UI.Views"
+             xmlns:res="using:SalPDF.UI.Resources"
+             x:Class="SalPDF.UI.Views.FileListEditor"
+             x:DataType="vm:FilesDialogViewModel">
+  <DockPanel>
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+        <Button Classes="dlg" Content="{x:Static res:Strings.SortByName}" Command="{Binding SortByNameCommand}" />
+        <Button Classes="dlg" Content="{x:Static res:Strings.Remove}" Command="{Binding RemoveCommand}" v:Hint.Keys="Delete" />
+      </StackPanel>
+      <Button Classes="dlg" Content="{x:Static res:Strings.AddFiles}" Command="{Binding AddCommand}" HorizontalAlignment="Left" />
+    </DockPanel>
+    <Border CornerRadius="{DynamicResource PanelCorner}" BorderThickness="1" BorderBrush="{DynamicResource HairlineBrush}" ClipToBounds="True">
+      <ListBox x:Name="FileList" ItemsSource="{Binding Files}" SelectedIndex="{Binding SelectedIndex}" Height="260" Background="Transparent"
+               DragDrop.AllowDrop="True" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+               AutomationProperties.HelpText="{x:Static res:Strings.FileOrderHint}">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="x:String">
+            <DockPanel Background="Transparent" ToolTip.Tip="{Binding}">
+              <v:IconLabel DockPanel.Dock="Left" Icon="{x:Static v:Icons.File}" IconSize="16" IconBrush="{DynamicResource AccentTextBrush}" Margin="0,0,8,0" />
+              <TextBlock DockPanel.Dock="Right" Text="{Binding, Converter={x:Static v:FileListEditor.FolderOf}}" Classes="muted" FontSize="12"
+                         MaxWidth="180" Margin="12,0,0,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding, Converter={x:Static v:FileListEditor.NameOf}}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+            </DockPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Border>
+  </DockPanel>
+</UserControl>

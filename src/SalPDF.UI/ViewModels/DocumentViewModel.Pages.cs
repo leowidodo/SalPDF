@@ -3,6 +3,7 @@
 
 using System.Globalization;
 using CommunityToolkit.Mvvm.Input;
+using SalPDF.Core;
 using SalPDF.Core.Editing;
 using SalPDF.Engine;
 using SalPDF.UI.Resources;
@@ -123,6 +124,58 @@ public sealed partial class DocumentViewModel
         if (!Session.MovePages(indices, position)) return;
         Pick(moved, shown);
         Status = Counted(Strings.StatusPagesMoved, moved.Count);
+    }
+
+    /// <summary>
+    /// Puts all pages of <paramref name="files"/>, one file after the other, before the page at <paramref name="position"/>
+    /// (the number of pages: at the end). One step to undo; nothing goes in when a file cannot be read or its password is
+    /// not given.
+    /// </summary>
+    internal Task InsertFilesAsync(IEnumerable<string> files, int position)
+    {
+        var paths = files.ToList();
+        return RunAsync(Strings.StatusInserting, async (progress, token) =>
+        {
+            var pages = new List<PageReference>();
+            var done = 0;
+            foreach (var path in paths)
+            {
+                var name = Path.GetFileName(path);
+                try
+                {
+                    var read = await _owner.WithPasswordAsync(path, password => PdfComposer.ReadPagesAsync(_engine, new PdfSource(path, password), token));
+                    if (read.Cancelled)
+                    {
+                        Status = Strings.StatusCancelled;
+                        return;
+                    }
+                    pages.AddRange(read.Result);
+                }
+                catch (Exception ex) when (paths.Count > 1 && ex is (IOException or UnauthorizedAccessException or PdfEngineException))
+                {
+                    throw new InvalidOperationException($"{name}: {ex.Message}", ex); // which of the files it is
+                }
+                progress.Report((double)++done / paths.Count);
+            }
+            var at = Math.Min(position, Pages.Count);
+            Session.InsertPages(at, pages);
+            Pick(pages, 0);
+            Status = paths.Count == 1
+                ? string.Format(CultureInfo.CurrentCulture, Strings.StatusInserted, pages.Count, Path.GetFileName(paths[0]))
+                : string.Format(CultureInfo.CurrentCulture, Strings.StatusInsertedFiles, pages.Count, paths.Count);
+        });
+    }
+
+    /// <summary>
+    /// Files dropped from Explorer between the thumbnails: the PDFs go in there, in order of their names. <c>false</c> when
+    /// there is no PDF among them (the window then opens them or says what is wrong).
+    /// </summary>
+    internal bool DropFiles(IReadOnlyList<string> files, int position)
+    {
+        var pdfs = FileNames.InOrder(files.Where(FilesDialogViewModel.IsPdf));
+        if (!CanEdit || IsBusy || pdfs.Count == 0) return false;
+        _ = InsertFilesAsync(pdfs, position);
+        return true;
     }
 
     /// <summary>Picks pages in the thumbnails and shows one of them.</summary>

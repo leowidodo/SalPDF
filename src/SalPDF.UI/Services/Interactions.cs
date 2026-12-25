@@ -18,6 +18,9 @@ public enum FileKind
     Markdown,
     Text,
 
+    /// <summary>What can be combined into one PDF: PDF documents and pictures.</summary>
+    Combinable,
+
     /// <summary>E-books (EPUB).</summary>
     Epub,
 
@@ -66,6 +69,9 @@ public interface IMainWindowInteractions
 
     Task ShowAboutAsync();
 
+    /// <summary>Opens the guide at <paramref name="id"/>, or where it was left (null).</summary>
+    void ShowGuide(string? id) { }
+
     void ShowPresentation(DocumentViewModel document);
 
     void OpenNewWindow();
@@ -81,6 +87,9 @@ public interface IMainWindowInteractions
 
     /// <summary>Opens a web page in the default browser (only addresses SalPDF itself defines, such as a provider's key page).</summary>
     void OpenLink(Uri address);
+
+    /// <summary>Opens the list of installed applications of the OS, where the user can uninstall one.</summary>
+    void OpenInstalledApps() { }
 
     /// <summary>Builds the window again after the language changed, keeping its documents.</summary>
     void Relocalize() { }

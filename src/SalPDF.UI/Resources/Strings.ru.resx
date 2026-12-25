@@ -38,6 +38,32 @@
   <data name="UpdateNews" xml:space="preserve"><value>Что нового</value></data>
   <data name="UpdateNote" xml:space="preserve"><value>SalPDF загрузит обновление и перезапустится с вашими документами. Перед этим будет предложено сохранить изменения.</value></data>
   <data name="UpdateShowAtStart" xml:space="preserve"><value>Показывать это окно при каждом запуске SalPDF, если есть новая версия</value></data>
+  <data name="OlderCopyTitle" xml:space="preserve"><value>Старая версия SalPDF всё ещё установлена</value></data>
+  <data name="OlderCopyMessage" xml:space="preserve"><value>На этом компьютере две копии SalPDF: эта из Microsoft Store и версия {0}, установленная отдельно. У них одинаковые имя и значок, поэтому легко открыть не ту.</value></data>
+  <data name="UpdateCheckBusy" xml:space="preserve"><value>GitHub, где SalPDF ищет новые версии, сейчас не отвечает: за последний час из вашей сети поступило слишком много запросов. С подключением к Интернету всё в порядке. Повторите попытку через час.</value></data>
+  <data name="UpdateCheckServer" xml:space="preserve"><value>Сервер новых версий отвечает неправильно (ошибка {0}). С подключением к Интернету всё в порядке. Повторите попытку позже.</value></data>
+  <data name="StoreMoveTitle" xml:space="preserve"><value>SalPDF переходит в Microsoft Store</value></data>
+  <data name="StoreMoveMessage" xml:space="preserve"><value>SalPDF для Windows теперь доступен в Microsoft Store. Новые версии приходят оттуда сами, проверенные и подписанные Microsoft. Если перейти сейчас, произойдёт следующее:</value></data>
+  <data name="StoreMoveStepSave" xml:space="preserve"><value>SalPDF предложит сохранить открытые документы.</value></data>
+  <data name="StoreMoveStepRemove" xml:space="preserve"><value>Эта копия будет удалена, чтобы на компьютере остался только один SalPDF.</value></data>
+  <data name="StoreMoveStepRemoveAll" xml:space="preserve"><value>Эта копия будет удалена для всех пользователей компьютера; Windows запросит разрешение администратора. Затем каждый пользователь установит SalPDF из Store.</value></data>
+  <data name="StoreMoveStepInstall" xml:space="preserve"><value>Microsoft Store откроется на странице SalPDF. Нажмите там «Установить».</value></data>
+  <data name="StoreMoveKeeps" xml:space="preserve"><value>Настройки, недавние документы и ключ ИИ-помощника перейдут вместе с вами. Документы останутся на своих местах.</value></data>
+  <data name="StoreMoveAccept" xml:space="preserve"><value>Перейти в Microsoft Store</value></data>
+  <data name="StoreMoveShowAtStart" xml:space="preserve"><value>Показывать это окно и искать новые версии при каждом запуске SalPDF</value></data>
+  <data name="StoreMoveRefused" xml:space="preserve"><value>Ничего не изменено: Windows не получила разрешения администратора на удаление этой копии.</value></data>
+  <data name="StoreMoveFailed" xml:space="preserve"><value>SalPDF не удалось перейти в Microsoft Store, ничего не изменено: {0}</value></data>
+  <data name="OlderCopyHowTo" xml:space="preserve"><value>SalPDF может удалить старую версию за вас. Windows может запросить разрешение. Настройки и недавние документы уже перенесены, документы останутся на своих местах.</value></data>
+  <data name="OlderCopyAllUsers" xml:space="preserve"><value>Она установлена для всех пользователей этого компьютера, поэтому пропадёт и у них.</value></data>
+  <data name="OlderCopyRemove" xml:space="preserve"><value>Удалить версию {0}</value></data>
+  <data name="OlderCopyRemoving" xml:space="preserve"><value>Удаление SalPDF {0}…</value></data>
+  <data name="OlderCopyRemovingNote" xml:space="preserve"><value>Это займёт около минуты.</value></data>
+  <data name="OlderCopyRemoved" xml:space="preserve"><value>SalPDF {0} удалён. Теперь SalPDF обновляет Microsoft Store.</value></data>
+  <data name="OlderCopyStillOpen" xml:space="preserve"><value>SalPDF {0} ещё открыт. Сохраните в нём документы, закройте его и повторите попытку.</value></data>
+  <data name="OlderCopyRefused" xml:space="preserve"><value>SalPDF {0} не удалён: Windows не получила разрешения администратора.</value></data>
+  <data name="OlderCopyFailed" xml:space="preserve"><value>Удалить SalPDF {0} отсюда не удалось. Сейчас откроется список приложений: найдите SalPDF версии {0} и выберите «Удалить».</value></data>
+  <data name="OlderCopyLater" xml:space="preserve"><value>Не сейчас</value></data>
+  <data name="OlderCopyDoNotShow" xml:space="preserve"><value>Больше не показывать</value></data>
   <data name="UpdateAtStartMenu" xml:space="preserve"><value>Проверять новую версию при запуске</value></data>
   <data name="UpdateDownloadingTitle" xml:space="preserve"><value>Загрузка обновления…</value></data>
   <data name="UpdateDownloadingNote" xml:space="preserve"><value>После загрузки SalPDF перезапустится.</value></data>
@@ -193,7 +219,6 @@
   <data name="PositionBottomRight" xml:space="preserve"><value>Внизу справа</value></data>
   <data name="MergeTitle" xml:space="preserve"><value>Объединить файлы</value></data>
   <data name="Merge" xml:space="preserve"><value>Объединить</value></data>
-  <data name="MergeExplanation" xml:space="preserve"><value>Файлы объединяются в этом порядке.</value></data>
   <data name="MergeNeedsTwo" xml:space="preserve"><value>Добавьте не менее двух файлов.</value></data>
   <data name="MergedFileName" xml:space="preserve"><value>Объединённый</value></data>
   <data name="AddFiles" xml:space="preserve"><value>Добавить файлы…</value></data>
@@ -327,7 +352,7 @@
   <data name="ScanToText" xml:space="preserve"><value>Отсканированные страницы читаются с помощью OCR (индонезийский и английский).</value></data>
   <data name="GroupFile" xml:space="preserve"><value>Файл</value></data>
   <data name="GroupHistory" xml:space="preserve"><value>История</value></data>
-  <data name="GroupTools" xml:space="preserve"><value>Инструменты</value></data>
+  <data name="GroupTools" xml:space="preserve"><value>Мышь</value></data>
   <data name="GroupFind" xml:space="preserve"><value>Поиск</value></data>
   <data name="GroupPage" xml:space="preserve"><value>Страница</value></data>
   <data name="GroupDocument" xml:space="preserve"><value>Документ</value></data>
@@ -641,7 +666,6 @@
   <data name="PanelContents" xml:space="preserve"><value>Содержание</value></data>
   <data name="ContentsTip" xml:space="preserve"><value>Оглавление документа</value></data>
   <data name="ContentsNone" xml:space="preserve"><value>В документе нет оглавления.</value></data>
-  <data name="TabInsert" xml:space="preserve"><value>Вставка</value></data>
   <data name="ObjectTool" xml:space="preserve"><value>Выбор объектов</value></data>
   <data name="ObjectToolTip" xml:space="preserve"><value>Выбор, перемещение и изменение размера текста, рисунков и фигур на странице</value></data>
   <data name="InsertTextBox" xml:space="preserve"><value>Текст</value></data>
@@ -743,4 +767,70 @@
   <data name="StatusEpubMade" xml:space="preserve"><value>Книга сохранена: {0} (глав: {1})</value></data>
   <data name="EpubOcrWarning" xml:space="preserve"><value>Страниц без текста: {0}. Они прочитаны с помощью OCR. Проверьте книгу на ошибки распознавания.</value></data>
   <data name="EpubTitleMissing" xml:space="preserve"><value>Введите название книги.</value></data>
+  <data name="FileOrderHint" xml:space="preserve"><value>Перетащите файлы, чтобы изменить порядок.</value></data>
+  <data name="StatusInsertedFiles" xml:space="preserve"><value>Вставлено страниц: {0}, файлов: {1}.</value></data>
+  <data name="MenuCombine" xml:space="preserve"><value>Объединить…</value></data>
+  <data name="MenuSplit" xml:space="preserve"><value>Разделить…</value></data>
+  <data name="MenuToWord" xml:space="preserve"><value>Преобразовать в Word</value></data>
+  <data name="MenuToExcel" xml:space="preserve"><value>Преобразовать в Excel</value></data>
+  <data name="MenuToPowerPoint" xml:space="preserve"><value>Преобразовать в PowerPoint</value></data>
+  <data name="MenuCompress" xml:space="preserve"><value>Сжать</value></data>
+  <data name="MenuToPdf" xml:space="preserve"><value>Преобразовать в PDF</value></data>
+  <data name="MenuCombineToPdf" xml:space="preserve"><value>Объединить в один PDF…</value></data>
+  <data name="QuickWaiting" xml:space="preserve"><value>Ожидание</value></data>
+  <data name="QuickRunning" xml:space="preserve"><value>Выполняется…</value></data>
+  <data name="QuickProgress" xml:space="preserve"><value>Готово: {0} из {1}</value></data>
+  <data name="QuickFinished" xml:space="preserve"><value>Готово</value></data>
+  <data name="QuickFinishedWithErrors" xml:space="preserve"><value>Не всё удалось обработать</value></data>
+  <data name="QuickOpen" xml:space="preserve"><value>Открыть</value></data>
+  <data name="QuickOpenFolder" xml:space="preserve"><value>Открыть папку</value></data>
+  <data name="QuickNotSmaller" xml:space="preserve"><value>Этот файл уже нельзя уменьшить; новый файл не создан.</value></data>
+  <data name="QuickWrongKind" xml:space="preserve"><value>Файлы этого типа здесь не поддерживаются.</value></data>
+  <data name="QuickSplitFolder" xml:space="preserve"><value>страницы</value></data>
+  <data name="Guide" xml:space="preserve"><value>Руководство</value></data>
+  <data name="StartGuideHint" xml:space="preserve"><value>Пошагово, с картинками и документами для практики</value></data>
+  <data name="GuideTip" xml:space="preserve"><value>Как это работает? Открыть руководство</value></data>
+  <data name="GuideSearch" xml:space="preserve"><value>Поиск в руководстве</value></data>
+  <data name="GuideNoMatch" xml:space="preserve"><value>Нет руководства с этими словами. Попробуйте другое, например «scan» или «password».</value></data>
+  <data name="GuideTry" xml:space="preserve"><value>Попробовать на примере</value></data>
+  <data name="GuidePlay" xml:space="preserve"><value>Воспроизвести</value></data>
+  <data name="GuidePause" xml:space="preserve"><value>Пауза</value></data>
+  <data name="GuideNotes" xml:space="preserve"><value>Полезно знать</value></data>
+  <data name="GuideRelated" xml:space="preserve"><value>Похожие руководства</value></data>
+  <data name="OfficeFileUnusable" xml:space="preserve"><value>Не удаётся преобразовать «{0}»: файл пуст, защищён паролем, содержит макросы или повреждён. Сохраните его как обычный файл Word, PowerPoint или Excel без пароля и повторите попытку.</value></data>
+  <data name="AppThemeSalPdf" xml:space="preserve"><value>SalPDF (авто)</value></data>
+  <data name="AppThemeSalPdfDark" xml:space="preserve"><value>SalPDF тёмная</value></data>
+  <data name="AppThemeOcean" xml:space="preserve"><value>Океан</value></data>
+  <data name="AppThemeForest" xml:space="preserve"><value>Лес</value></data>
+  <data name="AppThemeSunset" xml:space="preserve"><value>Закат</value></data>
+  <data name="AppThemeLavender" xml:space="preserve"><value>Лаванда</value></data>
+  <data name="AppThemeMidnight" xml:space="preserve"><value>Полночь</value></data>
+  <data name="AppThemeGraphite" xml:space="preserve"><value>Графит</value></data>
+  <data name="AppTheme" xml:space="preserve"><value>Тема</value></data>
+  <data name="AppThemeTip" xml:space="preserve"><value>Изменить вид SalPDF: цвета, значки и начальную страницу. Выбор сохраняется, пока вы его не измените</value></data>
+  <data name="TabEdit" xml:space="preserve"><value>Правка</value></data>
+  <data name="GroupEdit" xml:space="preserve"><value>Правка</value></data>
+  <data name="GroupOrganize" xml:space="preserve"><value>Работа с PDF</value></data>
+  <data name="GroupConvert" xml:space="preserve"><value>Преобразование</value></data>
+  <data name="GroupAi" xml:space="preserve"><value>ИИ</value></data>
+  <data name="GroupPresent" xml:space="preserve"><value>Показ</value></data>
+  <data name="GroupReading" xml:space="preserve"><value>Чтение</value></data>
+  <data name="GroupText" xml:space="preserve"><value>Текст и область</value></data>
+  <data name="GroupInsert" xml:space="preserve"><value>Вставка</value></data>
+  <data name="GroupArrange" xml:space="preserve"><value>Порядок объектов</value></data>
+  <data name="GroupRotate" xml:space="preserve"><value>Поворот</value></data>
+  <data name="GroupPages" xml:space="preserve"><value>Эта страница</value></data>
+  <data name="GroupPdfTo" xml:space="preserve"><value>Из PDF в …</value></data>
+  <data name="GroupToPdf" xml:space="preserve"><value>Создать PDF из …</value></data>
+  <data name="GroupScan" xml:space="preserve"><value>Сканы</value></data>
+  <data name="GroupPassword" xml:space="preserve"><value>Пароль</value></data>
+  <data name="GroupRestrict" xml:space="preserve"><value>Копирование и печать</value></data>
+  <data name="GroupSignatures" xml:space="preserve"><value>Подписи</value></data>
+  <data name="GroupThumbnails" xml:space="preserve"><value>Список страниц</value></data>
+  <data name="StartPopular" xml:space="preserve"><value>Что вы хотите сделать?</value></data>
+  <data name="StartToWord" xml:space="preserve"><value>PDF в Word</value></data>
+  <data name="StartToExcel" xml:space="preserve"><value>PDF в Excel</value></data>
+  <data name="StartEdit" xml:space="preserve"><value>Изменить PDF</value></data>
+  <data name="StartProtect" xml:space="preserve"><value>Защитить паролем</value></data>
+  <data name="StartTaskTip" xml:space="preserve"><value>Выберите PDF; SalPDF откроет его и сразу начнёт</value></data>
 </root>

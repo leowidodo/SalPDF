@@ -6,11 +6,21 @@
      are rendered from it by tools/SalPDF.IconGen. "SalPDF" and its logo are treated as marks of the project. -->
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <Color x:Key="BrandRed">#D32F2F</Color>
-  <Color x:Key="BrandRedDark">#B71C1C</Color>
-  <SolidColorBrush x:Key="BrandRedBrush" Color="#D32F2F" />
-  <!-- Pale brand red behind an active navigation button. -->
-  <SolidColorBrush x:Key="BrandRedSoftBrush" Color="#26D32F2F" />
+  <!-- The colours and shapes of the "SalPDF" theme. Another theme (Themes/AppTheme.cs) replaces them while the application
+       runs, so they are always used as DynamicResource. -->
+  <SolidColorBrush x:Key="BrandBrush" Color="#D32F2F" />
+  <SolidColorBrush x:Key="BrandHoverBrush" Color="#E53935" />
+  <SolidColorBrush x:Key="BrandPressedBrush" Color="#B71C1C" />
+  <!-- Pale brand colour behind an active navigation button. -->
+  <SolidColorBrush x:Key="BrandSoftBrush" Color="#26D32F2F" />
+  <!-- The welcome on the start page, with white text. -->
+  <LinearGradientBrush x:Key="HeroBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+    <GradientStop Offset="0" Color="#D83A36" />
+    <GradientStop Offset="1" Color="#A31515" />
+  </LinearGradientBrush>
+  <CornerRadius x:Key="ButtonCorner">6</CornerRadius>
+  <CornerRadius x:Key="PanelCorner">8</CornerRadius>
+  <CornerRadius x:Key="CardCorner">12</CornerRadius>
 
   <!-- Behind the pages: a neutral grey in light mode, a dark one in dark mode. -->
   <ResourceDictionary.ThemeDictionaries>
@@ -29,6 +39,19 @@
       <SolidColorBrush x:Key="PressedBrush" Color="#1A1F2937" />
       <SolidColorBrush x:Key="MutedTextBrush" Color="#5F6670" />
       <SolidColorBrush x:Key="AccentTextBrush" Color="#C62828" />
+      <SolidColorBrush x:Key="TopRowBrush" Color="#FFFFFF" />
+      <!-- What a command makes or does has a colour of its own, the same in the ribbon and on the start page. -->
+      <SolidColorBrush x:Key="WordBrush" Color="#2B579A" />
+      <SolidColorBrush x:Key="PowerPointBrush" Color="#C43E1C" />
+      <SolidColorBrush x:Key="ExcelBrush" Color="#1E7145" />
+      <SolidColorBrush x:Key="ImagesBrush" Color="#0F7C8A" />
+      <SolidColorBrush x:Key="CombineBrush" Color="#6B46C1" />
+      <SolidColorBrush x:Key="CompressBrush" Color="#0B7A75" />
+      <SolidColorBrush x:Key="AssistantBrush" Color="#8A35C9" />
+      <SolidColorBrush x:Key="ProtectBrush" Color="#9A5B00" />
+      <SolidColorBrush x:Key="GoodBrush" Color="#16803C" />
+      <SolidColorBrush x:Key="WarnBrush" Color="#B26A00" />
+      <SolidColorBrush x:Key="BadBrush" Color="#C92A2A" />
     </ResourceDictionary>
     <ResourceDictionary x:Key="Dark">
       <SolidColorBrush x:Key="ViewerBackgroundBrush" Color="#2B2B2E" />
@@ -42,6 +65,18 @@
       <SolidColorBrush x:Key="PressedBrush" Color="#26FFFFFF" />
       <SolidColorBrush x:Key="MutedTextBrush" Color="#A0A4AB" />
       <SolidColorBrush x:Key="AccentTextBrush" Color="#EF9A9A" />
+      <SolidColorBrush x:Key="TopRowBrush" Color="#232326" />
+      <SolidColorBrush x:Key="WordBrush" Color="#8DB8FF" />
+      <SolidColorBrush x:Key="PowerPointBrush" Color="#FF9E7D" />
+      <SolidColorBrush x:Key="ExcelBrush" Color="#74D6A0" />
+      <SolidColorBrush x:Key="ImagesBrush" Color="#6FD6E2" />
+      <SolidColorBrush x:Key="CombineBrush" Color="#BBA6FF" />
+      <SolidColorBrush x:Key="CompressBrush" Color="#6EDCCF" />
+      <SolidColorBrush x:Key="AssistantBrush" Color="#D7A6FF" />
+      <SolidColorBrush x:Key="ProtectBrush" Color="#FFC76B" />
+      <SolidColorBrush x:Key="GoodBrush" Color="#6FD58F" />
+      <SolidColorBrush x:Key="WarnBrush" Color="#FFC15E" />
+      <SolidColorBrush x:Key="BadBrush" Color="#FF8A8A" />
     </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries>
 
