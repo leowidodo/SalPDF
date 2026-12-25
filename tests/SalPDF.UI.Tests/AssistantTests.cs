@@ -213,6 +213,14 @@ public sealed class AssistantTests
         document.Assistant.Input = "What is the invoice total?";
         await document.Assistant.SendCommand.ExecuteAsync(null);
         Assert.True(document.Assistant.NeedsConsent);
+        // In a low window the questions to start with scroll; they do not run under the box that asks for consent.
+        var height = window.Height;
+        window.Height = 480;
+        Dispatcher.UIThread.RunJobs();
+        var questions = view.FindControl<ScrollViewer>("AssistantEmpty")!;
+        var consentTop = view.FindControl<Border>("AssistantConsent")!.TranslatePoint(default, questions)!.Value.Y;
+        Assert.True(questions.Bounds.Height <= consentTop + 0.5, $"{questions.Bounds.Height} above {consentTop}");
+        window.Height = height;
         Assert.Empty(http.Bodies);
         Dispatcher.UIThread.RunJobs();
         Capture(window, "assistant-consent");

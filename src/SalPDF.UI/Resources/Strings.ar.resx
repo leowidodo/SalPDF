@@ -762,4 +762,14 @@
   <data name="QuickNotSmaller" xml:space="preserve"><value>لا يمكن تصغير هذا الملف أكثر؛ لم يُنشأ ملف جديد.</value></data>
   <data name="QuickWrongKind" xml:space="preserve"><value>لا يمكن استخدام هذا النوع من الملفات هنا.</value></data>
   <data name="QuickSplitFolder" xml:space="preserve"><value>صفحات</value></data>
+  <data name="Guide" xml:space="preserve"><value>الدليل</value></data>
+  <data name="StartGuideHint" xml:space="preserve"><value>خطوة بخطوة مع الصور ومستندات للتدرّب</value></data>
+  <data name="GuideTip" xml:space="preserve"><value>كيف يعمل هذا؟ افتح الدليل</value></data>
+  <data name="GuideSearch" xml:space="preserve"><value>ابحث في الدليل</value></data>
+  <data name="GuideNoMatch" xml:space="preserve"><value>لا يوجد دليل بهذه الكلمات. جرّب كلمة أخرى مثل “scan” أو “password”.</value></data>
+  <data name="GuideTry" xml:space="preserve"><value>جرّب بمثال</value></data>
+  <data name="GuidePlay" xml:space="preserve"><value>تشغيل</value></data>
+  <data name="GuidePause" xml:space="preserve"><value>إيقاف مؤقت</value></data>
+  <data name="GuideNotes" xml:space="preserve"><value>من المفيد معرفته</value></data>
+  <data name="GuideRelated" xml:space="preserve"><value>أدلة ذات صلة</value></data>
 </root>

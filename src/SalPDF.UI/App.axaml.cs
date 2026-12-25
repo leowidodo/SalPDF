@@ -92,7 +92,13 @@ public sealed partial class App : Application
     internal static void Track(MainWindow window)
     {
         window.Activated += (_, _) => s_lastActive = window;
-        window.Closed += (_, _) => { if (s_lastActive == window) s_lastActive = null; };
+        window.Closed += (_, _) =>
+        {
+            if (s_lastActive == window) s_lastActive = null;
+            // The guide alone does not keep the application running.
+            if (Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop && !desktop.Windows.OfType<MainWindow>().Any(w => w != window))
+                Guide.GuideWindow.Current?.Close();
+        };
     }
 
     /// <summary>A window built again in another language takes the place of <paramref name="previous"/>.</summary>
@@ -206,6 +212,16 @@ public sealed partial class App : Application
             s_waiting = null;
         }
         foreach (var action in waited) Dispatcher.UIThread.Post(action);
+    }
+
+    /// <summary>The window used last, or a new one when only the guide is open; null outside the application (tests).</summary>
+    internal static MainWindow? FrontWindow()
+    {
+        if (Current is not App || Services is null) return null;
+        if ((s_lastActive ?? (Current.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.Windows.OfType<MainWindow>().FirstOrDefault()) is { } window) return window;
+        window = CreateWindow([]);
+        window.Show();
+        return window;
     }
 
     private static void BringToFront(MainWindow window)

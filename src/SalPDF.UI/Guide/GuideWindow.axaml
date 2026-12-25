@@ -1,0 +1,36 @@
+<!-- Copyright (C) 2026 SalSoftware
+     SPDX-License-Identifier: AGPL-3.0-or-later -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:g="using:SalPDF.UI.Guide"
+        xmlns:v="using:SalPDF.UI.Views"
+        xmlns:res="using:SalPDF.UI.Resources"
+        x:Class="SalPDF.UI.Guide.GuideWindow"
+        Icon="avares://SalPDF.UI/Assets/salpdf.ico"
+        Width="1080" Height="760" MinWidth="560" MinHeight="420"
+        Background="{DynamicResource AppBackgroundBrush}"
+        WindowStartupLocation="CenterOwner">
+  <DockPanel>
+    <!-- The list: search, then the guides by chapter. -->
+    <Border DockPanel.Dock="Left" Width="290" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource HairlineBrush}" BorderThickness="0,0,1,0">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Margin="18,18,18,10" Spacing="12">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Image Source="{StaticResource Logo}" Width="28" Height="28" />
+            <TextBlock x:Name="BookTitle" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" />
+          </StackPanel>
+          <TextBox x:Name="SearchBox" PlaceholderText="{x:Static res:Strings.GuideSearch}" AutomationProperties.Name="{x:Static res:Strings.GuideSearch}">
+            <TextBox.InnerLeftContent>
+              <v:IconLabel Icon="{x:Static v:Icons.Search}" IconSize="15" Margin="9,0,0,0" Opacity="0.6" VerticalAlignment="Center" />
+            </TextBox.InnerLeftContent>
+          </TextBox>
+        </StackPanel>
+        <TextBlock x:Name="NoMatch" DockPanel.Dock="Top" Text="{x:Static res:Strings.GuideNoMatch}" Classes="muted" TextWrapping="Wrap" Margin="18,6" IsVisible="False" />
+        <ListBox x:Name="Pages" Background="Transparent" Padding="8,0,8,12" SelectionMode="Single" />
+      </DockPanel>
+    </Border>
+    <ScrollViewer x:Name="Scroller" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel x:Name="Page" MaxWidth="820" Margin="30,26,30,40" Spacing="18" />
+    </ScrollViewer>
+  </DockPanel>
+</Window>

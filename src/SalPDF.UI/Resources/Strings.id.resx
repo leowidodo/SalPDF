@@ -760,4 +760,14 @@
   <data name="QuickNotSmaller" xml:space="preserve"><value>File ini sudah sekecil mungkin; tidak ada file baru yang dibuat.</value></data>
   <data name="QuickWrongKind" xml:space="preserve"><value>Jenis file ini tidak dapat dipakai di sini.</value></data>
   <data name="QuickSplitFolder" xml:space="preserve"><value>halaman</value></data>
+  <data name="Guide" xml:space="preserve"><value>Panduan</value></data>
+  <data name="StartGuideHint" xml:space="preserve"><value>Langkah demi langkah dengan gambar, dan dokumen untuk berlatih</value></data>
+  <data name="GuideTip" xml:space="preserve"><value>Bagaimana caranya? Buka panduan</value></data>
+  <data name="GuideSearch" xml:space="preserve"><value>Cari di panduan</value></data>
+  <data name="GuideNoMatch" xml:space="preserve"><value>Tidak ada panduan dengan kata itu. Coba kata lain, misalnya “scan” atau “sandi”.</value></data>
+  <data name="GuideTry" xml:space="preserve"><value>Coba dengan contoh</value></data>
+  <data name="GuidePlay" xml:space="preserve"><value>Putar</value></data>
+  <data name="GuidePause" xml:space="preserve"><value>Jeda</value></data>
+  <data name="GuideNotes" xml:space="preserve"><value>Yang perlu diketahui</value></data>
+  <data name="GuideRelated" xml:space="preserve"><value>Panduan terkait</value></data>
 </root>
