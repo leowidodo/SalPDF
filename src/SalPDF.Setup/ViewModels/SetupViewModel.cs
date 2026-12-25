@@ -62,12 +62,14 @@ public sealed partial class SetupViewModel : ObservableObject
         _system = system;
         Legacy = system.FindLegacy();
         Existing = system.FindVelopack();
+        StoreVersion = system.FindStoreCopy();
         // An existing installation keeps its scope and folder; the other scope starts at its usual folder.
         _forAllUsers = Existing?.Scope == InstallScope.AllUsers;
         _folders = [system.DefaultFolder(InstallScope.CurrentUser), system.DefaultFolder(InstallScope.AllUsers)];
         if (Existing is { } existing) _folders[(int)existing.Scope] = existing.Folder;
         Folder = _folders[(int)Scope];
         var found = new List<string>();
+        if (StoreVersion is not null) found.Add(string.Format(CultureInfo.CurrentCulture, SetupStrings.FoundStore, StoreVersion));
         if (Legacy is not null) found.Add(string.Format(CultureInfo.CurrentCulture, SetupStrings.FoundLegacy, ProductVersion.Display(Legacy.Version)));
         // "SalPDF 0.29 is installed. It will be replaced by version 0.29" reads like nothing changes: same number, no number.
         if (Existing is not null)
@@ -91,6 +93,13 @@ public sealed partial class SetupViewModel : ObservableObject
 
     public VelopackInstall? Existing { get; }
 
+    /// <summary>The SalPDF from the Microsoft Store on this computer: the wizard then opens that one rather than install a second.</summary>
+    public string? StoreVersion { get; }
+
+    public bool HasStoreCopy => StoreVersion is not null;
+
+    public string NextText => HasStoreCopy ? SetupStrings.InstallAnyway : SetupStrings.Next;
+
     /// <summary>What the welcome page says was found (0.28 to remove, a version to replace, or nothing).</summary>
     public IReadOnlyList<string> Found { get; }
 
@@ -99,10 +108,12 @@ public sealed partial class SetupViewModel : ObservableObject
     public string InstallingTitle => string.Format(CultureInfo.CurrentCulture, SetupStrings.InstallingTitle, Version);
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsWelcome), nameof(IsOptions), nameof(IsBlocked), nameof(IsInstalling), nameof(IsDone), nameof(IsFailed), nameof(CanCancel))]
+    [NotifyPropertyChangedFor(nameof(IsWelcome), nameof(IsWelcomeWithStoreCopy), nameof(IsWelcomeWithoutStoreCopy), nameof(IsOptions), nameof(IsBlocked), nameof(IsInstalling), nameof(IsDone), nameof(IsFailed), nameof(CanCancel))]
     public partial SetupPage Page { get; set; } = SetupPage.Welcome;
 
     public bool IsWelcome => Page == SetupPage.Welcome;
+    public bool IsWelcomeWithStoreCopy => IsWelcome && HasStoreCopy;
+    public bool IsWelcomeWithoutStoreCopy => IsWelcome && !HasStoreCopy;
     public bool IsOptions => Page == SetupPage.Options;
     public bool IsBlocked => Page == SetupPage.Blocked;
     public bool IsInstalling => Page == SetupPage.Installing;
@@ -250,6 +261,14 @@ public sealed partial class SetupViewModel : ObservableObject
 
     [RelayCommand]
     private void Next() => Page = SetupPage.Options;
+
+    /// <summary>"Open SalPDF": the one from the Store, and nothing is installed.</summary>
+    [RelayCommand]
+    private void UseStoreCopy()
+    {
+        _system.LaunchStoreCopy();
+        CloseRequested?.Invoke(this, EventArgs.Empty);
+    }
 
     [RelayCommand]
     private void Back() => Page = SetupPage.Welcome;

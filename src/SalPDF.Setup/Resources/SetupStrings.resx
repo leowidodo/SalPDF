@@ -9,6 +9,9 @@
     <data name="WindowTitle" xml:space="preserve"><value>SalPDF Setup</value></data>
   <data name="WelcomeTitle" xml:space="preserve"><value>Welcome to SalPDF {0}</value></data>
   <data name="WelcomeText" xml:space="preserve"><value>A free app to read, edit, convert and protect PDF files.</value></data>
+  <data name="FoundStore" xml:space="preserve"><value>SalPDF {0} from the Microsoft Store is already on this computer, and the Store keeps it up to date. If you go on, you will have two copies of SalPDF with the same name.</value></data>
+  <data name="InstallAnyway" xml:space="preserve"><value>Install anyway</value></data>
+  <data name="OpenStoreCopy" xml:space="preserve"><value>Open SalPDF</value></data>
   <data name="FoundLegacy" xml:space="preserve"><value>SalPDF {0} was found. It will be removed automatically; Windows asks for administrator permission once.</value></data>
   <data name="FoundUpdate" xml:space="preserve"><value>SalPDF {0} is installed. It will be replaced by version {1}.</value></data>
   <data name="FoundUpdateSame" xml:space="preserve"><value>SalPDF {0} is installed. It will be updated to the newest build.</value></data>

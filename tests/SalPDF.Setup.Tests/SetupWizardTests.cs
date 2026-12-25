@@ -52,6 +52,45 @@ public sealed class SetupWizardTests
         Assert.True(none.IsWelcome);
     }
 
+    /// <summary>Not a second SalPDF by mistake: the one from the Store opens, unless the user goes on all the same.</summary>
+    [AvaloniaFact]
+    public void Welcome_WithTheCopyFromTheStore_OpensThatOne()
+    {
+        var system = new FakeSetupSystem { StoreCopy = "0.29.4" };
+        var wizard = new SetupViewModel(system);
+        Assert.Equal([string.Format(CultureInfo.CurrentCulture, SetupStrings.FoundStore, "0.29.4")], wizard.Found);
+        var window = new SetupWindow { DataContext = wizard };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        Capture(window, "setup-1b-welcome-store");
+        Button Named(string name) => window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == name);
+        Assert.True(Named("StoreButton").IsVisible && Named("StoreButton").IsDefault);
+        Assert.False(Named("NextButton").IsDefault);
+        Assert.Equal(SetupStrings.InstallAnyway, Named("NextButton").Content);
+        var closed = false;
+        wizard.CloseRequested += (_, _) => closed = true;
+        wizard.UseStoreCopyCommand.Execute(null);
+        Assert.True(closed);
+        Assert.Equal(["LaunchStoreCopy"], system.Steps);
+        window.Close();
+
+        var again = new SetupViewModel(system);
+        again.NextCommand.Execute(null);
+        Assert.True(again.IsOptions && !again.IsWelcomeWithStoreCopy);
+        var none = new SetupViewModel(new FakeSetupSystem());
+        Assert.True(none.IsWelcomeWithoutStoreCopy && none.NextText == SetupStrings.Next);
+    }
+
+    [Fact]
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    public void StoreCopy_IsLookedUpInWindows()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "The Microsoft Store exists on Windows only.");
+        Assert.Null(WindowsSetupSystem.PackageVersion("Nobody.Nothing_8wekyb3d8bbwe"));
+        // Not on Windows Server; where the Store is, its version is not 0.
+        Assert.NotEqual(0, WindowsSetupSystem.PackageVersion("Microsoft.WindowsStore_8wekyb3d8bbwe")?.Major);
+    }
+
     [AvaloniaFact]
     public async Task Install_Removes028First_ThenInstalls_ThenOpensDefaultApps()
     {
@@ -624,6 +663,8 @@ public sealed class SetupWizardTests
         public string DefaultFolder(InstallScope scope) => Path.Combine(FakeSetupSystem.Home, scope.ToString(), "SalPDF");
         public LegacyInstall? FindLegacy() => Legacy;
         public VelopackInstall? FindVelopack() => null;
+        public string? FindStoreCopy() => null;
+        public void LaunchStoreCopy() { }
         public Task<IReadOnlyList<BlockingApp>> FindBlockingAppsAsync(string folder, CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<BlockingApp>>([]);
         public Task ForceCloseAsync(IReadOnlyList<BlockingApp> apps, CancellationToken cancellationToken) => Task.CompletedTask;

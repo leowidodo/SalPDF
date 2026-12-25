@@ -44,6 +44,15 @@ public interface ISetupSystem
     VelopackInstall? FindVelopack();
 
     /// <summary>
+    /// The version of the SalPDF this user has from the Microsoft Store, or <c>null</c>. Windows would keep it beside the one
+    /// this wizard installs, both with the same name.
+    /// </summary>
+    string? FindStoreCopy();
+
+    /// <summary>Starts the SalPDF from the Microsoft Store.</summary>
+    void LaunchStoreCopy();
+
+    /// <summary>
     /// The programs that must be closed before installing into <paramref name="folder"/>: any open SalPDF (any version)
     /// and every program using the folder. Empty when nothing is in the way.
     /// </summary>
