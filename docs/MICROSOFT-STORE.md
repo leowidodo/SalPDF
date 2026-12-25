@@ -48,7 +48,7 @@ Store adalah unduhan utama untuk Windows (keputusan pemilik 2026-12-25): README,
   Bisa dimatikan lewat centang di jendela itu (`AppSettings.OlderCopyNotice`). Versi Store punya nama `SingleInstance` sendiri, jadi tidak menyerahkan file ke versi lama yang sedang terbuka.
 - **Dari versi installer ke Store** (`StoreMove`, keputusan pemilik 2026-12-25): saat dibuka dan saat "Periksa pembaruan", versi installer bertanya ke katalog publik Store. Jika Store ada, tidak
   diblokir organisasi, dan versinya tidak lebih lama, SalPDF menawarkan pindah: simpan dokumen → hapus dirinya → buka halaman Store. Selain itu update tetap dari GitHub.
-  Jadi **urutan rilis: Store tayang dulu, baru GitHub**. Mencoba jendelanya di build uji: jalankan SalPDF dengan `SALPDF_STORE_VERSION=0.29.4`.
+  Jadi **urutan rilis: Store tayang dulu, baru GitHub**. Rilis dari sebuah tag karena itu menunggu sebagai draft di halaman Releases; tekan *Publish release* setelah versi Store tayang. Mencoba jendelanya di build uji: jalankan SalPDF dengan `SALPDF_STORE_VERSION=0.29.4`.
 - **Menu Explorer:** `native/explorer` (`IExplorerCommand`, dibangun `native/build-explorer.ps1`) hanya ada di paket ini dan berjalan di proses sendiri. Isinya sama dengan `ExplorerMenu` milik
   versi installer; teksnya dibaca dari `LocalState\explorer-menu.txt` yang ditulis SalPDF sesuai bahasanya.
 - **Uji:** `packaging/test-msix.ps1` memasang, memakai, dan menghapus paket, termasuk menu Explorer dan penghapusan versi lama sungguhan. Dijalankan CI di kedua arsitektur. Butuh administrator karena sertifikat uji harus dipercaya sebentar.

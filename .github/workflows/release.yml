@@ -5,7 +5,9 @@
 #   win-x64/arm64: Installer.exe (setup wizard) + Setup.exe   linux-x64/arm64: AppImage   osx-x64/arm64: .dmg + .pkg   (+ portable zips, update packages)
 # Every push that touches the app builds them as workflow artifacts (version <Version>-ci.<run>): all 6 RIDs on main,
 # a tag or a manual run; on other branches the x64 installers of Windows, Linux and macOS (no portable zip), for quick testing.
-# Only a tag is published as a GitHub Release (a pre-release when the version has a '-'), so installed copies find it with
+# Only a tag makes a GitHub Release (a pre-release when the version has a '-'). It waits as a draft until the owner publishes
+# it on the releases page, once the version is in the Microsoft Store (owner's decision 2026-12-25: the Store first, so a copy
+# that updates from GitHub is led to a Store version that is not older); from then on installed copies find it with
 # "Check for updates". Any other build stays the draft v<Version>-ci.<run>, which only people with write access to the
 # repository can see and download (owner's decision 2026-12-15); its artifacts are deleted once the draft has the files.
 # The 10 newest -ci. builds are kept; older ones are deleted.
@@ -308,7 +310,7 @@ jobs:
           # The name people read, as the app shows it (ProductVersion.Display): "SalPDF 0.29" for 0.29.0 and its test
           # builds; the tag keeps the exact build.
           shown="${version%%[-+]*}"; [[ "$shown" =~ ^[0-9]+\.[0-9]+\.0$ ]] && shown="${shown%.0}"
-          # Uploaded as a draft first and published once every RID is in it, so no installed copy sees a release that
+          # Uploaded as a draft and published by the owner once every RID is in it, so no installed copy sees a release that
           # lacks its channel. The tag is made on the built commit (for a tag push it exists already).
           # vpk finds the release to merge into by its name and refuses one with another tag, and every test build of
           # 0.29 reads "SalPDF 0.29": it uploads under its tag, which no other release has as its name (a published test
@@ -346,8 +348,8 @@ jobs:
             echo "::notice title=draft::$version is a draft on $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases"
             exit 0
           fi
-          gh release edit "$tag" --draft=false --title "SalPDF $shown" "${notes[@]}" --repo "$GITHUB_REPOSITORY"
-          echo "::notice title=published::$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$tag"
+          gh release edit "$tag" --title "SalPDF $shown" "${notes[@]}" --repo "$GITHUB_REPOSITORY"
+          echo "::notice title=ready::$version is complete but not public: publish it on $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases once it is in the Microsoft Store"
       - name: Keep the 10 newest test builds
         if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
         env:
