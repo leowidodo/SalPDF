@@ -24,7 +24,7 @@ GitHub (Velopack) tetap ada dan bisa dipasang berdampingan. Syarat di bawah dice
 
 Setiap versi berikutnya: submission baru dengan paket dari tag yang baru.
 
-**Status:** 0.29.3 (`1.29.3.0`, x64 dan arm64) dikirim untuk sertifikasi pada 2026-12-24 dan terbit otomatis jika lolos. Halaman publiknya
+**Status:** 0.29.3 (`1.29.3.0`, x64 dan arm64) lolos sertifikasi dan **terbit** sejak 2026-12-25 (WIB), gratis, dengan listing en-US dan id-ID. Halaman publiknya
 <https://apps.microsoft.com/detail/9P0ZZR8ZTCX1>.
 
 ## 2. Paketnya
