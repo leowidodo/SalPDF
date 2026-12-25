@@ -43,6 +43,7 @@ $process = $null
 $olderKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\SalPDF'
 $olderMade = $false
 $settingsMade = $false
+$settingsKept = $null
 try {
     $certificate = New-SelfSignedCertificate -Type Custom -Subject $identity.Publisher -KeyUsage DigitalSignature `
         -FriendlyName 'SalPDF package test' -CertStoreLocation 'Cert:\CurrentUser\My' -NotAfter (Get-Date).AddDays(1) `
@@ -75,7 +76,12 @@ try {
     # A real one, with settings, when there is a Setup.exe; otherwise an entry as the installer makes it.
     $settings = Join-Path $env:APPDATA 'SalPDF\settings.json'
     if ($Setup) {
-        if ((Test-Path $olderKey) -or (Test-Path $settings)) { throw 'a SalPDF is installed here: this test would remove it' }
+        if (Test-Path $olderKey) { throw 'a SalPDF is installed here: this test would remove it' }
+        # Settings without an installed SalPDF (packaging/smoke.sh leaves some on the CI runner) come back afterwards.
+        if (Test-Path (Split-Path $settings)) {
+            $settingsKept = "$(Split-Path $settings).before-test"
+            Move-Item (Split-Path $settings) $settingsKept
+        }
         $install = Start-Process -FilePath (Resolve-Path $Setup).Path -ArgumentList '--silent' -Wait -PassThru
         Assert-That ($install.ExitCode -eq 0 -and (Test-Path $olderKey)) 'an older SalPDF is installed'
         $olderFolder = (Get-ItemProperty $olderKey).InstallLocation
@@ -151,6 +157,7 @@ catch {
 }
 finally {
     if ($settingsMade) { Remove-Item (Split-Path $settings) -Recurse -Force -ErrorAction SilentlyContinue }
+    if ($settingsKept) { Move-Item $settingsKept (Split-Path $settings) }
     if ($olderMade) { Remove-Item $olderKey -Recurse -Force -ErrorAction SilentlyContinue }
     if ($installed) {
         Get-Process SalPDF -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$($installed.InstallLocation)*" } | Stop-Process -Force
