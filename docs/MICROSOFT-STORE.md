@@ -66,7 +66,8 @@ Store adalah unduhan utama untuk Windows (keputusan pemilik 2026-12-25): README,
   > The optional AI assistant shows live generative AI content. It is off until the user enters their own API key for a provider they choose and gives
   > consent. Users can report inappropriate content to the developer with Help > Report a problem. All other features work without it.
 - **Logo** (`packaging/msix/listing/`): `poster-1440x2160.png` (9:16 Poster art), `box-1080x1080.png` (1:1 Box art), `logo-300.png` (1:1 App tile icon). Dibuat `tools/SalPDF.IconGen`.
-- **Screenshot** (PNG, minimal 1366 × 768): `packaging/msix/listing/en-US/` dan `id-ID/`, lima buah per bahasa dengan dokumen contoh fiktif. Jangan pakai dokumen nyata.
+- **Screenshot** (PNG, minimal 1366 × 768): `packaging/msix/listing/en-US/` dan `id-ID/`, enam buah per bahasa, direkam dari aplikasi dengan dokumen latihan Panduan
+  (`SalPDF.UI.Tests.exe -explicit only -method "SalPDF.UI.Tests.GuideRecorder.StorePage"`). Rekam ulang bila tampilannya berubah. Jangan pakai dokumen nyata.
 - **Additional license terms:** wajib diisi di **setiap** bahasa listing dengan teks di bawah. App Developer Agreement 8.11 (berlaku 17 April 2026) bagian 4(c) dan 4(i) mengizinkan
   aplikasi open source dan syarat lisensi sendiri; jika kolomnya kosong, yang berlaku Standard Application License Terms, padahal SalPDF dan MuPDF (hak cipta Artifex) berlisensi
   AGPL-3.0. Ini hasil bacaan, bukan nasihat hukum. Baca lagi jika versi perjanjiannya berubah.
@@ -88,7 +89,7 @@ Store adalah unduhan utama untuk Windows (keputusan pemilik 2026-12-25): README,
 >
 > EDIT: Change text in PDF pages, add text boxes, images and shapes, and move, copy or erase parts of a page.
 >
-> ORGANIZE: Drag, copy, rotate, delete and insert pages. Merge, split, extract and compress documents.
+> ORGANIZE: Drag, copy, rotate, delete and insert pages. Insert many PDFs at once, and merge, split, extract and compress documents. Or right-click files in File Explorer and choose SalPDF.
 >
 > CONVERT: PDF to Word, Excel, PowerPoint and PNG images, and images to PDF. Word, Excel and PowerPoint files to PDF with Microsoft Office or LibreOffice installed.
 >
@@ -98,6 +99,8 @@ Store adalah unduhan utama untuk Windows (keputusan pemilik 2026-12-25): README,
 >
 > AI ASSISTANT (OPTIONAL): Ask questions about a document. This feature uses live generative AI: it needs your own API key for a provider you choose, and sends the document's text to
 > that provider only after you agree. Answers can be wrong. Report inappropriate content with Help > Report a problem.
+>
+> YOUR STYLE: Eight themes, and a built-in guide with pictures and practice documents (press F1).
 >
 > Nine languages: English, Indonesian, Chinese (Simplified), Japanese, Spanish, Russian, Arabic, Hindi and Thai.
 >
@@ -133,7 +136,7 @@ Store adalah unduhan utama untuk Windows (keputusan pemilik 2026-12-25): README,
 >
 > EDIT: Ubah teks di halaman PDF, tambahkan kotak teks, gambar, dan bentuk, serta pindahkan, salin, atau hapus bagian halaman.
 >
-> ATUR: Seret, salin, putar, hapus, dan sisipkan halaman. Gabung, pisah, ekstrak, dan kompres dokumen.
+> ATUR: Seret, salin, putar, hapus, dan sisipkan halaman. Sisipkan banyak PDF sekaligus, serta gabung, pisah, ekstrak, dan kompres dokumen. Atau klik kanan file di File Explorer, lalu pilih SalPDF.
 >
 > KONVERSI: PDF ke Word, Excel, PowerPoint, dan gambar PNG, serta gambar ke PDF. File Word, Excel, dan PowerPoint ke PDF jika Microsoft Office atau LibreOffice terpasang.
 >
@@ -144,6 +147,8 @@ Store adalah unduhan utama untuk Windows (keputusan pemilik 2026-12-25): README,
 > ASISTEN AI (OPSIONAL): Ajukan pertanyaan tentang dokumen. Fitur ini memakai AI generatif: perlu API key milik Anda untuk penyedia yang Anda pilih, dan teks dokumen
 > dikirim ke penyedia itu hanya setelah Anda setuju. Jawaban bisa salah. Laporkan konten yang tidak pantas lewat Bantuan > Laporkan masalah.
 >
+> SESUAI SELERA: Delapan tema, serta panduan bergambar dengan dokumen latihan di dalam aplikasi (tekan F1).
+>
 > SalPDF berlisensi AGPL-3.0. Kode sumber: https://github.com/leowidodo/SalPDF
 
 **Fitur produk** (satu per baris)
@@ -153,6 +158,7 @@ Store adalah unduhan utama untuk Windows (keputusan pemilik 2026-12-25): README,
 > Tambahkan kotak teks, gambar, dan bentuk
 > Urutkan, putar, gabung, pisah, dan kompres halaman
 > Konversi PDF ke Word, Excel, PowerPoint, dan PNG
+> Gabung, pisah, konversi, dan kompres dari menu klik kanan File Explorer
 > Kenali teks di hasil scan (OCR, Indonesia dan Inggris)
 > Kata sandi dengan enkripsi AES-256
 > Baca buku EPUB dengan tema terang, sepia, dan gelap
@@ -160,3 +166,25 @@ Store adalah unduhan utama untuk Windows (keputusan pemilik 2026-12-25): README,
 > Gratis dan open source, tanpa akun
 
 **Kata kunci:** `editor pdf`, `baca pdf`, `pdf ke word`, `gabung pdf`, `pisah pdf`, `ocr`, `open source`
+
+### What's new in this version (0.29.4)
+
+**en-US**
+
+> - A clearer ribbon: what you use most is on Home, in colour and grouped by task
+> - Eight themes for the whole of SalPDF
+> - Right-click files in File Explorer and choose SalPDF to combine, split, convert or compress them
+> - Insert many PDFs at once, or drop them between the pages
+> - Guide with 17 how-tos, pictures and practice documents: press F1
+> - More accurate PDF from Excel, Word, PowerPoint and pictures
+> - If you used SalPDF from the installer before, your settings and recent documents come along, and SalPDF can uninstall the old version for you
+
+**id-ID**
+
+> - Ribbon lebih jelas: yang paling sering dipakai ada di Beranda, berwarna dan dikelompokkan
+> - Delapan tema untuk seluruh SalPDF
+> - Klik kanan file di File Explorer, lalu pilih SalPDF untuk menggabungkan, memisahkan, mengonversi, atau mengompres
+> - Sisipkan banyak PDF sekaligus, atau seret ke sela-sela halaman
+> - Panduan berisi 17 cara pakai dengan gambar dan dokumen latihan: tekan F1
+> - Hasil PDF dari Excel, Word, PowerPoint, dan gambar lebih akurat
+> - Jika sebelumnya memakai SalPDF dari installer, pengaturan dan dokumen terakhir ikut pindah, dan SalPDF bisa menghapus versi lama untuk Anda

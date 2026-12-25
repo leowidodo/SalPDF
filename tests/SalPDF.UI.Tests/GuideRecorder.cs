@@ -35,7 +35,7 @@ namespace SalPDF.UI.Tests;
 /// the screens change: <c>SalPDF.UI.Tests.exe -explicit only -class "SalPDF.UI.Tests.GuideRecorder"</c>, with
 /// <c>SALPDF_TESSDATA</c> pointing at the OCR data. No request leaves the computer and nothing real is shown.
 /// </summary>
-public sealed class GuideRecorder : IDisposable
+public sealed partial class GuideRecorder : IDisposable
 {
     private readonly TempFolder _temp = new();
     private string _language = "en";
