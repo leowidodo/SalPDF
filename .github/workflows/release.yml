@@ -27,6 +27,7 @@ on:
       - "packaging/**"
       - "tests/SalPDF.UI.Tests/**"   # run by the package job
       - "tests/SalPDF.Conversion.Tests/**"
+      - "tests/SalPDF.Desktop.Tests/**" # its StoreMenuProbe.cs is part of packaging/test-msix.ps1
       - "Directory.*.props"
       - "global.json"
       - "dotnet-tools.json"
