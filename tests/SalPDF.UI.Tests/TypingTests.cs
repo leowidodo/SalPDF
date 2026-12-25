@@ -290,6 +290,8 @@ public sealed class TypingTests
     {
         using var temp = new TempFolder();
         var (window, _, document, _) = await OpenAsync(temp);
+        window.Width = 1280; // Home shows every tool
+        Dispatcher.UIThread.RunJobs();
         Assert.False(Named<Border>(window, "EditModeBar").IsVisible);
         Click(window, ToolButton(window, Strings.EditText));
         Assert.True(document.IsEditTool);
@@ -335,6 +337,8 @@ public sealed class TypingTests
     {
         using var temp = new TempFolder();
         var (window, viewModel, document, path) = await OpenAsync(temp);
+        window.Width = 1280; // Home shows every tool
+        Dispatcher.UIThread.RunJobs();
         // The hand pressed again stays: there is nothing to go back to.
         Click(window, ToolButton(window, Strings.Hand));
         Dispatcher.UIThread.RunJobs();

@@ -42,7 +42,7 @@ public sealed class LanguageTests
             MainWindowViewModel.UseLanguage(MainWindowViewModel.CurrentLanguageCode(settings.Current.Language));
             var (window, viewModel) = Show(() => new FakeEngine(3), settings: settings);
             viewModel.Interactions = window;
-            window.Width = 1280; // wide enough for the names in the top row
+            window.Width = 1500; // wide enough for the names in the top row
             await viewModel.OpenPathAsync(temp.File("report.pdf"));
             var document = viewModel.SelectedDocument!;
             document.Session.Rotate(1, clockwise: true); // an unsaved change survives the switch
@@ -173,7 +173,7 @@ public sealed class LanguageTests
                 Assert.NotEqual(searchBox.IsEffectivelyVisible, window.FindControl<Button>("SearchButton")!.IsEffectivelyVisible);
                 if (searchBox.IsEffectivelyVisible) wholeSearch++;
                 Capture(window, $"ribbon-narrow-{code}");
-                window.Width = 1280;
+                window.Width = 1500; // the names of the longest languages need more than 1280
                 Dispatcher.UIThread.RunJobs();
                 Dispatcher.UIThread.RunJobs();
                 Assert.DoesNotContain("compact", row.Classes);
