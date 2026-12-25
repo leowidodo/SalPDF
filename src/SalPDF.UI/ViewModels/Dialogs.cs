@@ -382,6 +382,23 @@ public sealed partial class UpdateDialogViewModel(string message, bool showAtSta
     public partial bool ShowAtStart { get; set; } = showAtStart;
 }
 
+/// <summary>An older SalPDF is installed beside the one from the Microsoft Store: how to uninstall it.</summary>
+public sealed partial class OlderCopyDialogViewModel(string version) : DialogViewModel
+{
+    public override string Title => Strings.OlderCopyTitle;
+
+    public override string AcceptText => Strings.OlderCopyOpen;
+
+    public override string CancelText => Strings.OlderCopyLater;
+
+    public string Message { get; } = string.Format(CultureInfo.CurrentCulture, Strings.OlderCopyMessage, version);
+
+    public string HowTo { get; } = string.Format(CultureInfo.CurrentCulture, Strings.OlderCopyHowTo, version);
+
+    [ObservableProperty]
+    public partial bool DoNotShow { get; set; }
+}
+
 /// <summary>Turn all pages or some of them, to the left, to the right or upside down.</summary>
 public sealed partial class RotatePagesDialogViewModel : DialogViewModel
 {

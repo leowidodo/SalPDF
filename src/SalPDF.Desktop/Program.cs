@@ -38,14 +38,14 @@ internal static class Program
     public static void Main(string[] args)
     {
         App.LaunchTimestamp = System.Diagnostics.Stopwatch.GetTimestamp(); // the log says how long the window took to show
+        // The copy from the Microsoft Store: the Store installs and updates it, and it has its own folders.
+        var storeFolder = OperatingSystem.IsWindows() ? StorePackage.DataFolder() : null;
         // "SalPDF quick combine …": the menu of Explorer, which starts SalPDF once for each file picked. All but the first
         // only pass their file on, before anything else, as there may be a hundred of them.
         var task = QuickRequest.Parse(args);
         if (task is { Files.Count: 0 }) return;
-        using var taskInstance = task is null ? null : SingleInstance.TryStart(task.Files, task.Action);
+        using var taskInstance = task is null ? null : SingleInstance.TryStart(task.Files, task.Action, storeFolder is not null);
         if (task is not null && taskInstance is null) return;
-        // The copy from the Microsoft Store: the Store installs and updates it, and it has its own folders.
-        var storeFolder = OperatingSystem.IsWindows() ? StorePackage.DataFolder() : null;
         if (OperatingSystem.IsWindows() && storeFolder is not null)
         {
             StorePackage.UseTemporaryFolder(storeFolder);
@@ -79,7 +79,7 @@ internal static class Program
 
         var files = task is null ? args.Where(File.Exists).Select(Path.GetFullPath).ToList() : [];
         LeaveInstallFolder();
-        using var fileInstance = task is null ? SingleInstance.TryStart(files) : null;
+        using var fileInstance = task is null ? SingleInstance.TryStart(files, fromStore: storeFolder is not null) : null;
         if ((taskInstance ?? fileInstance) is not { } instance) return; // handed to the running SalPDF
         instance.Listen(App.OpenFromOtherInstance, App.RunFromOtherInstance); // kept until the windows can be shown
 
@@ -96,6 +96,7 @@ internal static class Program
             DataDirectory = dataDirectory,
             StartupTask = task,
             UpdatesFromStore = storeFolder is not null,
+            FindOlderCopy = OperatingSystem.IsWindows() && storeFolder is not null ? OlderCopy.Find : null,
             // The AI API key: DPAPI, Keychain or the Secret Service; memory only without one.
             Secrets = SecretStores.Create(dataDirectory),
             LegacySettingsFile = OperatingSystem.IsWindows()

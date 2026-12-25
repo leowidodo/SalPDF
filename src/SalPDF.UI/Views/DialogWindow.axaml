@@ -654,6 +654,16 @@
       </StackPanel>
     </DataTemplate>
 
+    <DataTemplate DataType="vm:OlderCopyDialogViewModel">
+      <StackPanel Classes="form" Width="460">
+        <TextBlock x:Name="OlderCopyMessage" Text="{Binding Message}" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding HowTo}" TextWrapping="Wrap" />
+        <CheckBox x:Name="OlderCopyDoNotShow" IsChecked="{Binding DoNotShow}">
+          <TextBlock Text="{x:Static res:Strings.OlderCopyDoNotShow}" TextWrapping="Wrap" />
+        </CheckBox>
+      </StackPanel>
+    </DataTemplate>
+
     <DataTemplate DataType="vm:RotatePagesDialogViewModel">
       <StackPanel Classes="form" Width="440">
         <StackPanel>

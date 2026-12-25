@@ -40,7 +40,7 @@ internal static partial class WindowsRegistration
     /// The entry in Settings › Apps, named after the package id: Velopack's for an installation for the current user (HKCU),
     /// SalPDF's own for an installation for all users (HKLM).
     /// </summary>
-    private const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\SalPDF";
+    internal const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\SalPDF";
 
     private const string Publisher = "SalSoftware";
 

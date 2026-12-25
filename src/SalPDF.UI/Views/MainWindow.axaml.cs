@@ -543,6 +543,9 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
         if (address.Scheme is "https" or "http" || (address.Scheme == "mailto" && address.OriginalString.StartsWith($"mailto:{ErrorReport.Address}?", StringComparison.Ordinal)))
             _ = Launcher.LaunchUriAsync(address);
     }
+
+    /// <summary>Settings › Apps › Installed apps of Windows, the only system with a store copy.</summary>
+    public void OpenInstalledApps() => _ = Launcher.LaunchUriAsync(new Uri("ms-settings:appsfeatures"));
 }
 
 internal static class FileTypes

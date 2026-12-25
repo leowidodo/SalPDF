@@ -88,6 +88,9 @@ public interface IMainWindowInteractions
     /// <summary>Opens a web page in the default browser (only addresses SalPDF itself defines, such as a provider's key page).</summary>
     void OpenLink(Uri address);
 
+    /// <summary>Opens the list of installed applications of the OS, where the user can uninstall one.</summary>
+    void OpenInstalledApps() { }
+
     /// <summary>Builds the window again after the language changed, keeping its documents.</summary>
     void Relocalize() { }
 }

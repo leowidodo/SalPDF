@@ -38,6 +38,12 @@
   <data name="UpdateNews" xml:space="preserve"><value>ما الجديد</value></data>
   <data name="UpdateNote" xml:space="preserve"><value>ينزّل SalPDF التحديث ثم يُعاد تشغيله مع فتح مستنداتك. وسيُطلب منك حفظ التغييرات أولاً.</value></data>
   <data name="UpdateShowAtStart" xml:space="preserve"><value>إظهار هذه النافذة في كل مرة يبدأ فيها SalPDF ويتوفر إصدار جديد</value></data>
+  <data name="OlderCopyTitle" xml:space="preserve"><value>لا يزال إصدار أقدم من SalPDF مثبتًا</value></data>
+  <data name="OlderCopyMessage" xml:space="preserve"><value>توجد نسختان من SalPDF على هذا الكمبيوتر: هذه النسخة من Microsoft Store، والإصدار {0} الذي ثُبِّت بشكل منفصل. لهما الاسم والأيقونة نفسهما، لذا يسهل فتح النسخة الخطأ.</value></data>
+  <data name="OlderCopyHowTo" xml:space="preserve"><value>افتح قائمة التطبيقات المثبتة، وابحث عن SalPDF بالإصدار {0}، ثم اختر إلغاء التثبيت. تبقى مستنداتك في مكانها.</value></data>
+  <data name="OlderCopyOpen" xml:space="preserve"><value>فتح قائمة التطبيقات</value></data>
+  <data name="OlderCopyLater" xml:space="preserve"><value>ليس الآن</value></data>
+  <data name="OlderCopyDoNotShow" xml:space="preserve"><value>عدم إظهار هذا مرة أخرى</value></data>
   <data name="UpdateAtStartMenu" xml:space="preserve"><value>البحث عن إصدار جديد عند بدء التشغيل</value></data>
   <data name="UpdateDownloadingTitle" xml:space="preserve"><value>جارٍ تنزيل التحديث…</value></data>
   <data name="UpdateDownloadingNote" xml:space="preserve"><value>يُعاد تشغيل SalPDF بعد اكتمال التنزيل.</value></data>

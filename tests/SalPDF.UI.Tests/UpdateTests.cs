@@ -107,6 +107,46 @@ public sealed class UpdateTests
         }
     }
 
+    /// <summary>The Microsoft Store does not remove a SalPDF from the installer: the user is shown where to, until they no longer want to know.</summary>
+    [AvaloniaFact]
+    public async Task StoreCopy_MentionsAnOlderSalPdf_UntilToldNotTo()
+    {
+        using var temp = new TempFolder();
+        string? older = "0.29.3";
+        async Task<FakeInteractions> Start(bool open, bool doNotShow, bool first = true)
+        {
+            var ui = new FakeInteractions
+            {
+                Dialog = d =>
+                {
+                    ((OlderCopyDialogViewModel)d).DoNotShow = doNotShow;
+                    return open;
+                },
+            };
+            var services = new AppServices(() => new FakeEngine(2), new NoUpdateService(), [], Source) { UpdatesFromStore = true, FindOlderCopy = () => older };
+            var viewModel = new MainWindowViewModel(services, Settings(temp)) { Interactions = ui, OfferUpdateAtStart = first };
+            await viewModel.StartAsync();
+            await viewModel.DisposeAsync();
+            return ui;
+        }
+
+        var opened = await Start(open: true, doNotShow: false);
+        var dialog = Assert.IsType<OlderCopyDialogViewModel>(Assert.Single(opened.Dialogs));
+        Assert.Contains("0.29.3", dialog.Message, StringComparison.Ordinal);
+        Assert.Contains("0.29.3", dialog.HowTo, StringComparison.Ordinal);
+        Assert.Equal(1, opened.InstalledAppsOpened);
+
+        Assert.Empty((await Start(open: false, doNotShow: false, first: false)).Dialogs); // not in every window
+        older = null;
+        Assert.Empty((await Start(open: false, doNotShow: false)).Dialogs); // uninstalled
+        older = "0.29.3";
+        var later = await Start(open: false, doNotShow: false); // Not now: again at the next start
+        Assert.Single(later.Dialogs);
+        Assert.Equal(0, later.InstalledAppsOpened);
+        Assert.Single((await Start(open: false, doNotShow: true)).Dialogs);
+        Assert.Empty((await Start(open: false, doNotShow: false)).Dialogs);
+    }
+
     [AvaloniaFact]
     public async Task UpdateNow_DownloadsThenRestartsWithTheDocumentsOpen()
     {

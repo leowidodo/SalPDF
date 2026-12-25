@@ -59,6 +59,7 @@ public sealed partial class DialogWindow : Window
         ExtractDialogViewModel => Icons.Extract,
         RotatePagesDialogViewModel => Icons.RotatePages,
         UpdateDialogViewModel => Icons.Update,
+        OlderCopyDialogViewModel => Icons.Info,
         PrintDialogViewModel => Icons.Print,
         ConvertDialogViewModel { Target: ConvertTarget.Word } => Icons.Word,
         ConvertDialogViewModel { Target: ConvertTarget.PowerPoint } => Icons.PowerPoint,

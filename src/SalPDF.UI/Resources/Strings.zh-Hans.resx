@@ -38,6 +38,12 @@
   <data name="UpdateNews" xml:space="preserve"><value>新增内容</value></data>
   <data name="UpdateNote" xml:space="preserve"><value>SalPDF 会下载更新，然后重新启动并打开您的文档。更新前会先询问是否保存更改。</value></data>
   <data name="UpdateShowAtStart" xml:space="preserve"><value>每次启动 SalPDF 且有新版本时显示此窗口</value></data>
+  <data name="OlderCopyTitle" xml:space="preserve"><value>旧版 SalPDF 仍然安装着</value></data>
+  <data name="OlderCopyMessage" xml:space="preserve"><value>这台电脑上有两个 SalPDF：一个是来自 Microsoft Store 的当前程序，另一个是单独安装的版本 {0}。它们的名称和图标相同，很容易打开错。</value></data>
+  <data name="OlderCopyHowTo" xml:space="preserve"><value>打开已安装应用列表，找到版本为 {0} 的 SalPDF，然后选择“卸载”。您的文档会保留在原处。</value></data>
+  <data name="OlderCopyOpen" xml:space="preserve"><value>打开应用列表</value></data>
+  <data name="OlderCopyLater" xml:space="preserve"><value>暂不</value></data>
+  <data name="OlderCopyDoNotShow" xml:space="preserve"><value>不再显示</value></data>
   <data name="UpdateAtStartMenu" xml:space="preserve"><value>启动时检查新版本</value></data>
   <data name="UpdateDownloadingTitle" xml:space="preserve"><value>正在下载更新…</value></data>
   <data name="UpdateDownloadingNote" xml:space="preserve"><value>下载完成后 SalPDF 将重新启动。</value></data>

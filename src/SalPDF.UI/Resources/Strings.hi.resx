@@ -38,6 +38,12 @@
   <data name="UpdateNews" xml:space="preserve"><value>नया क्या है</value></data>
   <data name="UpdateNote" xml:space="preserve"><value>SalPDF अपडेट डाउनलोड करके आपके दस्तावेज़ों के साथ फिर से शुरू होता है। पहले आपसे बदलाव सहेजने के लिए पूछा जाएगा।</value></data>
   <data name="UpdateShowAtStart" xml:space="preserve"><value>जब भी SalPDF शुरू हो और नया संस्करण उपलब्ध हो, यह विंडो दिखाएँ</value></data>
+  <data name="OlderCopyTitle" xml:space="preserve"><value>SalPDF का पुराना संस्करण अभी भी इंस्टॉल है</value></data>
+  <data name="OlderCopyMessage" xml:space="preserve"><value>इस कंप्यूटर पर SalPDF की दो प्रतियाँ हैं: यह Microsoft Store वाली, और संस्करण {0} जो अलग से इंस्टॉल किया गया था। दोनों का नाम और आइकन एक जैसा है, इसलिए गलत वाला खुल सकता है।</value></data>
+  <data name="OlderCopyHowTo" xml:space="preserve"><value>इंस्टॉल किए गए ऐप्स की सूची खोलें, संस्करण {0} वाला SalPDF ढूँढें और अनइंस्टॉल चुनें। आपके दस्तावेज़ अपनी जगह पर रहेंगे।</value></data>
+  <data name="OlderCopyOpen" xml:space="preserve"><value>ऐप्स की सूची खोलें</value></data>
+  <data name="OlderCopyLater" xml:space="preserve"><value>अभी नहीं</value></data>
+  <data name="OlderCopyDoNotShow" xml:space="preserve"><value>इसे फिर न दिखाएँ</value></data>
   <data name="UpdateAtStartMenu" xml:space="preserve"><value>शुरू होने पर नया संस्करण जाँचें</value></data>
   <data name="UpdateDownloadingTitle" xml:space="preserve"><value>अपडेट डाउनलोड हो रहा है…</value></data>
   <data name="UpdateDownloadingNote" xml:space="preserve"><value>डाउनलोड पूरा होने पर SalPDF फिर से शुरू होगा।</value></data>

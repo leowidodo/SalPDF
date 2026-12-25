@@ -38,6 +38,12 @@
   <data name="UpdateNews" xml:space="preserve"><value>Novedades</value></data>
   <data name="UpdateNote" xml:space="preserve"><value>SalPDF descarga la actualización y se reinicia con sus documentos abiertos. Antes le preguntará si desea guardar los cambios.</value></data>
   <data name="UpdateShowAtStart" xml:space="preserve"><value>Mostrar esta ventana cada vez que se inicie SalPDF y haya una versión nueva</value></data>
+  <data name="OlderCopyTitle" xml:space="preserve"><value>Todavía hay un SalPDF anterior instalado</value></data>
+  <data name="OlderCopyMessage" xml:space="preserve"><value>Este equipo tiene dos copias de SalPDF: esta, de Microsoft Store, y la versión {0}, que se instaló por separado. Tienen el mismo nombre e icono, así que es fácil abrir la que no es.</value></data>
+  <data name="OlderCopyHowTo" xml:space="preserve"><value>Abra la lista de aplicaciones instaladas, busque el SalPDF con la versión {0} y elija Desinstalar. Sus documentos se quedan donde están.</value></data>
+  <data name="OlderCopyOpen" xml:space="preserve"><value>Abrir la lista de aplicaciones</value></data>
+  <data name="OlderCopyLater" xml:space="preserve"><value>Ahora no</value></data>
+  <data name="OlderCopyDoNotShow" xml:space="preserve"><value>No volver a mostrar</value></data>
   <data name="UpdateAtStartMenu" xml:space="preserve"><value>Buscar una versión nueva al iniciar</value></data>
   <data name="UpdateDownloadingTitle" xml:space="preserve"><value>Descargando la actualización…</value></data>
   <data name="UpdateDownloadingNote" xml:space="preserve"><value>SalPDF se reiniciará cuando termine la descarga.</value></data>

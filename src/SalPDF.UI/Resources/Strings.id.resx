@@ -38,6 +38,12 @@
   <data name="UpdateNews" xml:space="preserve"><value>Yang baru</value></data>
   <data name="UpdateNote" xml:space="preserve"><value>SalPDF mengunduh pembaruan lalu terbuka lagi dengan dokumen Anda. Anda akan ditanya dulu untuk menyimpan perubahan.</value></data>
   <data name="UpdateShowAtStart" xml:space="preserve"><value>Tampilkan jendela ini setiap kali SalPDF dibuka dan ada versi baru</value></data>
+  <data name="OlderCopyTitle" xml:space="preserve"><value>SalPDF versi lama masih terpasang</value></data>
+  <data name="OlderCopyMessage" xml:space="preserve"><value>Ada dua SalPDF di komputer ini: yang ini dari Microsoft Store, dan versi {0} yang dipasang terpisah. Nama dan ikonnya sama, jadi mudah tertukar.</value></data>
+  <data name="OlderCopyHowTo" xml:space="preserve"><value>Buka daftar aplikasi, cari SalPDF dengan versi {0}, lalu pilih Copot pemasangan. Dokumen Anda tetap ada di tempatnya.</value></data>
+  <data name="OlderCopyOpen" xml:space="preserve"><value>Buka daftar aplikasi</value></data>
+  <data name="OlderCopyLater" xml:space="preserve"><value>Jangan sekarang</value></data>
+  <data name="OlderCopyDoNotShow" xml:space="preserve"><value>Jangan tampilkan lagi</value></data>
   <data name="UpdateAtStartMenu" xml:space="preserve"><value>Cek versi baru saat SalPDF dibuka</value></data>
   <data name="UpdateDownloadingTitle" xml:space="preserve"><value>Mengunduh pembaruan…</value></data>
   <data name="UpdateDownloadingNote" xml:space="preserve"><value>SalPDF dimulai ulang setelah unduhan selesai.</value></data>

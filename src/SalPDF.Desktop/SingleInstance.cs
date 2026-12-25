@@ -22,6 +22,13 @@ internal sealed partial class SingleInstance : IDisposable
 
     /// <summary>Begins the line that says what to do with the files after it; no path begins like this.</summary>
     private const string TaskMark = "?quick ";
+
+    /// <summary>
+    /// The copy from the Microsoft Store has a name of its own: with an older SalPDF running beside it, a start of the
+    /// Store copy would otherwise open the file in the older one and end.
+    /// </summary>
+    internal static string Name(bool fromStore) => $"SalPDF-{(fromStore ? "Store-" : "")}{UserId()}";
+
     private readonly Mutex _mutex;
     private readonly string _pipeName;
     private readonly CancellationTokenSource _stop = new();
@@ -36,15 +43,15 @@ internal sealed partial class SingleInstance : IDisposable
     /// Returns the instance guard when this process is the first, or <see langword="null"/> after handing
     /// <paramref name="files"/> to the running process (the caller then exits), to open or for <paramref name="task"/>.
     /// </summary>
-    public static SingleInstance? TryStart(IReadOnlyList<string> files, QuickAction? task = null)
+    public static SingleInstance? TryStart(IReadOnlyList<string> files, QuickAction? task = null, bool fromStore = false)
     {
-        var id = UserId();
-        var mutex = new Mutex(initiallyOwned: true, $"SalPDF-{id}", out var createdNew);
-        if (createdNew) return new SingleInstance(mutex, $"SalPDF-{id}");
+        var name = Name(fromStore);
+        var mutex = new Mutex(initiallyOwned: true, name, out var createdNew);
+        if (createdNew) return new SingleInstance(mutex, name);
         mutex.Dispose();
-        if (Send($"SalPDF-{id}", files, task)) return null;
+        if (Send(name, files, task)) return null;
         // The other process holds the mutex but does not answer (still starting or hung): run on our own.
-        return new SingleInstance(new Mutex(false), $"SalPDF-{id}-{Environment.ProcessId}");
+        return new SingleInstance(new Mutex(false), $"{name}-{Environment.ProcessId}");
     }
 
     /// <summary>

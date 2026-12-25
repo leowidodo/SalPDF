@@ -135,6 +135,10 @@
             {
               "en": "F1 opens the guide. About SalPDF is still in the Help menu.",
               "id": "F1 membuka Panduan. Tentang SalPDF tetap ada di menu Bantuan."
+            },
+            {
+              "en": "Microsoft Store: when an older SalPDF is still installed beside the one from the Store, SalPDF says so and opens the list of apps where you can uninstall it. Files you open in the Store copy no longer go to the older one.",
+              "id": "Microsoft Store: jika SalPDF versi lama masih terpasang di samping yang dari Store, SalPDF memberi tahu dan membuka daftar aplikasi tempat Anda bisa menghapusnya. File yang dibuka di versi Store tidak lagi masuk ke versi lama."
             }
           ]
         },

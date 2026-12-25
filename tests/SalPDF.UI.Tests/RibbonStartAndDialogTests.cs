@@ -239,6 +239,7 @@ public sealed class RibbonStartAndDialogTests
             ("update", new UpdateDialogViewModel(MainWindowViewModel.UpdateMessage("9.9.0", ask: true), true,
                 ["Rotate all pages or only the ones you choose", "Open a document in a window of its own", "Read e-books (EPUB)",
                  "Insert text, pictures and shapes that stay editable after the file was saved and opened again"])),
+            ("older-copy", new OlderCopyDialogViewModel("0.29.3")),
             ("compress", new CompressDialogViewModel(4_404_019)),
             ("extract-text", new ExtractTextDialogViewModel(5, 0, [], ocrAvailable: false)),
             ("ebook", new EbookPdfDialogViewModel("Buku contoh.epub", 12)),
@@ -289,6 +290,7 @@ public sealed class RibbonStartAndDialogTests
                 ("split", new SplitDialogViewModel(5)),
                 ("convert", new ConvertDialogViewModel(ConvertTarget.Word, 5, 0, [])),
                 ("compress", new CompressDialogViewModel(4_404_019)),
+                ("older-copy", new OlderCopyDialogViewModel("0.29.3")),
                 ("ebook", new EbookPdfDialogViewModel("book.epub", 12)),
                 ("to-epub", new PdfToEpubDialogViewModel(5, 0, [], "A book", null)),
             };

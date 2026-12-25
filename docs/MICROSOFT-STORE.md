@@ -39,6 +39,9 @@ Setiap versi berikutnya: submission baru dengan paket dari tag yang baru.
 - **Perbedaan di aplikasi** (`StorePackage`): tanpa Velopack, tanpa registrasi Windows sendiri, dan tanpa menu cek versi baru (`AppServices.UpdatesFromStore`).
   Settings, log, dan file sementara ada di `%LOCALAPPDATA%\Packages\<paket>\LocalState` dan `TempState`, karena tulisan aplikasi MSIX ke AppData biasa
   dialihkan Windows sehingga Word atau Explorer tidak menemukannya. Settings versi GitHub tidak ikut pindah.
+- **Versi lama di samping versi Store:** Store tidak menghapus SalPDF dari installer (GitHub) atau 0.28, jadi pengguna bisa punya dua. Saat dibuka, versi Store
+  mencari yang lama (`OlderCopy`: entri *Uninstall* HKCU/HKLM dan MSI 0.28) lalu menawarkan membuka daftar aplikasi Windows; pengguna sendiri yang menghapusnya.
+  Bisa dimatikan lewat centang di jendela itu (`AppSettings.OlderCopyNotice`). Versi Store punya nama `SingleInstance` sendiri, jadi tidak menyerahkan file ke versi lama yang sedang terbuka.
 - **Uji:** `packaging/test-msix.ps1` memasang, memakai, dan menghapus paket. Dijalankan CI di kedua arsitektur. Butuh administrator karena sertifikat uji harus dipercaya sebentar.
 
 ## 3. Isi submission

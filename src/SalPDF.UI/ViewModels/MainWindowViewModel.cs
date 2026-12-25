@@ -285,6 +285,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
         if (OfferUpdateAtStart)
         {
             OfferUpdateAtStart = false;
+            await MentionOlderCopyAsync();
             await CheckForUpdatesAtStartAsync();
         }
     }
@@ -769,6 +770,41 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
     }
 
     private bool _updateOffered;
+
+    /// <summary>
+    /// The Microsoft Store installs its SalPDF beside one that was installed before and does not remove that one: says so at
+    /// the start, until the older one is gone or the user does not want to see it again. The user uninstalls it.
+    /// </summary>
+    private async Task MentionOlderCopyAsync()
+    {
+        if (Services.FindOlderCopy is not { } find || !Settings.Current.OlderCopyNotice) return;
+        try
+        {
+            if (await Task.Run(find) is not { } version) return;
+            Log.Info($"An older SalPDF is installed beside this one: {version}.");
+            while (Interactions is { } ui) // as for a new version, below
+            {
+                var free = await ui.WhenFreeAsync();
+                if (!ReferenceEquals(ui, Interactions)) continue;
+                if (!free) return;
+                var dialog = new OlderCopyDialogViewModel(version);
+                var open = await ui.ShowDialogAsync(dialog);
+                if (dialog.DoNotShow)
+                {
+                    Settings.Current.OlderCopyNotice = false;
+                    Settings.Save();
+                }
+                if (open) ui.OpenInstalledApps();
+                return;
+            }
+        }
+#pragma warning disable CA1031 // Only a hint: SalPDF works as well without it.
+        catch (Exception ex)
+#pragma warning restore CA1031
+        {
+            Log.Warn($"Looking for an older SalPDF failed: {ex.Message}");
+        }
+    }
 
     /// <summary>The window about a new version: what is new in it, update now or not, and whether it comes up by itself at the next starts.</summary>
     private async Task OfferUpdateAsync(IMainWindowInteractions ui, UpdateCheckResult found)

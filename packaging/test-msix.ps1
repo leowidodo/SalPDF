@@ -3,7 +3,7 @@
 #
 # Installs a Microsoft Store package (packaging/msix.sh) as the Store would, uses it and removes it again:
 #   the "SalPDF" command reads text from a PDF, the window opens with a PDF, settings and log are where other programs find
-#   them, .pdf and .epub are registered, and nothing is left after removing it.
+#   them, .pdf and .epub are registered, an older SalPDF beside it is noticed, and nothing is left after removing it.
 # It signs a copy with a certificate made for the run, which this computer must trust for a moment: run it as administrator,
 # on a CI runner or a test computer. The package itself is not changed.
 #
@@ -37,6 +37,8 @@ Copy-Item $Package $copy
 $certificate = $null
 $installed = $null
 $process = $null
+$olderKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\SalPDF'
+$olderMade = $false
 try {
     $certificate = New-SelfSignedCertificate -Type Custom -Subject $identity.Publisher -KeyUsage DigitalSignature `
         -FriendlyName 'SalPDF package test' -CertStoreLocation 'Cert:\CurrentUser\My' -NotAfter (Get-Date).AddDays(1) `
@@ -66,11 +68,22 @@ try {
         (Get-ItemProperty "HKCU:\Software\Classes\$_\Shell\open" -ErrorAction SilentlyContinue).PackageId -eq $installed.PackageFullName }
     Assert-That (@($ours).Count -ge 1) '.pdf is registered for SalPDF'
 
+    # An entry as the installer makes it, unless a SalPDF is really installed here: the Store copy must see it.
+    if (-not (Test-Path $olderKey)) {
+        New-Item $olderKey -Force | Out-Null
+        $olderMade = $true
+        Set-ItemProperty $olderKey InstallLocation $work
+        Set-ItemProperty $olderKey DisplayVersion '0.0.1-test'
+    }
+    $older = (Get-ItemProperty $olderKey).DisplayVersion
+
     Start-Process -FilePath $command -ArgumentList "`"$pdf`""
     $logs = Join-Path $data 'LocalState\logs'
     # Read from outside the package: a log here means Windows did not redirect it.
     $shown = Wait-Until { (Test-Path $logs) -and (Select-String -Path "$logs\*.log" -Pattern 'Window shown' -Quiet) } 60
     Assert-That $shown "the window opened; its log is in $logs"
+    $noticed = Wait-Until { Select-String -Path "$logs\*.log" -SimpleMatch "An older SalPDF is installed beside this one: $older." -Quiet } 20
+    Assert-That $noticed "the older SalPDF ($older) was noticed"
     Start-Sleep -Seconds 3 # the first page is drawn after the window shows
     $process = Get-Process SalPDF -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$($installed.InstallLocation)*" }
     Assert-That ($null -ne $process) 'SalPDF still runs after 3 seconds'
@@ -90,6 +103,7 @@ catch {
     throw
 }
 finally {
+    if ($olderMade) { Remove-Item $olderKey -Recurse -Force -ErrorAction SilentlyContinue }
     if ($installed) {
         Get-Process SalPDF -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$($installed.InstallLocation)*" } | Stop-Process -Force
         Remove-AppxPackage -Package $installed.PackageFullName -ErrorAction SilentlyContinue

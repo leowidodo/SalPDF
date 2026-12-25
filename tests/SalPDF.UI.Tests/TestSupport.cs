@@ -174,6 +174,11 @@ internal sealed class FakeInteractions : IMainWindowInteractions
     public List<Uri> OpenedLinks { get; } = [];
 
     public void OpenLink(Uri address) => OpenedLinks.Add(address);
+
+    /// <summary>How often the list of installed applications was opened.</summary>
+    public int InstalledAppsOpened { get; private set; }
+
+    public void OpenInstalledApps() => InstalledAppsOpened++;
 }
 
 internal sealed class FakeEngine(int pages) : IPdfEngine

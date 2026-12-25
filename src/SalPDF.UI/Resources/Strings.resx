@@ -38,6 +38,12 @@
   <data name="UpdateNews" xml:space="preserve"><value>What's new</value></data>
   <data name="UpdateNote" xml:space="preserve"><value>SalPDF downloads the update and starts again with your documents open. You are asked to save changes first.</value></data>
   <data name="UpdateShowAtStart" xml:space="preserve"><value>Show this window every time SalPDF starts and a new version is available</value></data>
+  <data name="OlderCopyTitle" xml:space="preserve"><value>An older SalPDF is still installed</value></data>
+  <data name="OlderCopyMessage" xml:space="preserve"><value>This computer has two copies of SalPDF: this one from the Microsoft Store, and version {0} that was installed separately. Both have the same name and icon, so it is easy to open the wrong one.</value></data>
+  <data name="OlderCopyHowTo" xml:space="preserve"><value>Open the list of installed apps, find the SalPDF with version {0} and choose Uninstall. Your documents stay where they are.</value></data>
+  <data name="OlderCopyOpen" xml:space="preserve"><value>Open the list of apps</value></data>
+  <data name="OlderCopyLater" xml:space="preserve"><value>Not now</value></data>
+  <data name="OlderCopyDoNotShow" xml:space="preserve"><value>Do not show this again</value></data>
   <data name="UpdateAtStartMenu" xml:space="preserve"><value>Look for a new version at startup</value></data>
   <data name="UpdateDownloadingTitle" xml:space="preserve"><value>Downloading the update…</value></data>
   <data name="UpdateDownloadingNote" xml:space="preserve"><value>SalPDF restarts when the download is done.</value></data>

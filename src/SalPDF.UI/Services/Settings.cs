@@ -36,6 +36,9 @@ public sealed class AppSettings
     /// <summary>Look for a new version when SalPDF starts and show a window when there is one. Off: no network use at the start.</summary>
     public bool UpdateCheckAtStart { get; set; } = true;
 
+    /// <summary>The copy from the Microsoft Store: say at the start that an older SalPDF is still installed beside it.</summary>
+    public bool OlderCopyNotice { get; set; } = true;
+
     /// <summary>The AI assistant: provider, model and the last four characters of the key (the key itself is in the OS key store).</summary>
     public AssistantSettings Assistant { get; set; } = new();
 
