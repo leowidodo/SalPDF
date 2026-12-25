@@ -3,8 +3,15 @@
 SalPDF adalah aplikasi PDF desktop yang gratis dan open source untuk **Windows, Linux, dan macOS**. Android dan iOS menyusul.
 Semua dokumen diproses secara lokal dan tidak pernah diunggah.
 
-> **Status: tahap perencanaan.** Belum ada kode aplikasi. Lihat [rencana migrasi](docs/MIGRATION_PLAN.md).
-> Versi Windows sebelumnya (SalPDF 0.28, WPF) tetap tersedia secara terpisah sampai versi ini setara atau lebih baik.
+## Unduh
+
+| Sistem | Cara memasang |
+|---|---|
+| **Windows** | **[Microsoft Store](https://apps.microsoft.com/detail/9P0ZZR8ZTCX1)** (disarankan): tanpa peringatan SmartScreen, diperbarui otomatis |
+| Windows tanpa Microsoft Store | `SalPDF-win-…-Installer.exe` dari [GitHub Releases](https://github.com/leowidodo/SalPDF/releases/latest) |
+| macOS, Linux | [GitHub Releases](https://github.com/leowidodo/SalPDF/releases/latest) |
+
+Pakai salah satu saja di Windows: versi Store dan versi installer adalah dua aplikasi terpisah.
 
 ## Fitur yang direncanakan
 

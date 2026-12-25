@@ -21,12 +21,13 @@ GUIDE = Path(__file__).resolve().parent.parent
 RESOURCES = GUIDE.parent / "src/SalPDF.UI/Resources"
 SITE = "https://leowidodo.github.io/SalPDF/"
 SOURCE = "https://github.com/leowidodo/SalPDF"
+STORE = "https://apps.microsoft.com/detail/9P0ZZR8ZTCX1"  # the first choice on Windows; guide.js points the button there
 LANGUAGES = {"id": "Indonesia", "en": "English"}
 # What only the web pages say; everything else is in the content or in the application's own resources.
 WORDS = {
-    "id": {"lang": "Bahasa", "get": "Unduh SalPDF", "all": "Semua panduan", "step": "Langkah", "sample": "Unduh dokumen contoh", "free": "Fitur Pro, gratis di SalPDF",
+    "id": {"lang": "Bahasa", "get": "Unduh SalPDF", "store": "Microsoft Store (disarankan)", "installer": "installer dari GitHub", "others": "macOS dan Linux", "all": "Semua panduan", "step": "Langkah", "sample": "Unduh dokumen contoh", "free": "Fitur Pro, gratis di SalPDF",
            "foot": "SalPDF gratis dan open source (AGPL-3.0). Dokumen di gambar adalah contoh buatan. Situs ini tidak memakai pelacak."},
-    "en": {"lang": "Language", "get": "Download SalPDF", "all": "All guides", "step": "Step", "sample": "Download the practice document", "free": "Pro features, free in SalPDF",
+    "en": {"lang": "Language", "get": "Download SalPDF", "store": "Microsoft Store (recommended)", "installer": "installer from GitHub", "others": "macOS and Linux", "all": "All guides", "step": "Step", "sample": "Download the practice document", "free": "Pro features, free in SalPDF",
            "foot": "SalPDF is free and open source (AGPL-3.0). The documents in the pictures are made up. This site has no trackers."},
 }
 # The step whose picture stands for the guide in the list; otherwise the second one.
@@ -105,12 +106,13 @@ def frame(book, path, up, title, about, body):
 <header class="top"><div>
 <a class="brand" href="{up}{book.language}/"><img src="{up}logo.svg" alt="">{html.escape(book.content["title"])}</a>
 <nav class="lang" aria-label="{book.words["lang"]}">{others}</nav>
-<a class="button" href="{SOURCE}/releases/latest">{book.words["get"]}</a>
+<a class="button" href="{SOURCE}/releases/latest" data-windows="{STORE}">{book.words["get"]}</a>
 </div></header>
 <main>
 {body}
 </main>
-<footer><div>{book.words["foot"]} <a href="{SOURCE}">GitHub</a></div></footer>
+<footer><div><p><b>{book.words["get"]}</b> · Windows: <a href="{STORE}">{book.words["store"]}</a>, <a href="{SOURCE}/releases/latest">{book.words["installer"]}</a> · {book.words["others"]}: <a href="{SOURCE}/releases/latest">GitHub</a></p>
+<p>{book.words["foot"]} <a href="{SOURCE}">GitHub</a></p></div></footer>
 <script src="{up}guide.js"></script>
 </body>
 </html>

@@ -1,9 +1,13 @@
 // Copyright (C) 2026 SalSoftware
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Search in the list of guides, and the player of a guide's film. The same film as in the application
+// The download button on Windows, search in the list of guides, and the player of a guide's film. The same film as in the application
 // (src/SalPDF.UI/Guide): whole pictures, the parts that changed, and the way of the mouse.
 'use strict';
 const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+// Windows: the Microsoft Store, which shows no SmartScreen warning and updates SalPDF by itself; other systems: GitHub.
+const get = document.querySelector('[data-windows]');
+if (get && /Windows NT/.test(navigator.userAgent)) get.href = get.dataset.windows;
 
 const box = document.querySelector('input[type=search]');
 if (box) {

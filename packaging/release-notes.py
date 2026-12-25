@@ -56,6 +56,10 @@ for group in release.get("changes", []):
         lines.append(f"### {LABELS.get(group.get('type'), 'Changes')}")
         lines += [f"- {item}" for item in items]
         lines.append("")
-lines.append("Each download is listed below; installed copies update themselves through Check for updates.")
+lines.append("**Windows:** we recommend [SalPDF in the Microsoft Store](https://apps.microsoft.com/detail/9P0ZZR8ZTCX1): Windows shows no "
+             "warning and the Store keeps it up to date. A new version can take a few days to arrive there.")
+lines.append("")
+lines.append("Everything else is listed below: the Windows installer (`Installer.exe`, for computers without the Store), macOS and Linux. "
+             "Copies installed from here update themselves through Check for updates.")
 sys.stdout.reconfigure(encoding="utf-8")
 print("\n".join(lines))

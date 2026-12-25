@@ -27,6 +27,9 @@ Setiap versi berikutnya: submission baru dengan paket dari tag yang baru.
 **Status:** 0.29.3 (`1.29.3.0`, x64 dan arm64) lolos sertifikasi dan **terbit** sejak 2026-12-25 (WIB), gratis, dengan listing en-US dan id-ID. Halaman publiknya
 <https://apps.microsoft.com/detail/9P0ZZR8ZTCX1>.
 
+Store adalah unduhan utama untuk Windows (keputusan pemilik 2026-12-25): README, web Panduan (`guide/web/build.py`), dan catatan di halaman Release
+(`packaging/release-notes.py`) mengarah ke sana; installer di GitHub untuk komputer tanpa Store.
+
 ## 2. Paketnya
 
 `packaging/msix.sh <rid> <versi>` membuat `artifacts/store/SalPDF-<rid>-<versi>.msix` dari hasil publish yang sama dengan installer. Butuh Windows SDK

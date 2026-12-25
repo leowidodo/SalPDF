@@ -67,5 +67,6 @@ kbd{font:600 .9em/1.4 inherit;font-family:inherit;border:1px solid var(--line);b
 .related a{display:inline-block;padding:5px 0}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
 footer div{max-width:1180px;margin:auto;padding:20px 16px}
+footer p{margin:0 0 8px}
 @media (max-width:860px){.page{display:block}.side{position:static;max-height:none;margin-bottom:24px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 12px}.side summary{display:block;padding:11px 2px;font-weight:600;cursor:pointer}.side details[open]{padding-bottom:12px}.bar{flex-wrap:wrap}.bar p{order:3;flex-basis:100%}.dots{margin-left:auto}.bar button{width:38px;height:38px}}
 @media (max-width:420px){.top .button{display:none}}
