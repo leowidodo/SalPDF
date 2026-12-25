@@ -1,0 +1,36 @@
+# The guide as web pages: https://leowidodo.github.io/SalPDF/
+# Runs only when the repository variable GUIDE_PAGES is "true", after GitHub Pages is switched on with
+# "GitHub Actions" as its source (Settings > Pages): see guide/README.md.
+name: Guide pages
+
+on:
+  push:
+    branches: [main]
+    paths: ["guide/**", "src/SalPDF.UI/Resources/**", ".github/workflows/guide.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: guide-pages
+
+jobs:
+  publish:
+    if: vars.GUIDE_PAGES == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 guide/web/build.py site
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
