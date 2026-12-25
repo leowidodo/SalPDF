@@ -40,7 +40,7 @@ public sealed partial class App : Application
         var services = Services ?? throw new InvalidOperationException("App.Services must be set by the entry point.");
         s_log = services.DataDirectory is { } data ? new FileLog(Path.Combine(data, "logs")) : NullLog.Instance;
         s_settings = new SettingsStore(services.DataDirectory, s_log);
-        s_settings.Load(services.LegacySettingsFile);
+        s_settings.Load(services.LegacySettingsFile, services.OlderData);
         // The menus are in English unless another language was chosen (top right of the window).
         MainWindowViewModel.UseLanguage(MainWindowViewModel.CurrentLanguageCode(s_settings.Current.Language));
         AppTheme.Apply(this, AppTheme.Find(s_settings.Current.Theme));
@@ -192,9 +192,9 @@ public sealed partial class App : Application
 
     /// <summary>
     /// Runs <paramref name="action"/> on the UI thread; what other starts of SalPDF pass on while this one is still starting
-    /// waits until it can show windows.
+    /// waits until it can show windows, and so does what needs the language chosen in SalPDF.
     /// </summary>
-    private static void WhenReady(Action action)
+    public static void WhenReady(Action action)
     {
         lock (s_readyLock)
             if (s_waiting is { } waiting)

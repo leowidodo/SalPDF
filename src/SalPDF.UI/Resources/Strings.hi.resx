@@ -40,8 +40,28 @@
   <data name="UpdateShowAtStart" xml:space="preserve"><value>जब भी SalPDF शुरू हो और नया संस्करण उपलब्ध हो, यह विंडो दिखाएँ</value></data>
   <data name="OlderCopyTitle" xml:space="preserve"><value>SalPDF का पुराना संस्करण अभी भी इंस्टॉल है</value></data>
   <data name="OlderCopyMessage" xml:space="preserve"><value>इस कंप्यूटर पर SalPDF की दो प्रतियाँ हैं: यह Microsoft Store वाली, और संस्करण {0} जो अलग से इंस्टॉल किया गया था। दोनों का नाम और आइकन एक जैसा है, इसलिए गलत वाला खुल सकता है।</value></data>
-  <data name="OlderCopyHowTo" xml:space="preserve"><value>इंस्टॉल किए गए ऐप्स की सूची खोलें, संस्करण {0} वाला SalPDF ढूँढें और अनइंस्टॉल चुनें। आपके दस्तावेज़ अपनी जगह पर रहेंगे।</value></data>
-  <data name="OlderCopyOpen" xml:space="preserve"><value>ऐप्स की सूची खोलें</value></data>
+  <data name="UpdateCheckBusy" xml:space="preserve"><value>GitHub, जहाँ SalPDF नए संस्करण खोजता है, अभी जवाब नहीं दे रहा है: पिछले एक घंटे में आपके नेटवर्क से बहुत अधिक अनुरोध आए। आपका इंटरनेट कनेक्शन ठीक है। कृपया एक घंटे बाद फिर कोशिश करें।</value></data>
+  <data name="UpdateCheckServer" xml:space="preserve"><value>नए संस्करणों का सर्वर ठीक से जवाब नहीं दे रहा है (त्रुटि {0})। आपका इंटरनेट कनेक्शन ठीक है। कृपया बाद में फिर कोशिश करें।</value></data>
+  <data name="StoreMoveTitle" xml:space="preserve"><value>SalPDF अब Microsoft Store पर जा रहा है</value></data>
+  <data name="StoreMoveMessage" xml:space="preserve"><value>Windows के लिए SalPDF अब Microsoft Store से मिलता है। नए संस्करण वहाँ से अपने आप आते हैं, Microsoft द्वारा जाँचे और हस्ताक्षरित। अभी जाने पर यह होगा:</value></data>
+  <data name="StoreMoveStepSave" xml:space="preserve"><value>SalPDF आपसे खुले दस्तावेज़ सहेजने को कहता है।</value></data>
+  <data name="StoreMoveStepRemove" xml:space="preserve"><value>यह प्रति हटा दी जाती है, ताकि आपके कंप्यूटर पर केवल एक SalPDF रहे।</value></data>
+  <data name="StoreMoveStepRemoveAll" xml:space="preserve"><value>यह प्रति इस कंप्यूटर के सभी उपयोगकर्ताओं के लिए हटा दी जाती है; Windows व्यवस्थापक की अनुमति माँगता है। इसके बाद हर उपयोगकर्ता Store से SalPDF इंस्टॉल करता है।</value></data>
+  <data name="StoreMoveStepInstall" xml:space="preserve"><value>Microsoft Store में SalPDF का पेज खुलता है। वहाँ "इंस्टॉल करें" चुनें।</value></data>
+  <data name="StoreMoveKeeps" xml:space="preserve"><value>आपकी सेटिंग, हाल के दस्तावेज़ और AI सहायक की कुंजी साथ जाती हैं। आपके दस्तावेज़ अपनी जगह पर रहते हैं।</value></data>
+  <data name="StoreMoveAccept" xml:space="preserve"><value>Microsoft Store पर जाएँ</value></data>
+  <data name="StoreMoveShowAtStart" xml:space="preserve"><value>हर बार SalPDF शुरू होने पर यह विंडो दिखाएँ और नए संस्करण खोजें</value></data>
+  <data name="StoreMoveRefused" xml:space="preserve"><value>कुछ नहीं बदला: Windows को इस प्रति को हटाने के लिए व्यवस्थापक की अनुमति नहीं मिली।</value></data>
+  <data name="StoreMoveFailed" xml:space="preserve"><value>SalPDF Microsoft Store पर नहीं जा सका और कुछ नहीं बदला: {0}</value></data>
+  <data name="OlderCopyHowTo" xml:space="preserve"><value>SalPDF पुराने संस्करण को आपके लिए हटा सकता है। Windows अनुमति माँग सकता है। आपकी सेटिंग और हाल के दस्तावेज़ पहले ही ले लिए गए हैं, और आपके दस्तावेज़ अपनी जगह पर रहते हैं।</value></data>
+  <data name="OlderCopyAllUsers" xml:space="preserve"><value>वह इस कंप्यूटर के सभी उपयोगकर्ताओं के लिए इंस्टॉल है, इसलिए उनके लिए भी हट जाएगा।</value></data>
+  <data name="OlderCopyRemove" xml:space="preserve"><value>संस्करण {0} हटाएँ</value></data>
+  <data name="OlderCopyRemoving" xml:space="preserve"><value>SalPDF {0} हटाया जा रहा है…</value></data>
+  <data name="OlderCopyRemovingNote" xml:space="preserve"><value>इसमें लगभग एक मिनट लगता है।</value></data>
+  <data name="OlderCopyRemoved" xml:space="preserve"><value>SalPDF {0} हटा दिया गया। अब से Microsoft Store SalPDF को अद्यतन रखता है।</value></data>
+  <data name="OlderCopyStillOpen" xml:space="preserve"><value>SalPDF {0} अभी भी खुला है। वहाँ अपने दस्तावेज़ सहेजें, उसे बंद करें और फिर कोशिश करें।</value></data>
+  <data name="OlderCopyRefused" xml:space="preserve"><value>SalPDF {0} नहीं हटाया गया: Windows को व्यवस्थापक की अनुमति नहीं मिली।</value></data>
+  <data name="OlderCopyFailed" xml:space="preserve"><value>SalPDF {0} यहाँ से नहीं हटाया जा सका। अब इंस्टॉल किए गए ऐप की सूची खुलेगी: संस्करण {0} वाला SalPDF खोजें और "अनइंस्टॉल करें" चुनें।</value></data>
   <data name="OlderCopyLater" xml:space="preserve"><value>अभी नहीं</value></data>
   <data name="OlderCopyDoNotShow" xml:space="preserve"><value>इसे फिर न दिखाएँ</value></data>
   <data name="UpdateAtStartMenu" xml:space="preserve"><value>शुरू होने पर नया संस्करण जाँचें</value></data>

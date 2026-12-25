@@ -382,18 +382,36 @@ public sealed partial class UpdateDialogViewModel(string message, bool showAtSta
     public partial bool ShowAtStart { get; set; } = showAtStart;
 }
 
-/// <summary>An older SalPDF is installed beside the one from the Microsoft Store: how to uninstall it.</summary>
-public sealed partial class OlderCopyDialogViewModel(string version) : DialogViewModel
+/// <summary>SalPDF moves to the Microsoft Store: what happens, one step after the other, and what the user keeps.</summary>
+public sealed partial class StoreMoveDialogViewModel(bool forAllUsers, bool showAtStart) : DialogViewModel
+{
+    public override string Title => Strings.StoreMoveTitle;
+
+    public override string AcceptText => Strings.StoreMoveAccept;
+
+    public override string CancelText => Strings.UpdateLater;
+
+    public string Message { get; } = Strings.StoreMoveMessage;
+
+    public IReadOnlyList<string> Steps { get; } =
+        [Strings.StoreMoveStepSave, forAllUsers ? Strings.StoreMoveStepRemoveAll : Strings.StoreMoveStepRemove, Strings.StoreMoveStepInstall];
+
+    [ObservableProperty]
+    public partial bool ShowAtStart { get; set; } = showAtStart;
+}
+
+/// <summary>An older SalPDF is installed beside the one from the Microsoft Store: uninstall it now.</summary>
+public sealed partial class OlderCopyDialogViewModel(OlderCopyInfo older) : DialogViewModel
 {
     public override string Title => Strings.OlderCopyTitle;
 
-    public override string AcceptText => Strings.OlderCopyOpen;
+    public override string AcceptText => string.Format(CultureInfo.CurrentCulture, Strings.OlderCopyRemove, older.Version);
 
     public override string CancelText => Strings.OlderCopyLater;
 
-    public string Message { get; } = string.Format(CultureInfo.CurrentCulture, Strings.OlderCopyMessage, version);
+    public string Message { get; } = string.Format(CultureInfo.CurrentCulture, Strings.OlderCopyMessage, older.Version);
 
-    public string HowTo { get; } = string.Format(CultureInfo.CurrentCulture, Strings.OlderCopyHowTo, version);
+    public string HowTo { get; } = Strings.OlderCopyHowTo + (older.ForAllUsers ? " " + Strings.OlderCopyAllUsers : "");
 
     [ObservableProperty]
     public partial bool DoNotShow { get; set; }

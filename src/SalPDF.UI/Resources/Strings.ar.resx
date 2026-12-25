@@ -40,8 +40,28 @@
   <data name="UpdateShowAtStart" xml:space="preserve"><value>إظهار هذه النافذة في كل مرة يبدأ فيها SalPDF ويتوفر إصدار جديد</value></data>
   <data name="OlderCopyTitle" xml:space="preserve"><value>لا يزال إصدار أقدم من SalPDF مثبتًا</value></data>
   <data name="OlderCopyMessage" xml:space="preserve"><value>توجد نسختان من SalPDF على هذا الكمبيوتر: هذه النسخة من Microsoft Store، والإصدار {0} الذي ثُبِّت بشكل منفصل. لهما الاسم والأيقونة نفسهما، لذا يسهل فتح النسخة الخطأ.</value></data>
-  <data name="OlderCopyHowTo" xml:space="preserve"><value>افتح قائمة التطبيقات المثبتة، وابحث عن SalPDF بالإصدار {0}، ثم اختر إلغاء التثبيت. تبقى مستنداتك في مكانها.</value></data>
-  <data name="OlderCopyOpen" xml:space="preserve"><value>فتح قائمة التطبيقات</value></data>
+  <data name="UpdateCheckBusy" xml:space="preserve"><value>‏GitHub، حيث يبحث SalPDF عن الإصدارات الجديدة، لا يستجيب الآن: وصلت طلبات كثيرة جدًا من شبكتك خلال الساعة الماضية. اتصالك بالإنترنت سليم. حاول مرة أخرى بعد ساعة.</value></data>
+  <data name="UpdateCheckServer" xml:space="preserve"><value>خادم الإصدارات الجديدة لا يستجيب بشكل صحيح (الخطأ {0}). اتصالك بالإنترنت سليم. حاول مرة أخرى لاحقًا.</value></data>
+  <data name="StoreMoveTitle" xml:space="preserve"><value>ينتقل SalPDF إلى Microsoft Store</value></data>
+  <data name="StoreMoveMessage" xml:space="preserve"><value>أصبح SalPDF لنظام Windows متاحًا من Microsoft Store. تصل الإصدارات الجديدة من هناك تلقائيًا بعد أن تفحصها Microsoft وتوقّعها. هذا ما يحدث إذا انتقلت الآن:</value></data>
+  <data name="StoreMoveStepSave" xml:space="preserve"><value>يطلب منك SalPDF حفظ المستندات المفتوحة.</value></data>
+  <data name="StoreMoveStepRemove" xml:space="preserve"><value>تُزال هذه النسخة، حتى يبقى SalPDF واحد فقط على جهازك.</value></data>
+  <data name="StoreMoveStepRemoveAll" xml:space="preserve"><value>تُزال هذه النسخة لجميع مستخدمي هذا الكمبيوتر، ويطلب Windows إذن المسؤول. بعد ذلك يثبّت كل مستخدم SalPDF من Store.</value></data>
+  <data name="StoreMoveStepInstall" xml:space="preserve"><value>يُفتح Microsoft Store على صفحة SalPDF. اختر «تثبيت» هناك.</value></data>
+  <data name="StoreMoveKeeps" xml:space="preserve"><value>تنتقل معك الإعدادات والمستندات الأخيرة ومفتاح مساعد الذكاء الاصطناعي. تبقى مستنداتك في مكانها.</value></data>
+  <data name="StoreMoveAccept" xml:space="preserve"><value>الانتقال إلى Microsoft Store</value></data>
+  <data name="StoreMoveShowAtStart" xml:space="preserve"><value>إظهار هذه النافذة والبحث عن إصدارات جديدة عند كل تشغيل لـ SalPDF</value></data>
+  <data name="StoreMoveRefused" xml:space="preserve"><value>لم يتغير شيء: لم يحصل Windows على إذن المسؤول لإزالة هذه النسخة.</value></data>
+  <data name="StoreMoveFailed" xml:space="preserve"><value>تعذّر انتقال SalPDF إلى Microsoft Store، ولم يتغير شيء: {0}</value></data>
+  <data name="OlderCopyHowTo" xml:space="preserve"><value>يستطيع SalPDF إزالة الإصدار الأقدم نيابةً عنك. قد يطلب Windows الإذن. نُقلت إعداداتك ومستنداتك الأخيرة بالفعل، وتبقى مستنداتك في مكانها.</value></data>
+  <data name="OlderCopyAllUsers" xml:space="preserve"><value>وهو مثبّت لجميع مستخدمي هذا الكمبيوتر، لذلك سيختفي لديهم أيضًا.</value></data>
+  <data name="OlderCopyRemove" xml:space="preserve"><value>إزالة الإصدار {0}</value></data>
+  <data name="OlderCopyRemoving" xml:space="preserve"><value>جارٍ إزالة SalPDF {0}…</value></data>
+  <data name="OlderCopyRemovingNote" xml:space="preserve"><value>يستغرق ذلك دقيقة تقريبًا.</value></data>
+  <data name="OlderCopyRemoved" xml:space="preserve"><value>أُزيل SalPDF {0}. من الآن فصاعدًا يتولى Microsoft Store تحديث SalPDF.</value></data>
+  <data name="OlderCopyStillOpen" xml:space="preserve"><value>ما زال SalPDF {0} مفتوحًا. احفظ مستنداتك فيه وأغلقه، ثم حاول مرة أخرى.</value></data>
+  <data name="OlderCopyRefused" xml:space="preserve"><value>لم يُزَل SalPDF {0}: لم يحصل Windows على إذن المسؤول.</value></data>
+  <data name="OlderCopyFailed" xml:space="preserve"><value>تعذّرت إزالة SalPDF {0} من هنا. ستُفتح الآن قائمة التطبيقات المثبّتة: ابحث عن SalPDF ذي الإصدار {0} واختر «إلغاء التثبيت».</value></data>
   <data name="OlderCopyLater" xml:space="preserve"><value>ليس الآن</value></data>
   <data name="OlderCopyDoNotShow" xml:space="preserve"><value>عدم إظهار هذا مرة أخرى</value></data>
   <data name="UpdateAtStartMenu" xml:space="preserve"><value>البحث عن إصدار جديد عند بدء التشغيل</value></data>

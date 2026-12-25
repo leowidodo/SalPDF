@@ -40,8 +40,28 @@
   <data name="UpdateShowAtStart" xml:space="preserve"><value>Tampilkan jendela ini setiap kali SalPDF dibuka dan ada versi baru</value></data>
   <data name="OlderCopyTitle" xml:space="preserve"><value>SalPDF versi lama masih terpasang</value></data>
   <data name="OlderCopyMessage" xml:space="preserve"><value>Ada dua SalPDF di komputer ini: yang ini dari Microsoft Store, dan versi {0} yang dipasang terpisah. Nama dan ikonnya sama, jadi mudah tertukar.</value></data>
-  <data name="OlderCopyHowTo" xml:space="preserve"><value>Buka daftar aplikasi, cari SalPDF dengan versi {0}, lalu pilih Copot pemasangan. Dokumen Anda tetap ada di tempatnya.</value></data>
-  <data name="OlderCopyOpen" xml:space="preserve"><value>Buka daftar aplikasi</value></data>
+  <data name="UpdateCheckBusy" xml:space="preserve"><value>GitHub, tempat SalPDF mencari versi baru, sedang tidak menjawab karena terlalu banyak permintaan dari jaringan Anda dalam satu jam terakhir. Koneksi internet Anda tidak bermasalah. Coba lagi satu jam lagi.</value></data>
+  <data name="UpdateCheckServer" xml:space="preserve"><value>Server versi baru tidak menjawab dengan benar (galat {0}). Koneksi internet Anda tidak bermasalah. Coba lagi nanti.</value></data>
+  <data name="StoreMoveTitle" xml:space="preserve"><value>SalPDF pindah ke Microsoft Store</value></data>
+  <data name="StoreMoveMessage" xml:space="preserve"><value>SalPDF untuk Windows sekarang tersedia lewat Microsoft Store. Versi baru datang sendiri dari sana, sudah diperiksa dan ditandatangani Microsoft. Jika Anda pindah sekarang:</value></data>
+  <data name="StoreMoveStepSave" xml:space="preserve"><value>SalPDF meminta Anda menyimpan dokumen yang terbuka.</value></data>
+  <data name="StoreMoveStepRemove" xml:space="preserve"><value>SalPDF yang ini dihapus, supaya hanya ada satu SalPDF di komputer Anda.</value></data>
+  <data name="StoreMoveStepRemoveAll" xml:space="preserve"><value>SalPDF yang ini dihapus untuk semua pengguna komputer ini; Windows meminta izin administrator. Setelah itu setiap pengguna memasang SalPDF dari Store.</value></data>
+  <data name="StoreMoveStepInstall" xml:space="preserve"><value>Microsoft Store terbuka di halaman SalPDF. Pilih Instal di sana.</value></data>
+  <data name="StoreMoveKeeps" xml:space="preserve"><value>Pengaturan, dokumen terakhir, dan kunci asisten AI ikut pindah. Dokumen Anda tetap di tempatnya.</value></data>
+  <data name="StoreMoveAccept" xml:space="preserve"><value>Pindah ke Microsoft Store</value></data>
+  <data name="StoreMoveShowAtStart" xml:space="preserve"><value>Tampilkan jendela ini dan cari versi baru setiap kali SalPDF dibuka</value></data>
+  <data name="StoreMoveRefused" xml:space="preserve"><value>Tidak ada yang berubah: Windows tidak mendapat izin administrator untuk menghapus SalPDF yang ini.</value></data>
+  <data name="StoreMoveFailed" xml:space="preserve"><value>SalPDF tidak dapat pindah ke Microsoft Store, dan tidak ada yang berubah: {0}</value></data>
+  <data name="OlderCopyHowTo" xml:space="preserve"><value>SalPDF bisa menghapus versi lama itu untuk Anda. Windows mungkin meminta izin. Pengaturan dan dokumen terakhir sudah dipindahkan, dan dokumen Anda tetap di tempatnya.</value></data>
+  <data name="OlderCopyAllUsers" xml:space="preserve"><value>Versi itu dipasang untuk semua pengguna komputer ini, jadi akan hilang juga bagi mereka.</value></data>
+  <data name="OlderCopyRemove" xml:space="preserve"><value>Hapus versi {0}</value></data>
+  <data name="OlderCopyRemoving" xml:space="preserve"><value>Menghapus SalPDF {0}…</value></data>
+  <data name="OlderCopyRemovingNote" xml:space="preserve"><value>Butuh waktu sekitar satu menit.</value></data>
+  <data name="OlderCopyRemoved" xml:space="preserve"><value>SalPDF {0} sudah dihapus. Mulai sekarang Microsoft Store yang memperbarui SalPDF.</value></data>
+  <data name="OlderCopyStillOpen" xml:space="preserve"><value>SalPDF {0} masih terbuka. Simpan dokumen Anda di sana, tutup, lalu coba lagi.</value></data>
+  <data name="OlderCopyRefused" xml:space="preserve"><value>SalPDF {0} tidak dihapus: Windows tidak mendapat izin administrator.</value></data>
+  <data name="OlderCopyFailed" xml:space="preserve"><value>SalPDF {0} tidak dapat dihapus dari sini. Setelah ini daftar aplikasi terbuka: cari SalPDF dengan versi {0}, lalu pilih Copot pemasangan.</value></data>
   <data name="OlderCopyLater" xml:space="preserve"><value>Jangan sekarang</value></data>
   <data name="OlderCopyDoNotShow" xml:space="preserve"><value>Jangan tampilkan lagi</value></data>
   <data name="UpdateAtStartMenu" xml:space="preserve"><value>Cek versi baru saat SalPDF dibuka</value></data>

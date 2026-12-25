@@ -70,6 +70,12 @@ internal static class Program
             Environment.ExitCode = UninstallCommand(silent: args.Length == 2);
             return;
         }
+        // "SalPDF remove-older", in the copy from the Store: what its window offers, for scripts and for the test of the package.
+        if (OperatingSystem.IsWindows() && storeFolder is not null && args is [OlderCopy.CommandName])
+        {
+            Environment.ExitCode = (int)new OlderCopy(new FileLog(Path.Combine(StorePackage.Settings(storeFolder), "logs"))).RemoveAsync().GetAwaiter().GetResult();
+            return;
+        }
         // "SalPDF extract-text …": a command for scripts, without the window or the single-instance hand-over.
         if (CommandLine.IsCommand(args))
         {
@@ -86,17 +92,26 @@ internal static class Program
         Func<IPdfEngine> createEngine = () => new MuPdfEngine();
         var dataDirectory = OperatingSystem.IsWindows() && storeFolder is not null
             ? StorePackage.Settings(storeFolder)
-            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.Create), "SalPDF");
+            : InstallerDataFolder();
+        IUpdateService updates = storeFolder is null ? new VelopackUpdateService(RepositoryUrl) : new NoUpdateService();
         App.Services = new AppServices(
             CreateEngine: createEngine,
-            Updates: storeFolder is null ? new VelopackUpdateService(RepositoryUrl) : new NoUpdateService(),
+            Updates: updates,
             StartupFiles: files,
             SourceCodeUrl: RepositoryUrl)
         {
             DataDirectory = dataDirectory,
             StartupTask = task,
             UpdatesFromStore = storeFolder is not null,
-            FindOlderCopy = OperatingSystem.IsWindows() && storeFolder is not null ? OlderCopy.Find : null,
+            OlderCopy = OperatingSystem.IsWindows() && storeFolder is not null ? new OlderCopy() : null,
+            // Windows shows a packaged application the real %APPDATA% beneath its own.
+            OlderData = OperatingSystem.IsWindows() && storeFolder is not null
+                ? new OlderData(Path.Combine(InstallerDataFolder(), "settings.json"), () => SecretStores.TakeOver(InstallerDataFolder(), dataDirectory))
+                : null,
+            // Only an installed copy: a portable one (or a development build) is not in the way of the one from the Store.
+            StoreMove = OperatingSystem.IsWindows() && updates is VelopackUpdateService { IsInstalled: true, IsPortable: false }
+                ? new StoreMove(PdfFileAssociation.ExecutablePath())
+                : null,
             // The AI API key: DPAPI, Keychain or the Secret Service; memory only without one.
             Secrets = SecretStores.Create(dataDirectory),
             LegacySettingsFile = OperatingSystem.IsWindows()
@@ -115,8 +130,20 @@ internal static class Program
         FontCatalog.Current = new FontCatalog(FontFolders());
         _ = Task.Run(() => FontCatalog.Current.Families);
         if (OperatingSystem.IsWindows()) RepairRegistrationLater();
+        // The menu of Explorer in the language SalPDF starts with, and in the one chosen meanwhile.
+        if (storeFolder is not null) App.WhenReady(() => WriteMenuTexts(dataDirectory));
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+        if (storeFolder is not null) WriteMenuTexts(dataDirectory);
     }
+
+    private static void WriteMenuTexts(string settings)
+    {
+        if (OperatingSystem.IsWindows()) StoreMenuTexts.Write(settings);
+    }
+
+    /// <summary>Settings and logs of every copy but the one from the Microsoft Store.</summary>
+    private static string InstallerDataFolder() =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.Create), "SalPDF");
 
     /// <summary>Where this system keeps installed fonts (for all users and for this user).</summary>
     private static IEnumerable<string> FontFolders()
@@ -231,18 +258,9 @@ internal static class Program
         var executable = PdfFileAssociation.ExecutablePath();
         if (!WindowsRegistration.IsInstalled(executable)) return 2;
         var root = Path.GetDirectoryName(Path.GetDirectoryName(executable))!;
-        var start = new System.Diagnostics.ProcessStartInfo(Path.Combine(root, "Update.exe"))
-        {
-            UseShellExecute = true,
-            Verb = "runas",
-            // Not in the folder being removed.
-            WorkingDirectory = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-        };
-        start.ArgumentList.Add("--uninstall");
-        if (silent) start.ArgumentList.Add("--silent");
         try
         {
-            using var _ = System.Diagnostics.Process.Start(start);
+            using var _ = System.Diagnostics.Process.Start(StoreMove.Uninstaller(root, forAllUsers: true, silent));
             return 0;
         }
         catch (System.ComponentModel.Win32Exception)

@@ -32,6 +32,14 @@ internal static partial class StorePackage
         return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Packages", new string(name, 0, (int)length - 1));
     }
 
+    /// <summary>Whether the package <paramref name="family"/> is installed for this user.</summary>
+    public static bool IsInstalled(string family)
+    {
+        uint count = 0, length = 0;
+        // ERROR_INSUFFICIENT_BUFFER when there are some; no buffer is given, as their names are not needed.
+        return GetPackagesByPackageFamily(family, ref count, 0, ref length, 0) is Success or 122 && count > 0;
+    }
+
     /// <summary>Settings and logs of the package in <paramref name="folder"/>.</summary>
     public static string Settings(string folder) => Directory.CreateDirectory(Path.Combine(folder, "LocalState")).FullName;
 
@@ -42,6 +50,9 @@ internal static partial class StorePackage
         Environment.SetEnvironmentVariable("TMP", temporary);
         Environment.SetEnvironmentVariable("TEMP", temporary);
     }
+
+    [LibraryImport("kernel32.dll", StringMarshalling = StringMarshalling.Utf16)]
+    private static partial int GetPackagesByPackageFamily(string family, ref uint count, nint names, ref uint length, nint buffer);
 
     [LibraryImport("kernel32.dll", StringMarshalling = StringMarshalling.Utf16)]
     private static partial int GetCurrentPackageFamilyName(ref uint length, [Out] char[] name);

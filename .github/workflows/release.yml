@@ -222,7 +222,9 @@ jobs:
       - name: Install, use and remove the Store package
         if: startsWith(matrix.rid, 'win-')
         shell: powershell # Add-AppxPackage and the certificate commands are at home in Windows PowerShell
-        run: .\packaging\test-msix.ps1 -Package "artifacts/store/SalPDF-${{ matrix.rid }}-${{ needs.version.outputs.version }}.msix"
+        run: |
+          $version = "${{ matrix.rid }}-${{ needs.version.outputs.version }}"
+          .\packaging\test-msix.ps1 -Package "artifacts/store/SalPDF-$version.msix" -Setup "artifacts/releases/${{ matrix.rid }}/SalPDF-$version-Setup.exe"
       - uses: actions/upload-artifact@v7
         if: startsWith(matrix.rid, 'win-')
         with:

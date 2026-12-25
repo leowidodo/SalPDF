@@ -30,6 +30,22 @@ internal static class SecretStores
         }
         return new MemorySecretStore();
     }
+
+    /// <summary>
+    /// Windows: gives the copy in <paramref name="to"/> the keys saved in <paramref name="from"/> that it does not have. They
+    /// stay encrypted; the same Windows user can read them in both places.
+    /// </summary>
+    public static void TakeOver(string from, string to)
+    {
+        var source = Path.Combine(from, "secrets");
+        if (!Directory.Exists(source)) return;
+        var target = Directory.CreateDirectory(Path.Combine(to, "secrets")).FullName;
+        foreach (var file in Directory.EnumerateFiles(source, "*.dpapi"))
+        {
+            var copy = Path.Combine(target, Path.GetFileName(file));
+            if (!File.Exists(copy)) File.Copy(file, copy);
+        }
+    }
 }
 
 /// <summary>Windows: CryptProtectData for the current user (only this Windows account on this computer can decrypt it).</summary>

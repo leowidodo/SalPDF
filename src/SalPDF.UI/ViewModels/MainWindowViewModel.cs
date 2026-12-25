@@ -285,7 +285,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
         if (OfferUpdateAtStart)
         {
             OfferUpdateAtStart = false;
-            await MentionOlderCopyAsync();
+            await OfferToRemoveOlderCopyAsync();
             await CheckForUpdatesAtStartAsync();
         }
     }
@@ -748,18 +748,16 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
         {
             using var timeout = new CancellationTokenSource(StartCheckTimeout);
             var token = timeout.Token;
+            if (await FindInStoreAsync(token) is not null)
+            {
+                if (await FreeWindowAsync() is { } window && !_updateOffered) await OfferStoreAsync(window, Services.StoreMove!);
+                return;
+            }
             var result = await Task.Run(() => Services.Updates.CheckAsync(token), token);
             Log.Info($"Update check at the start: {result.Status} {result.Version}");
             if (result.Status != UpdateCheckStatus.Available) return;
             IsUpdateAvailable = true;
-            // Not over a dialog or a presentation; the window may be built again meanwhile (another language).
-            while (Interactions is { } ui)
-            {
-                var free = await ui.WhenFreeAsync();
-                if (!ReferenceEquals(ui, Interactions)) continue;
-                if (free && !_updateOffered) await OfferUpdateAsync(ui, result);
-                return;
-            }
+            if (await FreeWindowAsync() is { } ui && !_updateOffered) await OfferUpdateAsync(ui, result);
         }
 #pragma warning disable CA1031 // Offline, or the feed is down: not worth a word at the start.
         catch (Exception ex)
@@ -772,37 +770,102 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
     private bool _updateOffered;
 
     /// <summary>
-    /// The Microsoft Store installs its SalPDF beside one that was installed before and does not remove that one: says so at
-    /// the start, until the older one is gone or the user does not want to see it again. The user uninstalls it.
+    /// The Microsoft Store installs its SalPDF beside one that was installed before and does not remove that one: offers at
+    /// the start to uninstall it, until it is gone or the user does not want to see this again.
     /// </summary>
-    private async Task MentionOlderCopyAsync()
+    private async Task OfferToRemoveOlderCopyAsync()
     {
-        if (Services.FindOlderCopy is not { } find || !Settings.Current.OlderCopyNotice) return;
+        if (Services.OlderCopy is not { } copy || !Settings.Current.OlderCopyNotice) return;
         try
         {
-            if (await Task.Run(find) is not { } version) return;
-            Log.Info($"An older SalPDF is installed beside this one: {version}.");
-            while (Interactions is { } ui) // as for a new version, below
+            if (await Task.Run(copy.Find) is not { } older) return;
+            Log.Info($"An older SalPDF is installed beside this one: {older.Version}.");
+            while (await FreeWindowAsync() is { } ui)
             {
-                var free = await ui.WhenFreeAsync();
-                if (!ReferenceEquals(ui, Interactions)) continue;
-                if (!free) return;
-                var dialog = new OlderCopyDialogViewModel(version);
-                var open = await ui.ShowDialogAsync(dialog);
+                var dialog = new OlderCopyDialogViewModel(older);
+                var remove = await ui.ShowDialogAsync(dialog);
                 if (dialog.DoNotShow)
                 {
                     Settings.Current.OlderCopyNotice = false;
                     Settings.Save();
                 }
-                if (open) ui.OpenInstalledApps();
+                if (!remove) return;
+                OlderCopyRemoval result;
+                using (ui.ShowProgress(new ProgressViewModel(string.Format(CultureInfo.CurrentCulture, Strings.OlderCopyRemoving, older.Version),
+                           Strings.OlderCopyRemovingNote, cancel: null)))
+                    result = await Task.Run(copy.RemoveAsync);
+                Log.Info($"Uninstalling SalPDF {older.Version}: {result}.");
+                await ui.ShowMessageAsync(string.Format(CultureInfo.CurrentCulture, result switch
+                {
+                    OlderCopyRemoval.Removed => Strings.OlderCopyRemoved,
+                    OlderCopyRemoval.StillOpen => Strings.OlderCopyStillOpen,
+                    OlderCopyRemoval.Refused => Strings.OlderCopyRefused,
+                    _ => Strings.OlderCopyFailed,
+                }, older.Version));
+                if (result == OlderCopyRemoval.StillOpen) continue; // closed now: once more
+                if (result == OlderCopyRemoval.Failed) ui.OpenInstalledApps();
                 return;
             }
         }
-#pragma warning disable CA1031 // Only a hint: SalPDF works as well without it.
+#pragma warning disable CA1031 // Only an offer: SalPDF works as well without it.
         catch (Exception ex)
 #pragma warning restore CA1031
         {
-            Log.Warn($"Looking for an older SalPDF failed: {ex.Message}");
+            Log.Warn($"Removing an older SalPDF failed: {ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// The window once nothing else is shown over it: not over a dialog or a presentation; it may be built again meanwhile
+    /// (another language). <c>null</c> when it was closed.
+    /// </summary>
+    private async Task<IMainWindowInteractions?> FreeWindowAsync()
+    {
+        while (Interactions is { } ui)
+        {
+            var free = await ui.WhenFreeAsync();
+            if (ReferenceEquals(ui, Interactions)) return free ? ui : null;
+        }
+        return null;
+    }
+
+    /// <summary>The version in the Microsoft Store, when this copy can move there.</summary>
+    private async Task<string?> FindInStoreAsync(CancellationToken cancellationToken)
+    {
+        if (Services.StoreMove is not { } move) return null;
+        var version = await Task.Run(() => move.FindAsync(cancellationToken), cancellationToken);
+        Log.Info(version is null ? "The Microsoft Store has no SalPDF to move to." : $"SalPDF {version} is in the Microsoft Store.");
+        return version;
+    }
+
+    /// <summary>
+    /// SalPDF for Windows comes from the Microsoft Store: this copy uninstalls itself and the Store opens, once the changes
+    /// in all windows are saved or given up.
+    /// </summary>
+    private async Task OfferStoreAsync(IMainWindowInteractions ui, IStoreMove move)
+    {
+        _updateOffered = true;
+        var dialog = new StoreMoveDialogViewModel(move.ForAllUsers, UpdateCheckAtStart);
+        var accepted = await ui.ShowDialogAsync(dialog);
+        UpdateCheckAtStart = dialog.ShowAtStart;
+        if (!accepted) return;
+        foreach (var window in App.AllWindows(this))
+            if (!await window.CanCloseWindowAsync()) return;
+        try
+        {
+            Log.Info("Moving to the Microsoft Store.");
+            move.MoveAndExit();
+        }
+        catch (OperationCanceledException)
+        {
+            await ui.ShowMessageAsync(Strings.StoreMoveRefused);
+        }
+#pragma warning disable CA1031 // Reported to the user; this copy stays as it is.
+        catch (Exception ex)
+#pragma warning restore CA1031
+        {
+            Log.Warn($"Moving to the Microsoft Store failed: {ex.Message}");
+            await ui.ShowMessageAsync(string.Format(CultureInfo.CurrentCulture, Strings.StoreMoveFailed, ex.Message));
         }
     }
 
@@ -845,6 +908,13 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
         string message;
         try
         {
+            using var timeout = new CancellationTokenSource(StartCheckTimeout);
+            if (await FindInStoreAsync(timeout.Token) is not null)
+            {
+                Status = "";
+                if (Interactions is { } window) await OfferStoreAsync(window, Services.StoreMove!);
+                return;
+            }
             var result = await Services.Updates.CheckAsync();
             IsUpdateAvailable = result.Status == UpdateCheckStatus.Available;
             Status = result.Status switch
@@ -869,10 +939,21 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
         {
             Status = string.Format(CultureInfo.CurrentCulture, Strings.UpdateFailed, ex.Message);
             Log.Warn($"Update check failed: {ex.Message}");
-            message = string.Format(CultureInfo.CurrentCulture, Strings.UpdateCheckFailed, ex.Message);
+            message = CheckFailure(ex);
         }
         if (Interactions is { } shown) await shown.ShowMessageAsync(message);
     }
+
+    /// <summary>
+    /// Why the check failed, in words that help: GitHub answers 60 questions an hour for one internet address, which an
+    /// office or a campus shares; the connection is fine then, and "check the internet connection" led the wrong way.
+    /// </summary>
+    internal static string CheckFailure(Exception error) => (error as HttpRequestException)?.StatusCode switch
+    {
+        System.Net.HttpStatusCode.Forbidden or System.Net.HttpStatusCode.TooManyRequests => Strings.UpdateCheckBusy,
+        { } status => string.Format(CultureInfo.CurrentCulture, Strings.UpdateCheckServer, (int)status),
+        _ => string.Format(CultureInfo.CurrentCulture, Strings.UpdateCheckFailed, error.Message),
+    };
 
     [RelayCommand]
     private async Task InstallUpdateAsync()

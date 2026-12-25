@@ -107,44 +107,180 @@ public sealed class UpdateTests
         }
     }
 
-    /// <summary>The Microsoft Store does not remove a SalPDF from the installer: the user is shown where to, until they no longer want to know.</summary>
+    /// <summary>The Microsoft Store does not remove a SalPDF from the installer: the copy from the Store does, once the user agrees.</summary>
     [AvaloniaFact]
-    public async Task StoreCopy_MentionsAnOlderSalPdf_UntilToldNotTo()
+    public async Task StoreCopy_RemovesAnOlderSalPdf_UntilToldNotToAsk()
     {
         using var temp = new TempFolder();
-        string? older = "0.29.3";
-        async Task<FakeInteractions> Start(bool open, bool doNotShow, bool first = true)
+        var older = new FakeOlderCopy { Info = new OlderCopyInfo("0.29.3") };
+        async Task<FakeInteractions> Start(int accept, bool doNotShow = false, bool first = true)
         {
             var ui = new FakeInteractions
             {
                 Dialog = d =>
                 {
                     ((OlderCopyDialogViewModel)d).DoNotShow = doNotShow;
-                    return open;
+                    return accept-- > 0;
                 },
             };
-            var services = new AppServices(() => new FakeEngine(2), new NoUpdateService(), [], Source) { UpdatesFromStore = true, FindOlderCopy = () => older };
+            var services = new AppServices(() => new FakeEngine(2), new NoUpdateService(), [], Source) { UpdatesFromStore = true, OlderCopy = older };
             var viewModel = new MainWindowViewModel(services, Settings(temp)) { Interactions = ui, OfferUpdateAtStart = first };
             await viewModel.StartAsync();
             await viewModel.DisposeAsync();
+            Assert.All(ui.ProgressWindows, p => Assert.False(p.Open));
             return ui;
         }
+        static string Text(string format) => string.Format(CultureInfo.CurrentCulture, format, "0.29.3");
 
-        var opened = await Start(open: true, doNotShow: false);
-        var dialog = Assert.IsType<OlderCopyDialogViewModel>(Assert.Single(opened.Dialogs));
+        var later = await Start(accept: 0);
+        var dialog = Assert.IsType<OlderCopyDialogViewModel>(Assert.Single(later.Dialogs));
         Assert.Contains("0.29.3", dialog.Message, StringComparison.Ordinal);
-        Assert.Contains("0.29.3", dialog.HowTo, StringComparison.Ordinal);
-        Assert.Equal(1, opened.InstalledAppsOpened);
+        Assert.Contains("0.29.3", dialog.AcceptText, StringComparison.Ordinal);
+        Assert.Equal(0, older.Removals);
+        Assert.Empty((await Start(accept: 1, first: false)).Dialogs); // not in every window
 
-        Assert.Empty((await Start(open: false, doNotShow: false, first: false)).Dialogs); // not in every window
-        older = null;
-        Assert.Empty((await Start(open: false, doNotShow: false)).Dialogs); // uninstalled
-        older = "0.29.3";
-        var later = await Start(open: false, doNotShow: false); // Not now: again at the next start
-        Assert.Single(later.Dialogs);
-        Assert.Equal(0, later.InstalledAppsOpened);
-        Assert.Single((await Start(open: false, doNotShow: true)).Dialogs);
-        Assert.Empty((await Start(open: false, doNotShow: false)).Dialogs);
+        older.Results.Enqueue(OlderCopyRemoval.Refused);
+        Assert.Equal([Text(Strings.OlderCopyRefused)], (await Start(accept: 1)).Messages);
+        older.Results.Enqueue(OlderCopyRemoval.Failed);
+        var failed = await Start(accept: 1);
+        Assert.Equal([Text(Strings.OlderCopyFailed)], failed.Messages);
+        Assert.Equal(1, failed.InstalledAppsOpened); // the user can still do it there
+
+        // Still open: asked again once it is closed.
+        older.Results.Enqueue(OlderCopyRemoval.StillOpen);
+        older.Results.Enqueue(OlderCopyRemoval.Removed);
+        var removed = await Start(accept: 2);
+        Assert.Equal([Text(Strings.OlderCopyStillOpen), Text(Strings.OlderCopyRemoved)], removed.Messages);
+        Assert.Equal(2, removed.Dialogs.Count);
+        Assert.Equal(0, removed.InstalledAppsOpened);
+
+        Assert.Single((await Start(accept: 0, doNotShow: true)).Dialogs);
+        Assert.Empty((await Start(accept: 0)).Dialogs);
+    }
+
+    private sealed class FakeOlderCopy : IOlderCopy
+    {
+        public OlderCopyInfo? Info { get; set; }
+        public Queue<OlderCopyRemoval> Results { get; } = [];
+        public int Removals { get; private set; }
+
+        public OlderCopyInfo? Find() => Info;
+
+        public Task<OlderCopyRemoval> RemoveAsync()
+        {
+            Removals++;
+            return Task.FromResult(Results.Dequeue());
+        }
+    }
+
+    private sealed class FakeStoreMove(string? version) : IStoreMove
+    {
+        public bool ForAllUsers { get; init; }
+        public Exception? Failure { get; set; }
+        public int Asked { get; private set; }
+        public int Moves { get; private set; }
+
+        public Task<string?> FindAsync(CancellationToken cancellationToken = default)
+        {
+            Asked++;
+            return Task.FromResult(version);
+        }
+
+        public void MoveAndExit()
+        {
+            Moves++;
+            if (Failure is not null) throw Failure;
+        }
+    }
+
+    /// <summary>A copy from the installer on Windows: with the Store at hand GitHub is not even asked.</summary>
+    [AvaloniaFact]
+    public async Task InstallerCopy_LeadsToTheStore_WhichComesBeforeGitHub()
+    {
+        using var temp = new TempFolder();
+        var updates = new FakeUpdates(Newer);
+        async Task<(MainWindowViewModel, FakeInteractions)> Start(IStoreMove move, bool accept, bool showAtStart = true, bool first = true)
+        {
+            var ui = new FakeInteractions
+            {
+                Dialog = d =>
+                {
+                    if (d is StoreMoveDialogViewModel store) store.ShowAtStart = showAtStart;
+                    return accept;
+                },
+            };
+            var services = new AppServices(() => new FakeEngine(2), updates, [], Source) { StoreMove = move };
+            var viewModel = new MainWindowViewModel(services, Settings(temp)) { Interactions = ui, OfferUpdateAtStart = first };
+            await viewModel.StartAsync();
+            return (viewModel, ui);
+        }
+
+        var store = new FakeStoreMove("9.9.9");
+        var (window, ui) = await Start(store, accept: false);
+        var dialog = Assert.IsType<StoreMoveDialogViewModel>(Assert.Single(ui.Dialogs));
+        Assert.Contains(Strings.StoreMoveStepRemove, dialog.Steps);
+        Assert.Equal((0, 0), (store.Moves, updates.Checks));
+        await window.DisposeAsync();
+
+        (window, ui) = await Start(store, accept: true);
+        Assert.Equal(1, store.Moves);
+        Assert.Empty(ui.Messages);
+        await window.DisposeAsync();
+
+        // Refused or failed: said so, and SalPDF goes on.
+        store.Failure = new OperationCanceledException();
+        (window, ui) = await Start(store, accept: true);
+        Assert.Equal([Strings.StoreMoveRefused], ui.Messages);
+        await window.DisposeAsync();
+        store.Failure = new InvalidOperationException("why");
+        (window, ui) = await Start(store, accept: true, showAtStart: false);
+        Assert.Contains("why", Assert.Single(ui.Messages), StringComparison.Ordinal);
+        await window.DisposeAsync();
+
+        // No longer at the start, but still from the Help menu.
+        var asked = store.Asked;
+        (window, ui) = await Start(store, accept: false, showAtStart: false);
+        Assert.Empty(ui.Dialogs);
+        Assert.Equal(asked, store.Asked);
+        await window.CheckForUpdatesCommand.ExecuteAsync(null);
+        Assert.IsType<StoreMoveDialogViewModel>(Assert.Single(ui.Dialogs));
+        Assert.Equal(0, updates.Checks);
+        window.UpdateCheckAtStart = true;
+        await window.DisposeAsync();
+
+        // Without the Store, or with an older version there, GitHub as before.
+        (window, ui) = await Start(new FakeStoreMove(null), accept: false);
+        Assert.IsType<UpdateDialogViewModel>(Assert.Single(ui.Dialogs));
+        Assert.Equal(1, updates.Checks);
+        await window.DisposeAsync();
+    }
+
+    /// <summary>Changes that are neither saved nor given up keep SalPDF as it is.</summary>
+    [AvaloniaFact]
+    public async Task MovingToTheStore_WaitsForUnsavedChanges()
+    {
+        using var temp = new TempFolder();
+        var store = new FakeStoreMove("9.9.9");
+        var ui = new FakeInteractions { SaveChoice = SaveChoice.Cancel };
+        var services = new AppServices(() => new FakeEngine(3), new FakeUpdates(Newer), [], Source) { StoreMove = store };
+        var viewModel = new MainWindowViewModel(services, Settings(temp)) { Interactions = ui };
+        await viewModel.OpenPathAsync(temp.File("a.pdf"));
+        viewModel.SelectedDocument!.RotateRightCommand.Execute(null);
+        Assert.True(viewModel.SelectedDocument.Session.IsModified);
+        await viewModel.CheckForUpdatesCommand.ExecuteAsync(null);
+        Assert.Equal((1, 0), (ui.SaveQuestions, store.Moves));
+        ui.SaveChoice = SaveChoice.DontSave;
+        await viewModel.CheckForUpdatesCommand.ExecuteAsync(null);
+        Assert.Equal((2, 1), (ui.SaveQuestions, store.Moves));
+        await viewModel.DisposeAsync();
+    }
+
+    [Fact]
+    public void FailedCheck_SaysWhatIsWrong()
+    {
+        Assert.Equal(Strings.UpdateCheckBusy, MainWindowViewModel.CheckFailure(new HttpRequestException("rate limit exceeded", null, System.Net.HttpStatusCode.Forbidden)));
+        Assert.Contains("503", MainWindowViewModel.CheckFailure(new HttpRequestException("x", null, System.Net.HttpStatusCode.ServiceUnavailable)), StringComparison.Ordinal);
+        Assert.Contains("no such host", MainWindowViewModel.CheckFailure(new HttpRequestException("no such host")), StringComparison.Ordinal);
     }
 
     [AvaloniaFact]

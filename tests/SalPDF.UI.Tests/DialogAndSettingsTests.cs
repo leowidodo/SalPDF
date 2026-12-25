@@ -137,4 +137,52 @@ public sealed class DialogAndSettingsTests
         Assert.Contains("[ERR] boom", text, StringComparison.Ordinal);
         Assert.Contains("InvalidOperationException: inner", text, StringComparison.Ordinal);
     }
+
+    /// <summary>The copy from the Microsoft Store goes on with what was set in the one from the installer, once.</summary>
+    [Fact]
+    public void Settings_OfTheInstallersCopy_AreTakenOverOnce()
+    {
+        using var temp = new TempFolder();
+        string installer = Path.Combine(temp.Path, "installer"), fresh = Path.Combine(temp.Path, "fresh"), used = Path.Combine(temp.Path, "used");
+        string a = Path.Combine(temp.Path, "a.pdf"), b = Path.Combine(temp.Path, "b.pdf"), c = Path.Combine(temp.Path, "c.pdf");
+        var old = new SettingsStore(installer, NullLog.Instance);
+        old.Load();
+        (old.Current.Language, old.Current.Theme, old.Current.Assistant.Provider) = ("id", "dark", "gemini");
+        old.Current.Reader.Positions["book.epub"] = 7;
+        old.AddRecent(a);
+        old.AddRecent(b);
+        var keys = 0;
+        var data = new OlderData(Path.Combine(installer, "settings.json"), () => keys++);
+
+        // The first start: everything.
+        var settings = new SettingsStore(fresh, NullLog.Instance).Load(older: data);
+        Assert.Equal(("id", "dark", "gemini"), (settings.Language, settings.Theme, settings.Assistant.Provider));
+        Assert.Equal([b, a], settings.Recent.Select(r => r.Path));
+        Assert.Equal(1, keys);
+
+        // Used before: its own choices stay, documents come along.
+        var store = new SettingsStore(used, NullLog.Instance);
+        store.Load();
+        store.Current.Language = "ja";
+        store.AddRecent(c);
+        store.AddRecent(a);
+        settings = new SettingsStore(used, NullLog.Instance).Load(older: data);
+        Assert.Equal(("ja", null, "gemini"), (settings.Language, settings.Theme, settings.Assistant.Provider));
+        Assert.Equal([a, c, b], settings.Recent.Select(r => r.Path));
+        Assert.Equal(7, settings.Reader.Positions["book.epub"]);
+        Assert.Equal(2, keys);
+
+        // Never again: what is cleared here stays cleared.
+        store = new SettingsStore(used, NullLog.Instance);
+        store.Load(older: data);
+        store.RemoveRecent(b);
+        Assert.Equal([a, c], new SettingsStore(used, NullLog.Instance).Load(older: data).Recent.Select(r => r.Path));
+        Assert.Equal(2, keys);
+
+        // A broken file, or none, is no reason not to start.
+        File.WriteAllText(data.SettingsFile, "{");
+        Assert.Empty(new SettingsStore(Path.Combine(temp.Path, "x"), NullLog.Instance).Load(older: data).Recent);
+        File.Delete(data.SettingsFile);
+        Assert.Empty(new SettingsStore(Path.Combine(temp.Path, "y"), NullLog.Instance).Load(older: data).Recent);
+    }
 }

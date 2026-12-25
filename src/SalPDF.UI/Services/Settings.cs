@@ -33,6 +33,10 @@ public sealed class AppSettings
     /// <summary>Set once the 0.28 settings were imported (or there were none), so the import never repeats.</summary>
     public bool LegacyImported { get; set; }
 
+    /// <summary>The copy from the Microsoft Store: set once the settings of a copy from the installer were taken over (or there
+    /// were none), so what is changed or cleared here later stays so.</summary>
+    public bool OlderTakenOver { get; set; }
+
     /// <summary>Look for a new version when SalPDF starts and show a window when there is one. Off: no network use at the start.</summary>
     public bool UpdateCheckAtStart { get; set; } = true;
 
@@ -116,20 +120,27 @@ public sealed class SettingsStore
 
     public AppSettings Current { get; private set; } = new();
 
-    public AppSettings Load(string? legacyFile = null)
+    public AppSettings Load(string? legacyFile = null, OlderData? older = null)
     {
-        if (_path is not null && File.Exists(_path))
+        var first = _path is null || !File.Exists(_path);
+        if (!first)
         {
             try
             {
-                Current = JsonSerializer.Deserialize(File.ReadAllText(_path), SettingsJson.Default.AppSettings) ?? new();
+                Current = JsonSerializer.Deserialize(File.ReadAllText(_path!), SettingsJson.Default.AppSettings) ?? new();
             }
             catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
             {
                 _log.Warn($"Settings could not be read and were reset: {ex.Message}");
-                try { File.Move(_path, _path + ".broken", overwrite: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+                try { File.Move(_path!, _path + ".broken", overwrite: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
                 Current = new();
             }
+        }
+        if (older is not null && !Current.OlderTakenOver)
+        {
+            TakeOver(older, first);
+            Current.OlderTakenOver = true;
+            Save();
         }
         if (!Current.LegacyImported)
         {
@@ -138,6 +149,41 @@ public sealed class SettingsStore
             Save();
         }
         return Current;
+    }
+
+    /// <summary>
+    /// What the user set in the copy from the installer goes on in the one from the Store. At its first start everything;
+    /// when the Store copy was used before, only what adds to it: recent documents, places in books, the AI assistant.
+    /// </summary>
+    private void TakeOver(OlderData older, bool everything)
+    {
+        try
+        {
+            if (!File.Exists(older.SettingsFile)) return;
+            var old = JsonSerializer.Deserialize(File.ReadAllText(older.SettingsFile), SettingsJson.Default.AppSettings);
+            if (old is null) return;
+            if (everything)
+            {
+                old.OlderCopyNotice = Current.OlderCopyNotice;
+                Current = old;
+            }
+            else
+            {
+                Current.Recent = [.. Current.Recent, .. old.Recent.Where(o => !Current.Recent.Exists(r => SamePath(r.Path, o.Path)))];
+                Current.Recent.Sort((a, b) => b.LastOpened.CompareTo(a.LastOpened));
+                Trim();
+                Current.LastFolder ??= old.LastFolder;
+                foreach (var (book, place) in old.Reader.Positions)
+                    if (Current.Reader.Positions.Count < ReaderSettings.MaxPositions) Current.Reader.Positions.TryAdd(book, place);
+                if (Current.Assistant.Provider is null) Current.Assistant = old.Assistant;
+            }
+            older.TakeOverSecrets();
+            _log.Info($"Took over the settings of the SalPDF from the installer ({(everything ? "all" : "recent documents and assistant")}).");
+        }
+        catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            _log.Warn($"The settings of the SalPDF from the installer could not be taken over: {ex.Message}");
+        }
     }
 
     /// <summary>One-way import of SalPDF 0.28 settings (Q12): window size, last folder and recent files. The old file is only read.</summary>

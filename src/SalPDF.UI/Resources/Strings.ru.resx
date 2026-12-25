@@ -40,8 +40,28 @@
   <data name="UpdateShowAtStart" xml:space="preserve"><value>Показывать это окно при каждом запуске SalPDF, если есть новая версия</value></data>
   <data name="OlderCopyTitle" xml:space="preserve"><value>Старая версия SalPDF всё ещё установлена</value></data>
   <data name="OlderCopyMessage" xml:space="preserve"><value>На этом компьютере две копии SalPDF: эта из Microsoft Store и версия {0}, установленная отдельно. У них одинаковые имя и значок, поэтому легко открыть не ту.</value></data>
-  <data name="OlderCopyHowTo" xml:space="preserve"><value>Откройте список установленных приложений, найдите SalPDF версии {0} и выберите «Удалить». Ваши документы останутся на месте.</value></data>
-  <data name="OlderCopyOpen" xml:space="preserve"><value>Открыть список приложений</value></data>
+  <data name="UpdateCheckBusy" xml:space="preserve"><value>GitHub, где SalPDF ищет новые версии, сейчас не отвечает: за последний час из вашей сети поступило слишком много запросов. С подключением к Интернету всё в порядке. Повторите попытку через час.</value></data>
+  <data name="UpdateCheckServer" xml:space="preserve"><value>Сервер новых версий отвечает неправильно (ошибка {0}). С подключением к Интернету всё в порядке. Повторите попытку позже.</value></data>
+  <data name="StoreMoveTitle" xml:space="preserve"><value>SalPDF переходит в Microsoft Store</value></data>
+  <data name="StoreMoveMessage" xml:space="preserve"><value>SalPDF для Windows теперь доступен в Microsoft Store. Новые версии приходят оттуда сами, проверенные и подписанные Microsoft. Если перейти сейчас, произойдёт следующее:</value></data>
+  <data name="StoreMoveStepSave" xml:space="preserve"><value>SalPDF предложит сохранить открытые документы.</value></data>
+  <data name="StoreMoveStepRemove" xml:space="preserve"><value>Эта копия будет удалена, чтобы на компьютере остался только один SalPDF.</value></data>
+  <data name="StoreMoveStepRemoveAll" xml:space="preserve"><value>Эта копия будет удалена для всех пользователей компьютера; Windows запросит разрешение администратора. Затем каждый пользователь установит SalPDF из Store.</value></data>
+  <data name="StoreMoveStepInstall" xml:space="preserve"><value>Microsoft Store откроется на странице SalPDF. Нажмите там «Установить».</value></data>
+  <data name="StoreMoveKeeps" xml:space="preserve"><value>Настройки, недавние документы и ключ ИИ-помощника перейдут вместе с вами. Документы останутся на своих местах.</value></data>
+  <data name="StoreMoveAccept" xml:space="preserve"><value>Перейти в Microsoft Store</value></data>
+  <data name="StoreMoveShowAtStart" xml:space="preserve"><value>Показывать это окно и искать новые версии при каждом запуске SalPDF</value></data>
+  <data name="StoreMoveRefused" xml:space="preserve"><value>Ничего не изменено: Windows не получила разрешения администратора на удаление этой копии.</value></data>
+  <data name="StoreMoveFailed" xml:space="preserve"><value>SalPDF не удалось перейти в Microsoft Store, ничего не изменено: {0}</value></data>
+  <data name="OlderCopyHowTo" xml:space="preserve"><value>SalPDF может удалить старую версию за вас. Windows может запросить разрешение. Настройки и недавние документы уже перенесены, документы останутся на своих местах.</value></data>
+  <data name="OlderCopyAllUsers" xml:space="preserve"><value>Она установлена для всех пользователей этого компьютера, поэтому пропадёт и у них.</value></data>
+  <data name="OlderCopyRemove" xml:space="preserve"><value>Удалить версию {0}</value></data>
+  <data name="OlderCopyRemoving" xml:space="preserve"><value>Удаление SalPDF {0}…</value></data>
+  <data name="OlderCopyRemovingNote" xml:space="preserve"><value>Это займёт около минуты.</value></data>
+  <data name="OlderCopyRemoved" xml:space="preserve"><value>SalPDF {0} удалён. Теперь SalPDF обновляет Microsoft Store.</value></data>
+  <data name="OlderCopyStillOpen" xml:space="preserve"><value>SalPDF {0} ещё открыт. Сохраните в нём документы, закройте его и повторите попытку.</value></data>
+  <data name="OlderCopyRefused" xml:space="preserve"><value>SalPDF {0} не удалён: Windows не получила разрешения администратора.</value></data>
+  <data name="OlderCopyFailed" xml:space="preserve"><value>Удалить SalPDF {0} отсюда не удалось. Сейчас откроется список приложений: найдите SalPDF версии {0} и выберите «Удалить».</value></data>
   <data name="OlderCopyLater" xml:space="preserve"><value>Не сейчас</value></data>
   <data name="OlderCopyDoNotShow" xml:space="preserve"><value>Больше не показывать</value></data>
   <data name="UpdateAtStartMenu" xml:space="preserve"><value>Проверять новую версию при запуске</value></data>

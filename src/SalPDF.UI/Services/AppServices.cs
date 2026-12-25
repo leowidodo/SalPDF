@@ -36,11 +36,14 @@ public sealed record AppServices(Func<IPdfEngine> CreateEngine, IUpdateService U
     /// </summary>
     public bool UpdatesFromStore { get; init; }
 
-    /// <summary>
-    /// The version of another SalPDF installed beside this one, which the store neither knows nor removes; <c>null</c> when
-    /// there is none. Only given for a copy from a store.
-    /// </summary>
-    public Func<string?>? FindOlderCopy { get; init; }
+    /// <summary>A copy from the installer beside this one from the Store; only given for the copy from the Store.</summary>
+    public IOlderCopy? OlderCopy { get; init; }
+
+    /// <summary>The settings and the AI key of a copy from the installer; only given for the copy from the Store.</summary>
+    public OlderData? OlderData { get; init; }
+
+    /// <summary>Leads a copy from the installer to the Microsoft Store; only given on Windows, for an installed copy.</summary>
+    public IStoreMove? StoreMove { get; init; }
 
     /// <summary>Settings file of SalPDF 0.28, imported once and never written (decision Q12); <c>null</c> when none.</summary>
     public string? LegacySettingsFile { get; init; }

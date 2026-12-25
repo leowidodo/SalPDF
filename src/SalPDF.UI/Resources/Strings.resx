@@ -40,8 +40,28 @@
   <data name="UpdateShowAtStart" xml:space="preserve"><value>Show this window every time SalPDF starts and a new version is available</value></data>
   <data name="OlderCopyTitle" xml:space="preserve"><value>An older SalPDF is still installed</value></data>
   <data name="OlderCopyMessage" xml:space="preserve"><value>This computer has two copies of SalPDF: this one from the Microsoft Store, and version {0} that was installed separately. Both have the same name and icon, so it is easy to open the wrong one.</value></data>
-  <data name="OlderCopyHowTo" xml:space="preserve"><value>Open the list of installed apps, find the SalPDF with version {0} and choose Uninstall. Your documents stay where they are.</value></data>
-  <data name="OlderCopyOpen" xml:space="preserve"><value>Open the list of apps</value></data>
+  <data name="UpdateCheckBusy" xml:space="preserve"><value>GitHub, where SalPDF looks for new versions, is not answering right now: too many requests came from your network in the last hour. Your internet connection is fine. Please try again in an hour.</value></data>
+  <data name="UpdateCheckServer" xml:space="preserve"><value>The server for new versions is not answering properly (error {0}). Your internet connection is fine. Please try again later.</value></data>
+  <data name="StoreMoveTitle" xml:space="preserve"><value>SalPDF moves to the Microsoft Store</value></data>
+  <data name="StoreMoveMessage" xml:space="preserve"><value>SalPDF for Windows now comes from the Microsoft Store. New versions arrive there by themselves, checked and signed by Microsoft. This is what happens when you move now:</value></data>
+  <data name="StoreMoveStepSave" xml:space="preserve"><value>SalPDF asks you to save open documents.</value></data>
+  <data name="StoreMoveStepRemove" xml:space="preserve"><value>This copy is uninstalled, so that only one SalPDF stays on your computer.</value></data>
+  <data name="StoreMoveStepRemoveAll" xml:space="preserve"><value>This copy is uninstalled for all users of this computer; Windows asks for administrator permission. Each user then installs SalPDF from the Store.</value></data>
+  <data name="StoreMoveStepInstall" xml:space="preserve"><value>The Microsoft Store opens at SalPDF. Choose Install there.</value></data>
+  <data name="StoreMoveKeeps" xml:space="preserve"><value>Your settings, recent documents and the AI assistant's key move along. Your documents stay where they are.</value></data>
+  <data name="StoreMoveAccept" xml:space="preserve"><value>Move to the Microsoft Store</value></data>
+  <data name="StoreMoveShowAtStart" xml:space="preserve"><value>Show this window and look for new versions every time SalPDF starts</value></data>
+  <data name="StoreMoveRefused" xml:space="preserve"><value>Nothing was changed: Windows did not get administrator permission to uninstall this copy.</value></data>
+  <data name="StoreMoveFailed" xml:space="preserve"><value>SalPDF could not move to the Microsoft Store, and nothing was changed: {0}</value></data>
+  <data name="OlderCopyHowTo" xml:space="preserve"><value>SalPDF can uninstall the older one for you. Windows may ask for permission. Your settings and recent documents have already been taken over, and your documents stay where they are.</value></data>
+  <data name="OlderCopyAllUsers" xml:space="preserve"><value>It was installed for all users of this computer, so it is gone for them as well.</value></data>
+  <data name="OlderCopyRemove" xml:space="preserve"><value>Uninstall version {0}</value></data>
+  <data name="OlderCopyRemoving" xml:space="preserve"><value>Uninstalling SalPDF {0}…</value></data>
+  <data name="OlderCopyRemovingNote" xml:space="preserve"><value>This takes about a minute.</value></data>
+  <data name="OlderCopyRemoved" xml:space="preserve"><value>SalPDF {0} was uninstalled. From now on the Microsoft Store keeps SalPDF up to date.</value></data>
+  <data name="OlderCopyStillOpen" xml:space="preserve"><value>SalPDF {0} is still open. Save your documents there, close it, and then try again.</value></data>
+  <data name="OlderCopyRefused" xml:space="preserve"><value>SalPDF {0} was not uninstalled: Windows did not get administrator permission.</value></data>
+  <data name="OlderCopyFailed" xml:space="preserve"><value>SalPDF {0} could not be uninstalled from here. The list of installed apps opens next: find the SalPDF with version {0} and choose Uninstall.</value></data>
   <data name="OlderCopyLater" xml:space="preserve"><value>Not now</value></data>
   <data name="OlderCopyDoNotShow" xml:space="preserve"><value>Do not show this again</value></data>
   <data name="UpdateAtStartMenu" xml:space="preserve"><value>Look for a new version at startup</value></data>

@@ -3,12 +3,15 @@
 #
 # Installs a Microsoft Store package (packaging/msix.sh) as the Store would, uses it and removes it again:
 #   the "SalPDF" command reads text from a PDF, the window opens with a PDF, settings and log are where other programs find
-#   them, .pdf and .epub are registered, an older SalPDF beside it is noticed, and nothing is left after removing it.
+#   them, .pdf and .epub are registered, the menu of Explorer works on many files, the settings of an older SalPDF beside it
+#   are taken over and that one is uninstalled, and nothing is left after removing it.
 # It signs a copy with a certificate made for the run, which this computer must trust for a moment: run it as administrator,
 # on a CI runner or a test computer. The package itself is not changed.
 #
-#   powershell -File packaging/test-msix.ps1 -Package artifacts/store/SalPDF-win-x64-0.29.3.msix      (Windows PowerShell 5.1)
-param([Parameter(Mandatory)][string]$Package)
+#   powershell -File packaging/test-msix.ps1 -Package artifacts/store/SalPDF-win-x64-0.29.3.msix `
+#              -Setup artifacts/releases/win-x64/SalPDF-win-x64-0.29.3-Setup.exe      (Windows PowerShell 5.1)
+# Setup is the older SalPDF to install first; without it only an entry in the registry stands for one, and is not uninstalled.
+param([Parameter(Mandatory)][string]$Package, [string]$Setup)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $pdf = Join-Path $root 'tests\corpus\letter\letter-01\source.pdf'
@@ -39,6 +42,7 @@ $installed = $null
 $process = $null
 $olderKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\SalPDF'
 $olderMade = $false
+$settingsMade = $false
 try {
     $certificate = New-SelfSignedCertificate -Type Custom -Subject $identity.Publisher -KeyUsage DigitalSignature `
         -FriendlyName 'SalPDF package test' -CertStoreLocation 'Cert:\CurrentUser\My' -NotAfter (Get-Date).AddDays(1) `
@@ -68,7 +72,17 @@ try {
         (Get-ItemProperty "HKCU:\Software\Classes\$_\Shell\open" -ErrorAction SilentlyContinue).PackageId -eq $installed.PackageFullName }
     Assert-That (@($ours).Count -ge 1) '.pdf is registered for SalPDF'
 
-    # An entry as the installer makes it, unless a SalPDF is really installed here: the Store copy must see it.
+    # A real one, with settings, when there is a Setup.exe; otherwise an entry as the installer makes it.
+    $settings = Join-Path $env:APPDATA 'SalPDF\settings.json'
+    if ($Setup) {
+        if ((Test-Path $olderKey) -or (Test-Path $settings)) { throw 'a SalPDF is installed here: this test would remove it' }
+        $install = Start-Process -FilePath (Resolve-Path $Setup).Path -ArgumentList '--silent' -Wait -PassThru
+        Assert-That ($install.ExitCode -eq 0 -and (Test-Path $olderKey)) 'an older SalPDF is installed'
+        $olderFolder = (Get-ItemProperty $olderKey).InstallLocation
+        New-Item -ItemType Directory -Force (Split-Path $settings) | Out-Null
+        $settingsMade = $true
+        [IO.File]::WriteAllText($settings, (@{ language = 'id'; recent = @(@{ path = $pdf; lastOpened = '2026-12-01T00:00:00+00:00' }) } | ConvertTo-Json -Depth 4))
+    }
     if (-not (Test-Path $olderKey)) {
         New-Item $olderKey -Force | Out-Null
         $olderMade = $true
@@ -90,6 +104,39 @@ try {
     Assert-That (Test-Path (Join-Path $data 'TempState')) 'temporary folder of the package'
     $process | Stop-Process -Force
     $process | Wait-Process -Timeout 20
+    if ($Setup) {
+        $taken = Get-Content (Join-Path $data 'LocalState\settings.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+        Assert-That ($taken.language -eq 'id' -and @($taken.recent | Where-Object { $_.path -eq $pdf }).Count -eq 1) 'settings of the older SalPDF taken over'
+    }
+
+    # The menu of Explorer, as Windows starts it for the installed package: a process of its own, texts in SalPDF's language.
+    Add-Type -Path (Join-Path $root 'tests\SalPDF.Desktop.Tests\StoreMenuProbe.cs')
+    $texts = @(Get-Content (Join-Path $data 'LocalState\explorer-menu.txt') -Encoding UTF8 | ForEach-Object { $_.Split('=', 2)[1] })
+    $menu = [SalPDF.Desktop.Tests.StoreMenuProbe]
+    $titles = @($menu::Entries($menu::Pdf, $null, @(), -1) | ForEach-Object { $_.Title })
+    Assert-That (($titles -join '|') -eq ($texts[0..5] -join '|')) "menu for PDF files ($($titles -join ', '))"
+    Assert-That (@($menu::Entries($menu::Office, $null, @(), -1)).Count -eq 1) 'menu for Office files'
+    Assert-That (@($menu::Entries($menu::Pictures, $null, @(), -1)).Count -eq 2) 'menu for pictures'
+    # More files than fit in one command line (32767 characters), so SalPDF is started twice and joins them.
+    $many = Join-Path $work ('x' * (205 - $work.Length))
+    New-Item -ItemType Directory $many | Out-Null
+    $files = @(1..150 | ForEach-Object { $file = Join-Path $many "file $_.pdf"; Copy-Item $pdf $file; $file })
+    $menu::Entries($menu::Pdf, $null, $files, 5) | Out-Null
+    $done = Wait-Until { @(Get-ChildItem $many -Filter '*.pdf').Count -eq 300 } 240
+    Assert-That $done "150 files compressed from the menu ($(@(Get-ChildItem $many -Filter '*.pdf').Count - 150))"
+    Get-Process SalPDF -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$($installed.InstallLocation)*" } | Stop-Process -Force
+    Start-Sleep -Seconds 2
+
+    if ($Setup) {
+        # What the button in SalPDF's window does.
+        Start-Process -FilePath $command -ArgumentList 'remove-older'
+        $removed = Wait-Until { -not (Test-Path $olderKey) -and -not (Test-Path $olderFolder) } 120
+        Select-String -Path "$logs\*.log" -Pattern 'ninstall' | ForEach-Object { $_.Line }
+        Assert-That $removed 'the older SalPDF was uninstalled from the Store copy'
+        Assert-That (-not (Test-Path (Join-Path ([Environment]::GetFolderPath('Programs')) 'SalPDF.lnk'))) 'its Start menu entry is gone'
+        Assert-That (-not (Test-Path 'HKCU:\Software\Classes\SalPDF.Document')) 'its registration is gone'
+        Assert-That (Test-Path $settings) 'its settings stay'
+    }
 
     Remove-AppxPackage -Package $installed.PackageFullName
     $installed = $null
@@ -103,6 +150,7 @@ catch {
     throw
 }
 finally {
+    if ($settingsMade) { Remove-Item (Split-Path $settings) -Recurse -Force -ErrorAction SilentlyContinue }
     if ($olderMade) { Remove-Item $olderKey -Recurse -Force -ErrorAction SilentlyContinue }
     if ($installed) {
         Get-Process SalPDF -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$($installed.InstallLocation)*" } | Stop-Process -Force

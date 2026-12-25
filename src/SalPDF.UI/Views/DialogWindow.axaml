@@ -654,6 +654,28 @@
       </StackPanel>
     </DataTemplate>
 
+    <DataTemplate DataType="vm:StoreMoveDialogViewModel">
+      <StackPanel Classes="form" Width="460">
+        <TextBlock x:Name="StoreMoveMessage" Text="{Binding Message}" TextWrapping="Wrap" />
+        <Border Classes="option">
+          <ItemsControl x:Name="StoreMoveSteps" ItemsSource="{Binding Steps}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <DockPanel Margin="0,3,12,0">
+                  <TextBlock DockPanel.Dock="Left" Text="•" Margin="0,0,8,0" Foreground="{DynamicResource AccentTextBrush}" />
+                  <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+                </DockPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Border>
+        <TextBlock Classes="muted" FontSize="12.5" Text="{x:Static res:Strings.StoreMoveKeeps}" TextWrapping="Wrap" />
+        <CheckBox x:Name="StoreMoveShowAtStart" IsChecked="{Binding ShowAtStart}">
+          <TextBlock Text="{x:Static res:Strings.StoreMoveShowAtStart}" TextWrapping="Wrap" />
+        </CheckBox>
+      </StackPanel>
+    </DataTemplate>
+
     <DataTemplate DataType="vm:OlderCopyDialogViewModel">
       <StackPanel Classes="form" Width="460">
         <TextBlock x:Name="OlderCopyMessage" Text="{Binding Message}" TextWrapping="Wrap" />
