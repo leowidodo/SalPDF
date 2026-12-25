@@ -263,6 +263,10 @@ public sealed class RibbonStartAndDialogTests
         }
     }
 
+    private static bool HasLetters(string text) => text.EnumerateRunes().Where(r => !r.IsAscii && System.Text.Rune.IsLetter(r)).All(r =>
+        Avalonia.Media.FontManager.Current.TryMatchCharacter(r.Value, Avalonia.Media.FontStyle.Normal, Avalonia.Media.FontWeight.Normal,
+            Avalonia.Media.FontStretch.Normal, null, null, out _));
+
     [AvaloniaTheory]
     [InlineData("en")]
     [InlineData("id")]
@@ -297,7 +301,9 @@ public sealed class RibbonStartAndDialogTests
                 var labels = window.GetVisualDescendants().OfType<Button>().Where(b => b.IsVisible)
                     .SelectMany(b => b.GetVisualDescendants().OfType<TextBlock>()).Where(t => !string.IsNullOrEmpty(t.Text) && t.TextWrapping == Avalonia.Media.TextWrapping.NoWrap).ToList(); // descriptions wrap
                 Assert.NotEmpty(labels);
-                foreach (var label in labels)
+                if (OperatingSystem.IsWindows()) Assert.All(labels, l => Assert.True(HasLetters(l.Text!))); // it has them all
+                // A computer without a font for the language (Hindi on the build server) draws wide boxes: nothing to measure.
+                foreach (var label in labels.Where(l => HasLetters(l.Text!)))
                 {
                     var whole = new TextBlock { Text = label.Text, FontFamily = label.FontFamily, FontSize = label.FontSize, FontWeight = label.FontWeight };
                     whole.Measure(Size.Infinity);
