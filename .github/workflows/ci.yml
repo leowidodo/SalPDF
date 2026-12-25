@@ -86,7 +86,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          stray=$(git ls-files | grep -iE '\.(pdf|docx?|xlsx?|pptx?|tiff?|jpe?g|png)$' | grep -vE '^(tests/corpus/|tests/fonts/|docs/assets/|src/[^/]+/Assets/|packaging/msix/(Assets|listing)/)' || true)
+          stray=$(git ls-files | grep -iE '\.(pdf|docx?|xlsx?|pptx?|tiff?|jpe?g|png)$' | grep -vE '^(tests/corpus/|tests/fonts/|guide/samples/|docs/assets/|src/[^/]+/Assets/|packaging/msix/(Assets|listing)/)' || true)
           if [ -n "$stray" ]; then echo "Document/image files outside allowed folders:"; echo "$stray"; exit 1; fi
           if git ls-files | grep -q '^tests/corpus-private/'; then echo "tests/corpus-private must never be committed"; exit 1; fi
           missing=0
