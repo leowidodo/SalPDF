@@ -4,7 +4,6 @@
 // Uses the menu of Explorer of the Microsoft Store package (native/explorer) as Explorer does. Compiled in two places: in
 // these tests, with the DLL loaded directly, and by packaging/test-msix.ps1 in Windows PowerShell, with the menu of the
 // installed package in its own process. That compiler knows C# 5 only, so nothing newer here.
-#nullable disable
 #pragma warning disable
 using System;
 using System.Collections.Generic;
@@ -26,7 +25,7 @@ namespace SalPDF.Desktop.Tests
         public const string Pictures = "6E0B1F0A-7C52-4F0E-9B0D-3D5A5B1C8E03";
 
         /// <summary>The entries of the menu <paramref name="clsid"/>; the one at <paramref name="invoke"/> (-1: none) is then clicked for
-        /// <paramref name="files"/>. <paramref name="dll"/>: the file to load; null: as registered in Windows.</summary>
+        /// <paramref name="files"/>. <paramref name="dll"/>: the file to load; null or empty (PowerShell makes that of $null): as registered in Windows.</summary>
         public static StoreMenuEntry[] Entries(string clsid, string dll, string[] files, int invoke)
         {
             IExplorerCommand menu = Create(new Guid(clsid), dll);
@@ -61,7 +60,7 @@ namespace SalPDF.Desktop.Tests
 
         private static IExplorerCommand Create(Guid clsid, string dll)
         {
-            if (dll == null) return (IExplorerCommand)Activator.CreateInstance(Type.GetTypeFromCLSID(clsid, true));
+            if (string.IsNullOrEmpty(dll)) return (IExplorerCommand)Activator.CreateInstance(Type.GetTypeFromCLSID(clsid, true));
             IntPtr module = LoadLibraryW(dll);
             if (module == IntPtr.Zero) throw new InvalidOperationException("cannot load " + dll + ": " + Marshal.GetLastWin32Error());
             GetClassObject get = (GetClassObject)Marshal.GetDelegateForFunctionPointer(GetProcAddress(module, "DllGetClassObject"), typeof(GetClassObject));
