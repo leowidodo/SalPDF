@@ -104,6 +104,14 @@
           "type": "fixed",
           "items": [
             {
+              "en": "PDF to Excel: prices such as 110.000 in an Indonesian price list are read as 110000, no longer as 110 with three decimals. SalPDF looks at the whole document to tell how its numbers are written; a number that stays unclear is kept as text, so no total is silently wrong.",
+              "id": "PDF ke Excel: harga seperti 110.000 di daftar harga Indonesia dibaca sebagai 110000, bukan lagi 110 dengan tiga desimal. SalPDF melihat seluruh dokumen untuk mengetahui cara penulisan angkanya; angka yang tetap tidak jelas disimpan sebagai teks, sehingga tidak ada total yang salah tanpa terlihat."
+            },
+            {
+              "en": "Typing in the page: one click is enough to go on in another paragraph, and the bold, italic and size buttons of the small bar work with the mouse.",
+              "id": "Mengetik di halaman: satu klik cukup untuk lanjut ke paragraf lain, dan tombol tebal, miring, serta ukuran di bilah kecil bisa dipakai dengan mouse."
+            },
+            {
               "en": "AI assistant: in a low window the example questions no longer run under the box that asks for your consent.",
               "id": "Asisten AI: di jendela yang pendek, contoh pertanyaan tidak lagi tertutup kotak persetujuan."
             }
