@@ -2,10 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CommunityToolkit.Mvvm.Input;
 using SalPDF.UI.ViewModels;
 
 namespace SalPDF.UI.Views;
@@ -22,6 +24,8 @@ public sealed partial class DialogWindow : Window
         DataContext = dialog;
         InitializeComponent();
         HeaderIcon.Icon = IconFor(dialog);
+        GuideHelp.Guide = Guide.GuideBook.For(dialog);
+        if (GuideHelp.Guide is not null) KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.F1), Command = new RelayCommand(GuideHelp.Open) });
         if (dialog is RestructureScanDialogViewModel) MaxWidth = 1040; // two pages side by side
         if (dialog is PrintDialogViewModel print)
         {
@@ -51,6 +55,7 @@ public sealed partial class DialogWindow : Window
         RestructureScanDialogViewModel => Icons.RestructureScan,
         AssistantSettingsDialogViewModel => Icons.Assistant,
         InsertDialogViewModel => Icons.Insert,
+        RemoveBackgroundDialogViewModel => Icons.Images,
         ExtractDialogViewModel => Icons.Extract,
         RotatePagesDialogViewModel => Icons.RotatePages,
         UpdateDialogViewModel => Icons.Update,

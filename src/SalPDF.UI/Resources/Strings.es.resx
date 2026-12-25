@@ -762,4 +762,14 @@ Compruebe la conexión a internet e inténtelo de nuevo.</value></data>
   <data name="QuickNotSmaller" xml:space="preserve"><value>Este archivo ya no se puede reducir más; no se creó ninguno nuevo.</value></data>
   <data name="QuickWrongKind" xml:space="preserve"><value>Este tipo de archivo no se puede usar aquí.</value></data>
   <data name="QuickSplitFolder" xml:space="preserve"><value>páginas</value></data>
+  <data name="Guide" xml:space="preserve"><value>Guía</value></data>
+  <data name="StartGuideHint" xml:space="preserve"><value>Paso a paso con imágenes y documentos para practicar</value></data>
+  <data name="GuideTip" xml:space="preserve"><value>¿Cómo funciona? Abrir la guía</value></data>
+  <data name="GuideSearch" xml:space="preserve"><value>Buscar en la guía</value></data>
+  <data name="GuideNoMatch" xml:space="preserve"><value>Ninguna guía contiene esas palabras. Pruebe otra, como «scan» o «password».</value></data>
+  <data name="GuideTry" xml:space="preserve"><value>Probar con un ejemplo</value></data>
+  <data name="GuidePlay" xml:space="preserve"><value>Reproducir</value></data>
+  <data name="GuidePause" xml:space="preserve"><value>Pausa</value></data>
+  <data name="GuideNotes" xml:space="preserve"><value>Conviene saber</value></data>
+  <data name="GuideRelated" xml:space="preserve"><value>Guías relacionadas</value></data>
 </root>

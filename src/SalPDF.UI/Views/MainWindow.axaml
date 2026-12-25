@@ -226,7 +226,7 @@
     <KeyBinding Gesture="Ctrl+M" Command="{Binding MoveToNewWindowCommand}" />
     <KeyBinding Gesture="Ctrl+Shift+M" Command="{Binding MergeCommand}" />
     <KeyBinding Gesture="Ctrl+Shift+K" Command="{Binding AssistantSettingsCommand}" />
-    <KeyBinding Gesture="F1" Command="{Binding AboutCommand}" />
+    <KeyBinding Gesture="F1" Command="{Binding ShowGuideCommand}" />
     <KeyBinding Gesture="Ctrl+Shift+D6" Command="{Binding CreatePdfCommand}" CommandParameter="word" />
     <KeyBinding Gesture="Ctrl+Shift+D7" Command="{Binding CreatePdfCommand}" CommandParameter="powerpoint" />
     <KeyBinding Gesture="Ctrl+Shift+D8" Command="{Binding CreatePdfCommand}" CommandParameter="excel" />
@@ -282,13 +282,15 @@
         <Border DockPanel.Dock="Left" Width="1" Height="18" Margin="6,0,8,0" Background="{DynamicResource HairlineBrush}" VerticalAlignment="Center" />
         <Menu x:Name="HelpMenu" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,8,0">
           <MenuItem x:Name="HelpMenuItem" Header="{x:Static res:Strings.MenuHelp}">
+            <MenuItem x:Name="GuideItem" Header="{x:Static res:Strings.Guide}" Command="{Binding ShowGuideCommand}" InputGesture="F1" />
+            <Separator />
             <MenuItem x:Name="CheckForUpdatesItem" Header="{x:Static res:Strings.CheckForUpdates}" Command="{Binding CheckForUpdatesCommand}"
                       IsVisible="{Binding CanCheckForUpdates}" />
             <MenuItem x:Name="UpdateAtStartItem" Header="{x:Static res:Strings.UpdateAtStartMenu}" ToggleType="CheckBox"
                       IsVisible="{Binding CanCheckForUpdates}"
                       IsChecked="{Binding UpdateCheckAtStart, Mode=TwoWay}" />
             <MenuItem Header="{x:Static res:Strings.ReportProblem}" Command="{Binding ReportProblemCommand}" />
-            <MenuItem Header="{x:Static res:Strings.About}" Command="{Binding AboutCommand}" InputGesture="F1" />
+            <MenuItem Header="{x:Static res:Strings.About}" Command="{Binding AboutCommand}" />
           </MenuItem>
         </Menu>
         <!-- The hint is on the two labels (hide or show), not on the button. -->
@@ -930,6 +932,18 @@
                     </DockPanel>
                   </Button>
                 </StackPanel>
+
+                <Button x:Name="StartGuide" Classes="action" Command="{Binding ShowGuideCommand}" v:Hint.Keys="F1" ToolTip.Tip="{x:Static res:Strings.StartGuideHint}">
+                  <DockPanel>
+                    <Border Classes="tile" DockPanel.Dock="Left" Margin="0,0,14,0">
+                      <v:IconLabel Icon="{x:Static v:Icons.Guide}" IconSize="20" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center" Spacing="2">
+                      <TextBlock Text="{x:Static res:Strings.Guide}" FontWeight="SemiBold" FontSize="14" />
+                      <TextBlock Text="{x:Static res:Strings.StartGuideHint}" FontSize="12" Classes="muted" TextWrapping="Wrap" />
+                    </StackPanel>
+                  </DockPanel>
+                </Button>
 
                 <Border Background="{DynamicResource SubtleBrush}" CornerRadius="10" Padding="12,10">
                   <DockPanel>

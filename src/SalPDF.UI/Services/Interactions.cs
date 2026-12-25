@@ -69,6 +69,9 @@ public interface IMainWindowInteractions
 
     Task ShowAboutAsync();
 
+    /// <summary>Opens the guide at <paramref name="id"/>, or where it was left (null).</summary>
+    void ShowGuide(string? id) { }
+
     void ShowPresentation(DocumentViewModel document);
 
     void OpenNewWindow();

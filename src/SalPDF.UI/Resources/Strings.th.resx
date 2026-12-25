@@ -762,4 +762,14 @@
   <data name="QuickNotSmaller" xml:space="preserve"><value>ไฟล์นี้เล็กที่สุดแล้ว จึงไม่ได้สร้างไฟล์ใหม่</value></data>
   <data name="QuickWrongKind" xml:space="preserve"><value>ไม่รองรับไฟล์ประเภทนี้</value></data>
   <data name="QuickSplitFolder" xml:space="preserve"><value>หน้า</value></data>
+  <data name="Guide" xml:space="preserve"><value>คู่มือ</value></data>
+  <data name="StartGuideHint" xml:space="preserve"><value>ทีละขั้นพร้อมภาพ และเอกสารสำหรับฝึก</value></data>
+  <data name="GuideTip" xml:space="preserve"><value>ใช้งานอย่างไร? เปิดคู่มือ</value></data>
+  <data name="GuideSearch" xml:space="preserve"><value>ค้นหาในคู่มือ</value></data>
+  <data name="GuideNoMatch" xml:space="preserve"><value>ไม่มีคู่มือที่มีคำเหล่านี้ ลองคำอื่น เช่น “scan” หรือ “password”</value></data>
+  <data name="GuideTry" xml:space="preserve"><value>ลองกับตัวอย่าง</value></data>
+  <data name="GuidePlay" xml:space="preserve"><value>เล่น</value></data>
+  <data name="GuidePause" xml:space="preserve"><value>หยุดชั่วคราว</value></data>
+  <data name="GuideNotes" xml:space="preserve"><value>เรื่องควรรู้</value></data>
+  <data name="GuideRelated" xml:space="preserve"><value>คู่มือที่เกี่ยวข้อง</value></data>
 </root>

@@ -313,6 +313,7 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
         App.Adopt(next, this);
         next.Show();
         Close();
+        Guide.GuideWindow.Relocalize(next);
     }
 
     protected override async void OnClosing(WindowClosingEventArgs e)
@@ -448,6 +449,8 @@ public sealed partial class MainWindow : Window, IMainWindowInteractions
     }
 
     public Task ShowAboutAsync() => new AboutWindow(_viewModel.Services.SourceCodeUrl).ShowDialog(this);
+
+    public void ShowGuide(string? id) => Guide.GuideWindow.Open(this, id);
 
     public void ShowPresentation(DocumentViewModel document) => new PresentationWindow(document).Show(this);
 

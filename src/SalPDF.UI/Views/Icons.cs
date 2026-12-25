@@ -76,6 +76,11 @@ public static class Icons
     public static Geometry ChevronDown { get; } = P("M6,9 L12,15 L18,9");
     public static Geometry Clock { get; } = P("M12,3.5 A8.5,8.5 0 1 1 11.99,3.5 Z M12,7.5 V12 L15,14");
     public static Geometry Sort { get; } = P("M4,6 H14 M4,12 H11 M4,18 H8 M18,5 V19 M15,16 L18,19 L21,16");
+    public static Geometry Help { get; } = P("M12,3.5 A8.5,8.5 0 1 1 11.99,3.5 Z M9.4,9.6 A2.6,2.6 0 1 1 13.2,11.9 C12.3,12.4 12,12.9 12,13.8 M12,16.4 V16.5");
+    public static Geometry Guide { get; } = P("M12,6.5 C10,5 7,4.5 3.5,5 V18.5 C7,18 10,18.5 12,20 C14,18.5 17,18 20.5,18.5 V5 C17,4.5 14,5 12,6.5 Z M12,6.5 V20");
+    /// <summary>Playing and holding the film of a guide.</summary>
+    public static Geometry PlayFilm { get; } = P("M8,5 L18.5,12 L8,19 Z");
+    public static Geometry PauseFilm { get; } = P("M8.5,5.5 V18.5 M15.5,5.5 V18.5");
     public static Geometry Info { get; } = P("M12,3.5 A8.5,8.5 0 1 1 11.99,3.5 Z M12,11 V16.5 M12,7.6 V7.7");
     public static Geometry Check { get; } = P("M5,12.5 L10,17.5 L19,7");
     public static Geometry Shield { get; } = P("M12,3 L19,6 V11.5 C19,16 16,19.5 12,21 C8,19.5 5,16 5,11.5 V6 Z M9,12 L11.2,14.2 L15.5,9.8");

@@ -14,6 +14,11 @@ Semua dokumen diproses secara lokal dan tidak pernah diunggah.
 - Password/enkripsi AES-256, watermark, edit teks, OCR lokal (Indonesia & Inggris)
 - Kemudian: kompres, redaksi, isi formulir, anotasi, tanda tangan, bandingkan PDF, batch
 
+## Panduan
+
+Cara memakai fitur-fitur unggulannya, langkah demi langkah dengan gambar, ada di dalam aplikasi: tekan `F1` atau pilih Bantuan → Panduan.
+Sumbernya di [`guide/`](guide/README.md).
+
 ## Teknologi
 
 .NET 10 · Avalonia UI · engine PDF MuPDF (AGPL-3.0, menunggu keputusan arsitektur) · Open XML SDK · Tesseract / ONNX Runtime · Velopack

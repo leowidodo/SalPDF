@@ -762,4 +762,14 @@
   <data name="QuickNotSmaller" xml:space="preserve"><value>Этот файл уже нельзя уменьшить; новый файл не создан.</value></data>
   <data name="QuickWrongKind" xml:space="preserve"><value>Файлы этого типа здесь не поддерживаются.</value></data>
   <data name="QuickSplitFolder" xml:space="preserve"><value>страницы</value></data>
+  <data name="Guide" xml:space="preserve"><value>Руководство</value></data>
+  <data name="StartGuideHint" xml:space="preserve"><value>Пошагово, с картинками и документами для практики</value></data>
+  <data name="GuideTip" xml:space="preserve"><value>Как это работает? Открыть руководство</value></data>
+  <data name="GuideSearch" xml:space="preserve"><value>Поиск в руководстве</value></data>
+  <data name="GuideNoMatch" xml:space="preserve"><value>Нет руководства с этими словами. Попробуйте другое, например «scan» или «password».</value></data>
+  <data name="GuideTry" xml:space="preserve"><value>Попробовать на примере</value></data>
+  <data name="GuidePlay" xml:space="preserve"><value>Воспроизвести</value></data>
+  <data name="GuidePause" xml:space="preserve"><value>Пауза</value></data>
+  <data name="GuideNotes" xml:space="preserve"><value>Полезно знать</value></data>
+  <data name="GuideRelated" xml:space="preserve"><value>Похожие руководства</value></data>
 </root>

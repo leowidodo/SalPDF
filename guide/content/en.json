@@ -1,0 +1,236 @@
+{
+  "title": "SalPDF guide",
+  "intro": "Pick what you want to do. Each guide takes only a few steps.",
+  "samples": {"proposal": "Festival Proposal.pdf", "sponsor": "Sponsors.pdf", "prices": "Price List.pdf", "scan": "Scanned Receipt.pdf", "signed": "Signed Letter.pdf"},
+  "chapters": {
+    "edit": "Edit content",
+    "pages": "Pages and files",
+    "convert": "Convert",
+    "security": "Security",
+    "ai": "AI assistant"
+  },
+  "guides": [
+    {
+      "id": "edit-text", "chapter": "edit", "sample": "proposal",
+      "title": "Change text right on the page",
+      "problem": "The date in a PDF is wrong and the original file is gone? Click the date and type the right one.",
+      "steps": [
+        "Click the text you want to change. The cursor appears there at once, without choosing a tool.",
+        "Remove what is wrong with `Backspace` and type the new text. If it gets longer, the lines arrange themselves again.",
+        "For bold, italic or another size, click the text, select the words and use the small bar that appears. The shortcuts are `Ctrl+B` and `Ctrl+I`.",
+        "Click {Save} or press `Ctrl+S`. Changed your mind? `Ctrl+Z` brings the old text back."
+      ],
+      "notes": ["If no cursor appears, the words are part of a picture or a scan. Use the guide \"Correct words in a scan\".", "Turn a rotated page back to its original direction first."],
+      "related": ["edit-scan", "insert"],
+      "search": "typo wrong date name edit write bold italic font"
+    },
+    {
+      "id": "edit-scan", "chapter": "edit", "sample": "scan",
+      "title": "Correct words in a scan",
+      "problem": "A scanned document is only a picture, but one number in it has to change. SalPDF reads the words and replaces just that part.",
+      "steps": [
+        "On the {TabHome} tab, click {EditText} or press `Ctrl+E`.",
+        "Drag the mouse over the words to replace. SalPDF reads them with OCR.",
+        "Check what was read, then type the new text in the box. If the letters look bolder or larger than before, change that in the bar.",
+        "Click {EditorFinish} or press `Ctrl+Enter`, then save with `Ctrl+S`."
+      ],
+      "notes": ["OCR can misread, blurred numbers above all. Always compare with the original.", "OCR reads English and Indonesian.", "Press `Esc` to go back to clicking and typing."],
+      "related": ["restructure-scan", "edit-text"],
+      "search": "ocr scanned photo picture number replace"
+    },
+    {
+      "id": "insert", "chapter": "edit", "sample": "proposal",
+      "title": "Insert pictures, text and shapes",
+      "problem": "Want to place a logo or a signature, but the white box behind it is in the way? Insert the picture, then remove its background.",
+      "steps": [
+        "On the {TabInsert} tab, click {InsertImage} or press `Ctrl+G` and choose the picture.",
+        "Drag the picture to its place. Drag a corner to change its size.",
+        "Click {RemoveBackground}. Move {RemoveBackgroundTolerance} until the edges are clean, then click {RemoveBackground}.",
+        "To add words, click {InsertTextBox} (`Ctrl+T`), click on the page and type. Font, size and colour are in the bar next to it.",
+        "For a box, an arrow or a star, click {InsertShape}, pick one and drag on the page."
+      ],
+      "notes": ["Removing the background works for plain backgrounds, such as a logo or a signature on white paper. It does not work for photos with a busy background.", "Objects can still be moved and changed after saving: click {ObjectTool} on the {TabInsert} tab."],
+      "related": ["select-area", "watermark"],
+      "search": "logo signature photo image background transparent text box arrow circle star shape"
+    },
+    {
+      "id": "select-area", "chapter": "edit", "sample": "proposal",
+      "title": "Move or erase part of a page",
+      "problem": "A phone number nobody should see, or a picture slightly out of place? Select the area, as in a photo editor.",
+      "steps": [
+        "On the {TabHome} tab, click {AreaTool} or press `Ctrl+Shift+M`.",
+        "Drag a box around the part you want to work on.",
+        "To move it, drag from inside the box to the new place and press `Enter`.",
+        "To erase it, select the area and press `Delete`. What was there is really removed from the page, not just covered."
+      ],
+      "notes": ["`Ctrl+C`, `Ctrl+X` and `Ctrl+V` work too, also into another document.", "A part that was moved becomes a picture, so text in it can no longer be typed in."],
+      "related": ["protect", "insert"],
+      "search": "redact censor hide cut crop erase part private number move"
+    },
+    {
+      "id": "organize", "chapter": "pages", "sample": "proposal sponsor",
+      "title": "Arrange, combine and compress pages",
+      "problem": "Pages in the wrong order, one missing that is in another PDF, and a file too large to mail? It all starts at the thumbnails.",
+      "steps": [
+        "Drag a thumbnail to its right place. The other pages make room.",
+        "To take a page from another PDF, open that PDF, click the page's thumbnail and press `Ctrl+C`.",
+        "Back in your document, click between two thumbnails until the red line shows, then press `Ctrl+V`.",
+        "To join many PDFs, click {CombineFiles} on the {TabPages} tab, then {AddFiles}. The files are in order by name; drag to change it.",
+        "To make the file smaller, click {CompressPdf} on the {TabPages} tab and choose a level."
+      ],
+      "notes": ["You can also drag several PDF files from Explorer right between the thumbnails.", "On Windows, right-click files in Explorer and choose SalPDF to combine, split, convert or compress them without opening the app. On Windows 11 it is under \"Show more options\". The version from the Microsoft Store does not have this menu yet.", "Compressing saves a new file, so the original does not change."],
+      "related": ["windows", "protect"],
+      "search": "order move page copy paste merge join smaller size email explorer insert split"
+    },
+    {
+      "id": "windows", "chapter": "pages", "sample": "proposal sponsor",
+      "title": "Split and join windows",
+      "problem": "Want to compare two documents side by side? Give one tab its own window, then put them back together when you are done.",
+      "steps": [
+        "Open both documents. Each one is a tab in the same window.",
+        "Double-click the tab you want to take out, or press `Ctrl+M`. The document moves to its own window.",
+        "To join them again, move that window over the other window's tabs until they turn red.",
+        "Let go. The document is a tab again."
+      ],
+      "notes": ["Changes you have not saved move along, so there is no need to save first.", "Joining by moving a window works on Windows only. On macOS and Linux, open {MenuFile} and choose {JoinWindows}.", "This joins windows, not the PDFs themselves. To make one file of several PDFs, see \"Arrange, combine and compress pages\"."],
+      "related": ["organize", "present"],
+      "search": "two screens side by side compare tab separate merge monitor"
+    },
+    {
+      "id": "print", "chapter": "pages", "sample": "proposal",
+      "title": "Print at actual size",
+      "problem": "Did the margins of your thesis change on paper? Print at actual size, and look at the preview before using any paper.",
+      "steps": [
+        "Press `Ctrl+P` and choose {PrintActualSize}. Margins and text stay the size they are in the document.",
+        "Choose the pages. To print both sides by hand, print {PrintOddPages} first, then {PrintEvenPages}.",
+        "If your printer can do it, set {PrintSidesLabel} to {PrintLongEdge}. To save colour ink, choose {PrintGrayscale}.",
+        "Check the preview on the right and click {Print}."
+      ],
+      "notes": ["The dashed line in the preview is how far the printer can reach. Anything outside it is not printed.", "Settings of the printer itself are behind the {PrinterProperties} button (Windows)."],
+      "related": ["organize"],
+      "search": "thesis margin a4 double sided odd even black white printer scale"
+    },
+    {
+      "id": "present", "chapter": "pages", "sample": "proposal",
+      "title": "Present with a laser pointer",
+      "problem": "Have to present, but all you have is a PDF? Show it full screen and point at what matters with a red dot.",
+      "steps": [
+        "Click {Presentation} on the {TabHome} tab or press `F5`. The page fills the screen.",
+        "Change pages with a click, the arrow keys or the mouse wheel.",
+        "Press `Ctrl+L`, or right-click and choose {LaserPointer}. The mouse becomes a red dot.",
+        "Press `Esc` for the arrow, and `Esc` once more to end."
+      ],
+      "notes": ["To zoom in, hold `Ctrl` and turn the mouse wheel. A zoomed page can be dragged."],
+      "related": ["windows"],
+      "search": "slides full screen pointer laser meeting projector"
+    },
+    {
+      "id": "to-word", "chapter": "convert", "sample": "proposal",
+      "title": "Turn a PDF into an editable Word file",
+      "problem": "Need to change a lot at once? Make a Word document with paragraphs, tables and pictures you can edit.",
+      "steps": [
+        "On the {TabConvert} tab, click {ConvertToWord}.",
+        "Choose the pages and the {WordLayout}. The first choice, flowing paragraphs, is the easiest to edit. The second keeps every line exactly in its place.",
+        "Click {Convert} and name the file. The result opens when it is done."
+      ],
+      "notes": ["Scanned pages are read with OCR as well. Check numbers and names.", "Pages with an elaborate design may shift a little. If it has to look exactly the same, use the second choice.", "For a word or two it is quicker to type right in the PDF."],
+      "related": ["to-excel", "edit-text"],
+      "search": "docx convert doc microsoft word powerpoint"
+    },
+    {
+      "id": "to-excel", "chapter": "convert", "sample": "prices",
+      "title": "Take a table from a PDF to Excel",
+      "problem": "Need to add up or sort a table in a PDF? Every value goes into its own cell, ready to calculate with.",
+      "steps": [
+        "On the {TabConvert} tab, click {ConvertToExcel}.",
+        "Choose the {ExcelWorksheets}. For one table that runs over several pages, choose the one that puts all pages on one worksheet.",
+        "Click {Convert} and name the file. The numbers can be added up right away."
+      ],
+      "notes": ["Tables with lines or tidy columns give the best results.", "Before you use them in a report, compare the number of rows and a few of the numbers with the PDF, above all thousands written with a point, such as 110.000."],
+      "related": ["to-word"],
+      "search": "xlsx table spreadsheet calculate sum column row"
+    },
+    {
+      "id": "restructure-scan", "chapter": "convert", "sample": "scan",
+      "title": "Turn a scan into a PDF with real text",
+      "problem": "Cannot search or copy the text of a scan? SalPDF rebuilds the page with real text, lines and tables.",
+      "steps": [
+        "On the {TabPages} tab, click {RestructureScan} or press `Ctrl+R`.",
+        "Compare the result on the right with the scan on the left. Logos, stamps and signatures stay pictures.",
+        "Click {RestructureScanAccept} and name the new file. Its text can now be searched, copied and edited."
+      ],
+      "notes": ["Recognised text can be wrong. Check amounts, dates and numbers before you use them.", "The result is a new file. Keep the scan as evidence.", "If the scan is dirty or crooked, use {EnhanceScan} on the {TabPages} tab first."],
+      "related": ["edit-scan", "to-word"],
+      "search": "ocr scan searchable find text copy native"
+    },
+    {
+      "id": "protect", "chapter": "security", "sample": "proposal",
+      "title": "Protect your document",
+      "problem": "Mailing something important? Set a password, limit copying, and leave out data that does not need to go along.",
+      "steps": [
+        "On the {TabProtect} tab, click {PasswordSecurity}.",
+        "Type the password twice. A long sentence is easier to remember and harder to guess. Then save with `Ctrl+S`.",
+        "If it may be read but not copied or printed, use {RestrictCopyPrint}.",
+        "The author's name and other hidden data can travel along. Remove them with {CompressPdf} on the {TabPages} tab: choose {CompressSmallest}, or {CompressCustom} to tick the removal of metadata yourself."
+      ],
+      "notes": ["A forgotten password cannot be recovered, not by SalPDF either. Keep it somewhere safe and send it another way, not in the same mail.", "Whether copying and printing are really blocked depends on the program that opens the PDF, and some ignore it. For anything secret, use a password.", "To remove a name or number from a page, use \"Move or erase part of a page\".", "SalPDF works on your computer. Documents are not sent anywhere, unless you use the AI assistant yourself."],
+      "related": ["watermark", "select-area", "signatures"],
+      "search": "password encryption aes secret metadata forbid copy print security data"
+    },
+    {
+      "id": "watermark", "chapter": "security", "sample": "proposal",
+      "title": "Add a watermark",
+      "problem": "A draft that must not be taken for the final version? Put a word such as CONFIDENTIAL or DRAFT on every page.",
+      "steps": [
+        "On the {TabProtect} tab, click {AddWatermark} and type the words.",
+        "Set the text size, colour, opacity and angle, and choose the pages that get it.",
+        "Under {WatermarkLayoutLabel}, choose {WatermarkSingle} and pick the position, or {WatermarkTiled}. A repeated one is harder to crop or cover.",
+        "Leave {WatermarkFlatten} ticked so that the watermark cannot be taken off as an object, then save."
+      ],
+      "notes": ["Merged into the page image, the page's text can no longer be selected or searched. Keep a copy of the original.", "If the text has to stay selectable, untick it. Such a watermark can be taken off again with {RemoveWatermark}."],
+      "related": ["protect", "insert"],
+      "search": "stamp confidential draft transparent words"
+    },
+    {
+      "id": "signatures", "chapter": "security", "sample": "signed",
+      "title": "Check a digital signature",
+      "problem": "Received a digitally signed contract? See who signed it and whether it was changed afterwards.",
+      "steps": [
+        "Open the PDF. The bar above the page tells the result at once.",
+        "Click {SignatureBannerShow} in that bar, or press `Ctrl+Shift+G`.",
+        "Read the result: who signed, when, whether the content is intact, and whether the signer's identity is verified."
+      ],
+      "notes": ["The sample here uses a test certificate, so a warning says that the identity is not verified. In a real document, that warning means you should confirm the sender in another way.", "The check is made offline, so it does not know whether the certificate has been revoked.", "Saving a signed document in SalPDF makes its signature invalid. SalPDF asks first."],
+      "related": ["protect"],
+      "search": "digital signature certificate genuine valid contract verify"
+    },
+    {
+      "id": "ai-key", "chapter": "ai", "sample": "",
+      "title": "Set up the AI assistant's API key",
+      "problem": "The AI assistant uses your own account at OpenAI, Anthropic, Google or a local server. You set up the key only once.",
+      "steps": [
+        "On the {TabHome} tab, click {AiSettings} or press `Ctrl+Shift+K`.",
+        "Choose the {AiProviderLabel} and click {AiGetKey}. The provider's page opens in your browser. Sign in, create a new key and copy it.",
+        "Paste it into {AiKeyLabel}. SalPDF checks it by itself; {AiVerify} checks again.",
+        "Choose the {AiModelLabel}, make sure {AiActive} is on, and click {AiSave}."
+      ],
+      "notes": ["Using an API usually costs money, billed by the provider and separate from a subscription to their chat app. Set a spending limit in your account.", "An API key is as secret as a password. Do not share it or send a screenshot of it.", "The key is encrypted by your operating system and sent only to the provider you choose. The key in these pictures is made up."],
+      "related": ["ai-ask"],
+      "search": "openai chatgpt claude anthropic gemini google ollama token key input"
+    },
+    {
+      "id": "ai-ask", "chapter": "ai", "sample": "proposal",
+      "title": "Ask the AI about a document",
+      "problem": "A long document, but you only need a date, an amount or a summary? Just ask.",
+      "steps": [
+        "Click the round red button at the top right of the page, or press `Ctrl+Shift+A`.",
+        "Type your question and press `Enter`.",
+        "The first time, SalPDF asks whether it may send the document's text to your provider. Read it, then click {AiConsentAccept}.",
+        "Read the answer. The page numbers in it help you check where it comes from."
+      ],
+      "notes": ["Set up an API key first. See \"Set up the AI assistant's API key\".", "Do not use it for documents that must not leave your office: their text is sent to the AI provider.", "An AI can be wrong. Compare important numbers with the page."],
+      "related": ["ai-key", "protect"],
+      "search": "summary summarise question chat invoice find answer"
+    }
+  ]
+}

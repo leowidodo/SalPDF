@@ -302,7 +302,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
     internal bool Shows(string path) => Documents.Any(d => SettingsStore.SamePath(d.FilePath, path));
 
     /// <summary>Opens a PDF or an e-book (EPUB, for reading) in a new tab; a file that is already open selects its tab.</summary>
-    public async Task OpenPathAsync(string path)
+    public Task OpenPathAsync(string path) => OpenPathAsync(path, remember: true);
+
+    private async Task OpenPathAsync(string path, bool remember)
     {
         var existing = Documents.FirstOrDefault(d => SettingsStore.SamePath(d.FilePath, path));
         if (existing is not null)
@@ -340,8 +342,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
             var document = new DocumentViewModel(this, engine, outcome.Result);
             Documents.Add(document);
             SelectedDocument = document;
-            Settings.AddRecent(path);
-            RefreshRecent();
+            if (remember)
+            {
+                Settings.AddRecent(path);
+                RefreshRecent();
+            }
             // A file that forbids copying or printing says so at once; a book says it opened for reading.
             Status = document.RestrictionNotice ?? (document.IsBook
                 ? string.Format(CultureInfo.CurrentCulture, CanConvertEbooks ? Strings.StatusBookOpened : Strings.StatusBookReading, outcome.Result.Pages.Count)
@@ -824,6 +829,50 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
 
     [RelayCommand]
     private Task AboutAsync() => Interactions?.ShowAboutAsync() ?? Task.CompletedTask;
+
+    /// <summary>Help → Guide (F1): at what is being done now, if there is a guide for it.</summary>
+    [RelayCommand]
+    private void ShowGuide() => Interactions?.ShowGuide(Guide.GuideBook.For(SelectedDocument));
+
+    /// <summary>
+    /// Opens copies of the practice documents of a guide, which can be changed and saved freely. They stay out of the
+    /// list of recent documents; copies of earlier days are cleared away.
+    /// </summary>
+    internal async Task OpenPracticeAsync(Guide.GuideBook book, Guide.GuidePage page)
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "SalPDF-guide");
+        try
+        {
+            if (Directory.Exists(folder))
+            {
+                foreach (var old in Directory.EnumerateDirectories(folder).Where(d => Directory.GetLastWriteTimeUtc(d) < DateTime.UtcNow.AddDays(-2)))
+                    try { Directory.Delete(old, recursive: true); }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } // still open somewhere
+            }
+            var fresh = Directory.CreateDirectory(Path.Combine(folder, Guid.NewGuid().ToString("N"))).FullName;
+            DocumentViewModel? first = null;
+            foreach (var name in page.Samples)
+            {
+                var open = Documents.FirstOrDefault(d => d.FilePath is { } path && Path.GetFileName(path) == name && path.StartsWith(folder, StringComparison.Ordinal));
+                if (open is null)
+                {
+                    var path = Path.Combine(fresh, name);
+                    await using (var from = book.OpenSample(name))
+                    await using (var to = File.Create(path)) await from.CopyToAsync(to);
+                    await OpenPathAsync(path, remember: false);
+                    open = Documents.FirstOrDefault(d => SettingsStore.SamePath(d.FilePath, path));
+                }
+                first ??= open;
+            }
+            if (first is not null) SelectedDocument = first;
+            if (!Directory.EnumerateFileSystemEntries(fresh).Any()) Directory.Delete(fresh);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Status = string.Format(CultureInfo.CurrentCulture, Strings.ErrorOpen, ex.Message);
+            Log.Warn($"Practice document: {ex.Message}");
+        }
+    }
 
     /// <summary>Help → Report a problem.</summary>
     [RelayCommand]

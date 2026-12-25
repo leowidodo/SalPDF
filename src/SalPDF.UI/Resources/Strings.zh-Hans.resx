@@ -762,4 +762,14 @@
   <data name="QuickNotSmaller" xml:space="preserve"><value>此文件已无法再缩小，未创建新文件。</value></data>
   <data name="QuickWrongKind" xml:space="preserve"><value>此处不支持该类型的文件。</value></data>
   <data name="QuickSplitFolder" xml:space="preserve"><value>页面</value></data>
+  <data name="Guide" xml:space="preserve"><value>使用指南</value></data>
+  <data name="StartGuideHint" xml:space="preserve"><value>图文分步说明，并附练习文档</value></data>
+  <data name="GuideTip" xml:space="preserve"><value>如何使用？打开指南</value></data>
+  <data name="GuideSearch" xml:space="preserve"><value>搜索指南</value></data>
+  <data name="GuideNoMatch" xml:space="preserve"><value>没有包含这些词的指南。请换个词，例如“scan”或“password”。</value></data>
+  <data name="GuideTry" xml:space="preserve"><value>用示例试一试</value></data>
+  <data name="GuidePlay" xml:space="preserve"><value>播放</value></data>
+  <data name="GuidePause" xml:space="preserve"><value>暂停</value></data>
+  <data name="GuideNotes" xml:space="preserve"><value>须知</value></data>
+  <data name="GuideRelated" xml:space="preserve"><value>相关指南</value></data>
 </root>

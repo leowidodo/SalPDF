@@ -1,0 +1,236 @@
+{
+  "title": "Panduan SalPDF",
+  "intro": "Pilih yang ingin Anda lakukan. Setiap panduan selesai dalam beberapa langkah.",
+  "samples": {"proposal": "Proposal Festival.pdf", "sponsor": "Sponsor.pdf", "prices": "Daftar Harga.pdf", "scan": "Kuitansi Scan.pdf", "signed": "Surat Bertanda Tangan.pdf"},
+  "chapters": {
+    "edit": "Edit isi",
+    "pages": "Halaman dan file",
+    "convert": "Konversi",
+    "security": "Keamanan",
+    "ai": "Asisten AI"
+  },
+  "guides": [
+    {
+      "id": "edit-text", "chapter": "edit", "sample": "proposal",
+      "title": "Ubah teks langsung di halaman",
+      "problem": "Tanggal di PDF salah, dan file aslinya sudah tidak ada? Klik tanggalnya, lalu ketik yang benar.",
+      "steps": [
+        "Klik teks yang ingin diubah. Kursor langsung muncul di sana, tanpa memilih alat apa pun.",
+        "Hapus yang salah dengan `Backspace`, lalu ketik penggantinya. Kalau teksnya bertambah panjang, barisnya tersusun ulang sendiri.",
+        "Untuk menebalkan, memiringkan, atau mengubah ukuran, klik teksnya, blok kata-katanya, lalu pakai bilah kecil yang muncul. Pintasannya `Ctrl+B` dan `Ctrl+I`.",
+        "Klik {Save} atau tekan `Ctrl+S`. Tidak jadi? `Ctrl+Z` mengembalikan teks semula."
+      ],
+      "notes": ["Kalau kursor tidak muncul, tulisan itu bagian dari gambar atau hasil scan. Pakai panduan \"Perbaiki tulisan pada scan\".", "Halaman yang diputar perlu dikembalikan ke arah semula dulu."],
+      "related": ["edit-scan", "insert"],
+      "search": "typo salah ketik ganti tanggal nama edit tulis tebal miring font"
+    },
+    {
+      "id": "edit-scan", "chapter": "edit", "sample": "scan",
+      "title": "Perbaiki tulisan pada scan",
+      "problem": "Dokumen hasil scan hanyalah gambar, tetapi satu angka di dalamnya harus diganti. SalPDF membaca tulisannya dan mengganti bagian itu saja.",
+      "steps": [
+        "Di tab {TabHome}, klik {EditText} atau tekan `Ctrl+E`.",
+        "Seret mouse di atas tulisan yang ingin diganti. SalPDF membacanya dengan OCR.",
+        "Periksa dulu hasil bacaannya, lalu ketik penggantinya di kotak itu. Kalau hurufnya terlihat lebih tebal atau besar, sesuaikan di bilahnya.",
+        "Klik {EditorFinish} atau tekan `Ctrl+Enter`, lalu simpan dengan `Ctrl+S`."
+      ],
+      "notes": ["OCR bisa salah membaca, terutama angka yang buram. Bandingkan selalu dengan dokumen aslinya.", "OCR membaca bahasa Indonesia dan Inggris.", "Tekan `Esc` untuk kembali ke mode klik dan ketik."],
+      "related": ["restructure-scan", "edit-text"],
+      "search": "ocr pindai foto gambar angka ganti hasil scan"
+    },
+    {
+      "id": "insert", "chapter": "edit", "sample": "proposal",
+      "title": "Sisipkan gambar, teks, dan bentuk",
+      "problem": "Ingin menaruh logo atau tanda tangan, tetapi kotak putih di belakangnya mengganggu? Sisipkan gambarnya, lalu hapus latarnya.",
+      "steps": [
+        "Di tab {TabInsert}, klik {InsertImage} atau tekan `Ctrl+G`, lalu pilih file gambarnya.",
+        "Seret gambar ke tempatnya. Seret titik di sudutnya untuk mengubah ukuran.",
+        "Klik {RemoveBackground}. Geser {RemoveBackgroundTolerance} sampai tepinya bersih, lalu klik {RemoveBackground}.",
+        "Untuk menambah tulisan, klik {InsertTextBox} (`Ctrl+T`), klik di halaman, lalu ketik. Font, ukuran, dan warnanya ada di bilah di dekatnya.",
+        "Untuk kotak, panah, atau bintang, klik {InsertShape}, pilih bentuknya, lalu seret di halaman."
+      ],
+      "notes": ["Menghapus latar cocok untuk latar polos, seperti logo atau tanda tangan di kertas putih. Foto dengan latar ramai belum bisa.", "Objek tetap bisa dipindah dan diubah setelah disimpan: klik {ObjectTool} di tab {TabInsert}."],
+      "related": ["select-area", "watermark"],
+      "search": "logo tanda tangan foto image background transparan hapus latar kotak teks panah lingkaran bintang shape"
+    },
+    {
+      "id": "select-area", "chapter": "edit", "sample": "proposal",
+      "title": "Pindahkan atau hapus bagian halaman",
+      "problem": "Ada nomor telepon yang tidak boleh terlihat, atau gambar yang letaknya kurang pas? Pilih areanya, seperti di editor foto.",
+      "steps": [
+        "Di tab {TabHome}, klik {AreaTool} atau tekan `Ctrl+Shift+M`.",
+        "Seret kotak di sekeliling bagian yang ingin diolah.",
+        "Untuk memindahkan, seret dari dalam kotak ke tempat baru, lalu tekan `Enter`.",
+        "Untuk menghapus, pilih areanya lalu tekan `Delete`. Isinya benar-benar dibuang dari halaman, bukan sekadar ditutup."
+      ],
+      "notes": ["`Ctrl+C`, `Ctrl+X`, dan `Ctrl+V` juga berfungsi, termasuk ke dokumen lain.", "Bagian yang dipindahkan menjadi gambar, jadi teks di dalamnya tidak bisa diketik ulang."],
+      "related": ["protect", "insert"],
+      "search": "sensor redaksi tutup potong crop hapus sebagian rahasia nomor pindah"
+    },
+    {
+      "id": "organize", "chapter": "pages", "sample": "proposal sponsor",
+      "title": "Atur, gabung, dan kompres halaman",
+      "problem": "Halaman tertukar, ada yang harus diambil dari PDF lain, dan filenya terlalu besar untuk email? Semuanya bisa dari panel thumbnail.",
+      "steps": [
+        "Seret thumbnail ke urutan yang benar. Halaman lain memberi ruang.",
+        "Untuk mengambil halaman dari PDF lain, buka PDF itu, klik thumbnail halamannya, lalu tekan `Ctrl+C`.",
+        "Kembali ke dokumen Anda, klik di sela dua thumbnail sampai garis merah muncul, lalu tekan `Ctrl+V`.",
+        "Untuk menyatukan banyak PDF, klik {CombineFiles} di tab {TabPages}, lalu {AddFiles}. File berurutan menurut nama; seret untuk mengubahnya.",
+        "Untuk memperkecil file, klik {CompressPdf} di tab {TabPages} dan pilih tingkatnya."
+      ],
+      "notes": ["Anda juga bisa menyeret beberapa file PDF dari Explorer langsung ke sela thumbnail.", "Di Windows, klik kanan file di Explorer lalu pilih SalPDF untuk menggabung, memisah, mengonversi, atau mengompres tanpa membuka aplikasi. Di Windows 11, menunya ada di \"Tampilkan opsi lainnya\". Versi dari Microsoft Store belum memiliki menu ini.", "Kompres menyimpan hasilnya sebagai file baru, jadi file asli tidak berubah."],
+      "related": ["windows", "protect"],
+      "search": "urutan pindah halaman copy paste merge gabung satukan kecilkan ukuran email explorer sisip split pisah"
+    },
+    {
+      "id": "windows", "chapter": "pages", "sample": "proposal sponsor",
+      "title": "Pisahkan dan gabungkan jendela",
+      "problem": "Ingin membandingkan dua dokumen berdampingan? Keluarkan salah satu tab menjadi jendela sendiri, lalu satukan lagi setelah selesai.",
+      "steps": [
+        "Buka kedua dokumen. Masing-masing menjadi tab di satu jendela.",
+        "Klik dua kali tab yang ingin dipisahkan, atau tekan `Ctrl+M`. Dokumen itu pindah ke jendela sendiri.",
+        "Untuk menyatukannya lagi, geser jendela itu ke area tab jendela yang lain sampai area itu berwarna merah.",
+        "Lepaskan. Dokumennya kembali menjadi tab."
+      ],
+      "notes": ["Perubahan yang belum disimpan ikut berpindah, jadi tidak perlu menyimpan dulu.", "Menyatukan dengan menggeser jendela hanya ada di Windows. Di macOS dan Linux, buka {MenuFile} lalu {JoinWindows}.", "Cara ini menyatukan jendela, bukan isi PDF. Untuk menjadikan beberapa PDF satu file, lihat \"Atur, gabung, dan kompres halaman\"."],
+      "related": ["organize", "present"],
+      "search": "dua layar window berdampingan bandingkan tab pisah gabung monitor"
+    },
+    {
+      "id": "print", "chapter": "pages", "sample": "proposal",
+      "title": "Cetak dengan ukuran asli",
+      "problem": "Margin skripsi berubah setelah dicetak? Cetak dengan ukuran asli, dan lihat pratinjaunya dulu sebelum kertas terpakai.",
+      "steps": [
+        "Tekan `Ctrl+P`, lalu pilih {PrintActualSize}. Margin dan ukuran huruf tetap seperti di dokumen.",
+        "Pilih halaman yang dicetak. Untuk bolak-balik manual, cetak {PrintOddPages} dulu, lalu {PrintEvenPages}.",
+        "Kalau printer Anda mendukung, atur {PrintSidesLabel} menjadi {PrintLongEdge}. Untuk menghemat tinta warna, pilih {PrintGrayscale}.",
+        "Periksa pratinjau di kanan, lalu klik {Print}."
+      ],
+      "notes": ["Garis putus-putus di pratinjau adalah batas yang bisa dicapai printer. Isi di luar garis itu tidak tercetak.", "Pengaturan khusus printer ada di tombol {PrinterProperties} (Windows)."],
+      "related": ["organize"],
+      "search": "skripsi margin a4 bolak-balik ganjil genap hitam putih printer skala"
+    },
+    {
+      "id": "present", "chapter": "pages", "sample": "proposal",
+      "title": "Presentasi dengan penunjuk laser",
+      "problem": "Harus presentasi, tetapi yang ada hanya PDF? Tampilkan layar penuh dan tunjuk bagian pentingnya dengan titik merah.",
+      "steps": [
+        "Klik {Presentation} di tab {TabHome} atau tekan `F5`. Halaman tampil memenuhi layar.",
+        "Pindah halaman dengan klik, tombol panah, atau roda mouse.",
+        "Tekan `Ctrl+L`, atau klik kanan lalu pilih {LaserPointer}. Mouse berubah menjadi titik merah.",
+        "Tekan `Esc` untuk kembali ke panah, lalu `Esc` sekali lagi untuk mengakhiri."
+      ],
+      "notes": ["Untuk memperbesar, tahan `Ctrl` sambil memutar roda mouse. Halaman yang diperbesar bisa digeser dengan menyeretnya."],
+      "related": ["windows"],
+      "search": "slide layar penuh pointer laser rapat proyektor tunjuk"
+    },
+    {
+      "id": "to-word", "chapter": "convert", "sample": "proposal",
+      "title": "Ubah PDF ke Word yang mudah diedit",
+      "problem": "Perlu mengubah banyak bagian sekaligus? Jadikan dokumen Word dengan paragraf, tabel, dan gambar yang bisa diedit.",
+      "steps": [
+        "Di tab {TabConvert}, klik {ConvertToWord}.",
+        "Pilih halaman dan {WordLayout}. Pilihan pertama, paragraf mengalir, paling mudah diedit. Pilihan kedua menjaga setiap baris tepat di tempatnya.",
+        "Klik {Convert} dan tentukan nama filenya. Hasilnya terbuka setelah selesai."
+      ],
+      "notes": ["Halaman hasil scan ikut dibaca dengan OCR. Periksa lagi angka dan namanya.", "Halaman dengan desain rumit bisa sedikit bergeser. Kalau tampilan harus persis sama, pakai pilihan kedua.", "Untuk mengubah satu dua kata saja, lebih cepat langsung di PDF-nya."],
+      "related": ["to-excel", "edit-text"],
+      "search": "docx konversi convert doc microsoft word powerpoint"
+    },
+    {
+      "id": "to-excel", "chapter": "convert", "sample": "prices",
+      "title": "Ambil tabel PDF ke Excel",
+      "problem": "Tabel di PDF perlu dijumlahkan atau diurutkan? Setiap nilai masuk ke selnya sendiri, siap dihitung.",
+      "steps": [
+        "Di tab {TabConvert}, klik {ConvertToExcel}.",
+        "Pilih {ExcelWorksheets}. Untuk satu tabel yang bersambung di beberapa halaman, pilih yang menyatukan semua halaman dalam satu lembar kerja.",
+        "Klik {Convert} dan tentukan nama filenya. Angkanya langsung bisa dijumlahkan."
+      ],
+      "notes": ["Tabel dengan garis atau kolom yang rapi memberi hasil terbaik.", "Sebelum dipakai untuk laporan, cocokkan jumlah baris dan beberapa angkanya dengan PDF, terutama angka ribuan seperti 110.000."],
+      "related": ["to-word"],
+      "search": "xlsx tabel spreadsheet hitung jumlah kolom baris"
+    },
+    {
+      "id": "restructure-scan", "chapter": "convert", "sample": "scan",
+      "title": "Ubah scan menjadi PDF berteks",
+      "problem": "Hasil scan tidak bisa dicari atau disalin teksnya? SalPDF menyusun ulang halamannya menjadi teks, garis, dan tabel sungguhan.",
+      "steps": [
+        "Di tab {TabPages}, klik {RestructureScan} atau tekan `Ctrl+R`.",
+        "Bandingkan hasil di kanan dengan scan asli di kiri. Logo, cap, dan tanda tangan tetap menjadi gambar.",
+        "Klik {RestructureScanAccept} dan tentukan nama file barunya. Teksnya sekarang bisa dicari, disalin, dan diedit."
+      ],
+      "notes": ["Pengenalan teks bisa salah. Periksa jumlah uang, tanggal, dan nomor sebelum dipakai.", "Hasilnya file baru. Simpan juga scan aslinya sebagai bukti.", "Kalau scan kotor atau miring, pakai {EnhanceScan} di tab {TabPages} dulu."],
+      "related": ["edit-scan", "to-word"],
+      "search": "ocr scan searchable cari teks salin pindai native"
+    },
+    {
+      "id": "protect", "chapter": "security", "sample": "proposal",
+      "title": "Amankan dokumen Anda",
+      "problem": "Mengirim dokumen penting lewat email? Beri kata sandi, batasi penyalinan, dan buang data yang tidak perlu ikut terkirim.",
+      "steps": [
+        "Di tab {TabProtect}, klik {PasswordSecurity}.",
+        "Ketik kata sandi dua kali. Kalimat panjang lebih mudah diingat dan lebih sulit ditebak. Lalu simpan dengan `Ctrl+S`.",
+        "Kalau dokumen boleh dibaca tetapi tidak boleh disalin atau dicetak, pakai {RestrictCopyPrint}.",
+        "Nama penulis dan data tersembunyi lain bisa ikut terkirim. Buang lewat {CompressPdf} di tab {TabPages}: pilih {CompressSmallest}, atau {CompressCustom} untuk mencentang sendiri penghapusan metadata."
+      ],
+      "notes": ["Kata sandi yang lupa tidak bisa dipulihkan, juga tidak oleh SalPDF. Simpan di tempat aman dan kirim lewat jalur lain, bukan di email yang sama.", "Larangan salin dan cetak bergantung pada aplikasi pembacanya, dan ada aplikasi yang mengabaikannya. Untuk dokumen rahasia, pakai kata sandi.", "Untuk membuang nama atau nomor dari halaman, pakai \"Pindahkan atau hapus bagian halaman\".", "SalPDF bekerja di komputer Anda. Dokumen tidak dikirim ke mana pun, kecuali Anda sendiri memakai Asisten AI."],
+      "related": ["watermark", "select-area", "signatures"],
+      "search": "password kata sandi enkripsi aes rahasia metadata larang copy print security data"
+    },
+    {
+      "id": "watermark", "chapter": "security", "sample": "proposal",
+      "title": "Tambahkan watermark",
+      "problem": "Draf jangan sampai dikira versi akhir? Beri tulisan seperti RAHASIA atau DRAF di setiap halaman.",
+      "steps": [
+        "Di tab {TabProtect}, klik {AddWatermark}, lalu ketik tulisannya.",
+        "Atur ukuran huruf, warna, kepekatan, dan kemiringannya. Pilih juga halaman yang diberi watermark.",
+        "Di {WatermarkLayoutLabel}, pilih {WatermarkSingle} lalu tentukan posisinya, atau {WatermarkTiled}. Yang berulang lebih sulit dipotong atau ditutup.",
+        "Biarkan {WatermarkFlatten} tercentang agar watermark tidak bisa dilepas sebagai objek, lalu simpan."
+      ],
+      "notes": ["Kalau digabungkan ke gambar halaman, teks halaman tidak bisa dipilih atau dicari lagi. Simpan salinan aslinya.", "Kalau teks harus tetap bisa disalin, hilangkan centangnya. Watermark seperti itu bisa dibuang lagi dengan {RemoveWatermark}."],
+      "related": ["protect", "insert"],
+      "search": "tanda air cap rahasia draf draft confidential tulisan transparan"
+    },
+    {
+      "id": "signatures", "chapter": "security", "sample": "signed",
+      "title": "Periksa tanda tangan digital",
+      "problem": "Menerima kontrak yang ditandatangani secara digital? Lihat siapa penanda tangannya dan apakah isinya berubah sesudahnya.",
+      "steps": [
+        "Buka PDF-nya. Bilah di atas halaman langsung memberi tahu hasil pemeriksaannya.",
+        "Klik {SignatureBannerShow} di bilah itu, atau tekan `Ctrl+Shift+G`.",
+        "Baca hasilnya: siapa yang menandatangani, kapan, apakah isinya masih utuh, dan apakah identitasnya terverifikasi."
+      ],
+      "notes": ["Contoh di sini memakai sertifikat uji, jadi muncul peringatan bahwa identitasnya tidak terverifikasi. Pada dokumen sungguhan, peringatan itu berarti Anda perlu memastikan pengirimnya dengan cara lain.", "Pemeriksaan dilakukan secara offline, sehingga tidak diketahui apakah sertifikatnya sudah dicabut.", "Menyimpan dokumen bertanda tangan di SalPDF membuat tanda tangannya tidak sah lagi. SalPDF bertanya dulu."],
+      "related": ["protect"],
+      "search": "digital signature sertifikat asli sah valid kontrak verifikasi"
+    },
+    {
+      "id": "ai-key", "chapter": "ai", "sample": "",
+      "title": "Pasang API key Asisten AI",
+      "problem": "Asisten AI memakai akun Anda sendiri di OpenAI, Anthropic, Google, atau server lokal. Cukup sekali memasang kuncinya.",
+      "steps": [
+        "Di tab {TabHome}, klik {AiSettings} atau tekan `Ctrl+Shift+K`.",
+        "Pilih {AiProviderLabel}, lalu klik {AiGetKey}. Halaman penyedia terbuka di browser. Masuk ke akun Anda, buat key baru, lalu salin.",
+        "Tempel di kotak {AiKeyLabel}. SalPDF memeriksanya sendiri; tombol {AiVerify} mengulang pemeriksaan.",
+        "Pilih {AiModelLabel}, pastikan {AiActive} menyala, lalu klik {AiSave}."
+      ],
+      "notes": ["Pemakaian API biasanya berbayar dan ditagih oleh penyedia, terpisah dari langganan aplikasi chat mereka. Pasang batas biaya di akun Anda.", "API key sama rahasianya dengan kata sandi. Jangan membagikannya atau mengirim tangkapan layarnya.", "Key disimpan terenkripsi oleh sistem operasi dan hanya dikirim ke penyedia yang Anda pilih. Key di gambar ini hanya contoh."],
+      "related": ["ai-ask"],
+      "search": "openai chatgpt claude anthropic gemini google ollama token kunci input key"
+    },
+    {
+      "id": "ai-ask", "chapter": "ai", "sample": "proposal",
+      "title": "Tanyakan isi dokumen ke AI",
+      "problem": "Dokumennya panjang, tetapi Anda hanya butuh tanggal, jumlah, atau ringkasannya? Tanyakan saja.",
+      "steps": [
+        "Klik tombol bulat merah di kanan atas halaman, atau tekan `Ctrl+Shift+A`.",
+        "Ketik pertanyaan Anda, lalu tekan `Enter`.",
+        "Pada pertanyaan pertama, SalPDF meminta izin mengirim teks dokumen ke penyedia Anda. Baca dulu, lalu klik {AiConsentAccept}.",
+        "Baca jawabannya. Nomor halaman di dalamnya membantu Anda memeriksa sumbernya."
+      ],
+      "notes": ["Pasang API key dulu. Lihat \"Pasang API key Asisten AI\".", "Jangan pakai untuk dokumen yang tidak boleh keluar dari kantor Anda: teksnya dikirim ke penyedia AI.", "Jawaban AI bisa salah. Cocokkan angka penting dengan halamannya."],
+      "related": ["ai-key", "protect"],
+      "search": "ringkas rangkum tanya chat invoice cari jawab"
+    }
+  ]
+}

@@ -760,4 +760,14 @@
   <data name="QuickNotSmaller" xml:space="preserve"><value>This file is already as small as it gets; no new file was made.</value></data>
   <data name="QuickWrongKind" xml:space="preserve"><value>This kind of file cannot be used here.</value></data>
   <data name="QuickSplitFolder" xml:space="preserve"><value>pages</value></data>
+  <data name="Guide" xml:space="preserve"><value>Guide</value></data>
+  <data name="StartGuideHint" xml:space="preserve"><value>Step by step with pictures, and documents to practise on</value></data>
+  <data name="GuideTip" xml:space="preserve"><value>How does this work? Open the guide</value></data>
+  <data name="GuideSearch" xml:space="preserve"><value>Search the guide</value></data>
+  <data name="GuideNoMatch" xml:space="preserve"><value>No guide has these words. Try another word, such as “scan” or “password”.</value></data>
+  <data name="GuideTry" xml:space="preserve"><value>Try it with an example</value></data>
+  <data name="GuidePlay" xml:space="preserve"><value>Play</value></data>
+  <data name="GuidePause" xml:space="preserve"><value>Pause</value></data>
+  <data name="GuideNotes" xml:space="preserve"><value>Good to know</value></data>
+  <data name="GuideRelated" xml:space="preserve"><value>Related guides</value></data>
 </root>

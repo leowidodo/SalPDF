@@ -4,6 +4,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:SalPDF.UI.ViewModels"
              xmlns:v="using:SalPDF.UI.Views"
+             xmlns:g="using:SalPDF.UI.Guide"
              xmlns:res="using:SalPDF.UI.Resources"
              x:Class="SalPDF.UI.Views.DocumentView"
              x:DataType="vm:DocumentViewModel">
@@ -196,6 +197,9 @@
         <Button DockPanel.Dock="Right" Classes="small" Command="{Binding ClosePanelCommand}" ToolTip.Tip="{x:Static res:Strings.ClosePanel}">
           <v:IconLabel Icon="{x:Static v:Icons.Close}" IconSize="13" />
         </Button>
+        <Panel DockPanel.Dock="Right" IsVisible="{Binding IsSignaturesPanel}" VerticalAlignment="Center">
+          <g:GuideButton Guide="signatures" />
+        </Panel>
         <Panel VerticalAlignment="Center">
           <TextBlock Text="{x:Static res:Strings.PanelPages}" FontWeight="SemiBold" IsVisible="{Binding IsPagesPanel}" />
           <TextBlock Text="{x:Static res:Strings.PanelSearch}" FontWeight="SemiBold" IsVisible="{Binding IsSearchPanel}" />
@@ -667,6 +671,7 @@
             BorderBrush="{DynamicResource HairlineBrush}" BoxShadow="0 3 12 0 #40000000">
       <StackPanel Orientation="Horizontal" Spacing="12">
         <v:IconLabel Icon="{x:Static v:Icons.EditText}" IconSize="15" Text="{x:Static res:Strings.EditText}" Orientation="Horizontal" VerticalAlignment="Center" />
+        <g:GuideButton Guide="edit-scan" VerticalAlignment="Center" />
         <Button x:Name="LeaveEditTool" Classes="accent" Command="{Binding LeaveToolCommand}" CornerRadius="15" Padding="14,5"
                 Content="{x:Static res:Strings.EditLeave}" ToolTip.Tip="{x:Static res:Strings.EditLeaveTip}" v:Hint.Keys="Esc" />
       </StackPanel>
@@ -697,6 +702,7 @@
               <Button x:Name="AssistantPanelSettings" Classes="small" Command="{Binding SettingsCommand}" ToolTip.Tip="{x:Static res:Strings.AiSettings}">
                 <v:IconLabel Icon="{x:Static v:Icons.Key}" IconSize="15" />
               </Button>
+              <g:GuideButton x:Name="AssistantGuide" Guide="ai-ask" />
               <Button Classes="small" Command="{Binding CloseCommand}" ToolTip.Tip="{x:Static res:Strings.AiClose}">
                 <v:IconLabel Icon="{x:Static v:Icons.Close}" IconSize="13" />
               </Button>
@@ -751,8 +757,9 @@
         </Border>
 
         <Panel>
-          <!-- Empty: what to ask. -->
-          <StackPanel IsVisible="{Binding IsEmpty}" Margin="18,24,18,12" Spacing="10">
+          <!-- Empty: what to ask. It scrolls in a low window, so it never runs under the consent below it. -->
+          <ScrollViewer x:Name="AssistantEmpty" IsVisible="{Binding IsEmpty}" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Margin="18,24,18,12" Spacing="10">
             <TextBlock Text="{x:Static res:Strings.AiEmptyTitle}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" />
             <TextBlock Text="{x:Static res:Strings.AiEmptyHint}" FontSize="12.5" Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap" />
             <ItemsControl ItemsSource="{Binding Suggestions}" Margin="0,6,0,0">
@@ -771,6 +778,7 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
           </StackPanel>
+          </ScrollViewer>
           <ScrollViewer x:Name="AssistantScroll" IsVisible="{Binding !IsEmpty}" HorizontalScrollBarVisibility="Disabled" Padding="12,10">
             <ItemsControl x:Name="AssistantMessages" ItemsSource="{Binding Messages}">
               <ItemsControl.ItemsPanel>

@@ -4,6 +4,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:SalPDF.UI.ViewModels"
         xmlns:v="using:SalPDF.UI.Views"
+        xmlns:g="using:SalPDF.UI.Guide"
         xmlns:res="using:SalPDF.UI.Resources"
         xmlns:svc="using:SalPDF.UI.Services"
         x:Class="SalPDF.UI.Views.DialogWindow"
@@ -757,7 +758,8 @@
 
   <DockPanel>
     <!-- Header: the dialog's icon in a pale red tile and its title. -->
-    <DockPanel DockPanel.Dock="Top" Margin="24,20,24,0">
+    <DockPanel DockPanel.Dock="Top" Margin="24,20,20,0">
+      <g:GuideButton x:Name="GuideHelp" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0" />
       <Border DockPanel.Dock="Left" Width="36" Height="36" CornerRadius="9" Background="{StaticResource BrandRedSoftBrush}" Margin="0,0,12,0">
         <v:IconLabel x:Name="HeaderIcon" IconSize="20" IconBrush="{StaticResource BrandRedBrush}" VerticalAlignment="Center" />
       </Border>
