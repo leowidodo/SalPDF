@@ -772,4 +772,5 @@
   <data name="GuidePause" xml:space="preserve"><value>إيقاف مؤقت</value></data>
   <data name="GuideNotes" xml:space="preserve"><value>من المفيد معرفته</value></data>
   <data name="GuideRelated" xml:space="preserve"><value>أدلة ذات صلة</value></data>
+  <data name="OfficeFileUnusable" xml:space="preserve"><value>لا يمكن تحويل «{0}»: الملف فارغ أو محمي بكلمة مرور أو يحتوي على وحدات ماكرو أو تالف. احفظه كملف Word أو PowerPoint أو Excel عادي بدون كلمة مرور ثم أعد المحاولة.</value></data>
 </root>

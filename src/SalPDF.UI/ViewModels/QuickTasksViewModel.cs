@@ -195,7 +195,7 @@ public sealed partial class QuickTasksViewModel(AppServices services, ILog log, 
                 }
             }
             var destination = FileNames.Free(FolderOf(chosen[0]), Strings.MergedFileName, ".pdf");
-            await PdfComposer.MergeAsync(Engine, sources, destination, progress, token);
+            await PicturesToPdf.MergeAsync(Engine, sources, destination, progress, token);
             return new QuickResult(destination);
         }, windows.Open));
     }
@@ -300,7 +300,7 @@ public sealed partial class QuickTasksViewModel(AppServices services, ILog log, 
     {
         var destination = Beside(file, "", ".pdf");
         if (OfficeToPdf.IsOfficeFile(file)) await OfficeToPdf.ConvertAsync(services.OfficeConverters, Engine, file, destination, token);
-        else await PdfComposer.MergeAsync(Engine, [new PdfSource(file)], destination, progress, token);
+        else await PicturesToPdf.MergeAsync(Engine, [new PdfSource(file)], destination, progress, token);
         return new QuickResult(destination);
     }
 
@@ -373,9 +373,14 @@ public sealed partial class QuickTasksViewModel(AppServices services, ILog log, 
 #pragma warning restore CA1031
         {
             log.Fail($"Explorer task failed for {ErrorReport.LogName(task.Name)}", ex);
-            task.Note = ex is OfficeConverterMissingException
-                ? string.Format(CultureInfo.CurrentCulture, Strings.OfficeConverterMissing, Path.GetExtension(task.Name).TrimStart('.').ToUpperInvariant())
-                : ex.Message;
+            task.Note = ex switch
+            {
+                OfficeConverterMissingException => string.Format(CultureInfo.CurrentCulture, Strings.OfficeConverterMissing,
+                    Path.GetExtension(task.Name).TrimStart('.').ToUpperInvariant()),
+                InvalidDataException when OfficeToPdf.IsOfficeFile(task.Name) =>
+                    string.Format(CultureInfo.CurrentCulture, Strings.OfficeFileUnusable, task.Name),
+                _ => ex.Message,
+            };
             task.State = QuickTaskState.Failed;
         }
     }

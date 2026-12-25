@@ -772,4 +772,5 @@
   <data name="GuidePause" xml:space="preserve"><value>Пауза</value></data>
   <data name="GuideNotes" xml:space="preserve"><value>Полезно знать</value></data>
   <data name="GuideRelated" xml:space="preserve"><value>Похожие руководства</value></data>
+  <data name="OfficeFileUnusable" xml:space="preserve"><value>Не удаётся преобразовать «{0}»: файл пуст, защищён паролем, содержит макросы или повреждён. Сохраните его как обычный файл Word, PowerPoint или Excel без пароля и повторите попытку.</value></data>
 </root>

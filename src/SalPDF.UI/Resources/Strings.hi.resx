@@ -772,4 +772,5 @@
   <data name="GuidePause" xml:space="preserve"><value>रोकें</value></data>
   <data name="GuideNotes" xml:space="preserve"><value>जानने योग्य</value></data>
   <data name="GuideRelated" xml:space="preserve"><value>संबंधित मार्गदर्शिकाएँ</value></data>
+  <data name="OfficeFileUnusable" xml:space="preserve"><value>“{0}” को बदला नहीं जा सकता: यह खाली है, पासवर्ड से लॉक है, इसमें मैक्रो हैं या यह खराब है। इसे बिना पासवर्ड वाली सामान्य Word, PowerPoint या Excel फ़ाइल के रूप में सहेजें और फिर कोशिश करें।</value></data>
 </root>

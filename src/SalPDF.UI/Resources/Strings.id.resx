@@ -770,4 +770,5 @@
   <data name="GuidePause" xml:space="preserve"><value>Jeda</value></data>
   <data name="GuideNotes" xml:space="preserve"><value>Yang perlu diketahui</value></data>
   <data name="GuideRelated" xml:space="preserve"><value>Panduan terkait</value></data>
+  <data name="OfficeFileUnusable" xml:space="preserve"><value>“{0}” tidak bisa dikonversi: isinya kosong, dikunci kata sandi, berisi makro, atau rusak. Simpan sebagai file Word, PowerPoint, atau Excel biasa tanpa kata sandi, lalu coba lagi.</value></data>
 </root>

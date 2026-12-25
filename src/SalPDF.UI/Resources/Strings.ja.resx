@@ -772,4 +772,5 @@
   <data name="GuidePause" xml:space="preserve"><value>一時停止</value></data>
   <data name="GuideNotes" xml:space="preserve"><value>知っておきたいこと</value></data>
   <data name="GuideRelated" xml:space="preserve"><value>関連ガイド</value></data>
+  <data name="OfficeFileUnusable" xml:space="preserve"><value>「{0}」は変換できません。空であるか、パスワードで保護されているか、マクロを含むか、破損しています。パスワードなしの通常の Word、PowerPoint、Excel ファイルとして保存してから、もう一度お試しください。</value></data>
 </root>

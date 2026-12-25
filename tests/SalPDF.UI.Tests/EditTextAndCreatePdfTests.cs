@@ -435,6 +435,15 @@ public sealed class EditTextAndCreatePdfTests
         Assert.Equal(2, ui.ProgressWindows.Count);
         Assert.All(ui.ProgressWindows, p => Assert.False(p.Open));
         Assert.Equal("letter.docx → letter.pdf", ui.ProgressWindows[1].Progress.Detail);
+
+        // A document with a password is no OOXML package any more: said in the user's words, nothing written.
+        var locked = Path.Combine(temp.Path, "locked.docx");
+        File.WriteAllText(locked, "not a package");
+        ui.SaveFile = Path.Combine(temp.Path, "locked.pdf");
+        ui.PickedFiles.Enqueue([locked]);
+        await viewModel.CreatePdfCommand.ExecuteAsync("word");
+        Assert.Equal(string.Format(CultureInfo.CurrentCulture, Strings.OfficeFileUnusable, "locked.docx"), viewModel.Status);
+        Assert.False(File.Exists(ui.SaveFile));
         await viewModel.DisposeAsync();
     }
 

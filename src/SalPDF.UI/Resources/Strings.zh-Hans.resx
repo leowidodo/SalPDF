@@ -772,4 +772,5 @@
   <data name="GuidePause" xml:space="preserve"><value>暂停</value></data>
   <data name="GuideNotes" xml:space="preserve"><value>须知</value></data>
   <data name="GuideRelated" xml:space="preserve"><value>相关指南</value></data>
+  <data name="OfficeFileUnusable" xml:space="preserve"><value>无法转换“{0}”：文件为空、受密码保护、包含宏或已损坏。请将其另存为不带密码的普通 Word、PowerPoint 或 Excel 文件，然后重试。</value></data>
 </root>

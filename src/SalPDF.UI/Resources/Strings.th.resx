@@ -772,4 +772,5 @@
   <data name="GuidePause" xml:space="preserve"><value>หยุดชั่วคราว</value></data>
   <data name="GuideNotes" xml:space="preserve"><value>เรื่องควรรู้</value></data>
   <data name="GuideRelated" xml:space="preserve"><value>คู่มือที่เกี่ยวข้อง</value></data>
+  <data name="OfficeFileUnusable" xml:space="preserve"><value>แปลง “{0}” ไม่ได้: ไฟล์ว่างเปล่า ถูกล็อกด้วยรหัสผ่าน มีแมโคร หรือเสียหาย บันทึกเป็นไฟล์ Word, PowerPoint หรือ Excel ปกติที่ไม่มีรหัสผ่านแล้วลองอีกครั้ง</value></data>
 </root>

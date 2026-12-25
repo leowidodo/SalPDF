@@ -14,8 +14,14 @@ public static class PageScaler
     /// <param name="scale">1 is the size the pages have.</param>
     public static void Write(IPdfEngine engine, string source, string destination, double scale, CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(engine);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(scale);
+        Write(engine, source, destination, _ => scale, cancellationToken);
+    }
+
+    /// <param name="scaleOf">The scale of each page, by its index.</param>
+    internal static void Write(IPdfEngine engine, string source, string destination, Func<int, double> scaleOf, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(engine);
         // Pages are placed as drawings, which leaves annotations behind: they become part of the page first.
         var flat = destination + ".flat";
         try
@@ -39,6 +45,7 @@ public static class PageScaler
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 form.PageIndex = i;
+                var scale = scaleOf(i);
                 var media = boxes.Pages[i].MediaBox;
                 var shown = boxes.Pages[i].Elements.ContainsKey("/CropBox") ? Overlap(boxes.Pages[i].CropBox, media) : media;
                 var page = output.AddPage();

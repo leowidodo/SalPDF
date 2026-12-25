@@ -470,7 +470,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
                 }
                 sources.Add(new PdfSource(file, outcome.Password));
             }
-            await PdfComposer.MergeAsync(engine, sources, destination);
+            await PicturesToPdf.MergeAsync(engine, sources, destination);
             Status = string.Format(CultureInfo.CurrentCulture, Strings.StatusMerged, sources.Count, Path.GetFileName(destination));
             await OpenPathAsync(destination);
         }
@@ -519,7 +519,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
             using (ui.ShowProgress(progress))
             {
                 if (office.Count == 1) await OfficeToPdf.ConvertAsync(Services.OfficeConverters, engine, office[0], destination, cancel.Token);
-                else await PdfComposer.MergeAsync(engine, [.. files.Select(f => new PdfSource(f))], destination,
+                else await PicturesToPdf.MergeAsync(engine, [.. files.Select(f => new PdfSource(f))], destination,
                     new Progress<double>(progress.Report), cancel.Token);
             }
             await OpenPathAsync(destination);
@@ -533,6 +533,12 @@ public sealed partial class MainWindowViewModel : ObservableObject, IAsyncDispos
         catch (OfficeConverterMissingException)
         {
             Status = string.Format(CultureInfo.CurrentCulture, Strings.OfficeConverterMissing, Path.GetExtension(files[0]).TrimStart('.').ToUpperInvariant());
+            await ui.ShowMessageAsync(Status);
+        }
+        catch (InvalidDataException ex)
+        {
+            Log.Fail("Create PDF failed", ex);
+            Status = string.Format(CultureInfo.CurrentCulture, Strings.OfficeFileUnusable, Path.GetFileName(files[0]));
             await ui.ShowMessageAsync(Status);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or PdfEngineException or ArgumentException

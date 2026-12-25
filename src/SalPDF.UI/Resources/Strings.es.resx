@@ -772,4 +772,5 @@ Compruebe la conexión a internet e inténtelo de nuevo.</value></data>
   <data name="GuidePause" xml:space="preserve"><value>Pausa</value></data>
   <data name="GuideNotes" xml:space="preserve"><value>Conviene saber</value></data>
   <data name="GuideRelated" xml:space="preserve"><value>Guías relacionadas</value></data>
+  <data name="OfficeFileUnusable" xml:space="preserve"><value>No se puede convertir «{0}»: está vacío, protegido con contraseña, contiene macros o está dañado. Guárdelo como archivo normal de Word, PowerPoint o Excel sin contraseña e inténtelo de nuevo.</value></data>
 </root>

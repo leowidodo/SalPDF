@@ -770,4 +770,5 @@
   <data name="GuidePause" xml:space="preserve"><value>Pause</value></data>
   <data name="GuideNotes" xml:space="preserve"><value>Good to know</value></data>
   <data name="GuideRelated" xml:space="preserve"><value>Related guides</value></data>
+  <data name="OfficeFileUnusable" xml:space="preserve"><value>“{0}” cannot be converted: it is empty, locked with a password, contains macros or is damaged. Save it as a normal Word, PowerPoint or Excel file without a password and try again.</value></data>
 </root>

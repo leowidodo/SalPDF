@@ -32,16 +32,14 @@ public sealed record QuickRequest(QuickAction Action, IReadOnlyList<string> File
         ("to-powerpoint", QuickAction.ToPowerPoint), ("compress", QuickAction.Compress), ("to-pdf", QuickAction.ToPdf),
     ];
 
-    private static readonly string[] s_images = [".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff", ".gif"];
-
     /// <summary>The pictures SalPDF makes pages of.</summary>
-    public static IReadOnlyList<string> ImageExtensions => s_images;
+    public static IReadOnlyList<string> ImageExtensions => PicturesToPdf.Extensions;
 
     public static string NameOf(QuickAction action) => s_actions.First(a => a.Action == action).Name;
 
     public static QuickAction? ActionOf(string? name) => s_actions.Where(a => a.Name == name).Select(a => (QuickAction?)a.Action).FirstOrDefault();
 
-    public static bool IsImage(string path) => s_images.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase);
+    public static bool IsImage(string path) => PicturesToPdf.IsPicture(path);
 
     /// <summary>The request in <paramref name="args"/>, or <c>null</c> when they are something else (files to open).</summary>
     public static QuickRequest? Parse(IReadOnlyList<string> args)
