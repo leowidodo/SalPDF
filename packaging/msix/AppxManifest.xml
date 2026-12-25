@@ -9,8 +9,10 @@
          xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
          xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
          xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+         xmlns:desktop4="http://schemas.microsoft.com/appx/manifest/desktop/windows10/4"
+         xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
          xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
-         IgnorableNamespaces="uap uap3 desktop rescap">
+         IgnorableNamespaces="uap uap3 desktop desktop4 com rescap">
   <Identity Name="{Name}" Publisher="{Publisher}" Version="{Version}" ProcessorArchitecture="{Architecture}" />
   <Properties>
     <DisplayName>SalPDF</DisplayName>
@@ -60,6 +62,54 @@
             <desktop:ExecutionAlias Alias="SalPDF.exe" />
           </uap3:AppExecutionAlias>
         </uap3:Extension>
+        <!-- The "SalPDF" menu on a right click in Explorer (native/explorer): one class for each kind of file, in a process of
+             its own. The file types are those of ExplorerMenu.cs, which registers the same menu for the installer's copy. -->
+        <com:Extension Category="windows.comServer">
+          <com:ComServer>
+            <com:SurrogateServer DisplayName="SalPDF menu">
+              <com:Class Id="6E0B1F0A-7C52-4F0E-9B0D-3D5A5B1C8E01" Path="SalPDF.Explorer.dll" ThreadingModel="STA" />
+              <com:Class Id="6E0B1F0A-7C52-4F0E-9B0D-3D5A5B1C8E02" Path="SalPDF.Explorer.dll" ThreadingModel="STA" />
+              <com:Class Id="6E0B1F0A-7C52-4F0E-9B0D-3D5A5B1C8E03" Path="SalPDF.Explorer.dll" ThreadingModel="STA" />
+            </com:SurrogateServer>
+          </com:ComServer>
+        </com:Extension>
+        <desktop4:Extension Category="windows.fileExplorerContextMenus">
+          <desktop4:FileExplorerContextMenus>
+            <desktop4:ItemType Type=".pdf">
+              <desktop4:Verb Id="SalPDF" Clsid="6E0B1F0A-7C52-4F0E-9B0D-3D5A5B1C8E01" />
+            </desktop4:ItemType>
+            <desktop4:ItemType Type=".docx">
+              <desktop4:Verb Id="SalPDF" Clsid="6E0B1F0A-7C52-4F0E-9B0D-3D5A5B1C8E02" />
+            </desktop4:ItemType>
+            <desktop4:ItemType Type=".pptx">
+              <desktop4:Verb Id="SalPDF" Clsid="6E0B1F0A-7C52-4F0E-9B0D-3D5A5B1C8E02" />
+            </desktop4:ItemType>
+            <desktop4:ItemType Type=".xlsx">
+              <desktop4:Verb Id="SalPDF" Clsid="6E0B1F0A-7C52-4F0E-9B0D-3D5A5B1C8E02" />
+            </desktop4:ItemType>
+            <desktop4:ItemType Type=".png">
+              <desktop4:Verb Id="SalPDF" Clsid="6E0B1F0A-7C52-4F0E-9B0D-3D5A5B1C8E03" />
+            </desktop4:ItemType>
+            <desktop4:ItemType Type=".jpg">
+              <desktop4:Verb Id="SalPDF" Clsid="6E0B1F0A-7C52-4F0E-9B0D-3D5A5B1C8E03" />
+            </desktop4:ItemType>
+            <desktop4:ItemType Type=".jpeg">
+              <desktop4:Verb Id="SalPDF" Clsid="6E0B1F0A-7C52-4F0E-9B0D-3D5A5B1C8E03" />
+            </desktop4:ItemType>
+            <desktop4:ItemType Type=".bmp">
+              <desktop4:Verb Id="SalPDF" Clsid="6E0B1F0A-7C52-4F0E-9B0D-3D5A5B1C8E03" />
+            </desktop4:ItemType>
+            <desktop4:ItemType Type=".tif">
+              <desktop4:Verb Id="SalPDF" Clsid="6E0B1F0A-7C52-4F0E-9B0D-3D5A5B1C8E03" />
+            </desktop4:ItemType>
+            <desktop4:ItemType Type=".tiff">
+              <desktop4:Verb Id="SalPDF" Clsid="6E0B1F0A-7C52-4F0E-9B0D-3D5A5B1C8E03" />
+            </desktop4:ItemType>
+            <desktop4:ItemType Type=".gif">
+              <desktop4:Verb Id="SalPDF" Clsid="6E0B1F0A-7C52-4F0E-9B0D-3D5A5B1C8E03" />
+            </desktop4:ItemType>
+          </desktop4:FileExplorerContextMenus>
+        </desktop4:Extension>
       </Extensions>
     </Application>
   </Applications>

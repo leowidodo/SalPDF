@@ -12,7 +12,7 @@ namespace SalPDF.Desktop;
 /// <summary>
 /// The "SalPDF" menu on a right click in Explorer, whichever program opens those files: combine, split, convert and
 /// compress PDF files; Office files and pictures become PDF. Windows 11 has it under "Show more options"; its own short menu
-/// only takes entries of packaged applications.
+/// only takes entries of packaged applications: the copy from the Microsoft Store has the same menu from native/explorer.
 /// <para>
 /// Plain registry verbs, without code of SalPDF inside Explorer. For several files Windows starts the command once for each
 /// ("Player": up to 100 files; with more the menu is not shown), see <see cref="QuickRequest"/>.
@@ -46,6 +46,10 @@ internal static class ExplorerMenu
 
     private static IEnumerable<(string Extension, Entry[] Entries)> All =>
         [(".pdf", ForPdf), .. OfficeToPdf.Extensions.Select(e => (e, ForOffice)), .. QuickRequest.ImageExtensions.Select(e => (e, ForImages))];
+
+    /// <summary>The entries of each file type, for the test that compares them with the Store copy's menu (native/explorer).</summary>
+    internal static IEnumerable<(string Extension, (string Action, string Text, bool LineAbove)[] Entries)> Entries =>
+        All.Select(t => (t.Extension, t.Entries.Select(e => (QuickRequest.NameOf(e.Action), e.Text, e.NewGroup)).ToArray()));
 
     public static void Register(RegistryKey root, string executable)
     {
