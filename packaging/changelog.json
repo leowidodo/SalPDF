@@ -104,8 +104,8 @@
               "id": "Seret file PDF dari Explorer atau Finder ke panel Halaman: file masuk di garis merah. Di tempat lain file dibuka di tab, seperti sebelumnya."
             },
             {
-              "en": "Windows: right-click files in Explorer and choose SalPDF (on Windows 11 under \"Show more options\"). PDF files can be combined, split, compressed and converted to Word, Excel and PowerPoint; Word, Excel and PowerPoint files and pictures become PDF. A small window shows the progress and opens the result. Results go into the same folder under a new name; your files are never replaced. Up to 100 files at a time. Not yet in the version from the Microsoft Store.",
-              "id": "Windows: klik kanan file di Explorer lalu pilih SalPDF (di Windows 11 di bawah \"Tampilkan opsi lainnya\"). File PDF bisa digabungkan, dipisahkan, dikompres, serta dikonversi ke Word, Excel, dan PowerPoint; file Word, Excel, PowerPoint, dan gambar menjadi PDF. Jendela kecil menampilkan kemajuan dan membuka hasilnya. Hasil disimpan di folder yang sama dengan nama baru; file Anda tidak pernah ditimpa. Hingga 100 file sekaligus. Belum ada di versi dari Microsoft Store."
+              "en": "Windows: right-click files in Explorer and choose SalPDF. The version from the Microsoft Store is directly in the menu of Windows 11; other copies are under \"Show more options\". PDF files can be combined, split, compressed and converted to Word, Excel and PowerPoint; Word, Excel and PowerPoint files and pictures become PDF. A small window shows the progress and opens the result. Results go into the same folder under a new name; your files are never replaced.",
+              "id": "Windows: klik kanan file di Explorer lalu pilih SalPDF. Versi dari Microsoft Store langsung ada di menu Windows 11; versi lain ada di bawah \"Tampilkan opsi lainnya\". File PDF bisa digabungkan, dipisahkan, dikompres, serta dikonversi ke Word, Excel, dan PowerPoint; file Word, Excel, PowerPoint, dan gambar menjadi PDF. Jendela kecil menampilkan kemajuan dan membuka hasilnya. Hasil disimpan di folder yang sama dengan nama baru; file Anda tidak pernah ditimpa."
             },
             {
               "en": "A guide inside SalPDF: 17 how-tos in five chapters, step by step with pictures and a short film, and practice documents you can change freely. Press F1, choose Help → Guide, or click the small \"?\" where you need it. It works offline, in Indonesian and English; the other languages show the English text.",
@@ -137,8 +137,12 @@
               "id": "F1 membuka Panduan. Tentang SalPDF tetap ada di menu Bantuan."
             },
             {
-              "en": "Microsoft Store: when an older SalPDF is still installed beside the one from the Store, SalPDF says so and opens the list of apps where you can uninstall it. Files you open in the Store copy no longer go to the older one.",
-              "id": "Microsoft Store: jika SalPDF versi lama masih terpasang di samping yang dari Store, SalPDF memberi tahu dan membuka daftar aplikasi tempat Anda bisa menghapusnya. File yang dibuka di versi Store tidak lagi masuk ke versi lama."
+              "en": "Windows: SalPDF is now installed and updated through the Microsoft Store. A copy from the installer offers to move there: it uninstalls itself and opens the Store. Where the Store is not available, updates go on coming from GitHub.",
+              "id": "Windows: SalPDF sekarang dipasang dan diperbarui lewat Microsoft Store. SalPDF dari installer menawarkan pindah ke sana: ia menghapus dirinya sendiri lalu membuka Store. Jika Store tidak tersedia, versi baru tetap datang dari GitHub."
+            },
+            {
+              "en": "The version from the Microsoft Store takes over your settings, recent documents and AI key from an older SalPDF, and uninstalls the older one when you agree. Files you open in it no longer go to the older one.",
+              "id": "Versi dari Microsoft Store mengambil alih pengaturan, dokumen terakhir, dan kunci AI dari SalPDF versi lama, dan menghapus versi lama itu jika Anda setuju. File yang dibuka di versi Store tidak lagi masuk ke versi lama."
             }
           ]
         },
@@ -160,6 +164,10 @@
             {
               "en": "AI assistant: in a low window the example questions no longer run under the box that asks for your consent.",
               "id": "Asisten AI: di jendela yang pendek, contoh pertanyaan tidak lagi tertutup kotak persetujuan."
+            },
+            {
+              "en": "Checking for a new version says what is wrong: when GitHub gets too many requests from your network it no longer blames your internet connection.",
+              "id": "Saat memeriksa versi baru, SalPDF menjelaskan masalah yang sebenarnya: jika GitHub menerima terlalu banyak permintaan dari jaringan Anda, koneksi internet tidak lagi disalahkan."
             }
           ]
         }

@@ -78,7 +78,7 @@
         "To join many PDFs, click {CombineFiles} on the {TabPages} tab, then {AddFiles}. The files are in order by name; drag to change it.",
         "To make the file smaller, click {CompressPdf} on the {TabPages} tab and choose a level."
       ],
-      "notes": ["You can also drag several PDF files from Explorer right between the thumbnails.", "On Windows, right-click files in Explorer and choose SalPDF to combine, split, convert or compress them without opening the app. On Windows 11 it is under \"Show more options\". The version from the Microsoft Store does not have this menu yet.", "Compressing saves a new file, so the original does not change."],
+      "notes": ["You can also drag several PDF files from Explorer right between the thumbnails.", "On Windows, right-click files in Explorer and choose SalPDF to combine, split, convert or compress them without opening the app. The version from the Microsoft Store shows it directly in the Windows 11 menu; other copies have it under \"Show more options\".", "Compressing saves a new file, so the original does not change."],
       "related": ["windows", "protect"],
       "search": "order move page copy paste merge join smaller size email explorer insert split"
     },

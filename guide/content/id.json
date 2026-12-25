@@ -78,7 +78,7 @@
         "Untuk menyatukan banyak PDF, klik {CombineFiles} di tab {TabPages}, lalu {AddFiles}. File berurutan menurut nama; seret untuk mengubahnya.",
         "Untuk memperkecil file, klik {CompressPdf} di tab {TabPages} dan pilih tingkatnya."
       ],
-      "notes": ["Anda juga bisa menyeret beberapa file PDF dari Explorer langsung ke sela thumbnail.", "Di Windows, klik kanan file di Explorer lalu pilih SalPDF untuk menggabung, memisah, mengonversi, atau mengompres tanpa membuka aplikasi. Di Windows 11, menunya ada di \"Tampilkan opsi lainnya\". Versi dari Microsoft Store belum memiliki menu ini.", "Kompres menyimpan hasilnya sebagai file baru, jadi file asli tidak berubah."],
+      "notes": ["Anda juga bisa menyeret beberapa file PDF dari Explorer langsung ke sela thumbnail.", "Di Windows, klik kanan file di Explorer lalu pilih SalPDF untuk menggabung, memisah, mengonversi, atau mengompres tanpa membuka aplikasi. Versi dari Microsoft Store menampilkannya langsung di menu Windows 11; versi lain di bawah \"Tampilkan opsi lainnya\".", "Kompres menyimpan hasilnya sebagai file baru, jadi file asli tidak berubah."],
       "related": ["windows", "protect"],
       "search": "urutan pindah halaman copy paste merge gabung satukan kecilkan ukuran email explorer sisip split pisah"
     },

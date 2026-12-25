@@ -11,7 +11,8 @@ Semua dokumen diproses secara lokal dan tidak pernah diunggah.
 | Windows tanpa Microsoft Store | `SalPDF-win-…-Installer.exe` dari [GitHub Releases](https://github.com/leowidodo/SalPDF/releases/latest) |
 | macOS, Linux | [GitHub Releases](https://github.com/leowidodo/SalPDF/releases/latest) |
 
-Pakai salah satu saja di Windows: versi Store dan versi installer adalah dua aplikasi terpisah.
+Pakai salah satu saja di Windows: versi Store dan versi installer adalah dua aplikasi terpisah. Mulai 0.29.4, versi installer menawarkan pindah ke Store dan versi Store
+menawarkan menghapus versi lama; pengaturan ikut pindah.
 
 ## Fitur yang direncanakan
 
@@ -39,7 +40,7 @@ tidak boleh ada dokumen yang skornya memburuk. Lihat [§10 rencana](docs/MIGRATI
 
 Tidak ada telemetri. Dokumen diproses di komputer Anda. Koneksi jaringan hanya untuk:
 
-- **cek versi baru** ke GitHub, sekali saat SalPDF dibuka (bisa dimatikan di menu Bantuan atau di jendela pemberitahuannya) dan saat Anda memilih
+- **cek versi baru** ke katalog Microsoft Store (Windows) atau GitHub, sekali saat SalPDF dibuka (bisa dimatikan di menu Bantuan atau di jendela pemberitahuannya) dan saat Anda memilih
   "Periksa pembaruan". Tidak ada data lain yang dikirim;
 - **asisten AI**, hanya jika Anda mengaturnya sendiri: penyedia (OpenAI, Anthropic, Google Gemini, atau server lokal yang
   kompatibel OpenAI) dan API key milik Anda. Teks dokumen dan pertanyaan dikirim langsung ke penyedia itu, tanpa server SalPDF di
