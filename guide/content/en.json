@@ -43,13 +43,13 @@
       "title": "Insert pictures, text and shapes",
       "problem": "Want to place a logo or a signature, but the white box behind it is in the way? Insert the picture, then remove its background.",
       "steps": [
-        "On the {TabInsert} tab, click {InsertImage} or press `Ctrl+G` and choose the picture.",
+        "On the {TabEdit} tab, click {InsertImage} or press `Ctrl+G` and choose the picture.",
         "Drag the picture to its place. Drag a corner to change its size.",
         "Click {RemoveBackground}. Move {RemoveBackgroundTolerance} until the edges are clean, then click {RemoveBackground}.",
         "To add words, click {InsertTextBox} (`Ctrl+T`), click on the page and type. Font, size and colour are in the bar next to it.",
         "For a box, an arrow or a star, click {InsertShape}, pick one and drag on the page."
       ],
-      "notes": ["Removing the background works for plain backgrounds, such as a logo or a signature on white paper. It does not work for photos with a busy background.", "Objects can still be moved and changed after saving: click {ObjectTool} on the {TabInsert} tab."],
+      "notes": ["Removing the background works for plain backgrounds, such as a logo or a signature on white paper. It does not work for photos with a busy background.", "Objects can still be moved and changed after saving: click {ObjectTool} on the {TabEdit} tab."],
       "related": ["select-area", "watermark"],
       "search": "logo signature photo image background transparent text box arrow circle star shape"
     },
@@ -58,7 +58,7 @@
       "title": "Move or erase part of a page",
       "problem": "A phone number nobody should see, or a picture slightly out of place? Select the area, as in a photo editor.",
       "steps": [
-        "On the {TabHome} tab, click {AreaTool} or press `Ctrl+Shift+M`.",
+        "On the {TabEdit} tab, click {AreaTool} or press `Ctrl+Shift+M`.",
         "Drag a box around the part you want to work on.",
         "To move it, drag from inside the box to the new place and press `Enter`.",
         "To erase it, select the area and press `Delete`. What was there is really removed from the page, not just covered."
@@ -125,6 +125,19 @@
       "search": "slides full screen pointer laser meeting projector"
     },
     {
+      "id": "theme", "chapter": "pages", "sample": "proposal",
+      "title": "Change the theme of SalPDF",
+      "problem": "Want a fresh look, or a darker screen at night? Choose one of eight themes. Colours, icons and the start page change with it.",
+      "steps": [
+        "Click {AppTheme} at the top right, beside the language.",
+        "Click the theme you like. SalPDF changes at once, and the list stays open so you can try others.",
+        "Press `Esc` or click outside the list. SalPDF keeps this theme every time it opens, until you choose another."
+      ],
+      "notes": ["{AppThemeSalPdf} follows the light or dark mode of your computer.", "A theme only changes how SalPDF looks. Your documents stay as they are."],
+      "related": ["windows"],
+      "search": "look appearance colour color dark light mode design icons skin"
+    },
+    {
       "id": "to-word", "chapter": "convert", "sample": "proposal",
       "title": "Turn a PDF into an editable Word file",
       "problem": "Need to change a lot at once? Make a Word document with paragraphs, tables and pictures you can edit.",
@@ -155,11 +168,11 @@
       "title": "Turn a scan into a PDF with real text",
       "problem": "Cannot search or copy the text of a scan? SalPDF rebuilds the page with real text, lines and tables.",
       "steps": [
-        "On the {TabPages} tab, click {RestructureScan} or press `Ctrl+R`.",
+        "On the {TabConvert} tab, click {RestructureScan} or press `Ctrl+R`.",
         "Compare the result on the right with the scan on the left. Logos, stamps and signatures stay pictures.",
         "Click {RestructureScanAccept} and name the new file. Its text can now be searched, copied and edited."
       ],
-      "notes": ["Recognised text can be wrong. Check amounts, dates and numbers before you use them.", "The result is a new file. Keep the scan as evidence.", "If the scan is dirty or crooked, use {EnhanceScan} on the {TabPages} tab first."],
+      "notes": ["Recognised text can be wrong. Check amounts, dates and numbers before you use them.", "The result is a new file. Keep the scan as evidence.", "If the scan is dirty or crooked, use {EnhanceScan} on the {TabConvert} tab first."],
       "related": ["edit-scan", "to-word"],
       "search": "ocr scan searchable find text copy native"
     },
@@ -223,7 +236,7 @@
       "title": "Ask the AI about a document",
       "problem": "A long document, but you only need a date, an amount or a summary? Just ask.",
       "steps": [
-        "Click the round red button at the top right of the page, or press `Ctrl+Shift+A`.",
+        "Click the round {AiAssistant} button at the top right of the page, or press `Ctrl+Shift+A`.",
         "Type your question and press `Enter`.",
         "The first time, SalPDF asks whether it may send the document's text to your provider. Read it, then click {AiConsentAccept}.",
         "Read the answer. The page numbers in it help you check where it comes from."

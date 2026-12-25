@@ -355,7 +355,7 @@ public sealed class GuideRecorder : IDisposable
 
         film.Step();
         film.Shot(500);
-        await Ribbon(film, Strings.TabInsert, Strings.InsertImage);
+        await Ribbon(film, Strings.TabEdit, Strings.InsertImage);
         await GuideFilm.Until(() => document.ObjectSelection is not null && document.Pages[0].Image is not null, "the picture");
         await GuideFilm.Pump(300);
         film.Shot(700);
@@ -429,7 +429,7 @@ public sealed class GuideRecorder : IDisposable
         var contact = Phrase(Sample("proposal"), 2, Say("Kontak panitia: Rani, 0800-000-000", "Contact: Rani, 0800 000 000")).Inflate(new Thickness(6, 5));
         film.Step();
         film.Shot(500);
-        await Ribbon(film, Strings.TabHome, Strings.AreaTool);
+        await Ribbon(film, Strings.TabEdit, Strings.AreaTool);
 
         film.Step();
         await film.Move(OnPage(film, window, document, contact.X, contact.Y, 2));
@@ -692,6 +692,39 @@ public sealed class GuideRecorder : IDisposable
     }
 
     [AvaloniaTheory(Explicit = true), InlineData("id"), InlineData("en")]
+    public async Task Theme(string language)
+    {
+        var (film, window, model, _) = await Start("theme", language, null, "proposal");
+        try
+        {
+            film.Step();
+            film.Shot(500);
+            var button = window.FindControl<Button>("ThemeButton")!;
+            await film.Press(button, picture: true, after: 900);
+
+            film.Step();
+            Button Choice(string id) => film.Top.GetVisualDescendants().Concat(window.GetVisualDescendants()).OfType<Button>()
+                .First(b => b.Classes.Contains("theme") && ((ThemeChoice)b.DataContext!).Theme.Id == id && b.IsEffectivelyVisible);
+            await film.Move(film.Box(Choice("sunset")).Center);
+            await film.Click(1100);
+            await film.Move(film.Box(Choice("ocean")).Center);
+            await film.Click(900);
+            film.Picture(film.Box(Choice("ocean")));
+            film.Shot(700);
+
+            film.Step();
+            await film.Key(PhysicalKey.Escape, after: 900);
+            film.Picture();
+            Assert.Equal("ocean", model.Settings.Current.Theme);
+            film.Done();
+        }
+        finally
+        {
+            Themes.AppTheme.Apply(Application.Current!, Themes.AppTheme.Default);
+        }
+    }
+
+    [AvaloniaTheory(Explicit = true), InlineData("id"), InlineData("en")]
     public async Task Present(string language)
     {
         var (film, window, model, ui) = await Start("present", language, null, "proposal");
@@ -903,7 +936,7 @@ public sealed class GuideRecorder : IDisposable
         ui.SaveAs = Path.Combine(_temp.Path, Say("Kuitansi berteks.pdf", "Receipt with text.pdf"));
         film.Step();
         film.Shot(500);
-        await Ribbon(film, Strings.TabPages, Strings.RestructureScan, after: 0);
+        await Ribbon(film, Strings.TabConvert, Strings.RestructureScan, after: 0);
         await GuideFilm.Until(() => film.Top is DialogWindow, "the dialog");
         await GuideFilm.Until(() => film.Top.GetVisualDescendants().OfType<Image>().First(i => i.Name == "RestructureResultImage").Source is not null, "the result");
         await GuideFilm.Pump(500);

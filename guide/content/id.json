@@ -43,13 +43,13 @@
       "title": "Sisipkan gambar, teks, dan bentuk",
       "problem": "Ingin menaruh logo atau tanda tangan, tetapi kotak putih di belakangnya mengganggu? Sisipkan gambarnya, lalu hapus latarnya.",
       "steps": [
-        "Di tab {TabInsert}, klik {InsertImage} atau tekan `Ctrl+G`, lalu pilih file gambarnya.",
+        "Di tab {TabEdit}, klik {InsertImage} atau tekan `Ctrl+G`, lalu pilih file gambarnya.",
         "Seret gambar ke tempatnya. Seret titik di sudutnya untuk mengubah ukuran.",
         "Klik {RemoveBackground}. Geser {RemoveBackgroundTolerance} sampai tepinya bersih, lalu klik {RemoveBackground}.",
         "Untuk menambah tulisan, klik {InsertTextBox} (`Ctrl+T`), klik di halaman, lalu ketik. Font, ukuran, dan warnanya ada di bilah di dekatnya.",
         "Untuk kotak, panah, atau bintang, klik {InsertShape}, pilih bentuknya, lalu seret di halaman."
       ],
-      "notes": ["Menghapus latar cocok untuk latar polos, seperti logo atau tanda tangan di kertas putih. Foto dengan latar ramai belum bisa.", "Objek tetap bisa dipindah dan diubah setelah disimpan: klik {ObjectTool} di tab {TabInsert}."],
+      "notes": ["Menghapus latar cocok untuk latar polos, seperti logo atau tanda tangan di kertas putih. Foto dengan latar ramai belum bisa.", "Objek tetap bisa dipindah dan diubah setelah disimpan: klik {ObjectTool} di tab {TabEdit}."],
       "related": ["select-area", "watermark"],
       "search": "logo tanda tangan foto image background transparan hapus latar kotak teks panah lingkaran bintang shape"
     },
@@ -58,7 +58,7 @@
       "title": "Pindahkan atau hapus bagian halaman",
       "problem": "Ada nomor telepon yang tidak boleh terlihat, atau gambar yang letaknya kurang pas? Pilih areanya, seperti di editor foto.",
       "steps": [
-        "Di tab {TabHome}, klik {AreaTool} atau tekan `Ctrl+Shift+M`.",
+        "Di tab {TabEdit}, klik {AreaTool} atau tekan `Ctrl+Shift+M`.",
         "Seret kotak di sekeliling bagian yang ingin diolah.",
         "Untuk memindahkan, seret dari dalam kotak ke tempat baru, lalu tekan `Enter`.",
         "Untuk menghapus, pilih areanya lalu tekan `Delete`. Isinya benar-benar dibuang dari halaman, bukan sekadar ditutup."
@@ -125,6 +125,19 @@
       "search": "slide layar penuh pointer laser rapat proyektor tunjuk"
     },
     {
+      "id": "theme", "chapter": "pages", "sample": "proposal",
+      "title": "Ganti tema SalPDF",
+      "problem": "Ingin suasana baru, atau layar yang lebih gelap di malam hari? Pilih satu dari delapan tema. Warna, ikon, dan halaman depan ikut berubah.",
+      "steps": [
+        "Klik {AppTheme} di kanan atas, di sebelah pilihan bahasa.",
+        "Klik tema yang Anda suka. SalPDF langsung berubah, dan daftarnya tetap terbuka supaya Anda bisa mencoba yang lain.",
+        "Tekan `Esc` atau klik di luar daftar. Tema itu tetap dipakai setiap kali SalPDF dibuka, sampai Anda menggantinya lagi."
+      ],
+      "notes": ["{AppThemeSalPdf} mengikuti mode terang atau gelap di komputer Anda.", "Tema hanya mengubah tampilan SalPDF. Dokumen Anda tidak berubah."],
+      "related": ["windows"],
+      "search": "tampilan warna gelap terang dark mode desain ikon ganti"
+    },
+    {
       "id": "to-word", "chapter": "convert", "sample": "proposal",
       "title": "Ubah PDF ke Word yang mudah diedit",
       "problem": "Perlu mengubah banyak bagian sekaligus? Jadikan dokumen Word dengan paragraf, tabel, dan gambar yang bisa diedit.",
@@ -155,11 +168,11 @@
       "title": "Ubah scan menjadi PDF berteks",
       "problem": "Hasil scan tidak bisa dicari atau disalin teksnya? SalPDF menyusun ulang halamannya menjadi teks, garis, dan tabel sungguhan.",
       "steps": [
-        "Di tab {TabPages}, klik {RestructureScan} atau tekan `Ctrl+R`.",
+        "Di tab {TabConvert}, klik {RestructureScan} atau tekan `Ctrl+R`.",
         "Bandingkan hasil di kanan dengan scan asli di kiri. Logo, cap, dan tanda tangan tetap menjadi gambar.",
         "Klik {RestructureScanAccept} dan tentukan nama file barunya. Teksnya sekarang bisa dicari, disalin, dan diedit."
       ],
-      "notes": ["Pengenalan teks bisa salah. Periksa jumlah uang, tanggal, dan nomor sebelum dipakai.", "Hasilnya file baru. Simpan juga scan aslinya sebagai bukti.", "Kalau scan kotor atau miring, pakai {EnhanceScan} di tab {TabPages} dulu."],
+      "notes": ["Pengenalan teks bisa salah. Periksa jumlah uang, tanggal, dan nomor sebelum dipakai.", "Hasilnya file baru. Simpan juga scan aslinya sebagai bukti.", "Kalau scan kotor atau miring, pakai {EnhanceScan} di tab {TabConvert} dulu."],
       "related": ["edit-scan", "to-word"],
       "search": "ocr scan searchable cari teks salin pindai native"
     },
@@ -223,7 +236,7 @@
       "title": "Tanyakan isi dokumen ke AI",
       "problem": "Dokumennya panjang, tetapi Anda hanya butuh tanggal, jumlah, atau ringkasannya? Tanyakan saja.",
       "steps": [
-        "Klik tombol bulat merah di kanan atas halaman, atau tekan `Ctrl+Shift+A`.",
+        "Klik tombol bulat {AiAssistant} di kanan atas halaman, atau tekan `Ctrl+Shift+A`.",
         "Ketik pertanyaan Anda, lalu tekan `Enter`.",
         "Pada pertanyaan pertama, SalPDF meminta izin mengirim teks dokumen ke penyedia Anda. Baca dulu, lalu klik {AiConsentAccept}.",
         "Baca jawabannya. Nomor halaman di dalamnya membantu Anda memeriksa sumbernya."

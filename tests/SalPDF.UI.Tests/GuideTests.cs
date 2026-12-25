@@ -30,7 +30,7 @@ public sealed class GuideTests
     public void Content_IsWhole_InBothLanguages()
     {
         var books = new[] { GuideBook.Load("id"), GuideBook.Load("en") };
-        Assert.Equal(16, books[0].Pages.Count);
+        Assert.Equal(17, books[0].Pages.Count);
         Assert.Equal(books[0].Pages.Select(p => (p.Id, p.Chapter, p.Steps.Count, p.Samples.Count, string.Join(' ', p.Related))),
             books[1].Pages.Select(p => (p.Id, p.Chapter, p.Steps.Count, p.Samples.Count, string.Join(' ', p.Related))));
         foreach (var book in books)
@@ -86,7 +86,7 @@ public sealed class GuideTests
         Assert.Equal("watermark", id.Find("tanda air")[0].Id);
         Assert.Equal("protect", id.Find("kata sandi")[0].Id);
         Assert.Contains(id.Find("API KEY"), p => p.Id == "ai-key");
-        Assert.Equal(16, id.Find("  ").Count);
+        Assert.Equal(17, id.Find("  ").Count);
         Assert.Empty(id.Find("zzzz"));
         Assert.Contains(GuideBook.Load("en").Find("password"), p => p.Id == "protect");
         Assert.Equal("en", GuideBook.Load("ja").Language);
