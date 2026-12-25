@@ -6,69 +6,95 @@
       "version": "0.29.4",
       "date": "2026-12-24",
       "summary": {
-        "en": "Work with many files in one go. Insert as many PDFs as you like at once, in the right order by themselves, or drop them between the pages. On Windows a right click on files in Explorer combines, splits, converts or compresses them without opening SalPDF first.",
-        "id": "Kerjakan banyak file sekaligus. Sisipkan PDF sebanyak apa pun dalam satu langkah, langsung berurutan, atau seret ke sela-sela halaman. Di Windows, klik kanan file di Explorer untuk menggabungkan, memisahkan, mengonversi, atau mengompresnya tanpa membuka SalPDF dulu."
+        "en": "A new look: a ribbon that puts what you use most first, and eight themes for the whole application. Work with many files in one go. Insert as many PDFs as you like at once, in the right order by themselves, or drop them between the pages. On Windows a right click on files in Explorer combines, splits, converts or compresses them without opening SalPDF first.",
+        "id": "Tampilan baru: ribbon yang mendahulukan yang paling sering dipakai, dan delapan tema untuk seluruh aplikasi. Kerjakan banyak file sekaligus. Sisipkan PDF sebanyak apa pun dalam satu langkah, langsung berurutan, atau seret ke sela-sela halaman. Di Windows, klik kanan file di Explorer untuk menggabungkan, memisahkan, mengonversi, atau mengompresnya tanpa membuka SalPDF dulu."
       },
       "highlights": {
         "en": [
+          "Eight themes for the whole of SalPDF: click Theme at the top right",
+          "A clearer ribbon: what you use most is on Home, in colour and grouped by task",
           "Insert many PDFs at once: pick them together or drop them between the pages",
           "Files are put in order by name, chapter 2 before chapter 10; drag to change it",
           "Windows: right-click files in Explorer, then SalPDF: combine, split, convert, compress",
-          "Guide: 16 how-tos with pictures and practice documents; press F1"
+          "Guide: 17 how-tos with pictures and practice documents; press F1"
         ],
         "id": [
+          "Delapan tema untuk seluruh SalPDF: klik Tema di kanan atas",
+          "Ribbon lebih jelas: yang paling sering dipakai ada di Beranda, berwarna dan dikelompokkan",
           "Sisipkan banyak PDF sekaligus: pilih bersamaan atau seret ke sela halaman",
           "File urut otomatis menurut nama, Bab 2 sebelum Bab 10; seret untuk mengubahnya",
           "Windows: klik kanan file di Explorer, lalu SalPDF: gabungkan, pisahkan, konversi, kompres",
-          "Panduan: 16 cara pakai dengan gambar dan dokumen latihan; tekan F1"
+          "Panduan: 17 cara pakai dengan gambar dan dokumen latihan; tekan F1"
         ],
         "zh-Hans": [
+          "八种主题改变整个 SalPDF 的外观：点击右上角的“主题”",
+          "功能区更清晰：最常用的功能都在“开始”，以颜色区分并按任务分组",
           "一次插入多个 PDF：同时选择，或拖放到页面之间",
           "文件按名称自动排序，第 2 章排在第 10 章之前；拖动即可调整",
           "Windows：在资源管理器中右键单击文件，选择 SalPDF：合并、拆分、转换、压缩",
-          "使用指南：16 篇图文教程，附练习文档；按 F1 打开"
+          "使用指南：17 篇图文教程，附练习文档；按 F1 打开"
         ],
         "ja": [
+          "SalPDF 全体が変わる 8 種類のテーマ：右上の「テーマ」をクリック",
+          "リボンを整理：よく使う機能を「ホーム」に集め、色と用途別のグループで表示",
           "複数の PDF を一度に挿入：まとめて選択、またはページの間にドロップ",
           "ファイルは名前順（第 2 章は第 10 章の前）、ドラッグで変更可能",
           "Windows：エクスプローラーでファイルを右クリックし SalPDF から結合、分割、変換、圧縮",
-          "使い方ガイド：画像と練習用文書つきの 16 項目、F1 で表示"
+          "使い方ガイド：画像と練習用文書つきの 17 項目、F1 で表示"
         ],
         "es": [
+          "Ocho temas para todo SalPDF: haga clic en Tema, arriba a la derecha",
+          "Una cinta más clara: lo más usado está en Inicio, en color y agrupado por tarea",
           "Inserte muchos PDF a la vez: selecciónelos juntos o suéltelos entre las páginas",
           "Los archivos se ordenan por nombre, el capítulo 2 antes del 10; arrastre para cambiarlo",
           "Windows: clic derecho en los archivos del Explorador y SalPDF: combinar, dividir, convertir, comprimir",
-          "Guía: 16 instrucciones con imágenes y documentos de práctica; pulse F1"
+          "Guía: 17 instrucciones con imágenes y documentos de práctica; pulse F1"
         ],
         "ru": [
+          "Восемь тем для всего SalPDF: нажмите «Тема» справа вверху",
+          "Лента стала понятнее: самое нужное на вкладке «Главная», в цвете и по группам",
           "Вставка многих PDF сразу: выберите их вместе или перетащите между страницами",
           "Файлы упорядочены по имени, глава 2 перед главой 10; порядок меняется перетаскиванием",
           "Windows: щёлкните файлы правой кнопкой в Проводнике, затем SalPDF: объединить, разделить, преобразовать, сжать",
-          "Руководство: 16 инструкций с картинками и документами для практики; нажмите F1"
+          "Руководство: 17 инструкций с картинками и документами для практики; нажмите F1"
         ],
         "ar": [
+          "ثمانية مظاهر لتطبيق SalPDF بالكامل: انقر «السمة» أعلى اليمين",
+          "شريط أوضح: أكثر ما تستخدمه في «الرئيسية»، بالألوان ومجمّع حسب المهمة",
           "أدرج عدة ملفات PDF دفعة واحدة: حددها معًا أو أفلتها بين الصفحات",
           "تُرتَّب الملفات حسب الاسم، الفصل 2 قبل الفصل 10؛ اسحب لتغيير الترتيب",
           "Windows: انقر بزر الفأرة الأيمن على الملفات في المستكشف ثم SalPDF: دمج، تقسيم، تحويل، ضغط",
-          "الدليل: 16 شرحًا بالصور مع مستندات للتدرّب؛ اضغط F1"
+          "الدليل: 17 شرحًا بالصور مع مستندات للتدرّب؛ اضغط F1"
         ],
         "hi": [
+          "पूरे SalPDF के लिए आठ थीम: ऊपर दाईं ओर थीम पर क्लिक करें",
+          "ज़्यादा साफ़ रिबन: सबसे ज़्यादा काम आने वाली चीज़ें होम पर, रंगों में और काम के अनुसार",
           "एक साथ कई PDF डालें: उन्हें साथ चुनें या पेजों के बीच छोड़ें",
           "फ़ाइलें नाम के क्रम में, अध्याय 2 अध्याय 10 से पहले; बदलने के लिए खींचें",
           "Windows: Explorer में फ़ाइलों पर राइट-क्लिक करें, फिर SalPDF: मिलाएँ, विभाजित करें, बदलें, कंप्रेस करें",
-          "मार्गदर्शिका: चित्रों और अभ्यास दस्तावेज़ों के साथ 16 तरीके; F1 दबाएँ"
+          "मार्गदर्शिका: चित्रों और अभ्यास दस्तावेज़ों के साथ 17 तरीके; F1 दबाएँ"
         ],
         "th": [
+          "ธีม 8 แบบสำหรับ SalPDF ทั้งโปรแกรม: คลิก ธีม ที่มุมขวาบน",
+          "ริบบอนชัดเจนขึ้น: สิ่งที่ใช้บ่อยอยู่ในหน้าแรก แยกสีและจัดกลุ่มตามงาน",
           "แทรก PDF หลายไฟล์พร้อมกัน: เลือกพร้อมกันหรือลากไปวางระหว่างหน้า",
           "เรียงไฟล์ตามชื่อ บทที่ 2 มาก่อนบทที่ 10 ลากเพื่อเปลี่ยนลำดับได้",
           "Windows: คลิกขวาที่ไฟล์ใน Explorer แล้วเลือก SalPDF: รวม แยก แปลง บีบอัด",
-          "คู่มือ: วิธีใช้ 16 เรื่องพร้อมภาพและเอกสารสำหรับฝึก กด F1"
+          "คู่มือ: วิธีใช้ 17 เรื่องพร้อมภาพและเอกสารสำหรับฝึก กด F1"
         ]
       },
       "changes": [
         {
           "type": "added",
           "items": [
+            {
+              "en": "Themes: click Theme at the top right, beside the language, and choose one of eight. Colours, icons, the start page, windows and menus all change at once, and SalPDF keeps your choice until you change it again. \"SalPDF (automatic)\" follows the light or dark mode of your computer.",
+              "id": "Tema: klik Tema di kanan atas, di sebelah pilihan bahasa, lalu pilih satu dari delapan. Warna, ikon, halaman depan, jendela, dan menu langsung berubah, dan pilihan Anda tetap dipakai sampai diganti lagi. \"SalPDF (otomatis)\" mengikuti mode terang atau gelap komputer Anda."
+            },
+            {
+              "en": "The start page asks what you would like to do: edit, convert to Word or Excel, create, combine, split, compress or protect. Click it, pick the file, and the task starts.",
+              "id": "Halaman depan menanyakan apa yang ingin Anda lakukan: edit, ubah ke Word atau Excel, buat, gabung, pisah, kompres, atau proteksi. Klik, pilih filenya, dan tugasnya langsung dimulai."
+            },
             {
               "en": "Insert PDF takes many files at once. They go in one after the other at the place you choose, and one Undo takes them all out again.",
               "id": "Sisipkan PDF menerima banyak file sekaligus. Semuanya masuk berurutan di tempat yang Anda pilih, dan satu kali Urungkan mengeluarkan semuanya lagi."
@@ -82,14 +108,26 @@
               "id": "Windows: klik kanan file di Explorer lalu pilih SalPDF (di Windows 11 di bawah \"Tampilkan opsi lainnya\"). File PDF bisa digabungkan, dipisahkan, dikompres, serta dikonversi ke Word, Excel, dan PowerPoint; file Word, Excel, PowerPoint, dan gambar menjadi PDF. Jendela kecil menampilkan kemajuan dan membuka hasilnya. Hasil disimpan di folder yang sama dengan nama baru; file Anda tidak pernah ditimpa. Hingga 100 file sekaligus. Belum ada di versi dari Microsoft Store."
             },
             {
-              "en": "A guide inside SalPDF: 16 how-tos in five chapters, step by step with pictures and a short film, and practice documents you can change freely. Press F1, choose Help → Guide, or click the small \"?\" where you need it. It works offline, in Indonesian and English; the other languages show the English text.",
-              "id": "Panduan di dalam SalPDF: 16 cara pakai dalam lima bab, langkah demi langkah dengan gambar dan film pendek, serta dokumen latihan yang bebas Anda ubah. Tekan F1, pilih Bantuan → Panduan, atau klik \"?\" kecil di tempat Anda membutuhkannya. Berjalan offline, dalam bahasa Indonesia dan Inggris; bahasa lain menampilkan teks Inggris."
+              "en": "A guide inside SalPDF: 17 how-tos in five chapters, step by step with pictures and a short film, and practice documents you can change freely. Press F1, choose Help → Guide, or click the small \"?\" where you need it. It works offline, in Indonesian and English; the other languages show the English text.",
+              "id": "Panduan di dalam SalPDF: 17 cara pakai dalam lima bab, langkah demi langkah dengan gambar dan film pendek, serta dokumen latihan yang bebas Anda ubah. Tekan F1, pilih Bantuan → Panduan, atau klik \"?\" kecil di tempat Anda membutuhkannya. Berjalan offline, dalam bahasa Indonesia dan Inggris; bahasa lain menampilkan teks Inggris."
             }
           ]
         },
         {
           "type": "improved",
           "items": [
+            {
+              "en": "The ribbon is arranged by task, and every group has a name. The commands most people look for (open, edit text, to Word, to Excel, create PDF, combine, compress, AI assistant) are on Home with a coloured icon. The Insert tab is now called Edit and also holds Edit text and Select area; the tools for scans moved to Convert.",
+              "id": "Ribbon disusun menurut tugas, dan setiap kelompok punya nama. Perintah yang paling dicari (buka, edit teks, ke Word, ke Excel, buat PDF, gabung, kompres, asisten AI) ada di Beranda dengan ikon berwarna. Tab Sisip kini bernama Edit dan juga berisi Edit teks dan Pilih area; alat untuk hasil scan pindah ke Konversi."
+            },
+            {
+              "en": "Save, Undo, Redo and the search box are always in reach in the top row, whichever tab is open. In a narrower window the important commands stay in view.",
+              "id": "Simpan, Urungkan, Ulangi, dan kotak pencarian selalu ada di baris atas, tab mana pun yang terbuka. Di jendela yang lebih sempit, perintah penting tetap terlihat."
+            },
+            {
+              "en": "Word to PDF makes bookmarks from the headings and leaves comments out. Excel to PDF keeps the columns of a wide sheet together on a page turned sideways, unless the workbook has print settings of its own. Photos fit an A4 page; scans keep their size.",
+              "id": "Word ke PDF membuat penanda dari judul dan tidak menyertakan komentar. Excel ke PDF menjaga kolom lembar yang lebar tetap di satu halaman mendatar, kecuali buku kerja punya pengaturan cetak sendiri. Foto dipaskan ke halaman A4; hasil scan tetap sesuai ukurannya."
+            },
             {
               "en": "In Combine files and Insert PDF the files are put in order by name, with chapter 2 before chapter 10. Drag a file to another place in the list (or press Alt+Up and Alt+Down) instead of using the Up and Down buttons, and drop more files on the list to add them.",
               "id": "Di Gabungkan file dan Sisipkan PDF, file urut menurut nama, Bab 2 sebelum Bab 10. Seret file ke posisi lain di daftar (atau tekan Alt+Panah atas dan Alt+Panah bawah) sebagai ganti tombol Naik dan Turun, dan seret file lain ke daftar untuk menambahkannya."
@@ -103,6 +141,10 @@
         {
           "type": "fixed",
           "items": [
+            {
+              "en": "Excel to PDF works again: it failed on every workbook and could leave a hidden Excel running.",
+              "id": "Excel ke PDF berfungsi lagi: sebelumnya selalu gagal untuk semua buku kerja dan bisa meninggalkan Excel yang berjalan tersembunyi."
+            },
             {
               "en": "PDF to Excel: prices such as 110.000 in an Indonesian price list are read as 110000, no longer as 110 with three decimals. SalPDF looks at the whole document to tell how its numbers are written; a number that stays unclear is kept as text, so no total is silently wrong.",
               "id": "PDF ke Excel: harga seperti 110.000 di daftar harga Indonesia dibaca sebagai 110000, bukan lagi 110 dengan tiga desimal. SalPDF melihat seluruh dokumen untuk mengetahui cara penulisan angkanya; angka yang tetap tidak jelas disimpan sebagai teks, sehingga tidak ada total yang salah tanpa terlihat."

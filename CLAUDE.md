@@ -241,7 +241,11 @@ dotnet run --project tests/SalPDF.Benchmark -c Release -- word-review --input te
   (`ExplorerMenu` di `SalPDF.Desktop`, ikut `WindowsRegistration`; `SalPDF quick …` → `SingleInstance` → `App.RunFromOtherInstance` → `QuickTasksViewModel`). Hasil di folder yang sama
   dengan nama baru (`FileNames.Free`), file asli tidak pernah ditimpa. SalPDF bisa berjalan tanpa jendela utama selama tugas ini (`App.StartTask`). Windows mengabaikan `MultiSelectModel`
   pada entri submenu: "Pisahkan" juga muncul untuk banyak file, jadi ditanya sekali untuk semuanya. Tes menu sungguhan: `ExplorerMenuTests`. Belum: menu utama Windows 11 + versi Store.
-- **Panduan** di branch `feat/guides` (konsep disetujui pemilik 2026-12-25; ikut 0.29.4): 16 panduan (ID + EN, bahasa lain memakai EN) dari satu sumber `guide/` untuk aplikasi
+- **Panduan** di branch `feat/guides` (konsep disetujui pemilik 2026-12-25; ikut 0.29.4): 17 panduan (ID + EN, bahasa lain memakai EN) dari satu sumber `guide/` untuk aplikasi
   (`SalPDF.UI/Guide`: `GuideWindow`, `GuideButton` "?"; `F1` membuka panduan sesuai yang sedang dikerjakan, `GuideBook.For`) dan web (`guide/web/build.py` → GitHub Pages lewat
   `guide.yml`, hanya jika variabel repo `GUIDE_PAGES` = `true`). Nama tombol di teks = kunci `Strings.resx`. Gambar direkam dari aplikasi oleh `GuideRecorder` (tes Explicit):
   rekam ulang bila tampilan atau langkahnya berubah, lihat `guide/README.md`. Fitur baru yang menonjol: tambahkan panduannya.
+- **Ribbon & tema** (permintaan pemilik 2026-12-25; ikut 0.29.4): perintah penting = kelas `rb key` + `IconLabel Plate="True"` dengan kuas warnanya (`WordBrush`, `CombineBrush`, …); setiap
+  kelompok punya nama (`GroupXxx`). Jendela sempit: baris atas mengalah bertahap (`compact` → `small` → `tight`), Beranda lewat kelas `first`/`second`. Tema: `SalPDF.UI/Themes/AppTheme.cs`
+  menimpa kuas, sudut, dan warna Fluent di `Application.Resources`, jadi **jangan menulis warna langsung di view**: pakai `DynamicResource` (`BrandBrush` untuk bidang berisi teks putih,
+  `AccentTextBrush` untuk teks/ikon). Office → PDF: `OfficeComConverter` memanggil Excel dengan budaya en-US dan selalu menutup proses miliknya; gambar → PDF lewat `PicturesToPdf`.
