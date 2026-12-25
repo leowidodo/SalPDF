@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System.Globalization;
-using System.Runtime.CompilerServices;
 using System.Runtime.Versioning;
 using System.Xml.Linq;
 using SalPDF.UI.Resources;
@@ -17,7 +16,13 @@ namespace SalPDF.Desktop.Tests;
 [SupportedOSPlatform("windows")]
 public sealed class StoreMenuTests
 {
-    private static string Root([CallerFilePath] string file = "") => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(file)!, "..", ".."));
+    /// <summary>The repository, from where the tests run: the source paths in a build on CI are not real ones.</summary>
+    private static string Root()
+    {
+        for (var folder = new DirectoryInfo(AppContext.BaseDirectory); folder is not null; folder = folder.Parent)
+            if (File.Exists(Path.Combine(folder.FullName, "SalPDF.sln"))) return folder.FullName;
+        throw new InvalidOperationException("SalPDF.sln not found above " + AppContext.BaseDirectory);
+    }
 
     private static readonly (string Clsid, string Example)[] Kinds =
         [(StoreMenuProbe.Pdf, ".pdf"), (StoreMenuProbe.Office, ".docx"), (StoreMenuProbe.Pictures, ".png")];
